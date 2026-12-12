@@ -27,8 +27,8 @@
 |---|---|
 | Health | 30 |
 | Max Health potion | +5 max Health (rare) |
-| Starting kit | Short Sword, Leather Armor, Torch, 1 Healing potion |
-| Natural regeneration | **None during a floor.** On taking the stairs down, recover 50% of missing Health (*proposal*) |
+| Starting kit | Short Sword, Cloth Padding, Torch, 1 Healing potion |
+| Natural regeneration | **None during a floor.** On taking the stairs down, recover 50% of missing Health (locked) |
 
 **Why heal on the stairs:** with no hunger, regenerating over time would let players rest to full after every fight, so damage would never carry over. Healing only on the stairs keeps each floor tense, and recovery happens at a clear moment. It isn't a clock.
 
@@ -52,7 +52,7 @@
 
 | Item | Armor | Slot |
 |---|---|---|
-| Leather | 1 | Body |
+| Cloth Padding | 1 | Body |
 | Chain | 2 | Body |
 | Plate | 4 | Body |
 | Shield | +1 | Off-hand (no torch) |
