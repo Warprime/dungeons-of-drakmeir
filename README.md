@@ -7,7 +7,12 @@ A short-run, turn-based roguelike for the browser and phones, where light is the
 
 © Pixel Crown Games
 
-## Running locally
+## Play / test online
+- Game: https://warprime.github.io/dungeons-of-drakmeir/app/
+- Rool-style sandbox test (phone + desktop sizes): https://warprime.github.io/dungeons-of-drakmeir/tools/harness.html
+
+## Running locally (developers only)
+Requires a copy of this repo on your computer and Python installed.
 ```
 python3 tools/serve.py
 ```
