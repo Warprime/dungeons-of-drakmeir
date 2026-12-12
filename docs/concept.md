@@ -1,0 +1,345 @@
+# Dungeons of Drakmeir — Concept Document
+
+*Version 0.1 · 2026-12-11 · Pixel Crown Games*
+*Status: concept locked for the items below; balance values are deliberately blank and marked **TBD (Eric)**.*
+
+---
+
+## 1. Pitch
+
+A short-run, turn-based roguelike in the tradition of Rogue, Angband and Brogue, rebuilt for one-tap play in a browser or on a phone.
+
+**Light is the core mechanic, and the environment is a system.** Fire burns wood and stops the undead from regenerating, water puts fire out, cold turns water into bridges, and lightning runs through every connected puddle, including the one you're standing in.
+
+**Every dungeon has a rule, and every rule can be beaten.** New themed dungeons rotate in monthly, with a fresh daily seed inside each theme.
+
+---
+
+## 2. Design Pillars
+
+1. **Light is a choice, not a countdown.** Light shapes what you see and what sees you. It never drains on a timer.
+2. **No clocks.** No hunger, no fuel drain, no ticking pursuer. Pressure comes from decisions, not from a meter running down.
+3. **The world reacts consistently.** One interaction table drives torches, spells, potions, monsters and traps alike. If it works once, it always works.
+4. **Readable before fair.** Any effect that can hurt the player (lightning in water, fire spread) is previewed before you commit to it.
+5. **Every dungeon rule has an answer.** Rules are puzzles to solve, not taxes.
+6. **What you find is your build.** One generic character, no classes (for now). Items define how you play this run.
+7. **Data-driven.** All content and balance lives in JSON. New dungeons are mostly new data.
+
+---
+
+## 3. Platforms and Distribution
+
+One codebase and one build folder. The game detects where it's running and changes behavior to suit.
+
+| Where | Runs | Saves | Notes |
+|---|---|---|---|
+| **Rool shared link** (web, iOS app, Android app) | Short runs | Copyable save code only (no storage) | Main discovery channel. Expect mostly phone players. |
+| **Rool installed app** | Short runs | `save.json` written with `fetch(PUT)` | `"dynamic": true` in `rool-app.json` |
+| **pixelcrowngames.com** | Short runs + longer runs | Normal browser storage persists | Same folder, normal origin. "Continue run" is enabled. |
+
+The update plan is to ship a batch of 3–4 new dungeons every few months. The monthly rotation cycles through the whole pool, so players see a new dungeon each month even between batches.
+
+---
+
+## 4. Run Structure
+
+### Run length presets
+The player picks one at the start:
+
+| Preset | Floors | Target time |
+|---|---|---|
+| Short | 3 | **TBD (Eric)** |
+| Standard | 5 | **TBD (Eric)** |
+| Long | 8 | **TBD (Eric)** |
+
+### Dungeons are built in acts
+Every run length reaches the dungeon's climax:
+
+- **Act 1 (first floor):** introduces the dungeon's rule in a safe way.
+- **Act 2 (middle floors):** builds the rule up. Shorter presets cut these floors.
+- **Act 3 (final floor):** the climax (boss, set piece, or the rule at full strength).
+
+A Short run is Act 1 → one Act 2 floor → Act 3.
+
+### Pacing without clocks
+- Floors are small and hand-tuned in size.
+- **Monsters do not respawn.** Grinding earns nothing.
+- **No food or hunger system.**
+- No pursuer. The player sets their own pace, but the run's structure gives it a natural length.
+
+### Seeds
+- Each dungeon has a **daily seed**: the same dungeon layout for everyone that day.
+- **Potion and scroll appearances are shared by the daily seed.** Everyone has the same colors that day. Community spoilers are accepted as part of the fun.
+- A free-play mode with random seeds is also available.
+
+---
+
+## 5. Dungeons
+
+### Structure
+```
+Dungeon = Element + Rule(s) + Monster roster + Terrain mix + Act layout
+```
+
+- **Element:** the broad family (Undead, Fire, Ice, …). It sets the shared monster and terrain pools.
+- **Rule:** the dungeon's signature mechanic. Rules are **reusable modules** defined in data, so different dungeons can combine them differently.
+- **Every rule has a counter the player can discover.**
+
+### Example rules
+| Dungeon | Element | Rule | Counter |
+|---|---|---|---|
+| The Tomb of Bones | Undead | Undead regenerate | Fire damage prevents regeneration |
+| The Lair of the Necromancer | Undead | The dead rise again; corpses twitch for one turn before rising (readable) | Every floor has a Necromancer; killing it stops the rising on that floor |
+| The Frozen Halls | Ice | Water freezes when you walk on it (bridges, or getting trapped) | Fire melts; careful pathing |
+| The Rime Deep | Ice | Cold monsters put out any light near them | Magic light sources and lit braziers |
+| The Burning Cauldron | Fire | Fire spreads on its own | Water, steam, firebreaks |
+| The Flooded Prison | Water | Large connected water bodies | Lightning is deadly to everyone standing in water, including you |
+
+These are examples; final content is **TBD (Eric)**.
+
+### Launch elements
+**Undead, Fire, Ice, Water, Nature.** All are instantly recognizable, and all use the four launch effects (§7).
+
+### Future elements (parked)
+Earth, Madness, Abyssal, Nightmare, Void.
+
+### Name bank
+Names to use as dungeon names: *Naz Ak Kal*, *Murkn Dun*, *Dreadmere*, *Balemark*.
+
+---
+
+## 6. Light and Glow
+
+### Light sources
+| Source | Shape | Hand | Notes |
+|---|---|---|---|
+| Torch | Radial | Off-hand | Also a fire tool: ignites, burns, stops regeneration |
+| Lantern | Directional cone | Off-hand | Sees farther ahead; your back is dark |
+| Magic items | Radial (adds up) | None | Every magic item has a **Glow** value |
+| Magic lights (familiars / floating lights) | **TBD** | None | Frees the off-hand |
+| Thrown oil / light flasks | Temporary pool | — | Consumable |
+
+### Rules
+- **No fuel drain** on standard light sources.
+- **Glow adds up.** Carry enough magic and you no longer need a torch, but then you lose its fire.
+- **Glow cuts both ways:** more glow means you see farther **and** are seen from farther away.
+- A light in the off-hand means **no shield and no two-handed weapon.** There are always items that can replace the off-hand light.
+
+### Monster light behaviors
+- **Light-averse:** avoid lit tiles.
+- **Light-seeking:** drawn to the brightest source.
+- **Light-bound:** only visible or vulnerable while lit.
+- **Light-killers:** put out nearby light.
+
+### Balance values — TBD (Eric)
+- Glow → light radius formula
+- Glow → detection radius formula
+- Torch, lantern and cone values
+
+---
+
+## 7. Systemic Environment
+
+### Model
+Every tile and creature has a **material**. Every effect has an **element**. A single **interaction table** (JSON) decides what happens. Torches, spells, potions, monster attacks and traps all use the same table.
+
+**Launch elements (effects):** Fire, Cold, Lightning, Water
+**Launch materials:** Wood, Plant, Water, Ice, Metal, Stone, Flesh, Bone
+
+### Example interactions
+| Element + Material | Result |
+|---|---|
+| Fire + Wood / Plant | Burning, then ash (doors, barrels and grass are destroyed) |
+| Fire + Ice | Water (melts frozen walls) |
+| Fire + Undead flesh / Bone | Stops regeneration |
+| Cold + Water | Ice (walkable bridge) |
+| Lightning + Water / Metal | Spreads through the whole connected body |
+| Water + Burning | Put out, leaves steam |
+
+The full table is **TBD (Eric)**.
+
+### Tile states
+Wet, Burning, Frozen, Electrified, Steam (more later).
+
+### Readability rules
+- Every state has a strong visual (tint plus animated overlay), clear at 16×16 on a phone.
+- Long-press (or hover) shows a tile's material and state.
+- **Area preview:** before using any area effect, every affected tile is highlighted, including tiles the player is standing on.
+
+---
+
+## 8. Character
+
+- One generic character. **No classes at launch.** They may come later if the game grows.
+- Build identity comes from the items found during the run.
+- Stats, leveling and the damage formula are **TBD (Eric)**.
+
+---
+
+## 9. Items
+
+### Weapons and armor
+- Base item + optional **+N** + at most **one** property.
+- Properties are usually **elemental** and go through the interaction table:
+  - *Flaming Sword:* ignites, stops undead regeneration
+  - *Frost Mace:* freezes water
+  - *Shock Spear:* chains through water and metal
+- **Rare named uniques** get 2–3 properties.
+- Item list, property list and drop rates are **TBD (Eric)**.
+
+### Off-hand
+Light source, shield, or nothing (with a two-handed weapon). The trade-offs are covered in §6.
+
+---
+
+## 10. Magic
+
+- Magic comes from **items only**. No spell learning at launch.
+- **No mana bar.**
+
+| Type | Use | Recharge |
+|---|---|---|
+| Scroll | Single use | — |
+| Wand | Few charges | None |
+| Staff | Charges | Recharges slowly over turns |
+
+- Every spell uses the launch effects (Fire, Cold, Lightning, Water) and goes through the interaction table.
+- Magic items add Glow (§6).
+- Spellbooks are parked for a future class system.
+- Charges and recharge rates are **TBD (Eric)**.
+
+---
+
+## 11. Consumables and Identification
+
+- **Healing potions are always identified.**
+- Other potions and scrolls have appearances shuffled per daily seed and are identified by using them.
+- **No trap items, only misused ones.** Every unknown potion is useful one way or another:
+  - Drinking a Potion of Flame burns you; **throwing** it ignites the target area.
+  - Drinking a Potion of Poison Gas hurts you; throwing it gasses a room.
+- **Curses are mild and removable.** A curse never ends a run by itself.
+- Potion list and effects are **TBD (Eric)**.
+
+---
+
+## 12. Controls and UX
+
+**Touch-first, portrait-first.** Keyboard, mouse and gamepad are fully supported as alternatives.
+
+| Action | Touch | Mouse | Keyboard / Gamepad |
+|---|---|---|---|
+| Move / travel | Tap a tile (path preview, then confirm) | Click | Arrows / WASD / d-pad |
+| Attack | Tap an adjacent enemy | Click | Bump |
+| Inspect | Long-press | Hover | Look key |
+| Auto-explore | Button | Button | Key |
+| Use / throw | Bottom action bar | Action bar | Hotkeys |
+
+Further rules:
+- Area effects always show a preview and need confirmation.
+- About 12 tiles across in portrait at 16×16 scaled 2×, with the camera following the player.
+- Respect safe areas (notch and home bar).
+- Audio is unlocked by the first tap on the title screen.
+
+---
+
+## 13. Visual Style
+
+- **16×16 pixel tiles are the default.** An ASCII toggle is available.
+- Placeholder art: Kenney 1-Bit Pack (CC0). Final art by Eric.
+- **Per-tile colored lighting:** light sources spread color, and sprites are tinted by the total.
+- Brogue-style environmental mood: plants, water, lava, daylight at entrances, light and dark areas.
+
+---
+
+## 14. Saves
+
+| Mode | Method |
+|---|---|
+| Rool shared link | Save code at the stairs only. A one-tap **Copy** button using `execCommand('copy')`, with the code always shown on screen as a fallback. |
+| Rool installed | `save.json` written with `fetch(PUT)` |
+| Pixel Crown | Normal browser storage |
+
+Phase 2 option: the short code becomes a lookup key on a Pixel Crown server.
+
+**Runs that have been restored from a save code are not eligible for leaderboards.**
+
+---
+
+## 15. Leaderboards (Phase 2+)
+
+- Hosted on Pixel Crown (Cloudflare Worker + KV/D1). The server must send `Access-Control-Allow-Origin: *`.
+- Scores are submitted as `text/plain` POSTs (no preflight request).
+- **One board per run length**, per dungeon.
+- Anti-cheat: submit the seed plus the list of player inputs, and the server replays the run deterministically to check the score.
+- **Architectural requirement from day one:** seeded RNG only, and every player action is a recorded command.
+
+---
+
+## 16. Technical Constraints (Rool sandbox)
+
+Desktop probe confirmed on 2026-12-11. **Phone probe still needed.**
+
+| Works | Blocked |
+|---|---|
+| Canvas, WebGL, WebAudio, AudioWorklet | `XMLHttpRequest` (this rules out Phaser's and Howler's loaders) |
+| `fetch` for relative files | CDN scripts: vendor every library |
+| `fetch` to external CORS hosts | `srcset`, CSS `@import`, scripts injected by JS |
+| `execCommand('copy')` | `navigator.clipboard.writeText` |
+| Gamepad, pointer events | Pointer lock |
+| localStorage (cleared on reload) | IndexedDB |
+| | Service workers, SharedArrayBuffer, module workers, links between HTML pages |
+
+**Stack:** plain JavaScript and canvas 2D, no build step required. rot.js (vendored) for field of view, pathfinding and map generation.
+**Size budget:** first load in single-digit MB.
+
+The full sandbox rules are in `docs/rool-sandbox-rules.md`.
+
+---
+
+## 17. Data Architecture
+
+```
+/data
+  config.json          global tuning
+  elements.json        effect elements
+  materials.json       tile and creature materials
+  interactions.json    element × material → result
+  terrain.json         terrain types (material, flags, glyph, sprite)
+  monsters.json        shared monster library
+  items.json           weapons, armor, light sources
+  properties.json      item properties
+  consumables.json     potions, scrolls
+  rules.json           dungeon rule modules
+  dungeons/
+    tomb-of-bones.json element, rules, roster, terrain mix, act layout
+  rotation.json        which dungeon is live on which date
+```
+
+Code follows the principles in your Pixel Crown working rules: small files, systems talk through an EventBus, and no hardcoded content.
+
+---
+
+## 18. Open Questions
+
+1. Phone probe results (Rool iOS/Android app and mobile browser).
+2. Can Eric upload files to `/rool-drive/Applications/` directly, without using Rool's assistant?
+3. All **TBD (Eric)** values above.
+4. Should monsters show their intent (Into the Breach-style)? Not adopted; revisit after the prototype.
+5. Final launch dungeon list (one or two per launch element?).
+
+---
+
+## 19. Roadmap
+
+| Phase | Goal |
+|---|---|
+| 0 | Sandbox harness + phone probe; rules doc in the repo |
+| 1 | Core loop: one floor, movement, field of view, melee, one monster type, tap controls |
+| 2 | Light and glow system + per-tile lighting |
+| 3 | Interaction table: fire, cold, lightning, water |
+| 4 | Items, magic, consumables, identification |
+| 5 | Dungeon rules + first themed dungeon (Tomb of Bones) + run presets |
+| 6 | Saves (codes / PUT / browser storage) + daily seed + first Rool release |
+| 7+ | Leaderboards, more dungeons, monthly rotation |
+
+Each phase ends with a playtest before the next one starts.
