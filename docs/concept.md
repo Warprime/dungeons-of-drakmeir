@@ -74,6 +74,17 @@ A Short run is Act 1 → one Act 2 floor → Act 3.
 
 ---
 
+### Stairs, searching, score (locked 2026-12-12)
+- **Stairs go up and down.** The stairs refills (heal 50% of missing Health, quiver to full) happen **once per floor, on first arrival.** Monsters still don't respawn.
+- **Search:** standing still for a turn searches nearby tiles for secret doors, secret switches and traps. Bright light reveals more (radius **TBD**).
+- **Score:**
+  1. **Outcome first:** a victory (boss slain) always ranks above a death. Deaths are ranked by floor reached.
+  2. **Then Treasure (gold)** as the score within each outcome.
+  - On a **daily seed** every player gets the same layout and the same gold, so gold measures how much of the dungeon you dared to loot, not luck. Loot must be generated from the seed when the floor is created, not rolled when a monster dies.
+  - Free-play (random seed) runs have no ranking.
+  - Big treasure sits behind big risk: hazard rooms, set pieces, the boss hoard.
+  - Share line example: `The Black Warren · Standard · Troll slain · 540 gold`
+
 ## 5. Dungeons
 
 ### Structure
@@ -210,6 +221,13 @@ Wet, Burning, Frozen, Electrified, Steam (more later).
   - *Shock Spear:* chains through water and metal
 - **Rare named uniques** get 2–3 properties.
 - Item list, property list and drop rates are **TBD (Eric)**.
+
+### Equipment slots (locked 2026-12-12)
+Helmet · Body armor · Boots · Amulet · Ring × 2 · Left hand · Right hand
+
+- Two-handed weapons take both hands.
+- Helmet and boots add small Armor and Noise (values **TBD**).
+- Rings and amulets are the main home of magic items (Glow).
 
 ### Off-hand
 Light source, shield, or nothing (with a two-handed weapon). The trade-offs are covered in §6.
