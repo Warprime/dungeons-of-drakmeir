@@ -226,6 +226,7 @@ Wet, Burning, Frozen, Electrified, Steam (more later).
 Helmet · Body armor · Boots · Amulet · Ring × 2 · Left hand · Right hand
 
 - Two-handed weapons take both hands.
+- **Dual-wielding (proposal):** the off-hand weapon adds its **trait**, not its damage. Damage always comes from the main-hand weapon. Only light weapons (Dagger, Short Sword, Hand Axe) can go in the off-hand. Cost: no torch and no shield.
 - Helmet and boots add small Armor and Noise (values **TBD**).
 - Rings and amulets are the main home of magic items (Glow).
 
