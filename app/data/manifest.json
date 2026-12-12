@@ -10,5 +10,7 @@
   "interactions.json",
   "monsters.json",
   "bosses.json",
-  "dungeons/black-warren.json"
+  "dungeons/black-warren.json",
+  "terrain.json",
+  "visuals.json"
 ]

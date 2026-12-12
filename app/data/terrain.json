@@ -1,0 +1,21 @@
+{
+  "wall": {
+    "name": "Rock wall",
+    "blocksMove": true,
+    "blocksSight": true,
+    "material": "stone"
+  },
+  "floor": {
+    "name": "Cave floor",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "stone"
+  },
+  "stairs-down": {
+    "name": "Stairs down",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "stone",
+    "action": "descend"
+  }
+}

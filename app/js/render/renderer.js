@@ -1,0 +1,131 @@
+// Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
+// so input can convert taps to tiles. Look comes from data/visuals.json.
+
+import { EventBus } from '../core/event-bus.js';
+import { getCell, key, distance } from '../game/grid.js';
+
+export function createRenderer(canvas, visuals, maxDpr) {
+  const ctx = canvas.getContext('2d');
+  const tile = visuals.tileSize;
+  let state = null;
+  let preview = null;
+  let camera = { originX: 0, originY: 0, tile, cssWidth: 0, cssHeight: 0 };
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    camera.cssWidth = rect.width;
+    camera.cssHeight = rect.height;
+    draw();
+  }
+
+  function updateCamera() {
+    const { player } = state;
+    // Player tile centered in the view.
+    camera.originX = camera.cssWidth / 2 - (player.x + 0.5) * tile;
+    camera.originY = camera.cssHeight / 2 - (player.y + 0.5) * tile;
+    EventBus.emit('camera:changed', { ...camera });
+  }
+
+  function brightness(x, y) {
+    const { player } = state;
+    const d = distance(x, y, player.x, player.y);
+    const falloff = 1 - d / (player.lightRadius + 1);
+    return Math.max(visuals.light.minBrightness, falloff);
+  }
+
+  function drawGlyph(glyph, color, px, py, alpha = 1) {
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    ctx.fillText(glyph, px + tile / 2, py + tile / 2 + 1);
+    ctx.globalAlpha = 1;
+  }
+
+  function drawTerrain(cell, px, py, visible, light) {
+    const look = visuals.terrain[cell];
+    if (!look) return;
+    if (look.fill) {
+      ctx.globalAlpha = visible ? light : 1;
+      ctx.fillStyle = visible ? look.fill : look.memoryFill;
+      ctx.fillRect(px + 1, py + 1, tile - 2, tile - 2);
+      ctx.globalAlpha = 1;
+    } else if (look.glyph) {
+      drawGlyph(look.glyph, visible ? look.color : look.memoryColor, px, py, visible ? light : 1);
+    }
+    if (visible) {
+      ctx.globalAlpha = 0.12 * light;
+      ctx.fillStyle = visuals.light.tint;
+      ctx.fillRect(px, py, tile, tile);
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function drawMap() {
+    const { grid } = state;
+    const x0 = Math.max(0, Math.floor(-camera.originX / tile));
+    const y0 = Math.max(0, Math.floor(-camera.originY / tile));
+    const x1 = Math.min(grid.width - 1, Math.ceil((camera.cssWidth - camera.originX) / tile));
+    const y1 = Math.min(grid.height - 1, Math.ceil((camera.cssHeight - camera.originY) / tile));
+
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const k = key(x, y);
+        const visible = state.visible.has(k);
+        if (!visible && !state.memory.has(k)) continue;
+        const px = camera.originX + x * tile;
+        const py = camera.originY + y * tile;
+        drawTerrain(getCell(grid, x, y), px, py, visible, visible ? brightness(x, y) : 0);
+      }
+    }
+  }
+
+  function drawPreview() {
+    if (!preview || !preview.length) return;
+    ctx.fillStyle = visuals.pathPreview.color;
+    preview.forEach(([x, y], i) => {
+      const last = i === preview.length - 1;
+      const px = camera.originX + x * tile;
+      const py = camera.originY + y * tile;
+      if (last) {
+        ctx.strokeStyle = visuals.pathPreview.target;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
+      } else {
+        ctx.fillRect(px + tile * 0.4, py + tile * 0.4, tile * 0.2, tile * 0.2);
+      }
+    });
+  }
+
+  function drawActors() {
+    for (const m of state.monsters) {
+      if (!state.visible.has(key(m.x, m.y))) continue;
+      const look = visuals.actors[m.type];
+      drawGlyph(look.glyph, look.color, camera.originX + m.x * tile, camera.originY + m.y * tile);
+    }
+    const p = visuals.actors.player;
+    drawGlyph(p.glyph, p.color, camera.originX + state.player.x * tile, camera.originY + state.player.y * tile);
+  }
+
+  function draw() {
+    ctx.fillStyle = visuals.background;
+    ctx.fillRect(0, 0, camera.cssWidth, camera.cssHeight);
+    if (!state) return;
+    updateCamera();
+    ctx.font = visuals.font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    drawMap();
+    drawPreview();
+    drawActors();
+  }
+
+  EventBus.on('state:changed', (s) => { state = s; draw(); });
+  EventBus.on('preview:changed', (p) => { preview = p; draw(); });
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+
+  return { draw };
+}

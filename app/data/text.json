@@ -4,5 +4,30 @@
   "tapToBegin": "Tap to begin",
   "loadFailed": "Some game data failed to load",
   "bootReport": "Boot report",
-  "phase": "Phase 0 \u2014 engine skeleton"
+  "phase": "Phase 1 — core loop",
+  "hud": {
+    "health": "HP",
+    "damage": "DMG",
+    "armor": "ARM",
+    "glow": "GLOW",
+    "floor": "F"
+  },
+  "actions": {
+    "wait": "Wait",
+    "descend": "Descend"
+  },
+  "log": {
+    "playerHits": "You hit the {target} for {damage}.",
+    "playerKills": "You kill the {target}.",
+    "monsterHits": "The {attacker} hits you for {damage}.",
+    "monsterNotices": "A {monster} notices you.",
+    "descend": "You descend to floor {floor}.",
+    "recover": "You catch your breath (+{amount} HP).",
+    "welcome": "The Black Warren. Your torch is all the light there is."
+  },
+  "death": {
+    "title": "You died",
+    "detail": "Floor {floor}, killed by a {killer}.",
+    "restart": "Try again"
+  }
 }

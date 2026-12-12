@@ -60,3 +60,55 @@ html, body {
 .boot-report { text-align: left; white-space: pre-wrap; user-select: text; -webkit-user-select: text; }
 
 @keyframes flicker { from { opacity: 0.55; } to { opacity: 1; } }
+
+/* ---------- Game screen ---------- */
+.game-screen {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.hud {
+  padding: 6px 8px;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  border-bottom: 1px solid #222;
+}
+.hud.low { color: #ff6b5a; }
+.map-wrap { position: relative; flex: 1; min-height: 0; }
+.map { width: 100%; height: 100%; display: block; touch-action: none; }
+.log {
+  min-height: 2.6em;
+  padding: 4px 8px;
+  font-size: 12px;
+  line-height: 1.3em;
+  color: var(--dim);
+  border-top: 1px solid #222;
+}
+.log .new { color: var(--ink); }
+.actions { display: flex; gap: 8px; padding: 6px 8px 8px; }
+.actions button, .death button {
+  flex: 1;
+  min-height: 44px;
+  font: inherit;
+  color: var(--ink);
+  background: #1c1a22;
+  border: 1px solid #3a3542;
+  border-radius: 6px;
+}
+.actions button:disabled { opacity: 0.35; }
+.death {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(11, 10, 15, 0.85);
+  text-align: center;
+}
+.death h2 { margin: 0; color: #ff6b5a; }
+.death button { flex: 0; min-width: 160px; }
+.hidden { display: none; }

@@ -1,0 +1,41 @@
+{
+  "_note": "Phase 1 placeholder look: grey blocks for walls, ASCII for characters.",
+  "tileSize": 32,
+  "font": "bold 24px ui-monospace, Menlo, Consolas, monospace",
+  "background": "#0b0a0f",
+  "terrain": {
+    "wall": {
+      "fill": "#6b6b72",
+      "memoryFill": "#2a2a30"
+    },
+    "floor": {
+      "glyph": "\u00b7",
+      "color": "#8a7f6a",
+      "memoryColor": "#2e2b26"
+    },
+    "stairs-down": {
+      "glyph": ">",
+      "color": "#f0e6c8",
+      "memoryColor": "#4a4538"
+    }
+  },
+  "actors": {
+    "player": {
+      "glyph": "@",
+      "color": "#ffffff"
+    },
+    "goblin": {
+      "glyph": "g",
+      "color": "#6fcf5a"
+    }
+  },
+  "light": {
+    "tint": "#f0a040",
+    "minBrightness": 0.35
+  },
+  "pathPreview": {
+    "color": "rgba(240,160,64,0.35)",
+    "target": "rgba(240,160,64,0.8)"
+  },
+  "travelStepMs": 70
+}

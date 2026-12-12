@@ -5,6 +5,10 @@ import { loadGameData } from './core/data-loader.js';
 import { detectPlatform } from './core/platform.js';
 import { dailySeed } from './core/rng.js';
 import { showTitleScreen, showLoadError } from './ui/title-screen.js';
+import { buildGameScreen } from './ui/game-screen.js';
+import { createRenderer } from './render/renderer.js';
+import { createInput } from './ui/input.js';
+import { createGame } from './game/game.js';
 
 const root = document.getElementById('game');
 const FALLBACK_ERROR = 'Data failed to load'; // shown only if text.json itself is missing
@@ -23,7 +27,17 @@ EventBus.on('data:loaded', ({ data, files }) => {
     audio: null,
   };
   showTitleScreen(root, state);
+  EventBus.once('title:start', () => startGame(state));
   window.__drakmeirBoot = { ok: true, files: files.length, host: state.platform.host };
 });
+
+function startGame({ data, seed }) {
+  const { canvas } = buildGameScreen(root, data.text);
+  createRenderer(canvas, data.visuals, data.config.viewport.maxDevicePixelRatio);
+  createInput(canvas, data.visuals);
+  const game = createGame(data, seed);
+  game.start();
+  window.__drakmeirGame = game; // dev/testing hook
+}
 
 loadGameData();
