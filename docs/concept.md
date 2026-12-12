@@ -271,7 +271,7 @@ Light source, shield, or nothing (with a two-handed weapon). The trade-offs are 
 - **All healing harms undead.**
 - Creatures, hazards, traps and bosses: see `docs/creatures.md`.
 
-- **Curses are mild and removable.** A curse never ends a run by itself.
+- **Curses (locked 2026-12-12): drawbacks attached to otherwise good items**, e.g. a +2 sword that also adds +2 Noise, or armor that lowers your Glow. Nothing gets stuck to you; once identified it's a visible trade-off the player can choose to accept. Specific curse list **TBD**. A curse never ends a run by itself.
 - Potion list and effects are **TBD (Eric)**.
 
 ---
