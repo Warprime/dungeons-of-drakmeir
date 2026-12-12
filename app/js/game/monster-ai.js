@@ -1,63 +1,162 @@
-// Phase 1 monster behavior: idle until the player is detected, then chase and attack.
-// Detection radius = player Glow × 2 + armor Noise (docs/balance.md §1). Monsters need line of sight.
+// Monster behavior. Detection radius = player Glow × 2 + armor Noise (docs/balance.md §1);
+// monsters need line of sight. Behaviors come from monsters.json:
+//   sleeper (bear) · erratic + flees bright light (bat) · ranged (slinger) · webShot (spider)
+//   disguised (mimic) · light-averse idling (rats, spiders) · roomBound bosses (troll, 2×2)
+// Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal.
 
-import { chebyshev, key } from './grid.js';
+import { key, DIRS_8 } from './grid.js';
 import { findPath } from './pathing.js';
 import { canEnter, isDangerous } from './movement.js';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js';
 
 const isPassable = canEnter;
 
-function occupied(state, x, y, self) {
-  if (state.player.x === x && state.player.y === y) return true;
-  return state.monsters.some((m) => m !== self && m.hp > 0 && m.x === x && m.y === y);
+function playerOn(state, x, y) {
+  return state.player.x === x && state.player.y === y;
 }
 
-function stepToward(state, monster, tx, ty) {
+function blockedFor(state, self, x, y) {
+  if (playerOn(state, x, y)) return true;
+  return state.monsters.some((m) => m !== self && m.hp > 0 && occupies(m, x, y));
+}
+
+function inRoom(room, x, y) {
+  return x >= room.x0 && x <= room.x1 && y >= room.y0 && y <= room.y1;
+}
+
+// Can this creature stand with its top-left at (x, y)?
+function fits(state, m, x, y) {
+  const s = sizeOf(m);
+  for (let dy = 0; dy < s; dy++) {
+    for (let dx = 0; dx < s; dx++) {
+      const tx = x + dx;
+      const ty = y + dy;
+      if (!canEnter(state, tx, ty) || blockedFor(state, m, tx, ty)) return false;
+      if (m.room && !inRoom(m.room, tx, ty)) return false;
+    }
+  }
+  return true;
+}
+
+function moveTo(state, m, x, y) {
+  m.x = x;
+  m.y = y;
+  m.held = state.terrain[state.grid.cells[y * state.grid.width + x]].holdsTurns ?? 0;
+}
+
+function stepToward(state, m, tx, ty) {
+  if (sizeOf(m) > 1) { stepBig(state, m, tx, ty); return; }
   const isGoal = (x, y) => x === tx && y === ty;
-  const open = (x, y) => canEnter(state, x, y) && (!occupied(state, x, y, monster) || isGoal(x, y));
+  const open = (x, y) => canEnter(state, x, y) && (isGoal(x, y) || fits(state, m, x, y));
   // Prefer a route around fire; walk through it only if there is no other way.
-  let path = findPath(monster.x, monster.y, tx, ty, (x, y) => open(x, y) && !isDangerous(state, x, y));
-  if (!path.length) path = findPath(monster.x, monster.y, tx, ty, open);
+  let path = findPath(m.x, m.y, tx, ty, (x, y) => open(x, y) && !isDangerous(state, x, y));
+  if (!path.length) path = findPath(m.x, m.y, tx, ty, open);
   if (!path.length) return;
   const [nx, ny] = path[0];
-  if (!occupied(state, nx, ny, monster)) {
-    monster.x = nx;
-    monster.y = ny;
-    monster.held = state.terrain[state.grid.cells[ny * state.grid.width + nx]].holdsTurns ?? 0;
-  }
+  if (fits(state, m, nx, ny)) moveTo(state, m, nx, ny);
 }
 
-// Returns a list of events: { type: 'notice' | 'attack', monster }
-export function runMonsterTurn(state, monster, vision) {
+// Big creatures take the single step that brings them closest to the target.
+function stepBig(state, m, tx, ty) {
+  let best = null;
+  let bestDist = distanceTo(m, tx, ty);
+  for (const [dx, dy] of DIRS_8) {
+    if (!fits(state, m, m.x + dx, m.y + dy)) continue;
+    const d = distanceTo({ ...m, x: m.x + dx, y: m.y + dy }, tx, ty);
+    if (d < bestDist) { bestDist = d; best = [m.x + dx, m.y + dy]; }
+  }
+  if (best) moveTo(state, m, best[0], best[1]);
+}
+
+const brightnessAt = (state, x, y) => state.light?.get(key(x, y))?.brightness ?? 0;
+
+function stepAwayFromLight(state, m, rng) {
+  const here = brightnessAt(state, m.x, m.y);
+  const options = DIRS_8.map(([dx, dy]) => [m.x + dx, m.y + dy])
+    .filter(([x, y]) => fits(state, m, x, y) && brightnessAt(state, x, y) < here);
+  if (options.length) { const [x, y] = rng.pick(options); moveTo(state, m, x, y); }
+}
+
+function randomStep(state, m, rng) {
+  const options = DIRS_8.map(([dx, dy]) => [m.x + dx, m.y + dy]).filter(([x, y]) => fits(state, m, x, y));
+  if (options.length) { const [x, y] = rng.pick(options); moveTo(state, m, x, y); }
+}
+
+export function runMonsterTurn(state, m, vision, def, rng) {
   const events = [];
-  if (monster.held > 0) { monster.held -= 1; return events; }
+  if (m.cooldown > 0) m.cooldown -= 1;
+  if (m.held > 0) { m.held -= 1; return events; }
   const { player } = state;
-  const sees = vision.canSee(monster.x, monster.y, player.x, player.y, player.detection);
+  const dist = distanceTo(m, player.x, player.y);
 
+  // Mimic: an item on the floor until you're next to it.
+  if (m.disguised) {
+    if (dist === 1) {
+      m.disguised = false;
+      m.aware = true;
+      m.lastKnown = [player.x, player.y];
+      events.push({ type: 'reveal', monster: m });
+    }
+    return events;
+  }
+
+  // Sleeping bear: wakes when your light reaches it or you get close.
+  if (m.asleep) {
+    const lit = state.visible?.has(key(m.x, m.y)) && brightnessAt(state, m.x, m.y) > 0;
+    if (lit || dist <= (def.wakeNoiseRadius ?? 2) + (player.stats.noise ?? 0)) {
+      m.asleep = false;
+      m.aware = true;
+      m.lastKnown = [player.x, player.y];
+      events.push({ type: 'wake', monster: m });
+    }
+    return events;
+  }
+
+  // Big creatures sense you anywhere in their lair.
+  const sees = vision.canSee(m.x, m.y, player.x, player.y, player.detection)
+    || (m.room && inRoom(m.room, player.x, player.y));
   if (sees) {
-    if (!monster.aware) events.push({ type: 'notice', monster });
-    monster.aware = true;
-    monster.lastKnown = [player.x, player.y];
+    if (!m.aware) events.push({ type: 'notice', monster: m });
+    m.aware = true;
+    m.lastKnown = [player.x, player.y];
   }
-  if (!monster.aware) return events;
 
-  if (chebyshev(monster.x, monster.y, player.x, player.y) === 1) {
-    events.push({ type: 'attack', monster });
+  if (!m.aware) {
+    // Light-averse creatures drift out of the light while they're idle.
+    if (def.light === 'averse' && brightnessAt(state, m.x, m.y) > 0.3) stepAwayFromLight(state, m, rng);
     return events;
   }
 
-  const [tx, ty] = monster.lastKnown;
-  if (monster.x === tx && monster.y === ty) {
-    monster.aware = false; // lost the trail
-    monster.lastKnown = null;
+  if (dist === 1) { events.push({ type: 'attack', monster: m }); return events; }
+
+  // Bats: flee bright light, and flutter about.
+  if (def.fleesBrightLight && brightnessAt(state, m.x, m.y) >= def.fleeBrightness) {
+    stepAwayFromLight(state, m, rng);
     return events;
   }
-  stepToward(state, monster, tx, ty);
+  if (def.erraticChance && rng.chance(def.erraticChance)) { randomStep(state, m, rng); return events; }
+
+  // Ranged attackers and web-spitters act from a distance when they can see you.
+  const reach = Math.max(def.range ?? 0, def.webShot?.range ?? 0);
+  const inSight = reach > 0 && vision.canSee(m.x, m.y, player.x, player.y, reach);
+  if (def.behavior === 'ranged' && inSight && dist <= def.range) {
+    events.push({ type: 'ranged', monster: m });
+    return events;
+  }
+  if (def.webShot && inSight && dist <= def.webShot.range && !m.cooldown && !player.held) {
+    m.cooldown = def.webShot.cooldown;
+    events.push({ type: 'web', monster: m });
+    return events;
+  }
+
+  const [tx, ty] = m.lastKnown;
+  if (occupies(m, tx, ty) && !sees) {
+    m.aware = false; // lost the trail
+    m.lastKnown = null;
+    return events;
+  }
+  stepToward(state, m, tx, ty);
   return events;
 }
 
-export function monsterAt(state, x, y) {
-  return state.monsters.find((m) => m.hp > 0 && m.x === x && m.y === y) ?? null;
-}
-
-export { isPassable, key };
+export { isPassable, key, monsterAt };

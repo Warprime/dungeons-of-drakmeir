@@ -20,6 +20,13 @@
       "suppressTurns": 5
     },
     "material": "flesh",
-    "knockback": "immune"
+    "knockback": "immune",
+    "lair": {
+      "width": 9,
+      "height": 7,
+      "braziers": 4,
+      "oilPatches": 2
+    },
+    "glyphScale": 2
   }
 ]

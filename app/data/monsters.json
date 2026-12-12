@@ -30,7 +30,9 @@
     "light": "averse",
     "behavior": "erratic-flight",
     "fleesBrightLight": true,
-    "material": "flesh"
+    "material": "flesh",
+    "erraticChance": 0.5,
+    "fleeBrightness": 0.6
   },
   {
     "id": "goblin",
@@ -90,10 +92,16 @@
     "light": "averse",
     "behavior": "melee",
     "webShot": {
-      "holdTurns": 2
+      "holdTurns": 2,
+      "range": 4,
+      "cooldown": 5
     },
     "leavesWebs": true,
-    "material": "flesh"
+    "material": "flesh",
+    "websAroundLair": [
+      2,
+      3
+    ]
   },
   {
     "id": "bear",
@@ -112,7 +120,9 @@
       "light"
     ],
     "material": "flesh",
-    "knockback": "immune"
+    "knockback": "immune",
+    "asleep": true,
+    "wakeNoiseRadius": 2
   },
   {
     "id": "glass-ooze",
@@ -130,7 +140,8 @@
     "dropsSwallowedItems": true,
     "material": "ooze",
     "knockback": "immune",
-    "wanderingMonstrosity": true
+    "wanderingMonstrosity": true,
+    "visibleBrightness": 0.5
   },
   {
     "id": "mimic",
@@ -144,7 +155,7 @@
     "armor": 2,
     "light": "neutral",
     "behavior": "disguised",
-    "disguise": "chest",
+    "disguise": "item",
     "biteHoldTurns": 1,
     "material": "ooze",
     "knockback": "immune",
@@ -164,6 +175,7 @@
     "behavior": "melee",
     "paralyzeTurns": 2,
     "material": "flesh",
-    "wanderingMonstrosity": true
+    "wanderingMonstrosity": true,
+    "paralyzeCooldown": 4
   }
 ]

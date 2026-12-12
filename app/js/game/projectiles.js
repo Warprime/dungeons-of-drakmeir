@@ -21,7 +21,7 @@ export function line(x0, y0, x1, y1) {
   return points;
 }
 
-const monsterAt = (state, x, y) => state.monsters.find((m) => m.hp > 0 && m.x === x && m.y === y) ?? null;
+import { monsterAt } from './creatures.js';
 
 // Traces a projectile from the player toward (tx, ty).
 // opts: { range, pierce, intoWalls }

@@ -4,7 +4,7 @@
   "tapToBegin": "Tap to begin",
   "loadFailed": "Some game data failed to load",
   "bootReport": "Boot report",
-  "phase": "Phase 4b — magic & ranged",
+  "phase": "Phase 5a — the Warren lives",
   "hud": {
     "health": "HP",
     "damage": "DMG",
@@ -12,7 +12,8 @@
     "glow": "GLOW",
     "floor": "F",
     "gold": "G",
-    "ammo": "AMMO"
+    "ammo": "AMMO",
+    "floorOf": "F{floor}/{total}"
   },
   "actions": {
     "wait": "Wait",
@@ -83,7 +84,18 @@
     "pickupAmmo": "You pick up {count} {ammo}.",
     "outOfRange": "Out of range.",
     "noLine": "No clear line of fire.",
-    "aimHint": "Tap a target, then tap it again to confirm."
+    "aimHint": "Tap a target, then tap it again to confirm.",
+    "slingHits": "A sling stone from the {monster} hits you for {damage}.",
+    "webbed": "The {monster} spits a web. You're stuck!",
+    "paralyzed": "The {monster}'s bite numbs you. You can't move!",
+    "bitten": "The {monster} clamps onto you!",
+    "wakes": "The {monster} wakes up!",
+    "mimicReveal": "The {item} sprouts teeth. It's a Mimic!",
+    "bossRoom": "A foul stench. Something huge breathes in the dark ahead.",
+    "trollRegen": "The {monster}'s wounds knit closed (+{amount}).",
+    "trollBurned": "The {monster}'s burns won't heal!",
+    "finalFloor": "The bottom of the Warren. There's no way further down.",
+    "monsterBurns": "The {monster} burns."
   },
   "death": {
     "title": "You died",
@@ -196,5 +208,24 @@
   "ammoNames": {
     "arrow": "arrows",
     "bolt": "bolts"
+  },
+  "runLength": {
+    "prompt": "Choose your delve",
+    "short": "Short",
+    "standard": "Standard",
+    "long": "Long",
+    "floors": "{n} floors"
+  },
+  "victory": {
+    "title": "Victory!",
+    "detail": "You slew the {boss} on floor {floor}.",
+    "gold": "{gold} gold",
+    "again": "Play again",
+    "copy": "Copy result",
+    "copied": "Copied!"
+  },
+  "share": {
+    "win": "{dungeon} · {length} · {boss} slain · {gold} gold",
+    "loss": "{dungeon} · {length} · died on floor {floor} · {gold} gold"
   }
 }

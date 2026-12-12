@@ -1,6 +1,7 @@
 // Title screen + Phase 0 boot report. All text comes from data/text.json.
 
 import { EventBus } from '../core/event-bus.js';
+import { format } from '../util/format.js';
 import { unlockAudio, playBlip } from '../core/audio.js';
 
 function el(tag, className, text) {
@@ -31,10 +32,20 @@ export function showTitleScreen(root, state) {
   root.replaceChildren();
 
   const screen = el('div', 'title-screen');
+  // Run length: Short / Standard / Long (floors from config.runPresets).
+  const choices = el('div', 'run-choices');
+  for (const preset of Object.keys(state.data.config.runPresets)) {
+    const b = el('button', 'run-choice');
+    b.dataset.preset = preset;
+    b.append(el('span', 'run-name', text.runLength[preset]),
+      el('span', 'run-floors', format(text.runLength.floors, { n: state.data.config.runPresets[preset] })));
+    choices.append(b);
+  }
   screen.append(
     el('h1', 'title', text.title),
     el('p', 'subtitle', text.subtitle),
-    el('p', 'tap-prompt', text.tapToBegin),
+    el('p', 'tap-prompt', text.runLength.prompt),
+    choices,
   );
 
   const report = el('pre', 'boot-report');
@@ -48,13 +59,14 @@ export function showTitleScreen(root, state) {
 
   EventBus.on('audio:state', (audio) => { state.audio = audio; render(); });
 
-  screen.addEventListener('pointerdown', (event) => {
-    if (event.target.closest('.report-box')) return;
+  choices.addEventListener('click', (event) => {
+    const button = event.target.closest('.run-choice');
+    if (!button || screen.classList.contains('started')) return;
     // Never let audio block the game: if the browser holds audio back, play on in silence.
     unlockAudio().then(playBlip).catch(() => {});
     screen.classList.add('started');
-    EventBus.emit('title:start');
-  }, { once: false });
+    EventBus.emit('title:start', { preset: button.dataset.preset });
+  });
 }
 
 export function showLoadError(root, message, errors) {

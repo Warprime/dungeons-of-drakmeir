@@ -342,14 +342,37 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData) {
     }
   }
 
+  // A 2×2 boss: one glyph spanning its whole footprint.
+  function drawBig(look, m, dx, dy, size) {
+    const cell = lightAt(m.x, m.y) ?? lightAt(m.x + 1, m.y + 1);
+    const lit = Math.max(visuals.light.actorMinBrightness, cell?.brightness ?? 0);
+    const color = cell ? mixColor(look.color, cell.rgb, visuals.light.actorTintStrength) : look.color;
+    ctx.font = fontAt(tile * visuals.fontScale * size);
+    ctx.globalAlpha = lit;
+    ctx.fillStyle = color;
+    ctx.fillText(look.glyph, camera.originX + dx * tile + (tile * size) / 2, camera.originY + dy * tile + (tile * size) / 2 + 2);
+    ctx.globalAlpha = 1;
+    ctx.font = mainFont;
+  }
+
   function drawActors() {
     drawItems();
     for (const g of state.groundLights) {
       if (state.visible.has(key(g.x, g.y))) drawLit(visuals.groundLights[g.source], g.x, g.y);
     }
     for (const m of state.monsters) {
-      if (!state.visible.has(key(m.x, m.y))) continue;
+      if (m.hidden) continue; // Glass Ooze in poor light
+      const size = m.size ?? 1;
+      const seen = size > 1
+        ? [0, 1].some((ox) => [0, 1].some((oy) => state.visible.has(key(m.x + ox, m.y + oy))))
+        : state.visible.has(key(m.x, m.y));
+      if (!seen) continue;
       const [dx, dy] = displayPos(m.id, m.x, m.y);
+      if (m.disguised) { // Mimic looks like the item it pretends to be
+        drawLit(visuals.items[itemKind({ id: m.disguiseItem })] ?? visuals.items.weapon, m.x, m.y);
+        continue;
+      }
+      if (size > 1) { drawBig(visuals.actors[m.type], m, dx, dy, size); continue; }
       drawLit(visuals.actors[m.type], m.x, m.y, undefined, dx, dy, m.type);
     }
     const [px, py] = displayPos('player', state.player.x, state.player.y);

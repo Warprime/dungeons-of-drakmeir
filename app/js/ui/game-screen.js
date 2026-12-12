@@ -4,6 +4,7 @@ import { EventBus } from '../core/event-bus.js';
 import { format } from '../util/format.js';
 import { getCell, key } from '../game/grid.js';
 import { itemName } from '../game/items.js';
+import { monsterAt } from '../game/creatures.js';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -32,8 +33,10 @@ function inspectLines(state, data, x, y) {
   }
   if (state.player.x === x && state.player.y === y) lines.unshift(text.inspect.you);
   if (state.visible.has(k)) {
-    const monster = state.monsters.find((m) => m.x === x && m.y === y);
-    if (monster) {
+    const monster = monsterAt(state, x, y);
+    if (monster?.disguised) {
+      lines.splice(1, 0, format(text.inspect.item, { item: data.catalog.get(monster.disguiseItem)?.name ?? '?' }));
+    } else if (monster && !monster.hidden) {
       const def = data.monsters.find((d) => d.id === monster.type);
       lines.unshift(`${def.name} — ${format(text.inspect.hp, { hp: monster.hp, max: monster.maxHp })}`);
     }
@@ -138,7 +141,7 @@ export function buildGameScreen(root, data) {
       : `${player.quiver[r.ammo] ?? 0}${player.stats.rangedItem?.unloaded ? '*' : ''}`;
     hud.textContent = [
       `${h.health} ${Math.max(0, player.hp)}/${player.maxHp}`, `${h.damage} ${lo}–${hi}`, `${h.armor} ${player.stats.armor}`,
-      `${h.glow} ${player.glow}`, ammo !== null ? `${h.ammo} ${ammo}` : null, `${h.gold} ${player.gold}`, `${h.floor}${run.floor}`,
+      `${h.glow} ${player.glow}`, ammo !== null ? `${h.ammo} ${ammo}` : null, `${h.gold} ${player.gold}`, format(h.floorOf, { floor: run.floor, total: run.totalFloors }),
     ].filter(Boolean).join('  ');
     hud.classList.toggle('low', player.hp <= player.maxHp / 3);
     const cell = getCell(state.grid, player.x, player.y);
@@ -147,15 +150,40 @@ export function buildGameScreen(root, data) {
     if (!state.dead) death.classList.add('hidden');
   });
 
-  EventBus.on('player:died', ({ floor, killer }) => {
-    const restart = el('button', null, text.death.restart);
-    restart.addEventListener('click', () => EventBus.emit('run:restart'));
-    death.replaceChildren(
-      el('h2', null, text.death.title),
-      el('p', null, format(text.death.detail, { floor, killer })),
-      restart,
-    );
+  // Result line with a Copy button (execCommand works in the Rool sandbox; the text is also selectable).
+  function shareBlock(share) {
+    const box = el('div', 'share');
+    const line = el('textarea', 'share-line');
+    line.value = share;
+    line.readOnly = true;
+    line.rows = 2;
+    const copy = el('button', null, text.victory.copy);
+    copy.addEventListener('click', () => {
+      line.focus();
+      line.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+      if (ok) copy.textContent = text.victory.copied;
+    });
+    box.append(line, copy);
+    return box;
+  }
+
+  function endScreen(title, detail, share, againLabel, won) {
+    const again = el('button', null, againLabel);
+    again.addEventListener('click', () => EventBus.emit('run:restart'));
+    const heading = el('h2', won ? 'won' : null, title);
+    death.replaceChildren(heading, el('p', null, detail), shareBlock(share), again);
     death.classList.remove('hidden');
+  }
+
+  EventBus.on('player:died', ({ floor, killer, share }) => {
+    endScreen(text.death.title, format(text.death.detail, { floor, killer }), share, text.death.restart, false);
+  });
+
+  EventBus.on('player:won', ({ floor, boss, gold, share }) => {
+    const detail = `${format(text.victory.detail, { boss, floor })} ${format(text.victory.gold, { gold })}`;
+    endScreen(text.victory.title, detail, share, text.victory.again, true);
   });
 
   return { canvas, mapWrap };

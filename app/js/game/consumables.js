@@ -4,6 +4,7 @@
 
 import { itemName, isUnknown } from './items.js';
 import { trace } from './projectiles.js';
+import { monsterAt } from './creatures.js';
 import { getCell, key, DIRS_8 } from './grid.js';
 
 const isUndead = (def) => def.family === 'undead';
@@ -62,7 +63,7 @@ export function throwItem(ctx, uid, x, y) {
 
   const [ix, iy] = shot.impact;
   const t = def.throw;
-  const target = state.monsters.find((m) => m.hp > 0 && m.x === ix && m.y === iy);
+  const target = monsterAt(state, ix, iy);
   if (target) target.aware = true;
 
   if (target && (t.heal || t.healPerTurn)) {
@@ -84,11 +85,12 @@ export function throwItem(ctx, uid, x, y) {
   }
   if (t.fireBurst) {
     const tiles = [[ix, iy], ...DIRS_8.map(([dx, dy]) => [ix + dx, iy + dy])];
+    const struck = new Set(); // a big creature is hit once, not once per tile
     for (const [fx, fy] of tiles) {
       if (getCell(state.grid, fx, fy) === null || state.terrain[getCell(state.grid, fx, fy)].blocksSight) continue;
       ctx.applyElement('fire', fx, fy);
-      const m = state.monsters.find((o) => o.hp > 0 && o.x === fx && o.y === fy);
-      if (m) hurtMonster(ctx, m, t.damage, text.log.boltHits);
+      const m = monsterAt(state, fx, fy);
+      if (m && !struck.has(m)) { struck.add(m); ctx.markBurned(m); hurtMonster(ctx, m, t.damage, text.log.boltHits); }
       if (state.player.x === fx && state.player.y === fy) ctx.damagePlayer(t.damage, text.death.fire);
     }
   }

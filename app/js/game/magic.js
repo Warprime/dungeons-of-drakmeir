@@ -6,9 +6,7 @@ import { itemName } from './items.js';
 import { rollDamage, applyArmor } from './combat.js';
 import { getCell, key } from './grid.js';
 
-function monsterAt(state, x, y) {
-  return state.monsters.find((m) => m.hp > 0 && m.x === x && m.y === y) ?? null;
-}
+import { monsterAt } from './creatures.js';
 
 // ---------- wands & staffs ----------
 
@@ -46,6 +44,7 @@ export function zap(ctx, uid, x, y) {
     const mdef = ctx.monsterDef(target);
     target.hp -= def.damage; // magic ignores armor
     target.aware = true;
+    if (def.element === 'fire') ctx.markBurned(target);
     if (target.hp <= 0) ctx.killMonster(target, text.log.playerKills);
     else {
       log(text.log.boltHits, { monster: mdef.name, damage: def.damage });

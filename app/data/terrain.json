@@ -98,5 +98,12 @@
     "blocksMove": false,
     "blocksSight": false,
     "material": "stone"
+  },
+  "brazier": {
+    "name": "Brazier",
+    "blocksMove": true,
+    "blocksSight": false,
+    "material": "metal",
+    "light": "brazier"
   }
 }

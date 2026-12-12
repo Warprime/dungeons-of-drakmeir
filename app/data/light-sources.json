@@ -39,5 +39,12 @@
     "shape": "radial",
     "color": "#e6f2a0",
     "droppedBurnTurns": 30
+  },
+  {
+    "id": "brazier",
+    "name": "Brazier",
+    "glow": 3,
+    "shape": "radial",
+    "color": "#ff9a40"
   }
 ]

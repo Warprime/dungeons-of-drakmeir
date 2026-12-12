@@ -156,3 +156,18 @@ html, body {
 .pack-detail { margin: 6px 0 0; font-size: 12px; color: var(--dim); line-height: 1.4; }
 .pack-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
 .actions button { padding: 0 4px; }
+
+/* ---------- Title run choices & end screens ---------- */
+.run-choices { display: flex; gap: 8px; margin-top: 0.5rem; flex-wrap: wrap; justify-content: center; }
+.run-choice {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 92px; min-height: 56px;
+  padding: 6px 10px; font: inherit; color: var(--ink); background: #1c1a22; border: 1px solid #3a3542; border-radius: 6px;
+}
+.run-choice .run-name { color: var(--torch); }
+.run-choice .run-floors { font-size: 11px; color: var(--dim); }
+.death h2.won { color: var(--torch); }
+.share { display: flex; flex-direction: column; gap: 6px; width: min(300px, 90%); }
+.share-line {
+  font: inherit; font-size: 12px; color: var(--ink); background: #15131a; border: 1px solid #3a3542; border-radius: 6px;
+  padding: 6px; resize: none; user-select: text; -webkit-user-select: text;
+}

@@ -6,6 +6,7 @@
 import { getCell, key } from './grid.js';
 import { rollDamage, applyArmor } from './combat.js';
 import { canEnter } from './movement.js';
+import { monsterAt, distanceTo } from './creatures.js';
 
 const sign = (n) => Math.sign(n);
 
@@ -28,7 +29,7 @@ function isHarmful(state, config, x, y) {
 
 function creatureAt(state, x, y) {
   if (state.player.x === x && state.player.y === y) return 'you';
-  return state.monsters.find((m) => m.hp > 0 && m.x === x && m.y === y) ?? null;
+  return monsterAt(state, x, y);
 }
 
 // What a blunt hit would do to this monster from this direction.
@@ -119,12 +120,12 @@ export function playerAttack(ctx, target) {
 
   hitMonster(ctx, target, raw, { primary: true, dx, dy });
 
-  if (stats.traits.has('cleave') && Math.max(Math.abs(target.x - player.x), Math.abs(target.y - player.y)) === 1) {
+  if (stats.traits.has('cleave') && distanceTo(target, player.x, player.y) === 1) {
     // The two tiles beside the target that are also next to the player.
     const sides = dx !== 0 && dy !== 0 ? [[dx, 0], [0, dy]] : [[dx - dy, dy + dx], [dx + dy, dy - dx]].map(([a, b]) => [sign(a), sign(b)]);
     let extra = 0;
     for (const [sx, sy] of sides) {
-      const m = state.monsters.find((o) => o.hp > 0 && o.x === player.x + sx && o.y === player.y + sy);
+      const m = monsterAt(state, player.x + sx, player.y + sy);
       if (m) { hitMonster(ctx, m, raw, { primary: false, dx: sx, dy: sy }); extra += 1; }
     }
     if (extra) ctx.log(ctx.text.log.cleave, { count: extra });

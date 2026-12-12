@@ -9,6 +9,7 @@ import { generateFloor } from './floor-gen.js';
 import { createVision } from './vision.js';
 import { rollDamage, applyArmor } from './combat.js';
 import { runMonsterTurn, monsterAt, isPassable } from './monster-ai.js';
+import { tilesOf, isVisible, distanceTo } from './creatures.js';
 import { getCell, key } from './grid.js';
 import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js';
 import { createEnvironment } from './environment.js';
@@ -23,6 +24,8 @@ import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js';
 export function createGame(data, runSeed) {
   const { config, text } = data;
   const dungeon = data.dungeons.blackWarren;
+  // Bosses are monsters too (same lookup everywhere).
+  for (const boss of data.bosses) if (!data.monsters.some((m) => m.id === boss.id)) data.monsters.push(boss);
   const catalog = buildCatalog(data);
   const factory = createItemFactory();
   const eqConfig = { offHandAllowed: data.weapons.offHandAllowed, backpackSize: config.inventory.backpackSize };
@@ -47,7 +50,7 @@ export function createGame(data, runSeed) {
 
   // Context handed to combat and inventory helpers.
   const ctx = () => ({
-    state, data, catalog, eqConfig, text, log, refreshStats, killMonster, rng: state.combatRng,
+    state, data, catalog, eqConfig, text, log, refreshStats, killMonster, markBurned, rng: state.combatRng,
     env, applyElement, damagePlayer, monsterDef,
     onPickup: () => refillQuiver(true),
   });
@@ -66,7 +69,7 @@ export function createGame(data, runSeed) {
     state.knockbackPreview = [];
     if (!player.stats.traits.has('knockback')) return;
     for (const m of state.monsters) {
-      if (m.hp <= 0 || chebyshev(m.x, m.y, player.x, player.y) !== 1 || !state.visible.has(key(m.x, m.y))) continue;
+      if (m.hp <= 0 || distanceTo(m, player.x, player.y) !== 1 || !isVisible(state, m) || m.disguised) continue;
       const outcome = knockbackOutcome(state, data, m, Math.sign(m.x - player.x), Math.sign(m.y - player.y), player.stats.knockbackDistance);
       if (outcome) state.knockbackPreview.push({ id: m.id, x: m.x, y: m.y, ...outcome });
     }
@@ -87,6 +90,17 @@ export function createGame(data, runSeed) {
     updateLight();
     state.visible = computeVisible(state, vision, state.light, config);
     for (const k of state.visible.keys()) state.memory.add(k);
+    // Glass Ooze: only seen in good light.
+    for (const m of state.monsters) {
+      const def = monsterDef(m);
+      m.hidden = !!def.visibleBrightness && (state.light.get(key(m.x, m.y))?.brightness ?? 0) < def.visibleBrightness;
+    }
+    // Entering the lair.
+    if (state.lair && !state.lairAnnounced) {
+      const { x, y } = state.player;
+      const r = state.lair;
+      if (x >= r.x0 - 2 && x <= r.x1 + 2 && y >= r.y0 - 2 && y <= r.y1 + 2) { state.lairAnnounced = true; log(text.log.bossRoom); }
+    }
     updateKnockbackPreview();
     const newlySeen = visibleMonsterIds().some((id) => !before.has(id));
     if (newlySeen) EventBus.emit('travel:interrupt');
@@ -100,8 +114,12 @@ export function createGame(data, runSeed) {
   function enterFloor(number) {
     const floorRng = createRng(hashString(`${runSeed}:floor:${number}`));
     const floor = generateFloor({
-      config, dungeon, monsters: data.monsters, roster: dungeon.activeRoster, terrain: data.terrain, floorNumber: number,
+      config, dungeon, monsters: data.monsters, bosses: data.bosses, roster: dungeon.activeRoster, terrain: data.terrain,
+      floorNumber: number, totalFloors: state.run.totalFloors, wanderingAllowed: !state.run.wanderingSpawned,
     }, floorRng);
+    if (floor.wandering) state.run.wanderingSpawned = floor.wandering;
+    state.lair = floor.lair;
+    state.lairAnnounced = false;
     state.grid = floor.grid;
     state.monsters = floor.monsters;
     state.items = floor.loot.map((l) => (l.gold ? { x: l.x, y: l.y, gold: l.gold } : { x: l.x, y: l.y, item: newItem(factory, catalog, l.itemId) }));
@@ -116,12 +134,16 @@ export function createGame(data, runSeed) {
     state.envRng = createRng(hashString(`${runSeed}:env:${number}`));
     vision = createVision(state.grid, state.terrain, state.env);
     updateVisibility();
+    if (number === state.run.totalFloors) log(text.log.finalFloor);
   }
+
+  let preset = 'standard';
 
   function newRun() {
     EventBus.emit('run:starting'); // UI clears the old run before the new one logs anything
     state = {
-      run: { seed: runSeed, floor: 1, commands: [], turn: 0 },
+      run: { seed: runSeed, floor: 1, commands: [], turn: 0, preset, totalFloors: config.runPresets[preset] },
+      won: false,
       combatRng: createRng(hashString(`${runSeed}:combat`)),
       terrain: data.terrain,
       player: {
@@ -153,6 +175,15 @@ export function createGame(data, runSeed) {
     monster.hp = 0;
     log(template, { target: def.name, monster: def.name });
     dropCarriedLight(monster, def);
+    if (monster.boss) { state.won = true; state.bossName = def.name; }
+  }
+
+  // Fire damage stops regeneration (the Troll) for a while.
+  function markBurned(m) {
+    const def = monsterDef(m);
+    if (!def.regeneration) return;
+    if (!m.burned && isVisible(state, m)) log(text.log.trollBurned, { monster: def.name });
+    m.burned = data.elements.fire.suppressRegenTurns;
   }
 
   function damagePlayer(amount, killerName) {
@@ -179,12 +210,13 @@ export function createGame(data, runSeed) {
     for (const m of state.monsters) {
       if (m.hp <= 0) continue;
       let dmg = 0;
-      if (env.isBurning(state, m.x, m.y)) dmg += env.fireDamage;
-      if (shocked.has(key(m.x, m.y))) dmg += env.lightningDamage;
+      const tiles = tilesOf(m);
+      if (tiles.some(([tx, ty]) => env.isBurning(state, tx, ty))) { dmg += env.fireDamage; markBurned(m); }
+      if (tiles.some(([tx, ty]) => shocked.has(key(tx, ty)))) dmg += env.lightningDamage;
       if (!dmg) continue;
       m.hp -= dmg;
       m.aware = true;
-      const seen = state.visible?.has(key(m.x, m.y));
+      const seen = isVisible(state, m);
       if (m.hp <= 0) { if (seen) killMonster(m, text.log.fireKillsMonster); else dropCarriedLight(m, monsterDef(m)); }
       else if (seen) log(text.log.fireHitsMonster, { monster: monsterDef(m).name, damage: dmg });
     }
@@ -217,12 +249,23 @@ export function createGame(data, runSeed) {
     if (burnedOut.some((g) => state.visible?.has(key(g.x, g.y)))) log(text.log.torchOut);
   }
 
-  function monsterAttacks(monster) {
+  function monsterAttacks(monster, ranged = false) {
     const def = monsterDef(monster);
     const raw = rollDamage(state.combatRng, def.damage);
     const taken = applyArmor(raw, state.player.stats.armor, config.combat.minDamageTaken);
-    log(text.log.monsterHits, { attacker: def.name, damage: taken });
+    log(ranged ? text.log.slingHits : text.log.monsterHits, { attacker: def.name, monster: def.name, damage: taken });
     damagePlayer(taken, def.name);
+    if (ranged) return;
+    // On-hit effects.
+    if (def.paralyzeTurns && !monster.cooldown) {
+      state.player.held = def.paralyzeTurns;
+      monster.cooldown = def.paralyzeCooldown ?? 0;
+      log(text.log.paralyzed, { monster: def.name });
+    }
+    if (def.biteHoldTurns) {
+      state.player.held = Math.max(state.player.held, def.biteHoldTurns);
+      log(text.log.bitten, { monster: def.name });
+    }
   }
 
   // Bleeding and drowning tick at the start of a monster's turn.
@@ -237,6 +280,15 @@ export function createGame(data, runSeed) {
     if (m.regen) {
       m.hp = Math.min(m.maxHp, m.hp + m.regen.perTurn);
       if (--m.regen.turns <= 0) delete m.regen;
+    }
+    // Natural regeneration (Troll), unless recently burned.
+    if (def.regeneration && m.hp < m.maxHp) {
+      if (m.burned > 0) m.burned -= 1;
+      else {
+        const amount = Math.min(def.regeneration.perTurn, m.maxHp - m.hp);
+        m.hp += amount;
+        if (!m.regenAnnounced && seen) { m.regenAnnounced = true; log(text.log.trollRegen, { monster: def.name, amount }); }
+      }
     }
     const cell = getCell(state.grid, m.x, m.y);
     if (cell === 'water-deep' && !state.env.get(key(m.x, m.y))?.frozen) {
@@ -253,12 +305,19 @@ export function createGame(data, runSeed) {
       if (monster.hp <= 0 || state.dead) continue;
       monsterConditions(monster);
       if (monster.hp <= 0) continue;
-      for (const event of runMonsterTurn(state, monster, vision)) {
-        if (event.type === 'notice') {
-          log(text.log.monsterNotices, { monster: monsterDef(monster).name });
-          EventBus.emit('travel:interrupt');
-        }
+      const def = monsterDef(monster);
+      for (const event of runMonsterTurn(state, monster, vision, def, state.envRng)) {
+        const name = def.name;
+        if (event.type === 'notice' && !monster.hidden) log(text.log.monsterNotices, { monster: name });
+        if (event.type === 'wake') log(text.log.wakes, { monster: name });
+        if (event.type === 'reveal') log(text.log.mimicReveal, { item: catalog.get(monster.disguiseItem)?.name ?? name });
         if (event.type === 'attack') monsterAttacks(monster);
+        if (event.type === 'ranged') monsterAttacks(monster, true);
+        if (event.type === 'web') {
+          state.player.held = def.webShot.holdTurns;
+          log(text.log.webbed, { monster: name });
+        }
+        if (event.type !== 'attack') EventBus.emit('travel:interrupt');
       }
     }
     state.monsters = state.monsters.filter((m) => m.hp > 0);
@@ -296,6 +355,8 @@ export function createGame(data, runSeed) {
   // Returns true if the command used the player's turn.
   function applyCommand(cmd) {
     const { player } = state;
+    // Webbed, bitten or paralyzed: any action is spent struggling free.
+    if (player.held > 0) { player.held -= 1; log(text.log.stuck); return true; }
     if (cmd.t === 'wait') return true;
     if (cmd.t === 'pickup') return pickUp(ctx(), false);
     if (cmd.t === 'drink') return drink(ctx(), cmd.uid);
@@ -326,7 +387,6 @@ export function createGame(data, runSeed) {
       return true;
     }
     if (cmd.t === 'move') {
-      if (player.held > 0) { player.held -= 1; log(text.log.stuck); return true; }
       const nx = player.x + cmd.dx;
       const ny = player.y + cmd.dy;
       const target = monsterAt(state, nx, ny);
@@ -346,7 +406,7 @@ export function createGame(data, runSeed) {
   }
 
   EventBus.on('command', (cmd) => {
-    if (!state || state.dead) return;
+    if (!state || state.dead || state.won) return;
     const result = applyCommand(cmd);
     if (!result) { EventBus.emit('travel:interrupt'); return; }
     state.run.commands.push(cmd);
@@ -362,8 +422,22 @@ export function createGame(data, runSeed) {
       updateVisibility();
     }
     EventBus.emit('state:changed', state);
-    if (state.dead) EventBus.emit('player:died', { floor: state.run.floor, killer: state.killer });
+    if (state.dead) EventBus.emit('player:died', { floor: state.run.floor, killer: state.killer, ...shareInfo() });
+    else if (state.won && !state.wonAnnounced) {
+      state.wonAnnounced = true;
+      EventBus.emit('player:won', { floor: state.run.floor, boss: state.bossName, ...shareInfo() });
+    }
   });
+
+  // Result line players can copy and share (works on daily seeds: same dungeon for everyone).
+  function shareInfo() {
+    const r = state.run;
+    const values = {
+      dungeon: dungeon.name, length: text.runLength[r.preset], boss: state.bossName ?? '',
+      floor: r.floor, gold: state.player.gold,
+    };
+    return { gold: state.player.gold, share: format(state.won ? text.share.win : text.share.loss, values) };
+  }
 
   EventBus.on('run:restart', newRun);
 
@@ -408,5 +482,8 @@ export function createGame(data, runSeed) {
     },
   };
 
-  return { start: newRun, getState: () => state, dev, catalog };
+  return {
+    start(chosenPreset = 'standard') { preset = chosenPreset; newRun(); },
+    getState: () => state, dev, catalog, ctxForTests: () => ctx(),
+  };
 }

@@ -8,6 +8,7 @@ import { key, chebyshev, DIRS_8 } from '../game/grid.js';
 import { findPath } from '../game/pathing.js';
 import { canEnter, isDangerous } from '../game/movement.js';
 import { canReach } from '../game/combat-traits.js';
+import { monsterAt } from '../game/creatures.js';
 
 const KEYS = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
@@ -34,7 +35,8 @@ export function createInput(canvas, visuals) {
   }
 
   function visibleMonsterAt(x, y) {
-    return state.monsters.some((m) => m.x === x && m.y === y && state.visible.has(key(m.x, m.y)));
+    const m = monsterAt(state, x, y);
+    return !!m && !m.disguised && !m.hidden && state.visible.has(key(x, y));
   }
 
   function knownPassable(x, y) {
@@ -169,7 +171,8 @@ export function createInput(canvas, visuals) {
       EventBus.emit('command', { t: itemsHere ? 'pickup' : 'wait' });
       return;
     }
-    const monster = state.monsters.find((m) => m.x === tx && m.y === ty && state.visible.has(key(tx, ty)));
+    const found = monsterAt(state, tx, ty);
+    const monster = found && !found.disguised && !found.hidden && state.visible.has(key(tx, ty)) ? found : null;
     // With a ranged weapon, tapping a distant visible enemy aims at it; tap again to fire.
     if (monster && state.player.stats.ranged && chebyshev(x, y, tx, ty) > 1) {
       setPreview(null);

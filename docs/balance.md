@@ -178,6 +178,21 @@ Phase 3: everything except Deep is walkable and makes you wet (conducts lightnin
 | Unknown potion looks | Murky, Bubbling, Amber, Violet, Silvery, Crimson (shuffled per seed) |
 | Loot weights | Potions/scrolls common; wands rare; staffs and crossbows from floor 2 |
 
+### Phase 5a starting values
+| Value | Start |
+|---|---|
+| Black Warren roster weights | Goblin 4 · Torchbearer 2 · Slinger 2 (floor 2+) · Rat pack 3 (3–5 rats) · Bat 3 · Spider 2 · Bear 1 (floor 2+) |
+| Bat | 50% erratic moves; flees tiles at ≥60% brightness |
+| Spider | Web shot range 4, holds 2 turns, 5-turn cooldown; 2–3 webs around where it spawns |
+| Bear | Sleeps; wakes when your light reaches it or you're within 2 + your armor Noise tiles |
+| Glass Ooze | Only visible on tiles at ≥50% brightness |
+| Mimic | Disguised as a random loot item; bites (hold 1 turn) |
+| Gloomcrawler | Bite paralyzes 2 turns, then 4-turn cooldown |
+| Wandering monstrosity | 25% per floor, at most one per run |
+| Troll lair | 9×7 room on the last floor (no stairs), 4 braziers (Glow 3), 2 oil patches |
+| Fire vs. regeneration | Any fire damage stops Troll regeneration for 5 turns |
+| Webbed / bitten / paralyzed | Every action is spent struggling free (1 turn per turn held) |
+
 ## 6. Consumables
 
 | Item | Drink | Throw |

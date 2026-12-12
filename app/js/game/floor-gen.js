@@ -6,6 +6,7 @@ import RotRNG from '../../vendor/rot/rng.js';
 import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js';
 import { placeFeatures } from './floor-features.js';
 import { placeLoot } from './loot.js';
+import { placeMonsters, buildLair } from './floor-monsters.js';
 
 const MAX_ATTEMPTS = 20;
 
@@ -30,35 +31,6 @@ function floorCells(grid) {
     }
   }
   return cells;
-}
-
-function placeMonsters(data, rng, open, start, distances) {
-  const { config, monsters, roster } = data;
-  const count = rng.range(config.floors.monstersPerFloor);
-  const minDist = config.floors.minMonsterSpawnDistance;
-  const candidates = open.filter(([x, y]) => (distances.get(key(x, y)) ?? 0) >= minDist);
-  const placed = [];
-  const used = new Set();
-
-  for (let i = 0; i < count && candidates.length; i++) {
-    const index = rng.int(0, candidates.length - 1);
-    const [x, y] = candidates.splice(index, 1)[0];
-    if (used.has(key(x, y))) continue;
-    used.add(key(x, y));
-    const chosen = rng.weighted(roster).id;
-    const def = monsters.find((m) => m.id === chosen);
-    placed.push({
-      id: `m${i}`,
-      type: def.id,
-      x, y,
-      hp: def.hp,
-      maxHp: def.hp,
-      aware: false,
-      lastKnown: null,
-      carries: def.carries ?? null,
-    });
-  }
-  return placed;
 }
 
 // Clusters of glowing fungus on open floor (natural light sources).
@@ -98,19 +70,25 @@ export function generateFloor(data, rng) {
       const d = distances.get(key(x, y)) ?? -1;
       if (d > best) { best = d; stairs = [x, y]; }
     }
-    setCell(grid, stairs[0], stairs[1], 'stairs-down');
+    const isFinal = data.floorNumber === data.totalFloors;
+    if (!isFinal) setCell(grid, stairs[0], stairs[1], 'stairs-down');
     placeFungus(grid, rng, open.filter(([x, y]) => getCell(grid, x, y) === 'floor'), data.dungeon.fungusPatches);
     placeFeatures(grid, rng, data.dungeon.features, start, stairs, data.terrain);
+
+    // The last floor ends in the boss lair (carved over whatever was there) instead of stairs.
+    const lair = isFinal ? buildLair(data, rng, grid, stairs[0], stairs[1]) : null;
+    const inLair = (x, y) => lair && x >= lair.room.x0 - 1 && x <= lair.room.x1 + 1 && y >= lair.room.y0 - 1 && y <= lair.room.y1 + 1;
 
     // Monsters go on walkable tiles, measured by walking distance after features are placed.
     const walkable = (x, y) => { const c = getCell(grid, x, y); return c !== null && !data.terrain[c].blocksMove; };
     const reach = floodDistances(grid, start[0], start[1], walkable);
     const spawnable = [...reach.keys()].map((k) => k.split(',').map(Number))
-      .filter(([x, y]) => !(x === stairs[0] && y === stairs[1]) && getCell(grid, x, y) !== 'oil');
-    const monsters = placeMonsters(data, rng, spawnable, start, reach);
+      .filter(([x, y]) => !(x === stairs[0] && y === stairs[1]) && getCell(grid, x, y) !== 'oil' && !inLair(x, y));
+    const placed = placeMonsters(data, rng, grid, spawnable, reach, new Set());
+    const monsters = lair ? [...placed.monsters, lair.boss] : placed.monsters;
     const reserved = new Set([key(start[0], start[1]), key(stairs[0], stairs[1])]);
-    const loot = placeLoot(data, rng, spawnable, data.floorNumber ?? 1, reserved);
-    return { grid, start, stairs, monsters, loot };
+    const loot = placeLoot(data, rng, spawnable.filter(([x, y]) => getCell(grid, x, y) === 'floor'), data.floorNumber ?? 1, reserved);
+    return { grid, start, stairs: isFinal ? null : stairs, monsters, loot, lair: lair?.room ?? null, wandering: placed.wandering };
   }
   throw new Error('Floor generation failed: cave too small after max attempts');
 }

@@ -55,14 +55,45 @@
   "activeRoster": [
     {
       "id": "goblin",
-      "weight": 2
+      "weight": 4,
+      "minFloor": 1
     },
     {
       "id": "goblin-torchbearer",
-      "weight": 1
+      "weight": 2,
+      "minFloor": 1
+    },
+    {
+      "id": "goblin-slinger",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "giant-rat",
+      "weight": 3,
+      "minFloor": 1,
+      "pack": [
+        3,
+        5
+      ]
+    },
+    {
+      "id": "bat",
+      "weight": 3,
+      "minFloor": 1
+    },
+    {
+      "id": "giant-spider",
+      "weight": 2,
+      "minFloor": 1
+    },
+    {
+      "id": "bear",
+      "weight": 1,
+      "minFloor": 2
     }
   ],
-  "_activeRosterNote": "Monsters implemented so far; grows to the full roster in later phases.",
+  "_activeRosterNote": "Weights are Claude's starting picks. 'pack' spawns a group around one spot.",
   "fungusPatches": {
     "perFloor": [
       2,
@@ -293,5 +324,6 @@
       "minFloor": 2
     }
   ],
-  "_lootNote": "Weights for random floor items (Phase 4a: equipment only). Small dungeons rarely go above Chain/Breastplate."
+  "_lootNote": "Weights for random floor items (Phase 4a: equipment only). Small dungeons rarely go above Chain/Breastplate.",
+  "wanderingChancePerFloor": 0.25
 }

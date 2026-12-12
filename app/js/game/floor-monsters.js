@@ -1,0 +1,107 @@
+// Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
+// sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
+
+import { getCell, setCell, key, DIRS_8 } from './grid.js';
+
+function makeMonster(def, id, x, y) {
+  return {
+    id, type: def.id, x, y,
+    hp: def.hp, maxHp: def.hp,
+    aware: false, lastKnown: null,
+    carries: def.carries ?? null,
+    asleep: !!def.asleep,
+    size: def.size ? def.size[0] : 1,
+  };
+}
+
+// data: { config, dungeon, monsters, roster, floorNumber, wanderingAllowed }
+export function placeMonsters(data, rng, grid, open, distances, blocked) {
+  const { config, monsters, dungeon } = data;
+  const floor = data.floorNumber ?? 1;
+  const roster = data.roster.filter((r) => (r.minFloor ?? 1) <= floor);
+  const minDist = config.floors.minMonsterSpawnDistance;
+  const candidates = open.filter(([x, y]) => (distances.get(key(x, y)) ?? 0) >= minDist && !blocked.has(key(x, y)));
+  const used = new Set();
+  const placed = [];
+  let n = 0;
+  const take = (x, y) => { used.add(key(x, y)); };
+  const free = (x, y) => !used.has(key(x, y)) && candidates.some(([cx, cy]) => cx === x && cy === y);
+  const defOf = (id) => monsters.find((m) => m.id === id);
+
+  const groups = rng.range(config.floors.monstersPerFloor);
+  for (let i = 0; i < groups && candidates.length; i++) {
+    const [x, y] = candidates.splice(rng.int(0, candidates.length - 1), 1)[0];
+    if (used.has(key(x, y))) continue;
+    const entry = rng.weighted(roster);
+    const def = defOf(entry.id);
+    take(x, y);
+    placed.push(makeMonster(def, `m${n++}`, x, y));
+
+    // Packs gather around the first one.
+    const extra = entry.pack ? rng.range(entry.pack) - 1 : 0;
+    for (let p = 0; p < extra; p++) {
+      const spot = DIRS_8.map(([dx, dy]) => [x + dx, y + dy]).find(([px, py]) => free(px, py));
+      if (!spot) break;
+      take(spot[0], spot[1]);
+      placed.push(makeMonster(def, `m${n++}`, spot[0], spot[1]));
+    }
+
+    // Spiders spin webs around their lair.
+    if (def.websAroundLair) {
+      const webs = rng.range(def.websAroundLair);
+      const around = DIRS_8.map(([dx, dy]) => [x + dx, y + dy]).filter(([wx, wy]) => getCell(grid, wx, wy) === 'floor');
+      for (let w = 0; w < webs && around.length; w++) {
+        const [wx, wy] = around.splice(rng.int(0, around.length - 1), 1)[0];
+        setCell(grid, wx, wy, 'web');
+      }
+    }
+  }
+
+  // At most one wandering monstrosity per run.
+  let wandering = null;
+  if (data.wanderingAllowed && dungeon.wanderingMonstrosities?.length && rng.chance(dungeon.wanderingChancePerFloor)) {
+    const def = defOf(rng.pick(dungeon.wanderingMonstrosities));
+    const spot = candidates.find(([x, y]) => !used.has(key(x, y)));
+    if (spot) {
+      const m = makeMonster(def, `w${n++}`, spot[0], spot[1]);
+      if (def.disguise === 'item') {
+        m.disguised = true;
+        m.disguiseItem = rng.weighted(dungeon.loot).id;
+      }
+      placed.push(m);
+      wandering = def.id;
+    }
+  }
+  return { monsters: placed, wandering };
+}
+
+// Carves the boss lair around (cx, cy): floor, braziers in the corners, oil patches, and the boss.
+export function buildLair(data, rng, grid, cx, cy) {
+  const boss = data.bosses[0];
+  const { width, height, braziers, oilPatches } = boss.lair;
+  const x0 = Math.max(1, Math.min(grid.width - 1 - width, cx - Math.floor(width / 2)));
+  const y0 = Math.max(1, Math.min(grid.height - 1 - height, cy - Math.floor(height / 2)));
+  const room = { x0, y0, x1: x0 + width - 1, y1: y0 + height - 1 };
+  for (let y = room.y0; y <= room.y1; y++) for (let x = room.x0; x <= room.x1; x++) setCell(grid, x, y, 'floor');
+
+  const corners = [[room.x0 + 1, room.y0 + 1], [room.x1 - 1, room.y0 + 1], [room.x0 + 1, room.y1 - 1], [room.x1 - 1, room.y1 - 1]];
+  corners.slice(0, braziers).forEach(([x, y]) => setCell(grid, x, y, 'brazier'));
+
+  const bx = Math.floor((room.x0 + room.x1) / 2) - 1;
+  const by = Math.floor((room.y0 + room.y1) / 2) - 1;
+  for (let i = 0; i < oilPatches; i++) {
+    let x = rng.int(room.x0 + 1, room.x1 - 1);
+    let y = rng.int(room.y0 + 1, room.y1 - 1);
+    for (let t = 0; t < 3; t++) {
+      if (getCell(grid, x, y) === 'floor' && !(x >= bx && x <= bx + 1 && y >= by && y <= by + 1)) setCell(grid, x, y, 'oil');
+      const [dx, dy] = rng.pick(DIRS_8);
+      x = Math.max(room.x0, Math.min(room.x1, x + dx));
+      y = Math.max(room.y0, Math.min(room.y1, y + dy));
+    }
+  }
+  const troll = makeMonster(boss, 'boss', bx, by);
+  troll.size = boss.size[0];
+  troll.room = room;
+  troll.boss = true;
+  return { room, boss: troll };
+}

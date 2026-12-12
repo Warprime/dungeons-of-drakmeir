@@ -100,6 +100,11 @@
       "glyph": ",",
       "color": "#6a5a4a",
       "memoryColor": "#262019"
+    },
+    "brazier": {
+      "glyph": "Ψ",
+      "color": "#ffb050",
+      "memoryColor": "#4a3220"
     }
   },
   "actors": {
@@ -155,7 +160,8 @@
   "light": {
     "actorMinBrightness": 0.25,
     "tintStrength": 0.22,
-    "actorTintStrength": 0.35
+    "actorTintStrength": 0.35,
+    "hiddenNote": "Glass Ooze is only drawn when its tile is at least monsters.json visibleBrightness bright."
   },
   "pathPreview": {
     "color": "rgba(240,160,64,0.35)",
