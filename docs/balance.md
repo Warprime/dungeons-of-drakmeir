@@ -44,9 +44,24 @@ Weapon traits are **always on**. Special effects trigger from **situations the p
 |---|---|---|
 | Sword | **Bleed:** 2 damage/turn for 3 turns. Living targets only (not undead, plants, constructs, slimes) | Locked |
 | Spear | **Reach 2:** attacks 2 tiles away | Locked |
-| Blunt (mace, hammer) | **Knockback:** pushes the target 1 tile (Warhammer: 2) into water, fire, pits, traps, or other monsters. Bonus: double damage to bone | Proposal: needs an anti-loop rule (see open question in chat) |
+| Blunt (mace, hammer) | **Knockback (tactical):** see below. Bonus: double damage to bone | Locked |
 | Axe | **Cleave:** hits the target plus the tiles on either side of it. Bonus: double damage to wood and plants (doors, barricades, Treants) | Locked |
 | Dagger | **Sneak attack:** triple damage against targets that are unaware (asleep, haven't noticed you, or can't see you in darkness) | Locked |
+
+### Knockback rules (locked 2026-12-11)
+A blunt hit pushes the target **only when the push accomplishes something**:
+
+| Tile behind the target | Result |
+|---|---|
+| Harmful: pit, chasm, fire, lava, deep water, trap, spikes | **Pushed in** (Warhammer: up to 2 tiles) |
+| Wall, boulder, or another creature | **Slam:** bonus damage, no movement (bonus **TBD**) |
+| Open, harmless floor | Plain hit, no push |
+
+- No loop is possible: a monster is never pushed onto safe ground, so it never wastes turns walking back.
+- **Preview:** when you target a pushable enemy with a blunt weapon, the result (push arrow into the hazard, or a SLAM icon) is shown before you commit. Players look for the best angle.
+- **Immune to knockback** (no push, no slam): plants (rooted), giants, elementals, ghosts (incorporeal), slimes, Large and boss creatures, and **anything carrying a shield**, the player included.
+
+**Watch in playtests:** with this many immunities, blunt could end up the weakest family. Its compensation is the best one-handed base damage (Mace 4–6) and the bone bonus.
 
 Monsters follow the same rules: a goblin with a sword makes you bleed.
 

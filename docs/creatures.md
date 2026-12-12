@@ -32,6 +32,7 @@ Monsters and the player share one data structure, so a monster can later be made
 | `size` | 1×1 (all non-bosses) · 2×2 / 3×3 (bosses only) | Renderer, boss rooms |
 | `tier` | monster, hazard, boss | §1 |
 | `disguised` | yes / no | Mimics, doppelgangers |
+| `knockback` | pushable / immune | Blunt weapons. Immune by default: plants, giants, elementals, ghosts, slimes, Large/boss, shield carriers |
 
 ---
 
