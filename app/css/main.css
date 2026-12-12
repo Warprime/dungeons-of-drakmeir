@@ -112,3 +112,17 @@ html, body {
 .death h2 { margin: 0; color: #ff6b5a; }
 .death button { flex: 0; min-width: 160px; }
 .hidden { display: none; }
+
+.inspect {
+  position: absolute;
+  max-width: 220px;
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ink);
+  background: rgba(20, 18, 26, 0.95);
+  border: 1px solid #3a3542;
+  border-radius: 6px;
+  pointer-events: none;
+}
+.inspect div:first-child { color: var(--torch); }

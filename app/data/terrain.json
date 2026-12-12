@@ -23,6 +23,79 @@
     "blocksMove": false,
     "blocksSight": false,
     "material": "plant",
-    "light": "glowing-fungus"
+    "light": "glowing-fungus",
+    "burnsTo": "scorched-floor"
+  },
+  "wet-floor": {
+    "name": "Wet floor",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "water",
+    "waterDepth": 0
+  },
+  "water-foot": {
+    "name": "A foot of water",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "water",
+    "waterDepth": 1
+  },
+  "water-knee": {
+    "name": "Knee-high water",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "water",
+    "waterDepth": 2
+  },
+  "water-waist": {
+    "name": "Waist-high water",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "water",
+    "waterDepth": 3
+  },
+  "water-chest": {
+    "name": "Chest-high water",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "water",
+    "waterDepth": 4
+  },
+  "water-deep": {
+    "name": "Deep water",
+    "blocksMove": true,
+    "blocksSight": false,
+    "material": "water",
+    "waterDepth": 5
+  },
+  "oil": {
+    "name": "Oil-soaked floor",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "oil",
+    "burnsTo": "scorched-floor",
+    "origin": "made"
+  },
+  "web": {
+    "name": "Webs",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "web",
+    "burnsTo": "floor",
+    "holdsTurns": 1
+  },
+  "barricade": {
+    "name": "Goblin barricade",
+    "blocksMove": true,
+    "blocksSight": true,
+    "material": "wood",
+    "burnsTo": "scorched-floor",
+    "origin": "made"
+  },
+  "scorched-floor": {
+    "name": "Scorched floor",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "stone"
   }
 }

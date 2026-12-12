@@ -1,6 +1,26 @@
-[
-  "fire",
-  "cold",
-  "lightning",
-  "water"
-]
+{
+  "_note": "Starting values (docs/balance.md). Element effects on tiles and creatures.",
+  "fire": {
+    "damagePerTurn": 3,
+    "color": "#ff7a2a"
+  },
+  "cold": {
+    "freezesWater": true,
+    "meltsBackWithFire": true
+  },
+  "lightning": {
+    "damage": 6,
+    "electrifiedTurns": 1,
+    "spreadsThrough": [
+      "water",
+      "metal"
+    ]
+  },
+  "water": {
+    "extinguishes": true,
+    "steamTurns": 3
+  },
+  "steam": {
+    "blocksSight": true
+  }
+}

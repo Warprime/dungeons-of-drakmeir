@@ -19,7 +19,7 @@ function inCone(sx, sy, tx, ty, facing, coneDegrees) {
 }
 
 // Collects every active light source on the floor.
-export function collectSources(state, lightDefs) {
+export function collectSources(state, lightDefs, extra = []) {
   const byId = (id) => lightDefs.find((d) => d.id === id);
   const sources = [];
   const { player } = state;
@@ -33,6 +33,7 @@ export function collectSources(state, lightDefs) {
   for (const g of state.groundLights) {
     sources.push({ owner: 'ground', x: g.x, y: g.y, def: byId(g.source) });
   }
+  sources.push(...extra);
   const { grid, terrain } = state;
   for (let y = 0; y < grid.height; y++) {
     for (let x = 0; x < grid.width; x++) {
@@ -60,7 +61,8 @@ export function computeLightMap(sources, vision, config) {
           && !inCone(source.x, source.y, tx, ty, source.facing, def.coneDegrees)) continue;
       const amount = Math.max(0, 1 - d / (radius + 1)) ** exp;
       if (amount <= 0) continue;
-      const cell = lightMap.get(k) ?? { intensity: 0, rgb: [0, 0, 0], otherGlow: 0 };
+      const cell = lightMap.get(k) ?? { intensity: 0, rgb: [0, 0, 0], otherGlow: 0, names: new Set() };
+      cell.names.add(def.name ?? def.id);
       cell.intensity += amount;
       cell.rgb = cell.rgb.map((c, i) => c + rgb[i] * amount);
       if (source.owner !== 'player') cell.otherGlow = Math.max(cell.otherGlow, def.glow);

@@ -1,10 +1,12 @@
 // Touch/mouse + keyboard input. Turns player intent into 'command' events.
 // Tap a tile: preview path. Tap it again: travel. Tap adjacent enemy: attack. Tap yourself: wait.
 // Travel stops on 'travel:interrupt' (monster seen, damage taken, blocked).
+// Long-press (touch) or hover (mouse) inspects a tile. 'torch:start' enters torch targeting.
 
 import { EventBus } from '../core/event-bus.js';
-import { getCell, key, chebyshev } from '../game/grid.js';
+import { key, chebyshev, DIRS_8 } from '../game/grid.js';
 import { findPath } from '../game/pathing.js';
+import { canEnter, isDangerous } from '../game/movement.js';
 
 const KEYS = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
@@ -17,6 +19,9 @@ export function createInput(canvas, visuals) {
   let camera = null;
   let preview = null;
   let travelTimer = null;
+  let mode = 'normal'; // 'normal' | 'torch'
+  let torchTarget = null;
+  let torchRegion = null;
 
   const setPreview = (path) => { preview = path; EventBus.emit('preview:changed', path); };
 
@@ -31,9 +36,41 @@ export function createInput(canvas, visuals) {
   }
 
   function knownPassable(x, y) {
-    if (!state.memory.has(key(x, y))) return false;
-    const cell = getCell(state.grid, x, y);
-    return cell !== null && !state.terrain[cell].blocksMove;
+    return state.memory.has(key(x, y)) && canEnter(state, x, y);
+  }
+
+  // ---- torch targeting ----
+  function torchTiles() {
+    const { x, y } = state.player;
+    return DIRS_8.map(([dx, dy]) => [x + dx, y + dy]);
+  }
+
+  function emitTargeting() {
+    EventBus.emit('targeting:changed', mode === 'torch'
+      ? { valid: torchTiles(), target: torchTarget, region: torchRegion }
+      : null);
+  }
+
+  function endTorch() {
+    mode = 'normal';
+    torchTarget = null;
+    torchRegion = null;
+    emitTargeting();
+    EventBus.emit('targeting:ended');
+  }
+
+  function torchTap(tx, ty) {
+    const valid = torchTiles().some(([x, y]) => x === tx && y === ty);
+    if (!valid) { endTorch(); return; }
+    if (torchTarget && torchTarget[0] === tx && torchTarget[1] === ty) {
+      endTorch();
+      EventBus.emit('command', { t: 'ignite', x: tx, y: ty });
+      return;
+    }
+    torchTarget = [tx, ty];
+    torchRegion = null;
+    EventBus.emit('torch:preview', { x: tx, y: ty });
+    emitTargeting();
   }
 
   function step(dx, dy) { EventBus.emit('command', { t: 'move', dx, dy }); }
@@ -64,6 +101,7 @@ export function createInput(canvas, visuals) {
     if (!state || !camera || state.dead) return;
     const [tx, ty] = tileFromEvent(event);
     const { x, y } = state.player;
+    if (mode === 'torch') { torchTap(tx, ty); return; }
 
     if (travelTimer) { stopTravel(); return; }
     if (tx === x && ty === y) { setPreview(null); EventBus.emit('command', { t: 'wait' }); return; }
@@ -80,22 +118,72 @@ export function createInput(canvas, visuals) {
     }
     if (!knownPassable(tx, ty)) { setPreview(null); return; }
     const isTarget = (px, py) => px === tx && py === ty;
-    const path = findPath(x, y, tx, ty, (px, py) => knownPassable(px, py) && (isTarget(px, py) || !visibleMonsterAt(px, py)));
+    const ok = (px, py) => knownPassable(px, py) && (isTarget(px, py) || !visibleMonsterAt(px, py));
+    // Route around fire when possible.
+    let path = findPath(x, y, tx, ty, (px, py) => ok(px, py) && !isDangerous(state, px, py));
+    if (!path.length) path = findPath(x, y, tx, ty, ok);
     setPreview(path.length ? path : null);
   }
 
   function onKey(event) {
     if (!state || state.dead) return;
     const dir = KEYS[event.key] ?? KEYS[event.key.toLowerCase()];
+    if (dir && mode === 'torch') { torchTap(state.player.x + dir[0], state.player.y + dir[1]); event.preventDefault(); return; }
     if (dir) { stopTravel(); step(dir[0], dir[1]); event.preventDefault(); return; }
     if (event.key === ' ' || event.key === '.') { stopTravel(); EventBus.emit('command', { t: 'wait' }); event.preventDefault(); }
     if (event.key === '>' || event.key === 'Enter') { stopTravel(); EventBus.emit('command', { t: 'descend' }); }
+    if (event.key === 't' || event.key === 'Escape') { if (event.key === 't' || mode === 'torch') EventBus.emit('torch:start'); }
   }
 
-  canvas.addEventListener('pointerdown', (event) => { window.focus(); onTap(event); });
+  // Tap on release; a long press inspects instead of tapping.
+  let press = null;
+  canvas.addEventListener('pointerdown', (event) => {
+    window.focus();
+    const timer = setTimeout(() => {
+      if (!press) return;
+      press.inspected = true;
+      inspect(event);
+    }, visuals.inspect.longPressMs);
+    press = { x: event.clientX, y: event.clientY, timer, inspected: false };
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) {
+      clearTimeout(press.timer);
+    }
+    if (event.pointerType === 'mouse' && !press) inspect(event); // hover on desktop
+  });
+  canvas.addEventListener('pointerup', (event) => {
+    if (!press) return;
+    clearTimeout(press.timer);
+    const wasInspect = press.inspected;
+    press = null;
+    if (wasInspect) { EventBus.emit('inspect:hide'); return; }
+    onTap(event);
+  });
+  canvas.addEventListener('pointerleave', () => EventBus.emit('inspect:hide'));
+
+  function inspect(event) {
+    if (!state || !camera) return;
+    const [x, y] = tileFromEvent(event);
+    const rect = canvas.getBoundingClientRect();
+    EventBus.emit('inspect:show', { x, y, left: event.clientX - rect.left, top: event.clientY - rect.top });
+  }
+
   window.addEventListener('keydown', onKey);
+  EventBus.on('torch:start', () => {
+    if (!state || state.dead) return;
+    if (mode === 'torch') { endTorch(); return; }
+    stopTravel();
+    mode = 'torch';
+    emitTargeting();
+  });
+  EventBus.on('torch:previewResult', ({ target, region }) => {
+    if (mode !== 'torch' || !torchTarget || target[0] !== torchTarget[0] || target[1] !== torchTarget[1]) return;
+    torchRegion = region;
+    emitTargeting();
+  });
   EventBus.on('state:changed', (s) => { state = s; });
   EventBus.on('camera:changed', (c) => { camera = c; });
   EventBus.on('travel:interrupt', stopTravel);
-  EventBus.on('run:restart', stopTravel);
+  EventBus.on('run:restart', () => { stopTravel(); if (mode !== 'normal') endTorch(); });
 }

@@ -11,6 +11,8 @@ import { rollDamage, applyArmor } from './combat.js';
 import { runMonsterTurn, monsterAt, isPassable } from './monster-ai.js';
 import { getCell, key } from './grid.js';
 import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js';
+import { createEnvironment } from './environment.js';
+import { chebyshev } from './grid.js';
 
 export function createGame(data, runSeed) {
   const { config, text } = data;
@@ -18,6 +20,7 @@ export function createGame(data, runSeed) {
   const kit = config.player.startingKit;
   const findIn = (list) => list.find((item) => kit.includes(item.id));
 
+  const env = createEnvironment(data);
   let state;
   let vision;
 
@@ -31,7 +34,11 @@ export function createGame(data, runSeed) {
   }
 
   function updateLight() {
-    const sources = collectSources(state, data.lightSources);
+    const fires = env.fireLights(state).map((f) => ({
+      owner: 'fire', x: f.x, y: f.y,
+      def: { id: 'fire', name: text.inspect.fireName, glow: f.glow, color: env.fireColor, shape: 'radial' },
+    }));
+    const sources = collectSources(state, data.lightSources, fires);
     state.light = computeLightMap(sources, vision, config);
     state.player.detection = detectionRadius(state, state.light, config);
   }
@@ -53,7 +60,7 @@ export function createGame(data, runSeed) {
   function enterFloor(number) {
     const floorRng = createRng(hashString(`${runSeed}:floor:${number}`));
     const floor = generateFloor({
-      config, dungeon, monsters: data.monsters, roster: dungeon.activeRoster,
+      config, dungeon, monsters: data.monsters, roster: dungeon.activeRoster, terrain: data.terrain,
     }, floorRng);
     state.grid = floor.grid;
     state.monsters = floor.monsters;
@@ -63,7 +70,9 @@ export function createGame(data, runSeed) {
     state.memory = new Set();
     state.visible = null;
     state.groundLights = [];
-    vision = createVision(state.grid, state.terrain);
+    state.env = new Map();
+    state.envRng = createRng(hashString(`${runSeed}:env:${number}`));
+    vision = createVision(state.grid, state.terrain, state.env);
     updateVisibility();
   }
 
@@ -80,6 +89,7 @@ export function createGame(data, runSeed) {
         light: findIn(data.lightSources),
         upgrade: 0,
         facing: [0, 1],
+        held: 0,
       },
       refilledFloors: new Set([1]),
       dead: false,
@@ -99,11 +109,58 @@ export function createGame(data, runSeed) {
     monster.hp -= dealt;
     monster.aware = true;
     monster.lastKnown = [player.x, player.y];
-    if (monster.hp <= 0) {
-      log(text.log.playerKills, { target: def.name });
-      dropCarriedLight(monster, def);
-    }
+    if (monster.hp <= 0) killMonster(monster, text.log.playerKills);
     else log(text.log.playerHits, { target: def.name, damage: dealt });
+  }
+
+  function killMonster(monster, template) {
+    const def = monsterDef(monster);
+    monster.hp = 0;
+    log(template, { target: def.name, monster: def.name });
+    dropCarriedLight(monster, def);
+  }
+
+  function damagePlayer(amount, killerName) {
+    state.player.hp -= amount;
+    EventBus.emit('travel:interrupt');
+    if (state.player.hp <= 0 && !state.dead) {
+      state.dead = true;
+      state.killer = killerName;
+    }
+  }
+
+  // Creatures standing in fire or electrified water take damage.
+  function hurtCreaturesInHazards(electrified = []) {
+    const shocked = new Set(electrified.map(([x, y]) => key(x, y)));
+    const { player } = state;
+    if (env.isBurning(state, player.x, player.y)) {
+      log(text.log.fireHitsYou, { damage: env.fireDamage });
+      damagePlayer(env.fireDamage, text.death.fire);
+    }
+    if (shocked.has(key(player.x, player.y))) {
+      log(text.log.shocked, { damage: env.lightningDamage });
+      damagePlayer(env.lightningDamage, text.death.lightning);
+    }
+    for (const m of state.monsters) {
+      if (m.hp <= 0) continue;
+      let dmg = 0;
+      if (env.isBurning(state, m.x, m.y)) dmg += env.fireDamage;
+      if (shocked.has(key(m.x, m.y))) dmg += env.lightningDamage;
+      if (!dmg) continue;
+      m.hp -= dmg;
+      m.aware = true;
+      const seen = state.visible?.has(key(m.x, m.y));
+      if (m.hp <= 0) { if (seen) killMonster(m, text.log.fireKillsMonster); else dropCarriedLight(m, monsterDef(m)); }
+      else if (seen) log(text.log.fireHitsMonster, { monster: monsterDef(m).name, damage: dmg });
+    }
+    state.monsters = state.monsters.filter((m) => m.hp > 0);
+  }
+
+  // Applies an element to a tile (torch, and later spells, potions, traps).
+  function applyElement(element, x, y) {
+    const result = env.applyElement(state, element, x, y);
+    if (result?.electrified) hurtCreaturesInHazards(result.electrified);
+    return result;
   }
 
   function dropCarriedLight(monster, def) {
@@ -126,13 +183,8 @@ export function createGame(data, runSeed) {
     const def = monsterDef(monster);
     const raw = rollDamage(state.combatRng, def.damage);
     const taken = applyArmor(raw, state.player.armor.armor, config.combat.minDamageTaken);
-    state.player.hp -= taken;
     log(text.log.monsterHits, { attacker: def.name, damage: taken });
-    EventBus.emit('travel:interrupt');
-    if (state.player.hp <= 0 && !state.dead) {
-      state.dead = true;
-      state.killer = def.name;
-    }
+    damagePlayer(taken, def.name);
   }
 
   function monstersAct() {
@@ -181,7 +233,15 @@ export function createGame(data, runSeed) {
       descend();
       return 'floor-changed';
     }
+    if (cmd.t === 'ignite') {
+      if (player.light?.element !== 'fire' || chebyshev(player.x, player.y, cmd.x, cmd.y) !== 1) return false;
+      const result = applyElement('fire', cmd.x, cmd.y);
+      if (!result) { log(text.log.nothingToBurn); return false; }
+      log(text.log.ignite, { target: state.terrain[getCell(state.grid, cmd.x, cmd.y)].name.toLowerCase() });
+      return true;
+    }
     if (cmd.t === 'move') {
+      if (player.held > 0) { player.held -= 1; log(text.log.stuck); return true; }
       const nx = player.x + cmd.dx;
       const ny = player.y + cmd.dy;
       const target = monsterAt(state, nx, ny);
@@ -191,7 +251,9 @@ export function createGame(data, runSeed) {
       player.x = nx;
       player.y = ny;
       player.facing = [cmd.dx, cmd.dy];
-      describeTerrainChange(fromCell, getCell(state.grid, nx, ny));
+      const toCell = getCell(state.grid, nx, ny);
+      describeTerrainChange(fromCell, toCell);
+      player.held = state.terrain[toCell].holdsTurns ?? 0;
       return true;
     }
     return false;
@@ -206,6 +268,8 @@ export function createGame(data, runSeed) {
     if (result !== 'floor-changed') {
       updateLight(); // monsters react to where the player is now
       monstersAct();
+      env.tick(state, state.envRng);
+      hurtCreaturesInHazards();
       burnGroundLights();
       updateVisibility();
     }
@@ -215,5 +279,21 @@ export function createGame(data, runSeed) {
 
   EventBus.on('run:restart', newRun);
 
-  return { start: newRun, getState: () => state };
+  // Torch targeting preview: which tile catches, and the flammable region it could spread through.
+  EventBus.on('torch:preview', ({ x, y }) => {
+    if (!state) return;
+    EventBus.emit('torch:previewResult', { target: [x, y], region: env.burnRegion(state, x, y) });
+  });
+
+  // Developer hook for testing elements that have no player source yet (cold, lightning, water).
+  const dev = {
+    apply(element, x, y) {
+      const result = applyElement(element, x, y);
+      updateVisibility();
+      EventBus.emit('state:changed', state);
+      return result;
+    },
+  };
+
+  return { start: newRun, getState: () => state, dev };
 }

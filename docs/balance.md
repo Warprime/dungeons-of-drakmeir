@@ -134,6 +134,23 @@ Bows and crossbows are two-handed, so **no torch**: ranged characters rely on ma
 | Dropped torch burns for | 50 turns |
 | Light falloff exponent | 1.8 |
 
+### Fire, water and elements (Phase 3 starting values)
+| Material | Catches after (turns next to fire) | Then chance per turn | Burns for | Light |
+|---|---|---|---|---|
+| Oil | 1 | 100% (spreads evenly) | 6 turns | Glow 4 |
+| Webs | 1 | 100% | 1 turn | Glow 2 |
+| Plants / grass (incl. Glowing Fungus) | 2 | 60% | 3 turns | Glow 3 |
+| Wood (barricades) | 3 | 50% | 10 turns | Glow 3 |
+
+- A burning tile's light shrinks as it burns out.
+- Fire damage: 3 per turn to anything standing in it. Lightning in water: 6 to everything in the connected water.
+- Steam blocks sight for 3 turns. Webs hold you for 1 turn.
+- Features per floor: water pools 1–2 (radius 2–4), oil slicks 1–2 (4–8 tiles), web patches 0–2, barricades 0–2 (up to 3 tiles, never blocking the stairs).
+
+### Water depths (planned; effects TBD)
+Wet floor → A foot of water → Knee-high → Waist-high → Chest-high → Deep water.
+Phase 3: everything except Deep is walkable and makes you wet (conducts lightning). Deep water blocks movement unless frozen. Planned later: depth slows movement, chest-high puts out a held torch, deep water means swimming (Flood Room).
+
 ## 6. Consumables
 
 | Item | Drink | Throw |

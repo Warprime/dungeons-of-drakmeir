@@ -1,57 +1,18 @@
 {
-  "_note": "Starting set from concept doc; full table TBD (Eric).",
-  "rules": [
-    {
-      "element": "fire",
-      "material": "wood",
-      "result": "burning",
-      "then": "ash"
-    },
-    {
-      "element": "fire",
-      "material": "plant",
-      "result": "burning",
-      "then": "ash"
-    },
-    {
-      "element": "fire",
-      "material": "ice",
-      "result": "water"
-    },
-    {
-      "element": "fire",
-      "target": "undead",
-      "result": "suppressRegeneration"
-    },
-    {
-      "element": "cold",
-      "material": "water",
-      "result": "ice"
-    },
-    {
-      "element": "lightning",
-      "material": "water",
-      "result": "electrified",
-      "spread": "connected"
-    },
-    {
-      "element": "lightning",
-      "material": "metal",
-      "result": "electrified",
-      "spread": "connected"
-    },
-    {
-      "element": "water",
-      "state": "burning",
-      "result": "extinguished",
-      "leaves": "steam"
-    }
-  ],
-  "states": [
-    "wet",
-    "burning",
-    "frozen",
-    "electrified",
-    "steam"
-  ]
+  "_note": "What each element does to a tile, by tile property. The engine (js/game/environment.js) reads these result names; numbers live in materials.json and elements.json.",
+  "fire": {
+    "frozen": "melt",
+    "flammable": "ignite"
+  },
+  "cold": {
+    "burning": "extinguish",
+    "freezable": "freeze"
+  },
+  "lightning": {
+    "conductive": "electrify"
+  },
+  "water": {
+    "burning": "extinguishWithSteam",
+    "dry": "wet"
+  }
 }

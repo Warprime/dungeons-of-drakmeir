@@ -22,6 +22,79 @@
       "glyph": "\"",
       "color": "#7af0d0",
       "memoryColor": "#1f3a34"
+    },
+    "wet-floor": {
+      "glyph": "·",
+      "color": "#7fa6c9",
+      "memoryColor": "#26303a",
+      "fill": "#16222e",
+      "memoryFill": "#10161d",
+      "fillInset": 0
+    },
+    "water-foot": {
+      "glyph": "~",
+      "color": "#8fb8e0",
+      "memoryColor": "#2a3a4a",
+      "fill": "#1a3550",
+      "memoryFill": "#111b26",
+      "fillInset": 0
+    },
+    "water-knee": {
+      "glyph": "~",
+      "color": "#9cc4ec",
+      "memoryColor": "#2a3a4a",
+      "fill": "#18406a",
+      "memoryFill": "#111d2a",
+      "fillInset": 0
+    },
+    "water-waist": {
+      "glyph": "≈",
+      "color": "#a8d0f4",
+      "memoryColor": "#2a3a4a",
+      "fill": "#154a80",
+      "memoryFill": "#10202e",
+      "fillInset": 0
+    },
+    "water-chest": {
+      "glyph": "≈",
+      "color": "#b4daf8",
+      "memoryColor": "#2a3a4a",
+      "fill": "#114f8f",
+      "memoryFill": "#0e2132",
+      "fillInset": 0
+    },
+    "water-deep": {
+      "glyph": "≈",
+      "color": "#c0e4ff",
+      "memoryColor": "#2a3a4a",
+      "fill": "#0b3c78",
+      "memoryFill": "#0b1a2a",
+      "fillInset": 0
+    },
+    "oil": {
+      "glyph": "≈",
+      "color": "#a07ac0",
+      "memoryColor": "#2e2638",
+      "fill": "#221a2a",
+      "memoryFill": "#151119",
+      "fillInset": 0
+    },
+    "web": {
+      "glyph": "*",
+      "color": "#d8d8e0",
+      "memoryColor": "#3a3a40"
+    },
+    "barricade": {
+      "glyph": "#",
+      "color": "#c08850",
+      "memoryColor": "#3e2c1c",
+      "fill": "#3a2614",
+      "memoryFill": "#1e140c"
+    },
+    "scorched-floor": {
+      "glyph": ",",
+      "color": "#6a5a4a",
+      "memoryColor": "#262019"
     }
   },
   "actors": {
@@ -53,5 +126,34 @@
       "glyph": "/",
       "color": "#f0a040"
     }
+  },
+  "states": {
+    "burning": {
+      "glyph": "^",
+      "color": "#ffd060",
+      "fill": "#7a2a08"
+    },
+    "frozen": {
+      "fill": "#bfe8ff",
+      "alpha": 0.55,
+      "glyph": "·",
+      "color": "#ffffff"
+    },
+    "electrified": {
+      "glyph": "ϟ",
+      "color": "#fff060"
+    },
+    "steam": {
+      "fill": "#c8c8d0",
+      "alpha": 0.5
+    }
+  },
+  "targeting": {
+    "valid": "rgba(255,140,48,0.35)",
+    "target": "rgba(255,140,48,0.9)",
+    "mayBurn": "rgba(255,120,40,0.32)"
+  },
+  "inspect": {
+    "longPressMs": 450
   }
 }

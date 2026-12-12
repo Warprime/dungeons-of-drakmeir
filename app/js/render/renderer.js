@@ -9,6 +9,7 @@ export function createRenderer(canvas, visuals, maxDpr) {
   const tile = visuals.tileSize;
   let state = null;
   let preview = null;
+  let targeting = null; // { valid: [[x,y]], target: [x,y] | null, region: [[x,y]] }
   let camera = { originX: 0, originY: 0, tile, cssWidth: 0, cssHeight: 0 };
 
   function resize() {
@@ -58,18 +59,47 @@ export function createRenderer(canvas, visuals, maxDpr) {
     const look = visuals.terrain[cell];
     if (!look) return;
     if (look.fill) {
+      const inset = look.fillInset ?? 1;
       ctx.fillStyle = look.memoryFill;
-      ctx.fillRect(px + 1, py + 1, tile - 2, tile - 2);
+      ctx.fillRect(px + inset, py + inset, tile - inset * 2, tile - inset * 2);
       if (visible) {
         ctx.globalAlpha = light;
         ctx.fillStyle = look.fill;
-        ctx.fillRect(px + 1, py + 1, tile - 2, tile - 2);
+        ctx.fillRect(px + inset, py + inset, tile - inset * 2, tile - inset * 2);
         ctx.globalAlpha = 1;
       }
-    } else if (look.glyph) {
+    }
+    if (look.glyph) {
       drawGlyph(look.glyph, look.memoryColor, px, py);
       if (visible) drawGlyph(look.glyph, look.color, px, py, light);
     }
+  }
+
+  // Tile states (burning, frozen, electrified, steam) drawn over terrain.
+  function drawStates(x, y, px, py, visible) {
+    const s = state.env.get(key(x, y));
+    if (!s || !visible) return;
+    const looks = visuals.states;
+    if (s.frozen) {
+      ctx.globalAlpha = looks.frozen.alpha;
+      ctx.fillStyle = looks.frozen.fill;
+      ctx.fillRect(px, py, tile, tile);
+      ctx.globalAlpha = 1;
+    }
+    if (s.steam) {
+      ctx.globalAlpha = looks.steam.alpha;
+      ctx.fillStyle = looks.steam.fill;
+      ctx.fillRect(px, py, tile, tile);
+      ctx.globalAlpha = 1;
+    }
+    if (s.burning) {
+      // Flames replace the tile's own glyph; they dim as the fire burns out.
+      const strength = 0.5 + 0.5 * (s.burning.turnsLeft / s.burning.total);
+      ctx.fillStyle = looks.burning.fill;
+      ctx.fillRect(px, py, tile, tile);
+      drawGlyph(looks.burning.glyph, looks.burning.color, px, py, strength);
+    }
+    if (s.electrified) drawGlyph(looks.electrified.glyph, looks.electrified.color, px, py);
   }
 
   function tintTile(x, y, px, py, light) {
@@ -96,6 +126,7 @@ export function createRenderer(canvas, visuals, maxDpr) {
         const light = visible ? brightness(x, y) : 0;
         drawTerrain(getCell(grid, x, y), px, py, visible, light);
         if (visible) tintTile(x, y, px, py, light);
+        drawStates(x, y, px, py, visible);
       }
     }
   }
@@ -132,6 +163,21 @@ export function createRenderer(canvas, visuals, maxDpr) {
     drawGlyph(look.glyph, color, camera.originX + x * tile, camera.originY + y * tile, lit);
   }
 
+  function drawTargeting() {
+    if (!targeting) return;
+    const t = visuals.targeting;
+    const box = ([x, y], color, fill) => {
+      const px = camera.originX + x * tile;
+      const py = camera.originY + y * tile;
+      if (fill) { ctx.fillStyle = color; ctx.fillRect(px, py, tile, tile); } else {
+        ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
+      }
+    };
+    (targeting.region ?? []).forEach((c) => box(c, t.mayBurn, true));
+    targeting.valid.forEach((c) => box(c, t.valid, false));
+    if (targeting.target) box(targeting.target, t.target, false);
+  }
+
   function drawActors() {
     for (const g of state.groundLights) {
       if (state.visible.has(key(g.x, g.y))) drawLit(visuals.groundLights[g.source], g.x, g.y);
@@ -152,11 +198,13 @@ export function createRenderer(canvas, visuals, maxDpr) {
     ctx.textBaseline = 'middle';
     drawMap();
     drawPreview();
+    drawTargeting();
     drawActors();
   }
 
   EventBus.on('state:changed', (s) => { state = s; draw(); });
   EventBus.on('preview:changed', (p) => { preview = p; draw(); });
+  EventBus.on('targeting:changed', (t) => { targeting = t; draw(); });
   new ResizeObserver(resize).observe(canvas);
   resize();
 

@@ -1,11 +1,47 @@
-[
-  "wood",
-  "plant",
-  "water",
-  "ice",
-  "metal",
-  "stone",
-  "flesh",
-  "bone",
-  "ooze"
-]
+{
+  "_note": "Fire: a flammable tile next to fire for igniteDelay turns may catch; after that it catches with spreadChance per turn (1.0 = even, predictable spread). It burns for burnTurns, lighting the area with up to glow, shrinking as it burns out.",
+  "stone": {},
+  "water": {
+    "conductsLightning": true,
+    "freezes": true
+  },
+  "ice": {},
+  "metal": {
+    "conductsLightning": true
+  },
+  "flesh": {},
+  "bone": {},
+  "ooze": {},
+  "oil": {
+    "flammable": {
+      "igniteDelay": 1,
+      "spreadChance": 1.0,
+      "burnTurns": 6,
+      "glow": 4
+    }
+  },
+  "plant": {
+    "flammable": {
+      "igniteDelay": 2,
+      "spreadChance": 0.6,
+      "burnTurns": 3,
+      "glow": 3
+    }
+  },
+  "web": {
+    "flammable": {
+      "igniteDelay": 1,
+      "spreadChance": 1.0,
+      "burnTurns": 1,
+      "glow": 2
+    }
+  },
+  "wood": {
+    "flammable": {
+      "igniteDelay": 3,
+      "spreadChance": 0.5,
+      "burnTurns": 10,
+      "glow": 3
+    }
+  }
+}

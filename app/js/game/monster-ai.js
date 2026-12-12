@@ -1,13 +1,11 @@
 // Phase 1 monster behavior: idle until the player is detected, then chase and attack.
 // Detection radius = player Glow × 2 + armor Noise (docs/balance.md §1). Monsters need line of sight.
 
-import { chebyshev, getCell, key } from './grid.js';
+import { chebyshev, key } from './grid.js';
 import { findPath } from './pathing.js';
+import { canEnter, isDangerous } from './movement.js';
 
-function isPassable(state, x, y) {
-  const cell = getCell(state.grid, x, y);
-  return cell !== null && !state.terrain[cell].blocksMove;
-}
+const isPassable = canEnter;
 
 function occupied(state, x, y, self) {
   if (state.player.x === x && state.player.y === y) return true;
@@ -15,19 +13,24 @@ function occupied(state, x, y, self) {
 }
 
 function stepToward(state, monster, tx, ty) {
-  const path = findPath(monster.x, monster.y, tx, ty, (x, y) =>
-    isPassable(state, x, y) && (!occupied(state, x, y, monster) || (x === tx && y === ty)));
+  const isGoal = (x, y) => x === tx && y === ty;
+  const open = (x, y) => canEnter(state, x, y) && (!occupied(state, x, y, monster) || isGoal(x, y));
+  // Prefer a route around fire; walk through it only if there is no other way.
+  let path = findPath(monster.x, monster.y, tx, ty, (x, y) => open(x, y) && !isDangerous(state, x, y));
+  if (!path.length) path = findPath(monster.x, monster.y, tx, ty, open);
   if (!path.length) return;
   const [nx, ny] = path[0];
   if (!occupied(state, nx, ny, monster)) {
     monster.x = nx;
     monster.y = ny;
+    monster.held = state.terrain[state.grid.cells[ny * state.grid.width + nx]].holdsTurns ?? 0;
   }
 }
 
 // Returns a list of events: { type: 'notice' | 'attack', monster }
 export function runMonsterTurn(state, monster, vision) {
   const events = [];
+  if (monster.held > 0) { monster.held -= 1; return events; }
   const { player } = state;
   const sees = vision.canSee(monster.x, monster.y, player.x, player.y, player.detection);
 

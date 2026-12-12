@@ -4,6 +4,7 @@
 import Cellular from '../../vendor/rot/map/cellular.js';
 import RotRNG from '../../vendor/rot/rng.js';
 import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js';
+import { placeFeatures } from './floor-features.js';
 
 const MAX_ATTEMPTS = 20;
 
@@ -97,9 +98,15 @@ export function generateFloor(data, rng) {
       if (d > best) { best = d; stairs = [x, y]; }
     }
     setCell(grid, stairs[0], stairs[1], 'stairs-down');
-    placeFungus(grid, rng, open.filter(([x, y]) => getCell(grid, x, y) === 'floor'), gen.fungusPatches ?? data.dungeon.fungusPatches);
+    placeFungus(grid, rng, open.filter(([x, y]) => getCell(grid, x, y) === 'floor'), data.dungeon.fungusPatches);
+    placeFeatures(grid, rng, data.dungeon.features, start, stairs, data.terrain);
 
-    const monsters = placeMonsters(data, rng, open.filter(([x, y]) => !(x === stairs[0] && y === stairs[1])), start, distances);
+    // Monsters go on walkable tiles, measured by walking distance after features are placed.
+    const walkable = (x, y) => { const c = getCell(grid, x, y); return c !== null && !data.terrain[c].blocksMove; };
+    const reach = floodDistances(grid, start[0], start[1], walkable);
+    const spawnable = [...reach.keys()].map((k) => k.split(',').map(Number))
+      .filter(([x, y]) => !(x === stairs[0] && y === stairs[1]) && getCell(grid, x, y) !== 'oil');
+    const monsters = placeMonsters(data, rng, spawnable, start, reach);
     return { grid, start, stairs, monsters };
   }
   throw new Error('Floor generation failed: cave too small after max attempts');

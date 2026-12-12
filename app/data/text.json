@@ -4,7 +4,7 @@
   "tapToBegin": "Tap to begin",
   "loadFailed": "Some game data failed to load",
   "bootReport": "Boot report",
-  "phase": "Phase 2 — light",
+  "phase": "Phase 3 — interactions",
   "hud": {
     "health": "HP",
     "damage": "DMG",
@@ -14,7 +14,9 @@
   },
   "actions": {
     "wait": "Wait",
-    "descend": "Descend"
+    "descend": "Descend",
+    "torch": "Torch",
+    "cancel": "Cancel"
   },
   "log": {
     "playerHits": "You hit the {target} for {damage}.",
@@ -25,15 +27,44 @@
     "recover": "You catch your breath (+{amount} HP).",
     "welcome": "The Black Warren. Your torch is all the light there is.",
     "torchDropped": "The {monster}'s torch falls to the ground, still burning.",
-    "torchOut": "A torch on the ground gutters out."
+    "torchOut": "A torch on the ground gutters out.",
+    "torchTargeting": "Tap a tile next to you to set it alight.",
+    "ignite": "You set the {target} alight.",
+    "fireHitsYou": "The flames burn you for {damage}.",
+    "fireHitsMonster": "The {monster} burns for {damage}.",
+    "fireKillsMonster": "The {monster} burns to death.",
+    "stuck": "You struggle free of the webs.",
+    "shocked": "Lightning surges through the water: {damage} damage!",
+    "frozen": "The water freezes solid.",
+    "nothingToBurn": "That won't burn."
   },
   "death": {
     "title": "You died",
     "detail": "Floor {floor}, killed by a {killer}.",
-    "restart": "Try again"
+    "restart": "Try again",
+    "fire": "fire",
+    "lightning": "lightning"
   },
   "terrainEnter": {
     "glowing-fungus": "You step into glowing fungus. Its cold light shows you more, and shows you to others.",
-    "stairs-down": "Stairs lead deeper into the Warren. Tap Descend to go down."
+    "stairs-down": "Stairs lead deeper into the Warren. Tap Descend to go down.",
+    "oil": "Your boots stick in oil. One spark and this whole floor goes up.",
+    "web": "You walk into sticky webs.",
+    "water-deep": "Deep water.",
+    "wet-floor": "The floor is slick and wet."
+  },
+  "inspect": {
+    "lit": "Lit by {sources}",
+    "states": {
+      "burning": "burning",
+      "frozen": "frozen",
+      "electrified": "electrified",
+      "steam": "steam",
+      "wet": "wet"
+    },
+    "hp": "{hp}/{max} HP",
+    "unknown": "Unexplored",
+    "fireName": "Fire",
+    "you": "You"
   }
 }

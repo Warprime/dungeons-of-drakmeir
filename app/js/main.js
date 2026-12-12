@@ -32,7 +32,7 @@ EventBus.on('data:loaded', ({ data, files }) => {
 });
 
 function startGame({ data, seed }) {
-  const { canvas } = buildGameScreen(root, data.text);
+  const { canvas } = buildGameScreen(root, data);
   createRenderer(canvas, data.visuals, data.config.viewport.maxDevicePixelRatio);
   createInput(canvas, data.visuals);
   const game = createGame(data, seed);

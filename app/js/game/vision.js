@@ -3,10 +3,11 @@
 import PreciseShadowcasting from '../../vendor/rot/fov/precise-shadowcasting.js';
 import { key, getCell } from './grid.js';
 
-export function createVision(grid, terrain) {
+// env: the floor's tile-state map (steam blocks sight).
+export function createVision(grid, terrain, env) {
   const lightPasses = (x, y) => {
     const cell = getCell(grid, x, y);
-    return cell !== null && !terrain[cell].blocksSight;
+    return cell !== null && !terrain[cell].blocksSight && !env?.get(key(x, y))?.steam;
   };
   const fov = new PreciseShadowcasting(lightPasses, { topology: 8 });
 
