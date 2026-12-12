@@ -172,7 +172,21 @@ Wet, Burning, Frozen, Electrified, Steam (more later).
 
 - One generic character. **No classes at launch.** They may come later if the game grows.
 - Build identity comes from the items found during the run.
-- Stats, leveling and the damage formula are **TBD (Eric)**.
+
+### Stats (locked 2026-12-11)
+| Stat | Source | On HUD |
+|---|---|---|
+| Health | Base + rare max-Health potions | Yes |
+| Damage | Weapon (small random range, e.g. 4–6) | Yes |
+| Armor | Armor; flat damage reduction | Yes |
+| Glow | Sum of light sources + magic items | Yes |
+| Resistances (fire / cold / lightning) | Item properties only | Status/inspect |
+
+- **No miss chance.** Attacks always hit. Defense comes from Armor.
+- **No XP or leveling.** Kills give no reward, so avoiding fights (darkness, stealth) is a valid strategy. Growth comes from items: upgrade scrolls (+N), max-Health potions, better finds deeper in the dungeon.
+- Speed changes are temporary effects (haste/slow), not a stat.
+- No Strength/Dex/Int-style attributes.
+- Base Health, the damage formula and the armor formula are **TBD (Eric)**.
 
 ---
 
@@ -217,6 +231,14 @@ Light source, shield, or nothing (with a two-handed weapon). The trade-offs are 
 - **No trap items, only misused ones.** Every unknown potion is useful one way or another:
   - Drinking a Potion of Flame burns you; **throwing** it ignites the target area.
   - Drinking a Potion of Poison Gas hurts you; throwing it gasses a room.
+- Proposed potions (Eric, 2026-12-11):
+
+| Potion | Drink | Throw |
+|---|---|---|
+| Glow | Personal glow raised to max for a while (you see everything; everything sees you) | Lights up an area for a while |
+| Regeneration | Heals over time | Heals the target it hits (a misuse on enemies); *proposal: damages undead* |
+| Polymorph | Turns you into a random creature | Turns a living target into a random creature (no effect on undead, elementals or constructs) |
+
 - **Curses are mild and removable.** A curse never ends a run by itself.
 - Potion list and effects are **TBD (Eric)**.
 
