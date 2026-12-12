@@ -11,7 +11,6 @@
 | Damage dealt | Weapon roll (min–max) + weapon +N |
 | Damage taken | Incoming damage − Armor, **minimum 1** |
 | Hit chance | Always hits (no misses) |
-| Critical hit | 10% base (dagger 25%); double damage + family effect (§3) |
 | Light radius (tiles) | = total Glow, max 8 |
 | Detection radius (tiles) | = total Glow × 2 + armor Noise, min 2 |
 | With Glow 0 | You see adjacent tiles only, plus remembered map |
@@ -37,19 +36,19 @@
 
 ## 3. Weapons
 
-### Critical hits (Eric, 2026-12-11)
-- Base crit chance: **10%** (daggers: **25%**).
-- A crit deals **double damage plus the weapon family's crit effect.**
-- *Proposal:* **only the player crits.** Monster crits feel like the dice cheated. Bosses could be the exception.
+### No critical hits (locked 2026-12-11)
+Weapon traits are **always on**. Special effects trigger from **situations the player sets up** (target unaware, target next to water, a pack bunched together), never from dice.
 
 ### Weapon families
-| Family | Crit effect | World interaction *(proposal)* |
+| Family | Always-on trait | Status |
 |---|---|---|
-| Sword | **Bleed:** 2 damage/turn for 3 turns | Bleed only works on flesh (not bone, metal, ooze, plant) |
-| Dagger | **25% crit chance** | — |
-| Axe | **Crit ignores Armor** | Double damage to wood and plants: chops doors, barricades, Treants |
-| Spear | — | **Reach 2:** attacks 2 tiles away |
-| Blunt (mace, hammer) | **Stun:** target skips its next turn | Double damage to bone: shatters skeletons |
+| Sword | **Bleed:** 2 damage/turn for 3 turns. Living targets only (not undead, plants, constructs, slimes) | Locked |
+| Spear | **Reach 2:** attacks 2 tiles away | Locked |
+| Blunt (mace, hammer) | **Knockback:** pushes the target 1 tile (Warhammer: 2) into water, fire, pits, traps, or other monsters. Bonus: double damage to bone | Proposal |
+| Axe | **Cleave:** hits the target plus the tiles on either side of it. Bonus: double damage to wood and plants (doors, barricades, Treants) | Proposal |
+| Dagger | **Sneak attack:** triple damage against targets that are unaware (asleep, haven't noticed you, or can't see you in darkness) | Proposal |
+
+Monsters follow the same rules: a goblin with a sword makes you bleed.
 
 ### Melee weapons
 | Weapon | Family | Hands | Damage |
@@ -65,21 +64,26 @@
 | Warhammer | Blunt | 2 | 7–9 |
 | Greatsword | Sword | 2 | 6–10 |
 
-### Ranged weapons (all two-handed, so **no torch**)
-| Weapon | Damage | Range | Rate | Special |
-|---|---|---|---|---|
-| Bow | 3–5 | 7 | Every turn | — |
-| Crossbow | 6–9 | 8 | Fire, then **1 turn to reload** | **Piercing:** hits every target in a straight line |
+### Ranged weapons
+| Weapon | Hands | Damage | Range | Rate | Ammo | Special |
+|---|---|---|---|---|---|---|
+| Sling | **1** (torch OK) | 2–4 | 5 | Every turn | **Unlimited** | Weak, but the only ranged weapon that works with a torch |
+| Bow | 2 | 3–5 | 7 | Every turn | Arrows | — |
+| Crossbow | 2 | 6–9 | 8 | Fire, then 1 turn to reload | Bolts | **Piercing:** hits every target in a straight line |
 
-A ranged character can't hold a light, so they depend on magic light, lit areas, or a partner light source. That's a built-in trade-off in dark dungeons.
+Bows and crossbows are two-handed, so **no torch**: ranged characters rely on magic light or lit areas.
 
-Ammo: **TBD (Eric)**. See open questions.
+### Ammo (proposal)
+- Quiver holds **12** arrows or bolts.
+- **Recoverable:** fired ammo lands on the target's tile and is picked up automatically when you walk over it. No random breakage. Ammo is lost only to the world: **burned by fire or lava, or sunk in deep water** (follows the interaction table).
+- **The quiver refills to full on the stairs.** It's the same recovery moment as healing, so ammo is a per-floor budget, not something to grind for.
+- Later: special ammo (fire arrows, frost bolts) carries an element and goes through the interaction table, e.g. igniting oil from range.
 
 **+N:** each upgrade adds +1 damage. Cap +3.
 
 ## 4. Armor and off-hand
 
-| Item | Armor | Noise *(proposal)* |
+| Item | Armor | Noise (locked) |
 |---|---|---|
 | Cloth Padding | 1 | 0 |
 | Leather | 2 | 0 |
@@ -89,8 +93,8 @@ Ammo: **TBD (Eric)**. See open questions.
 | Full Plate | 6 | +3 |
 | Shield (off-hand) | +1 | 0 |
 
-- Small dungeons rarely drop anything above Chain or Breastplate.
-- *Proposal:* **Noise adds to detection radius** (detection = Glow × 2 + Noise). Heavy armor protects you but gets you noticed, so there's a reason not to always wear the heaviest thing.
+- Armor is **found, not chosen**. Small dungeons rarely drop anything above Chain or Breastplate.
+- **Noise adds to detection radius** (detection = Glow × 2 + Noise). Heavy armor protects you but gets you noticed, so there's a reason not to always wear the heaviest thing.
 
 **+N:** each upgrade adds +1 Armor. Cap +3.
 
