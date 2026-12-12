@@ -1,6 +1,6 @@
 {
   "_note": "Which sheet cell draws each thing. Anything not listed falls back to its ASCII glyph. Source art: Eric's sprite folder.",
-  "enabled": true,
+  "enabled": false,
   "memoryDarkness": 0.78,
   "sheets": {
     "heroes": {
@@ -210,5 +210,6 @@
     "_note": "Color painted under sprites that don't fill their tile (rock walls)."
   },
   "glyphTerrainOnFloor": true,
-  "_glyphNote": "Terrain without its own sprite (webs, stairs, scorched floor) is drawn as its glyph on top of a floor sprite."
+  "_glyphNote": "Terrain without its own sprite (webs, stairs, scorched floor) is drawn as its glyph on top of a floor sprite.",
+  "_enabledNote": "Off while Eric does an art pass. Set true to use sprites again."
 }
