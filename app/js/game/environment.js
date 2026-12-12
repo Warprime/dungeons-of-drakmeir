@@ -167,6 +167,7 @@ export function createEnvironment(data) {
         delete s.burning;
         const into = terrainAt(state, x, y).burnsTo;
         if (into) setCell(state.grid, x, y, into);
+        if (elements.fire.emberTurns > 0) s.embers = elements.fire.emberTurns + 1; // +1: decremented below this turn
         burnedOut.push([x, y]);
       }
     }
@@ -174,20 +175,24 @@ export function createEnvironment(data) {
 
     for (const [k, s] of [...state.env]) {
       if (s.steam && --s.steam <= 0) delete s.steam;
+      if (s.embers && --s.embers <= 0) delete s.embers;
       if (s.electrified && --s.electrified <= 0) delete s.electrified;
       if (!Object.keys(s).length) state.env.delete(k);
     }
     return { ignited, burnedOut };
   }
 
-  // Light from fires: glow shrinks as the fire burns out.
+  // Light from fires: glow shrinks as the fire burns out; embers light only their own tile.
   function fireLights(state) {
     const lights = [];
     for (const [k, s] of state.env) {
-      if (!s.burning) continue;
       const [x, y] = k.split(',').map(Number);
-      const { turnsLeft, total, glow } = s.burning;
-      lights.push({ x, y, glow: Math.max(1, Math.ceil(glow * (turnsLeft / total))) });
+      if (s.burning) {
+        const { turnsLeft, total, glow } = s.burning;
+        lights.push({ x, y, glow: Math.max(1, Math.ceil(glow * (turnsLeft / total))), intensity: 1 });
+      } else if (s.embers) {
+        lights.push({ x, y, glow: 0, intensity: elements.fire.emberIntensity });
+      }
     }
     return lights;
   }

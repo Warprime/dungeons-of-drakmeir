@@ -51,7 +51,11 @@
     "oil": "Your boots stick in oil. One spark and this whole floor goes up.",
     "web": "You walk into sticky webs.",
     "water-deep": "Deep water.",
-    "wet-floor": "The floor is slick and wet."
+    "wet-floor": "The floor is slick and wet.",
+    "water-foot": "You splash into a foot of water.",
+    "water-knee": "The water is up to your knees.",
+    "water-waist": "The water rises to your waist.",
+    "water-chest": "Chest-deep. Your torch is just above the water."
   },
   "inspect": {
     "lit": "Lit by {sources}",
@@ -60,7 +64,8 @@
       "frozen": "frozen",
       "electrified": "electrified",
       "steam": "steam",
-      "wet": "wet"
+      "wet": "wet",
+      "embers": "embers"
     },
     "hp": "{hp}/{max} HP",
     "unknown": "Unexplored",

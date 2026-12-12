@@ -59,7 +59,7 @@ export function computeLightMap(sources, vision, config) {
       const [tx, ty] = k.split(',').map(Number);
       if (def.shape === 'cone' && source.facing
           && !inCone(source.x, source.y, tx, ty, source.facing, def.coneDegrees)) continue;
-      const amount = Math.max(0, 1 - d / (radius + 1)) ** exp;
+      const amount = (def.intensity ?? 1) * Math.max(0, 1 - d / (radius + 1)) ** exp;
       if (amount <= 0) continue;
       const cell = lightMap.get(k) ?? { intensity: 0, rgb: [0, 0, 0], otherGlow: 0, names: new Set() };
       cell.names.add(def.name ?? def.id);

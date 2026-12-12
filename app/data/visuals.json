@@ -120,7 +120,7 @@
     "color": "rgba(240,160,64,0.35)",
     "target": "rgba(240,160,64,0.8)"
   },
-  "travelStepMs": 70,
+  "travelStepMs": 130,
   "groundLights": {
     "torch": {
       "glyph": "/",
@@ -146,6 +146,11 @@
     "steam": {
       "fill": "#c8c8d0",
       "alpha": 0.5
+    },
+    "embers": {
+      "glyph": "·",
+      "color": "#ff6a2a",
+      "fill": "#2a0e05"
     }
   },
   "targeting": {
@@ -155,5 +160,10 @@
   },
   "inspect": {
     "longPressMs": 450
+  },
+  "animation": {
+    "moveMs": 200,
+    "fireFadeMs": 200,
+    "_note": "Quick slides so movement and fire spread are readable without slowing the game."
   }
 }

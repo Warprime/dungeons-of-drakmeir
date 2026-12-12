@@ -10,6 +10,67 @@ export function createRenderer(canvas, visuals, maxDpr) {
   let state = null;
   let preview = null;
   let targeting = null; // { valid: [[x,y]], target: [x,y] | null, region: [[x,y]] }
+
+  // ---- animation: quick slides for movement, fade-in for new fire ----
+  const motion = new Map(); // id -> { fx, fy, tx, ty, start }
+  const fireStart = new Map(); // tile key -> start time
+  let lastBurning = new Set();
+  let lastRun = null;
+  let lastFloor = null;
+  let frame = null;
+  const now = () => performance.now();
+  const ease = (t) => 1 - (1 - t) ** 3;
+
+  function displayPos(id, x, y) {
+    const m = motion.get(id);
+    if (!m) return [x, y];
+    const t = Math.min(1, (now() - m.start) / visuals.animation.moveMs);
+    const e = ease(t);
+    return [m.fx + (m.tx - m.fx) * e, m.fy + (m.ty - m.fy) * e];
+  }
+
+  function trackMotion(id, x, y, snap) {
+    const m = motion.get(id);
+    if (snap || !m) { motion.set(id, { fx: x, fy: y, tx: x, ty: y, start: 0 }); return; }
+    if (m.tx === x && m.ty === y) return;
+    const [cx, cy] = displayPos(id, m.tx, m.ty); // retarget from where it is drawn right now
+    motion.set(id, { fx: cx, fy: cy, tx: x, ty: y, start: now() });
+  }
+
+  function trackAnimations() {
+    const snap = state.run !== lastRun || state.run.floor !== lastFloor;
+    lastRun = state.run;
+    lastFloor = state.run.floor;
+    if (snap) { motion.clear(); fireStart.clear(); lastBurning = new Set(); }
+    trackMotion('player', state.player.x, state.player.y, snap);
+    const alive = new Set(['player']);
+    for (const m of state.monsters) { trackMotion(m.id, m.x, m.y, snap); alive.add(m.id); }
+    for (const id of [...motion.keys()]) if (!alive.has(id)) motion.delete(id);
+
+    const burning = new Set();
+    for (const [k, v] of state.env) if (v.burning) burning.add(k);
+    for (const k of burning) if (!lastBurning.has(k) && !snap) fireStart.set(k, now());
+    for (const k of [...fireStart.keys()]) if (!burning.has(k)) fireStart.delete(k);
+    lastBurning = burning;
+  }
+
+  function animating() {
+    const t = now();
+    for (const m of motion.values()) if (t - m.start < visuals.animation.moveMs) return true;
+    for (const start of fireStart.values()) if (t - start < visuals.animation.fireFadeMs) return true;
+    return false;
+  }
+
+  function loop() {
+    draw();
+    frame = animating() ? requestAnimationFrame(loop) : null;
+  }
+
+  function fireAlpha(k) {
+    const start = fireStart.get(k);
+    if (start === undefined) return 1;
+    return Math.min(1, (now() - start) / visuals.animation.fireFadeMs);
+  }
   let camera = { originX: 0, originY: 0, tile, cssWidth: 0, cssHeight: 0 };
 
   function resize() {
@@ -25,9 +86,10 @@ export function createRenderer(canvas, visuals, maxDpr) {
 
   function updateCamera() {
     const { player } = state;
-    // Player tile centered in the view.
-    camera.originX = camera.cssWidth / 2 - (player.x + 0.5) * tile;
-    camera.originY = camera.cssHeight / 2 - (player.y + 0.5) * tile;
+    // Player (as drawn, mid-slide) centered in the view.
+    const [px, py] = displayPos('player', player.x, player.y);
+    camera.originX = Math.round(camera.cssWidth / 2 - (px + 0.5) * tile);
+    camera.originY = Math.round(camera.cssHeight / 2 - (py + 0.5) * tile);
     EventBus.emit('camera:changed', { ...camera });
   }
 
@@ -93,11 +155,18 @@ export function createRenderer(canvas, visuals, maxDpr) {
       ctx.globalAlpha = 1;
     }
     if (s.burning) {
-      // Flames replace the tile's own glyph; they dim as the fire burns out.
-      const strength = 0.5 + 0.5 * (s.burning.turnsLeft / s.burning.total);
+      // Flames replace the tile's own glyph; they fade in when they spread and dim as they burn out.
+      const appear = fireAlpha(key(x, y));
+      const strength = (0.5 + 0.5 * (s.burning.turnsLeft / s.burning.total)) * appear;
+      ctx.globalAlpha = appear;
       ctx.fillStyle = looks.burning.fill;
       ctx.fillRect(px, py, tile, tile);
+      ctx.globalAlpha = 1;
       drawGlyph(looks.burning.glyph, looks.burning.color, px, py, strength);
+    } else if (s.embers) {
+      ctx.fillStyle = looks.embers.fill;
+      ctx.fillRect(px, py, tile, tile);
+      drawGlyph(looks.embers.glyph, looks.embers.color, px, py);
     }
     if (s.electrified) drawGlyph(looks.electrified.glyph, looks.electrified.color, px, py);
   }
@@ -156,11 +225,12 @@ export function createRenderer(canvas, visuals, maxDpr) {
   }
 
   // Draws a glyph lit by the light on its tile, its color shifted toward that light's color.
-  function drawLit(look, x, y, minBrightness = visuals.light.actorMinBrightness) {
+  // (dx, dy) is where to draw (mid-slide); (x, y) is the real tile whose light it uses.
+  function drawLit(look, x, y, minBrightness = visuals.light.actorMinBrightness, dx = x, dy = y) {
     const cell = lightAt(x, y);
     const lit = Math.max(minBrightness, cell?.brightness ?? 0);
     const color = cell ? mixColor(look.color, cell.rgb, visuals.light.actorTintStrength) : look.color;
-    drawGlyph(look.glyph, color, camera.originX + x * tile, camera.originY + y * tile, lit);
+    drawGlyph(look.glyph, color, camera.originX + dx * tile, camera.originY + dy * tile, lit);
   }
 
   function drawTargeting() {
@@ -183,9 +253,12 @@ export function createRenderer(canvas, visuals, maxDpr) {
       if (state.visible.has(key(g.x, g.y))) drawLit(visuals.groundLights[g.source], g.x, g.y);
     }
     for (const m of state.monsters) {
-      if (state.visible.has(key(m.x, m.y))) drawLit(visuals.actors[m.type], m.x, m.y);
+      if (!state.visible.has(key(m.x, m.y))) continue;
+      const [dx, dy] = displayPos(m.id, m.x, m.y);
+      drawLit(visuals.actors[m.type], m.x, m.y, undefined, dx, dy);
     }
-    drawLit(visuals.actors.player, state.player.x, state.player.y, 1);
+    const [px, py] = displayPos('player', state.player.x, state.player.y);
+    drawLit(visuals.actors.player, state.player.x, state.player.y, 1, px, py);
   }
 
   function draw() {
@@ -202,7 +275,11 @@ export function createRenderer(canvas, visuals, maxDpr) {
     drawActors();
   }
 
-  EventBus.on('state:changed', (s) => { state = s; draw(); });
+  EventBus.on('state:changed', (s) => {
+    state = s;
+    trackAnimations();
+    if (!frame) loop();
+  });
   EventBus.on('preview:changed', (p) => { preview = p; draw(); });
   EventBus.on('targeting:changed', (t) => { targeting = t; draw(); });
   new ResizeObserver(resize).observe(canvas);

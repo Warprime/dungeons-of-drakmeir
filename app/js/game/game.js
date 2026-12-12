@@ -36,7 +36,7 @@ export function createGame(data, runSeed) {
   function updateLight() {
     const fires = env.fireLights(state).map((f) => ({
       owner: 'fire', x: f.x, y: f.y,
-      def: { id: 'fire', name: text.inspect.fireName, glow: f.glow, color: env.fireColor, shape: 'radial' },
+      def: { id: 'fire', name: text.inspect.fireName, glow: f.glow, intensity: f.intensity, color: env.fireColor, shape: 'radial' },
     }));
     const sources = collectSources(state, data.lightSources, fires);
     state.light = computeLightMap(sources, vision, config);

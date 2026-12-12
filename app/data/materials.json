@@ -32,7 +32,7 @@
     "flammable": {
       "igniteDelay": 1,
       "spreadChance": 1.0,
-      "burnTurns": 1,
+      "burnTurns": 3,
       "glow": 2
     }
   },
