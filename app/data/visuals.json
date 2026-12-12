@@ -72,12 +72,13 @@
       "fillInset": 0
     },
     "oil": {
-      "glyph": "≈",
-      "color": "#a07ac0",
-      "memoryColor": "#2e2638",
-      "fill": "#221a2a",
-      "memoryFill": "#151119",
-      "fillInset": 0
+      "glyph": "%",
+      "color": "#c8a040",
+      "memoryColor": "#3a3020",
+      "fill": "#2a2210",
+      "memoryFill": "#16120a",
+      "fillInset": 0,
+      "_note": "Distinct glyph (not ~) so oil never relies on color alone"
     },
     "web": {
       "glyph": "*",
@@ -159,7 +160,8 @@
     "mayBurn": "rgba(255,120,40,0.32)"
   },
   "inspect": {
-    "longPressMs": 450
+    "longPressMs": 450,
+    "lineColor": "rgba(240,160,64,0.55)"
   },
   "animation": {
     "moveMs": 200,

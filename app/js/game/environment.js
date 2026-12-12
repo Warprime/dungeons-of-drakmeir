@@ -50,7 +50,8 @@ export function createEnvironment(data) {
       const f = flammableOf(state, x, y);
       const s = ensure(state, x, y);
       delete s.exposure;
-      s.burning = { turnsLeft: f.burnTurns, total: f.burnTurns, glow: f.glow };
+      // age 0: a fire can't spread on the turn it starts, so every hop takes at least one turn.
+      s.burning = { turnsLeft: f.burnTurns, total: f.burnTurns, glow: f.glow, age: 0 };
       return 'ignited';
     },
     melt(state, x, y) {
@@ -135,10 +136,11 @@ export function createEnvironment(data) {
   function tick(state, rng) {
     const burningNow = [];
     for (const [k, s] of state.env) if (s.burning) burningNow.push(k.split(',').map(Number));
+    const spreading = burningNow.filter(([x, y]) => cellState(state, x, y).burning.age >= 1);
 
-    // Exposure: flammable neighbours of fire count turns spent next to it.
+    // Exposure: flammable neighbours of established fires count turns spent next to them.
     const exposedThisTurn = new Set();
-    for (const [x, y] of burningNow) {
+    for (const [x, y] of spreading) {
       for (const [dx, dy] of DIRS_8) {
         const nx = x + dx;
         const ny = y + dy;
@@ -172,6 +174,7 @@ export function createEnvironment(data) {
       }
     }
     for (const [x, y] of ignited) results.ignite(state, x, y);
+    for (const s of state.env.values()) if (s.burning) s.burning.age += 1;
 
     for (const [k, s] of [...state.env]) {
       if (s.steam && --s.steam <= 0) delete s.steam;

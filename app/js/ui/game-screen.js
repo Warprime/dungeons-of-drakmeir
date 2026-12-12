@@ -49,8 +49,16 @@ export function buildGameScreen(root, data) {
   const descendBtn = el('button', null, text.actions.descend);
   const torchBtn = el('button', null, text.actions.torch);
   const tooltip = el('div', 'inspect hidden');
+  const SVG = 'http://www.w3.org/2000/svg';
+  const callout = document.createElementNS(SVG, 'svg');
+  callout.setAttribute('class', 'callout hidden');
+  const line = document.createElementNS(SVG, 'line');
+  const marker = document.createElementNS(SVG, 'rect');
+  callout.append(line, marker);
+  let camera = null;
+  EventBus.on('camera:changed', (c) => { camera = c; });
 
-  mapWrap.append(canvas, tooltip, death);
+  mapWrap.append(canvas, callout, tooltip, death);
   actions.append(waitBtn, torchBtn, descendBtn);
   let latestState = null;
   screen.append(hud, mapWrap, logBox, actions);
@@ -70,15 +78,46 @@ export function buildGameScreen(root, data) {
     targetingActive = !!t;
   });
 
-  EventBus.on('inspect:show', ({ x, y, left, top }) => {
-    if (!latestState) return;
-    tooltip.replaceChildren(...inspectLines(latestState, data, x, y).map((line) => el('div', null, line)));
+  // Inspect panel sits in a corner away from the tile, with a faint line pointing at it,
+  // so it never covers what you're looking at.
+  EventBus.on('inspect:show', ({ x, y }) => {
+    if (!latestState || !camera) return;
+    tooltip.replaceChildren(...inspectLines(latestState, data, x, y).map((text_) => el('div', null, text_)));
     tooltip.classList.remove('hidden');
-    const maxLeft = mapWrap.clientWidth - tooltip.offsetWidth - 4;
-    tooltip.style.left = `${Math.max(4, Math.min(maxLeft, left + 12))}px`;
-    tooltip.style.top = `${Math.max(4, top - tooltip.offsetHeight - 12)}px`;
+    callout.classList.remove('hidden');
+
+    const size = camera.tile;
+    const cx = camera.originX + (x + 0.5) * size;
+    const cy = camera.originY + (y + 0.5) * size;
+    const W = mapWrap.clientWidth;
+    const H = mapWrap.clientHeight;
+    const pw = tooltip.offsetWidth;
+    const ph = tooltip.offsetHeight;
+    const margin = 8;
+    const onRight = cx < W / 2; // panel on the side opposite the tile
+    const onBottom = cy < ph + margin * 4; // tile near the top: panel goes to the bottom
+    const left = onRight ? W - pw - margin : margin;
+    const top = onBottom ? H - ph - margin : margin;
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${top}px`;
+
+    const anchorX = onRight ? left : left + pw;
+    const anchorY = onBottom ? top : top + ph;
+    line.setAttribute('x1', anchorX);
+    line.setAttribute('y1', anchorY);
+    line.setAttribute('x2', cx);
+    line.setAttribute('y2', cy);
+    marker.setAttribute('x', cx - size / 2 + 1);
+    marker.setAttribute('y', cy - size / 2 + 1);
+    marker.setAttribute('width', size - 2);
+    marker.setAttribute('height', size - 2);
+    line.setAttribute('stroke', data.visuals.inspect.lineColor);
+    marker.setAttribute('stroke', data.visuals.inspect.lineColor);
   });
-  EventBus.on('inspect:hide', () => tooltip.classList.add('hidden'));
+  EventBus.on('inspect:hide', () => {
+    tooltip.classList.add('hidden');
+    callout.classList.add('hidden');
+  });
 
   // Registered before the game's own restart handler runs, so the old run's log is cleared first.
   EventBus.on('run:restart', () => { messages.length = 0; logBox.replaceChildren(); });

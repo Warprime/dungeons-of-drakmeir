@@ -31,7 +31,13 @@ export function collectSources(state, lightDefs, extra = []) {
     if (m.hp > 0 && m.carries) sources.push({ owner: m.id, x: m.x, y: m.y, def: byId(m.carries) });
   }
   for (const g of state.groundLights) {
-    sources.push({ owner: 'ground', x: g.x, y: g.y, def: byId(g.source) });
+    // Dropped lights dim as they burn down.
+    const base = byId(g.source);
+    const left = g.turnsLeft / g.total;
+    sources.push({
+      owner: 'ground', x: g.x, y: g.y,
+      def: { ...base, glow: Math.max(1, Math.ceil(base.glow * left)), intensity: 0.35 + 0.65 * left },
+    });
   }
   sources.push(...extra);
   const { grid, terrain } = state;

@@ -167,7 +167,10 @@ export function createGame(data, runSeed) {
     if (!monster.carries) return;
     const lightDef = data.lightSources.find((l) => l.id === monster.carries);
     if (!lightDef?.droppedBurnTurns) return;
-    state.groundLights.push({ x: monster.x, y: monster.y, source: lightDef.id, turnsLeft: lightDef.droppedBurnTurns });
+    state.groundLights.push({
+      x: monster.x, y: monster.y, source: lightDef.id,
+      turnsLeft: lightDef.droppedBurnTurns, total: lightDef.droppedBurnTurns,
+    });
     log(text.log.torchDropped, { monster: def.name });
   }
 
