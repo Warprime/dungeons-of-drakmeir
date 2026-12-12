@@ -1,0 +1,46 @@
+[
+  {
+    "id": "potion-healing",
+    "name": "Healing Potion",
+    "alwaysIdentified": true,
+    "drink": {
+      "heal": 15
+    },
+    "throw": {
+      "heal": 15,
+      "undeadDamage": 15
+    }
+  },
+  {
+    "id": "potion-regeneration",
+    "name": "Regeneration Potion",
+    "drink": {
+      "healPerTurn": 2,
+      "turns": 10
+    },
+    "throw": {
+      "healPerTurn": 2,
+      "turns": 10,
+      "undeadDamageInstead": true
+    }
+  },
+  {
+    "id": "potion-glow",
+    "name": "Glow Potion",
+    "drink": {
+      "setGlow": 8,
+      "turns": 20
+    },
+    "throw": {
+      "glow": 5,
+      "turns": 30
+    }
+  },
+  {
+    "id": "scroll-upgrade",
+    "name": "Upgrade Scroll",
+    "read": {
+      "upgrade": 1
+    }
+  }
+]

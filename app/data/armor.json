@@ -1,0 +1,66 @@
+{
+  "body": [
+    {
+      "id": "cloth-padding",
+      "name": "Cloth Padding",
+      "armor": 1,
+      "noise": 0
+    },
+    {
+      "id": "leather",
+      "name": "Leather",
+      "armor": 2,
+      "noise": 0
+    },
+    {
+      "id": "chain",
+      "name": "Chain",
+      "armor": 3,
+      "noise": 1
+    },
+    {
+      "id": "breastplate",
+      "name": "Breastplate",
+      "armor": 4,
+      "noise": 1
+    },
+    {
+      "id": "half-plate",
+      "name": "Half Plate",
+      "armor": 5,
+      "noise": 2
+    },
+    {
+      "id": "full-plate",
+      "name": "Full Plate",
+      "armor": 6,
+      "noise": 3
+    }
+  ],
+  "shield": {
+    "id": "shield",
+    "name": "Shield",
+    "armor": 1,
+    "noise": 0,
+    "slot": "hand",
+    "blocksKnockback": true
+  },
+  "helmet": {
+    "armor": null,
+    "noise": null
+  },
+  "boots": {
+    "armor": null,
+    "noise": null
+  },
+  "slots": [
+    "helmet",
+    "body",
+    "boots",
+    "amulet",
+    "ring1",
+    "ring2",
+    "leftHand",
+    "rightHand"
+  ]
+}

@@ -1,0 +1,25 @@
+[
+  {
+    "id": "troll",
+    "name": "Troll",
+    "family": "giants",
+    "size": [
+      2,
+      2
+    ],
+    "roomBound": true,
+    "hp": 36,
+    "damage": [
+      5,
+      9
+    ],
+    "armor": 1,
+    "regeneration": {
+      "perTurn": 3,
+      "suppressedBy": "fire",
+      "suppressTurns": 5
+    },
+    "material": "flesh",
+    "knockback": "immune"
+  }
+]

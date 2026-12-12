@@ -1,0 +1,199 @@
+{
+  "families": {
+    "sword": {
+      "trait": "bleed",
+      "bleed": {
+        "damagePerTurn": 2,
+        "turns": 3,
+        "targets": "living"
+      }
+    },
+    "spear": {
+      "trait": "reach",
+      "reach": 2
+    },
+    "blunt": {
+      "trait": "knockback",
+      "knockback": {
+        "distance": 1,
+        "pushOnlyIntoHarmful": true,
+        "slamBonus": null
+      },
+      "materialBonus": {
+        "bone": 2
+      }
+    },
+    "axe": {
+      "trait": "cleave",
+      "cleave": {
+        "sides": true
+      },
+      "materialBonus": {
+        "wood": 2,
+        "plant": 2
+      }
+    },
+    "dagger": {
+      "trait": "sneakAttack",
+      "sneakAttack": {
+        "multiplier": 3
+      }
+    }
+  },
+  "offHandAllowed": [
+    "dagger",
+    "short-sword",
+    "hand-axe"
+  ],
+  "melee": [
+    {
+      "id": "dagger",
+      "name": "Dagger",
+      "family": "dagger",
+      "hands": 1,
+      "damage": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "short-sword",
+      "name": "Short Sword",
+      "family": "sword",
+      "hands": 1,
+      "damage": [
+        3,
+        5
+      ]
+    },
+    {
+      "id": "longsword",
+      "name": "Longsword",
+      "family": "sword",
+      "hands": 1,
+      "damage": [
+        4,
+        6
+      ]
+    },
+    {
+      "id": "hand-axe",
+      "name": "Hand Axe",
+      "family": "axe",
+      "hands": 1,
+      "damage": [
+        3,
+        6
+      ]
+    },
+    {
+      "id": "battle-axe",
+      "name": "Battle Axe",
+      "family": "axe",
+      "hands": 2,
+      "damage": [
+        6,
+        10
+      ]
+    },
+    {
+      "id": "spear",
+      "name": "Spear",
+      "family": "spear",
+      "hands": 1,
+      "damage": [
+        3,
+        5
+      ]
+    },
+    {
+      "id": "pike",
+      "name": "Pike",
+      "family": "spear",
+      "hands": 2,
+      "damage": [
+        5,
+        8
+      ]
+    },
+    {
+      "id": "mace",
+      "name": "Mace",
+      "family": "blunt",
+      "hands": 1,
+      "damage": [
+        4,
+        6
+      ]
+    },
+    {
+      "id": "warhammer",
+      "name": "Warhammer",
+      "family": "blunt",
+      "hands": 2,
+      "damage": [
+        7,
+        9
+      ],
+      "knockbackDistance": 2
+    },
+    {
+      "id": "greatsword",
+      "name": "Greatsword",
+      "family": "sword",
+      "hands": 2,
+      "damage": [
+        6,
+        10
+      ]
+    }
+  ],
+  "ranged": [
+    {
+      "id": "sling",
+      "name": "Sling",
+      "hands": 1,
+      "damage": [
+        2,
+        4
+      ],
+      "range": 5,
+      "reloadTurns": 0,
+      "ammo": "unlimited"
+    },
+    {
+      "id": "bow",
+      "name": "Bow",
+      "hands": 2,
+      "damage": [
+        3,
+        5
+      ],
+      "range": 7,
+      "reloadTurns": 0,
+      "ammo": "arrow"
+    },
+    {
+      "id": "crossbow",
+      "name": "Crossbow",
+      "hands": 2,
+      "damage": [
+        6,
+        9
+      ],
+      "range": 8,
+      "reloadTurns": 1,
+      "ammo": "bolt",
+      "piercing": true
+    }
+  ],
+  "ammo": {
+    "recoverable": true,
+    "randomBreakage": false,
+    "lostTo": [
+      "fire",
+      "lava",
+      "deep-water"
+    ]
+  }
+}

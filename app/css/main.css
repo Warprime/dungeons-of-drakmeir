@@ -1,0 +1,62 @@
+:root {
+  --bg: #0b0a0f;
+  --ink: #e8dcc0;
+  --dim: #8a7f6a;
+  --torch: #f0a040;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#game {
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+           env(safe-area-inset-bottom) env(safe-area-inset-left);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loading {
+  width: 12px;
+  height: 12px;
+  background: var(--torch);
+  animation: flicker 0.8s infinite alternate;
+}
+
+.title-screen {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  text-align: center;
+  background: radial-gradient(circle at 50% 45%, rgba(240,160,64,0.18), transparent 55%);
+  cursor: pointer;
+}
+
+.title { margin: 0; font-size: clamp(1.4rem, 7vw, 2.6rem); letter-spacing: 0.05em; color: var(--torch); }
+.subtitle { margin: 0; color: var(--dim); }
+.tap-prompt { margin-top: 2rem; animation: flicker 1.2s infinite alternate; }
+.started .tap-prompt { animation: none; opacity: 0.3; }
+
+.report-box { margin-top: 2rem; max-width: 100%; color: var(--dim); font-size: 0.75rem; cursor: default; }
+.boot-report { text-align: left; white-space: pre-wrap; user-select: text; -webkit-user-select: text; }
+
+@keyframes flicker { from { opacity: 0.55; } to { opacity: 1; } }

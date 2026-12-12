@@ -1,0 +1,36 @@
+{
+  "id": "black-warren",
+  "name": "The Black Warren",
+  "element": "earth-caves",
+  "rules": [
+    {
+      "id": "darkness",
+      "ambientLight": 0
+    }
+  ],
+  "roster": [
+    "giant-rat",
+    "bat",
+    "goblin",
+    "goblin-torchbearer",
+    "goblin-slinger",
+    "giant-spider",
+    "bear"
+  ],
+  "wanderingMonstrosities": [
+    "glass-ooze",
+    "mimic",
+    "gloomcrawler"
+  ],
+  "boss": "troll",
+  "trapOrigins": [
+    "made",
+    "natural"
+  ],
+  "terrainMix": null,
+  "acts": {
+    "intro": 1,
+    "build": "middle floors",
+    "finale": "last floor"
+  }
+}

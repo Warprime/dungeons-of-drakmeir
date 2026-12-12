@@ -1,0 +1,169 @@
+[
+  {
+    "id": "giant-rat",
+    "name": "Giant Rat",
+    "family": "animals",
+    "hp": 4,
+    "damage": [
+      1,
+      3
+    ],
+    "armor": 0,
+    "light": "averse",
+    "behavior": "pack",
+    "packSize": [
+      3,
+      5
+    ],
+    "material": "flesh"
+  },
+  {
+    "id": "bat",
+    "name": "Bat",
+    "family": "animals",
+    "hp": 3,
+    "damage": [
+      1,
+      2
+    ],
+    "armor": 0,
+    "light": "averse",
+    "behavior": "erratic-flight",
+    "fleesBrightLight": true,
+    "material": "flesh"
+  },
+  {
+    "id": "goblin",
+    "name": "Goblin",
+    "family": "beastkin",
+    "hp": 8,
+    "damage": [
+      2,
+      4
+    ],
+    "armor": 0,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "flesh"
+  },
+  {
+    "id": "goblin-torchbearer",
+    "name": "Goblin Torchbearer",
+    "family": "beastkin",
+    "hp": 8,
+    "damage": [
+      2,
+      4
+    ],
+    "armor": 0,
+    "light": "carries-light",
+    "behavior": "melee",
+    "carries": "torch",
+    "dropsLightOnDeath": true,
+    "material": "flesh"
+  },
+  {
+    "id": "goblin-slinger",
+    "name": "Goblin Slinger",
+    "family": "beastkin",
+    "hp": 6,
+    "damage": [
+      2,
+      3
+    ],
+    "armor": 0,
+    "light": "neutral",
+    "behavior": "ranged",
+    "range": 5,
+    "material": "flesh"
+  },
+  {
+    "id": "giant-spider",
+    "name": "Giant Spider",
+    "family": "insects",
+    "hp": 10,
+    "damage": [
+      3,
+      5
+    ],
+    "armor": 1,
+    "light": "averse",
+    "behavior": "melee",
+    "webShot": {
+      "holdTurns": 2
+    },
+    "leavesWebs": true,
+    "material": "flesh"
+  },
+  {
+    "id": "bear",
+    "name": "Bear",
+    "family": "animals",
+    "hp": 20,
+    "damage": [
+      6,
+      9
+    ],
+    "armor": 1,
+    "light": "neutral",
+    "behavior": "sleeper",
+    "wakesOn": [
+      "noise",
+      "light"
+    ],
+    "material": "flesh",
+    "knockback": "immune"
+  },
+  {
+    "id": "glass-ooze",
+    "name": "Glass Ooze",
+    "family": "slimes",
+    "hp": 18,
+    "damage": [
+      3,
+      5
+    ],
+    "armor": 0,
+    "light": "light-bound",
+    "behavior": "melee",
+    "invisibleInDarkness": true,
+    "dropsSwallowedItems": true,
+    "material": "ooze",
+    "knockback": "immune",
+    "wanderingMonstrosity": true
+  },
+  {
+    "id": "mimic",
+    "name": "Mimic",
+    "family": "slimes",
+    "hp": 16,
+    "damage": [
+      4,
+      7
+    ],
+    "armor": 2,
+    "light": "neutral",
+    "behavior": "disguised",
+    "disguise": "chest",
+    "biteHoldTurns": 1,
+    "material": "ooze",
+    "knockback": "immune",
+    "wanderingMonstrosity": true
+  },
+  {
+    "id": "gloomcrawler",
+    "name": "Gloomcrawler",
+    "family": "horrors",
+    "hp": 14,
+    "damage": [
+      2,
+      4
+    ],
+    "armor": 1,
+    "light": "averse",
+    "behavior": "melee",
+    "paralyzeTurns": 2,
+    "material": "flesh",
+    "wanderingMonstrosity": true
+  }
+]

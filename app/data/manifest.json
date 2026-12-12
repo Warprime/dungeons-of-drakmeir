@@ -1,0 +1,14 @@
+[
+  "text.json",
+  "config.json",
+  "weapons.json",
+  "armor.json",
+  "light-sources.json",
+  "consumables.json",
+  "elements.json",
+  "materials.json",
+  "interactions.json",
+  "monsters.json",
+  "bosses.json",
+  "dungeons/black-warren.json"
+]

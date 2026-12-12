@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Drakmeir — Rool sandbox harness</title>
+  <style>
+    body { margin: 0; background: #222; color: #ccc; font: 13px system-ui, sans-serif; display: flex; gap: 16px; padding: 16px; }
+    .device { display: flex; flex-direction: column; gap: 6px; }
+    iframe { border: 1px solid #555; background: #000; }
+  </style>
+</head>
+<body>
+  <!-- Same sandbox as Rool: scripts allowed, no same-origin (origin = null),
+       no pointer lock, no fullscreen, no clipboard-write permission. -->
+  <div class="device">
+    <div>Phone (Rool Android measured: 360 × 568)</div>
+    <iframe id="phone" sandbox="allow-scripts" src="../app/index.html" width="360" height="568"></iframe>
+  </div>
+  <div class="device">
+    <div>Desktop preview (798 × 735)</div>
+    <iframe id="desktop" sandbox="allow-scripts" src="../app/index.html" width="798" height="735"></iframe>
+  </div>
+</body>
+</html>

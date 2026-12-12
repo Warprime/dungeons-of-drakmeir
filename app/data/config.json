@@ -1,0 +1,72 @@
+{
+  "_source": "docs/balance.md v0.1. null = TBD (Eric).",
+  "player": {
+    "health": 30,
+    "startingKit": [
+      "short-sword",
+      "cloth-padding",
+      "torch",
+      "potion-healing"
+    ]
+  },
+  "stairs": {
+    "twoWay": true,
+    "refillOncePerFloor": true,
+    "healFractionOfMissing": 0.5,
+    "refillQuiver": true
+  },
+  "combat": {
+    "alwaysHit": true,
+    "minDamageTaken": 1,
+    "upgradeCap": 3
+  },
+  "light": {
+    "maxRadius": 8,
+    "detectionPerGlow": 2,
+    "minDetection": 2
+  },
+  "search": {
+    "brightLightBonusRadius": null
+  },
+  "quiver": {
+    "capacity": 12
+  },
+  "floors": {
+    "width": 40,
+    "height": 30,
+    "monstersPerFloor": [
+      6,
+      10
+    ],
+    "itemsPerFloor": [
+      3,
+      5
+    ],
+    "trapsPerFloor": [
+      2,
+      4
+    ],
+    "setPiecesPerFloor": [
+      0,
+      1
+    ],
+    "setPiecesFromFloor": 2
+  },
+  "runPresets": {
+    "short": 3,
+    "standard": 5,
+    "long": 8
+  },
+  "wanderingMonstrosity": {
+    "maxPerRun": 1,
+    "chancePerFloor": 0.25
+  },
+  "daily": {
+    "resetTimezone": "UTC"
+  },
+  "viewport": {
+    "tileSize": 16,
+    "scale": 2,
+    "maxDevicePixelRatio": 2
+  }
+}

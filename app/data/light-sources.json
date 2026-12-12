@@ -1,0 +1,31 @@
+[
+  {
+    "id": "torch",
+    "name": "Torch",
+    "glow": 4,
+    "shape": "radial",
+    "slot": "hand",
+    "material": "wood",
+    "element": "fire"
+  },
+  {
+    "id": "lantern",
+    "name": "Lantern",
+    "glow": 5,
+    "shape": "cone",
+    "coneDegrees": 90,
+    "slot": "hand"
+  },
+  {
+    "id": "glowing-fungus",
+    "name": "Glowing Fungus",
+    "glow": 2,
+    "shape": "radial",
+    "terrain": true
+  },
+  {
+    "_note": "Magic items add glow per item",
+    "id": "magic-item",
+    "glowPerItem": 1
+  }
+]
