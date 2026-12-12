@@ -33,8 +33,8 @@ export function createRenderer(canvas, visuals, maxDpr) {
   function brightness(x, y) {
     const { player } = state;
     const d = distance(x, y, player.x, player.y);
-    const falloff = 1 - d / (player.lightRadius + 1);
-    return Math.max(visuals.light.minBrightness, falloff);
+    const falloff = Math.max(0, 1 - d / (player.lightRadius + 1));
+    return Math.max(visuals.light.minBrightness, falloff ** visuals.light.falloffExponent);
   }
 
   function drawGlyph(glyph, color, px, py, alpha = 1) {
@@ -44,16 +44,23 @@ export function createRenderer(canvas, visuals, maxDpr) {
     ctx.globalAlpha = 1;
   }
 
+  // Visible tiles draw the remembered (dark) look first, then the lit look on top
+  // at the light's brightness, so the edge of the light fades smoothly into darkness.
   function drawTerrain(cell, px, py, visible, light) {
     const look = visuals.terrain[cell];
     if (!look) return;
     if (look.fill) {
-      ctx.globalAlpha = visible ? light : 1;
-      ctx.fillStyle = visible ? look.fill : look.memoryFill;
+      ctx.fillStyle = look.memoryFill;
       ctx.fillRect(px + 1, py + 1, tile - 2, tile - 2);
-      ctx.globalAlpha = 1;
+      if (visible) {
+        ctx.globalAlpha = light;
+        ctx.fillStyle = look.fill;
+        ctx.fillRect(px + 1, py + 1, tile - 2, tile - 2);
+        ctx.globalAlpha = 1;
+      }
     } else if (look.glyph) {
-      drawGlyph(look.glyph, visible ? look.color : look.memoryColor, px, py, visible ? light : 1);
+      drawGlyph(look.glyph, look.memoryColor, px, py);
+      if (visible) drawGlyph(look.glyph, look.color, px, py, light);
     }
     if (visible) {
       ctx.globalAlpha = 0.12 * light;

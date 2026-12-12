@@ -9,7 +9,7 @@
       "memoryFill": "#2a2a30"
     },
     "floor": {
-      "glyph": "\u00b7",
+      "glyph": "·",
       "color": "#8a7f6a",
       "memoryColor": "#2e2b26"
     },
@@ -31,7 +31,9 @@
   },
   "light": {
     "tint": "#f0a040",
-    "minBrightness": 0.35
+    "minBrightness": 0.0,
+    "falloffExponent": 1.8,
+    "_note": "brightness = (1 - distance/(radius+1)) ^ falloffExponent, drawn over the remembered (dark) look so the edge fades into darkness"
   },
   "pathPreview": {
     "color": "rgba(240,160,64,0.35)",
