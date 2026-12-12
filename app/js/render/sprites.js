@@ -1,0 +1,85 @@
+// Sprite sheets: loading, lookup, and drawing a sprite lit/tinted like the tile it stands on.
+// The map from game things to sheet cells is data/sprites.json; anything unmapped returns null
+// and the renderer falls back to the ASCII glyph.
+
+export function createSprites(spriteData, onLoad) {
+  const images = new Map();
+  let loaded = 0;
+  const total = Object.keys(spriteData?.sheets ?? {}).length;
+
+  for (const [name, sheet] of Object.entries(spriteData?.sheets ?? {})) {
+    const img = new Image();
+    img.onload = () => { loaded += 1; onLoad(); };
+    img.src = sheet.file;
+    images.set(name, img);
+  }
+
+  const ready = (name) => images.get(name)?.complete && images.get(name).naturalWidth > 0;
+
+  // Source rectangle for a { sheet, col, row } reference.
+  function source(ref) {
+    const sheet = spriteData.sheets[ref.sheet];
+    if (!sheet || !ready(ref.sheet)) return null;
+    const step = sheet.cell + (sheet.spacing ?? 0);
+    return { img: images.get(ref.sheet), sx: ref.col * step, sy: ref.row * step, size: sheet.cell };
+  }
+
+  // Deterministic variant per tile so the floor doesn't shimmer as you move.
+  function pickVariant(list, x, y) {
+    if (!list?.length) return null;
+    const h = Math.abs(((x * 73856093) ^ (y * 19349663)) | 0);
+    return list[h % list.length];
+  }
+
+  let scratch = null;
+  function scratchCanvas(size) {
+    if (!scratch) scratch = document.createElement('canvas');
+    if (scratch.width !== size) { scratch.width = size; scratch.height = size; }
+    return scratch;
+  }
+
+  // Draws src into ctx at (px, py, w, h) in CSS pixels, darkened to `light` and washed with `rgb`.
+  // Actors use a scratch canvas so only the sprite's own pixels are shaded, not the floor under it.
+  function drawShaded(ctx, src, px, py, w, h, light, rgb, tintAmount, dpr) {
+    const devW = Math.max(1, Math.round(w * dpr));
+    const c = scratchCanvas(devW);
+    const g = c.getContext('2d');
+    g.globalCompositeOperation = 'source-over';
+    g.clearRect(0, 0, devW, devW);
+    g.imageSmoothingEnabled = devW % src.size !== 0 && src.size % devW !== 0;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(src.img, src.sx, src.sy, src.size, src.size, 0, 0, devW, devW);
+    g.globalCompositeOperation = 'source-atop';
+    if (rgb && tintAmount > 0) {
+      g.globalAlpha = tintAmount;
+      g.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+      g.fillRect(0, 0, devW, devW);
+    }
+    if (light < 1) {
+      g.globalAlpha = 1 - light;
+      g.fillStyle = '#000';
+      g.fillRect(0, 0, devW, devW);
+    }
+    g.globalAlpha = 1;
+    ctx.drawImage(c, 0, 0, devW, devW, px, py, w, h);
+  }
+
+  // Terrain fills the whole tile, so it can be drawn straight and darkened with a plain overlay.
+  function drawTile(ctx, src, px, py, size, dpr) {
+    const devW = Math.round(size * dpr);
+    ctx.imageSmoothingEnabled = devW % src.size !== 0 && src.size % devW !== 0;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(src.img, src.sx, src.sy, src.size, src.size, px, py, size, size);
+    ctx.imageSmoothingEnabled = false;
+  }
+
+  return {
+    get enabled() { return !!spriteData?.enabled && loaded > 0; },
+    actor(id) { const ref = spriteData?.actors?.[id]; return ref ? source(ref) : null; },
+    terrain(cell, x, y) { const ref = pickVariant(spriteData?.terrain?.[cell], x, y); return ref ? source(ref) : null; },
+    drawShaded,
+    drawTile,
+    memoryDarkness: spriteData?.memoryDarkness ?? 0.78,
+    total,
+  };
+}

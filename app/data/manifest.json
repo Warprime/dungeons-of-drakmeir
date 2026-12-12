@@ -13,5 +13,6 @@
   "dungeons/black-warren.json",
   "terrain.json",
   "visuals.json",
-  "magic.json"
+  "magic.json",
+  "sprites.json"
 ]

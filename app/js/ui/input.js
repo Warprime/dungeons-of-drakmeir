@@ -218,6 +218,7 @@ export function createInput(canvas, visuals) {
     if (event.key === '>' || event.key === 'Enter') { stopTravel(); EventBus.emit('command', { t: 'descend' }); }
     if (event.key === 'g') { stopTravel(); EventBus.emit('command', { t: 'pickup' }); }
     if (event.key === 'i') { stopTravel(); EventBus.emit('pack:toggle'); }
+    if (event.key === 'v') EventBus.emit('view:toggleSprites');
     if (event.key === 'f' && state.player.stats.ranged) {
       // Fire at the nearest visible enemy.
       const seen = state.monsters.filter((m) => state.visible.has(key(m.x, m.y)))

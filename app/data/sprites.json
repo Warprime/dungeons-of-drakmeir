@@ -1,0 +1,214 @@
+{
+  "_note": "Which sheet cell draws each thing. Anything not listed falls back to its ASCII glyph. Source art: Eric's sprite folder.",
+  "enabled": true,
+  "memoryDarkness": 0.78,
+  "sheets": {
+    "heroes": {
+      "file": "assets/sprites/heroes.png",
+      "cell": 64,
+      "spacing": 0
+    },
+    "goblinsA": {
+      "file": "assets/sprites/goblins-spiders-a.png",
+      "cell": 64,
+      "spacing": 0
+    },
+    "goblinsB": {
+      "file": "assets/sprites/goblins-spiders-b.png",
+      "cell": 64,
+      "spacing": 0
+    },
+    "goblinTribe": {
+      "file": "assets/sprites/goblin-tribe.png",
+      "cell": 64,
+      "spacing": 0
+    },
+    "trolls": {
+      "file": "assets/sprites/trolls.png",
+      "cell": 128,
+      "spacing": 0
+    },
+    "ogreBears": {
+      "file": "assets/sprites/ogre-bears.png",
+      "cell": 128,
+      "spacing": 0
+    },
+    "floorA": {
+      "file": "assets/sprites/cave-floor-a.png",
+      "cell": 32,
+      "spacing": 1
+    },
+    "floorB": {
+      "file": "assets/sprites/cave-floor-b.png",
+      "cell": 32,
+      "spacing": 1
+    },
+    "rocks": {
+      "file": "assets/sprites/cave-rocks.png",
+      "cell": 64,
+      "spacing": 0
+    }
+  },
+  "actors": {
+    "player": {
+      "sheet": "heroes",
+      "col": 3,
+      "row": 3
+    },
+    "goblin": {
+      "sheet": "goblinsB",
+      "col": 0,
+      "row": 0
+    },
+    "goblin-torchbearer": {
+      "sheet": "goblinTribe",
+      "col": 3,
+      "row": 3
+    },
+    "goblin-slinger": {
+      "sheet": "goblinsB",
+      "col": 1,
+      "row": 0
+    },
+    "giant-rat": {
+      "sheet": "goblinsA",
+      "col": 0,
+      "row": 3
+    },
+    "giant-spider": {
+      "sheet": "goblinsA",
+      "col": 2,
+      "row": 0
+    },
+    "bear": {
+      "sheet": "ogreBears",
+      "col": 0,
+      "row": 0
+    },
+    "glass-ooze": {
+      "sheet": "goblinsA",
+      "col": 0,
+      "row": 1
+    },
+    "troll": {
+      "sheet": "trolls",
+      "col": 0,
+      "row": 0
+    }
+  },
+  "terrain": {
+    "floor": [
+      {
+        "sheet": "floorB",
+        "col": 0,
+        "row": 0
+      },
+      {
+        "sheet": "floorB",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "sheet": "floorB",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "sheet": "floorB",
+        "col": 1,
+        "row": 3
+      },
+      {
+        "sheet": "floorB",
+        "col": 0,
+        "row": 3
+      }
+    ],
+    "wall": [
+      {
+        "sheet": "rocks",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "sheet": "rocks",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "sheet": "rocks",
+        "col": 0,
+        "row": 1
+      },
+      {
+        "sheet": "rocks",
+        "col": 1,
+        "row": 1
+      },
+      {
+        "sheet": "rocks",
+        "col": 2,
+        "row": 1
+      },
+      {
+        "sheet": "rocks",
+        "col": 3,
+        "row": 1
+      },
+      {
+        "sheet": "rocks",
+        "col": 0,
+        "row": 2
+      },
+      {
+        "sheet": "rocks",
+        "col": 2,
+        "row": 2
+      },
+      {
+        "sheet": "rocks",
+        "col": 1,
+        "row": 3
+      },
+      {
+        "sheet": "rocks",
+        "col": 3,
+        "row": 3
+      }
+    ],
+    "wet-floor": [
+      {
+        "sheet": "floorB",
+        "col": 0,
+        "row": 2
+      }
+    ],
+    "water-foot": [
+      {
+        "sheet": "floorB",
+        "col": 1,
+        "row": 2
+      }
+    ],
+    "oil": [
+      {
+        "sheet": "floorB",
+        "col": 2,
+        "row": 2
+      }
+    ],
+    "glowing-fungus": [
+      {
+        "sheet": "floorB",
+        "col": 3,
+        "row": 3
+      }
+    ]
+  },
+  "terrainUnderlay": {
+    "wall": "#121014",
+    "_note": "Color painted under sprites that don't fill their tile (rock walls)."
+  },
+  "glyphTerrainOnFloor": true,
+  "_glyphNote": "Terrain without its own sprite (webs, stairs, scorched floor) is drawn as its glyph on top of a floor sprite."
+}

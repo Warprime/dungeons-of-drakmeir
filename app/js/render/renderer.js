@@ -3,9 +3,14 @@
 
 import { EventBus } from '../core/event-bus.js';
 import { getCell, key } from '../game/grid.js';
+import { createSprites } from './sprites.js';
 
-export function createRenderer(canvas, visuals, maxDpr, itemKind) {
+export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData) {
   const ctx = canvas.getContext('2d');
+  let dpr = 1;
+  let useSprites = true; // 'V' toggles the ASCII look
+  const sprites = createSprites(spriteData, () => draw());
+  const spritesOn = () => useSprites && sprites.enabled;
   // Bigger tiles with a mouse (PC), smaller on touch screens.
   const touch = matchMedia('(pointer: coarse)').matches;
   const tile = touch ? visuals.tileSize.touch : visuals.tileSize.desktop;
@@ -80,7 +85,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind) {
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+    dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     canvas.width = Math.round(rect.width * dpr);
     canvas.height = Math.round(rect.height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -122,7 +127,25 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind) {
 
   // Visible tiles draw the remembered (dark) look first, then the lit look on top
   // at the light's brightness, so the edge of the light fades smoothly into darkness.
-  function drawTerrain(cell, px, py, visible, light) {
+  function drawTerrain(cell, px, py, visible, light, x, y) {
+    let spr = spritesOn() ? sprites.terrain(cell, x, y) : null;
+    // Glyph-only terrain (webs, stairs) sits on a floor sprite instead of a black square.
+    const glyphOnFloor = !spr && spritesOn() && spriteData.glyphTerrainOnFloor && !visuals.terrain[cell]?.fill;
+    if (glyphOnFloor) spr = sprites.terrain('floor', x, y);
+    if (spr) {
+      // Same fade as the glyph look: remembered tiles are dark, lit tiles brighten toward full.
+      const under = spriteData.terrainUnderlay?.[cell];
+      if (under) { ctx.fillStyle = under; ctx.fillRect(px, py, tile, tile); }
+      sprites.drawTile(ctx, spr, px, py, tile, dpr);
+      ctx.globalAlpha = sprites.memoryDarkness * (visible ? 1 - light : 1);
+      ctx.fillStyle = '#000';
+      ctx.fillRect(px, py, tile, tile);
+      ctx.globalAlpha = 1;
+      if (!glyphOnFloor) return;
+      const g = visuals.terrain[cell];
+      drawGlyph(g.glyph, visible ? g.color : g.memoryColor, px, py, visible ? Math.max(0.35, light) : 1);
+      return;
+    }
     const look = visuals.terrain[cell];
     if (!look) return;
     if (look.fill) {
@@ -198,7 +221,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind) {
         const px = camera.originX + x * tile;
         const py = camera.originY + y * tile;
         const light = visible ? brightness(x, y) : 0;
-        drawTerrain(getCell(grid, x, y), px, py, visible, light);
+        drawTerrain(getCell(grid, x, y), px, py, visible, light, x, y);
         if (visible) tintTile(x, y, px, py, light);
         drawStates(x, y, px, py, visible);
       }
@@ -231,9 +254,15 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind) {
 
   // Draws a glyph lit by the light on its tile, its color shifted toward that light's color.
   // (dx, dy) is where to draw (mid-slide); (x, y) is the real tile whose light it uses.
-  function drawLit(look, x, y, minBrightness = visuals.light.actorMinBrightness, dx = x, dy = y) {
+  function drawLit(look, x, y, minBrightness = visuals.light.actorMinBrightness, dx = x, dy = y, spriteId = null) {
     const cell = lightAt(x, y);
     const lit = Math.max(minBrightness, cell?.brightness ?? 0);
+    const spr = spriteId && spritesOn() ? sprites.actor(spriteId) : null;
+    if (spr) {
+      sprites.drawShaded(ctx, spr, camera.originX + dx * tile, camera.originY + dy * tile, tile, tile,
+        lit, cell?.rgb, cell ? visuals.light.actorTintStrength * 0.5 : 0, dpr);
+      return;
+    }
     const color = cell ? mixColor(look.color, cell.rgb, visuals.light.actorTintStrength) : look.color;
     drawGlyph(look.glyph, color, camera.originX + dx * tile, camera.originY + dy * tile, lit);
   }
@@ -321,10 +350,10 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind) {
     for (const m of state.monsters) {
       if (!state.visible.has(key(m.x, m.y))) continue;
       const [dx, dy] = displayPos(m.id, m.x, m.y);
-      drawLit(visuals.actors[m.type], m.x, m.y, undefined, dx, dy);
+      drawLit(visuals.actors[m.type], m.x, m.y, undefined, dx, dy, m.type);
     }
     const [px, py] = displayPos('player', state.player.x, state.player.y);
-    drawLit(visuals.actors.player, state.player.x, state.player.y, 1, px, py);
+    drawLit(visuals.actors.player, state.player.x, state.player.y, 1, px, py, 'player');
   }
 
   function draw() {
@@ -351,6 +380,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind) {
   EventBus.on('preview:changed', (p) => { preview = p; draw(); });
   EventBus.on('targeting:changed', (t) => { targeting = t?.aim ? null : t; draw(); });
   EventBus.on('aim:changed', (a) => { aimView = a; draw(); });
+  EventBus.on('view:toggleSprites', () => { useSprites = !useSprites; draw(); });
   new ResizeObserver(resize).observe(canvas);
   resize();
 
