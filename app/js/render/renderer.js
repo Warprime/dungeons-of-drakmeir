@@ -110,7 +110,8 @@ export function createRenderer(canvas, visuals, maxDpr) {
     for (const m of state.monsters) {
       if (!state.visible.has(key(m.x, m.y))) continue;
       const look = visuals.actors[m.type];
-      drawGlyph(look.glyph, look.color, camera.originX + m.x * tile, camera.originY + m.y * tile);
+      const lit = Math.max(visuals.light.actorMinBrightness, brightness(m.x, m.y));
+      drawGlyph(look.glyph, look.color, camera.originX + m.x * tile, camera.originY + m.y * tile, lit);
     }
     const p = visuals.actors.player;
     drawGlyph(p.glyph, p.color, camera.originX + state.player.x * tile, camera.originY + state.player.y * tile);

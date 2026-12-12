@@ -33,7 +33,9 @@
     "tint": "#f0a040",
     "minBrightness": 0.0,
     "falloffExponent": 1.8,
-    "_note": "brightness = (1 - distance/(radius+1)) ^ falloffExponent, drawn over the remembered (dark) look so the edge fades into darkness"
+    "_note": "brightness = (1 - distance/(radius+1)) ^ falloffExponent, drawn over the remembered (dark) look so the edge fades into darkness",
+    "actorMinBrightness": 0.25,
+    "_actorNote": "Monsters and items are lit like the tiles they stand on, but never fainter than actorMinBrightness so they stay readable"
   },
   "pathPreview": {
     "color": "rgba(240,160,64,0.35)",
