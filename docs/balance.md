@@ -44,9 +44,9 @@ Weapon traits are **always on**. Special effects trigger from **situations the p
 |---|---|---|
 | Sword | **Bleed:** 2 damage/turn for 3 turns. Living targets only (not undead, plants, constructs, slimes) | Locked |
 | Spear | **Reach 2:** attacks 2 tiles away | Locked |
-| Blunt (mace, hammer) | **Knockback:** pushes the target 1 tile (Warhammer: 2) into water, fire, pits, traps, or other monsters. Bonus: double damage to bone | Proposal |
-| Axe | **Cleave:** hits the target plus the tiles on either side of it. Bonus: double damage to wood and plants (doors, barricades, Treants) | Proposal |
-| Dagger | **Sneak attack:** triple damage against targets that are unaware (asleep, haven't noticed you, or can't see you in darkness) | Proposal |
+| Blunt (mace, hammer) | **Knockback:** pushes the target 1 tile (Warhammer: 2) into water, fire, pits, traps, or other monsters. Bonus: double damage to bone | Proposal: needs an anti-loop rule (see open question in chat) |
+| Axe | **Cleave:** hits the target plus the tiles on either side of it. Bonus: double damage to wood and plants (doors, barricades, Treants) | Locked |
+| Dagger | **Sneak attack:** triple damage against targets that are unaware (asleep, haven't noticed you, or can't see you in darkness) | Locked |
 
 Monsters follow the same rules: a goblin with a sword makes you bleed.
 
