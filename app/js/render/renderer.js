@@ -6,7 +6,11 @@ import { getCell, key } from '../game/grid.js';
 
 export function createRenderer(canvas, visuals, maxDpr, itemKind) {
   const ctx = canvas.getContext('2d');
-  const tile = visuals.tileSize;
+  // Bigger tiles with a mouse (PC), smaller on touch screens.
+  const touch = matchMedia('(pointer: coarse)').matches;
+  const tile = touch ? visuals.tileSize.touch : visuals.tileSize.desktop;
+  const fontAt = (size) => visuals.font.replace('{size}', Math.round(size));
+  const mainFont = fontAt(tile * visuals.fontScale);
   let state = null;
   let preview = null;
   let targeting = null; // { valid: [[x,y]], target: [x,y] | null, region: [[x,y]] }
@@ -273,9 +277,9 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind) {
         const px = camera.originX + kb.x * tile;
         const py = camera.originY + kb.y * tile;
         ctx.fillStyle = visuals.knockback.slam;
-        ctx.font = visuals.font.replace(/\d+px/, `${Math.round(tile * 0.4)}px`);
+        ctx.font = fontAt(tile * 0.4);
         ctx.fillText('!', px + tile - 6, py + 7);
-        ctx.font = visuals.font;
+        ctx.font = mainFont;
       }
     }
   }
@@ -328,7 +332,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind) {
     ctx.fillRect(0, 0, camera.cssWidth, camera.cssHeight);
     if (!state) return;
     updateCamera();
-    ctx.font = visuals.font;
+    ctx.font = mainFont;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     drawMap();

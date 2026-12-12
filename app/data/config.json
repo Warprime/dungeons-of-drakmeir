@@ -84,9 +84,8 @@
     "resetTimezone": "UTC"
   },
   "viewport": {
-    "tileSize": 16,
-    "scale": 2,
-    "maxDevicePixelRatio": 2
+    "maxDevicePixelRatio": 3,
+    "_note": "Raised from 2 so 32x32 art stays crisp on 3x phone screens."
   },
   "inventory": {
     "backpackSize": 12,

@@ -1,7 +1,11 @@
 {
   "_note": "Phase 1 placeholder look: grey blocks for walls, ASCII for characters.",
-  "tileSize": 32,
-  "font": "bold 24px ui-monospace, Menlo, Consolas, monospace",
+  "tileSize": {
+    "touch": 32,
+    "desktop": 64,
+    "_note": "On-screen tile size in CSS pixels. Phones: 32 (3x on a 3x screen). PC: 64. Art drawn at 32x32 scales by whole numbers on both."
+  },
+  "font": "bold {size}px ui-monospace, Menlo, Consolas, monospace",
   "background": "#0b0a0f",
   "terrain": {
     "wall": {
@@ -263,5 +267,6 @@
     "impact": "rgba(160,200,255,0.95)",
     "affected": "rgba(255,240,120,0.30)",
     "danger": "rgba(255,80,60,0.55)"
-  }
+  },
+  "fontScale": 0.75
 }
