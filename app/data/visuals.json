@@ -86,7 +86,7 @@
       "memoryColor": "#3a3a40"
     },
     "barricade": {
-      "glyph": "#",
+      "glyph": "=",
       "color": "#c08850",
       "memoryColor": "#3e2c1c",
       "fill": "#3a2614",
@@ -160,7 +160,7 @@
   "travelStepMs": 130,
   "groundLights": {
     "torch": {
-      "glyph": "/",
+      "glyph": "(",
       "color": "#f0a040"
     }
   },
@@ -206,28 +206,44 @@
   },
   "items": {
     "weapon": {
+      "glyph": "/",
+      "color": "#d0d0dc",
+      "_note": "melee weapon"
+    },
+    "ranged": {
       "glyph": ")",
-      "color": "#d0d0dc"
+      "color": "#d0b890"
+    },
+    "wand": {
+      "glyph": "|",
+      "color": "#b090f0",
+      "_note": "wands and staffs"
+    },
+    "consumable": {
+      "glyph": "!",
+      "color": "#e070a0",
+      "_note": "potions"
+    },
+    "scroll": {
+      "glyph": "~",
+      "color": "#f0e8c8"
     },
     "armor": {
-      "glyph": "[",
+      "glyph": "#",
       "color": "#9cb6d0"
     },
     "shield": {
-      "glyph": "]",
+      "glyph": "#",
       "color": "#9cb6d0"
     },
     "light": {
       "glyph": "(",
-      "color": "#f0c060"
+      "color": "#f0c060",
+      "_note": "torches and lanterns"
     },
     "gold": {
       "glyph": "$",
       "color": "#ffd84a"
-    },
-    "consumable": {
-      "glyph": "!",
-      "color": "#e070a0"
     }
   },
   "knockback": {

@@ -74,7 +74,7 @@ Monsters follow the same rules: a goblin with a sword makes you bleed.
 | Longsword | Sword | 1 | 4–6 |
 | Hand Axe | Axe | 1 | 3–6 |
 | Battle Axe | Axe | 2 | 6–10 |
-| Spear | Spear | 1 | 3–5 |
+| Spear | Spear | 1 | 2–4 |
 | Pike | Spear | 2 | 5–8 |
 | Mace | Blunt | 1 | 4–6 |
 | Warhammer | Blunt | 2 | 7–9 |

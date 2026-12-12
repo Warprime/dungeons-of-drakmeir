@@ -53,11 +53,13 @@ export function createInput(canvas, visuals) {
   }
 
   function endTorch() {
+    if (mode === 'normal') return;
     mode = 'normal';
     torchTarget = null;
     torchRegion = null;
     emitTargeting();
     EventBus.emit('targeting:ended');
+    EventBus.emit('overlay:closed');
   }
 
   function torchTap(tx, ty) {
@@ -98,11 +100,19 @@ export function createInput(canvas, visuals) {
     return [Math.floor((cx - camera.originX) / camera.tile), Math.floor((cy - camera.originY) / camera.tile)];
   }
 
+  // On touch, a tap that only selects (preview or nothing) also shows what's on that tile.
+  function showTapInfo(event, tx, ty) {
+    if (event.pointerType === 'mouse') return;
+    const rect = canvas.getBoundingClientRect();
+    EventBus.emit('inspect:show', { x: tx, y: ty, left: event.clientX - rect.left, top: event.clientY - rect.top });
+  }
+
   function onTap(event) {
     if (!state || !camera || state.dead) return;
     const [tx, ty] = tileFromEvent(event);
     const { x, y } = state.player;
-    if (mode === 'torch') { torchTap(tx, ty); return; }
+    if (event.pointerType !== 'mouse') EventBus.emit('inspect:hide');
+    if (mode === 'torch') { torchTap(tx, ty); showTapInfo(event, tx, ty); return; }
 
     if (travelTimer) { stopTravel(); return; }
     if (tx === x && ty === y) {
@@ -134,6 +144,7 @@ export function createInput(canvas, visuals) {
       travelTimer = setTimeout(travelNext, 0);
       return;
     }
+    showTapInfo(event, tx, ty);
     if (!knownPassable(tx, ty)) { setPreview(null); return; }
     const isTarget = (px, py) => px === tx && py === ty;
     const ok = (px, py) => knownPassable(px, py) && (isTarget(px, py) || !visibleMonsterAt(px, py));
@@ -180,7 +191,10 @@ export function createInput(canvas, visuals) {
     if (wasInspect) { EventBus.emit('inspect:hide'); return; }
     onTap(event);
   });
-  canvas.addEventListener('pointerleave', () => EventBus.emit('inspect:hide'));
+  // Touch fires pointerleave after every tap, so only the mouse leaving hides the panel.
+  canvas.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'mouse') EventBus.emit('inspect:hide');
+  });
 
   function inspect(event) {
     if (!state || !camera) return;
@@ -196,6 +210,7 @@ export function createInput(canvas, visuals) {
     stopTravel();
     mode = 'torch';
     emitTargeting();
+    EventBus.emit('overlay:opened');
   });
   EventBus.on('torch:previewResult', ({ target, region }) => {
     if (mode !== 'torch' || !torchTarget || target[0] !== torchTarget[0] || target[1] !== torchTarget[1]) return;
@@ -205,5 +220,6 @@ export function createInput(canvas, visuals) {
   EventBus.on('state:changed', (s) => { state = s; });
   EventBus.on('camera:changed', (c) => { camera = c; });
   EventBus.on('travel:interrupt', stopTravel);
-  EventBus.on('run:restart', () => { stopTravel(); if (mode !== 'normal') endTorch(); });
+  EventBus.on('run:restart', () => { stopTravel(); endTorch(); });
+  EventBus.on('ui:back', endTorch);
 }

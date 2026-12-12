@@ -48,10 +48,10 @@ export function showTitleScreen(root, state) {
 
   EventBus.on('audio:state', (audio) => { state.audio = audio; render(); });
 
-  screen.addEventListener('pointerdown', async (event) => {
+  screen.addEventListener('pointerdown', (event) => {
     if (event.target.closest('.report-box')) return;
-    await unlockAudio();
-    playBlip();
+    // Never let audio block the game: if the browser holds audio back, play on in silence.
+    unlockAudio().then(playBlip).catch(() => {});
     screen.classList.add('started');
     EventBus.emit('title:start');
   }, { once: false });

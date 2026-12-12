@@ -3,6 +3,7 @@
 import { EventBus } from '../core/event-bus.js';
 import { format } from '../util/format.js';
 import { getCell, key } from '../game/grid.js';
+import { itemName } from '../game/items.js';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -22,6 +23,11 @@ function inspectLines(state, data, x, y) {
   if (tileState) {
     const names = Object.keys(text.inspect.states).filter((s) => tileState[s]).map((s) => text.inspect.states[s]);
     if (names.length) lines[0] += ` (${names.join(', ')})`;
+  }
+  for (const g of state.items.filter((i) => i.x === x && i.y === y)) {
+    lines.splice(1, 0, g.gold
+      ? format(text.inspect.gold, { amount: g.gold })
+      : format(text.inspect.item, { item: itemName(data.catalog, g.item) }));
   }
   if (state.player.x === x && state.player.y === y) lines.unshift(text.inspect.you);
   if (state.visible.has(k)) {
@@ -82,7 +88,7 @@ export function buildGameScreen(root, data) {
   // Inspect panel sits along the top edge of the map, above the tile it describes and out of
   // the way of the center. If the tile itself is near the top, the panel drops to the bottom edge.
   // A thin outline marks the inspected tile.
-  EventBus.on('inspect:show', ({ x, y }) => {
+  EventBus.on('inspect:show', ({ x, y, left: pointerX }) => {
     if (!latestState || !camera) return;
     tooltip.replaceChildren(...inspectLines(latestState, data, x, y).map((text_) => el('div', null, text_)));
     tooltip.classList.remove('hidden');
@@ -97,7 +103,9 @@ export function buildGameScreen(root, data) {
     const ph = tooltip.offsetHeight;
     const margin = 8;
     const nearTop = cy - size / 2 < ph + margin * 2;
-    tooltip.style.left = `${Math.max(margin, Math.min(W - pw - margin, cx - pw / 2))}px`;
+    // Follows the pointer smoothly; the outline still marks the exact tile.
+    const anchor = pointerX ?? cx;
+    tooltip.style.left = `${Math.max(margin, Math.min(W - pw - margin, anchor - pw / 2))}px`;
     tooltip.style.top = `${nearTop ? H - ph - margin : margin}px`;
 
     marker.setAttribute('x', cx - size / 2 + 1);
@@ -111,8 +119,7 @@ export function buildGameScreen(root, data) {
     callout.classList.add('hidden');
   });
 
-  // Registered before the game's own restart handler runs, so the old run's log is cleared first.
-  EventBus.on('run:restart', () => { messages.length = 0; logBox.replaceChildren(); });
+  EventBus.on('run:starting', () => { messages.length = 0; logBox.replaceChildren(); });
 
   EventBus.on('log', (line) => {
     messages.push(line);

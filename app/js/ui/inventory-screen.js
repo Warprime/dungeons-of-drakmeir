@@ -39,11 +39,26 @@ export function createInventoryScreen(container, data, catalog) {
       if (def.noise) bits.push(format(s.noise, { noise: def.noise }));
     }
     if (entry.kind === 'light') bits.push(format(s.glow, { glow: def.glow }));
+    if (entry.kind === 'consumable') {
+      for (const use of ['drink', 'throw', 'read']) {
+        if (def[use]) bits.push(format(t.effects[use], { effect: describeEffect(def[use]) }));
+      }
+    }
     return bits.join(' · ');
   }
 
+  // "heals 15 HP, 15 damage to undead" from an effect block like { heal: 15, undeadDamage: 15 }.
+  function describeEffect(block) {
+    const e = t.effects;
+    return Object.entries(block)
+      .filter(([k]) => e[k])
+      .map(([k, value]) => format(e[k], { value }))
+      .join(', ');
+  }
+
   function glyphFor(item) {
-    const look = visuals.items[catalog.get(item.id).kind] ?? visuals.items.weapon;
+    const entry = catalog.get(item.id);
+    const look = visuals.items[entry.look ?? entry.kind] ?? visuals.items.weapon;
     const g = el('span', 'glyph', look.glyph);
     g.style.color = look.color;
     return g;
@@ -120,11 +135,16 @@ export function createInventoryScreen(container, data, catalog) {
     list.querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
   }
 
-  function open() { panel.classList.remove('hidden'); selected = null; render(); }
-  function close() { panel.classList.add('hidden'); }
+  function open() { panel.classList.remove('hidden'); selected = null; render(); EventBus.emit('overlay:opened'); }
+  function close() {
+    if (panel.classList.contains('hidden')) return;
+    panel.classList.add('hidden');
+    EventBus.emit('overlay:closed');
+  }
 
   EventBus.on('pack:toggle', () => (panel.classList.contains('hidden') ? open() : close()));
   EventBus.on('state:changed', (s) => { state = s; render(); });
   EventBus.on('run:restart', close);
+  EventBus.on('ui:back', close);
   EventBus.on('player:died', close);
 }

@@ -108,6 +108,7 @@ export function createGame(data, runSeed) {
   }
 
   function newRun() {
+    EventBus.emit('run:starting'); // UI clears the old run before the new one logs anything
     state = {
       run: { seed: runSeed, floor: 1, commands: [], turn: 0 },
       combatRng: createRng(hashString(`${runSeed}:combat`)),

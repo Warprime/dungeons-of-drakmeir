@@ -128,6 +128,19 @@
       "offhandTrait": "Off-hand: adds its trait"
     },
     "noOffhand": "Can't go in the off hand.",
-    "full": "Your pack is full."
+    "full": "Your pack is full.",
+    "effects": {
+      "drink": "Drink: {effect}",
+      "throw": "Throw: {effect}",
+      "read": "Read: {effect}",
+      "heal": "heals {value} HP",
+      "healPerTurn": "heals {value} HP per turn",
+      "turns": "for {value} turns",
+      "undeadDamage": "{value} damage to undead",
+      "undeadDamageInstead": "hurts undead instead of healing",
+      "setGlow": "your Glow becomes {value}",
+      "glow": "lights the area (Glow {value})",
+      "upgrade": "+{value} to a weapon or armor"
+    }
   }
 }
