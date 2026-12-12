@@ -3,7 +3,7 @@
 
 import Cellular from '../../vendor/rot/map/cellular.js';
 import RotRNG from '../../vendor/rot/rng.js';
-import { createGrid, setCell, getCell, floodDistances, key } from './grid.js';
+import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js';
 
 const MAX_ATTEMPTS = 20;
 
@@ -43,7 +43,8 @@ function placeMonsters(data, rng, open, start, distances) {
     const [x, y] = candidates.splice(index, 1)[0];
     if (used.has(key(x, y))) continue;
     used.add(key(x, y));
-    const def = monsters.find((m) => m.id === rng.pick(roster));
+    const chosen = rng.weighted(roster).id;
+    const def = monsters.find((m) => m.id === chosen);
     placed.push({
       id: `m${i}`,
       type: def.id,
@@ -52,9 +53,25 @@ function placeMonsters(data, rng, open, start, distances) {
       maxHp: def.hp,
       aware: false,
       lastKnown: null,
+      carries: def.carries ?? null,
     });
   }
   return placed;
+}
+
+// Clusters of glowing fungus on open floor (natural light sources).
+function placeFungus(grid, rng, open, patches) {
+  if (!patches) return;
+  const count = rng.range(patches.perFloor);
+  for (let i = 0; i < count; i++) {
+    let [x, y] = rng.pick(open);
+    const size = rng.range(patches.tilesPerPatch);
+    for (let t = 0; t < size; t++) {
+      if (getCell(grid, x, y) === 'floor') setCell(grid, x, y, 'glowing-fungus');
+      const [dx, dy] = rng.pick(DIRS_8);
+      if (getCell(grid, x + dx, y + dy) === 'floor') { x += dx; y += dy; }
+    }
+  }
 }
 
 // data: { config, dungeon, monsters, roster }
@@ -69,7 +86,7 @@ export function generateFloor(data, rng) {
     if (open.length < gen.minFloorTiles) continue;
 
     const start = rng.pick(open);
-    const passable = (x, y) => getCell(grid, x, y) === 'floor';
+    const passable = (x, y) => getCell(grid, x, y) !== 'wall' && getCell(grid, x, y) !== null;
     const distances = floodDistances(grid, start[0], start[1], passable);
 
     // Stairs go on the reachable tile farthest from the start.
@@ -80,6 +97,7 @@ export function generateFloor(data, rng) {
       if (d > best) { best = d; stairs = [x, y]; }
     }
     setCell(grid, stairs[0], stairs[1], 'stairs-down');
+    placeFungus(grid, rng, open.filter(([x, y]) => getCell(grid, x, y) === 'floor'), gen.fungusPatches ?? data.dungeon.fungusPatches);
 
     const monsters = placeMonsters(data, rng, open.filter(([x, y]) => !(x === stairs[0] && y === stairs[1])), start, distances);
     return { grid, start, stairs, monsters };

@@ -23,7 +23,10 @@
   "light": {
     "maxRadius": 8,
     "detectionPerGlow": 2,
-    "minDetection": 2
+    "minDetection": 2,
+    "viewDistance": 12,
+    "falloffExponent": 1.8,
+    "detectionUsesBrightestLightOnTile": true
   },
   "search": {
     "brightLightBonusRadius": null

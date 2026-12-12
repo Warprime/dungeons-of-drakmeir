@@ -17,5 +17,12 @@
     "blocksSight": false,
     "material": "stone",
     "action": "descend"
+  },
+  "glowing-fungus": {
+    "name": "Glowing fungus",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "plant",
+    "light": "glowing-fungus"
   }
 }

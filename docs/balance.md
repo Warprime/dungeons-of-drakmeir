@@ -12,7 +12,8 @@
 | Damage taken | Incoming damage − Armor, **minimum 1** |
 | Hit chance | Always hits (no misses) |
 | Light radius (tiles) | = total Glow, max 8 |
-| Detection radius (tiles) | = total Glow × 2 + armor Noise, min 2 |
+| Detection radius (tiles) | = (brighter of: your Glow, or the strongest other light on your tile) × 2 + armor Noise, min 2 |
+| Seeing distant light | You see any lit tile in line of sight up to 12 tiles away |
 | With Glow 0 | You see adjacent tiles only, plus remembered map |
 
 **Why detection is double light:** with a torch you see 4 tiles, but monsters notice you from 8. Carrying light means being seen first, and that's the trade-off the whole light system rests on.
@@ -124,6 +125,14 @@ Bows and crossbows are two-handed, so **no torch**: ranged characters rely on ma
 | Glow potion (thrown) | 5 | Radial pool | — (30 turns) |
 | Glowing Fungus | 2 | Radial | Terrain |
 | Goblin Torchbearer | 4 | Radial | Carried; dropped on death and keeps burning |
+
+### Light in The Black Warren (Phase 2 starting values)
+| Value | Start |
+|---|---|
+| Glowing Fungus patches per floor | 2–4 (1–3 tiles each) |
+| Torchbearer share of goblins | 1 in 3 |
+| Dropped torch burns for | 50 turns |
+| Light falloff exponent | 1.8 |
 
 ## 6. Consumables
 

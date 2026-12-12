@@ -10,6 +10,7 @@ import { createVision } from './vision.js';
 import { rollDamage, applyArmor } from './combat.js';
 import { runMonsterTurn, monsterAt, isPassable } from './monster-ai.js';
 import { getCell, key } from './grid.js';
+import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js';
 
 export function createGame(data, runSeed) {
   const { config, text } = data;
@@ -27,13 +28,18 @@ export function createGame(data, runSeed) {
     const glow = player.light ? player.light.glow : 0;
     player.glow = glow;
     player.lightRadius = Math.min(config.light.maxRadius, glow);
-    player.detection = Math.max(config.light.minDetection,
-      glow * config.light.detectionPerGlow + (player.armor.noise ?? 0));
+  }
+
+  function updateLight() {
+    const sources = collectSources(state, data.lightSources);
+    state.light = computeLightMap(sources, vision, config);
+    state.player.detection = detectionRadius(state, state.light, config);
   }
 
   function updateVisibility() {
     const before = new Set(visibleMonsterIds());
-    state.visible = vision.visibleFrom(state.player.x, state.player.y, state.player.lightRadius);
+    updateLight();
+    state.visible = computeVisible(state, vision, state.light, config);
     for (const k of state.visible.keys()) state.memory.add(k);
     const newlySeen = visibleMonsterIds().some((id) => !before.has(id));
     if (newlySeen) EventBus.emit('travel:interrupt');
@@ -47,7 +53,7 @@ export function createGame(data, runSeed) {
   function enterFloor(number) {
     const floorRng = createRng(hashString(`${runSeed}:floor:${number}`));
     const floor = generateFloor({
-      config, dungeon, monsters: data.monsters, roster: dungeon.phase1Roster,
+      config, dungeon, monsters: data.monsters, roster: dungeon.activeRoster,
     }, floorRng);
     state.grid = floor.grid;
     state.monsters = floor.monsters;
@@ -56,6 +62,7 @@ export function createGame(data, runSeed) {
     state.run.floor = number;
     state.memory = new Set();
     state.visible = null;
+    state.groundLights = [];
     vision = createVision(state.grid, state.terrain);
     updateVisibility();
   }
@@ -72,6 +79,7 @@ export function createGame(data, runSeed) {
         armor: findIn(data.armor.body),
         light: findIn(data.lightSources),
         upgrade: 0,
+        facing: [0, 1],
       },
       refilledFloors: new Set([1]),
       dead: false,
@@ -91,8 +99,26 @@ export function createGame(data, runSeed) {
     monster.hp -= dealt;
     monster.aware = true;
     monster.lastKnown = [player.x, player.y];
-    if (monster.hp <= 0) log(text.log.playerKills, { target: def.name });
+    if (monster.hp <= 0) {
+      log(text.log.playerKills, { target: def.name });
+      dropCarriedLight(monster, def);
+    }
     else log(text.log.playerHits, { target: def.name, damage: dealt });
+  }
+
+  function dropCarriedLight(monster, def) {
+    if (!monster.carries) return;
+    const lightDef = data.lightSources.find((l) => l.id === monster.carries);
+    if (!lightDef?.droppedBurnTurns) return;
+    state.groundLights.push({ x: monster.x, y: monster.y, source: lightDef.id, turnsLeft: lightDef.droppedBurnTurns });
+    log(text.log.torchDropped, { monster: def.name });
+  }
+
+  function burnGroundLights() {
+    for (const g of state.groundLights) g.turnsLeft -= 1;
+    const before = state.groundLights.length;
+    state.groundLights = state.groundLights.filter((g) => g.turnsLeft > 0);
+    if (state.groundLights.length < before) log(text.log.torchOut);
   }
 
   function monsterAttacks(monster) {
@@ -155,6 +181,7 @@ export function createGame(data, runSeed) {
       if (!isPassable(state, nx, ny)) return false;
       player.x = nx;
       player.y = ny;
+      player.facing = [cmd.dx, cmd.dy];
       return true;
     }
     return false;
@@ -167,7 +194,9 @@ export function createGame(data, runSeed) {
     state.run.commands.push(cmd);
     state.run.turn += 1;
     if (result !== 'floor-changed') {
+      updateLight(); // monsters react to where the player is now
       monstersAct();
+      burnGroundLights();
       updateVisibility();
     }
     EventBus.emit('state:changed', state);

@@ -6,7 +6,9 @@
     "shape": "radial",
     "slot": "hand",
     "material": "wood",
-    "element": "fire"
+    "element": "fire",
+    "color": "#f0a040",
+    "droppedBurnTurns": 50
   },
   {
     "id": "lantern",
@@ -14,14 +16,16 @@
     "glow": 5,
     "shape": "cone",
     "coneDegrees": 90,
-    "slot": "hand"
+    "slot": "hand",
+    "color": "#ffd890"
   },
   {
     "id": "glowing-fungus",
     "name": "Glowing Fungus",
     "glow": 2,
     "shape": "radial",
-    "terrain": true
+    "terrain": true,
+    "color": "#40d0b0"
   },
   {
     "_note": "Magic items add glow per item",

@@ -17,6 +17,11 @@
       "glyph": ">",
       "color": "#f0e6c8",
       "memoryColor": "#4a4538"
+    },
+    "glowing-fungus": {
+      "glyph": "\"",
+      "color": "#7af0d0",
+      "memoryColor": "#1f3a34"
     }
   },
   "actors": {
@@ -27,19 +32,26 @@
     "goblin": {
       "glyph": "g",
       "color": "#6fcf5a"
+    },
+    "goblin-torchbearer": {
+      "glyph": "g",
+      "color": "#e0c050"
     }
   },
   "light": {
-    "tint": "#f0a040",
-    "minBrightness": 0.0,
-    "falloffExponent": 1.8,
-    "_note": "brightness = (1 - distance/(radius+1)) ^ falloffExponent, drawn over the remembered (dark) look so the edge fades into darkness",
     "actorMinBrightness": 0.25,
-    "_actorNote": "Monsters and items are lit like the tiles they stand on, but never fainter than actorMinBrightness so they stay readable"
+    "tintStrength": 0.22,
+    "actorTintStrength": 0.35
   },
   "pathPreview": {
     "color": "rgba(240,160,64,0.35)",
     "target": "rgba(240,160,64,0.8)"
   },
-  "travelStepMs": 70
+  "travelStepMs": 70,
+  "groundLights": {
+    "torch": {
+      "glyph": "/",
+      "color": "#f0a040"
+    }
+  }
 }

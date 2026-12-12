@@ -52,7 +52,25 @@
     ],
     "minFloorTiles": 350
   },
-  "phase1Roster": [
-    "goblin"
-  ]
+  "activeRoster": [
+    {
+      "id": "goblin",
+      "weight": 2
+    },
+    {
+      "id": "goblin-torchbearer",
+      "weight": 1
+    }
+  ],
+  "_activeRosterNote": "Monsters implemented so far; grows to the full roster in later phases.",
+  "fungusPatches": {
+    "perFloor": [
+      2,
+      4
+    ],
+    "tilesPerPatch": [
+      1,
+      3
+    ]
+  }
 }

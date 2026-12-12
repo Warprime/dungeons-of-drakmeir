@@ -2,7 +2,7 @@
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
 import { EventBus } from '../core/event-bus.js';
-import { getCell, key, distance } from '../game/grid.js';
+import { getCell, key } from '../game/grid.js';
 
 export function createRenderer(canvas, visuals, maxDpr) {
   const ctx = canvas.getContext('2d');
@@ -30,11 +30,19 @@ export function createRenderer(canvas, visuals, maxDpr) {
     EventBus.emit('camera:changed', { ...camera });
   }
 
+  const lightAt = (x, y) => state.light.get(key(x, y));
+
   function brightness(x, y) {
-    const { player } = state;
-    const d = distance(x, y, player.x, player.y);
-    const falloff = Math.max(0, 1 - d / (player.lightRadius + 1));
-    return Math.max(visuals.light.minBrightness, falloff ** visuals.light.falloffExponent);
+    return lightAt(x, y)?.brightness ?? 0;
+  }
+
+  function tint(x, y, strength, light) {
+    const cell = lightAt(x, y);
+    if (!cell || strength <= 0) return;
+    const [r, g, b] = cell.rgb;
+    ctx.globalAlpha = strength * light;
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    return true;
   }
 
   function drawGlyph(glyph, color, px, py, alpha = 1) {
@@ -62,9 +70,10 @@ export function createRenderer(canvas, visuals, maxDpr) {
       drawGlyph(look.glyph, look.memoryColor, px, py);
       if (visible) drawGlyph(look.glyph, look.color, px, py, light);
     }
-    if (visible) {
-      ctx.globalAlpha = 0.12 * light;
-      ctx.fillStyle = visuals.light.tint;
+  }
+
+  function tintTile(x, y, px, py, light) {
+    if (tint(x, y, visuals.light.tintStrength, light)) {
       ctx.fillRect(px, py, tile, tile);
       ctx.globalAlpha = 1;
     }
@@ -84,7 +93,9 @@ export function createRenderer(canvas, visuals, maxDpr) {
         if (!visible && !state.memory.has(k)) continue;
         const px = camera.originX + x * tile;
         const py = camera.originY + y * tile;
-        drawTerrain(getCell(grid, x, y), px, py, visible, visible ? brightness(x, y) : 0);
+        const light = visible ? brightness(x, y) : 0;
+        drawTerrain(getCell(grid, x, y), px, py, visible, light);
+        if (visible) tintTile(x, y, px, py, light);
       }
     }
   }
@@ -106,15 +117,29 @@ export function createRenderer(canvas, visuals, maxDpr) {
     });
   }
 
+  function mixColor(hex, rgb, amount) {
+    const n = parseInt(hex.slice(1), 16);
+    const base = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    const out = base.map((c, i) => Math.round(c + (rgb[i] - c) * amount));
+    return `rgb(${out[0]},${out[1]},${out[2]})`;
+  }
+
+  // Draws a glyph lit by the light on its tile, its color shifted toward that light's color.
+  function drawLit(look, x, y, minBrightness = visuals.light.actorMinBrightness) {
+    const cell = lightAt(x, y);
+    const lit = Math.max(minBrightness, cell?.brightness ?? 0);
+    const color = cell ? mixColor(look.color, cell.rgb, visuals.light.actorTintStrength) : look.color;
+    drawGlyph(look.glyph, color, camera.originX + x * tile, camera.originY + y * tile, lit);
+  }
+
   function drawActors() {
-    for (const m of state.monsters) {
-      if (!state.visible.has(key(m.x, m.y))) continue;
-      const look = visuals.actors[m.type];
-      const lit = Math.max(visuals.light.actorMinBrightness, brightness(m.x, m.y));
-      drawGlyph(look.glyph, look.color, camera.originX + m.x * tile, camera.originY + m.y * tile, lit);
+    for (const g of state.groundLights) {
+      if (state.visible.has(key(g.x, g.y))) drawLit(visuals.groundLights[g.source], g.x, g.y);
     }
-    const p = visuals.actors.player;
-    drawGlyph(p.glyph, p.color, camera.originX + state.player.x * tile, camera.originY + state.player.y * tile);
+    for (const m of state.monsters) {
+      if (state.visible.has(key(m.x, m.y))) drawLit(visuals.actors[m.type], m.x, m.y);
+    }
+    drawLit(visuals.actors.player, state.player.x, state.player.y, 1);
   }
 
   function draw() {

@@ -4,7 +4,7 @@
   "tapToBegin": "Tap to begin",
   "loadFailed": "Some game data failed to load",
   "bootReport": "Boot report",
-  "phase": "Phase 1 — core loop",
+  "phase": "Phase 2 — light",
   "hud": {
     "health": "HP",
     "damage": "DMG",
@@ -23,7 +23,9 @@
     "monsterNotices": "A {monster} notices you.",
     "descend": "You descend to floor {floor}.",
     "recover": "You catch your breath (+{amount} HP).",
-    "welcome": "The Black Warren. Your torch is all the light there is."
+    "welcome": "The Black Warren. Your torch is all the light there is.",
+    "torchDropped": "The {monster}'s torch falls to the ground, still burning.",
+    "torchOut": "A torch on the ground gutters out."
   },
   "death": {
     "title": "You died",

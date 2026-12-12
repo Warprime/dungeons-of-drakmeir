@@ -20,6 +20,16 @@ export function createRng(seed) {
     range([min, max]) { return this.int(min, max); },
     chance(p) { return next() < p; },
     pick(list) { return list[Math.floor(next() * list.length)]; },
+    // list of { weight, ... } -> one entry, chosen proportionally to weight.
+    weighted(list) {
+      const total = list.reduce((sum, entry) => sum + entry.weight, 0);
+      let roll = next() * total;
+      for (const entry of list) {
+        roll -= entry.weight;
+        if (roll < 0) return entry;
+      }
+      return list[list.length - 1];
+    },
     // Derive an independent stream (e.g. one per floor) so floors don't
     // depend on what happened on earlier floors.
     fork(label) { return createRng(hashString(`${state}:${label}`)); },
