@@ -33,6 +33,9 @@ export function buildGameScreen(root, text) {
   waitBtn.addEventListener('click', () => EventBus.emit('command', { t: 'wait' }));
   descendBtn.addEventListener('click', () => EventBus.emit('command', { t: 'descend' }));
 
+  // Registered before the game's own restart handler runs, so the old run's log is cleared first.
+  EventBus.on('run:restart', () => { messages.length = 0; logBox.replaceChildren(); });
+
   EventBus.on('log', (line) => {
     messages.push(line);
     while (messages.length > MAX_LINES) messages.shift();
@@ -53,10 +56,7 @@ export function buildGameScreen(root, text) {
 
   EventBus.on('player:died', ({ floor, killer }) => {
     const restart = el('button', null, text.death.restart);
-    restart.addEventListener('click', () => {
-      messages.length = 0;
-      EventBus.emit('run:restart');
-    });
+    restart.addEventListener('click', () => EventBus.emit('run:restart'));
     death.replaceChildren(
       el('h2', null, text.death.title),
       el('p', null, format(text.death.detail, { floor, killer })),

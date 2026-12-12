@@ -31,5 +31,9 @@
     "title": "You died",
     "detail": "Floor {floor}, killed by a {killer}.",
     "restart": "Try again"
+  },
+  "terrainEnter": {
+    "glowing-fungus": "You step into glowing fungus. Its cold light shows you more, and shows you to others.",
+    "stairs-down": "Stairs lead deeper into the Warren. Tap Descend to go down."
   }
 }

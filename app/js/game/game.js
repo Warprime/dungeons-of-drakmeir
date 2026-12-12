@@ -116,9 +116,10 @@ export function createGame(data, runSeed) {
 
   function burnGroundLights() {
     for (const g of state.groundLights) g.turnsLeft -= 1;
-    const before = state.groundLights.length;
+    const burnedOut = state.groundLights.filter((g) => g.turnsLeft <= 0);
     state.groundLights = state.groundLights.filter((g) => g.turnsLeft > 0);
-    if (state.groundLights.length < before) log(text.log.torchOut);
+    // Only mention it if the player can see it happen.
+    if (burnedOut.some((g) => state.visible?.has(key(g.x, g.y)))) log(text.log.torchOut);
   }
 
   function monsterAttacks(monster) {
@@ -163,6 +164,13 @@ export function createGame(data, runSeed) {
     }
   }
 
+  // Announce notable terrain when the player steps onto it (not on every step within it).
+  function describeTerrainChange(fromCell, toCell) {
+    if (fromCell === toCell) return;
+    const line = text.terrainEnter?.[toCell];
+    if (line) log(line);
+  }
+
   // Returns true if the command used the player's turn.
   function applyCommand(cmd) {
     const { player } = state;
@@ -179,9 +187,11 @@ export function createGame(data, runSeed) {
       const target = monsterAt(state, nx, ny);
       if (target) { attackMonster(target); return true; }
       if (!isPassable(state, nx, ny)) return false;
+      const fromCell = getCell(state.grid, player.x, player.y);
       player.x = nx;
       player.y = ny;
       player.facing = [cmd.dx, cmd.dy];
+      describeTerrainChange(fromCell, getCell(state.grid, nx, ny));
       return true;
     }
     return false;
