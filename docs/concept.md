@@ -236,8 +236,11 @@ Light source, shield, or nothing (with a two-handed weapon). The trade-offs are 
 | Potion | Drink | Throw |
 |---|---|---|
 | Glow | Personal glow raised to max for a while (you see everything; everything sees you) | Lights up an area for a while |
-| Regeneration | Heals over time | Heals the target it hits (a misuse on enemies); *proposal: damages undead* |
-| Polymorph | Turns you into a random creature | Turns a living target into a random creature (no effect on undead, elementals or constructs) |
+| Regeneration | Heals over time | Heals the target it hits (a misuse on enemies); **damages undead** |
+| Polymorph | *Deferred until after launch* | Turns a living target into a random creature (no effect on undead, elementals or constructs) |
+
+- **All healing harms undead.**
+- Creatures, hazards, traps and bosses: see `docs/creatures.md`.
 
 - **Curses are mild and removable.** A curse never ends a run by itself.
 - Potion list and effects are **TBD (Eric)**.
