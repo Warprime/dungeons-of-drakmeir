@@ -164,6 +164,20 @@ Phase 3: everything except Deep is walkable and makes you wet (conducts lightnin
 | Gold | 3–6 piles per floor, 5–15 each, +50% per floor deeper |
 | Loot table | Weighted per dungeon; heavy weapons and Chain from floor 2, Breastplate from floor 3 |
 
+### Phase 4b starting values
+| Item | Values |
+|---|---|
+| Potion of Flame (new) | Drink: you burn 3/turn for 3 turns (water puts you out). Throw: bursts into flame in a 3×3 area, 6 damage |
+| Glow potion thrown | Glowing mist, Glow 5 for 30 turns (dims as it fades) |
+| Wands (Fire / Frost / Lightning) | 3 charges, no recharge, range 7. Fire 6 + ignites; Frost 3 + freezes water + holds target 2 turns; Lightning 6 + electrifies connected water (including yours) |
+| Staffs (same three) | 3 charges, +1 charge every 20 turns. From floor 2 |
+| Magic damage | Ignores armor |
+| Throw range | 6 |
+| Quiver | 12 per ammo type. Fills when you first pick up a bow/crossbow; refills on the stairs. Arrows land where they hit; lost to fire or deep water |
+| Crossbow | Piercing; the turn after each shot is spent reloading (HUD shows `*`) |
+| Unknown potion looks | Murky, Bubbling, Amber, Violet, Silvery, Crimson (shuffled per seed) |
+| Loot weights | Potions/scrolls common; wands rare; staffs and crossbows from floor 2 |
+
 ## 6. Consumables
 
 | Item | Drink | Throw |

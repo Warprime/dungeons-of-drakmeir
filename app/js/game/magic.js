@@ -1,0 +1,142 @@
+// Wands and staffs (bolts of fire, frost, lightning) and ranged weapons (sling, bow, crossbow).
+// ctx: same as consumables.js plus env.
+
+import { trace } from './projectiles.js';
+import { itemName } from './items.js';
+import { rollDamage, applyArmor } from './combat.js';
+import { getCell, key } from './grid.js';
+
+function monsterAt(state, x, y) {
+  return state.monsters.find((m) => m.hp > 0 && m.x === x && m.y === y) ?? null;
+}
+
+// ---------- wands & staffs ----------
+
+export function boltPath(state, data, x, y) {
+  return trace(state, x, y, { range: data.magic.range, pierce: false, intoWalls: true });
+}
+
+// Tiles a bolt would affect beyond the impact tile (for the aim preview).
+export function boltArea(ctx, element, impact) {
+  if (!impact) return [];
+  const [x, y] = impact;
+  if (element === 'lightning') return ctx.env.conductiveRegion(ctx.state, x, y);
+  if (element === 'fire') return ctx.env.burnRegion(ctx.state, x, y);
+  return [impact];
+}
+
+export function zap(ctx, uid, x, y) {
+  const { state, data, catalog, log, text } = ctx;
+  const item = state.player.pack.find((i) => i.uid === uid);
+  const entry = item && catalog.get(item.id);
+  if (entry?.kind !== 'wand') return false;
+  if (item.charges <= 0) { log(text.log.noCharges, { item: entry.name }); return false; }
+  const shot = boltPath(state, data, x, y);
+  if (!shot.impact) return false;
+  item.charges -= 1;
+  log(text.log.zap, { item: entry.name });
+
+  const def = entry.def;
+  const [ix, iy] = shot.impact;
+  const target = monsterAt(state, ix, iy);
+  const result = ctx.applyElement(def.element, ix, iy); // lightning: damages everyone in connected water
+  const shocked = result?.electrified?.some(([ex, ey]) => ex === ix && ey === iy);
+
+  if (target && target.hp > 0 && !shocked) {
+    const mdef = ctx.monsterDef(target);
+    target.hp -= def.damage; // magic ignores armor
+    target.aware = true;
+    if (target.hp <= 0) ctx.killMonster(target, text.log.playerKills);
+    else {
+      log(text.log.boltHits, { monster: mdef.name, damage: def.damage });
+      if (def.holdTurns) { target.held = def.holdTurns; log(text.log.frozenInPlace, { monster: mdef.name }); }
+    }
+  }
+  return true;
+}
+
+// Staffs regain one charge every rechargeTurns (wherever they are carried).
+export function rechargeStaffs(state, catalog) {
+  for (const item of state.player.pack) {
+    const def = catalog.get(item.id).def;
+    if (catalog.get(item.id).kind !== 'wand' || !def.rechargeTurns || item.charges >= def.charges) continue;
+    item.recharge += 1;
+    if (item.recharge >= def.rechargeTurns) { item.charges += 1; item.recharge = 0; }
+  }
+}
+
+// ---------- ranged weapons ----------
+
+export function shotPath(state, x, y) {
+  const r = state.player.stats.ranged;
+  return trace(state, x, y, { range: r.range, pierce: !!r.piercing, intoWalls: false });
+}
+
+function ammoLost(state, x, y) {
+  const s = state.env.get(key(x, y));
+  const cell = getCell(state.grid, x, y);
+  return !!s?.burning || (cell === 'water-deep' && !s?.frozen);
+}
+
+function dropAmmo(state, ammo, x, y) {
+  if (ammoLost(state, x, y)) return;
+  const pile = state.items.find((i) => i.ammo === ammo && i.x === x && i.y === y);
+  if (pile) pile.count += 1;
+  else state.items.push({ x, y, ammo, count: 1 });
+}
+
+export function shoot(ctx, x, y) {
+  const { state, data, text, log } = ctx;
+  const p = state.player;
+  const r = p.stats.ranged;
+  if (!r) return false;
+  const ammoName = text.ammoNames[r.ammo] ?? r.ammo;
+  const weapon = p.stats.rangedItem;
+
+  if (r.reloadTurns && weapon.unloaded) {
+    weapon.unloaded = false;
+    log(text.log.reloading);
+    return true; // reloading takes the turn
+  }
+  if (r.ammo !== 'unlimited' && (p.quiver[r.ammo] ?? 0) <= 0) { log(text.log.noAmmo, { ammo: ammoName }); return false; }
+
+  const shot = shotPath(state, x, y);
+  if (!shot.impact) return false;
+  if (r.ammo !== 'unlimited') p.quiver[r.ammo] -= 1;
+  if (r.reloadTurns) weapon.unloaded = true;
+  log(text.log.shoot);
+
+  for (const m of shot.hits) {
+    const mdef = ctx.monsterDef(m);
+    const dealt = applyArmor(rollDamage(ctx.rng, r.damage, weapon.upgrade ?? 0), mdef.armor, data.config.combat.minDamageTaken);
+    m.hp -= dealt;
+    m.aware = true;
+    m.lastKnown = [p.x, p.y];
+    if (m.hp <= 0) ctx.killMonster(m, text.log.playerKills);
+    else log(text.log.shotHits, { ammo: ammoName.replace(/s$/, ''), monster: mdef.name, damage: dealt });
+  }
+  if (!shot.hits.length) log(text.log.shotMisses, { ammo: ammoName.replace(/s$/, '') });
+  if (r.ammo !== 'unlimited') {
+    const [lx, ly] = shot.hits.length && !r.piercing ? [shot.hits[0].x, shot.hits[0].y] : shot.impact;
+    dropAmmo(state, r.ammo, lx, ly);
+  }
+  return true;
+}
+
+// The quiver fills when you first get a weapon that uses it, and refills on the stairs.
+export function fillQuiver(state, catalog, data, onlyEmpty) {
+  const p = state.player;
+  const owned = [...p.pack, ...Object.values(p.equip).filter(Boolean)]
+    .map((i) => catalog.get(i.id))
+    .filter((e) => e.kind === 'ranged' && e.def.ammo !== 'unlimited');
+  const filled = new Set();
+  for (const e of owned) {
+    const ammo = e.def.ammo;
+    const cap = data.config.quiver.capacity;
+    if (onlyEmpty && p.quiver[ammo] !== undefined) continue;
+    if ((p.quiver[ammo] ?? 0) < cap) { p.quiver[ammo] = cap; filled.add(ammo); }
+  }
+  return [...filled];
+}
+
+export { itemName };

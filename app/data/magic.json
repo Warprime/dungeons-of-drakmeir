@@ -1,0 +1,59 @@
+{
+  "_note": "Starting values (docs/balance.md). Wands: few charges, no recharge. Staffs: recharge 1 charge every rechargeTurns.",
+  "range": 7,
+  "items": [
+    {
+      "id": "wand-fire",
+      "name": "Wand of Fire",
+      "kind": "wand",
+      "element": "fire",
+      "charges": 3,
+      "damage": 6
+    },
+    {
+      "id": "wand-frost",
+      "name": "Wand of Frost",
+      "kind": "wand",
+      "element": "cold",
+      "charges": 3,
+      "damage": 3,
+      "holdTurns": 2
+    },
+    {
+      "id": "wand-lightning",
+      "name": "Wand of Lightning",
+      "kind": "wand",
+      "element": "lightning",
+      "charges": 3,
+      "damage": 6
+    },
+    {
+      "id": "staff-fire",
+      "name": "Staff of Fire",
+      "kind": "staff",
+      "element": "fire",
+      "charges": 3,
+      "rechargeTurns": 20,
+      "damage": 6
+    },
+    {
+      "id": "staff-frost",
+      "name": "Staff of Frost",
+      "kind": "staff",
+      "element": "cold",
+      "charges": 3,
+      "rechargeTurns": 20,
+      "damage": 3,
+      "holdTurns": 2
+    },
+    {
+      "id": "staff-lightning",
+      "name": "Staff of Lightning",
+      "kind": "staff",
+      "element": "lightning",
+      "charges": 3,
+      "rechargeTurns": 20,
+      "damage": 6
+    }
+  ]
+}

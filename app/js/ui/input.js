@@ -20,7 +20,8 @@ export function createInput(canvas, visuals) {
   let camera = null;
   let preview = null;
   let travelTimer = null;
-  let mode = 'normal'; // 'normal' | 'torch'
+  let mode = 'normal'; // 'normal' | 'torch' | 'aim'
+  let aim = null; // { mode: 'throw'|'zap'|'shoot', uid, target, preview }
   let torchTarget = null;
   let torchRegion = null;
 
@@ -38,6 +39,49 @@ export function createInput(canvas, visuals) {
 
   function knownPassable(x, y) {
     return state.memory.has(key(x, y)) && canEnter(state, x, y);
+  }
+
+  // ---- aiming: throw a potion, zap a wand, shoot a ranged weapon ----
+  function emitAim() {
+    EventBus.emit('aim:changed', aim ? { target: aim.target, ...(aim.preview ?? {}) } : null);
+    EventBus.emit('targeting:changed', aim ? { aim: true, valid: [] } : null);
+  }
+
+  function startAim(aimMode, uid, target = null) {
+    if (!state || state.dead) return;
+    stopTravel();
+    endTorch();
+    mode = 'aim';
+    aim = { mode: aimMode, uid, target: null, preview: null };
+    EventBus.emit('overlay:opened');
+    if (target) selectAimTarget(target[0], target[1]);
+    else emitAim();
+  }
+
+  function endAim() {
+    if (mode !== 'aim') return;
+    mode = 'normal';
+    aim = null;
+    emitAim();
+    EventBus.emit('overlay:closed');
+  }
+
+  function selectAimTarget(tx, ty) {
+    aim.target = [tx, ty];
+    aim.preview = null;
+    EventBus.emit('aim:preview', { mode: aim.mode, uid: aim.uid, x: tx, y: ty });
+    emitAim();
+  }
+
+  function aimTap(tx, ty) {
+    if (tx === state.player.x && ty === state.player.y) { endAim(); return; }
+    if (aim.target && aim.target[0] === tx && aim.target[1] === ty) {
+      const { mode: m, uid } = aim;
+      endAim();
+      EventBus.emit('command', { t: m, uid, x: tx, y: ty });
+      return;
+    }
+    selectAimTarget(tx, ty);
   }
 
   // ---- torch targeting ----
@@ -76,6 +120,9 @@ export function createInput(canvas, visuals) {
     emitTargeting();
   }
 
+  const x0 = () => state.player.x;
+  const y0 = () => state.player.y;
+
   function step(dx, dy) { EventBus.emit('command', { t: 'move', dx, dy }); }
 
   function travelNext() {
@@ -113,6 +160,7 @@ export function createInput(canvas, visuals) {
     const { x, y } = state.player;
     if (event.pointerType !== 'mouse') EventBus.emit('inspect:hide');
     if (mode === 'torch') { torchTap(tx, ty); showTapInfo(event, tx, ty); return; }
+    if (mode === 'aim') { aimTap(tx, ty); showTapInfo(event, tx, ty); return; }
 
     if (travelTimer) { stopTravel(); return; }
     if (tx === x && ty === y) {
@@ -122,6 +170,12 @@ export function createInput(canvas, visuals) {
       return;
     }
     const monster = state.monsters.find((m) => m.x === tx && m.y === ty && state.visible.has(key(tx, ty)));
+    // With a ranged weapon, tapping a distant visible enemy aims at it; tap again to fire.
+    if (monster && state.player.stats.ranged && chebyshev(x, y, tx, ty) > 1) {
+      setPreview(null);
+      startAim('shoot', null, [tx, ty]);
+      return;
+    }
     if (monster && canReach(state, monster)) {
       setPreview(null);
       EventBus.emit('command', { t: 'attack', x: tx, y: ty });
@@ -157,12 +211,20 @@ export function createInput(canvas, visuals) {
   function onKey(event) {
     if (!state || state.dead) return;
     const dir = KEYS[event.key] ?? KEYS[event.key.toLowerCase()];
+    if (event.key === 'Escape' && mode === 'aim') { endAim(); return; }
     if (dir && mode === 'torch') { torchTap(state.player.x + dir[0], state.player.y + dir[1]); event.preventDefault(); return; }
     if (dir) { stopTravel(); step(dir[0], dir[1]); event.preventDefault(); return; }
     if (event.key === ' ' || event.key === '.') { stopTravel(); EventBus.emit('command', { t: 'wait' }); event.preventDefault(); }
     if (event.key === '>' || event.key === 'Enter') { stopTravel(); EventBus.emit('command', { t: 'descend' }); }
     if (event.key === 'g') { stopTravel(); EventBus.emit('command', { t: 'pickup' }); }
     if (event.key === 'i') { stopTravel(); EventBus.emit('pack:toggle'); }
+    if (event.key === 'f' && state.player.stats.ranged) {
+      // Fire at the nearest visible enemy.
+      const seen = state.monsters.filter((m) => state.visible.has(key(m.x, m.y)))
+        .sort((a, b) => chebyshev(x0(), y0(), a.x, a.y) - chebyshev(x0(), y0(), b.x, b.y));
+      if (mode === 'aim' && aim.target) aimTap(aim.target[0], aim.target[1]);
+      else if (seen.length) startAim('shoot', null, [seen[0].x, seen[0].y]);
+    }
     if (event.key === 't' || event.key === 'Escape') { if (event.key === 't' || mode === 'torch') EventBus.emit('torch:start'); }
   }
 
@@ -206,12 +268,20 @@ export function createInput(canvas, visuals) {
   window.addEventListener('keydown', onKey);
   EventBus.on('torch:start', () => {
     if (!state || state.dead) return;
+    if (mode === 'aim') { endAim(); return; } // the Torch button doubles as Cancel
     if (mode === 'torch') { endTorch(); return; }
     stopTravel();
     mode = 'torch';
     emitTargeting();
     EventBus.emit('overlay:opened');
   });
+  EventBus.on('aim:start', ({ mode: m, uid }) => startAim(m, uid));
+  EventBus.on('aim:previewResult', (result) => {
+    if (mode !== 'aim' || !aim.target || result.x !== aim.target[0] || result.y !== aim.target[1]) return;
+    aim.preview = result;
+    emitAim();
+  });
+  EventBus.on('ui:back', endAim);
   EventBus.on('torch:previewResult', ({ target, region }) => {
     if (mode !== 'torch' || !torchTarget || target[0] !== torchTarget[0] || target[1] !== torchTarget[1]) return;
     torchRegion = region;
@@ -220,6 +290,6 @@ export function createInput(canvas, visuals) {
   EventBus.on('state:changed', (s) => { state = s; });
   EventBus.on('camera:changed', (c) => { camera = c; });
   EventBus.on('travel:interrupt', stopTravel);
-  EventBus.on('run:restart', () => { stopTravel(); endTorch(); });
+  EventBus.on('run:restart', () => { stopTravel(); endTorch(); endAim(); });
   EventBus.on('ui:back', endTorch);
 }

@@ -14,6 +14,7 @@ export function slotsFor(catalog, config, item) {
   if (!entry) return [];
   if (entry.slot === 'body' || entry.slot === 'helmet' || entry.slot === 'boots') return [entry.slot];
   if (entry.kind === 'shield' || entry.kind === 'light') return ['leftHand'];
+  if (entry.kind === 'ranged') return ['rightHand'];
   if (entry.kind === 'weapon') {
     if (entry.hands === 2) return ['rightHand'];
     return config.offHandAllowed.includes(item.id) ? ['rightHand', 'leftHand'] : ['rightHand'];
@@ -89,7 +90,11 @@ export function deriveStats(player, catalog, data) {
   player.light = lightItem ? entry(lightItem).def : null;
   const glow = player.light ? player.light.glow : 0;
 
+  const rangedEntry = entry(eq.rightHand)?.kind === 'ranged' ? entry(eq.rightHand) : null;
+
   player.stats = {
+    ranged: rangedEntry ? rangedEntry.def : null,
+    rangedItem: rangedEntry ? eq.rightHand : null,
     main: mainEntry,
     mainFamily: mainEntry?.family ?? null,
     damage,

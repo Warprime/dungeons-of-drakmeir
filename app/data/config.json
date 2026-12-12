@@ -46,7 +46,8 @@
     "brightLightBonusRadius": null
   },
   "quiver": {
-    "capacity": 12
+    "capacity": 12,
+    "refillOnStairs": true
   },
   "floors": {
     "width": 40,
@@ -101,5 +102,35 @@
       15
     ],
     "bonusPerFloor": 0.5
+  },
+  "throwRange": 6,
+  "identification": {
+    "appearances": [
+      {
+        "name": "Murky",
+        "color": "#7a8a5a"
+      },
+      {
+        "name": "Bubbling",
+        "color": "#60c0a0"
+      },
+      {
+        "name": "Amber",
+        "color": "#e0a040"
+      },
+      {
+        "name": "Violet",
+        "color": "#a070e0"
+      },
+      {
+        "name": "Silvery",
+        "color": "#c8d0d8"
+      },
+      {
+        "name": "Crimson",
+        "color": "#d04050"
+      }
+    ],
+    "_note": "Unknown potions get these looks, shuffled by the run's seed (same for everyone on a daily seed)."
   }
 }

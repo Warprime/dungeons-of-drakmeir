@@ -162,6 +162,10 @@
     "torch": {
       "glyph": "(",
       "color": "#f0a040"
+    },
+    "glow-pool": {
+      "glyph": "°",
+      "color": "#e6f2a0"
     }
   },
   "states": {
@@ -244,10 +248,20 @@
     "gold": {
       "glyph": "$",
       "color": "#ffd84a"
+    },
+    "ammo": {
+      "glyph": "-",
+      "color": "#c8a878"
     }
   },
   "knockback": {
     "push": "rgba(255,150,40,0.9)",
     "slam": "rgba(255,90,70,0.9)"
+  },
+  "aim": {
+    "path": "rgba(160,200,255,0.45)",
+    "impact": "rgba(160,200,255,0.95)",
+    "affected": "rgba(255,240,120,0.30)",
+    "danger": "rgba(255,80,60,0.55)"
   }
 }

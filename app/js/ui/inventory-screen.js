@@ -4,7 +4,7 @@
 import { EventBus } from '../core/event-bus.js';
 import { format } from '../util/format.js';
 import { SLOTS, slotsFor } from '../game/equipment.js';
-import { itemName } from '../game/items.js';
+import { itemName, isUnknown } from '../game/items.js';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -21,12 +21,26 @@ export function createInventoryScreen(container, data, catalog) {
   container.append(panel);
   let state = null;
   let selected = null; // { uid } or { slot }
+  let upgrading = null; // uid of the scroll being read, while choosing a target
 
   function details(item) {
     const entry = catalog.get(item.id);
     const def = entry.def;
     const s = t.stats;
     const bits = [];
+    if (isUnknown(state, catalog, item)) return t.unknownEffect;
+    if (entry.kind === 'ranged') {
+      bits.push(format(s.damage, { lo: def.damage[0] + item.upgrade, hi: def.damage[1] + item.upgrade }));
+      bits.push(format(s.hands, { hands: entry.hands }), format(s.range, { range: def.range }));
+      bits.push(format(s.ammo, { ammo: def.ammo === 'unlimited' ? s.unlimited : text.ammoNames[def.ammo] }));
+      if (def.reloadTurns) bits.push(s.reload);
+      if (def.piercing) bits.push(s.piercing);
+    }
+    if (entry.kind === 'wand') {
+      bits.push(format(t.charges, { charges: item.charges, max: def.charges }));
+      bits.push(format(t.effects.damage, { value: def.damage }));
+      if (def.rechargeTurns) bits.push(format(t.rechargeNote, { turns: def.rechargeTurns }));
+    }
     if (entry.kind === 'weapon') {
       bits.push(format(s.damage, { lo: def.damage[0] + item.upgrade, hi: def.damage[1] + item.upgrade }));
       bits.push(format(s.hands, { hands: entry.hands }));
@@ -60,7 +74,7 @@ export function createInventoryScreen(container, data, catalog) {
     const entry = catalog.get(item.id);
     const look = visuals.items[entry.look ?? entry.kind] ?? visuals.items.weapon;
     const g = el('span', 'glyph', look.glyph);
-    g.style.color = look.color;
+    g.style.color = state.appearances?.get(item.id)?.color ?? look.color;
     return g;
   }
 
@@ -83,7 +97,7 @@ export function createInventoryScreen(container, data, catalog) {
     const main = el('div', 'pack-main');
     if (label) main.append(el('span', 'slot', label));
     if (item) {
-      main.append(glyphFor(item), el('span', 'name', itemName(catalog, item)));
+      main.append(glyphFor(item), el('span', 'name', itemName(catalog, item, state)));
     } else {
       main.append(el('span', 'empty', t.empty));
     }
@@ -104,8 +118,26 @@ export function createInventoryScreen(container, data, catalog) {
     const twoHanded = player.equip.rightHand && catalog.get(player.equip.rightHand.id).hands === 2;
 
     const header = el('div', 'pack-header');
-    header.append(el('h3', null, t.title), button(t.close, close));
+    header.append(el('h3', null, t.title), button(t.close, () => close()));
     const list = el('div', 'pack-list');
+
+    const upgradable = (item) => ['weapon', 'armor', 'shield', 'ranged'].includes(catalog.get(item.id).kind);
+    if (upgrading) {
+      list.append(el('div', 'pack-section', t.chooseUpgrade));
+      const all = [...SLOTS.map((s) => player.equip[s]).filter(Boolean), ...player.pack].filter(upgradable);
+      for (const item of all) {
+        const r = el('div', 'pack-row');
+        const main = el('div', 'pack-main');
+        main.append(glyphFor(item), el('span', 'name', itemName(catalog, item, state)));
+        const bar = el('div', 'pack-actions');
+        bar.append(button(t.upgrade, () => { const scroll = upgrading; upgrading = null; act({ t: 'read', uid: scroll, target: item.uid }); }));
+        r.append(main, bar);
+        list.append(r);
+      }
+      list.append(button(t.cancel, () => { upgrading = null; render(); }));
+      panel.replaceChildren(header, list);
+      return;
+    }
 
     list.append(el('div', 'pack-section', t.equipped));
     for (const slot of SLOTS) {
@@ -123,7 +155,12 @@ export function createInventoryScreen(container, data, catalog) {
     if (!player.pack.length) list.append(el('div', 'pack-row empty', t.empty));
     for (const item of player.pack) {
       const slots = slotsFor(catalog, eqConfig, item);
+      const entry = catalog.get(item.id);
       const actions = [];
+      if (entry.def.drink) actions.push(button(t.drink, () => act({ t: 'drink', uid: item.uid })));
+      if (entry.def.throw) actions.push(button(t.throw, () => { close(true); EventBus.emit('aim:start', { mode: 'throw', uid: item.uid }); }));
+      if (entry.def.read) actions.push(button(t.read, () => { upgrading = item.uid; render(); }));
+      if (entry.kind === 'wand') actions.push(button(t.zap, () => { close(true); EventBus.emit('aim:start', { mode: 'zap', uid: item.uid }); }));
       if (slots.length) actions.push(button(t.equip, () => act({ t: 'equip', uid: item.uid, slot: slots[0] })));
       if (slots.includes('leftHand') && slots[0] !== 'leftHand') {
         actions.push(button(t.slots.leftHand, () => act({ t: 'equip', uid: item.uid, slot: 'leftHand' })));
@@ -135,11 +172,12 @@ export function createInventoryScreen(container, data, catalog) {
     list.querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
   }
 
-  function open() { panel.classList.remove('hidden'); selected = null; render(); EventBus.emit('overlay:opened'); }
-  function close() {
+  function open() { panel.classList.remove('hidden'); selected = null; upgrading = null; render(); EventBus.emit('overlay:opened'); }
+  // handOff: the pack closes because aiming takes over, so the Back-button entry stays.
+  function close(handOff = false) {
     if (panel.classList.contains('hidden')) return;
     panel.classList.add('hidden');
-    EventBus.emit('overlay:closed');
+    if (handOff !== true) EventBus.emit('overlay:closed');
   }
 
   EventBus.on('pack:toggle', () => (panel.classList.contains('hidden') ? open() : close()));

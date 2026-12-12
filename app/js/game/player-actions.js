@@ -18,11 +18,21 @@ export function pickUp(ctx, auto) {
     if (ground.gold) {
       player.gold += ground.gold;
       log(text.log.pickupGold, { amount: ground.gold });
+    } else if (ground.ammo) {
+      const cap = ctx.data.config.quiver.capacity;
+      const room = Math.max(0, cap - (player.quiver[ground.ammo] ?? 0));
+      const take = Math.min(room, ground.count);
+      if (!take) continue;
+      player.quiver[ground.ammo] = (player.quiver[ground.ammo] ?? 0) + take;
+      log(text.log.pickupAmmo, { count: take, ammo: text.ammoNames[ground.ammo] ?? ground.ammo });
+      ground.count -= take;
+      if (ground.count > 0) { took = true; continue; }
     } else if (player.pack.length < eqConfig.backpackSize) {
       player.pack.push(ground.item);
-      log(text.log.pickup, { item: itemName(catalog, ground.item) });
+      log(text.log.pickup, { item: itemName(catalog, ground.item, state) });
+      ctx.onPickup?.(ground.item);
     } else {
-      log(text.log.packFull, { item: itemName(catalog, ground.item) });
+      log(text.log.packFull, { item: itemName(catalog, ground.item, state) });
       continue;
     }
     state.items = state.items.filter((i) => i !== ground);
@@ -38,7 +48,7 @@ export function drop(ctx, uid) {
   if (!item) return false;
   player.pack = player.pack.filter((i) => i !== item);
   state.items.push({ x: player.x, y: player.y, item, dropped: true });
-  log(text.log.drop, { item: itemName(catalog, item) });
+  log(text.log.drop, { item: itemName(catalog, item, state) });
   return true;
 }
 
@@ -53,7 +63,7 @@ export function equipItem(ctx, uid, slot) {
   }
   equip(state.player, catalog, eqConfig, uid, slot);
   ctx.refreshStats();
-  log(text.log.equip, { item: itemName(catalog, item) });
+  log(text.log.equip, { item: itemName(catalog, item, state) });
   return true;
 }
 
@@ -62,6 +72,6 @@ export function unequipSlot(ctx, slot) {
   const result = unequip(state.player, eqConfig, slot);
   if (!result.ok) { log(text.inventory.full); return false; }
   ctx.refreshStats();
-  log(text.log.unequip, { item: itemName(catalog, result.item) });
+  log(text.log.unequip, { item: itemName(catalog, result.item, state) });
   return true;
 }

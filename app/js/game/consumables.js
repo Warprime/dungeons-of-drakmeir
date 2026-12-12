@@ -1,0 +1,166 @@
+// Potions (drink / throw), scrolls (read), identification, and the player's timed conditions.
+// ctx: { state, data, catalog, text, log, refreshStats, applyElement, killMonster, damagePlayer,
+//        monsterDef, eqConfig }
+
+import { itemName, isUnknown } from './items.js';
+import { trace } from './projectiles.js';
+import { getCell, key, DIRS_8 } from './grid.js';
+
+const isUndead = (def) => def.family === 'undead';
+
+function takeFromPack(state, uid) {
+  const item = state.player.pack.find((i) => i.uid === uid);
+  if (item) state.player.pack = state.player.pack.filter((i) => i !== item);
+  return item;
+}
+
+function identify(ctx, item) {
+  const { state, catalog, log, text } = ctx;
+  if (!isUnknown(state, catalog, item)) return;
+  state.identified.add(item.id);
+  log(text.log.identified, { item: catalog.get(item.id).name });
+}
+
+export function drink(ctx, uid) {
+  const { state, catalog, log, text } = ctx;
+  const item = state.player.pack.find((i) => i.uid === uid);
+  const def = item && catalog.get(item.id).def;
+  if (!def?.drink) return false;
+  log(text.log.drink, { item: itemName(catalog, item, state) });
+  takeFromPack(state, uid);
+  identify(ctx, item);
+
+  const p = state.player;
+  const d = def.drink;
+  if (d.heal) {
+    const before = p.hp;
+    p.hp = Math.min(p.maxHp, p.hp + d.heal);
+    log(text.log.heal, { amount: p.hp - before });
+  }
+  if (d.healPerTurn) { p.conditions.regen = { perTurn: d.healPerTurn, turns: d.turns }; log(text.log.regen); }
+  if (d.setGlow) { p.conditions.glow = { value: d.setGlow, turns: d.turns }; ctx.refreshStats(); log(text.log.glowUp); }
+  if (d.burnSelf) { p.conditions.burning = { perTurn: d.burnSelf, turns: d.turns }; log(text.log.burnSelf); }
+  return true;
+}
+
+// Where a thrown flask lands: the first creature in the way, else the target, else just before a wall.
+export function throwPath(state, data, x, y) {
+  return trace(state, x, y, { range: data.config.throwRange, pierce: false, intoWalls: false });
+}
+
+export function throwItem(ctx, uid, x, y) {
+  const { state, data, catalog, log, text } = ctx;
+  const item = state.player.pack.find((i) => i.uid === uid);
+  const def = item && catalog.get(item.id).def;
+  if (!def?.throw) return false;
+  const shot = throwPath(state, data, x, y);
+  if (!shot.impact) return false;
+  log(text.log.throw, { item: itemName(catalog, item, state) });
+  takeFromPack(state, uid);
+  identify(ctx, item);
+  log(text.log.shatter);
+
+  const [ix, iy] = shot.impact;
+  const t = def.throw;
+  const target = state.monsters.find((m) => m.hp > 0 && m.x === ix && m.y === iy);
+  if (target) target.aware = true;
+
+  if (target && (t.heal || t.healPerTurn)) {
+    const mdef = ctx.monsterDef(target);
+    if (isUndead(mdef)) {
+      const dmg = t.undeadDamage ?? (t.undeadDamageInstead ? t.healPerTurn * t.turns : 0);
+      if (dmg) hurtMonster(ctx, target, dmg, text.log.undeadHurt);
+    } else if (t.heal) {
+      target.hp = Math.min(target.maxHp, target.hp + t.heal);
+      log(text.log.monsterHealed, { monster: mdef.name });
+    } else {
+      target.regen = { perTurn: t.healPerTurn, turns: t.turns };
+      log(text.log.monsterHealed, { monster: mdef.name });
+    }
+  }
+  if (t.glow) {
+    const lightDef = data.lightSources.find((l) => l.id === 'glow-pool');
+    state.groundLights.push({ x: ix, y: iy, source: 'glow-pool', turnsLeft: t.turns, total: t.turns, glow: t.glow ?? lightDef.glow });
+  }
+  if (t.fireBurst) {
+    const tiles = [[ix, iy], ...DIRS_8.map(([dx, dy]) => [ix + dx, iy + dy])];
+    for (const [fx, fy] of tiles) {
+      if (getCell(state.grid, fx, fy) === null || state.terrain[getCell(state.grid, fx, fy)].blocksSight) continue;
+      ctx.applyElement('fire', fx, fy);
+      const m = state.monsters.find((o) => o.hp > 0 && o.x === fx && o.y === fy);
+      if (m) hurtMonster(ctx, m, t.damage, text.log.boltHits);
+      if (state.player.x === fx && state.player.y === fy) ctx.damagePlayer(t.damage, text.death.fire);
+    }
+  }
+  return true;
+}
+
+function hurtMonster(ctx, m, damage, template) {
+  const def = ctx.monsterDef(m);
+  m.hp -= damage;
+  m.aware = true;
+  if (m.hp <= 0) ctx.killMonster(m, ctx.text.log.playerKills);
+  else ctx.log(template, { monster: def.name, damage });
+}
+
+// Upgrade scroll: +1 to a weapon, armor or shield (equipped or in the pack), up to the cap.
+export function read(ctx, uid, targetUid) {
+  const { state, data, catalog, log, text } = ctx;
+  const scroll = state.player.pack.find((i) => i.uid === uid);
+  const def = scroll && catalog.get(scroll.id).def;
+  if (!def?.read) return false;
+  const all = [...state.player.pack, ...Object.values(state.player.equip).filter(Boolean)];
+  const target = all.find((i) => i.uid === targetUid);
+  const kind = target && catalog.get(target.id).kind;
+  if (!target || !['weapon', 'armor', 'shield', 'ranged'].includes(kind)) return false;
+  if (target.upgrade >= data.config.combat.upgradeCap) { log(text.inventory.maxUpgrade); return false; }
+  takeFromPack(state, uid);
+  target.upgrade += def.read.upgrade;
+  ctx.refreshStats();
+  log(text.log.read, { item: itemName(catalog, target, state) });
+  return true;
+}
+
+// The player's timed conditions, once per player turn.
+export function tickPlayerConditions(ctx) {
+  const { state, log, text } = ctx;
+  const p = state.player;
+  const c = p.conditions;
+  if (c.regen) {
+    p.hp = Math.min(p.maxHp, p.hp + c.regen.perTurn);
+    if (--c.regen.turns <= 0) delete c.regen;
+  }
+  if (c.glow && --c.glow.turns <= 0) {
+    delete c.glow;
+    ctx.refreshStats();
+    log(text.log.glowFades);
+  }
+  if (c.burning) {
+    const cell = getCell(state.grid, p.x, p.y);
+    if (state.terrain[cell].material === 'water') {
+      delete c.burning; // water puts you out
+    } else {
+      log(text.log.youBurn, { damage: c.burning.perTurn });
+      ctx.damagePlayer(c.burning.perTurn, text.death.fire);
+      if (--c.burning.turns <= 0) delete c.burning;
+    }
+  }
+}
+
+// Shuffled potion looks for this run (same for everyone on a daily seed).
+export function assignAppearances(state, data, catalog, rng, text, format) {
+  const looks = [...data.config.identification.appearances];
+  for (let i = looks.length - 1; i > 0; i--) {
+    const j = rng.int(0, i);
+    [looks[i], looks[j]] = [looks[j], looks[i]];
+  }
+  state.appearances = new Map();
+  state.identified = new Set();
+  const unknown = data.consumables.filter((c) => !c.alwaysIdentified && !c.read).map((c) => c.id);
+  unknown.forEach((id, i) => {
+    const look = looks[i % looks.length];
+    state.appearances.set(id, { label: format(text.unknownPotion, { appearance: look.name }), color: look.color });
+  });
+}
+
+export { key };

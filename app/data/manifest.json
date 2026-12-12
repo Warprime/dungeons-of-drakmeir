@@ -12,5 +12,6 @@
   "bosses.json",
   "dungeons/black-warren.json",
   "terrain.json",
-  "visuals.json"
+  "visuals.json",
+  "magic.json"
 ]

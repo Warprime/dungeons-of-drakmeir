@@ -221,6 +221,76 @@
       "id": "torch",
       "weight": 3,
       "minFloor": 1
+    },
+    {
+      "id": "potion-healing",
+      "weight": 8,
+      "minFloor": 1
+    },
+    {
+      "id": "potion-regeneration",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "potion-glow",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "potion-flame",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "scroll-upgrade",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "wand-fire",
+      "weight": 2,
+      "minFloor": 1
+    },
+    {
+      "id": "wand-frost",
+      "weight": 2,
+      "minFloor": 1
+    },
+    {
+      "id": "wand-lightning",
+      "weight": 2,
+      "minFloor": 1
+    },
+    {
+      "id": "staff-fire",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "staff-frost",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "staff-lightning",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "sling",
+      "weight": 4,
+      "minFloor": 1
+    },
+    {
+      "id": "bow",
+      "weight": 3,
+      "minFloor": 1
+    },
+    {
+      "id": "crossbow",
+      "weight": 2,
+      "minFloor": 2
     }
   ],
   "_lootNote": "Weights for random floor items (Phase 4a: equipment only). Small dungeons rarely go above Chain/Breastplate."

@@ -27,7 +27,8 @@ function inspectLines(state, data, x, y) {
   for (const g of state.items.filter((i) => i.x === x && i.y === y)) {
     lines.splice(1, 0, g.gold
       ? format(text.inspect.gold, { amount: g.gold })
-      : format(text.inspect.item, { item: itemName(data.catalog, g.item) }));
+      : g.ammo ? `${g.count} ${text.ammoNames[g.ammo] ?? g.ammo}`
+        : format(text.inspect.item, { item: itemName(data.catalog, g.item, state) }));
   }
   if (state.player.x === x && state.player.y === y) lines.unshift(text.inspect.you);
   if (state.visible.has(k)) {
@@ -81,7 +82,7 @@ export function buildGameScreen(root, data) {
   let targetingActive = false;
   EventBus.on('targeting:changed', (t) => {
     torchBtn.textContent = t ? text.actions.cancel : text.actions.torch;
-    if (t && !targetingActive) EventBus.emit('log', text.log.torchTargeting);
+    if (t && !targetingActive) EventBus.emit('log', t.aim ? text.log.aimHint : text.log.torchTargeting);
     targetingActive = !!t;
   });
 
@@ -132,10 +133,13 @@ export function buildGameScreen(root, data) {
     const { player, run } = state;
     const h = text.hud;
     const [lo, hi] = player.stats.damage.map((d) => d + player.stats.upgrade);
+    const r = player.stats.ranged;
+    const ammo = !r ? null : r.ammo === 'unlimited' ? '∞'
+      : `${player.quiver[r.ammo] ?? 0}${player.stats.rangedItem?.unloaded ? '*' : ''}`;
     hud.textContent = [
       `${h.health} ${Math.max(0, player.hp)}/${player.maxHp}`, `${h.damage} ${lo}–${hi}`, `${h.armor} ${player.stats.armor}`,
-      `${h.glow} ${player.glow}`, `${h.gold} ${player.gold}`, `${h.floor}${run.floor}`,
-    ].join('  ');
+      `${h.glow} ${player.glow}`, ammo !== null ? `${h.ammo} ${ammo}` : null, `${h.gold} ${player.gold}`, `${h.floor}${run.floor}`,
+    ].filter(Boolean).join('  ');
     hud.classList.toggle('low', player.hp <= player.maxHp / 3);
     const cell = getCell(state.grid, player.x, player.y);
     descendBtn.disabled = state.terrain[cell].action !== 'descend';

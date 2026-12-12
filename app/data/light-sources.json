@@ -31,5 +31,13 @@
     "_note": "Magic items add glow per item",
     "id": "magic-item",
     "glowPerItem": 1
+  },
+  {
+    "id": "glow-pool",
+    "name": "Glowing mist",
+    "glow": 5,
+    "shape": "radial",
+    "color": "#e6f2a0",
+    "droppedBurnTurns": 30
   }
 ]

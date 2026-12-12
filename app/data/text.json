@@ -4,21 +4,23 @@
   "tapToBegin": "Tap to begin",
   "loadFailed": "Some game data failed to load",
   "bootReport": "Boot report",
-  "phase": "Phase 4a — items",
+  "phase": "Phase 4b — magic & ranged",
   "hud": {
     "health": "HP",
     "damage": "DMG",
     "armor": "ARM",
     "glow": "GLOW",
     "floor": "F",
-    "gold": "G"
+    "gold": "G",
+    "ammo": "AMMO"
   },
   "actions": {
     "wait": "Wait",
     "descend": "Descend",
     "torch": "Torch",
     "cancel": "Cancel",
-    "pack": "Pack"
+    "pack": "Pack",
+    "fire": "Fire"
   },
   "log": {
     "playerHits": "You hit the {target} for {damage}.",
@@ -54,7 +56,34 @@
     "drown": "The {monster} flounders in deep water ({damage}).",
     "cleave": "Your swing catches {count} more.",
     "monsterDies": "The {monster} dies.",
-    "intoFire": "fire"
+    "intoFire": "fire",
+    "drink": "You drink the {item}.",
+    "throw": "You throw the {item}.",
+    "shatter": "The flask shatters.",
+    "identified": "It was a {item}!",
+    "heal": "You feel better (+{amount} HP).",
+    "regen": "Warmth spreads through you.",
+    "glowUp": "You blaze with light!",
+    "glowFades": "Your inner light fades.",
+    "burnSelf": "You burst into flames!",
+    "youBurn": "You burn for {damage}.",
+    "monsterHealed": "The {monster} looks healthier.",
+    "undeadHurt": "The {monster} recoils ({damage}).",
+    "read": "You read the scroll. Your {item} glows.",
+    "zap": "You zap the {item}.",
+    "noCharges": "The {item} fizzles. No charges left.",
+    "boltHits": "The bolt hits the {monster} for {damage}.",
+    "frozenInPlace": "The {monster} is frozen in place.",
+    "shoot": "You fire.",
+    "shotHits": "The {ammo} hits the {monster} for {damage}.",
+    "shotMisses": "The {ammo} clatters to the floor.",
+    "noAmmo": "You're out of {ammo}.",
+    "reloading": "You reload the crossbow.",
+    "quiverRefill": "Your quiver is full of {ammo}.",
+    "pickupAmmo": "You pick up {count} {ammo}.",
+    "outOfRange": "Out of range.",
+    "noLine": "No clear line of fire.",
+    "aimHint": "Tap a target, then tap it again to confirm."
   },
   "death": {
     "title": "You died",
@@ -90,7 +119,8 @@
     "fireName": "Fire",
     "you": "You",
     "item": "{item} (on the floor)",
-    "gold": "{amount} gold"
+    "gold": "{amount} gold",
+    "innerGlow": "Inner glow"
   },
   "inventory": {
     "title": "Pack",
@@ -125,7 +155,12 @@
       "noise": "Noise {noise}",
       "glow": "Glow {glow}",
       "hands": "{hands}-handed",
-      "offhandTrait": "Off-hand: adds its trait"
+      "offhandTrait": "Off-hand: adds its trait",
+      "range": "Range {range}",
+      "ammo": "Ammo: {ammo}",
+      "reload": "Reloads after each shot",
+      "piercing": "Piercing: hits everything in a line",
+      "unlimited": "unlimited"
     },
     "noOffhand": "Can't go in the off hand.",
     "full": "Your pack is full.",
@@ -140,7 +175,26 @@
       "undeadDamageInstead": "hurts undead instead of healing",
       "setGlow": "your Glow becomes {value}",
       "glow": "lights the area (Glow {value})",
-      "upgrade": "+{value} to a weapon or armor"
-    }
+      "upgrade": "+{value} to a weapon or armor",
+      "burnSelf": "you catch fire ({value}/turn)",
+      "fireBurst": "bursts into flame",
+      "damage": "{value} damage"
+    },
+    "drink": "Drink",
+    "throw": "Throw",
+    "read": "Read",
+    "zap": "Zap",
+    "unknownEffect": "Unknown effect. Drink or throw it to find out.",
+    "chooseUpgrade": "Choose a weapon or armor to upgrade.",
+    "upgrade": "Upgrade",
+    "cancel": "Cancel",
+    "charges": "{charges}/{max} charges",
+    "rechargeNote": "recharges 1 every {turns} turns",
+    "maxUpgrade": "That's already at the maximum."
+  },
+  "unknownPotion": "{appearance} Potion",
+  "ammoNames": {
+    "arrow": "arrows",
+    "bolt": "bolts"
   }
 }

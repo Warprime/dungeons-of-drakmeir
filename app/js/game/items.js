@@ -14,7 +14,24 @@ export function buildCatalog(data) {
   add(data.armor.shield, 'shield', 'hand', { hands: 1 });
   for (const l of data.lightSources) if (l.slot === 'hand') add(l, 'light', 'hand', { hands: 1 });
   for (const c of data.consumables) add(c, 'consumable', null, { look: c.read ? 'scroll' : 'consumable' });
+  for (const r of data.weapons.ranged) add(r, 'ranged', 'hand', { hands: r.hands });
+  for (const m of data.magic.items) add(m, 'wand', null, { look: 'wand' });
   return catalog;
+}
+
+// Fresh instance with any per-item state (wand charges).
+export function newItem(factory, catalog, id, upgrade = 0) {
+  const item = factory.make(id, upgrade);
+  const entry = catalog.get(id);
+  if (entry?.kind === 'wand') { item.charges = entry.def.charges; item.recharge = 0; }
+  return item;
+}
+
+// Is this a potion whose identity the player hasn't learned yet?
+export function isUnknown(state, catalog, item) {
+  const entry = catalog.get(item.id);
+  return entry.kind === 'consumable' && entry.look !== 'scroll' && !entry.def.alwaysIdentified
+    && !!state?.appearances?.has(item.id) && !state.identified.has(item.id);
 }
 
 export function createItemFactory() {
@@ -25,10 +42,13 @@ export function createItemFactory() {
   };
 }
 
-// Display name including upgrade, e.g. "Mace +1".
-export function itemName(catalog, item) {
+// Display name: "Mace +1", "Wand of Fire (2/3)", or "Amber Potion" while unidentified.
+export function itemName(catalog, item, state = null) {
   const entry = catalog.get(item.id);
-  return item.upgrade ? `${entry.name} +${item.upgrade}` : entry.name;
+  if (isUnknown(state, catalog, item)) return state.appearances.get(item.id).label;
+  let name = item.upgrade ? `${entry.name} +${item.upgrade}` : entry.name;
+  if (entry.kind === 'wand') name += ` (${item.charges}/${entry.def.charges})`;
+  return name;
 }
 
 // Which visuals.items look to use for an item.

@@ -10,6 +10,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind) {
   let state = null;
   let preview = null;
   let targeting = null; // { valid: [[x,y]], target: [x,y] | null, region: [[x,y]] }
+  let aimView = null; // { target, path, impact, affected, danger }
 
   // ---- animation: quick slides for movement, fade-in for new fire ----
   const motion = new Map(); // id -> { fx, fy, tx, ty, start }
@@ -279,6 +280,35 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind) {
     }
   }
 
+  function drawAim() {
+    if (!aimView) return;
+    const a = visuals.aim;
+    const at = ([x, y]) => [camera.originX + x * tile, camera.originY + y * tile];
+    for (const c of aimView.affected ?? []) {
+      const [px, py] = at(c);
+      ctx.fillStyle = aimView.danger && c[0] === state.player.x && c[1] === state.player.y ? a.danger : a.affected;
+      ctx.fillRect(px, py, tile, tile);
+    }
+    ctx.fillStyle = a.path;
+    for (const c of aimView.path ?? []) {
+      const [px, py] = at(c);
+      ctx.fillRect(px + tile * 0.42, py + tile * 0.42, tile * 0.16, tile * 0.16);
+    }
+    const box = aimView.impact ?? aimView.target;
+    if (box) {
+      const [px, py] = at(box);
+      ctx.strokeStyle = a.impact;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
+    }
+    if (aimView.danger) {
+      const [px, py] = at([state.player.x, state.player.y]);
+      ctx.strokeStyle = a.danger;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(px + 1, py + 1, tile - 2, tile - 2);
+    }
+  }
+
   function drawActors() {
     drawItems();
     for (const g of state.groundLights) {
@@ -304,6 +334,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind) {
     drawMap();
     drawPreview();
     drawTargeting();
+    drawAim();
     drawActors();
     drawKnockback();
   }
@@ -314,7 +345,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind) {
     if (!frame) loop();
   });
   EventBus.on('preview:changed', (p) => { preview = p; draw(); });
-  EventBus.on('targeting:changed', (t) => { targeting = t; draw(); });
+  EventBus.on('targeting:changed', (t) => { targeting = t?.aim ? null : t; draw(); });
+  EventBus.on('aim:changed', (a) => { aimView = a; draw(); });
   new ResizeObserver(resize).observe(canvas);
   resize();
 

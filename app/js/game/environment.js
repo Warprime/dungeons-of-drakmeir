@@ -132,6 +132,26 @@ export function createEnvironment(data) {
     return region;
   }
 
+  // Connected tiles lightning would run through from (x, y). Used for previews.
+  function conductiveRegion(state, x, y) {
+    if (!props(state, x, y).conductive) return [[x, y]];
+    const region = [];
+    const seen = new Set([key(x, y)]);
+    const queue = [[x, y]];
+    while (queue.length) {
+      const [cx, cy] = queue.shift();
+      region.push([cx, cy]);
+      for (const [dx, dy] of DIRS_8) {
+        const k = key(cx + dx, cy + dy);
+        if (!seen.has(k) && inBounds(state.grid, cx + dx, cy + dy) && props(state, cx + dx, cy + dy).conductive) {
+          seen.add(k);
+          queue.push([cx + dx, cy + dy]);
+        }
+      }
+    }
+    return region;
+  }
+
   // One environment turn: fire spreads and burns down; steam and sparks fade.
   function tick(state, rng) {
     const burningNow = [];
@@ -201,7 +221,7 @@ export function createEnvironment(data) {
   }
 
   return {
-    applyElement, tick, burnRegion, fireLights, props,
+    applyElement, tick, burnRegion, conductiveRegion, fireLights, props,
     isBurning: (state, x, y) => !!cellState(state, x, y)?.burning,
     isFrozen: (state, x, y) => !!cellState(state, x, y)?.frozen,
     fireColor: elements.fire.color,

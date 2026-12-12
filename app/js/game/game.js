@@ -13,7 +13,9 @@ import { getCell, key } from './grid.js';
 import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js';
 import { createEnvironment } from './environment.js';
 import { chebyshev } from './grid.js';
-import { buildCatalog, createItemFactory } from './items.js';
+import { buildCatalog, createItemFactory, newItem } from './items.js';
+import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js';
+import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js';
 import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js';
 import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js';
 import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js';
@@ -33,17 +35,26 @@ export function createGame(data, runSeed) {
   const monsterDef = (m) => data.monsters.find((d) => d.id === m.type);
 
   function refreshStats() {
-    deriveStats(state.player, catalog, data);
+    const p = state.player;
+    deriveStats(p, catalog, data);
+    if (p.conditions?.glow) { // Glow potion
+      p.glow = Math.max(p.glow, p.conditions.glow.value);
+      p.lightRadius = Math.min(config.light.maxRadius, p.glow);
+      if (!p.light) p.light = { id: 'inner-glow', name: text.inspect.innerGlow, glow: p.glow, color: '#e6f2a0', shape: 'radial' };
+      else p.light = { ...p.light, glow: p.glow, shape: 'radial' };
+    }
   }
 
   // Context handed to combat and inventory helpers.
   const ctx = () => ({
     state, data, catalog, eqConfig, text, log, refreshStats, killMonster, rng: state.combatRng,
+    env, applyElement, damagePlayer, monsterDef,
+    onPickup: () => refillQuiver(true),
   });
 
   function giveStartingKit(player) {
     for (const id of config.player.startingKit) {
-      const item = factory.make(id);
+      const item = newItem(factory, catalog, id);
       player.pack.push(item);
       const slots = slotsFor(catalog, eqConfig, item);
       if (slots.length) equip(player, catalog, eqConfig, item.uid, slots[0]);
@@ -93,7 +104,7 @@ export function createGame(data, runSeed) {
     }, floorRng);
     state.grid = floor.grid;
     state.monsters = floor.monsters;
-    state.items = floor.loot.map((l) => (l.gold ? { x: l.x, y: l.y, gold: l.gold } : { x: l.x, y: l.y, item: factory.make(l.itemId) }));
+    state.items = floor.loot.map((l) => (l.gold ? { x: l.x, y: l.y, gold: l.gold } : { x: l.x, y: l.y, item: newItem(factory, catalog, l.itemId) }));
     state.tileHp = new Map();
     state.player.x = floor.start[0];
     state.player.y = floor.start[1];
@@ -121,12 +132,15 @@ export function createGame(data, runSeed) {
         gold: 0,
         facing: [0, 1],
         held: 0,
+        conditions: {},
+        quiver: {},
       },
       refilledFloors: new Set([1]),
       dead: false,
       killer: null,
     };
     factory.reset();
+    assignAppearances(state, data, catalog, createRng(hashString(`${runSeed}:appearances`)), text, format);
     giveStartingKit(state.player);
     refreshStats();
     enterFloor(1);
@@ -220,6 +234,10 @@ export function createGame(data, runSeed) {
       dmg += m.bleeding.damagePerTurn;
       if (--m.bleeding.turns <= 0) delete m.bleeding;
     }
+    if (m.regen) {
+      m.hp = Math.min(m.maxHp, m.hp + m.regen.perTurn);
+      if (--m.regen.turns <= 0) delete m.regen;
+    }
     const cell = getCell(state.grid, m.x, m.y);
     if (cell === 'water-deep' && !state.env.get(key(m.x, m.y))?.frozen) {
       dmg += data.elements.water.drownDamage;
@@ -246,6 +264,12 @@ export function createGame(data, runSeed) {
     state.monsters = state.monsters.filter((m) => m.hp > 0);
   }
 
+  function refillQuiver(onlyNew) {
+    for (const ammo of fillQuiver(state, catalog, data, onlyNew)) {
+      log(text.log.quiverRefill, { ammo: text.ammoNames[ammo] ?? ammo });
+    }
+  }
+
   function descend() {
     const next = state.run.floor + 1;
     enterFloor(next);
@@ -258,6 +282,7 @@ export function createGame(data, runSeed) {
         state.player.hp += amount;
         log(text.log.recover, { amount });
       }
+      if (config.quiver.refillOnStairs) refillQuiver(false);
     }
   }
 
@@ -273,6 +298,11 @@ export function createGame(data, runSeed) {
     const { player } = state;
     if (cmd.t === 'wait') return true;
     if (cmd.t === 'pickup') return pickUp(ctx(), false);
+    if (cmd.t === 'drink') return drink(ctx(), cmd.uid);
+    if (cmd.t === 'throw') return throwItem(ctx(), cmd.uid, cmd.x, cmd.y);
+    if (cmd.t === 'read') return read(ctx(), cmd.uid, cmd.target);
+    if (cmd.t === 'zap') return zap(ctx(), cmd.uid, cmd.x, cmd.y);
+    if (cmd.t === 'shoot') return shoot(ctx(), cmd.x, cmd.y);
     if (cmd.t === 'drop') return drop(ctx(), cmd.uid);
     if (cmd.t === 'equip') return equipItem(ctx(), cmd.uid, cmd.slot);
     if (cmd.t === 'unequip') return unequipSlot(ctx(), cmd.slot);
@@ -322,6 +352,8 @@ export function createGame(data, runSeed) {
     state.run.commands.push(cmd);
     state.run.turn += 1;
     if (result !== 'floor-changed') {
+      tickPlayerConditions(ctx());
+      rechargeStaffs(state, catalog);
       updateLight(); // monsters react to where the player is now
       monstersAct();
       env.tick(state, state.envRng);
@@ -339,6 +371,31 @@ export function createGame(data, runSeed) {
   EventBus.on('torch:preview', ({ x, y }) => {
     if (!state) return;
     EventBus.emit('torch:previewResult', { target: [x, y], region: env.burnRegion(state, x, y) });
+  });
+
+  // Aim preview for throw / zap / shoot: the flight path, where it lands, and what else it affects.
+  EventBus.on('aim:preview', ({ mode, uid, x, y }) => {
+    if (!state) return;
+    let shot;
+    let affected = [];
+    if (mode === 'throw') {
+      shot = throwPath(state, data, x, y);
+      const item = state.player.pack.find((i) => i.uid === uid);
+      if (shot.impact && item && catalog.get(item.id).def.throw?.fireBurst && state.identified.has(item.id)) {
+        affected = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]
+          .map(([dx, dy]) => [shot.impact[0] + dx, shot.impact[1] + dy]);
+      }
+    } else if (mode === 'zap') {
+      shot = boltPath(state, data, x, y);
+      const item = state.player.pack.find((i) => i.uid === uid);
+      if (item) affected = boltArea({ state, env }, catalog.get(item.id).def.element, shot.impact);
+    } else {
+      if (!state.player.stats.ranged) return;
+      shot = shotPath(state, x, y);
+    }
+    const p = state.player;
+    const danger = affected.some(([ax, ay]) => ax === p.x && ay === p.y);
+    EventBus.emit('aim:previewResult', { mode, x, y, path: shot.path, impact: shot.impact, affected, danger });
   });
 
   // Developer hook for testing elements that have no player source yet (cold, lightning, water).

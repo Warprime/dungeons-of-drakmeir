@@ -37,6 +37,19 @@
     }
   },
   {
+    "id": "potion-flame",
+    "name": "Potion of Flame",
+    "drink": {
+      "burnSelf": 3,
+      "turns": 3
+    },
+    "throw": {
+      "fireBurst": 1,
+      "damage": 6
+    },
+    "_note": "From the concept doc's 'no trap items, only misused ones'. Drinking sets you alight; throwing bursts into flame (radius 1)."
+  },
+  {
     "id": "scroll-upgrade",
     "name": "Upgrade Scroll",
     "read": {
