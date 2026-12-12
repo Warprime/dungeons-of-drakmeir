@@ -160,6 +160,22 @@ The doors lock and the room starts filling with water.
 
 **Proposal for monsters:** the flood can release water creatures (eels) or trap a monster in with you.
 
+### Gas Chamber (set piece, Eric 2026-12-11)
+Works like the Flood Room: the exits seal and gas fills the room. It can be Ancient (sealed chamber) or Natural (a cave pocket with a gas vent that goblins sealed).
+
+**Gas stages** (number of turns per stage **TBD (Eric)**):
+1. **Thin:** visible haze; no damage yet.
+2. **Thick:** **any open flame ignites it**, including the torch in your hand. You must put out your torch (or not be holding one) before this stage. In The Black Warren, that means total darkness.
+3. **Toxic:** poison damage each turn.
+
+**Ways out (any one works):**
+- **Break the door** (no fire allowed once the gas is thick).
+- **Find the secret switch or vent:** revealed by bright light, so magic light is the safe kind here.
+- **Blow it up deliberately:** ignite the gas from the safest spot you can find. The explosion opens the exit and hurts everything in the room, you included. Fire resistance or standing in water reduces the damage (proposal).
+- **Break the drain grate:** the gas vents out.
+
+The Gas Chamber and the Flood Room are mirror images. One puts your torch out for you; the other forces you to put it out yourself.
+
 **On the no-clocks pillar:** this is a short, local, clearly readable puzzle with several solutions. It is not a timer running across the whole run. The pillar is about not draining the player constantly; a set piece with a visible countdown and a clear way out is a different thing.
 
 ---

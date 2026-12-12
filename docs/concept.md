@@ -97,13 +97,12 @@ Dungeon = Element + Rule(s) + Monster roster + Terrain mix + Act layout
 
 These are examples; final content is **TBD (Eric)**.
 
-### First dungeon: the Caves (Eric, 2026-12-11)
-- **Setting:** natural caves.
+### First dungeon: The Black Warren (locked 2026-12-11)
+- **Setting:** goblin-infested natural caves.
 - **Roster:** Animals + Beastkin (goblins etc.).
 - **Traps:** Made (beastkin) + Natural.
-- **Boss:** Ogre or Troll. *Proposal: Troll, because it regenerates unless burned, which teaches the fire interaction before the undead dungeons.*
-- **Rule (proposal): Darkness.** The caves have no ambient light. The only light comes from your own sources, Glowing Fungus, and goblin torches. It teaches the light system in its simplest form. Counter: your light, and finding light sources.
-- Name **TBD (Eric)**.
+- **Rule: Darkness.** The caves have no ambient light. The only light comes from your own sources, Glowing Fungus, and goblin torches. Counter: your light, and finding light sources.
+- **Boss: Troll.** It regenerates unless burned, which teaches the fire interaction before the undead dungeons.
 
 ### Launch elements
 **Undead, Fire, Ice, Water, Nature.** All are instantly recognizable, and all use the four launch effects (§7).
