@@ -11,8 +11,9 @@
 | Damage dealt | Weapon roll (min–max) + weapon +N |
 | Damage taken | Incoming damage − Armor, **minimum 1** |
 | Hit chance | Always hits (no misses) |
+| Critical hit | 10% base (dagger 25%); double damage + family effect (§3) |
 | Light radius (tiles) | = total Glow, max 8 |
-| Detection radius (tiles) | = total Glow × 2, min 2 |
+| Detection radius (tiles) | = total Glow × 2 + armor Noise, min 2 |
 | With Glow 0 | You see adjacent tiles only, plus remembered map |
 
 **Why detection is double light:** with a torch you see 4 tiles, but monsters notice you from 8. Carrying light means being seen first, and that's the trade-off the whole light system rests on.
@@ -36,26 +37,60 @@
 
 ## 3. Weapons
 
-| Weapon | Hands | Damage | Notes |
+### Critical hits (Eric, 2026-12-11)
+- Base crit chance: **10%** (daggers: **25%**).
+- A crit deals **double damage plus the weapon family's crit effect.**
+- *Proposal:* **only the player crits.** Monster crits feel like the dice cheated. Bosses could be the exception.
+
+### Weapon families
+| Family | Crit effect | World interaction *(proposal)* |
+|---|---|---|
+| Sword | **Bleed:** 2 damage/turn for 3 turns | Bleed only works on flesh (not bone, metal, ooze, plant) |
+| Dagger | **25% crit chance** | — |
+| Axe | **Crit ignores Armor** | Double damage to wood and plants: chops doors, barricades, Treants |
+| Spear | — | **Reach 2:** attacks 2 tiles away |
+| Blunt (mace, hammer) | **Stun:** target skips its next turn | Double damage to bone: shatters skeletons |
+
+### Melee weapons
+| Weapon | Family | Hands | Damage |
 |---|---|---|---|
-| Dagger | 1 | 2–4 | Weakest; common |
-| Short Sword | 1 | 3–5 | Starting weapon |
-| Spear | 1 | 3–5 | *Proposal: hits 2 tiles in a line* |
-| Mace | 1 | 4–6 | |
-| Axe | 1 | 4–7 | |
-| Greatsword | 2 | 6–10 | No off-hand (no torch) |
-| Warhammer | 2 | 7–9 | No off-hand (no torch) |
+| Dagger | Dagger | 1 | 2–4 |
+| Short Sword | Sword | 1 | 3–5 |
+| Longsword | Sword | 1 | 4–6 |
+| Hand Axe | Axe | 1 | 3–6 |
+| Battle Axe | Axe | 2 | 6–10 |
+| Spear | Spear | 1 | 3–5 |
+| Pike | Spear | 2 | 5–8 |
+| Mace | Blunt | 1 | 4–6 |
+| Warhammer | Blunt | 2 | 7–9 |
+| Greatsword | Sword | 2 | 6–10 |
+
+### Ranged weapons (all two-handed, so **no torch**)
+| Weapon | Damage | Range | Rate | Special |
+|---|---|---|---|---|
+| Bow | 3–5 | 7 | Every turn | — |
+| Crossbow | 6–9 | 8 | Fire, then **1 turn to reload** | **Piercing:** hits every target in a straight line |
+
+A ranged character can't hold a light, so they depend on magic light, lit areas, or a partner light source. That's a built-in trade-off in dark dungeons.
+
+Ammo: **TBD (Eric)**. See open questions.
 
 **+N:** each upgrade adds +1 damage. Cap +3.
 
 ## 4. Armor and off-hand
 
-| Item | Armor | Slot |
+| Item | Armor | Noise *(proposal)* |
 |---|---|---|
-| Cloth Padding | 1 | Body |
-| Chain | 2 | Body |
-| Plate | 4 | Body |
-| Shield | +1 | Off-hand (no torch) |
+| Cloth Padding | 1 | 0 |
+| Leather | 2 | 0 |
+| Chain | 3 | +1 |
+| Breastplate | 4 | +1 |
+| Half Plate | 5 | +2 |
+| Full Plate | 6 | +3 |
+| Shield (off-hand) | +1 | 0 |
+
+- Small dungeons rarely drop anything above Chain or Breastplate.
+- *Proposal:* **Noise adds to detection radius** (detection = Glow × 2 + Noise). Heavy armor protects you but gets you noticed, so there's a reason not to always wear the heaviest thing.
 
 **+N:** each upgrade adds +1 Armor. Cap +3.
 
@@ -94,7 +129,7 @@ Damage below is before the player's Armor is subtracted.
 | Goblin Torchbearer | 8 | 2–4 | 0 | carries-light | Torch drops and keeps burning (can ignite oil) |
 | Goblin Slinger | 6 | 2–3 | 0 | neutral | Ranged, range 5 |
 | Giant Spider | 10 | 3–5 | 1 | averse | Web shot: held 2 turns. Webs are flammable terrain |
-| Bear | 20 | 5–8 | 1 | neutral | Starts asleep; wakes on noise or light. **Beats a starting player in a straight fight** (intended: avoid it, or use terrain) |
+| Bear | 20 | 6–9 | 1 | neutral | Starts asleep; wakes on noise or light. **Beats a starting player in a straight fight** (intended: avoid it, or use terrain) |
 
 ### Wandering monstrosity
 **At most one per run**, chosen at random from this pool. Chance per floor: **25%** until one appears.
@@ -108,14 +143,16 @@ Damage below is before the player's Armor is subtracted.
 ### Boss — Troll (2×2, stays in its room)
 | HP | Damage | Armor | Special |
 |---|---|---|---|
-| 36 | 4–8 | 1 | Regenerates 3 HP/turn. **Fire stops regeneration for 5 turns.** |
+| 36 | 5–9 | 1 | Regenerates 3 HP/turn. **Fire stops regeneration for 5 turns.** |
 
 **Fight math** (player with Mace +1 and Chain armor, about 35 Health):
-- **With fire:** 6 − 1 armor = 5 damage per turn, so about **7 turns**. The Troll deals about 6 − 2 = 4 per turn, about 28 total. That's tight, but survivable with a potion.
+- **With fire:** 6 − 1 armor = 5 damage per turn, so about **7 turns**. The Troll deals about 7 − 3 = 4 per turn, about 28 total. That's tight, but survivable with a potion.
 - **Without fire:** regeneration cuts the player's net damage to about 2 per turn, so about 18 turns and roughly 72 damage taken. **The player loses.** The fight is designed to teach fire.
 - The boss room should contain fire sources: braziers, oil, torches.
 
-**Bear math:** starting player (sword 4 − 1 = 3 per turn) needs about 7 turns and takes about 38 damage, which is more than 30 Health, so they lose. A mid-run player (Mace +1, Chain) needs 4 turns and takes about 18. The bear goes from "avoid it" to "beatable" over the run.
+**Bear math:** starting player (sword 4 − 1 = 3 per turn) needs about 7 turns and takes about 45 damage, which is more than 30 Health, so they lose. A mid-run player (Mace +1, Chain) needs 4 turns and takes about 18.
+
+*Bear and Troll damage were raised by 1 when the armor tiers changed (Chain went from 2 to 3), to keep the fights where they were designed to be.* The bear goes from "avoid it" to "beatable" over the run.
 
 ---
 
