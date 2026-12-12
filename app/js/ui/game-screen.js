@@ -52,9 +52,8 @@ export function buildGameScreen(root, data) {
   const SVG = 'http://www.w3.org/2000/svg';
   const callout = document.createElementNS(SVG, 'svg');
   callout.setAttribute('class', 'callout hidden');
-  const line = document.createElementNS(SVG, 'line');
   const marker = document.createElementNS(SVG, 'rect');
-  callout.append(line, marker);
+  callout.append(marker);
   let camera = null;
   EventBus.on('camera:changed', (c) => { camera = c; });
 
@@ -78,8 +77,9 @@ export function buildGameScreen(root, data) {
     targetingActive = !!t;
   });
 
-  // Inspect panel sits in a corner away from the tile, with a faint line pointing at it,
-  // so it never covers what you're looking at.
+  // Inspect panel sits along the top edge of the map, above the tile it describes and out of
+  // the way of the center. If the tile itself is near the top, the panel drops to the bottom edge.
+  // A thin outline marks the inspected tile.
   EventBus.on('inspect:show', ({ x, y }) => {
     if (!latestState || !camera) return;
     tooltip.replaceChildren(...inspectLines(latestState, data, x, y).map((text_) => el('div', null, text_)));
@@ -94,24 +94,14 @@ export function buildGameScreen(root, data) {
     const pw = tooltip.offsetWidth;
     const ph = tooltip.offsetHeight;
     const margin = 8;
-    const onRight = cx < W / 2; // panel on the side opposite the tile
-    const onBottom = cy < ph + margin * 4; // tile near the top: panel goes to the bottom
-    const left = onRight ? W - pw - margin : margin;
-    const top = onBottom ? H - ph - margin : margin;
-    tooltip.style.left = `${left}px`;
-    tooltip.style.top = `${top}px`;
+    const nearTop = cy - size / 2 < ph + margin * 2;
+    tooltip.style.left = `${Math.max(margin, Math.min(W - pw - margin, cx - pw / 2))}px`;
+    tooltip.style.top = `${nearTop ? H - ph - margin : margin}px`;
 
-    const anchorX = onRight ? left : left + pw;
-    const anchorY = onBottom ? top : top + ph;
-    line.setAttribute('x1', anchorX);
-    line.setAttribute('y1', anchorY);
-    line.setAttribute('x2', cx);
-    line.setAttribute('y2', cy);
     marker.setAttribute('x', cx - size / 2 + 1);
     marker.setAttribute('y', cy - size / 2 + 1);
     marker.setAttribute('width', size - 2);
     marker.setAttribute('height', size - 2);
-    line.setAttribute('stroke', data.visuals.inspect.lineColor);
     marker.setAttribute('stroke', data.visuals.inspect.lineColor);
   });
   EventBus.on('inspect:hide', () => {
