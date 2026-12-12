@@ -97,29 +97,70 @@ All plants are flammable, so fire clears them.
 
 ---
 
-## 5. Traps (proposal)
+## 5. Traps
 
 ### Trap rules (proposal)
-- Traps are **hidden in darkness** and **revealed by bright light** (high glow). This ties traps to the light system.
 - Traps affect **monsters too**. Luring a monster onto a trap is a valid strategy.
 - Every trap uses the interaction table where it can.
+- Any trap with a multi-turn effect shows its warning and path before it hits (readability pillar).
 
-| Trap | Trigger | Effect | Systemic hook |
+### Trap origins (Eric, 2026-12-11)
+Origin decides where a trap appears, what it looks like, and how readable it is.
+
+| Origin | Built by | Found in | Readability (proposal) |
 |---|---|---|---|
-| Fire Vent | Pressure plate | Burst of fire | Ignites grass, doors, gas |
-| Gas Vent | Pressure plate | Cloud of flammable gas | **Explodes on contact with fire** |
-| Flood Gate | Lever / plate | Releases water into the room | Puts out fires; sets up lightning |
-| Frost Rune | Step | Freezes the area | Freezes water; brittle tiles |
-| Shock Rune | Step | Lightning burst | Chains through water and metal |
-| Darkness Rune | Step | Snuffs all light in a radius | Light-bound monsters vanish |
-| Pit | Step | Fall damage, stuck for a few turns | — |
-| Collapsing Floor | Step | Drop to the next floor | Skips a floor (and its loot) |
-| Spike Floor | Step | Damage | — |
-| Dart Trap | Pressure plate | Ranged damage | — |
-| Net | Step | Held for a few turns | Fire burns the net (and you) |
-| Rockfall | Step / tripwire | Damage + leaves rubble | Rubble blocks paths |
-| Alarm Gong | Step / noise | Wakes monsters in range | — |
-| Summoning Circle | Step | Summons the dungeon's minions | — |
+| **Made** | Beastkin | Caves, warrens, camps | Crude and often visible in light; can be dismantled |
+| **Ancient** | Old structures | Tombs, temples, prisons | Hidden; revealed by bright light (high glow) or by searching |
+| **Natural** | The world | Caves, volcanic, flooded areas | Signposted by the environment: hissing, cracks, damp walls |
+
+### Made traps (Beastkin)
+| Trap | Effect | Systemic hook |
+|---|---|---|
+| Snare / Net | Held for a few turns | Fire burns it (and you) |
+| Spiked Pit | Damage, stuck for a few turns | — |
+| Tripwire Alarm | Bones and junk rattle; wakes nearby beastkin | — |
+| Swinging Log | Knockback along a line | Can knock you into water or fire |
+| Oil-soaked Floor | Slippery | **Flammable**: becomes a fire trap with any flame |
+
+### Ancient traps (structures)
+| Trap | Effect | Systemic hook |
+|---|---|---|
+| Dart Wall | Ranged damage along a line | — |
+| **Rolling Boulder** | Rumbles for one turn (path highlighted), then rolls several tiles per turn | Crushes monsters too; ends as a blocking boulder |
+| **Pit (drop)** | Drop to the next floor | Never drops into the boss floor (proposal) |
+| Fire Rune | Burst of fire | Ignites grass, doors, gas |
+| Frost Rune | Freezes the area | Freezes water |
+| Shock Rune | Lightning burst | Chains through water and metal |
+| Darkness Rune | Snuffs all light in a radius | Light-bound monsters vanish |
+| Summoning Circle | Summons the dungeon's minions | — |
+| **Flood Room** | Set piece, see below | — |
+
+### Natural hazards
+| Hazard | Effect | Systemic hook |
+|---|---|---|
+| Gas Vent | Cloud of flammable gas | **Explodes on contact with fire** |
+| Steam Vent | Periodic scalding burst | Fire + water result |
+| Rockfall / Unstable Ceiling | Damage + rubble | Rubble blocks paths |
+| Sinkhole | Drop to the next floor | Same rule as Pit |
+| Mud | Slows movement | Fire dries it; cold freezes it |
+
+### Flood Room (set piece)
+The doors lock and the room starts filling with water.
+
+**Water stages** (number of turns per stage **TBD (Eric)**):
+1. **Shallow:** slows you; the room is now wet (lightning hazard).
+2. **Deep:** **puts out held torches**, and only Glow or magic light keeps working.
+3. **Submerged:** drowning damage each turn.
+
+**Ways out (any one works):**
+- **Break the door:** attack it over several turns. Wooden doors can be burned, but only before the water gets deep.
+- **Find the secret switch:** hidden until revealed by bright light or by searching.
+- **Freeze the water:** cold turns it to ice, which stops the rise and gives you a platform to reach a high exit.
+- **Break the drain grate:** a hidden floor grate drains the room.
+
+**Proposal for monsters:** the flood can release water creatures (eels) or trap a monster in with you.
+
+**On the no-clocks pillar:** this is a short, local, clearly readable puzzle with several solutions. It is not a timer running across the whole run. The pillar is about not draining the player constantly; a set piece with a visible countdown and a clear way out is a different thing.
 
 ---
 

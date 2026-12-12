@@ -97,6 +97,14 @@ Dungeon = Element + Rule(s) + Monster roster + Terrain mix + Act layout
 
 These are examples; final content is **TBD (Eric)**.
 
+### First dungeon: the Caves (Eric, 2026-12-11)
+- **Setting:** natural caves.
+- **Roster:** Animals + Beastkin (goblins etc.).
+- **Traps:** Made (beastkin) + Natural.
+- **Boss:** Ogre or Troll. *Proposal: Troll, because it regenerates unless burned, which teaches the fire interaction before the undead dungeons.*
+- **Rule (proposal): Darkness.** The caves have no ambient light. The only light comes from your own sources, Glowing Fungus, and goblin torches. It teaches the light system in its simplest form. Counter: your light, and finding light sources.
+- Name **TBD (Eric)**.
+
 ### Launch elements
 **Undead, Fire, Ice, Water, Nature.** All are instantly recognizable, and all use the four launch effects (§7).
 
@@ -371,7 +379,7 @@ Code follows the principles in your Pixel Crown working rules: small files, syst
 | 2 | Light and glow system + per-tile lighting |
 | 3 | Interaction table: fire, cold, lightning, water |
 | 4 | Items, magic, consumables, identification |
-| 5 | Dungeon rules + first themed dungeon (Tomb of Bones) + run presets |
+| 5 | Dungeon rules + first dungeon (the Caves) + traps + run presets |
 | 6 | Saves (codes / PUT / browser storage) + daily seed + first Rool release |
 | 7+ | Leaderboards, more dungeons, monthly rotation |
 
