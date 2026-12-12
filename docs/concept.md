@@ -236,7 +236,7 @@ Light source, shield, or nothing (with a two-handed weapon). The trade-offs are 
 
 Further rules:
 - Area effects always show a preview and need confirmation.
-- About 12 tiles across in portrait at 16×16 scaled 2×, with the camera following the player.
+- **Target viewport: 360 × 568 CSS px** (measured in the Rool Android app). At 16×16 scaled 2× (32 CSS px per tile), that's **11 tiles across** and about 13 tall after the HUD. The camera follows the player. The HUD must be compact: aim for one top status row and one bottom action bar.
 - Respect safe areas (notch and home bar).
 - Audio is unlocked by the first tap on the title screen.
 
@@ -277,7 +277,15 @@ Phase 2 option: the short code becomes a lookup key on a Pixel Crown server.
 
 ## 16. Technical Constraints (Rool sandbox)
 
-Desktop probe confirmed on 2026-12-11. **Phone probe still needed.**
+Probed on 2026-12-11: Windows desktop (Chrome) and Android 10 (Rool app, Adreno 660). **iOS not yet probed.**
+
+**Android findings that shape the design:**
+- Usable game area: **360 × 568 CSS px** in portrait. Rool's own UI takes about 230 px of an 800 px screen, and fullscreen is refused, so that space can't be reclaimed.
+- devicePixelRatio 3. Render pixel art at integer scales with nearest-neighbor filtering.
+- Fill rate is about 4× lower than desktop (2.5 vs 9.9 Mpixel/s). Lighting must be per-tile, not a full-screen per-pixel shader.
+- Safe-area insets are 0 (Rool's frame handles them). Keep the inset padding anyway for iOS and Pixel Crown.
+- Clipboard behaves exactly like desktop: `execCommand('copy')` works and `writeText` is blocked.
+- Audio was reported at 16 kHz (possibly a Bluetooth headset). Don't rely on high-frequency detail in sound effects.
 
 | Works | Blocked |
 |---|---|
@@ -321,7 +329,7 @@ Code follows the principles in your Pixel Crown working rules: small files, syst
 
 ## 18. Open Questions
 
-1. Phone probe results (Rool iOS/Android app and mobile browser).
+1. iOS probe (Rool iOS app). Android and desktop are done.
 2. Can Eric upload files to `/rool-drive/Applications/` directly, without using Rool's assistant?
 3. All **TBD (Eric)** values above.
 4. Should monsters show their intent (Into the Breach-style)? Not adopted; revisit after the prototype.
