@@ -110,6 +110,42 @@
     "goblin-torchbearer": {
       "glyph": "g",
       "color": "#e0c050"
+    },
+    "goblin-slinger": {
+      "glyph": "g",
+      "color": "#a0d070"
+    },
+    "giant-rat": {
+      "glyph": "r",
+      "color": "#b89a7a"
+    },
+    "bat": {
+      "glyph": "b",
+      "color": "#9a8ab0"
+    },
+    "giant-spider": {
+      "glyph": "s",
+      "color": "#c05050"
+    },
+    "bear": {
+      "glyph": "B",
+      "color": "#a0703a"
+    },
+    "glass-ooze": {
+      "glyph": "o",
+      "color": "#d8f0f8"
+    },
+    "mimic": {
+      "glyph": "m",
+      "color": "#c0a060"
+    },
+    "gloomcrawler": {
+      "glyph": "c",
+      "color": "#8a70c0"
+    },
+    "troll": {
+      "glyph": "T",
+      "color": "#6aa060"
     }
   },
   "light": {
@@ -167,5 +203,35 @@
     "moveMs": 200,
     "fireFadeMs": 200,
     "_note": "Quick slides so movement and fire spread are readable without slowing the game."
+  },
+  "items": {
+    "weapon": {
+      "glyph": ")",
+      "color": "#d0d0dc"
+    },
+    "armor": {
+      "glyph": "[",
+      "color": "#9cb6d0"
+    },
+    "shield": {
+      "glyph": "]",
+      "color": "#9cb6d0"
+    },
+    "light": {
+      "glyph": "(",
+      "color": "#f0c060"
+    },
+    "gold": {
+      "glyph": "$",
+      "color": "#ffd84a"
+    },
+    "consumable": {
+      "glyph": "!",
+      "color": "#e070a0"
+    }
+  },
+  "knockback": {
+    "push": "rgba(255,150,40,0.9)",
+    "slam": "rgba(255,90,70,0.9)"
   }
 }

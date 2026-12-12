@@ -120,5 +120,108 @@
       ],
       "maxLength": 3
     }
-  }
+  },
+  "loot": [
+    {
+      "id": "dagger",
+      "weight": 8,
+      "minFloor": 1
+    },
+    {
+      "id": "short-sword",
+      "weight": 6,
+      "minFloor": 1
+    },
+    {
+      "id": "longsword",
+      "weight": 3,
+      "minFloor": 1
+    },
+    {
+      "id": "hand-axe",
+      "weight": 6,
+      "minFloor": 1
+    },
+    {
+      "id": "battle-axe",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "spear",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "pike",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "mace",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "warhammer",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "greatsword",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "leather",
+      "weight": 6,
+      "minFloor": 1
+    },
+    {
+      "id": "chain",
+      "weight": 3,
+      "minFloor": 2
+    },
+    {
+      "id": "breastplate",
+      "weight": 1,
+      "minFloor": 3
+    },
+    {
+      "id": "leather-cap",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "iron-helm",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "leather-boots",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "iron-greaves",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "shield",
+      "weight": 4,
+      "minFloor": 1
+    },
+    {
+      "id": "lantern",
+      "weight": 3,
+      "minFloor": 1
+    },
+    {
+      "id": "torch",
+      "weight": 3,
+      "minFloor": 1
+    }
+  ],
+  "_lootNote": "Weights for random floor items (Phase 4a: equipment only). Small dungeons rarely go above Chain/Breastplate."
 }

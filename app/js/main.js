@@ -9,6 +9,7 @@ import { buildGameScreen } from './ui/game-screen.js';
 import { createRenderer } from './render/renderer.js';
 import { createInput } from './ui/input.js';
 import { createGame } from './game/game.js';
+import { createInventoryScreen } from './ui/inventory-screen.js';
 
 const root = document.getElementById('game');
 const FALLBACK_ERROR = 'Data failed to load'; // shown only if text.json itself is missing
@@ -32,10 +33,11 @@ EventBus.on('data:loaded', ({ data, files }) => {
 });
 
 function startGame({ data, seed }) {
-  const { canvas } = buildGameScreen(root, data);
-  createRenderer(canvas, data.visuals, data.config.viewport.maxDevicePixelRatio);
-  createInput(canvas, data.visuals);
+  const { canvas, mapWrap } = buildGameScreen(root, data);
   const game = createGame(data, seed);
+  createRenderer(canvas, data.visuals, data.config.viewport.maxDevicePixelRatio, (item) => game.catalog.get(item.id).kind);
+  createInput(canvas, data.visuals);
+  createInventoryScreen(mapWrap, data, game.catalog);
   game.start();
   window.__drakmeirGame = game; // dev/testing hook
 }

@@ -7,6 +7,7 @@ import { EventBus } from '../core/event-bus.js';
 import { key, chebyshev, DIRS_8 } from '../game/grid.js';
 import { findPath } from '../game/pathing.js';
 import { canEnter, isDangerous } from '../game/movement.js';
+import { canReach } from '../game/combat-traits.js';
 
 const KEYS = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
@@ -104,7 +105,24 @@ export function createInput(canvas, visuals) {
     if (mode === 'torch') { torchTap(tx, ty); return; }
 
     if (travelTimer) { stopTravel(); return; }
-    if (tx === x && ty === y) { setPreview(null); EventBus.emit('command', { t: 'wait' }); return; }
+    if (tx === x && ty === y) {
+      setPreview(null);
+      const itemsHere = state.items.some((i) => i.x === x && i.y === y);
+      EventBus.emit('command', { t: itemsHere ? 'pickup' : 'wait' });
+      return;
+    }
+    const monster = state.monsters.find((m) => m.x === tx && m.y === ty && state.visible.has(key(tx, ty)));
+    if (monster && canReach(state, monster)) {
+      setPreview(null);
+      EventBus.emit('command', { t: 'attack', x: tx, y: ty });
+      return;
+    }
+    const cell = state.grid.cells[ty * state.grid.width + tx];
+    if (chebyshev(x, y, tx, ty) === 1 && state.terrain[cell]?.hp && state.memory.has(key(tx, ty))) {
+      setPreview(null);
+      step(tx - x, ty - y); // chop / smash breakable terrain
+      return;
+    }
     if (chebyshev(x, y, tx, ty) === 1 && visibleMonsterAt(tx, ty)) {
       setPreview(null);
       step(tx - x, ty - y);
@@ -132,6 +150,8 @@ export function createInput(canvas, visuals) {
     if (dir) { stopTravel(); step(dir[0], dir[1]); event.preventDefault(); return; }
     if (event.key === ' ' || event.key === '.') { stopTravel(); EventBus.emit('command', { t: 'wait' }); event.preventDefault(); }
     if (event.key === '>' || event.key === 'Enter') { stopTravel(); EventBus.emit('command', { t: 'descend' }); }
+    if (event.key === 'g') { stopTravel(); EventBus.emit('command', { t: 'pickup' }); }
+    if (event.key === 'i') { stopTravel(); EventBus.emit('pack:toggle'); }
     if (event.key === 't' || event.key === 'Escape') { if (event.key === 't' || mode === 'torch') EventBus.emit('torch:start'); }
   }
 

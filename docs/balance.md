@@ -151,6 +151,19 @@ Bows and crossbows are two-handed, so **no torch**: ranged characters rely on ma
 Wet floor → A foot of water → Knee-high → Waist-high → Chest-high → Deep water.
 Phase 3: everything except Deep is walkable and makes you wet (conducts lightning). Deep water blocks movement unless frozen. Planned later: depth slows movement, chest-high puts out a held torch, deep water means swimming (Flood Room).
 
+### Phase 4a starting values
+| Value | Start |
+|---|---|
+| Backpack | 12 items; auto-pickup on (dropped items aren't re-picked automatically; tap yourself to pick up) |
+| Unarmed damage | 1–2 |
+| Leather Cap / Iron Helm | Armor 1, Noise 0 / Armor 2, Noise 1 |
+| Leather Boots / Iron Greaves | Armor 1, Noise 0 / Armor 2, Noise 1 |
+| Slam bonus | +3 damage |
+| Drowning (creatures in deep water) | 4 per turn |
+| Goblin barricade | 20 HP (axes ×2) |
+| Gold | 3–6 piles per floor, 5–15 each, +50% per floor deeper |
+| Loot table | Weighted per dungeon; heavy weapons and Chain from floor 2, Breastplate from floor 3 |
+
 ## 6. Consumables
 
 | Item | Drink | Throw |

@@ -70,7 +70,7 @@ html, body {
 }
 .hud {
   padding: 6px 8px;
-  font-size: 13px;
+  font-size: 12px;
   white-space: nowrap;
   overflow: hidden;
   border-bottom: 1px solid #222;
@@ -111,7 +111,7 @@ html, body {
 }
 .death h2 { margin: 0; color: #ff6b5a; }
 .death button { flex: 0; min-width: 160px; }
-.hidden { display: none; }
+.hidden { display: none !important; }
 
 .inspect {
   position: absolute;
@@ -129,3 +129,30 @@ html, body {
 .callout { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .callout line { stroke-width: 1; }
 .callout rect { fill: none; stroke-width: 1.5; }
+
+/* ---------- Pack ---------- */
+.pack {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: rgba(11, 10, 15, 0.97);
+  z-index: 5;
+}
+.pack-header { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-bottom: 1px solid #222; }
+.pack-header h3 { margin: 0; font-size: 14px; color: var(--torch); }
+.pack-header button, .pack-actions button {
+  min-height: 40px; padding: 0 14px; font: inherit; font-size: 13px; color: var(--ink);
+  background: #1c1a22; border: 1px solid #3a3542; border-radius: 6px;
+}
+.pack-list { overflow-y: auto; flex: 1; padding-bottom: 8px; }
+.pack-section { padding: 8px 8px 4px; font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; }
+.pack-row { padding: 8px; border-bottom: 1px solid #17151c; font-size: 13px; cursor: pointer; }
+.pack-row.selected { background: #17151f; }
+.pack-row.empty, .pack-row .empty { color: #4a4552; }
+.pack-main { display: flex; gap: 8px; align-items: baseline; }
+.pack-main .slot { width: 6.5em; color: var(--dim); flex-shrink: 0; }
+.pack-main .glyph { width: 1em; text-align: center; font-weight: bold; }
+.pack-detail { margin: 6px 0 0; font-size: 12px; color: var(--dim); line-height: 1.4; }
+.pack-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.actions button { padding: 0 4px; }

@@ -13,12 +13,17 @@ import { getCell, key } from './grid.js';
 import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js';
 import { createEnvironment } from './environment.js';
 import { chebyshev } from './grid.js';
+import { buildCatalog, createItemFactory } from './items.js';
+import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js';
+import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js';
+import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js';
 
 export function createGame(data, runSeed) {
   const { config, text } = data;
   const dungeon = data.dungeons.blackWarren;
-  const kit = config.player.startingKit;
-  const findIn = (list) => list.find((item) => kit.includes(item.id));
+  const catalog = buildCatalog(data);
+  const factory = createItemFactory();
+  const eqConfig = { offHandAllowed: data.weapons.offHandAllowed, backpackSize: config.inventory.backpackSize };
 
   const env = createEnvironment(data);
   let state;
@@ -27,10 +32,33 @@ export function createGame(data, runSeed) {
   const log = (template, values) => EventBus.emit('log', format(template, values));
   const monsterDef = (m) => data.monsters.find((d) => d.id === m.type);
 
-  function derivePlayerStats(player) {
-    const glow = player.light ? player.light.glow : 0;
-    player.glow = glow;
-    player.lightRadius = Math.min(config.light.maxRadius, glow);
+  function refreshStats() {
+    deriveStats(state.player, catalog, data);
+  }
+
+  // Context handed to combat and inventory helpers.
+  const ctx = () => ({
+    state, data, catalog, eqConfig, text, log, refreshStats, killMonster, rng: state.combatRng,
+  });
+
+  function giveStartingKit(player) {
+    for (const id of config.player.startingKit) {
+      const item = factory.make(id);
+      player.pack.push(item);
+      const slots = slotsFor(catalog, eqConfig, item);
+      if (slots.length) equip(player, catalog, eqConfig, item.uid, slots[0]);
+    }
+  }
+
+  function updateKnockbackPreview() {
+    const { player } = state;
+    state.knockbackPreview = [];
+    if (!player.stats.traits.has('knockback')) return;
+    for (const m of state.monsters) {
+      if (m.hp <= 0 || chebyshev(m.x, m.y, player.x, player.y) !== 1 || !state.visible.has(key(m.x, m.y))) continue;
+      const outcome = knockbackOutcome(state, data, m, Math.sign(m.x - player.x), Math.sign(m.y - player.y), player.stats.knockbackDistance);
+      if (outcome) state.knockbackPreview.push({ id: m.id, x: m.x, y: m.y, ...outcome });
+    }
   }
 
   function updateLight() {
@@ -48,6 +76,7 @@ export function createGame(data, runSeed) {
     updateLight();
     state.visible = computeVisible(state, vision, state.light, config);
     for (const k of state.visible.keys()) state.memory.add(k);
+    updateKnockbackPreview();
     const newlySeen = visibleMonsterIds().some((id) => !before.has(id));
     if (newlySeen) EventBus.emit('travel:interrupt');
   }
@@ -60,10 +89,12 @@ export function createGame(data, runSeed) {
   function enterFloor(number) {
     const floorRng = createRng(hashString(`${runSeed}:floor:${number}`));
     const floor = generateFloor({
-      config, dungeon, monsters: data.monsters, roster: dungeon.activeRoster, terrain: data.terrain,
+      config, dungeon, monsters: data.monsters, roster: dungeon.activeRoster, terrain: data.terrain, floorNumber: number,
     }, floorRng);
     state.grid = floor.grid;
     state.monsters = floor.monsters;
+    state.items = floor.loot.map((l) => (l.gold ? { x: l.x, y: l.y, gold: l.gold } : { x: l.x, y: l.y, item: factory.make(l.itemId) }));
+    state.tileHp = new Map();
     state.player.x = floor.start[0];
     state.player.y = floor.start[1];
     state.run.floor = number;
@@ -84,10 +115,9 @@ export function createGame(data, runSeed) {
       player: {
         hp: config.player.health,
         maxHp: config.player.health,
-        weapon: findIn(data.weapons.melee),
-        armor: findIn(data.armor.body),
-        light: findIn(data.lightSources),
-        upgrade: 0,
+        equip: emptyEquipment(),
+        pack: [],
+        gold: 0,
         facing: [0, 1],
         held: 0,
       },
@@ -95,22 +125,12 @@ export function createGame(data, runSeed) {
       dead: false,
       killer: null,
     };
-    derivePlayerStats(state.player);
+    factory.reset();
+    giveStartingKit(state.player);
+    refreshStats();
     enterFloor(1);
     log(text.log.welcome);
     EventBus.emit('state:changed', state);
-  }
-
-  function attackMonster(monster) {
-    const def = monsterDef(monster);
-    const { player } = state;
-    const raw = rollDamage(state.combatRng, player.weapon.damage, player.upgrade);
-    const dealt = applyArmor(raw, def.armor, config.combat.minDamageTaken);
-    monster.hp -= dealt;
-    monster.aware = true;
-    monster.lastKnown = [player.x, player.y];
-    if (monster.hp <= 0) killMonster(monster, text.log.playerKills);
-    else log(text.log.playerHits, { target: def.name, damage: dealt });
   }
 
   function killMonster(monster, template) {
@@ -185,14 +205,35 @@ export function createGame(data, runSeed) {
   function monsterAttacks(monster) {
     const def = monsterDef(monster);
     const raw = rollDamage(state.combatRng, def.damage);
-    const taken = applyArmor(raw, state.player.armor.armor, config.combat.minDamageTaken);
+    const taken = applyArmor(raw, state.player.stats.armor, config.combat.minDamageTaken);
     log(text.log.monsterHits, { attacker: def.name, damage: taken });
     damagePlayer(taken, def.name);
+  }
+
+  // Bleeding and drowning tick at the start of a monster's turn.
+  function monsterConditions(m) {
+    const def = monsterDef(m);
+    const seen = state.visible?.has(key(m.x, m.y));
+    let dmg = 0;
+    if (m.bleeding) {
+      dmg += m.bleeding.damagePerTurn;
+      if (--m.bleeding.turns <= 0) delete m.bleeding;
+    }
+    const cell = getCell(state.grid, m.x, m.y);
+    if (cell === 'water-deep' && !state.env.get(key(m.x, m.y))?.frozen) {
+      dmg += data.elements.water.drownDamage;
+      if (seen) log(text.log.drown, { monster: def.name, damage: data.elements.water.drownDamage });
+    }
+    if (!dmg) return;
+    m.hp -= dmg;
+    if (m.hp <= 0) { if (seen) killMonster(m, text.log.monsterDies); else dropCarriedLight(m, def); }
   }
 
   function monstersAct() {
     for (const monster of state.monsters) {
       if (monster.hp <= 0 || state.dead) continue;
+      monsterConditions(monster);
+      if (monster.hp <= 0) continue;
       for (const event of runMonsterTurn(state, monster, vision)) {
         if (event.type === 'notice') {
           log(text.log.monsterNotices, { monster: monsterDef(monster).name });
@@ -230,6 +271,16 @@ export function createGame(data, runSeed) {
   function applyCommand(cmd) {
     const { player } = state;
     if (cmd.t === 'wait') return true;
+    if (cmd.t === 'pickup') return pickUp(ctx(), false);
+    if (cmd.t === 'drop') return drop(ctx(), cmd.uid);
+    if (cmd.t === 'equip') return equipItem(ctx(), cmd.uid, cmd.slot);
+    if (cmd.t === 'unequip') return unequipSlot(ctx(), cmd.slot);
+    if (cmd.t === 'attack') {
+      const target = monsterAt(state, cmd.x, cmd.y);
+      if (!target || !canReach(state, target)) return false;
+      playerAttack(ctx(), target);
+      return true;
+    }
     if (cmd.t === 'descend') {
       const cell = getCell(state.grid, player.x, player.y);
       if (state.terrain[cell].action !== 'descend') return false;
@@ -248,8 +299,8 @@ export function createGame(data, runSeed) {
       const nx = player.x + cmd.dx;
       const ny = player.y + cmd.dy;
       const target = monsterAt(state, nx, ny);
-      if (target) { attackMonster(target); return true; }
-      if (!isPassable(state, nx, ny)) return false;
+      if (target) { playerAttack(ctx(), target); return true; }
+      if (!isPassable(state, nx, ny)) return hitTerrain(ctx(), nx, ny);
       const fromCell = getCell(state.grid, player.x, player.y);
       player.x = nx;
       player.y = ny;
@@ -257,6 +308,7 @@ export function createGame(data, runSeed) {
       const toCell = getCell(state.grid, nx, ny);
       describeTerrainChange(fromCell, toCell);
       player.held = state.terrain[toCell].holdsTurns ?? 0;
+      if (config.inventory.autoPickup) pickUp(ctx(), true);
       return true;
     }
     return false;
@@ -298,5 +350,5 @@ export function createGame(data, runSeed) {
     },
   };
 
-  return { start: newRun, getState: () => state, dev };
+  return { start: newRun, getState: () => state, dev, catalog };
 }

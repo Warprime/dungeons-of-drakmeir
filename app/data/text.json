@@ -4,19 +4,21 @@
   "tapToBegin": "Tap to begin",
   "loadFailed": "Some game data failed to load",
   "bootReport": "Boot report",
-  "phase": "Phase 3 — interactions",
+  "phase": "Phase 4a — items",
   "hud": {
     "health": "HP",
     "damage": "DMG",
     "armor": "ARM",
     "glow": "GLOW",
-    "floor": "F"
+    "floor": "F",
+    "gold": "G"
   },
   "actions": {
     "wait": "Wait",
     "descend": "Descend",
     "torch": "Torch",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "pack": "Pack"
   },
   "log": {
     "playerHits": "You hit the {target} for {damage}.",
@@ -36,7 +38,23 @@
     "stuck": "You struggle free of the webs.",
     "shocked": "Lightning surges through the water: {damage} damage!",
     "frozen": "The water freezes solid.",
-    "nothingToBurn": "That won't burn."
+    "nothingToBurn": "That won't burn.",
+    "pickup": "You pick up the {item}.",
+    "pickupGold": "You pick up {amount} gold.",
+    "packFull": "Your pack is full. The {item} stays on the floor.",
+    "equip": "You equip the {item}.",
+    "unequip": "You put the {item} in your pack.",
+    "drop": "You drop the {item}.",
+    "bleed": "The {monster} is bleeding.",
+    "sneak": "Sneak attack!",
+    "knockback": "You knock the {monster} into the {terrain}!",
+    "slam": "The {monster} slams into the {obstacle}! (+{bonus})",
+    "chop": "You hack at the {target} ({hp} left).",
+    "barricadeBroken": "The {target} breaks apart.",
+    "drown": "The {monster} flounders in deep water ({damage}).",
+    "cleave": "Your swing catches {count} more.",
+    "monsterDies": "The {monster} dies.",
+    "intoFire": "fire"
   },
   "death": {
     "title": "You died",
@@ -70,6 +88,46 @@
     "hp": "{hp}/{max} HP",
     "unknown": "Unexplored",
     "fireName": "Fire",
-    "you": "You"
+    "you": "You",
+    "item": "{item} (on the floor)",
+    "gold": "{amount} gold"
+  },
+  "inventory": {
+    "title": "Pack",
+    "equipped": "Equipped",
+    "backpack": "Backpack",
+    "empty": "(empty)",
+    "close": "Close",
+    "equip": "Equip",
+    "unequip": "Unequip",
+    "drop": "Drop",
+    "twoHanded": "(two-handed)",
+    "slots": {
+      "helmet": "Head",
+      "body": "Body",
+      "boots": "Feet",
+      "amulet": "Neck",
+      "ring1": "Ring",
+      "ring2": "Ring",
+      "rightHand": "Main hand",
+      "leftHand": "Off hand"
+    },
+    "traits": {
+      "bleed": "Bleed: living targets bleed 2/turn for 3 turns",
+      "reach": "Reach: attacks 2 tiles away",
+      "knockback": "Knockback: pushes into hazards, or slams into walls",
+      "cleave": "Cleave: also hits the tiles beside the target",
+      "sneakAttack": "Sneak attack: ×3 against unaware targets"
+    },
+    "stats": {
+      "damage": "Damage {lo}–{hi}",
+      "armor": "Armor {armor}",
+      "noise": "Noise {noise}",
+      "glow": "Glow {glow}",
+      "hands": "{hands}-handed",
+      "offhandTrait": "Off-hand: adds its trait"
+    },
+    "noOffhand": "Can't go in the off hand.",
+    "full": "Your pack is full."
   }
 }

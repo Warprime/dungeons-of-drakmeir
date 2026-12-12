@@ -4,7 +4,7 @@
 import { EventBus } from '../core/event-bus.js';
 import { getCell, key } from '../game/grid.js';
 
-export function createRenderer(canvas, visuals, maxDpr) {
+export function createRenderer(canvas, visuals, maxDpr, itemKind) {
   const ctx = canvas.getContext('2d');
   const tile = visuals.tileSize;
   let state = null;
@@ -248,7 +248,39 @@ export function createRenderer(canvas, visuals, maxDpr) {
     if (targeting.target) box(targeting.target, t.target, false);
   }
 
+  function drawItems() {
+    for (const g of state.items) {
+      const k = key(g.x, g.y);
+      const look = g.gold ? visuals.items.gold : visuals.items[itemKind(g.item)] ?? visuals.items.weapon;
+      if (state.visible.has(k)) drawLit(look, g.x, g.y);
+      else if (state.memory.has(k)) drawGlyph(look.glyph, look.color, camera.originX + g.x * tile, camera.originY + g.y * tile, 0.3);
+    }
+  }
+
+  // Blunt-weapon preview: where an adjacent enemy would be knocked, or that it would slam.
+  function drawKnockback() {
+    for (const kb of state.knockbackPreview ?? []) {
+      if (kb.type === 'push') {
+        const px = camera.originX + kb.to[0] * tile;
+        const py = camera.originY + kb.to[1] * tile;
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = visuals.knockback.push;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px + 3, py + 3, tile - 6, tile - 6);
+        ctx.setLineDash([]);
+      } else {
+        const px = camera.originX + kb.x * tile;
+        const py = camera.originY + kb.y * tile;
+        ctx.fillStyle = visuals.knockback.slam;
+        ctx.font = visuals.font.replace(/\d+px/, `${Math.round(tile * 0.4)}px`);
+        ctx.fillText('!', px + tile - 6, py + 7);
+        ctx.font = visuals.font;
+      }
+    }
+  }
+
   function drawActors() {
+    drawItems();
     for (const g of state.groundLights) {
       if (state.visible.has(key(g.x, g.y))) drawLit(visuals.groundLights[g.source], g.x, g.y);
     }
@@ -273,6 +305,7 @@ export function createRenderer(canvas, visuals, maxDpr) {
     drawPreview();
     drawTargeting();
     drawActors();
+    drawKnockback();
   }
 
   EventBus.on('state:changed', (s) => {

@@ -1,0 +1,67 @@
+// Inventory actions: pick up, drop, equip, unequip. Each returns true if it used a turn.
+// ctx: { state, data, catalog, eqConfig, log, text, refreshStats }
+
+import { equip, unequip, planEquip } from './equipment.js';
+import { itemName } from './items.js';
+
+export function itemsAt(state, x, y) {
+  return state.items.filter((i) => i.x === x && i.y === y);
+}
+
+// auto: true when walking onto the tile (skips things the player dropped there).
+export function pickUp(ctx, auto) {
+  const { state, catalog, eqConfig, log, text } = ctx;
+  const { player } = state;
+  let took = false;
+  for (const ground of itemsAt(state, player.x, player.y)) {
+    if (auto && ground.dropped) continue;
+    if (ground.gold) {
+      player.gold += ground.gold;
+      log(text.log.pickupGold, { amount: ground.gold });
+    } else if (player.pack.length < eqConfig.backpackSize) {
+      player.pack.push(ground.item);
+      log(text.log.pickup, { item: itemName(catalog, ground.item) });
+    } else {
+      log(text.log.packFull, { item: itemName(catalog, ground.item) });
+      continue;
+    }
+    state.items = state.items.filter((i) => i !== ground);
+    took = true;
+  }
+  return took;
+}
+
+export function drop(ctx, uid) {
+  const { state, catalog, log, text } = ctx;
+  const { player } = state;
+  const item = player.pack.find((i) => i.uid === uid);
+  if (!item) return false;
+  player.pack = player.pack.filter((i) => i !== item);
+  state.items.push({ x: player.x, y: player.y, item, dropped: true });
+  log(text.log.drop, { item: itemName(catalog, item) });
+  return true;
+}
+
+export function equipItem(ctx, uid, slot) {
+  const { state, catalog, eqConfig, log, text } = ctx;
+  const item = state.player.pack.find((i) => i.uid === uid);
+  if (!item) return false;
+  const plan = planEquip(state.player, catalog, eqConfig, item, slot);
+  if (!plan.ok) {
+    log(text.inventory[plan.reason] ?? text.inventory.full);
+    return false;
+  }
+  equip(state.player, catalog, eqConfig, uid, slot);
+  ctx.refreshStats();
+  log(text.log.equip, { item: itemName(catalog, item) });
+  return true;
+}
+
+export function unequipSlot(ctx, slot) {
+  const { state, catalog, eqConfig, log, text } = ctx;
+  const result = unequip(state.player, eqConfig, slot);
+  if (!result.ok) { log(text.inventory.full); return false; }
+  ctx.refreshStats();
+  log(text.log.unequip, { item: itemName(catalog, result.item) });
+  return true;
+}

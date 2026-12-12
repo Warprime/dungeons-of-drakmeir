@@ -104,5 +104,5 @@ export function detectionRadius(state, lightMap, config) {
     const here = lightMap.get(key(player.x, player.y));
     if (here) glow = Math.max(glow, here.otherGlow);
   }
-  return Math.max(config.light.minDetection, glow * config.light.detectionPerGlow + (player.armor.noise ?? 0));
+  return Math.max(config.light.minDetection, glow * config.light.detectionPerGlow + (player.stats.noise ?? 0));
 }

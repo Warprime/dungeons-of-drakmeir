@@ -5,6 +5,7 @@ import Cellular from '../../vendor/rot/map/cellular.js';
 import RotRNG from '../../vendor/rot/rng.js';
 import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js';
 import { placeFeatures } from './floor-features.js';
+import { placeLoot } from './loot.js';
 
 const MAX_ATTEMPTS = 20;
 
@@ -107,7 +108,9 @@ export function generateFloor(data, rng) {
     const spawnable = [...reach.keys()].map((k) => k.split(',').map(Number))
       .filter(([x, y]) => !(x === stairs[0] && y === stairs[1]) && getCell(grid, x, y) !== 'oil');
     const monsters = placeMonsters(data, rng, spawnable, start, reach);
-    return { grid, start, stairs, monsters };
+    const reserved = new Set([key(start[0], start[1]), key(stairs[0], stairs[1])]);
+    const loot = placeLoot(data, rng, spawnable, data.floorNumber ?? 1, reserved);
+    return { grid, start, stairs, monsters, loot };
   }
   throw new Error('Floor generation failed: cave too small after max attempts');
 }

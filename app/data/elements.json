@@ -21,7 +21,9 @@
   },
   "water": {
     "extinguishes": true,
-    "steamTurns": 3
+    "steamTurns": 3,
+    "drownDamage": 4,
+    "_drownNote": "Creatures in deep water (not frozen) take this each turn."
   },
   "steam": {
     "blocksSight": true

@@ -90,7 +90,8 @@
     "blocksSight": true,
     "material": "wood",
     "burnsTo": "scorched-floor",
-    "origin": "made"
+    "origin": "made",
+    "hp": 20
   },
   "scorched-floor": {
     "name": "Scorched floor",

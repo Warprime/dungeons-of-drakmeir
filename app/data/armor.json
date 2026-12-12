@@ -45,14 +45,34 @@
     "slot": "hand",
     "blocksKnockback": true
   },
-  "helmet": {
-    "armor": null,
-    "noise": null
-  },
-  "boots": {
-    "armor": null,
-    "noise": null
-  },
+  "helmet": [
+    {
+      "id": "leather-cap",
+      "name": "Leather Cap",
+      "armor": 1,
+      "noise": 0
+    },
+    {
+      "id": "iron-helm",
+      "name": "Iron Helm",
+      "armor": 2,
+      "noise": 1
+    }
+  ],
+  "boots": [
+    {
+      "id": "leather-boots",
+      "name": "Leather Boots",
+      "armor": 1,
+      "noise": 0
+    },
+    {
+      "id": "iron-greaves",
+      "name": "Iron Greaves",
+      "armor": 2,
+      "noise": 1
+    }
+  ],
   "slots": [
     "helmet",
     "body",
@@ -62,5 +82,6 @@
     "ring2",
     "leftHand",
     "rightHand"
-  ]
+  ],
+  "_note": "Helmet and boot values are Claude's starting picks (docs/balance.md)."
 }

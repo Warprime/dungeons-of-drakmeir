@@ -7,6 +7,10 @@
       "cloth-padding",
       "torch",
       "potion-healing"
+    ],
+    "unarmedDamage": [
+      1,
+      2
     ]
   },
   "stairs": {
@@ -18,7 +22,17 @@
   "combat": {
     "alwaysHit": true,
     "minDamageTaken": 1,
-    "upgradeCap": 3
+    "upgradeCap": 3,
+    "knockback": {
+      "harmfulTerrain": [
+        "water-deep",
+        "web"
+      ],
+      "harmfulStates": [
+        "burning"
+      ],
+      "slamBonus": 3
+    }
   },
   "light": {
     "maxRadius": 8,
@@ -72,5 +86,20 @@
     "tileSize": 16,
     "scale": 2,
     "maxDevicePixelRatio": 2
+  },
+  "inventory": {
+    "backpackSize": 12,
+    "autoPickup": true
+  },
+  "gold": {
+    "pilesPerFloor": [
+      3,
+      6
+    ],
+    "amount": [
+      5,
+      15
+    ],
+    "bonusPerFloor": 0.5
   }
 }

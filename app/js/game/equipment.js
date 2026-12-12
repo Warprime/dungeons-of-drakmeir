@@ -1,0 +1,106 @@
+// Equipment slots, hand rules and the stats they produce.
+// Slots: helmet, body, boots, amulet, ring1, ring2, rightHand (main), leftHand (off).
+// Two-handed weapons sit in rightHand and leave leftHand empty and unusable.
+
+export const SLOTS = ['helmet', 'body', 'boots', 'amulet', 'ring1', 'ring2', 'rightHand', 'leftHand'];
+
+export function emptyEquipment() {
+  return Object.fromEntries(SLOTS.map((s) => [s, null]));
+}
+
+// Where an item can go. Returns a list of slot names (first = default).
+export function slotsFor(catalog, config, item) {
+  const entry = catalog.get(item.id);
+  if (!entry) return [];
+  if (entry.slot === 'body' || entry.slot === 'helmet' || entry.slot === 'boots') return [entry.slot];
+  if (entry.kind === 'shield' || entry.kind === 'light') return ['leftHand'];
+  if (entry.kind === 'weapon') {
+    if (entry.hands === 2) return ['rightHand'];
+    return config.offHandAllowed.includes(item.id) ? ['rightHand', 'leftHand'] : ['rightHand'];
+  }
+  return [];
+}
+
+const isTwoHanded = (catalog, item) => !!item && catalog.get(item.id).hands === 2;
+
+// Plans an equip: which equipped items get displaced into the pack.
+// Returns { ok, displaced: [slot...], reason }.
+export function planEquip(player, catalog, config, item, slot) {
+  if (!slotsFor(catalog, config, item).includes(slot)) return { ok: false, reason: 'noOffhand' };
+  const eq = player.equip;
+  const displaced = [];
+  if (eq[slot]) displaced.push(slot);
+  if (slot === 'rightHand' && isTwoHanded(catalog, item) && eq.leftHand) displaced.push('leftHand');
+  if (slot === 'leftHand' && isTwoHanded(catalog, eq.rightHand)) displaced.push('rightHand');
+  // The equipped item leaves the pack, freeing one space.
+  const free = config.backpackSize - player.pack.length + 1;
+  if (displaced.length > free) return { ok: false, reason: 'full' };
+  return { ok: true, displaced };
+}
+
+export function equip(player, catalog, config, uid, slot) {
+  const item = player.pack.find((i) => i.uid === uid);
+  if (!item) return { ok: false };
+  const plan = planEquip(player, catalog, config, item, slot);
+  if (!plan.ok) return plan;
+  player.pack = player.pack.filter((i) => i !== item);
+  for (const s of plan.displaced) {
+    player.pack.push(player.equip[s]);
+    player.equip[s] = null;
+  }
+  player.equip[slot] = item;
+  return { ok: true, item };
+}
+
+export function unequip(player, config, slot) {
+  const item = player.equip[slot];
+  if (!item || player.pack.length >= config.backpackSize) return { ok: false };
+  player.equip[slot] = null;
+  player.pack.push(item);
+  return { ok: true, item };
+}
+
+// Recomputes everything equipment affects. Writes player.stats and player.light.
+export function deriveStats(player, catalog, data) {
+  const { config } = data;
+  const eq = player.equip;
+  const entry = (item) => (item ? catalog.get(item.id) : null);
+
+  const main = entry(eq.rightHand)?.kind === 'weapon' ? eq.rightHand : null;
+  const off = entry(eq.leftHand)?.kind === 'weapon' ? eq.leftHand : null;
+  const mainEntry = entry(main);
+  const damage = mainEntry ? [...mainEntry.def.damage] : [...config.player.unarmedDamage];
+  const upgrade = main?.upgrade ?? 0;
+
+  const families = [mainEntry?.family, entry(off)?.family].filter(Boolean);
+  const weaponFamilies = data.weapons.families;
+  const traits = new Set(families.map((f) => weaponFamilies[f].trait));
+
+  let armor = 0;
+  let noise = 0;
+  for (const slot of ['helmet', 'body', 'boots', 'leftHand']) {
+    const e = entry(eq[slot]);
+    if (!e || (e.kind !== 'armor' && e.kind !== 'shield')) continue;
+    armor += (e.def.armor ?? 0) + (eq[slot].upgrade ?? 0);
+    noise += e.def.noise ?? 0;
+  }
+
+  const lightItem = [eq.leftHand, eq.rightHand].find((i) => entry(i)?.kind === 'light');
+  player.light = lightItem ? entry(lightItem).def : null;
+  const glow = player.light ? player.light.glow : 0;
+
+  player.stats = {
+    main: mainEntry,
+    mainFamily: mainEntry?.family ?? null,
+    damage,
+    upgrade,
+    traits,
+    armor,
+    noise,
+    glow,
+    shield: entry(eq.leftHand)?.kind === 'shield',
+    knockbackDistance: mainEntry?.def.knockbackDistance ?? weaponFamilies.blunt?.knockback.distance ?? 1,
+  };
+  player.glow = glow;
+  player.lightRadius = Math.min(config.light.maxRadius, glow);
+}

@@ -48,6 +48,7 @@ export function buildGameScreen(root, data) {
   const waitBtn = el('button', null, text.actions.wait);
   const descendBtn = el('button', null, text.actions.descend);
   const torchBtn = el('button', null, text.actions.torch);
+  const packBtn = el('button', null, text.actions.pack);
   const tooltip = el('div', 'inspect hidden');
   const SVG = 'http://www.w3.org/2000/svg';
   const callout = document.createElementNS(SVG, 'svg');
@@ -58,7 +59,7 @@ export function buildGameScreen(root, data) {
   EventBus.on('camera:changed', (c) => { camera = c; });
 
   mapWrap.append(canvas, callout, tooltip, death);
-  actions.append(waitBtn, torchBtn, descendBtn);
+  actions.append(waitBtn, torchBtn, packBtn, descendBtn);
   let latestState = null;
   screen.append(hud, mapWrap, logBox, actions);
   root.replaceChildren(screen);
@@ -69,6 +70,7 @@ export function buildGameScreen(root, data) {
   waitBtn.addEventListener('click', () => EventBus.emit('command', { t: 'wait' }));
   descendBtn.addEventListener('click', () => EventBus.emit('command', { t: 'descend' }));
   torchBtn.addEventListener('click', () => EventBus.emit('torch:start'));
+  packBtn.addEventListener('click', () => EventBus.emit('pack:toggle'));
 
   let targetingActive = false;
   EventBus.on('targeting:changed', (t) => {
@@ -122,9 +124,11 @@ export function buildGameScreen(root, data) {
     latestState = state;
     const { player, run } = state;
     const h = text.hud;
-    const [lo, hi] = player.weapon.damage;
-    hud.textContent = `${h.health} ${Math.max(0, player.hp)}/${player.maxHp} · ${h.damage} ${lo}–${hi} · `
-      + `${h.armor} ${player.armor.armor} · ${h.glow} ${player.glow} · ${h.floor}${run.floor}`;
+    const [lo, hi] = player.stats.damage.map((d) => d + player.stats.upgrade);
+    hud.textContent = [
+      `${h.health} ${Math.max(0, player.hp)}/${player.maxHp}`, `${h.damage} ${lo}–${hi}`, `${h.armor} ${player.stats.armor}`,
+      `${h.glow} ${player.glow}`, `${h.gold} ${player.gold}`, `${h.floor}${run.floor}`,
+    ].join('  ');
     hud.classList.toggle('low', player.hp <= player.maxHp / 3);
     const cell = getCell(state.grid, player.x, player.y);
     descendBtn.disabled = state.terrain[cell].action !== 'descend';
@@ -143,5 +147,5 @@ export function buildGameScreen(root, data) {
     death.classList.remove('hidden');
   });
 
-  return { canvas };
+  return { canvas, mapWrap };
 }
