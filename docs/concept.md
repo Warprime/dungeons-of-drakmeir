@@ -103,6 +103,9 @@ These are examples; final content is **TBD (Eric)**.
 - **Traps:** Made (beastkin) + Natural.
 - **Rule: Darkness.** The caves have no ambient light. The only light comes from your own sources, Glowing Fungus, and goblin torches. Counter: your light, and finding light sources.
 - **Boss: Troll.** It regenerates unless burned, which teaches the fire interaction before the undead dungeons.
+- **Roster (locked):** Goblins (Goblin, Torchbearer, Slinger — variants are a proposal), Giant Rat, Bat, Giant Spider, Bear.
+- **Wandering monstrosity:** at most one per run, random from Glass Ooze / Mimic / Gloomcrawler.
+- Starting numbers: `docs/balance.md`.
 
 ### Launch elements
 **Undead, Fire, Ice, Water, Nature.** All are instantly recognizable, and all use the four launch effects (§7).
