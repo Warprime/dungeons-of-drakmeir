@@ -4,12 +4,12 @@
 //   disguised (mimic) · light-averse idling (rats, spiders) · roomBound bosses (troll, 2×2)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal.
 
-import { key, DIRS_8, getCell } from './grid.js';
-import { findPath } from './pathing.js';
-import { canEnter, isDangerous } from './movement.js';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js';
-import { trapAt } from './traps.js';
-import { findPrey, feed } from './hunting.js';
+import { key, DIRS_8, getCell } from './grid.js?v=0.7.1';
+import { findPath } from './pathing.js?v=0.7.1';
+import { canEnter, isDangerous } from './movement.js?v=0.7.1';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.7.1';
+import { trapAt } from './traps.js?v=0.7.1';
+import { findPrey, feed } from './hunting.js?v=0.7.1';
 
 const isPassable = canEnter;
 

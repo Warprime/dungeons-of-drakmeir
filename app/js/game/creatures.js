@@ -1,7 +1,7 @@
 // Creature footprint helpers. Most creatures fill one tile; bosses can be size 2 (2×2).
 // Every "is there a monster here?" check goes through these so big creatures work everywhere.
 
-import { key } from './grid.js';
+import { key } from './grid.js?v=0.7.1';
 
 export const sizeOf = (m) => m.size ?? 1;
 

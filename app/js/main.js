@@ -1,25 +1,25 @@
 // Boot sequence: detect platform -> load data -> find any saved run -> show title.
 // The game screen is built once, on the first start; "Main menu" shows the title over it.
 
-import { EventBus } from './core/event-bus.js';
-import { loadGameData } from './core/data-loader.js';
-import { detectPlatform } from './core/platform.js';
-import { dailySeed } from './core/rng.js';
-import { createSaveStore } from './core/save-store.js';
-import { showTitleScreen, showLoadError } from './ui/title-screen.js';
-import { buildGameScreen } from './ui/game-screen.js';
-import { createRenderer } from './render/renderer.js';
-import { createInput } from './ui/input.js';
-import { createGame } from './game/game.js';
-import { decode } from './game/save-code.js';
-import { buildCatalog } from './game/items.js';
-import { createInventoryScreen } from './ui/inventory-screen.js';
-import { createMenuScreen } from './ui/menu-screen.js';
-import { createQuickMenu } from './ui/quick-menu.js';
-import { installBackButton } from './ui/back-button.js';
-import { initSettings } from './core/settings.js';
-import { installSfx } from './core/sfx.js';
-import { installSequencer } from './ui/sequencer.js';
+import { EventBus } from './core/event-bus.js?v=0.7.1';
+import { loadGameData } from './core/data-loader.js?v=0.7.1';
+import { detectPlatform } from './core/platform.js?v=0.7.1';
+import { dailySeed } from './core/rng.js?v=0.7.1';
+import { createSaveStore } from './core/save-store.js?v=0.7.1';
+import { showTitleScreen, showLoadError } from './ui/title-screen.js?v=0.7.1';
+import { buildGameScreen } from './ui/game-screen.js?v=0.7.1';
+import { createRenderer } from './render/renderer.js?v=0.7.1';
+import { createInput } from './ui/input.js?v=0.7.1';
+import { createGame } from './game/game.js?v=0.7.1';
+import { decode } from './game/save-code.js?v=0.7.1';
+import { buildCatalog } from './game/items.js?v=0.7.1';
+import { createInventoryScreen } from './ui/inventory-screen.js?v=0.7.1';
+import { createMenuScreen } from './ui/menu-screen.js?v=0.7.1';
+import { createQuickMenu } from './ui/quick-menu.js?v=0.7.1';
+import { installBackButton } from './ui/back-button.js?v=0.7.1';
+import { initSettings } from './core/settings.js?v=0.7.1';
+import { installSfx } from './core/sfx.js?v=0.7.1';
+import { installSequencer } from './ui/sequencer.js?v=0.7.1';
 
 const root = document.getElementById('game');
 const FALLBACK_ERROR = 'Data failed to load'; // shown only if text.json itself is missing
@@ -67,6 +67,7 @@ async function boot({ data, files }) {
     createQuickMenu(mapWrap, data, game.catalog);
     installBackButton();
     window.__drakmeirGame = game; // dev/testing hook
+    window.__drakmeirBus = EventBus; // tests must use the game's own bus (module addresses are version-stamped)
     state.game = game;
     return game;
   }

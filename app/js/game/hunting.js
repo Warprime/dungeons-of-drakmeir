@@ -7,7 +7,7 @@
 // Anything attacked by a monster fights back (m.foe). A feeding monster doesn't chase you,
 // but still bites if you're right next to it.
 
-import { distanceTo } from './creatures.js';
+import { distanceTo } from './creatures.js?v=0.7.1';
 
 const RETALIATE_RADIUS = 6; // how far a wounded monster will chase whoever hurt it
 

@@ -57,6 +57,9 @@ def main():
     lint = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "check_sandbox.py")], capture_output=True, text=True)
     if lint.returncode != 0:
         errors.append("sandbox check failed:\n" + lint.stdout + lint.stderr)
+    stamps = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "stamp_version.py"), "--check"], capture_output=True, text=True)
+    if stamps.returncode != 0:
+        errors.append(stamps.stdout.strip())
 
     manifest_path = os.path.join(APP, "rool-app.json")
     manifest = json.load(open(manifest_path)) if os.path.exists(manifest_path) else None

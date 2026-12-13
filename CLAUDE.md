@@ -19,6 +19,11 @@ See `docs/rool-sandbox-rules.md`. Before every commit, run:
 python3 tools/check_sandbox.py
 ```
 
+## Versions (do this on every push that players will see)
+Bump `version` in `app/data/config.json`, then run `python3 tools/stamp_version.py`. It adds `?v=<version>`
+to every module import and to the files in `index.html`, so browsers can't mix old and new files after an
+update (that hangs the game, and phones can't hard-refresh). New imports must use relative paths ending in `.js`.
+
 ## Releasing
 `python3 tools/package.py` checks everything and builds `dist/<slug>.zip` (see README). Never hand over `app/` any other way.
 Bump `config.save.version` when a change would break old save codes; installed copies keep old builds.

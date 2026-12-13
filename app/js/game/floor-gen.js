@@ -1,15 +1,15 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js';
-import RotRNG from '../../vendor/rot/rng.js';
-import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js';
-import { placeFeatures } from './floor-features.js';
-import { placeLoot } from './loot.js';
-import { placeMonsters, buildLair } from './floor-monsters.js';
-import { placeTraps } from './floor-traps.js';
-import { buildChamber, placeGasVents } from './floor-gas.js';
-import { placeChests } from './floor-chests.js';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.7.1';
+import RotRNG from '../../vendor/rot/rng.js?v=0.7.1';
+import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.7.1';
+import { placeFeatures } from './floor-features.js?v=0.7.1';
+import { placeLoot } from './loot.js?v=0.7.1';
+import { placeMonsters, buildLair } from './floor-monsters.js?v=0.7.1';
+import { placeTraps } from './floor-traps.js?v=0.7.1';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.7.1';
+import { placeChests } from './floor-chests.js?v=0.7.1';
 
 const MAX_ATTEMPTS = 20;
 
