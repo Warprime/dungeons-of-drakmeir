@@ -29,7 +29,15 @@ EventBus.on('data:error', ({ errors, data }) => {
   window.__drakmeirBoot = { ok: false, errors };
 });
 
-EventBus.on('data:loaded', async ({ data, files }) => {
+// Any failure while starting up is shown on screen (with the error), never a silent hang.
+EventBus.on('data:loaded', (payload) => {
+  boot(payload).catch((err) => {
+    showLoadError(root, payload.data?.text?.loadFailed ?? FALLBACK_ERROR, [String(err?.stack ?? err)]);
+    window.__drakmeirBoot = { ok: false, errors: [String(err)] };
+  });
+});
+
+async function boot({ data, files }) {
   const platform = detectPlatform();
   initSettings(data.config);
   installSfx(data.sounds);
@@ -102,6 +110,6 @@ EventBus.on('data:loaded', async ({ data, files }) => {
 
   showTitle();
   window.__drakmeirBoot = { ok: true, files: files.length, host: platform.host };
-});
+}
 
 loadGameData();
