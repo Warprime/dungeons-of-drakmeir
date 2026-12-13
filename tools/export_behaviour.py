@@ -211,7 +211,7 @@ def rules_tab(ws):
         ("Goblin traps", "Goblins know where their traps are and walk around them. Everything else can be lured onto them."),
         ("Throw rock", f"Monsters within {config['throwRock']['noiseRadius']} tiles of where a rock lands, that aren't already after you, come to look (sleepers wake)."),
         ("Bodies", "Dead things leave a body unless they're slimes, fell through a sinkhole, or were eaten on the spot."),
-        ("Bosses", "Any monster can be a dungeon's boss: the dungeon file picks the monster and its lair. The Black Warren's boss is the Troll Chieftain."),
+        ("Bosses", "Any monster can be a dungeon's boss: the dungeon file picks the monster and its lair. Bosses are promoted monsters with a generated name and title (promotions.json, names.json). The Black Warren's boss is a promoted Troll, e.g. 'Murbuk Marrow-Smasher, Troll Chieftain'."),
         ("Kills by monsters", "Give you nothing. Carried torches drop where they fall."),
     ]
     table(ws, ["Rule", "How it works"], rules, [18, 100])

@@ -118,19 +118,19 @@ Data: `app/data/factions.json` (stances, size classes, faction grid, ranges) and
 - **Size defaults:** hunters only hunt things their size or smaller; things flee bigger hunters. Never affects how anything treats the player. Size classes: tiny, small, medium, large, huge, gargantuan. Footprint is separate: everything is 1×1 except Giants (2×2) and Dragons (3×3) when they arrive.
 - **Factions:** Vermin, Beastkin, Insects, Beasts, Slimes, Horrors, Giants, and the Player. Grid in factions.json; monster exceptions by monster id, faction, or "*" (everything else).
 
-**Per-monster fields:** faction, sizeClass, size (footprint), movement (walk/fly; swim/burrow/phase later), habitats, senses (sight, smell, vibration; hearing via noise), stances (exceptions), group (leader: recruits, recruitRadius, leash, onDeath rout + routTurns), morale (fleeBelow), diet, eatsCorpses, feed, death (body; rises/splits/bursts later).
+**Per-monster fields:** faction, sizeClass, size (footprint), movement (walk/fly; swim/burrow/phase later), habitats, senses (sight, smell, vibration; hearing via noise), stances (exceptions), group (leader: recruits, recruitRadius, leash, onDeath rout + routTurns), morale (breakAt, breakChance), diet, eatsCorpses, feed, death (body; rises/splits/bursts later).
 
 **Leaders (Eric):** orders are absolute; only fear (magic, abilities) breaks them. Followers fight what the leader fights, otherwise stay within its leash. When the leader dies its followers rout (fear) for routTurns.
 
 **Rats:** Rat (1 HP, flees everything, nibbles bodies), Giant Rat, and the rare **Rat King** (14 HP, `R`, tough): never on floor 1, at most one per floor, arrives with 4–6 rats, and recruits any rat or giant rat within 8.
 
-**Goblins:** break and run below 25% health; defend each other.
+**Goblins:** each hit that leaves them at half health or less gives a 50% chance to break and run (Eric, v0.8.2); defend each other.
 
-**Troll:** a normal 1-tile monster (large, regenerates). The Black Warren's boss setup (monster, lair, room-bound, boss tier) lives in the dungeon file's `boss` block, so other dungeons can use Trolls as ordinary monsters.
+**Troll:** a normal 1-tile monster (large, regenerates). The Black Warren's boss setup (monster, lair, room-bound, promoted to boss, §3d) lives in the dungeon file's `boss` block, so other dungeons can use Trolls as ordinary monsters.
 
 **Combined creatures (planned, Eric):** rider and mount share health; at a threshold the weaker dies and drops a body, and the survivor continues alone.
 
-**Flyers** pass over webs and floor traps.
+**Flyers** pass over floor traps and webs in the open; a web next to a wall catches them (v0.8.1).
 
 ## 4. Hazards and Terrain
 
