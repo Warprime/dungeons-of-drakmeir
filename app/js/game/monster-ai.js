@@ -9,6 +9,7 @@ import { findPath } from './pathing.js';
 import { canEnter, isDangerous } from './movement.js';
 import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js';
 import { trapAt } from './traps.js';
+import { findPrey, feed } from './hunting.js';
 
 const isPassable = canEnter;
 
@@ -135,6 +136,20 @@ export function runMonsterTurn(state, m, vision, def, rng) {
     if (!m.aware) events.push({ type: 'notice', monster: m });
     m.aware = true;
     m.lastKnown = [player.x, player.y];
+  }
+
+  // Feeding: stays put and eats, but still bites you if you're right there.
+  if (feed(m, def)) {
+    if (m.aware && dist === 1) events.push({ type: 'attack', monster: m });
+    return events;
+  }
+
+  // Hunting other monsters: goes for its prey if that's nearer than you (or it hasn't noticed you).
+  const prey = (def.hunts || def.huntsWhenWounded || m.foe) ? findPrey(state, m, def, vision) : null;
+  if (prey && (!m.aware || distanceTo(m, prey.x, prey.y) < dist)) {
+    if (distanceTo(m, prey.x, prey.y) === 1) events.push({ type: 'maul', monster: m, target: prey });
+    else stepToward(state, m, prey.x, prey.y);
+    return events;
   }
 
   if (!m.aware) {

@@ -87,13 +87,26 @@ export function createQuickMenu(parent, data, catalog) {
     panel.dataset.menu = showing;
   }
 
-  function open(which) {
+  // Sits right above the button that opened it, as an extension of it: the button's width,
+  // but never narrower than visuals.quickMenu.minWidth (phone buttons are small).
+  function place(anchor) {
+    if (!anchor) return;
+    const wrap = parent.getBoundingClientRect();
+    const b = anchor.getBoundingClientRect();
+    const width = Math.min(wrap.width - 8, Math.max(b.width, data.visuals.quickMenu.minWidth));
+    const left = Math.max(4, Math.min(wrap.width - width - 4, b.left - wrap.left + (b.width - width) / 2));
+    panel.style.width = `${width}px`;
+    panel.style.left = `${left}px`;
+  }
+
+  function open(which, anchor) {
     if (showing === which) { close(); return; }
     if (!state || state.dead) return;
     const wasOpen = !!showing;
     showing = which;
     render();
     panel.classList.remove('hidden');
+    place(anchor);
     if (!wasOpen) EventBus.emit('overlay:opened');
   }
   // handOff: something else (aiming, the Pack) takes over, so the Back-button entry stays.
@@ -104,8 +117,8 @@ export function createQuickMenu(parent, data, catalog) {
     if (handOff !== true) EventBus.emit('overlay:closed');
   }
 
-  EventBus.on('quick:torch', () => open('torch'));
-  EventBus.on('quick:pack', () => open('pack'));
+  EventBus.on('quick:torch', (e) => open('torch', e?.anchor));
+  EventBus.on('quick:pack', (e) => open('pack', e?.anchor));
   EventBus.on('state:changed', (s) => { state = s; render(); });
   EventBus.on('ui:back', () => close());
   EventBus.on('run:starting', () => close());

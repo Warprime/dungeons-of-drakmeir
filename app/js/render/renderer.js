@@ -2,6 +2,7 @@
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
 import { EventBus } from '../core/event-bus.js';
+import { getSettings } from '../core/settings.js';
 import { getCell, key } from '../game/grid.js';
 import { createSprites } from './sprites.js';
 
@@ -47,7 +48,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     const [ox, oy] = bumpOffset(id);
     const m = motion.get(id);
     if (!m) return [x + ox, y + oy];
-    const t = Math.min(1, (now() - m.start) / visuals.animation.moveMs);
+    const t = Math.max(0, Math.min(1, (now() - m.start) / visuals.animation.moveMs)); // waiting slides stay put
     const e = ease(t);
     return [m.fx + (m.tx - m.fx) * e + ox, m.fy + (m.ty - m.fy) * e + oy];
   }
@@ -57,7 +58,44 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     if (snap || !m) { motion.set(id, { fx: x, fy: y, tx: x, ty: y, start: 0 }); return; }
     if (m.tx === x && m.ty === y) return;
     const [cx, cy] = displayPos(id, m.tx, m.ty); // retarget from where it is drawn right now
-    motion.set(id, { fx: cx, fy: cy, tx: x, ty: y, start: now() });
+    // A monster whose turn plays later waits in place until its beat ('fx:move').
+    motion.set(id, { fx: cx, fy: cy, tx: x, ty: y, start: waitingMoves.has(id) ? Infinity : now() });
+  }
+  const waitingMoves = new Set();
+  EventBus.on('turn:moves', ({ ids }) => { waitingMoves.clear(); for (const id of ids) waitingMoves.add(id); });
+  EventBus.on('fx:move', ({ id }) => {
+    waitingMoves.delete(id);
+    const m = motion.get(id);
+    if (m && m.start === Infinity) { m.start = now(); if (!frame) loop(); }
+  });
+
+  // Floating damage numbers and effect words (Settings: Damage numbers).
+  const popups = []; // { x, y, text, kind, start, stack }
+  EventBus.on('fx:popup', (p) => {
+    if (getSettings()?.popups === false) return;
+    const stack = popups.filter((q) => q.x === p.x && q.y === p.y && now() - q.start < visuals.popups.ms / 2).length;
+    popups.push({ ...p, start: now(), stack });
+    if (!frame) loop();
+  });
+  function drawPopups() {
+    const look = visuals.popups;
+    ctx.font = fontAt(tile * look.fontScale);
+    for (const p of [...popups]) {
+      const t = (now() - p.start) / look.ms;
+      if (t >= 1) { popups.splice(popups.indexOf(p), 1); continue; }
+      // Follows the creature as it slides, so the number stays on it.
+      const [dx, dy] = p.id && motion.has(p.id) ? displayPos(p.id, p.x, p.y) : [p.x, p.y];
+      const cx = camera.originX + (dx + 0.5) * tile;
+      const cy = camera.originY + (dy + 0.2 - p.stack * 0.35) * tile - t * look.rise * tile;
+      ctx.globalAlpha = t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4;
+      ctx.lineWidth = Math.max(2, tile * 0.06);
+      ctx.strokeStyle = visuals.background;
+      ctx.strokeText(p.text, cx, cy);
+      ctx.fillStyle = look.colors[p.kind] ?? look.colors.status;
+      ctx.fillText(p.text, cx, cy);
+    }
+    ctx.globalAlpha = 1;
+    ctx.font = mainFont;
   }
 
   function trackAnimations() {
@@ -128,7 +166,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
 
   function animating() {
     const t = now();
-    if (effects.length || bumps.size) return true;
+    if (effects.length || bumps.size || popups.length) return true;
     for (const m of motion.values()) if (t - m.start < visuals.animation.moveMs) return true;
     for (const start of fireStart.values()) if (t - start < visuals.animation.fireFadeMs) return true;
     return false;
@@ -578,6 +616,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     drawActors();
     drawKnockback();
     drawEffects();
+    drawPopups();
   }
 
   EventBus.on('state:changed', (s) => {

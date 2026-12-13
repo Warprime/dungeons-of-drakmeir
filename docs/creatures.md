@@ -85,6 +85,18 @@ Defaults can be overridden per creature.
 
 ---
 
+## 3b. Monsters vs monsters (built 2026-12-13)
+Data in `monsters.json` (see `app/js/game/hunting.js`). Starting values:
+- **Giant Spider** hunts rats, bats and goblins within 5 tiles in line of sight, in any light (it senses vibration). Anything caught in a web within 10 tiles calls it.
+- **Goblins** hunt rats and bats only when below 60% health, to eat and heal (Eric).
+- **Bear** (awake) mauls whatever is next to it.
+- **Everything fights back** against a monster that hurt it (chases it up to 6 tiles).
+- **Feeding:** after a kill, the killer eats for 3 turns (spider heals 1/turn, goblins 2/turn). It won't chase you while eating, but still bites if you're next to it.
+- You see a fight if either side is in view. A kill out of sight within 8 tiles: "Something shrieks in the dark."
+- Kills by monsters give you nothing; carried torches drop.
+- Hunting goes for the nearer target: prey or you.
+- Chain reactions are possible: a spider attacks goblins, the goblins kill it, then a wounded goblin eats a rat to heal.
+
 ## 4. Hazards and Terrain
 
 | Name | Tier | Material | Behavior |

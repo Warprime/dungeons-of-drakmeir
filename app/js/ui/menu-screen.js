@@ -4,6 +4,7 @@
 // Emits: 'ui:mainMenu', 'overlay:opened/closed', 'modal:changed'.
 
 import { EventBus } from '../core/event-bus.js';
+import { getSettings, setSetting } from '../core/settings.js';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -56,7 +57,17 @@ export function createMenuScreen(parent, data) {
       leave.addEventListener('click', () => { confirming = true; render(); });
       quit.append(leave);
     }
-    panel.replaceChildren(el('h2', null, t.title), resume, save, quit);
+    // Settings: each is a toggle showing On / Off in words (not just a color).
+    const settings = el('div', 'menu-save');
+    settings.append(el('h3', null, t.settingsTitle));
+    for (const [name, label] of [['popups', t.popupsSetting], ['sound', t.soundSetting]]) {
+      const on = getSettings()?.[name] !== false;
+      const b = el('button', `setting${on ? ' on' : ''}`, `${label}: ${on ? t.on : t.off}`);
+      b.dataset.setting = name;
+      b.addEventListener('click', () => { setSetting(name, !on); render(); });
+      settings.append(b);
+    }
+    panel.replaceChildren(el('h2', null, t.title), resume, save, settings, quit);
   }
 
   function open() {

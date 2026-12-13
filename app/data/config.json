@@ -183,5 +183,22 @@
     "file": "save.json",
     "defaultMode": "daily"
   },
-  "version": "0.6.0"
+  "version": "0.6.0",
+  "settings": {
+    "_note": "Player options in the ☰ menu. Saved on the device when it can be.",
+    "storageKey": "drakmeir.settings",
+    "defaults": {
+      "popups": true,
+      "sound": true
+    }
+  },
+  "turnPlayback": {
+    "_note": "Visible actions play one after another, stepMs apart; anything off screen or in darkness happens at once. Acting again skips to the end.",
+    "stepMs": 200,
+    "nearbyTiles": 2
+  },
+  "hunting": {
+    "_note": "Monsters fighting each other.",
+    "shriekRadius": 8
+  }
 }

@@ -1,0 +1,91 @@
+{
+  "_note": "Generated sound effects (no audio files). Each sound is one short tone or noise burst: wave sine/square/triangle/noise, pitch sweeps from 'from' to 'to' Hz over 'ms', optional filter. Keep them subtle; 'master' scales everything.",
+  "master": 0.5,
+  "sounds": {
+    "click": {
+      "wave": "sine",
+      "from": 880,
+      "to": 880,
+      "ms": 25,
+      "gain": 0.04
+    },
+    "step": {
+      "wave": "noise",
+      "ms": 45,
+      "gain": 0.05,
+      "filter": {
+        "type": "lowpass",
+        "freq": 700
+      }
+    },
+    "swing": {
+      "wave": "noise",
+      "ms": 90,
+      "gain": 0.06,
+      "filter": {
+        "type": "bandpass",
+        "freq": 1600
+      }
+    },
+    "hit": {
+      "wave": "sine",
+      "from": 160,
+      "to": 60,
+      "ms": 110,
+      "gain": 0.14
+    },
+    "bite": {
+      "wave": "noise",
+      "ms": 70,
+      "gain": 0.06,
+      "filter": {
+        "type": "bandpass",
+        "freq": 2400
+      }
+    },
+    "hurt": {
+      "wave": "square",
+      "from": 220,
+      "to": 110,
+      "ms": 130,
+      "gain": 0.05
+    },
+    "bump": {
+      "wave": "sine",
+      "from": 100,
+      "to": 60,
+      "ms": 60,
+      "gain": 0.09
+    },
+    "stretch": {
+      "wave": "triangle",
+      "from": 320,
+      "to": 170,
+      "ms": 220,
+      "gain": 0.06
+    },
+    "shoot": {
+      "wave": "noise",
+      "ms": 60,
+      "gain": 0.04,
+      "filter": {
+        "type": "highpass",
+        "freq": 2500
+      }
+    },
+    "stairs": {
+      "wave": "triangle",
+      "from": 330,
+      "to": 220,
+      "ms": 220,
+      "gain": 0.05
+    },
+    "shriek": {
+      "wave": "square",
+      "from": 1300,
+      "to": 700,
+      "ms": 160,
+      "gain": 0.025
+    }
+  }
+}

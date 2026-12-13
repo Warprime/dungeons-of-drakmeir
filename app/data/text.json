@@ -142,7 +142,12 @@
     "chestTrapSpotted": "The chest is trapped: {trap}.",
     "chestTrapYou": "The chest's {trap} goes off as you open it!",
     "saved": "New floor. Your save code is in the menu (☰).",
-    "continued": "You continue your delve on floor {floor}."
+    "continued": "You continue your delve on floor {floor}.",
+    "struggle": "You struggle, but the web holds you.",
+    "monsterBites": "The {attacker} attacks the {target} for {damage}.",
+    "monsterKills": "The {attacker} kills the {target}.",
+    "monsterFeeds": "The {monster} feeds.",
+    "shriek": "Something shrieks in the dark."
   },
   "death": {
     "title": "You died",
@@ -338,7 +343,12 @@
     "confirmQuit": "Leave this run? You can continue it later with the save code (or Continue on this device).",
     "confirmYes": "Leave run",
     "confirmNo": "Stay",
-    "savedLocal": "Saved on this device too."
+    "savedLocal": "Saved on this device too.",
+    "settingsTitle": "Settings",
+    "popupsSetting": "Damage numbers",
+    "soundSetting": "Sound",
+    "on": "On",
+    "off": "Off"
   },
   "quick": {
     "burn": "Set something alight ({item})",
@@ -351,5 +361,12 @@
     "equip": "Equip",
     "openPack": "Open pack…",
     "emptyPack": "Your pack is empty."
+  },
+  "popups": {
+    "stuck": "Stuck!",
+    "webbed": "Webbed!",
+    "burning": "Burning",
+    "bleeding": "Bleeding",
+    "eating": "Eating"
   }
 }

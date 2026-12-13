@@ -23,6 +23,7 @@ import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-t
 import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js';
 import { moveIntoChest, burnChests } from './chests.js';
 import { snapshot, encode } from './save-code.js';
+import { createBeats } from './turn-beats.js';
 import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js';
 import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js';
 
@@ -41,7 +42,11 @@ export function createGame(data) {
   let state;
   let vision;
 
-  const log = (template, values) => EventBus.emit('log', format(template, values));
+  // Everything the player sees during a turn goes through beats, so it can play back in order.
+  const beats = createBeats((event, payload) => EventBus.emit(event, payload), config.turnPlayback, text);
+  const show = (event, payload) => beats.present(event, payload);
+  const sound = (name) => show('sfx', { name });
+  const log = (template, values) => show('log', format(template, values));
   const monsterDef = (m) => data.monsters.find((d) => d.id === m.type);
 
   function refreshStats() {
@@ -59,7 +64,7 @@ export function createGame(data) {
   const ctx = () => ({
     state, data, catalog, eqConfig, text, log, refreshStats, killMonster, markBurned, rng: state.combatRng,
     env, applyElement, damagePlayer, monsterDef,
-    fx: (effect) => EventBus.emit('fx:shot', effect), // cosmetic projectile effects
+    fx: (effect) => { sound('shoot'); show('fx:shot', effect); }, // cosmetic projectile effects
     onPickup: () => refillQuiver(true),
     catalog, spawnLoot: (x, y, c) => state.items.push(c.gold ? { x, y, gold: c.gold } : { x, y, item: newItem(factory, catalog, c.itemId) }),
     dungeon, activateSwitch: (kind) => { if (kind === 'drain') drainChamber(state); },
@@ -236,6 +241,7 @@ export function createGame(data) {
 
   function damagePlayer(amount, killerName) {
     state.player.hp -= amount;
+    sound('hurt');
     EventBus.emit('travel:interrupt');
     if (state.player.hp <= 0 && !state.dead) {
       state.dead = true;
@@ -306,11 +312,11 @@ export function createGame(data) {
   }
 
   // Lunge animation for attacks and blocked moves (cosmetic only).
-  const bump = (id, fromX, fromY, toX, toY) => EventBus.emit('fx:bump', { id, dx: Math.sign(toX - fromX), dy: Math.sign(toY - fromY) });
+  const bump = (id, fromX, fromY, toX, toY) => show('fx:bump', { id, dx: Math.sign(toX - fromX), dy: Math.sign(toY - fromY) });
 
   function monsterAttacks(monster, ranged = false) {
     const def = monsterDef(monster);
-    if (!ranged) bump(monster.id, monster.x, monster.y, state.player.x, state.player.y);
+    if (!ranged) { bump(monster.id, monster.x, monster.y, state.player.x, state.player.y); sound('bite'); }
     const raw = rollDamage(state.combatRng, def.damage);
     const taken = applyArmor(raw, state.player.stats.armor, config.combat.minDamageTaken);
     log(ranged ? text.log.slingHits : text.log.monsterHits, { attacker: def.name, monster: def.name, damage: taken });
@@ -366,8 +372,17 @@ export function createGame(data) {
   function monstersAct() {
     for (const monster of state.monsters) {
       if (monster.hp <= 0 || state.dead) continue;
+      beats.open(state);
+      actMonster(monster);
+      beats.close(state, monster);
+    }
+    state.monsters = state.monsters.filter((m) => m.hp > 0);
+  }
+
+  function actMonster(monster) {
+    {
       monsterConditions(monster);
-      if (monster.hp <= 0) continue;
+      if (monster.hp <= 0) return;
       const def = monsterDef(monster);
       for (const event of runMonsterTurn(state, monster, vision, def, state.envRng)) {
         const name = def.name;
@@ -375,10 +390,11 @@ export function createGame(data) {
         if (event.type === 'wake') log(text.log.wakes, { monster: name });
         if (event.type === 'reveal') log(text.log.mimicReveal, { item: catalog.get(monster.disguiseItem)?.name ?? name });
         if (event.type === 'attack') monsterAttacks(monster);
+        if (event.type === 'maul') monsterFights(monster, def, event.target);
         // Show the stone or web flying at you.
         if (event.type === 'ranged' || event.type === 'web') {
           const p = state.player;
-          EventBus.emit('fx:shot', {
+          show('fx:shot', {
             kind: event.type === 'web' ? 'web' : 'stone', from: [monster.x, monster.y],
             path: line(monster.x, monster.y, p.x, p.y).slice(1), end: [p.x, p.y], enemy: true,
           });
@@ -392,7 +408,30 @@ export function createGame(data) {
         if (event.type !== 'attack') EventBus.emit('travel:interrupt');
       }
     }
-    state.monsters = state.monsters.filter((m) => m.hp > 0);
+  }
+
+  // One monster attacks another (see hunting.js). You see it if either is in view; a kill
+  // out of sight but close by is heard as a shriek.
+  function monsterFights(attacker, def, target) {
+    const tdef = monsterDef(target);
+    const damage = Math.max(1, rollDamage(state.combatRng, def.damage) - (tdef.armor ?? 0));
+    target.hp -= damage;
+    target.foe = attacker.id; // it fights back
+    target.asleep = false;
+    const seen = isVisible(state, attacker) || isVisible(state, target);
+    if (seen) { bump(attacker.id, attacker.x, attacker.y, target.x, target.y); sound('bite'); }
+    if (target.hp > 0) {
+      if (seen) log(text.log.monsterBites, { attacker: def.name, target: tdef.name, damage });
+      return;
+    }
+    if (seen) log(text.log.monsterKills, { attacker: def.name, target: tdef.name });
+    else if (chebyshev(attacker.x, attacker.y, state.player.x, state.player.y) <= config.hunting.shriekRadius) {
+      log(text.log.shriek);
+      sound('shriek');
+    }
+    dropCarriedLight(target, tdef);
+    if (attacker.foe === target.id) attacker.foe = null;
+    if (def.feed) attacker.feeding = def.feed.turns;
   }
 
   function refillQuiver(onlyNew) {
@@ -404,6 +443,7 @@ export function createGame(data) {
   function descend() {
     const next = state.run.floor + 1;
     enterFloor(next);
+    sound('stairs');
     log(text.log.descend, { floor: next });
     if (config.stairs.refillOncePerFloor && !state.refilledFloors.has(next)) {
       state.refilledFloors.add(next);
@@ -446,8 +486,18 @@ export function createGame(data) {
   // Returns true if the command used the player's turn.
   function applyCommand(cmd) {
     const { player } = state;
-    // Webbed, bitten or paralyzed: any action is spent struggling free.
-    if (player.held > 0) { player.held -= 1; log(text.log.stuck); return true; }
+    // Webbed, bitten or paralyzed: any action is spent struggling free. Trying to move
+    // lunges that way and gets pulled back, so you can see you're stuck.
+    if (player.held > 0) {
+      player.held -= 1;
+      if (cmd.t === 'move') {
+        bump('player', player.x, player.y, player.x + cmd.dx, player.y + cmd.dy);
+        sound('stretch');
+        show('fx:popup', { x: player.x, y: player.y, text: player.heldBy === 'web' ? text.popups.webbed : text.popups.stuck, kind: 'status', id: 'player' });
+      }
+      log(player.held > 0 ? text.log.struggle : text.log.stuck);
+      return true;
+    }
     const confirming = player.confirmTrap;
     player.confirmTrap = null; // stepping onto a known trap needs two moves in a row
     if (cmd.t === 'wait') { search(ctx()); return true; }
@@ -464,6 +514,7 @@ export function createGame(data) {
       const target = monsterAt(state, cmd.x, cmd.y);
       if (!target || !canReach(state, target)) return false;
       bump('player', player.x, player.y, target.x, target.y);
+      sound('hit');
       playerAttack(ctx(), target);
       return true;
     }
@@ -486,8 +537,8 @@ export function createGame(data) {
       const nx = player.x + cmd.dx;
       const ny = player.y + cmd.dy;
       const target = monsterAt(state, nx, ny);
-      if (target) { bump('player', player.x, player.y, nx, ny); playerAttack(ctx(), target); return true; }
-      if (!isPassable(state, nx, ny)) { bump('player', player.x, player.y, nx, ny); return hitTerrain(ctx(), nx, ny); }
+      if (target) { bump('player', player.x, player.y, nx, ny); sound('hit'); playerAttack(ctx(), target); return true; }
+      if (!isPassable(state, nx, ny)) { bump('player', player.x, player.y, nx, ny); sound('bump'); return hitTerrain(ctx(), nx, ny); }
       const chest = moveIntoChest(ctx(), nx, ny);
       if (chest !== null) { bump('player', player.x, player.y, nx, ny); return chest; }
       player.confirmTrap = confirming;
@@ -499,6 +550,7 @@ export function createGame(data) {
       player.x = nx;
       player.y = ny;
       player.facing = [cmd.dx, cmd.dy];
+      sound('step');
       const toCell = getCell(state.grid, nx, ny);
       describeTerrainChange(fromCell, toCell);
       player.held = state.terrain[toCell].holdsTurns ?? 0;
@@ -515,16 +567,22 @@ export function createGame(data) {
   EventBus.on('command', (cmd) => {
     if (!state || state.dead || state.won) return;
     const before = new Map(state.monsters.map((m) => [m, key(m.x, m.y)])); // to spot monsters stepping on traps
+    beats.beginTurn();
+    beats.open(state); // your action
     const result = applyCommand(cmd);
-    if (!result) { EventBus.emit('travel:interrupt'); return; }
+    if (!result) { beats.close(state, 'player'); beats.endTurn([]); EventBus.emit('travel:interrupt'); return; }
     state.run.commands.push(cmd);
     state.run.turn += 1;
     if (result === 'floor-changed' && !state.dead) { log(text.log.saved); makeSave(); }
     if (result !== 'floor-changed') {
       tickPlayerConditions(ctx());
       rechargeStaffs(state, catalog);
+    }
+    beats.close(state, 'player');
+    if (result !== 'floor-changed') {
       updateLight(); // monsters react to where the player is now
-      monstersAct();
+      monstersAct(); // one beat each
+      beats.open(state); // the world: traps, fire, gas, hazards
       checkMonsterSteps(ctx(), before);
       env.tick(state, state.envRng);
       if (tickGas({ ...ctx(), rng: state.envRng })) EventBus.emit('travel:interrupt');
@@ -532,14 +590,18 @@ export function createGame(data) {
       burnChests(ctx());
       hurtCreaturesInHazards();
       burnGroundLights();
+      beats.close(state, null);
       updateVisibility();
     }
+    beats.announceMoves();
     EventBus.emit('state:changed', state);
-    if (state.dead) EventBus.emit('player:died', { floor: state.run.floor, killer: state.killer, ...shareInfo() });
+    const finish = [];
+    if (state.dead) finish.push(['player:died', { floor: state.run.floor, killer: state.killer, ...shareInfo() }]);
     else if (state.won && !state.wonAnnounced) {
       state.wonAnnounced = true;
-      EventBus.emit('player:won', { floor: state.run.floor, boss: state.bossName, ...shareInfo() });
+      finish.push(['player:won', { floor: state.run.floor, boss: state.bossName, ...shareInfo() }]);
     }
+    beats.endTurn(finish); // the end screen waits for the turn to finish playing
   });
 
   // Result line players can copy and share (works on daily seeds: same dungeon for everyone).

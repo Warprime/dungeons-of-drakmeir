@@ -395,5 +395,19 @@
       "alpha": 0.9,
       "lineWidth": 0.05
     }
+  },
+  "popups": {
+    "_note": "Floating damage numbers and effect words.",
+    "ms": 800,
+    "rise": 0.8,
+    "fontScale": 0.42,
+    "colors": {
+      "damage": "#ff6b5a",
+      "heal": "#7ee07e",
+      "status": "#f2d080"
+    }
+  },
+  "quickMenu": {
+    "minWidth": 230
   }
 }

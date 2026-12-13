@@ -17,6 +17,9 @@ import { createInventoryScreen } from './ui/inventory-screen.js';
 import { createMenuScreen } from './ui/menu-screen.js';
 import { createQuickMenu } from './ui/quick-menu.js';
 import { installBackButton } from './ui/back-button.js';
+import { initSettings } from './core/settings.js';
+import { installSfx } from './core/sfx.js';
+import { installSequencer } from './ui/sequencer.js';
 
 const root = document.getElementById('game');
 const FALLBACK_ERROR = 'Data failed to load'; // shown only if text.json itself is missing
@@ -28,6 +31,9 @@ EventBus.on('data:error', ({ errors, data }) => {
 
 EventBus.on('data:loaded', async ({ data, files }) => {
   const platform = detectPlatform();
+  initSettings(data.config);
+  installSfx(data.sounds);
+  installSequencer();
   const dungeon = data.dungeons.blackWarren;
   const state = { platform, data, files, seed: dailySeed(dungeon.id), mode: null, game: null };
   const store = createSaveStore(platform, data.config.save);

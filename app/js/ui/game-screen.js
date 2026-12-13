@@ -97,8 +97,8 @@ export function buildGameScreen(root, data) {
   waitBtn.addEventListener('click', () => EventBus.emit('command', { t: 'wait' }));
   descendBtn.addEventListener('click', () => EventBus.emit('command', { t: 'descend' }));
   // While aiming or choosing a tile, Torch is the Cancel button; otherwise both open quick menus.
-  torchBtn.addEventListener('click', () => EventBus.emit(targetingActive ? 'torch:start' : 'quick:torch'));
-  packBtn.addEventListener('click', () => EventBus.emit('quick:pack'));
+  torchBtn.addEventListener('click', () => EventBus.emit(targetingActive ? 'torch:start' : 'quick:torch', { anchor: torchBtn }));
+  packBtn.addEventListener('click', () => EventBus.emit('quick:pack', { anchor: packBtn }));
 
   let targetingActive = false;
   EventBus.on('targeting:changed', (t) => {
@@ -149,8 +149,23 @@ export function buildGameScreen(root, data) {
     logBox.replaceChildren(...messages.map((m, i) => el('div', i === messages.length - 1 ? 'new' : null, m)));
   });
 
+  // The HUD updates when the turn finishes playing (so health drops as the hits land).
+  let turnPlaying = false;
+  EventBus.on('turn:begin', () => { turnPlaying = true; });
+  EventBus.on('run:starting', () => { turnPlaying = false; });
+  EventBus.on('turn:end', () => { turnPlaying = false; if (latestState) renderHud(latestState); });
   EventBus.on('state:changed', (state) => {
     latestState = state;
+    if (!turnPlaying) renderHud(state);
+    const cell = getCell(state.grid, state.player.x, state.player.y);
+    descendBtn.disabled = state.terrain[cell].action !== 'descend';
+    // Torch opens the light menu whenever you hold or carry any light.
+    torchBtn.disabled = !targetingActive && ![...Object.values(state.player.equip), ...state.player.pack]
+      .some((it) => it && data.catalog.get(it.id)?.kind === 'light');
+    if (!state.dead) death.classList.add('hidden');
+  });
+
+  function renderHud(state) {
     const { player, run } = state;
     const h = text.hud;
     const [lo, hi] = player.stats.damage.map((d) => d + player.stats.upgrade);
@@ -162,13 +177,7 @@ export function buildGameScreen(root, data) {
       `${h.glow} ${player.glow}`, ammo !== null ? `${h.ammo} ${ammo}` : null, `${h.gold} ${player.gold}`, format(h.floorOf, { floor: run.floor, total: run.totalFloors }),
     ].filter(Boolean).join('  ');
     hud.classList.toggle('low', player.hp <= player.maxHp / 3);
-    const cell = getCell(state.grid, player.x, player.y);
-    descendBtn.disabled = state.terrain[cell].action !== 'descend';
-    // Torch opens the light menu whenever you hold or carry any light.
-    torchBtn.disabled = !targetingActive && ![...Object.values(player.equip), ...player.pack]
-      .some((it) => it && data.catalog.get(it.id)?.kind === 'light');
-    if (!state.dead) death.classList.add('hidden');
-  });
+  }
 
   // Result line with a Copy button (execCommand works in the Rool sandbox; the text is also selectable).
   function shareBlock(share) {

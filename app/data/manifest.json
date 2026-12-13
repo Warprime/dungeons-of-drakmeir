@@ -15,5 +15,6 @@
   "traps.json",
   "visuals.json",
   "magic.json",
-  "sprites.json"
+  "sprites.json",
+  "sounds.json"
 ]

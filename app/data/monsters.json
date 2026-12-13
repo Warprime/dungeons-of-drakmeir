@@ -50,7 +50,20 @@
     "armor": 0,
     "light": "neutral",
     "behavior": "melee",
-    "material": "flesh"
+    "material": "flesh",
+    "huntsWhenWounded": {
+      "below": 0.6,
+      "prey": [
+        "giant-rat",
+        "bat"
+      ]
+    },
+    "huntRadius": 5,
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "_huntNote": "Goblins only hunt to eat when wounded, and heal by eating (Eric, 2026-12-13)."
   },
   {
     "id": "goblin-torchbearer",
@@ -66,7 +79,20 @@
     "behavior": "melee",
     "carries": "small-torch",
     "dropsLightOnDeath": true,
-    "material": "flesh"
+    "material": "flesh",
+    "huntsWhenWounded": {
+      "below": 0.6,
+      "prey": [
+        "giant-rat",
+        "bat"
+      ]
+    },
+    "huntRadius": 5,
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "_huntNote": "Goblins only hunt to eat when wounded, and heal by eating (Eric, 2026-12-13)."
   },
   {
     "id": "goblin-slinger",
@@ -81,7 +107,20 @@
     "light": "neutral",
     "behavior": "ranged",
     "range": 5,
-    "material": "flesh"
+    "material": "flesh",
+    "huntsWhenWounded": {
+      "below": 0.6,
+      "prey": [
+        "giant-rat",
+        "bat"
+      ]
+    },
+    "huntRadius": 5,
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "_huntNote": "Goblins only hunt to eat when wounded, and heal by eating (Eric, 2026-12-13)."
   },
   {
     "id": "giant-spider",
@@ -107,7 +146,21 @@
       3
     ],
     "staysInHabitat": true,
-    "_staysNote": "Won't follow you into water, even when hunting (Eric, 2026-12-12). It can still web you from the shore."
+    "_staysNote": "Won't follow you into water, even when hunting (Eric, 2026-12-12). It can still web you from the shore.",
+    "hunts": [
+      "giant-rat",
+      "bat",
+      "goblin",
+      "goblin-torchbearer",
+      "goblin-slinger"
+    ],
+    "huntRadius": 5,
+    "webSense": 10,
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 1
+    },
+    "_huntNote": "Eats anything it can catch (Eric, 2026-12-13). Senses prey by vibration, so light doesn't matter; anything stuck in a web within webSense calls it."
   },
   {
     "id": "bear",
@@ -129,7 +182,10 @@
     "knockback": "immune",
     "asleep": true,
     "wakeNoiseRadius": 2,
-    "tier": "tough"
+    "tier": "tough",
+    "hunts": "any",
+    "huntRadius": 1,
+    "_huntNote": "Awake, it mauls whatever is next to it."
   },
   {
     "id": "glass-ooze",

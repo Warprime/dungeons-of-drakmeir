@@ -297,6 +297,14 @@ Further rules:
 
 ---
 
+### Feel and feedback (built 2026-12-13)
+- **Turn playback:** the game resolves a turn instantly (deterministic), then plays it back. Your action first, then each visible monster 0.2 s apart; anything off screen or in darkness happens at once. Acting again skips the rest. Log, health and damage numbers follow the playback. (`config.turnPlayback`)
+- **Damage numbers and effect words** (Stuck!/Webbed!, Burning, Bleeding, Eating, heals in green) float up and fade. Toggle in ☰ › Settings.
+- **Sound:** subtle generated sounds (no audio files): click, step, swing/hit, bite, hurt, bump, web stretch, shot, stairs, shriek. Recipes in `data/sounds.json`; toggle in Settings.
+- **Bumps:** attacks and blocked moves lunge toward the target and snap back; struggling in a web does the same and shows "Webbed!".
+- **Held overlay:** a cobweb over anyone webbed, a dashed ring for other holds.
+- **Quick menus:** Torch (set alight / put away / hold another light) and Pack (one-tap use of backpack items) open above their buttons.
+
 ## 13. Visual Style
 
 - **16×16 pixel tiles are the default.** An ASCII toggle is available.
