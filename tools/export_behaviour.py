@@ -131,7 +131,7 @@ def monsters_tab(ws):
             ", ".join(m.get("movement", ["walk"])), ", ".join(m.get("habitats", config["monsterHabitats"]["default"])),
             "yes" if m.get("staysInHabitat") else "no", senses_text(m), light_text(m),
             exceptions_text(m), group_text(m),
-            f"runs below {int(m['morale']['fleeBelow'] * 100)}% HP" if m.get("morale") else "—",
+            f"{int(m['morale']['breakChance'] * 100)}% to run per hit at or under {int(m['morale']['breakAt'] * 100)}% HP" if m.get("morale") else "—",
             id_list(m.get("diet")) if "diet" in m else "—",
             {"always": "always (scavenger)", "wounded": f"when wounded (below {int(config['hunting']['woundedBelow'] * 100)}% HP)"}.get(m.get("eatsCorpses"), "never"),
             f"{feed['turns']} turns, +{feed['healPerTurn']} HP/turn" if feed else "—",
