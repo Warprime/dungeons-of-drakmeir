@@ -280,6 +280,7 @@ export function createGame(data, runSeed) {
       dmg += m.bleeding.damagePerTurn;
       if (--m.bleeding.turns <= 0) delete m.bleeding;
     }
+    if (m.darkVision && --m.darkVision.turns <= 0) delete m.darkVision;
     if (m.regen) {
       m.hp = Math.min(m.maxHp, m.hp + m.regen.perTurn);
       if (--m.regen.turns <= 0) delete m.regen;
@@ -465,7 +466,9 @@ export function createGame(data, runSeed) {
     } else if (mode === 'zap') {
       shot = boltPath(state, data, x, y);
       const item = state.player.pack.find((i) => i.uid === uid);
-      if (item) affected = boltArea({ state, env }, catalog.get(item.id).def.element, shot.impact);
+      // Unknown wands only show the bolt's path, not what it will do.
+      const known = item && !(state.appearances.has(item.id) && !state.identified.has(item.id));
+      if (known) affected = boltArea({ state, env }, catalog.get(item.id).def.element, shot.impact);
     } else {
       if (!state.player.stats.ranged) return;
       shot = shotPath(state, x, y);

@@ -52,6 +52,19 @@
     "_note": "Drinking sets you alight. Thrown: full flame on the target tile, half flame on the 8 around it, for 2 turns; flammable tiles there catch fire normally."
   },
   {
+    "id": "potion-dark-vision",
+    "name": "Potion of Dark Vision",
+    "drink": {
+      "darkVision": 5,
+      "turns": 30
+    },
+    "throw": {
+      "giveDarkVision": 5,
+      "turns": 30
+    },
+    "_note": "Drink: see unlit tiles within 5 (grey) for 30 turns without making light. Thrown: creatures in a 3x3 area gain dark vision and can spot you in the dark."
+  },
+  {
     "id": "scroll-upgrade",
     "name": "Upgrade Scroll",
     "read": {

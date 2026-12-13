@@ -28,7 +28,7 @@ export function createInventoryScreen(container, data, catalog) {
     const def = entry.def;
     const s = t.stats;
     const bits = [];
-    if (isUnknown(state, catalog, item)) return t.unknownEffect;
+    if (isUnknown(state, catalog, item)) return entry.kind === 'wand' ? t.unknownWand : t.unknownEffect;
     if (entry.kind === 'ranged') {
       bits.push(format(s.damage, { lo: def.damage[0] + item.upgrade, hi: def.damage[1] + item.upgrade }));
       bits.push(format(s.hands, { hands: entry.hands }), format(s.range, { range: def.range }));

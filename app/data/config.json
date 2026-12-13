@@ -5,7 +5,7 @@
     "startingKit": [
       "short-sword",
       "cloth-padding",
-      "torch",
+      "large-torch",
       "potion-healing"
     ],
     "unarmedDamage": [
@@ -130,6 +130,43 @@
         "color": "#d04050"
       }
     ],
-    "_note": "Unknown potions get these looks, shuffled by the run's seed (same for everyone on a daily seed)."
+    "_note": "Unknown potions get these looks, shuffled by the run's seed (same for everyone on a daily seed).",
+    "wandLooks": {
+      "wand": [
+        "Ash",
+        "Oak",
+        "Pine",
+        "Birch",
+        "Willow"
+      ],
+      "staff": [
+        "Crystal",
+        "Ironwood",
+        "Bone",
+        "Obsidian",
+        "Rosewood"
+      ],
+      "_note": "Unknown wands use common woods, staffs rare materials; shuffled per seed."
+    },
+    "ringLooks": [
+      "Wood",
+      "Iron",
+      "Copper",
+      "Silver",
+      "Gold",
+      "Platinum",
+      "Obsidian",
+      "Bone"
+    ],
+    "amuletLooks": [
+      "Crystal",
+      "Signet",
+      "Ruby",
+      "Emerald",
+      "Sapphire",
+      "Diamond",
+      "Amber",
+      "Skull"
+    ]
   }
 }

@@ -1,8 +1,20 @@
 [
   {
-    "id": "torch",
-    "name": "Torch",
-    "glow": 4,
+    "id": "small-torch",
+    "name": "Small Torch",
+    "glow": 2,
+    "shape": "radial",
+    "slot": "hand",
+    "material": "wood",
+    "element": "fire",
+    "color": "#f0a040",
+    "droppedBurnTurns": 50,
+    "staysLitWhenDropped": true
+  },
+  {
+    "id": "large-torch",
+    "name": "Large Torch",
+    "glow": 3,
     "shape": "radial",
     "slot": "hand",
     "material": "wood",
@@ -14,11 +26,22 @@
   {
     "id": "lantern",
     "name": "Lantern",
+    "glow": 4,
+    "shape": "radial",
+    "slot": "hand",
+    "color": "#ffd890",
+    "staysLitWhenDropped": true,
+    "_note": "Brighter, but can't set things alight."
+  },
+  {
+    "id": "bullseye-lantern",
+    "name": "Bullseye Lantern",
     "glow": 5,
     "shape": "cone",
     "coneDegrees": 90,
     "slot": "hand",
-    "color": "#ffd890"
+    "color": "#ffd890",
+    "staysLitWhenDropped": true
   },
   {
     "id": "glowing-fungus",

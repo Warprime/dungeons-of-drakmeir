@@ -169,13 +169,13 @@
   },
   "travelStepMs": 130,
   "groundLights": {
-    "torch": {
-      "glyph": "(",
-      "color": "#f0a040"
-    },
     "glow-pool": {
       "glyph": "°",
       "color": "#e6f2a0"
+    },
+    "small-torch": {
+      "glyph": "(",
+      "color": "#f0a040"
     }
   },
   "states": {
@@ -282,5 +282,9 @@
     "stone": "#c8c0b0",
     "arrow": "#e0d0a0",
     "dotSize": 0.16
+  },
+  "darkVision": {
+    "brightness": 0.5,
+    "_note": "Tiles seen only through Dark Vision are drawn in grey at this brightness; lit tiles keep their color."
   }
 }

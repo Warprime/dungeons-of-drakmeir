@@ -36,14 +36,16 @@ export function zap(ctx, uid, x, y) {
   const item = state.player.pack.find((i) => i.uid === uid);
   const entry = item && catalog.get(item.id);
   if (entry?.kind !== 'wand') return false;
-  if (item.charges <= 0) { log(text.log.noCharges, { item: entry.name }); return false; }
+  if (item.charges <= 0) { log(text.log.noCharges, { item: itemName(ctx.catalog, item, state) }); return false; }
   const shot = boltPath(state, data, x, y);
   if (!shot.impact) return false;
   item.charges -= 1;
-  log(text.log.zap, { item: entry.name });
-  ctx.fx({ kind: def.element, path: shot.path, end: shot.impact });
+  const wasUnknown = state.appearances?.has(item.id) && !state.identified.has(item.id);
+  log(text.log.zap, { item: wasUnknown ? state.appearances.get(item.id).label : entry.name });
+  if (wasUnknown) { state.identified.add(item.id); log(text.log.identified, { item: entry.name }); }
 
   const def = entry.def;
+  ctx.fx({ kind: def.element, path: shot.path, end: shot.impact });
   const [ix, iy] = shot.impact;
   const target = monsterAt(state, ix, iy);
   const result = ctx.applyElement(def.element, ix, iy); // lightning: damages everyone in connected water

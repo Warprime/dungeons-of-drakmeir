@@ -114,7 +114,8 @@ export function runMonsterTurn(state, m, vision, def, rng) {
 
   // Big creatures sense you anywhere in their lair.
   const sees = vision.canSee(m.x, m.y, player.x, player.y, player.detection)
-    || (m.room && inRoom(m.room, player.x, player.y));
+    || (m.room && inRoom(m.room, player.x, player.y))
+    || (m.darkVision && dist <= m.darkVision.radius && vision.canSee(m.x, m.y, player.x, player.y, m.darkVision.radius));
   if (sees) {
     if (!m.aware) events.push({ type: 'notice', monster: m });
     m.aware = true;

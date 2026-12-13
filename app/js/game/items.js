@@ -30,8 +30,9 @@ export function newItem(factory, catalog, id, upgrade = 0) {
 // Is this a potion whose identity the player hasn't learned yet?
 export function isUnknown(state, catalog, item) {
   const entry = catalog.get(item.id);
-  return entry.kind === 'consumable' && entry.look !== 'scroll' && !entry.def.alwaysIdentified
-    && !!state?.appearances?.has(item.id) && !state.identified.has(item.id);
+  const identifiable = (entry.kind === 'consumable' && entry.look !== 'scroll' && !entry.def.alwaysIdentified)
+    || entry.kind === 'wand';
+  return identifiable && !!state?.appearances?.has(item.id) && !state.identified.has(item.id);
 }
 
 export function createItemFactory() {

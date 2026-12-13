@@ -60,7 +60,7 @@
     "armor": 0,
     "light": "carries-light",
     "behavior": "melee",
-    "carries": "torch",
+    "carries": "small-torch",
     "dropsLightOnDeath": true,
     "material": "flesh"
   },

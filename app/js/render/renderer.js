@@ -166,7 +166,14 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData) {
 
   // Visible tiles draw the remembered (dark) look first, then the lit look on top
   // at the light's brightness, so the edge of the light fades smoothly into darkness.
-  function drawTerrain(cell, px, py, visible, light, x, y) {
+  // Grey for things seen only through Dark Vision (no light on them).
+  function toGrey(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const g = Math.round(0.3 * ((n >> 16) & 255) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255));
+    return `rgb(${g},${g},${g})`;
+  }
+
+  function drawTerrain(cell, px, py, visible, light, x, y, grey = false) {
     let spr = spritesOn() ? sprites.terrain(cell, x, y) : null;
     // Glyph-only terrain (webs, stairs) sits on a floor sprite instead of a black square.
     const glyphOnFloor = !spr && spritesOn() && spriteData.glyphTerrainOnFloor && !visuals.terrain[cell]?.fill;
@@ -193,14 +200,14 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData) {
       ctx.fillRect(px + inset, py + inset, tile - inset * 2, tile - inset * 2);
       if (visible) {
         ctx.globalAlpha = light;
-        ctx.fillStyle = look.fill;
+        ctx.fillStyle = grey ? toGrey(look.fill) : look.fill;
         ctx.fillRect(px + inset, py + inset, tile - inset * 2, tile - inset * 2);
         ctx.globalAlpha = 1;
       }
     }
     if (look.glyph) {
       drawGlyph(look.glyph, look.memoryColor, px, py);
-      if (visible) drawGlyph(look.glyph, look.color, px, py, light);
+      if (visible) drawGlyph(look.glyph, grey ? toGrey(look.color) : look.color, px, py, light);
     }
   }
 
@@ -260,9 +267,10 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData) {
         if (!visible && !state.memory.has(k)) continue;
         const px = camera.originX + x * tile;
         const py = camera.originY + y * tile;
-        const light = visible ? brightness(x, y) : 0;
-        drawTerrain(getCell(grid, x, y), px, py, visible, light, x, y);
-        if (visible) tintTile(x, y, px, py, light);
+        const grey = visible && state.darkSeen?.has(k);
+        const light = grey ? visuals.darkVision.brightness : visible ? brightness(x, y) : 0;
+        drawTerrain(getCell(grid, x, y), px, py, visible, light, x, y, grey);
+        if (visible && !grey) tintTile(x, y, px, py, light);
         drawStates(x, y, px, py, visible);
       }
     }
@@ -297,6 +305,10 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData) {
   function drawLit(look, x, y, minBrightness = visuals.light.actorMinBrightness, dx = x, dy = y, spriteId = null) {
     const cell = lightAt(x, y);
     const lit = Math.max(minBrightness, cell?.brightness ?? 0);
+    if (state.darkSeen?.has(key(x, y))) { // seen only through Dark Vision
+      drawGlyph(look.glyph, toGrey(look.color), camera.originX + dx * tile, camera.originY + dy * tile, visuals.darkVision.brightness + 0.2);
+      return;
+    }
     const spr = spriteId && spritesOn() ? sprites.actor(spriteId) : null;
     if (spr) {
       sprites.drawShaded(ctx, spr, camera.originX + dx * tile, camera.originY + dy * tile, tile, tile,
@@ -325,7 +337,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData) {
   function drawItems() {
     for (const g of state.items) {
       const k = key(g.x, g.y);
-      const look = g.gold ? visuals.items.gold : visuals.items[itemKind(g.item)] ?? visuals.items.weapon;
+      const look = g.gold ? visuals.items.gold : g.ammo ? visuals.items.ammo : visuals.items[itemKind(g.item)] ?? visuals.items.weapon;
       if (state.visible.has(k)) drawLit(look, g.x, g.y);
       else if (state.memory.has(k)) drawGlyph(look.glyph, look.color, camera.originX + g.x * tile, camera.originY + g.y * tile, 0.3);
     }

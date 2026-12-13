@@ -118,8 +118,10 @@ Bows and crossbows are two-handed, so **no torch**: ranged characters rely on ma
 
 | Source | Glow | Shape | Slot |
 |---|---|---|---|
-| Torch | 4 | Radial | Off-hand |
-| Lantern | 5 | Cone (90°) | Off-hand |
+| Small Torch | 2 | Radial | Off-hand (sets things alight; goblins) |
+| Large Torch | 3 | Radial | Off-hand (sets things alight; **starting light**) |
+| Lantern | 4 | Radial | Off-hand (can't light fires) |
+| Bullseye Lantern | 5 | Cone (90°) | Off-hand (can't light fires) |
 | Magic item | +1 each | Radial | Any |
 | Glow potion (drink) | Set to 8 | Radial | — (20 turns) |
 | Glow potion (thrown) | 5 | Radial pool | — (30 turns) |
@@ -168,7 +170,8 @@ Phase 3: everything except Deep is walkable and makes you wet (conducts lightnin
 | Item | Values |
 |---|---|
 | Potion of Flame | Drink: you burn 3/turn for 3 turns (water puts you out). Throw: full flame on the target tile + half flame on the 8 around it, for 2 turns (fire damage and light scale with intensity: full 3/turn, half 2/turn); flammable tiles catch normally |
-| Scroll of Identify (new) | Identifies one unknown potion |
+| Scroll of Identify | Identifies one unknown potion, wand or staff |
+| Potion of Dark Vision | Drink: see unlit tiles within 5 (grey) for 30 turns. Throw: creatures in 3×3 gain Dark Vision for 30 turns |
 | Torch set down | An equipped torch can be put down and keeps burning (no burnout); dropping it on a flammable tile ignites it |
 | Glow potion thrown | Glowing mist, Glow 5 for 30 turns (dims as it fades) |
 | Wands (Fire / Frost / Lightning) | 3 charges, no recharge, range 7. Fire 6 + ignites; Frost 3 + freezes water + holds target 2 turns; Lightning 6 + electrifies connected water (including yours) |

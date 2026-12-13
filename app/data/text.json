@@ -98,7 +98,10 @@
     "monsterBurns": "The {monster} burns.",
     "putDownTorch": "You set your torch down. It keeps burning.",
     "identifiedScroll": "The scroll reveals: {item}.",
-    "torchIgnites": "Your torch sets the {target} alight!"
+    "torchIgnites": "Your torch sets the {target} alight!",
+    "darkVisionOn": "Your eyes adjust. The dark turns to grey.",
+    "darkVisionOff": "The grey fades back to black.",
+    "monsterDarkVision": "The {monster}'s eyes gleam in the dark."
   },
   "death": {
     "title": "You died",
@@ -197,7 +200,9 @@
       "damage": "{value} damage",
       "identify": "identifies an unknown potion",
       "centerIntensity": "full flame in the middle",
-      "ringIntensity": "half flame around it"
+      "ringIntensity": "half flame around it",
+      "darkVision": "see in the dark within {value} tiles",
+      "giveDarkVision": "lets creatures there see in the dark"
     },
     "drink": "Drink",
     "throw": "Throw",
@@ -210,10 +215,11 @@
     "charges": "{charges}/{max} charges",
     "rechargeNote": "recharges 1 every {turns} turns",
     "maxUpgrade": "That's already at the maximum.",
-    "chooseIdentify": "Choose a potion to identify.",
+    "chooseIdentify": "Choose an unknown item to identify.",
     "identifyBtn": "Identify",
-    "noUnknown": "You have no unknown potions.",
-    "putDown": "Put down"
+    "noUnknown": "You have nothing unidentified.",
+    "putDown": "Put down",
+    "unknownWand": "Unknown. Zap it to find out, or read a Scroll of Identify."
   },
   "unknownPotion": "{appearance} Potion",
   "ammoNames": {
@@ -238,5 +244,10 @@
   "share": {
     "win": "{dungeon} · {length} · {boss} slain · {gold} gold",
     "loss": "{dungeon} · {length} · died on floor {floor} · {gold} gold"
+  },
+  "unknownWand": "{material} {kind}",
+  "wandKinds": {
+    "wand": "Wand",
+    "staff": "Staff"
   }
 }

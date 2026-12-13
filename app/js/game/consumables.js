@@ -41,6 +41,7 @@ export function drink(ctx, uid) {
   if (d.healPerTurn) { p.conditions.regen = { perTurn: d.healPerTurn, turns: d.turns }; log(text.log.regen); }
   if (d.setGlow) { p.conditions.glow = { value: d.setGlow, turns: d.turns }; ctx.refreshStats(); log(text.log.glowUp); }
   if (d.burnSelf) { p.conditions.burning = { perTurn: d.burnSelf, turns: d.turns }; log(text.log.burnSelf); }
+  if (d.darkVision) { p.conditions.darkVision = { radius: d.darkVision, turns: d.turns }; log(text.log.darkVisionOn); }
   return true;
 }
 
@@ -83,6 +84,16 @@ export function throwItem(ctx, uid, x, y) {
   if (t.glow) {
     const lightDef = data.lightSources.find((l) => l.id === 'glow-pool');
     state.groundLights.push({ x: ix, y: iy, source: 'glow-pool', turnsLeft: t.turns, total: t.turns, glow: t.glow ?? lightDef.glow });
+  }
+  if (t.giveDarkVision) {
+    // The misuse: everything nearby can now see you in the dark.
+    for (const [dx, dy] of [[0, 0], ...DIRS_8]) {
+      const m = monsterAt(state, ix + dx, iy + dy);
+      if (m && !m.darkVision) {
+        m.darkVision = { radius: t.giveDarkVision, turns: t.turns };
+        log(text.log.monsterDarkVision, { monster: ctx.monsterDef(m).name });
+      }
+    }
   }
   if (t.fireBurst) {
     // Full flame where it lands, half flame around it. Flammable tiles catch fire properly.
@@ -134,6 +145,10 @@ export function tickPlayerConditions(ctx) {
     p.hp = Math.min(p.maxHp, p.hp + c.regen.perTurn);
     if (--c.regen.turns <= 0) delete c.regen;
   }
+  if (c.darkVision && --c.darkVision.turns <= 0) {
+    delete c.darkVision;
+    log(text.log.darkVisionOff);
+  }
   if (c.glow && --c.glow.turns <= 0) {
     delete c.glow;
     ctx.refreshStats();
@@ -165,6 +180,15 @@ export function assignAppearances(state, data, catalog, rng, text, format) {
     const look = looks[i % looks.length];
     state.appearances.set(id, { label: format(text.unknownPotion, { appearance: look.name }), color: look.color });
   });
+  // Wands get common woods, staffs rare materials.
+  const woods = data.config.identification.wandLooks;
+  for (const kind of ['wand', 'staff']) {
+    const pool = [...woods[kind]];
+    for (let i = pool.length - 1; i > 0; i--) { const j = rng.int(0, i); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    data.magic.items.filter((m) => m.kind === kind).forEach((m, i) => {
+      state.appearances.set(m.id, { label: format(text.unknownWand, { material: pool[i % pool.length], kind: text.wandKinds[kind] }) });
+    });
+  }
 }
 
 export { key };

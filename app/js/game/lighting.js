@@ -90,12 +90,16 @@ export function computeLightMap(sources, vision, config) {
 }
 
 // What the player can see: lit tiles in line of sight (up to viewDistance), plus adjacent tiles.
+// Dark Vision adds unlit tiles within its radius; those are recorded in state.darkSeen (drawn grey).
 export function computeVisible(state, vision, lightMap, config) {
   const { player } = state;
-  const sight = vision.visibleFrom(player.x, player.y, config.light.viewDistance);
+  const dv = player.conditions?.darkVision?.radius ?? 0;
+  const sight = vision.visibleFrom(player.x, player.y, Math.max(config.light.viewDistance, dv));
   const visible = new Map();
+  state.darkSeen = new Set();
   for (const [k, d] of sight) {
     if (lightMap.has(k) || d < 1.5) visible.set(k, d);
+    else if (dv && d <= dv + 0.5) { visible.set(k, d); state.darkSeen.add(k); }
   }
   return visible;
 }

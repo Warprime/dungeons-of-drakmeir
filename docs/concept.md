@@ -395,6 +395,37 @@ Barricades should stretch across gaps near where goblins are camped, not appear 
 - Which dungeons have camps, and how many per floor?
 - Do camps react as a group (one alarm wakes all)?
 
+### Light tiers (locked 2026-12-12)
+| Light | Glow | Notes |
+|---|---|---|
+| Small Torch | 2 | Can set things alight. Goblins carry these |
+| Large Torch | 3 | Can set things alight. **Player starts with one** |
+| Lantern | 4 | Brighter, **can't set things alight** |
+| Bullseye Lantern | 5, 90° beam | Works like the old beam lantern; can't set things alight |
+Monster Camps will add campfires later.
+
+### Dark Vision (built 2026-12-12)
+Not a light: tiles you can see only through Dark Vision are drawn **grey**; lit tiles keep their color, so colour still means "lit and exposed". Potion of Dark Vision: radius 5 for 30 turns; thrown, creatures in 3×3 gain Dark Vision and can spot you in the dark.
+
+### Identification looks (locked 2026-12-12)
+- **Wands** (common woods): Ash, Oak, Pine, Birch, Willow
+- **Staffs** (rare materials): Crystal, Ironwood, Bone, Obsidian, Rosewood
+- **Rings:** Wood, Iron, Copper, Silver, Gold, Platinum, Obsidian, Bone
+- **Amulets:** Crystal, Signet, Ruby, Emerald, Sapphire, Diamond, Amber, Skull
+Wands and staffs are unknown until zapped or identified; unknown wands show only the bolt's path when aiming.
+
+### Wand / ring / amulet effects (proposal, not built)
+**Wands & staffs:** Fire, Frost, Lightning (built) · Light (glowing pool at target) · Force (knocks the target back 3, slams) · Webbing (holds target 3 turns) · Blinking (teleport to target tile) · Darkness (snuffs all light in 3×3, including carried torches) · Digging (tunnels through rock; staff only)
+**Rings:** Dark Vision (radius 3) · Light (+1 Glow) · Shadows (−2 Noise) · Fire Ward · Frost Ward · Storm Ward (resistances) · Regeneration (slow healing) · Protection (+1 Armor)
+**Amulets:** Life (+10 max HP) · Warding (+2 Armor) · the Deep (walk in deep water) · Embers (immune to burning) · Fortune (+25% gold) · Vigilance (reveals traps within 3) · Second Wind (one emergency heal) · Starlight (Dark Vision 3 + Glow 1)
+Curses attach as drawbacks (e.g. Ring of Light that also adds +2 Noise).
+
+### Chests & chest traps (proposal, not built)
+- **Chests:** bump to open; hold 1–3 items/gold, better than floor loot. Some are Mimics.
+- **Trapped chests** (goblin-made): needle (damage), gas puff (poison cloud), flame burst, alarm (wakes nearby monsters).
+- **Detecting:** Search while adjacent reveals the trap; a brightly lit chest shows a visible tell on inspect (made traps are crude), consistent with the trap rules.
+- **Dealing with it (no dice):** a detected trap can be **disarmed** (always works, takes 3 turns, and the noise may wake things), or **triggered from a distance** — spear reach, a thrown item, a sling stone, or burning it (which also destroys scrolls inside). An undetected trap goes off when you open it.
+
 ## 18. Open Questions
 
 1. iOS probe (Rool iOS app). Android and desktop are done.

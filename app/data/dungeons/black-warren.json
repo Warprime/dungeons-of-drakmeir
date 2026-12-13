@@ -244,16 +244,6 @@
       "minFloor": 1
     },
     {
-      "id": "lantern",
-      "weight": 3,
-      "minFloor": 1
-    },
-    {
-      "id": "torch",
-      "weight": 3,
-      "minFloor": 1
-    },
-    {
       "id": "potion-healing",
       "weight": 8,
       "minFloor": 1
@@ -326,6 +316,31 @@
     {
       "id": "scroll-identify",
       "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "small-torch",
+      "weight": 3,
+      "minFloor": 1
+    },
+    {
+      "id": "large-torch",
+      "weight": 2,
+      "minFloor": 1
+    },
+    {
+      "id": "lantern",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "bullseye-lantern",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "potion-dark-vision",
+      "weight": 4,
       "minFloor": 1
     }
   ],
