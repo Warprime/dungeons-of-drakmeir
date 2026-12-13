@@ -167,7 +167,7 @@
     "movement": [
       "walk"
     ],
-    "_note": "Hunt rats and bats only when wounded, to eat (Eric). Break and run below 25% health."
+    "_note": "Hunt rats and bats only when wounded, to eat (Eric). Each hit that leaves them at half health or less: 50% chance to break and run."
   },
   {
     "id": "goblin-torchbearer",
@@ -207,7 +207,7 @@
     "movement": [
       "walk"
     ],
-    "_note": "Hunt rats and bats only when wounded, to eat (Eric). Break and run below 25% health."
+    "_note": "Hunt rats and bats only when wounded, to eat (Eric). Each hit that leaves them at half health or less: 50% chance to break and run."
   },
   {
     "id": "goblin-slinger",
@@ -246,7 +246,7 @@
     "movement": [
       "walk"
     ],
-    "_note": "Hunt rats and bats only when wounded, to eat (Eric). Break and run below 25% health."
+    "_note": "Hunt rats and bats only when wounded, to eat (Eric). Each hit that leaves them at half health or less: 50% chance to break and run."
   },
   {
     "id": "giant-spider",

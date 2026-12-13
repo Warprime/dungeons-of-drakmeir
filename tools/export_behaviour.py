@@ -198,9 +198,9 @@ def rules_tab(ws):
     rules = [
         ("Fighting back", "Anything attacked fights back, chasing its attacker up to the fight-back range."),
         ("Leaders", "A leader's orders are absolute: followers fight what it fights, even ones that normally flee. Only fear (magic, abilities) breaks it. When the leader dies its followers rout."),
-        ("Morale", "Some monsters break and run when badly hurt, unless a leader holds them."),
+        ("Morale", "Each hit that leaves a monster with morale at or under its break line (goblins: half health) gives a seeded chance (goblins: 50%) to break and run. A leader holds them."),
         ("Defends", "When something attacks a monster, nearby monsters that 'defend' it make the attacker their foe."),
-        ("Flyers", "Flying monsters pass over webs, water and floor traps."),
+        ("Flyers", "Flying monsters pass over water, floor traps and webs in the open. A web next to a wall is strung high enough to catch them."),
         ("Combined creatures (planned)", "A rider and mount share health; at a threshold the weaker dies, leaving a body, and the other carries on (Eric)."),
         ("Nearest target", "A hunter goes for whichever is nearer: its prey, a body it wants, or you."),
         ("Feeding", "After a kill or reaching a body, a monster eats for its feeding turns and heals. It won't chase you while eating, but still bites if you're next to it."),
@@ -211,7 +211,7 @@ def rules_tab(ws):
         ("Goblin traps", "Goblins know where their traps are and walk around them. Everything else can be lured onto them."),
         ("Throw rock", f"Monsters within {config['throwRock']['noiseRadius']} tiles of where a rock lands, that aren't already after you, come to look (sleepers wake)."),
         ("Bodies", "Dead things leave a body unless they're slimes, fell through a sinkhole, or were eaten on the spot."),
-        ("Bosses", "Any monster can be a dungeon's boss: the dungeon file picks the monster and its lair. The Black Warren's boss is a Troll."),
+        ("Bosses", "Any monster can be a dungeon's boss: the dungeon file picks the monster and its lair. The Black Warren's boss is the Troll Chieftain."),
         ("Kills by monsters", "Give you nothing. Carried torches drop where they fall."),
     ]
     table(ws, ["Rule", "How it works"], rules, [18, 100])
@@ -226,7 +226,7 @@ def main():
         "Dungeons of Drakmeir — Monster Behaviour",
         f"Generated from the game data on {datetime.date.today().isoformat()} (game v{config['version']}).",
         "",
-        "This sheet mirrors app/data/monsters.json, bosses.json and the dungeon file. The game reads the JSON, not this sheet.",
+        "This sheet mirrors app/data/monsters.json, factions.json and the dungeon file. The game reads the JSON, not this sheet.",
         "To change a behaviour: edit it here (or add a comment), then ask Claude to sync the sheet into the game.",
         "Claude regenerates the sheet after changing monsters, so it stays current.",
         "",
