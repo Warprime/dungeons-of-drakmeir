@@ -1,5 +1,5 @@
 {
-  "_note": "How monsters treat each other (docs/creatures.md §3c). A monster's stance toward something is decided in this order: status effect (fear) > its leader's orders > morale (badly hurt) > the monster's own 'stances' exceptions > this faction grid > the size default. Missing grid entries mean 'ignores'.",
+  "_note": "How monsters treat each other (docs/creatures.md §3c). A monster's stance toward something is decided in this order: status effect (fear) > its leader's orders > morale (each hit at half health or less: 50% to break, Eric) > the monster's own 'stances' exceptions > this faction grid > the size default. Missing grid entries mean 'ignores'.",
   "stances": {
     "hunts": "Seeks it out and attacks when it's within sight range.",
     "huntsWounded": "Hunts it only when below the wounded threshold, to eat and heal.",

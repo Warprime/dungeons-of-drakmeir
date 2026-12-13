@@ -5,13 +5,13 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.8.1';
-import { findPath } from './pathing.js?v=0.8.1';
-import { canEnter, isDangerous } from './movement.js?v=0.8.1';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.8.1';
-import { trapAt } from './traps.js?v=0.8.1';
-import { feed, findFood } from './hunting.js?v=0.8.1';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.8.1';
+import { key, DIRS_8, getCell } from './grid.js?v=0.8.2';
+import { findPath } from './pathing.js?v=0.8.2';
+import { canEnter, isDangerous } from './movement.js?v=0.8.2';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.8.2';
+import { trapAt } from './traps.js?v=0.8.2';
+import { feed, findFood } from './hunting.js?v=0.8.2';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.8.2';
 
 const isPassable = canEnter;
 
@@ -244,7 +244,11 @@ export function runMonsterTurn(state, m, vision, def, rng) {
   }
 
   // 3. Morale: badly hurt, it breaks and runs from whatever threatens it.
-  if (def.morale && m.hp < m.maxHp * def.morale.fleeBelow) {
+  // Each time it has been hurt down to the line or below, it rolls (seeded) to break; once broken it stays broken.
+  if (def.morale && !m.routed && m.hp < (m.moraleHp ?? m.maxHp) && m.hp <= m.maxHp * def.morale.breakAt
+    && rng.chance(def.morale.breakChance)) m.broken = true;
+  if (def.morale) m.moraleHp = m.hp;
+  if (m.broken) {
     const threat = seen.filter(({ c }) => c === PLAYER || m.foe === c.id || isHostile(stanceToward(state, c, m)))
       .sort((a, b) => a.d - b.d)[0];
     if (threat) {

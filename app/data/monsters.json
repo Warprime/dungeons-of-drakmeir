@@ -157,7 +157,9 @@
     "faction": "beastkin",
     "sizeClass": "small",
     "morale": {
-      "fleeBelow": 0.25
+      "breakAt": 0.5,
+      "breakChance": 0.5,
+      "_note": "Each hit that leaves it at or under breakAt of max HP: breakChance to break and run (seeded roll). Eric 2026-12-13."
     },
     "senses": {
       "sight": 5
@@ -195,7 +197,9 @@
     "faction": "beastkin",
     "sizeClass": "small",
     "morale": {
-      "fleeBelow": 0.25
+      "breakAt": 0.5,
+      "breakChance": 0.5,
+      "_note": "Each hit that leaves it at or under breakAt of max HP: breakChance to break and run (seeded roll). Eric 2026-12-13."
     },
     "senses": {
       "sight": 5
@@ -232,7 +236,9 @@
     "faction": "beastkin",
     "sizeClass": "small",
     "morale": {
-      "fleeBelow": 0.25
+      "breakAt": 0.5,
+      "breakChance": 0.5,
+      "_note": "Each hit that leaves it at or under breakAt of max HP: breakChance to break and run (seeded roll). Eric 2026-12-13."
     },
     "senses": {
       "sight": 5

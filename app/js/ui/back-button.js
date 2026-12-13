@@ -2,7 +2,7 @@
 // overlay instead of leaving the game. We add a history entry when an overlay opens and
 // listen for it being popped. If the host app ignores history, this simply does nothing.
 
-import { EventBus } from '../core/event-bus.js?v=0.8.1';
+import { EventBus } from '../core/event-bus.js?v=0.8.2';
 
 export function installBackButton() {
   let pushed = false;
