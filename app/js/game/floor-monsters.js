@@ -6,6 +6,7 @@ import { getCell, setCell, key, DIRS_8 } from './grid.js';
 function makeMonster(def, id, x, y, habitats) {
   return {
     habitats: def.habitats ?? habitats,
+    staysInHabitat: !!def.staysInHabitat,
     tier: def.tier ?? null,
     id, type: def.id, x, y,
     hp: def.hp, maxHp: def.hp,

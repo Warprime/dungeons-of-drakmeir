@@ -48,11 +48,20 @@ function moveTo(state, m, x, y) {
 function stepToward(state, m, tx, ty) {
   if (sizeOf(m) > 1) { stepBig(state, m, tx, ty); return; }
   const isGoal = (x, y) => x === tx && y === ty;
-  const open = (x, y) => canEnter(state, x, y) && (isGoal(x, y) || fits(state, m, x, y));
+  // Some creatures never leave their habitat, even on the hunt (spiders won't cross water).
+  const home = (x, y) => !m.staysInHabitat || m.habitats.includes(state.terrain[getCell(state.grid, x, y)]?.habitat ?? 'land');
+  const open = (x, y) => canEnter(state, x, y) && (isGoal(x, y) || fits(state, m, x, y)) && home(x, y);
   // Prefer a route around fire (and, for goblins, their own traps); walk through only if there is no other way.
   const avoid = (x, y) => isDangerous(state, x, y) || (m.knowsTraps && !!trapAt(state, x, y));
   let path = findPath(m.x, m.y, tx, ty, (x, y) => open(x, y) && !avoid(x, y));
   if (!path.length) path = findPath(m.x, m.y, tx, ty, open);
+  if (!path.length && m.staysInHabitat) { // can't reach you: come as close as it can and wait at the edge
+    const closer = DIRS_8.map(([dx, dy]) => [m.x + dx, m.y + dy])
+      .filter(([x, y]) => open(x, y) && distanceTo({ ...m, x, y }, tx, ty) < distanceTo(m, tx, ty))
+      .sort((a, b) => distanceTo({ ...m, x: a[0], y: a[1] }, tx, ty) - distanceTo({ ...m, x: b[0], y: b[1] }, tx, ty));
+    if (closer.length) moveTo(state, m, closer[0][0], closer[0][1]);
+    return;
+  }
   if (!path.length) return;
   const [nx, ny] = path[0];
   if (fits(state, m, nx, ny)) moveTo(state, m, nx, ny);

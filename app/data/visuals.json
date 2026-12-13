@@ -368,8 +368,8 @@
   "actorTiers": {
     "_note": "Tough monsters and bosses get a bold letter with a thick outline, so they stand apart from common ones by shape, not just color (Eric is shade-blind). Tier comes from monsters.json/bosses.json 'tier'.",
     "tough": {
-      "outline": "#ff4a3a",
-      "outlineWidth": 0.07,
+      "outline": "#e8d58c",
+      "outlineWidth": 0.05,
       "bold": true
     },
     "boss": {

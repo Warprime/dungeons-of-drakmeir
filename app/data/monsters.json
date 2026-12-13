@@ -105,7 +105,9 @@
     "websAroundLair": [
       2,
       3
-    ]
+    ],
+    "staysInHabitat": true,
+    "_staysNote": "Won't follow you into water, even when hunting (Eric, 2026-12-12). It can still web you from the shore."
   },
   {
     "id": "bear",
