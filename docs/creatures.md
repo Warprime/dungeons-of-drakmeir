@@ -292,4 +292,34 @@ Original creatures make Drakmeir its own. These are starting points only.
 
 ### v0.8.1 changes
 - **Webs vs flyers:** flyers still pass over webs in open floor, but a web next to a wall (orthogonally) is strung high enough to catch them (`terrain.web.catchesFlyersNearWalls`). Bats still skip floor traps.
-- **Troll split:** `troll` is now a regular monster (20 HP, 4–7 dmg, regen 2/turn, tier tough) usable in any dungeon. The Black Warren boss is `troll-chieftain` (the old 36 HP / 5–9 boss stats, tier boss). It will get a generated name once the name generator is ported.
+- **Troll:** `troll` is a regular monster (20 HP, 4–7 dmg, regen 2/turn) usable in any dungeon. (v0.9.0 replaced the separate Troll Chieftain with promotion, §3d.)
+
+## 3d. Promoted monsters: champions, uniques, bosses (v0.9.0)
+
+Eric (2026-12-13): no hand-crafting hundreds of bosses. Any monster can be **promoted**. Data: `app/data/promotions.json` (tiers, traits), `app/data/names.json` (names, titles), the dungeon file's `promotions` block (how often) and `boss` block (which monster is the boss).
+
+**Tiers** (Claude's starting numbers):
+| Tier | Stats | Traits | Name | Look |
+|---|---|---|---|---|
+| Champion | ×1.4 HP, ×1.2 damage | 1 | "{Trait} {Monster}" (Brutal Goblin) | tough outline |
+| Unique | ×1.8 HP, ×1.25 damage, +1 armor | 2 | generated (Old Gnasher) | boss outline |
+| Boss | ×1.8 HP, ×1.25 damage, ×1.5 regeneration | 1 (never Hulking) | generated + title (Vorrak Bone-Cracker, Troll Chieftain) | boss outline |
+
+A Troll boss works out to the old boss: 36 HP, 5–9, regen 3.
+
+**How often (Black Warren):** each monster 6% to be a champion (floor 1+); each floor 35% for one unique (floor 2+). Never tiny monsters (rats, bats) or mimics. Tested over 60 seeds: about half a champion per floor, a unique on about a third of floors from floor 2.
+
+**Traits (first set, Eric approved):** Brutal (+2 damage), Armored (+2 armor), Hulking (×1.5 HP), Regenerating (1/turn, fire stops it), Packmaster (leads its own faction, its size or smaller; they rout when it dies), Keen-Sensed (+3 sight), Unyielding (never breaks; only monsters with morale), Life Drain (heals half the damage it deals), Sneaky (unseen in poor light, like the Glass Ooze). Later (need new systems): Shaman, Spellcaster, Necromancer, Swift, Venomous.
+
+**Names:** one naming *style* per faction, shared by its monsters (`names.json byFaction`), with `byMonster` overrides and `monsterWords` for a few extra words where one monster needs flavour (bats).
+- Goblins (beastkin): Eric's Impossible Codex Goblin race, with its silliness epithets ("Zik Beet-Cracker").
+- Trolls (giants): Impossible Codex Ogre race with deeds ("Murbuk Marrow-Smasher"). Eric approved.
+- Beasts: two words, Eric's pattern (Old/Grey/Black/Great + Claw/Gnasher/Fang/Scar).
+- Vermin: Eric's words (Skitter, Rot, Plague, Tail), joined ("Plaguetail") or "Old Skitter".
+- Insects: "Silk Weaver", "Many-Eyed Mother".
+- Slimes and horrors: "The Quiet Hunger", "The Weeping Mouth" (proper names: logs drop "the" in front of them).
+- Race data is imported by `tools/import_names.py` from the impossiblecodex repo; the port of the generator (`app/js/game/names.js`) rolls on the seeded RNG, so a daily seed gives everyone the same boss. Three-in-a-row letters are tidied ("Broggga" → "Brogga"; the Codex generator can still produce these).
+
+**Titles** (bosses only): byMonster (Troll Chieftain, Goblin Warlord, Brood Mother, Lord of Rats, Lord of the Den), byFaction (Hunger Below, Thing in the Dark), default "{monster} Lord". Entering the lair: "This is the lair of {name}, {title}." The share line names it.
+
+**Code:** `promotion.js` builds a boosted copy of the monster's data in `m.def`; `monsterDef(m)` in game.js returns it, so logs, attacks and behaviour all use it. Rolls use their own stream (`${seed}:promote:${floor}`), so floor layouts don't change.

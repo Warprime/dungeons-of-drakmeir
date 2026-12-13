@@ -155,7 +155,9 @@
     "monsterEats": "The {monster} feeds on the {corpse} body.",
     "corpsesAhead": "",
     "monsterFlees": "The {monster} breaks and runs!",
-    "followersRout": "With the {leader} dead, its followers scatter!"
+    "followersRout": "With the {leader} dead, its followers scatter!",
+    "lifeDrain": "The {monster} drains life (+{amount}).",
+    "bossNamed": "This is the lair of {name}."
   },
   "death": {
     "title": "You died",
@@ -206,7 +208,8 @@
     },
     "chest": "Move into it to open.",
     "chestTrapped": "Trapped: {trap}. Move into it to disarm ({turns} turns), or set it off from a distance.",
-    "corpse": "{monster} body"
+    "corpse": "{monster} body",
+    "promoted": "{tier}: {traits}"
   },
   "inventory": {
     "title": "Pack",

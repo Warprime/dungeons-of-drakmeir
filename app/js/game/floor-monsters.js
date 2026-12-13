@@ -1,7 +1,7 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.8.2';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.9.0';
 
 function makeMonster(def, id, x, y, habitats) {
   return {
@@ -139,7 +139,7 @@ export function buildLair(data, rng, grid, cx, cy) {
   }
   const troll = makeMonster(boss, 'boss', bx, by, data.config.monsterHabitats.default);
   if (setup.roomBound) troll.room = room;
-  troll.tier = setup.tier ?? troll.tier;
+  troll.promoteTo = setup.tier ?? 'boss'; // promotion.js turns it into a named boss
   troll.boss = true;
   return { room, boss: troll };
 }

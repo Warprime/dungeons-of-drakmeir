@@ -10,7 +10,7 @@
 //      hunters. Size rules never change how anything treats the player.
 // state.rules = { factions, defs, woundedBelow } is set by game.js at the start of a run.
 
-import { distanceTo } from './creatures.js?v=0.8.2';
+import { distanceTo } from './creatures.js?v=0.9.0';
 
 export const PLAYER = 'player';
 const HOSTILE = new Set(['hunts', 'huntsWounded', 'attacksAdjacent', 'ambush']);
@@ -24,7 +24,7 @@ export function initRules(state, data) {
   };
 }
 
-const defOf = (state, m) => state.rules.defs.get(m.type);
+const defOf = (state, m) => m.def ?? state.rules.defs.get(m.type);
 const sizeRank = (state, cls) => state.rules.factions.sizeClasses.indexOf(cls ?? 'medium');
 
 // Who something is, for stance lookups: { id, faction, size }.

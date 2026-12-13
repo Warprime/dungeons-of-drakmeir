@@ -459,34 +459,5 @@
     ],
     "_note": "A regular troll for any dungeon (Eric: a normal troll should be less than the boss). Regenerates unless burned.",
     "tier": "tough"
-  },
-  {
-    "id": "troll-chieftain",
-    "name": "Troll Chieftain",
-    "family": "giants",
-    "hp": 36,
-    "damage": [
-      5,
-      9
-    ],
-    "armor": 1,
-    "regeneration": {
-      "perTurn": 3,
-      "suppressedBy": "fire",
-      "suppressTurns": 5
-    },
-    "material": "flesh",
-    "knockback": "immune",
-    "faction": "giants",
-    "sizeClass": "large",
-    "behavior": "melee",
-    "habitats": [
-      "land"
-    ],
-    "movement": [
-      "walk"
-    ],
-    "_note": "The Black Warren's boss (old boss stats). Will get a generated name (Eric's name generator) once that's ported.",
-    "tier": "boss"
   }
 ]

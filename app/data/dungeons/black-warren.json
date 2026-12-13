@@ -25,7 +25,7 @@
     "gloomcrawler"
   ],
   "boss": {
-    "monster": "troll-chieftain",
+    "monster": "troll",
     "tier": "boss",
     "roomBound": true,
     "lair": {
@@ -459,5 +459,23 @@
     "minDistanceFromStart": 4,
     "nookChance": 0.7,
     "_nookNote": "Chance to tuck a chest into a nook (3+ walls around it) when one exists."
+  },
+  "promotions": {
+    "_note": "How often promoted monsters appear on this dungeon's floors (promotions.json has the tiers). The boss is promoted by the 'boss' block.",
+    "exclude": [
+      "mimic"
+    ],
+    "excludeSizes": [
+      "tiny"
+    ],
+    "champion": {
+      "chance": 0.06,
+      "minFloor": 1
+    },
+    "unique": {
+      "chancePerFloor": 0.35,
+      "minFloor": 2,
+      "maxPerFloor": 1
+    }
   }
 }

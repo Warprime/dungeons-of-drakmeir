@@ -2,31 +2,32 @@
 // emits 'state:changed', 'log', 'travel:interrupt', 'player:died'.
 // Every accepted player command is recorded in state.run.commands (replays / leaderboard checks later).
 
-import { EventBus } from '../core/event-bus.js?v=0.8.2';
-import { createRng, hashString } from '../core/rng.js?v=0.8.2';
-import { format } from '../util/format.js?v=0.8.2';
-import { generateFloor } from './floor-gen.js?v=0.8.2';
-import { createVision } from './vision.js?v=0.8.2';
-import { rollDamage, applyArmor } from './combat.js?v=0.8.2';
-import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.8.2';
-import { tilesOf, isVisible, distanceTo, removeDead } from './creatures.js?v=0.8.2';
-import { getCell, key } from './grid.js?v=0.8.2';
-import { line } from './projectiles.js?v=0.8.2';
-import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.8.2';
-import { createEnvironment } from './environment.js?v=0.8.2';
-import { chebyshev } from './grid.js?v=0.8.2';
-import { buildCatalog, createItemFactory, newItem } from './items.js?v=0.8.2';
-import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.8.2';
-import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.8.2';
-import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.8.2';
-import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.8.2';
-import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js?v=0.8.2';
-import { moveIntoChest, burnChests } from './chests.js?v=0.8.2';
-import { snapshot, encode } from './save-code.js?v=0.8.2';
-import { createBeats } from './turn-beats.js?v=0.8.2';
-import { initRules } from './behaviour.js?v=0.8.2';
-import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js?v=0.8.2';
-import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js?v=0.8.2';
+import { EventBus } from '../core/event-bus.js?v=0.9.0';
+import { createRng, hashString } from '../core/rng.js?v=0.9.0';
+import { format } from '../util/format.js?v=0.9.0';
+import { generateFloor } from './floor-gen.js?v=0.9.0';
+import { createVision } from './vision.js?v=0.9.0';
+import { rollDamage, applyArmor } from './combat.js?v=0.9.0';
+import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.9.0';
+import { tilesOf, isVisible, distanceTo, removeDead } from './creatures.js?v=0.9.0';
+import { getCell, key } from './grid.js?v=0.9.0';
+import { line } from './projectiles.js?v=0.9.0';
+import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.9.0';
+import { createEnvironment } from './environment.js?v=0.9.0';
+import { chebyshev } from './grid.js?v=0.9.0';
+import { buildCatalog, createItemFactory, newItem } from './items.js?v=0.9.0';
+import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.9.0';
+import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.9.0';
+import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.9.0';
+import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.9.0';
+import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js?v=0.9.0';
+import { moveIntoChest, burnChests } from './chests.js?v=0.9.0';
+import { snapshot, encode } from './save-code.js?v=0.9.0';
+import { createBeats } from './turn-beats.js?v=0.9.0';
+import { initRules } from './behaviour.js?v=0.9.0';
+import { promoteFloor, fullName } from './promotion.js?v=0.9.0';
+import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js?v=0.9.0';
+import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js?v=0.9.0';
 
 export function createGame(data) {
   let runSeed = 0;
@@ -47,7 +48,9 @@ export function createGame(data) {
   const show = (event, payload) => beats.present(event, payload);
   const sound = (name) => show('sfx', { name });
   const log = (template, values) => show('log', format(template, values));
-  const monsterDef = (m) => data.monsters.find((d) => d.id === m.type);
+  // Promoted monsters (champions, uniques, bosses) carry their own boosted copy in m.def.
+  const monsterDef = (m) => m.def ?? data.monsters.find((d) => d.id === m.type);
+  const promoCtx = { monsters: data.monsters, names: data.names, promotions: data.promotions, factions: data.factions };
 
   function refreshStats() {
     const p = state.player;
@@ -116,7 +119,12 @@ export function createGame(data) {
     if (state.lair && !state.lairAnnounced) {
       const { x, y } = state.player;
       const r = state.lair;
-      if (x >= r.x0 - 2 && x <= r.x1 + 2 && y >= r.y0 - 2 && y <= r.y1 + 2) { state.lairAnnounced = true; log(text.log.bossRoom); }
+      if (x >= r.x0 - 2 && x <= r.x1 + 2 && y >= r.y0 - 2 && y <= r.y1 + 2) {
+        state.lairAnnounced = true;
+        log(text.log.bossRoom);
+        const boss = state.monsters.find((m) => m.boss && m.hp > 0 && m.promo?.name);
+        if (boss) log(text.log.bossNamed, { name: fullName(boss, monsterDef(boss)) });
+      }
     }
     updateKnockbackPreview();
     if (revealByLight(ctx())) EventBus.emit('travel:interrupt');
@@ -141,6 +149,7 @@ export function createGame(data) {
     state.lairAnnounced = false;
     state.grid = floor.grid;
     state.monsters = floor.monsters;
+    promoteFloor(promoCtx, dungeon, state.monsters, createRng(hashString(`${runSeed}:promote:${number}`)), number);
     for (const m of state.monsters) m.knowsTraps = knowsTraps(data, monsterDef(m));
     state.traps = floor.traps ?? [];
     state.gasVents = floor.gasVents ?? [];
@@ -230,7 +239,7 @@ export function createGame(data) {
     monster.hp = 0;
     log(template, { target: def.name, monster: def.name });
     dropCarriedLight(monster, def);
-    if (monster.boss) { state.won = true; state.bossName = def.name; }
+    if (monster.boss) { state.won = true; state.bossName = fullName(monster, def); }
   }
 
   // Fire damage stops regeneration (the Troll) for a while.
@@ -318,6 +327,14 @@ export function createGame(data) {
   // Lunge animation for attacks and blocked moves (cosmetic only).
   const bump = (id, fromX, fromY, toX, toY) => show('fx:bump', { id, dx: Math.sign(toX - fromX), dy: Math.sign(toY - fromY) });
 
+  // Life Drain trait: heals part of the damage it deals.
+  function drainLife(monster, def, dealt) {
+    if (!def.lifeDrain || dealt <= 0 || monster.hp >= monster.maxHp) return;
+    const amount = Math.min(monster.maxHp - monster.hp, Math.max(1, Math.round(dealt * def.lifeDrain)));
+    monster.hp += amount;
+    if (isVisible(state, monster)) log(text.log.lifeDrain, { monster: def.name, amount });
+  }
+
   function monsterAttacks(monster, ranged = false) {
     const def = monsterDef(monster);
     if (!ranged) { bump(monster.id, monster.x, monster.y, state.player.x, state.player.y); sound('bite'); }
@@ -325,6 +342,7 @@ export function createGame(data) {
     const taken = applyArmor(raw, state.player.stats.armor, config.combat.minDamageTaken);
     log(ranged ? text.log.slingHits : text.log.monsterHits, { attacker: def.name, monster: def.name, damage: taken });
     damagePlayer(taken, def.name);
+    drainLife(monster, def, taken);
     if (ranged) return;
     // On-hit effects.
     if (def.paralyzeTurns && !monster.cooldown) {
@@ -452,6 +470,7 @@ export function createGame(data) {
     target.attackedBy = attacker.id; // its friends may join in (stance: defends)
     target.attackedTurn = state.run.turn;
     target.asleep = false;
+    drainLife(attacker, def, damage);
     const seen = isVisible(state, attacker) || isVisible(state, target);
     if (seen) { bump(attacker.id, attacker.x, attacker.y, target.x, target.y); sound('bite'); }
     if (target.hp > 0) {
@@ -650,7 +669,7 @@ export function createGame(data) {
       updateVisibility();
     }
     // A leader died this turn: its followers scatter.
-    for (const type of state.routs ?? []) log(text.log.followersRout, { leader: monsterDef({ type }).name });
+    for (const r of state.routs ?? []) log(text.log.followersRout, { leader: r.name ?? monsterDef({ type: r.type }).name });
     state.routs = [];
     beats.announceMoves();
     EventBus.emit('state:changed', state);

@@ -1,0 +1,123 @@
+{
+  "_note": "Promoted monsters (docs/creatures.md §3d): any monster can become a champion, unique or boss. A tier multiplies its stats and gives it random traits; uniques and bosses get a generated name (names.json). All rolls use the seeded promotion stream, so a daily seed gives everyone the same ones. Values are Claude's starting point (Eric delegated numbers).",
+  "tiers": {
+    "champion": {
+      "label": "Champion",
+      "look": "tough",
+      "hpMult": 1.4,
+      "damageMult": 1.2,
+      "traits": 1,
+      "named": false,
+      "_note": "Named for its trait: 'Brutal Goblin'."
+    },
+    "unique": {
+      "label": "Unique",
+      "look": "boss",
+      "hpMult": 1.8,
+      "damageMult": 1.25,
+      "armorBonus": 1,
+      "traits": 2,
+      "named": true
+    },
+    "boss": {
+      "label": "Boss",
+      "look": "boss",
+      "hpMult": 1.8,
+      "damageMult": 1.25,
+      "regenMult": 1.5,
+      "traits": 1,
+      "named": true,
+      "titled": true,
+      "_note": "A Troll (20 HP, 4-7) becomes a 36 HP, 5-9 boss that regenerates 3/turn: the old Troll boss. Never Hulking (Claude: a 54 HP Troll at the end of a short run is too much); its lair is its edge.",
+      "excludeTraits": [
+        "hulking"
+      ]
+    }
+  },
+  "traits": {
+    "_note": "Starting list (Eric approved 2026-12-13). 'requires' = only monsters whose data has that field; 'excludesIf' = not for monsters that already have it. Later: Shaman, Spellcaster, Necromancer, Swift, Venomous (need new systems).",
+    "brutal": {
+      "name": "Brutal",
+      "adjective": "Brutal",
+      "description": "Hits 2 harder.",
+      "damageBonus": 2
+    },
+    "armored": {
+      "name": "Armored",
+      "adjective": "Armored",
+      "description": "2 extra armor.",
+      "armorBonus": 2
+    },
+    "hulking": {
+      "name": "Hulking",
+      "adjective": "Hulking",
+      "description": "Half again as much health.",
+      "hpMult": 1.5
+    },
+    "regenerating": {
+      "name": "Regenerating",
+      "adjective": "Regenerating",
+      "description": "Heals 1 HP a turn unless burned.",
+      "set": {
+        "regeneration": {
+          "perTurn": 1,
+          "suppressedBy": "fire",
+          "suppressTurns": 5
+        }
+      },
+      "excludesIf": [
+        "regeneration"
+      ]
+    },
+    "packmaster": {
+      "name": "Packmaster",
+      "adjective": "Packmaster",
+      "description": "Leads its own kind nearby; they rout when it dies.",
+      "leader": {
+        "recruitRadius": 8,
+        "leash": 4,
+        "onDeath": "rout",
+        "routTurns": 8
+      },
+      "excludesIf": [
+        "group"
+      ]
+    },
+    "keen": {
+      "name": "Keen-Sensed",
+      "adjective": "Keen-Sensed",
+      "description": "Sees 3 tiles farther.",
+      "sightBonus": 3
+    },
+    "unyielding": {
+      "name": "Unyielding",
+      "adjective": "Unyielding",
+      "description": "Never breaks and runs.",
+      "set": {
+        "morale": null
+      },
+      "requires": [
+        "morale"
+      ]
+    },
+    "life-drain": {
+      "name": "Life Drain",
+      "adjective": "Draining",
+      "description": "Heals half the damage it deals.",
+      "set": {
+        "lifeDrain": 0.5
+      }
+    },
+    "sneaky": {
+      "name": "Sneaky",
+      "adjective": "Sneaky",
+      "description": "Can't be seen in poor light.",
+      "set": {
+        "visibleBrightness": 0.5
+      },
+      "excludesIf": [
+        "visibleBrightness"
+      ]
+    }
+  }
+}

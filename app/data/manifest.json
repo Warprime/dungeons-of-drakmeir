@@ -10,6 +10,8 @@
   "interactions.json",
   "monsters.json",
   "factions.json",
+  "promotions.json",
+  "names.json",
   "dungeons/black-warren.json",
   "terrain.json",
   "traps.json",

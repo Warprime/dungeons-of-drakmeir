@@ -3,10 +3,10 @@
 //   dagger: sneak attack ×3 on unaware targets · blunt: tactical knockback + ×2 vs bone
 // An off-hand weapon adds its family's trait, but damage and material bonus come from the main hand.
 
-import { getCell, key } from './grid.js?v=0.8.2';
-import { rollDamage, applyArmor } from './combat.js?v=0.8.2';
-import { canEnter } from './movement.js?v=0.8.2';
-import { monsterAt, distanceTo } from './creatures.js?v=0.8.2';
+import { getCell, key } from './grid.js?v=0.9.0';
+import { rollDamage, applyArmor } from './combat.js?v=0.9.0';
+import { canEnter } from './movement.js?v=0.9.0';
+import { monsterAt, distanceTo } from './creatures.js?v=0.9.0';
 
 const sign = (n) => Math.sign(n);
 
@@ -35,7 +35,7 @@ function creatureAt(state, x, y) {
 // What a blunt hit would do to this monster from this direction.
 // Returns { type: 'push', to: [x,y] } | { type: 'slam', obstacle } | null.
 export function knockbackOutcome(state, data, monster, dx, dy, distance) {
-  const def = data.monsters.find((d) => d.id === monster.type);
+  const def = monster.def ?? data.monsters.find((d) => d.id === monster.type);
   if (knockbackImmune(def)) return null;
   const { config } = data;
   let x = monster.x;
@@ -69,7 +69,7 @@ export function knockbackOutcome(state, data, monster, dx, dy, distance) {
 // ctx: { state, data, rng, log, text, killMonster }
 function hitMonster(ctx, monster, raw, { primary, dx, dy }) {
   const { state, data, log, text } = ctx;
-  const def = data.monsters.find((d) => d.id === monster.type);
+  const def = monster.def ?? data.monsters.find((d) => d.id === monster.type);
   const stats = state.player.stats;
   const families = data.weapons.families;
   let amount = raw;

@@ -184,10 +184,6 @@
     "rat-king": {
       "glyph": "R",
       "color": "#d0a878"
-    },
-    "troll-chieftain": {
-      "glyph": "T",
-      "color": "#6aa060"
     }
   },
   "light": {
@@ -382,7 +378,7 @@
   "glyphStretchX": 1.3,
   "_glyphStretchNote": "Monospace glyphs are about 60% as wide as tall; 1.3 widens them to look squarer in a square tile. 1 = no stretch.",
   "actorTiers": {
-    "_note": "Tough monsters and bosses get a bold letter with a thick outline, so they stand apart from common ones by shape, not just color (Eric is shade-blind). Tier comes from monsters.json/bosses.json 'tier'.",
+    "_note": "Bold letter with a thick outline, so tiers stand apart by shape, not just color (Eric is shade-blind). 'tough' = rarer monsters and champions; 'boss' = uniques and bosses.",
     "tough": {
       "outline": "#e8d58c",
       "outlineWidth": 0.05,
