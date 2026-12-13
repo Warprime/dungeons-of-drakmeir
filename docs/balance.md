@@ -282,3 +282,31 @@ All values live in `app/data/traps.json`.
 | Disarm | 3 turns; each turn alerts monsters within 3 |
 | Monsters that know the traps | Beastkin (goblins) |
 
+## 10. Gas (Phase 5b-2, Claude's starting values)
+All values live in `app/data/elements.json` ("gas") and the dungeon's `gasChamber` / `features.gasVents`.
+
+| Rule | Value |
+|---|---|
+| Density per tile | 0–10 |
+| Thin | 1–2 (no effect) |
+| Thick (any open flame ignites it) | 3–6 |
+| Toxic | 7+ (2 damage per turn to everyone in it) |
+| Spreading | Flows one unit at a time to thinner neighbours (walls and barricades block it) |
+| Thinning out | 15% chance per tile per turn to lose 1 (not inside a sealed chamber) |
+| What ignites it | Burning tiles (also set off thick gas next to them), a carried or dropped torch, a goblin's torch, braziers. Lanterns never do |
+| Explosion | The whole connected cloud goes up: 6–9 damage on thick tiles, 2–4 on thin; halved in water; a 1-turn flash of fire; barricades next to the blast break |
+| Gas vent | 6 gas every 4 turns; 0–1 per floor from floor 2, at least 6 tiles from the start |
+
+**Gas Chamber**
+
+| Rule | Value |
+|---|---|
+| Chance per floor | 50%, floors 2 to the one before the boss |
+| Room | 5 × 4 inside, one entrance, at least 8 tiles from the start |
+| Filling | +1 density every 2 turns once sealed: thick on turn 6, toxic on turn 14 |
+| Barricade | 20 HP (starting sword breaks it in about 5–6 hits) |
+| Treasure | 30–60 gold + 1 item |
+| Drain grate | Hidden; revealed like a goblin trap; opening it clears the gas and stops the filling |
+
+**Fight math:** with a torch in hand, the chamber explodes on about turn 6: ~6–9 blast + 3 fire, and the way out is open. Without a torch you have ~13 turns before it turns toxic, plenty to break the barricade or find the grate.
+

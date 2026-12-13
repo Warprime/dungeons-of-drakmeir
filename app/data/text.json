@@ -120,14 +120,30 @@
     "disarmDone": "You disarm the {trap}.",
     "trapConfirm": "{trap}: {description} Move again to step on it.",
     "trapBurns": "The {trap} burns away.",
-    "trapKillsMonster": "The {trap} kills the {monster}."
+    "trapKillsMonster": "The {trap} kills the {monster}.",
+    "gasSealed": "A rope snaps and logs crash down across the entrance! Gas hisses from a crack in the floor.",
+    "gasTorchWarning": "Your torch is an open flame. Once the gas thickens, it will ignite.",
+    "gasThick": "The gas is thick now. Any open flame will ignite it!",
+    "gasToxic": "The gas turns toxic. It burns your lungs.",
+    "gasExplodes": "The gas explodes!",
+    "gasExplosionHits": "The blast hits you for {damage}.",
+    "gasExplosionMonster": "The blast hits the {monster} for {damage}.",
+    "gasExplosionKills": "The blast kills the {monster}.",
+    "gasBarricade": "The blast blows the barricade apart.",
+    "gasToxicHurts": "The toxic gas burns you for {damage}.",
+    "gasEnter": "You smell gas.",
+    "gasDrained": "You pry open the drain grate. The gas drains away.",
+    "grateUnderfoot": "There's a drain grate under your feet. You pry it open, and the gas drains away.",
+    "ventHiss": "A gas vent hisses."
   },
   "death": {
     "title": "You died",
     "detail": "Floor {floor}, killed by a {killer}.",
     "restart": "Try again",
     "fire": "fire",
-    "lightning": "lightning"
+    "lightning": "lightning",
+    "gasExplosion": "gas explosion",
+    "toxicGas": "cloud of toxic gas"
   },
   "terrainEnter": {
     "glowing-fungus": "You step into glowing fungus. Its cold light shows you more, and shows you to others.",
@@ -160,7 +176,12 @@
     "innerGlow": "Inner glow",
     "litTorch": "Lit torch (on the floor)",
     "trap": "{trap}: {description}",
-    "trapDisarm": "Move into it to disarm ({turns} turns)."
+    "trapDisarm": "Move into it to disarm ({turns} turns).",
+    "gasLevels": {
+      "thin": "thin gas",
+      "thick": "thick gas (flame ignites)",
+      "toxic": "toxic gas"
+    }
   },
   "inventory": {
     "title": "Pack",

@@ -29,5 +29,31 @@
   },
   "steam": {
     "blocksSight": true
+  },
+  "gas": {
+    "_note": "Phase 5b-2 starting values (docs/balance.md §10). Gas is a density per tile (0-10). Thin < igniteDensity <= thick < toxicDensity <= toxic.",
+    "maxDensity": 10,
+    "igniteDensity": 3,
+    "toxicDensity": 7,
+    "toxicDamage": 2,
+    "dissipateChance": 0.15,
+    "_dissipateNote": "Each turn, each gas tile outside a sealed chamber loses 1 density with this chance.",
+    "explosion": {
+      "thickDamage": [
+        6,
+        9
+      ],
+      "thinDamage": [
+        2,
+        4
+      ],
+      "waterHalves": true,
+      "breaksBarricades": true
+    },
+    "vent": {
+      "everyTurns": 4,
+      "amount": 6
+    },
+    "color": "#c8d060"
   }
 }

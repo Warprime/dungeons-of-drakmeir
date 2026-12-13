@@ -69,6 +69,7 @@
     "name": "Brazier",
     "glow": 3,
     "shape": "radial",
-    "color": "#ff9a40"
+    "color": "#ff9a40",
+    "element": "fire"
   }
 ]

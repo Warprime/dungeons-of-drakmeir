@@ -150,6 +150,14 @@
         2
       ],
       "maxLength": 3
+    },
+    "gasVents": {
+      "perFloor": [
+        0,
+        1
+      ],
+      "minFloor": 2,
+      "minDistanceFromStart": 6
     }
   },
   "loot": [
@@ -345,5 +353,21 @@
     }
   ],
   "_lootNote": "Weights for random floor items (Phase 4a: equipment only). Small dungeons rarely go above Chain/Breastplate.",
-  "wanderingChancePerFloor": 0.25
+  "wanderingChancePerFloor": 0.25,
+  "gasChamber": {
+    "_note": "Natural gas pocket that goblins sealed. Set piece: 0-1 per floor, never on floor 1 or the boss floor.",
+    "chance": 0.5,
+    "minFloor": 2,
+    "interior": [
+      5,
+      4
+    ],
+    "fillEveryTurns": 2,
+    "treasureGold": [
+      30,
+      60
+    ],
+    "treasureItems": 1,
+    "minDistanceFromStart": 8
+  }
 }

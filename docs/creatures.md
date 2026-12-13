@@ -149,7 +149,7 @@ Origin decides where a trap appears, what it looks like, and how readable it is.
 ### Natural hazards
 | Hazard | Effect | Systemic hook |
 |---|---|---|
-| Gas Vent | Cloud of flammable gas | **Explodes on contact with fire** |
+| Gas Vent | Cloud of flammable gas | **Explodes on contact with fire** (built 5b-2: vents puff gas every few turns, from floor 2) |
 | Steam Vent | Periodic scalding burst | Fire + water result |
 | Rockfall / Unstable Ceiling | Damage + rubble | Rubble blocks paths |
 | Sinkhole | Drop to the next floor | Same rule as Pit |
@@ -174,6 +174,8 @@ The doors lock and the room starts filling with water.
 **Proposal for monsters:** the flood can release water creatures (eels) or trap a monster in with you.
 
 ### Gas Chamber (set piece, Eric 2026-12-11)
+**Built in Phase 5b-2 (Black Warren version):** a natural cave pocket goblins walled off, with treasure inside (gold + an item), a gas vent in the middle, and a hidden drain grate. Stepping inside snaps a rope: logs crash across the entrance and the room fills by stages (thin → thick → toxic), shown as a haze plus 1/2/3 dots per tile. Ways out: break the barricade, find and open the grate (bright light or Search; or just step on it), or blow the gas up (the blast blows the barricade apart and hurts everyone inside). A carried torch sets it off on its own once the gas is thick; a lantern is the safe light. Numbers: `docs/balance.md` §10.
+
 Works like the Flood Room: the exits seal and gas fills the room. It can be Ancient (sealed chamber) or Natural (a cave pocket with a gas vent that goblins sealed).
 
 **Gas stages** (number of turns per stage **TBD (Eric)**):

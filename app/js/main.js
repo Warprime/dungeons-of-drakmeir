@@ -36,7 +36,7 @@ EventBus.on('data:loaded', ({ data, files }) => {
 function startGame({ data, seed }, preset) {
   const game = createGame(data, seed);
   const { canvas, mapWrap } = buildGameScreen(root, { ...data, catalog: game.catalog });
-  createRenderer(canvas, data.visuals, data.config.viewport.maxDevicePixelRatio, (item) => { const e = game.catalog.get(item.id); return e.look ?? e.kind; }, data.sprites);
+  createRenderer(canvas, data.visuals, data.config.viewport.maxDevicePixelRatio, (item) => { const e = game.catalog.get(item.id); return e.look ?? e.kind; }, data.sprites, data.elements.gas);
   createInput(canvas, data.visuals);
   createInventoryScreen(mapWrap, data, game.catalog);
   installBackButton();

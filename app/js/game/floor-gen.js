@@ -8,6 +8,7 @@ import { placeFeatures } from './floor-features.js';
 import { placeLoot } from './loot.js';
 import { placeMonsters, buildLair } from './floor-monsters.js';
 import { placeTraps } from './floor-traps.js';
+import { buildChamber, placeGasVents } from './floor-gas.js';
 
 const MAX_ATTEMPTS = 20;
 
@@ -75,6 +76,10 @@ export function generateFloor(data, rng) {
     if (!isFinal) setCell(grid, stairs[0], stairs[1], 'stairs-down');
     placeFungus(grid, rng, open.filter(([x, y]) => getCell(grid, x, y) === 'floor'), data.dungeon.fungusPatches);
     placeFeatures(grid, rng, data.dungeon.features, start, stairs, data.terrain);
+    const walkableAt = (g, x, y) => { const c = getCell(g, x, y); return c !== null && !data.terrain[c].blocksMove; };
+    const chamber = buildChamber(data, rng, grid, start, stairs, walkableAt);
+    const inChamber = (x, y) => chamber && x >= chamber.ring.x0 && x <= chamber.ring.x1 && y >= chamber.ring.y0 && y <= chamber.ring.y1;
+    const gasVents = placeGasVents(data, rng, grid, floorCells(grid).filter(([x, y]) => !inChamber(x, y)), start);
 
     // The last floor ends in the boss lair (carved over whatever was there) instead of stairs.
     const lair = isFinal ? buildLair(data, rng, grid, stairs[0], stairs[1]) : null;
@@ -84,7 +89,7 @@ export function generateFloor(data, rng) {
     const walkable = (x, y) => { const c = getCell(grid, x, y); return c !== null && !data.terrain[c].blocksMove; };
     const reach = floodDistances(grid, start[0], start[1], walkable);
     const spawnable = [...reach.keys()].map((k) => k.split(',').map(Number))
-      .filter(([x, y]) => !(x === stairs[0] && y === stairs[1]) && getCell(grid, x, y) !== 'oil' && !inLair(x, y));
+      .filter(([x, y]) => !(x === stairs[0] && y === stairs[1]) && getCell(grid, x, y) !== 'oil' && !inLair(x, y) && !inChamber(x, y));
     const placed = placeMonsters(data, rng, grid, spawnable, reach, new Set());
     const monsters = lair ? [...placed.monsters, lair.boss] : placed.monsters;
     const reserved = new Set([key(start[0], start[1]), key(stairs[0], stairs[1])]);
@@ -92,7 +97,14 @@ export function generateFloor(data, rng) {
     // Traps last, so adding them doesn't change the rest of the layout for a seed.
     const taken = new Set([...monsters.map((m) => key(m.x, m.y)), ...loot.map((l) => key(l.x, l.y))]);
     const traps = data.traps ? placeTraps(data, rng, grid, spawnable.filter(([x, y]) => !taken.has(key(x, y))), start) : [];
-    return { grid, start, stairs: isFinal ? null : stairs, monsters, loot, traps, lair: lair?.room ?? null, wandering: placed.wandering };
+    if (chamber) {
+      loot.push(...chamber.loot);
+      traps.push({ id: 'drain-grate', x: chamber.grate[0], y: chamber.grate[1], known: false, disarm: 0 });
+    }
+    return {
+      grid, start, stairs: isFinal ? null : stairs, monsters, loot, traps, lair: lair?.room ?? null, wandering: placed.wandering,
+      gasVents, chamber: chamber && { room: chamber.room, entrance: chamber.entrance, vent: chamber.vent },
+    };
   }
   throw new Error('Floor generation failed: cave too small after max attempts');
 }

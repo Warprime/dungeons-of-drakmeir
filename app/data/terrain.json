@@ -3,7 +3,8 @@
     "name": "Rock wall",
     "blocksMove": true,
     "blocksSight": true,
-    "material": "stone"
+    "material": "stone",
+    "blocksGas": true
   },
   "floor": {
     "name": "Cave floor",
@@ -91,7 +92,8 @@
     "material": "wood",
     "burnsTo": "scorched-floor",
     "origin": "made",
-    "hp": 20
+    "hp": 20,
+    "blocksGas": true
   },
   "scorched-floor": {
     "name": "Scorched floor",
@@ -111,5 +113,13 @@
     "blocksMove": false,
     "blocksSight": false,
     "material": "stone"
+  },
+  "gas-vent": {
+    "name": "Gas vent",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "stone",
+    "gasVent": true,
+    "origin": "natural"
   }
 }

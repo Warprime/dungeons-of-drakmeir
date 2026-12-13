@@ -1,8 +1,14 @@
 {
   "_note": "Floor traps (Phase 5b-1). Values are Claude's starting picks; see docs/balance.md §9. Origins: made (beastkin), natural (the world), ancient (structures, later dungeons).",
   "placement": {
-    "perFloor": [2, 4],
-    "firstFloor": [1, 2],
+    "perFloor": [
+      2,
+      4
+    ],
+    "firstFloor": [
+      1,
+      2
+    ],
     "minDistanceFromStart": 5,
     "minSpacing": 3,
     "chokepointChance": 0.7,
@@ -14,7 +20,9 @@
     "searchGlowPerRadius": 2,
     "_searchNote": "Wait = Search. Radius = searchBaseRadius + floor(your Glow / searchGlowPerRadius): dark 1, torches 2, lantern 3."
   },
-  "knownByFamilies": ["beastkin"],
+  "knownByFamilies": [
+    "beastkin"
+  ],
   "_knownByNote": "These monsters know where the traps are and walk around them. Everything else can be lured onto them.",
   "disarm": {
     "turns": 3,
@@ -32,7 +40,9 @@
       "disarmable": true,
       "burnable": true,
       "consumed": true,
-      "effect": { "hold": 3 }
+      "effect": {
+        "hold": 3
+      }
     },
     {
       "id": "spiked-pit",
@@ -43,7 +53,13 @@
       "revealBrightness": 0.65,
       "disarmable": true,
       "consumed": false,
-      "effect": { "damage": [3, 5], "hold": 2 }
+      "effect": {
+        "damage": [
+          3,
+          5
+        ],
+        "hold": 2
+      }
     },
     {
       "id": "tripwire",
@@ -55,7 +71,9 @@
       "disarmable": true,
       "burnable": true,
       "consumed": true,
-      "effect": { "alarmRadius": 10 }
+      "effect": {
+        "alarmRadius": 10
+      }
     },
     {
       "id": "swinging-log",
@@ -66,7 +84,13 @@
       "revealBrightness": 0.65,
       "disarmable": true,
       "consumed": false,
-      "effect": { "damage": [2, 4], "push": 2 }
+      "effect": {
+        "damage": [
+          2,
+          4
+        ],
+        "push": 2
+      }
     },
     {
       "id": "rockfall",
@@ -78,7 +102,12 @@
       "disarmable": false,
       "consumed": true,
       "becomes": "rubble",
-      "effect": { "damage": [4, 6] }
+      "effect": {
+        "damage": [
+          4,
+          6
+        ]
+      }
     },
     {
       "id": "sinkhole",
@@ -90,7 +119,25 @@
       "disarmable": false,
       "consumed": false,
       "notBeforeBossFloor": true,
-      "effect": { "drop": true, "damage": [2, 4] }
+      "effect": {
+        "drop": true,
+        "damage": [
+          2,
+          4
+        ]
+      }
+    },
+    {
+      "id": "drain-grate",
+      "name": "Drain grate",
+      "origin": "feature",
+      "description": "An old grate in the floor. Opening it drains the gas away.",
+      "weight": 0,
+      "revealBrightness": 0.65,
+      "disarmable": false,
+      "consumed": true,
+      "switch": "drain",
+      "effect": {}
     }
   ]
 }

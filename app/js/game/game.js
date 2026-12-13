@@ -20,6 +20,7 @@ import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } 
 import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js';
 import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js';
 import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js';
+import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js';
 import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js';
 
 export function createGame(data, runSeed) {
@@ -55,6 +56,7 @@ export function createGame(data, runSeed) {
     env, applyElement, damagePlayer, monsterDef,
     fx: (effect) => EventBus.emit('fx:shot', effect), // cosmetic projectile effects
     onPickup: () => refillQuiver(true),
+    dungeon, activateSwitch: (kind) => { if (kind === 'drain') drainChamber(state); },
     vision, dropToNextFloor, dropCarriedLight: (m) => dropCarriedLight(m, monsterDef(m)),
     landed: (x, y) => triggerAt(ctx(), x, y), // something thrown or shot came down here
   });
@@ -129,6 +131,8 @@ export function createGame(data, runSeed) {
     state.monsters = floor.monsters;
     for (const m of state.monsters) m.knowsTraps = knowsTraps(data, monsterDef(m));
     state.traps = floor.traps ?? [];
+    state.gasVents = floor.gasVents ?? [];
+    state.chamber = floor.chamber ? { ...floor.chamber, triggered: false, level: 0, turns: 0, drained: false } : null;
     state.items = floor.loot.map((l) => (l.gold ? { x: l.x, y: l.y, gold: l.gold } : { x: l.x, y: l.y, item: newItem(factory, catalog, l.itemId) }));
     state.tileHp = new Map();
     state.player.x = floor.start[0];
@@ -211,6 +215,11 @@ export function createGame(data, runSeed) {
       log(text.log.fireHitsYou, { damage: fireHere });
       damagePlayer(fireHere, text.death.fire);
     }
+    const toxic = toxicDamageAt(state, data, player.x, player.y);
+    if (toxic) {
+      log(text.log.gasToxicHurts, { damage: toxic });
+      damagePlayer(toxic, text.death.toxicGas);
+    }
     if (shocked.has(key(player.x, player.y))) {
       log(text.log.shocked, { damage: env.lightningDamage });
       damagePlayer(env.lightningDamage, text.death.lightning);
@@ -222,6 +231,7 @@ export function createGame(data, runSeed) {
       const fire = Math.max(0, ...tiles.map(([tx, ty]) => env.fireDamageAt(state, tx, ty)));
       if (fire) { dmg += fire; markBurned(m); }
       if (tiles.some(([tx, ty]) => shocked.has(key(tx, ty)))) dmg += env.lightningDamage;
+      dmg += Math.max(0, ...tiles.map(([tx, ty]) => toxicDamageAt(state, data, tx, ty)));
       if (!dmg) continue;
       m.hp -= dmg;
       m.aware = true;
@@ -412,7 +422,9 @@ export function createGame(data, runSeed) {
     }
     if (cmd.t === 'ignite') {
       if (player.light?.element !== 'fire' || chebyshev(player.x, player.y, cmd.x, cmd.y) !== 1) return false;
-      const result = applyElement('fire', cmd.x, cmd.y);
+      let result = applyElement('fire', cmd.x, cmd.y);
+      // Gas: a torch put to it lights it (it goes up at the end of the turn).
+      if (!result && gasAt(state, cmd.x, cmd.y) > 0) result = env.flame(state, cmd.x, cmd.y, { intensity: 1, turns: 1 });
       if (!result) { log(text.log.nothingToBurn); return false; }
       log(text.log.ignite, { target: state.terrain[getCell(state.grid, cmd.x, cmd.y)].name.toLowerCase() });
       return true;
@@ -428,6 +440,7 @@ export function createGame(data, runSeed) {
       if (known !== null) return known;
       player.confirmTrap = null;
       const fromCell = getCell(state.grid, player.x, player.y);
+      const [fromX, fromY] = [player.x, player.y];
       player.x = nx;
       player.y = ny;
       player.facing = [cmd.dx, cmd.dy];
@@ -436,7 +449,8 @@ export function createGame(data, runSeed) {
       player.held = state.terrain[toCell].holdsTurns ?? 0;
       if (config.inventory.autoPickup) pickUp(ctx(), true);
       const trap = trapAt(state, nx, ny);
-      if (trap) return trigger(ctx(), trap, player) ?? true;
+      if (trap) { const fell = trigger(ctx(), trap, player); if (fell) return fell; }
+      if (onPlayerMoved(ctx(), fromX, fromY)) EventBus.emit('travel:interrupt');
       return true;
     }
     return false;
@@ -456,6 +470,7 @@ export function createGame(data, runSeed) {
       monstersAct();
       checkMonsterSteps(ctx(), before);
       env.tick(state, state.envRng);
+      if (tickGas({ ...ctx(), rng: state.envRng })) EventBus.emit('travel:interrupt');
       burnTraps(ctx());
       hurtCreaturesInHazards();
       burnGroundLights();
@@ -484,7 +499,9 @@ export function createGame(data, runSeed) {
   // Torch targeting preview: which tile catches, and the flammable region it could spread through.
   EventBus.on('torch:preview', ({ x, y }) => {
     if (!state) return;
-    EventBus.emit('torch:previewResult', { target: [x, y], region: env.burnRegion(state, x, y) });
+    // Thick gas shows everything that would go up with it.
+    const gas = gasAt(state, x, y) >= data.elements.gas.igniteDensity ? gasRegion(state, x, y) : [];
+    EventBus.emit('torch:previewResult', { target: [x, y], region: gas.length ? gas : env.burnRegion(state, x, y) });
   });
 
   // Aim preview for throw / zap / shoot: the flight path, where it lands, and what else it affects.

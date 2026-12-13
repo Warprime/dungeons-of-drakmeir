@@ -5,6 +5,7 @@ import { format } from '../util/format.js';
 import { getCell, key } from '../game/grid.js';
 import { itemName } from '../game/items.js';
 import { monsterAt } from '../game/creatures.js';
+import { gasLevel } from '../game/gas.js';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -23,6 +24,7 @@ function inspectLines(state, data, x, y) {
   const tileState = state.env.get(k);
   if (tileState) {
     const names = Object.keys(text.inspect.states).filter((s) => tileState[s]).map((s) => text.inspect.states[s]);
+    if (tileState.gas) names.push(text.inspect.gasLevels[gasLevel(data, tileState.gas)]);
     if (names.length) lines[0] += ` (${names.join(', ')})`;
   }
   for (const g of state.items.filter((i) => i.x === x && i.y === y)) {

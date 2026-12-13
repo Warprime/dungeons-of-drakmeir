@@ -5,7 +5,8 @@ import { EventBus } from '../core/event-bus.js';
 import { getCell, key } from '../game/grid.js';
 import { createSprites } from './sprites.js';
 
-export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData) {
+export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig) {
+  const gasDots = (d) => (d >= gasConfig.toxicDensity ? 3 : d >= gasConfig.igniteDensity ? 2 : 1);
   const ctx = canvas.getContext('2d');
   let dpr = 1;
   let useSprites = true; // 'V' toggles the ASCII look
@@ -244,6 +245,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData) {
       drawGlyph(looks.embers.glyph, looks.embers.color, px, py);
     }
     if (s.electrified) drawGlyph(looks.electrified.glyph, looks.electrified.color, px, py);
+    if (s.gas) drawGas(s.gas, px, py);
   }
 
   // Known traps replace the floor glyph. Remembered ones draw faint.
@@ -255,6 +257,22 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData) {
     ctx.fillRect(px + 1, py + 1, tile - 2, tile - 2);
     if (!visible) drawGlyph(look.glyph, look.color, px, py, visuals.traps.memoryAlpha);
     else drawGlyph(look.glyph, grey ? toGrey(look.color) : look.color, px, py, Math.max(visuals.traps.memoryAlpha, light));
+  }
+
+  // Gas: a haze that thickens with density, plus 1-3 dots (thin / thick / toxic) so the level
+  // reads without relying on color.
+  function drawGas(density, px, py) {
+    const look = visuals.states.gas;
+    ctx.globalAlpha = Math.min(look.maxAlpha, look.baseAlpha + look.alphaPerDensity * density);
+    ctx.fillStyle = look.fill;
+    ctx.fillRect(px, py, tile, tile);
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = look.dot;
+    const level = gasDots(density);
+    const d = Math.max(2, Math.round(tile / 12));
+    const spots = [[0.25, 0.25], [0.75, 0.25], [0.5, 0.75]];
+    for (let i = 0; i < level; i++) ctx.fillRect(px + tile * spots[i][0] - d / 2, py + tile * spots[i][1] - d / 2, d, d);
+    ctx.globalAlpha = 1;
   }
 
   function tintTile(x, y, px, py, light) {

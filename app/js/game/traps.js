@@ -103,6 +103,13 @@ export function trigger(ctx, trap, victim) {
   const seen = state.visible?.has(key(trap.x, trap.y));
   const name = lower(def);
 
+  if (def.switch) { // a drain grate: stepping on it finds it, and you open it
+    if (!isPlayer) return null;
+    log(text.log.grateUnderfoot);
+    removeTrap(state, trap);
+    ctx.activateSwitch(def.switch);
+    return null;
+  }
   if (isPlayer) log(text.log.trapYou, { trap: name });
   else if (victim && seen) log(text.log.trapMonster, { monster: ctx.monsterDef(victim).name, trap: name });
   else if (!victim && seen) log(text.log.trapRemote, { trap: name });
@@ -162,6 +169,12 @@ export function moveIntoKnownTrap(ctx, x, y) {
   if (!trap?.known) return null;
   const def = defOf(data, trap);
   const k = key(x, y);
+  if (def.switch) {
+    removeTrap(state, trap);
+    log(text.log.gasDrained);
+    ctx.activateSwitch(def.switch);
+    return true;
+  }
   if (def.disarmable) {
     player.confirmTrap = null;
     const d = data.traps.disarm;

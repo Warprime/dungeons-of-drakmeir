@@ -110,6 +110,11 @@
       "glyph": ",",
       "color": "#a09480",
       "memoryColor": "#35302a"
+    },
+    "gas-vent": {
+      "glyph": "*",
+      "color": "#c8d060",
+      "memoryColor": "#3a3c24"
     }
   },
   "actors": {
@@ -208,6 +213,13 @@
       "glyph": "·",
       "color": "#ff6a2a",
       "fill": "#2a0e05"
+    },
+    "gas": {
+      "fill": "#b8c850",
+      "alphaPerDensity": 0.05,
+      "baseAlpha": 0.12,
+      "maxAlpha": 0.55,
+      "dot": "#e4ec90"
     }
   },
   "targeting": {
@@ -318,6 +330,10 @@
       "glyph": "o",
       "color": "#b0a080"
     },
-    "memoryAlpha": 0.35
+    "memoryAlpha": 0.35,
+    "drain-grate": {
+      "glyph": "#",
+      "color": "#a0a8b0"
+    }
   }
 }
