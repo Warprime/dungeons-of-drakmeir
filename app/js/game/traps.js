@@ -5,11 +5,11 @@
 // ctx is game.js's context: { state, data, text, log, rng, damagePlayer, killMonster,
 //   monsterDef, dropToNextFloor, vision }
 
-import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.7.1';
-import { canEnter } from './movement.js?v=0.7.1';
-import { tilesOf, isVisible, occupies } from './creatures.js?v=0.7.1';
-import { rollDamage } from './combat.js?v=0.7.1';
-import { puffGas } from './gas.js?v=0.7.1';
+import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.7.2';
+import { canEnter } from './movement.js?v=0.7.2';
+import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.7.2';
+import { rollDamage } from './combat.js?v=0.7.2';
+import { puffGas } from './gas.js?v=0.7.2';
 
 export const trapAt = (state, x, y) => state.traps?.find((t) => t.x === x && t.y === y) ?? null;
 export const isKnownTrap = (state, x, y) => !!trapAt(state, x, y)?.known;
@@ -140,6 +140,7 @@ export function trigger(ctx, trap, victim) {
     if (isPlayer) return ctx.dropToNextFloor(damage, name);
     if (seen) log(text.log.trapMonsterFalls, { monster: ctx.monsterDef(victim).name });
     victim.hp = 0;
+    victim.fell = true; // no body: it's on the floor below
     return null;
   }
 
@@ -210,7 +211,7 @@ export function checkMonsterSteps(ctx, before) {
       if (trap && !defOf(ctx.data, trap).onOpen) { trigger(ctx, trap, m); break; }
     }
   }
-  ctx.state.monsters = ctx.state.monsters.filter((m) => m.hp > 0);
+  removeDead(ctx.state);
 }
 
 // Rope traps burn away in fire.

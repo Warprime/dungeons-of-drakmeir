@@ -1,15 +1,15 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.7.1';
-import RotRNG from '../../vendor/rot/rng.js?v=0.7.1';
-import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.7.1';
-import { placeFeatures } from './floor-features.js?v=0.7.1';
-import { placeLoot } from './loot.js?v=0.7.1';
-import { placeMonsters, buildLair } from './floor-monsters.js?v=0.7.1';
-import { placeTraps } from './floor-traps.js?v=0.7.1';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.7.1';
-import { placeChests } from './floor-chests.js?v=0.7.1';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.7.2';
+import RotRNG from '../../vendor/rot/rng.js?v=0.7.2';
+import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.7.2';
+import { placeFeatures } from './floor-features.js?v=0.7.2';
+import { placeLoot } from './loot.js?v=0.7.2';
+import { placeMonsters, buildLair } from './floor-monsters.js?v=0.7.2';
+import { placeTraps } from './floor-traps.js?v=0.7.2';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.7.2';
+import { placeChests } from './floor-chests.js?v=0.7.2';
 
 const MAX_ATTEMPTS = 20;
 
@@ -101,13 +101,23 @@ export function generateFloor(data, rng) {
     const trapTiles = new Set(traps.map((t) => key(t.x, t.y)));
     const placedChests = placeChests(data, rng, grid, spawnable.filter(([x, y]) => !taken.has(key(x, y)) && !trapTiles.has(key(x, y))), start);
     traps.push(...placedChests.traps);
+    // Bodies already lying about: things happened here before you arrived.
+    const c = data.dungeon.features?.corpses;
+    const corpses = [];
+    if (c) {
+      const free = spawnable.filter(([x, y]) => !taken.has(key(x, y)) && getCell(grid, x, y) === 'floor');
+      for (let i = rng.range(c.perFloor); i > 0 && free.length; i--) {
+        const [x, y] = free.splice(rng.int(0, free.length - 1), 1)[0];
+        corpses.push({ x, y, type: rng.weighted(c.types).id });
+      }
+    }
     if (chamber) {
       loot.push(...chamber.loot);
       traps.push({ id: 'drain-grate', x: chamber.grate[0], y: chamber.grate[1], known: false, disarm: 0 });
     }
     return {
       grid, start, stairs: isFinal ? null : stairs, monsters, loot, traps, lair: lair?.room ?? null, wandering: placed.wandering,
-      gasVents, chests: placedChests.chests, chamber: chamber && { room: chamber.room, entrance: chamber.entrance, vent: chamber.vent },
+      gasVents, chests: placedChests.chests, corpses, chamber: chamber && { room: chamber.room, entrance: chamber.entrance, vent: chamber.vent },
     };
   }
   throw new Error('Floor generation failed: cave too small after max attempts');

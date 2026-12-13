@@ -4,12 +4,12 @@
 //   disguised (mimic) · light-averse idling (rats, spiders) · roomBound bosses (troll, 2×2)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.7.1';
-import { findPath } from './pathing.js?v=0.7.1';
-import { canEnter, isDangerous } from './movement.js?v=0.7.1';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.7.1';
-import { trapAt } from './traps.js?v=0.7.1';
-import { findPrey, feed } from './hunting.js?v=0.7.1';
+import { key, DIRS_8, getCell } from './grid.js?v=0.7.2';
+import { findPath } from './pathing.js?v=0.7.2';
+import { canEnter, isDangerous } from './movement.js?v=0.7.2';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.7.2';
+import { trapAt } from './traps.js?v=0.7.2';
+import { findPrey, feed, findFood, livingNeighbour } from './hunting.js?v=0.7.2';
 
 const isPassable = canEnter;
 
@@ -104,6 +104,26 @@ function randomStep(state, m, rng) {
   if (options.length) { const [x, y] = rng.pick(options); moveTo(state, m, x, y); }
 }
 
+function scavengerTurn(state, m, def, vision, rng, dist, events) {
+  if (feed(m, def)) {
+    if (dist === 1) events.push({ type: 'attack', monster: m });
+    return events;
+  }
+  if (dist === 1) { events.push({ type: 'attack', monster: m }); return events; }
+  const foe = m.foe ? state.monsters.find((o) => o.id === m.foe && o.hp > 0) : null;
+  const neighbour = foe && distanceTo(m, foe.x, foe.y) === 1 ? foe : livingNeighbour(state, m);
+  if (neighbour) { events.push({ type: 'maul', monster: m, target: neighbour }); return events; }
+  if (foe && distanceTo(m, foe.x, foe.y) <= 6) { stepToward(state, m, foe.x, foe.y); return events; }
+  const food = findFood(state, m, def, vision);
+  if (food) {
+    if (distanceTo(m, food.x, food.y) <= 1) events.push({ type: 'eat', monster: m, corpse: food });
+    else stepToward(state, m, food.x, food.y);
+    return events;
+  }
+  randomStep(state, m, rng); // wanders, sniffing
+  return events;
+}
+
 export function runMonsterTurn(state, m, vision, def, rng) {
   const events = [];
   if (m.cooldown > 0) m.cooldown -= 1;
@@ -138,6 +158,10 @@ export function runMonsterTurn(state, m, vision, def, rng) {
     return events;
   }
 
+  // Scavengers (the Gloomcrawler) don't hunt: they bite what's right next to them, fight back,
+  // and otherwise go for carrion. Hurting one (m.provoked) makes it hunt you like anything else.
+  if (def.scavenger && !m.provoked) return scavengerTurn(state, m, def, vision, rng, dist, events);
+
   // Big creatures sense you anywhere in their lair.
   const sees = vision.canSee(m.x, m.y, player.x, player.y, player.detection)
     || (m.room && inRoom(m.room, player.x, player.y))
@@ -159,6 +183,14 @@ export function runMonsterTurn(state, m, vision, def, rng) {
   if (prey && (!m.aware || distanceTo(m, prey.x, prey.y) < dist)) {
     if (distanceTo(m, prey.x, prey.y) === 1) events.push({ type: 'maul', monster: m, target: prey });
     else stepToward(state, m, prey.x, prey.y);
+    return events;
+  }
+
+  // Wounded monsters go for a body they'd eat, if it's nearer than you.
+  const food = findFood(state, m, def, vision);
+  if (food && (!m.aware || distanceTo(m, food.x, food.y) < dist)) {
+    if (distanceTo(m, food.x, food.y) <= 1) events.push({ type: 'eat', monster: m, corpse: food });
+    else stepToward(state, m, food.x, food.y);
     return events;
   }
 

@@ -1,10 +1,10 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.7.1';
-import { getSettings } from '../core/settings.js?v=0.7.1';
-import { getCell, key } from '../game/grid.js?v=0.7.1';
-import { createSprites } from './sprites.js?v=0.7.1';
+import { EventBus } from '../core/event-bus.js?v=0.7.2';
+import { getSettings } from '../core/settings.js?v=0.7.2';
+import { getCell, key } from '../game/grid.js?v=0.7.2';
+import { createSprites } from './sprites.js?v=0.7.2';
 
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig) {
   const gasDots = (d) => (d >= gasConfig.toxicDensity ? 3 : d >= gasConfig.igniteDensity ? 2 : 1);
@@ -465,6 +465,20 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   }
 
   function drawItems() {
+    const look = visuals.corpse;
+    for (const c of state.corpses ?? []) {
+      const k = key(c.x, c.y);
+      const seen = state.visible.has(k);
+      if (!seen && !state.memory.has(k)) continue;
+      const glyph = visuals.actors[c.type]?.glyph ?? '?';
+      ctx.save();
+      ctx.translate(camera.originX + (c.x + 0.5) * tile, camera.originY + (c.y + 0.5) * tile);
+      ctx.rotate(Math.PI / 2);
+      ctx.globalAlpha = seen ? look.alpha * Math.max(0.35, state.light?.get(k)?.brightness ?? 0.35) * 1.6 : look.memoryAlpha;
+      ctx.fillStyle = state.darkSeen?.has(k) ? toGrey(look.color) : look.color;
+      glyphText(glyph, 0, 0);
+      ctx.restore();
+    }
     for (const g of state.items) {
       const k = key(g.x, g.y);
       const look = g.gold ? visuals.items.gold : g.ammo ? visuals.items.ammo : visuals.items[itemKind(g.item)] ?? visuals.items.weapon;

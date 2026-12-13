@@ -151,7 +151,9 @@
     "shriek": "Something shrieks in the dark.",
     "rockThrow": "You throw a rock. It clatters away.",
     "rockHeard": "Something is coming to look.",
-    "rockHits": "The rock bounces off the {monster}. It turns toward you."
+    "rockHits": "The rock bounces off the {monster}. It turns toward you.",
+    "monsterEats": "The {monster} feeds on the {corpse} body.",
+    "corpsesAhead": ""
   },
   "death": {
     "title": "You died",
@@ -201,7 +203,8 @@
       "toxic": "toxic gas"
     },
     "chest": "Move into it to open.",
-    "chestTrapped": "Trapped: {trap}. Move into it to disarm ({turns} turns), or set it off from a distance."
+    "chestTrapped": "Trapped: {trap}. Move into it to disarm ({turns} turns), or set it off from a distance.",
+    "corpse": "{monster} body"
   },
   "inventory": {
     "title": "Pack",

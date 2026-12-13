@@ -15,7 +15,13 @@
       3,
       5
     ],
-    "material": "flesh"
+    "material": "flesh",
+    "diet": "any",
+    "eatsCorpses": "wounded",
+    "feed": {
+      "turns": 2,
+      "healPerTurn": 1
+    }
   },
   {
     "id": "bat",
@@ -36,7 +42,8 @@
     "habitats": [
       "land",
       "water"
-    ]
+    ],
+    "diet": []
   },
   {
     "id": "goblin",
@@ -63,7 +70,13 @@
       "turns": 3,
       "healPerTurn": 2
     },
-    "_huntNote": "Goblins only hunt to eat when wounded, and heal by eating (Eric, 2026-12-13)."
+    "_huntNote": "Goblins only hunt to eat when wounded, and heal by eating (Eric, 2026-12-13).",
+    "diet": [
+      "giant-rat",
+      "bat",
+      "giant-spider"
+    ],
+    "eatsCorpses": "wounded"
   },
   {
     "id": "goblin-torchbearer",
@@ -92,7 +105,13 @@
       "turns": 3,
       "healPerTurn": 2
     },
-    "_huntNote": "Goblins only hunt to eat when wounded, and heal by eating (Eric, 2026-12-13)."
+    "_huntNote": "Goblins only hunt to eat when wounded, and heal by eating (Eric, 2026-12-13).",
+    "diet": [
+      "giant-rat",
+      "bat",
+      "giant-spider"
+    ],
+    "eatsCorpses": "wounded"
   },
   {
     "id": "goblin-slinger",
@@ -120,7 +139,13 @@
       "turns": 3,
       "healPerTurn": 2
     },
-    "_huntNote": "Goblins only hunt to eat when wounded, and heal by eating (Eric, 2026-12-13)."
+    "_huntNote": "Goblins only hunt to eat when wounded, and heal by eating (Eric, 2026-12-13).",
+    "diet": [
+      "giant-rat",
+      "bat",
+      "giant-spider"
+    ],
+    "eatsCorpses": "wounded"
   },
   {
     "id": "giant-spider",
@@ -161,7 +186,15 @@
       "healPerTurn": 1
     },
     "_huntNote": "Eats anything it can catch (Eric, 2026-12-13). Senses prey by vibration, so light doesn't matter; anything stuck in a web within webSense calls it.",
-    "ignoresWebs": true
+    "ignoresWebs": true,
+    "diet": [
+      "giant-rat",
+      "bat",
+      "goblin",
+      "goblin-torchbearer",
+      "goblin-slinger"
+    ],
+    "eatsCorpses": "wounded"
   },
   {
     "id": "bear",
@@ -186,7 +219,13 @@
     "tier": "tough",
     "hunts": "any",
     "huntRadius": 1,
-    "_huntNote": "Awake, it mauls whatever is next to it."
+    "_huntNote": "Awake, it mauls whatever is next to it.",
+    "diet": "any",
+    "eatsCorpses": "wounded",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 3
+    }
   },
   {
     "id": "glass-ooze",
@@ -206,7 +245,9 @@
     "knockback": "immune",
     "wanderingMonstrosity": true,
     "visibleBrightness": 0.5,
-    "tier": "tough"
+    "tier": "tough",
+    "corpse": false,
+    "diet": []
   },
   {
     "id": "mimic",
@@ -225,7 +266,9 @@
     "material": "ooze",
     "knockback": "immune",
     "wanderingMonstrosity": true,
-    "tier": "tough"
+    "tier": "tough",
+    "corpse": false,
+    "diet": []
   },
   {
     "id": "gloomcrawler",
@@ -243,6 +286,15 @@
     "material": "flesh",
     "wanderingMonstrosity": true,
     "paralyzeCooldown": 4,
-    "tier": "tough"
+    "tier": "tough",
+    "scavenger": true,
+    "diet": "any",
+    "eatsCorpses": "always",
+    "corpseSense": 12,
+    "feed": {
+      "turns": 4,
+      "healPerTurn": 2
+    },
+    "_scavengerNote": "Not an active predator (Eric, 2026-12-13): it smells carrion up to corpseSense tiles away (no line of sight needed) and goes to eat it. It only attacks something living that's right next to it, or whatever attacked it."
   }
 ]

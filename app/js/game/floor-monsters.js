@@ -1,13 +1,14 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.7.1';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.7.2';
 
 function makeMonster(def, id, x, y, habitats) {
   return {
     habitats: def.habitats ?? habitats,
     staysInHabitat: !!def.staysInHabitat,
     ignoresWebs: !!def.ignoresWebs,
+    leavesCorpse: def.corpse !== false,
     tier: def.tier ?? null,
     id, type: def.id, x, y,
     hp: def.hp, maxHp: def.hp,

@@ -101,6 +101,14 @@ Data in `monsters.json` (see `app/js/game/hunting.js`). Starting values:
 
 **Throw Rock (2026-12-13):** always available (fourth button; it becomes Descend on the stairs). Costs a turn. Monsters within 6 tiles of where it lands that aren't already after you come to look, and sleepers wake (the Bear too). A rock that hits a monster only makes it notice you. The aim preview highlights visible monsters that will hear it. Rocks also set off traps they land on.
 
+**Bodies and scavenging (2026-12-13):**
+- Dead things leave a body where they fell: the creature's letter lying on its side, in bone grey. No body for slimes (Glass Ooze, Mimic), things that fell through a sinkhole, or kills eaten on the spot.
+- Each floor starts with 2–4 bodies already lying about (rat, bat, goblin, spider), so the place feels lived in, and the Gloomcrawler has something to find.
+- **Diet** (`monsters.json` "diet") decides what a monster eats, alive or dead. **eatsCorpses**: "wounded" means it goes for a body it can see only below 60% health; "always" means a scavenger.
+- **Gloomcrawler = scavenger, not a predator.** It smells bodies up to 12 tiles away, through walls, walks to them and eats for 4 turns (+2 HP/turn). It attacks only something living right next to it (you included), or whatever attacked it. Hurt it and it hunts you like anything else.
+- A predator that kills its food eats it on the spot (no body). Otherwise the body stays for others.
+- Behaviour tracking sheet: "Drakmeir — Monster Behaviour" in Eric's Google Drive folder "Dungeon Game", generated from the JSON with `tools/export_behaviour.py`.
+
 ## 4. Hazards and Terrain
 
 | Name | Tier | Material | Behavior |

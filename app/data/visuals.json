@@ -409,5 +409,11 @@
   },
   "quickMenu": {
     "minWidth": 230
+  },
+  "corpse": {
+    "_note": "A body is the creature's own letter lying on its side, in bone grey.",
+    "color": "#9a8e80",
+    "alpha": 0.85,
+    "memoryAlpha": 0.3
   }
 }

@@ -158,6 +158,31 @@
       ],
       "minFloor": 2,
       "minDistanceFromStart": 6
+    },
+    "corpses": {
+      "_note": "Bodies already on the floor when you arrive: things happened here before you. Types are picked by weight.",
+      "perFloor": [
+        2,
+        4
+      ],
+      "types": [
+        {
+          "id": "giant-rat",
+          "weight": 4
+        },
+        {
+          "id": "bat",
+          "weight": 2
+        },
+        {
+          "id": "goblin",
+          "weight": 3
+        },
+        {
+          "id": "giant-spider",
+          "weight": 1
+        }
+      ]
     }
   },
   "loot": [

@@ -7,7 +7,7 @@
 // Anything attacked by a monster fights back (m.foe). A feeding monster doesn't chase you,
 // but still bites if you're right next to it.
 
-import { distanceTo } from './creatures.js?v=0.7.1';
+import { distanceTo } from './creatures.js?v=0.7.2';
 
 const RETALIATE_RADIUS = 6; // how far a wounded monster will chase whoever hurt it
 
@@ -44,4 +44,30 @@ export function feed(m, def) {
   m.feeding -= 1;
   m.hp = Math.min(m.maxHp, m.hp + (def.feed?.healPerTurn ?? 0));
   return true;
+}
+
+const eats = (def, type) => def.diet === 'any' || (Array.isArray(def.diet) && def.diet.includes(type));
+
+// The nearest body this monster would eat right now, or null.
+// Scavengers (eatsCorpses: 'always') smell food up to corpseSense tiles away, through walls.
+// Others (eatsCorpses: 'wounded') only look for food when hurt, and must see it.
+export function findFood(state, m, def, vision) {
+  if (!state.corpses?.length || !def.eatsCorpses) return null;
+  const smell = def.eatsCorpses === 'always';
+  if (!smell && m.hp >= m.maxHp * (state.hunting?.woundedBelow ?? 0.6)) return null;
+  const radius = smell ? def.corpseSense ?? 10 : def.huntRadius ?? 5;
+  let best = null;
+  let bestDist = Infinity;
+  for (const c of state.corpses) {
+    if (!eats(def, c.type)) continue;
+    const d = distanceTo(m, c.x, c.y);
+    if (d > radius || (!smell && !vision.canSee(m.x, m.y, c.x, c.y, radius))) continue;
+    if (d < bestDist) { best = c; bestDist = d; }
+  }
+  return best;
+}
+
+// A living neighbour (not another scavenger) a scavenger will lash out at.
+export function livingNeighbour(state, m) {
+  return state.monsters.find((o) => o !== m && o.hp > 0 && !o.disguised && distanceTo(m, o.x, o.y) === 1 && o.type !== m.type) ?? null;
 }

@@ -183,7 +183,7 @@
     "file": "save.json",
     "defaultMode": "daily"
   },
-  "version": "0.7.1",
+  "version": "0.7.2",
   "settings": {
     "_note": "Player options in the ☰ menu. Saved on the device when it can be.",
     "storageKey": "drakmeir.settings",
@@ -199,7 +199,9 @@
   },
   "hunting": {
     "_note": "Monsters fighting each other.",
-    "shriekRadius": 8
+    "shriekRadius": 8,
+    "woundedBelow": 0.6,
+    "_woundedNote": "Monsters with eatsCorpses 'wounded' go for food below this share of their health."
   },
   "throwRock": {
     "_note": "Throw a rock to make a noise somewhere else (always available, costs a turn). Monsters within noiseRadius of where it lands that aren't already after you come to look; sleepers wake. Uses throwRange.",

@@ -1,11 +1,11 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.7.1';
-import { format } from '../util/format.js?v=0.7.1';
-import { getCell, key } from '../game/grid.js?v=0.7.1';
-import { itemName } from '../game/items.js?v=0.7.1';
-import { monsterAt } from '../game/creatures.js?v=0.7.1';
-import { gasLevel } from '../game/gas.js?v=0.7.1';
+import { EventBus } from '../core/event-bus.js?v=0.7.2';
+import { format } from '../util/format.js?v=0.7.2';
+import { getCell, key } from '../game/grid.js?v=0.7.2';
+import { itemName } from '../game/items.js?v=0.7.2';
+import { monsterAt } from '../game/creatures.js?v=0.7.2';
+import { gasLevel } from '../game/gas.js?v=0.7.2';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -32,6 +32,10 @@ function inspectLines(state, data, x, y) {
       ? format(text.inspect.gold, { amount: g.gold })
       : g.ammo ? `${g.count} ${text.ammoNames[g.ammo] ?? g.ammo}`
         : format(text.inspect.item, { item: itemName(data.catalog, g.item, state) }));
+  }
+  const body = state.corpses?.find((c) => c.x === x && c.y === y);
+  if (body && state.memory?.has(`${x},${y}`)) {
+    lines.splice(1, 0, format(text.inspect.corpse, { monster: data.monsters.find((m) => m.id === body.type)?.name ?? body.type }));
   }
   const trap = state.traps?.find((t) => t.known && t.x === x && t.y === y);
   const isChest = getCell(state.grid, x, y) === 'chest' && state.chests?.some((c) => c.x === x && c.y === y);

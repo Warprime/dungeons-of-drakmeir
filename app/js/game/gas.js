@@ -7,9 +7,9 @@
 //
 // ctx is game.js's context (state, data, text, log, rng, damagePlayer, killMonster, monsterDef, env).
 
-import { key, getCell, setCell, DIRS_8, inBounds } from './grid.js?v=0.7.1';
-import { rollDamage } from './combat.js?v=0.7.1';
-import { tilesOf, isVisible } from './creatures.js?v=0.7.1';
+import { key, getCell, setCell, DIRS_8, inBounds } from './grid.js?v=0.7.2';
+import { rollDamage } from './combat.js?v=0.7.2';
+import { tilesOf, isVisible, removeDead } from './creatures.js?v=0.7.2';
 
 const DIRS_4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
@@ -163,7 +163,7 @@ function explode(ctx, sx, sy) {
     if (m.hp <= 0) { if (isVisible(state, m)) ctx.killMonster(m, text.log.gasExplosionKills); else ctx.dropCarriedLight?.(m); }
     else if (isVisible(state, m)) log(text.log.gasExplosionMonster, { monster: def.name, damage: dmg });
   }
-  state.monsters = state.monsters.filter((m) => m.hp > 0);
+  removeDead(state);
 
   // The gas burns off as a flash of fire; flammable tiles catch properly.
   for (const [x, y, d] of region) {
