@@ -1,4 +1,11 @@
-// Title screen + Phase 0 boot report. All text comes from data/text.json.
+// Title screen: Daily / Free Play, run length, Continue, and loading a save code.
+// Shown at boot, and again over the game when the player picks "Main menu".
+// All text comes from data/text.json ("title_screen", "runLength").
+//
+// options: {
+//   continueInfo: { dungeon, length, floor } | null   -> shows a Continue button
+//   onStart({ preset, mode }), onContinue(), onCode(code) -> Promise<{ ok, error }>
+// }
 
 import { EventBus } from '../core/event-bus.js';
 import { format } from '../util/format.js';
@@ -11,62 +18,107 @@ function el(tag, className, text) {
   return node;
 }
 
+// Developer details, shown only when running locally.
 function reportLines(state) {
-  const { platform, files, data, seed, audio } = state;
-  const lines = [
+  const { platform, files, data, seed } = state;
+  return [
     `host: ${platform.host} (origin ${platform.origin})`,
-    `input: ${platform.touch ? 'touch' : 'mouse'}${platform.hover ? ' + hover' : ''}`,
     `viewport: ${platform.viewport.width}×${platform.viewport.height} @${platform.dpr}x`,
-    `localStorage: ${platform.localStorage ? 'yes' : 'no'}`,
-    `rool hooks: ${platform.roolHooks ? platform.roolHooks.join(', ') || '(none)' : 'absent'}`,
-    `data files: ${files.length} loaded`,
-    `monsters: ${data.monsters.length}, weapons: ${data.weapons.melee.length + data.weapons.ranged.length}`,
+    `localStorage: ${platform.localStorage ? 'yes' : 'no'} · data files: ${files.length}`,
     `daily seed (${data.dungeons.blackWarren.id}): ${seed}`,
   ];
-  if (audio) lines.push(`audio: ${audio.state} @ ${audio.sampleRate} Hz`);
-  return lines;
 }
 
-export function showTitleScreen(root, state) {
-  const { text } = state.data;
-  root.replaceChildren();
+export function showTitleScreen(root, state, options) {
+  const { text, config } = state.data;
+  const t = text.title_screen;
+  const overlay = !!root.querySelector('.game-screen');
+  root.querySelector('.title-screen')?.remove();
+  const screen = el('div', `title-screen${overlay ? ' overlay' : ''}`);
+  let mode = state.mode ?? config.save.defaultMode;
+  let busy = false;
 
-  const screen = el('div', 'title-screen');
+  const close = () => {
+    screen.remove();
+    EventBus.emit('modal:changed', false);
+  };
+  const begin = (fn) => {
+    if (busy) return;
+    busy = true;
+    // Never let audio block the game: if the browser holds audio back, play on in silence.
+    unlockAudio().then(playBlip).catch(() => {});
+    fn();
+    close();
+  };
+
+  // Daily / Free Play. The chosen one gets a check mark, not just a color.
+  const modes = el('div', 'mode-choices');
+  const hint = el('p', 'mode-hint');
+  const modeButtons = Object.keys(t.modes).map((m) => {
+    const b = el('button', 'mode-choice');
+    b.dataset.mode = m;
+    b.addEventListener('click', () => { mode = m; state.mode = m; renderModes(); });
+    modes.append(b);
+    return b;
+  });
+  function renderModes() {
+    for (const b of modeButtons) {
+      const on = b.dataset.mode === mode;
+      b.classList.toggle('selected', on);
+      b.textContent = `${on ? '✓ ' : ''}${t.modes[b.dataset.mode]}`;
+    }
+    hint.textContent = t.modeHint[mode];
+  }
+  renderModes();
+
   // Run length: Short / Standard / Long (floors from config.runPresets).
   const choices = el('div', 'run-choices');
-  for (const preset of Object.keys(state.data.config.runPresets)) {
+  for (const preset of Object.keys(config.runPresets)) {
     const b = el('button', 'run-choice');
     b.dataset.preset = preset;
     b.append(el('span', 'run-name', text.runLength[preset]),
-      el('span', 'run-floors', format(text.runLength.floors, { n: state.data.config.runPresets[preset] })));
+      el('span', 'run-floors', format(text.runLength.floors, { n: config.runPresets[preset] })));
+    b.addEventListener('click', () => begin(() => options.onStart({ preset, mode })));
     choices.append(b);
   }
-  screen.append(
-    el('h1', 'title', text.title),
-    el('p', 'subtitle', text.subtitle),
-    el('p', 'tap-prompt', text.runLength.prompt),
-    choices,
-  );
 
-  const report = el('pre', 'boot-report');
-  const reportBox = el('details', 'report-box');
-  reportBox.append(el('summary', null, `${text.bootReport} · ${text.phase}`), report);
-  screen.append(reportBox);
-  root.append(screen);
+  screen.append(el('h1', 'title', text.title), el('p', 'subtitle', text.subtitle), modes, hint,
+    el('p', 'tap-prompt', text.runLength.prompt), choices);
 
-  const render = () => { report.textContent = reportLines(state).join('\n'); };
-  render();
+  if (options.continueInfo) {
+    const c = options.continueInfo;
+    const b = el('button', 'continue-run');
+    b.append(el('span', 'run-name', t.continue), el('span', 'run-floors', format(t.continueDetail, c)));
+    b.addEventListener('click', () => begin(options.onContinue));
+    screen.append(b);
+  }
 
-  EventBus.on('audio:state', (audio) => { state.audio = audio; render(); });
-
-  choices.addEventListener('click', (event) => {
-    const button = event.target.closest('.run-choice');
-    if (!button || screen.classList.contains('started')) return;
-    // Never let audio block the game: if the browser holds audio back, play on in silence.
-    unlockAudio().then(playBlip).catch(() => {});
-    screen.classList.add('started');
-    EventBus.emit('title:start', { preset: button.dataset.preset });
+  // Save code entry (folded away until asked for).
+  const codeBox = el('details', 'code-box');
+  const area = el('textarea', 'code-input');
+  area.placeholder = t.codePlaceholder;
+  area.rows = 3;
+  area.spellcheck = false;
+  const load = el('button', null, t.codeLoad);
+  const error = el('p', 'code-error');
+  load.addEventListener('click', async () => {
+    if (busy) return;
+    const result = await options.onCode(area.value);
+    if (!result.ok) { error.textContent = t[`code${result.error[0].toUpperCase()}${result.error.slice(1)}`] ?? t.codeInvalid; return; }
+    begin(() => {});
   });
+  codeBox.append(el('summary', null, t.codeToggle), area, load, error);
+  screen.append(codeBox, el('p', 'version', format(t.version, { version: config.version })));
+
+  if (state.platform.host === 'local') {
+    const report = el('pre', 'boot-report', reportLines(state).join('\n'));
+    const box = el('details', 'report-box');
+    box.append(el('summary', null, text.bootReport), report);
+    screen.append(box);
+  }
+
+  if (overlay) root.append(screen); else root.replaceChildren(screen);
+  if (overlay) EventBus.emit('modal:changed', true);
 }
 
 export function showLoadError(root, message, errors) {

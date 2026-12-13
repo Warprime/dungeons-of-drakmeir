@@ -140,7 +140,9 @@
     "chestScrollsBurn": "The scrolls inside burn.",
     "chestBurnsOpen": "The chest burns open.",
     "chestTrapSpotted": "The chest is trapped: {trap}.",
-    "chestTrapYou": "The chest's {trap} goes off as you open it!"
+    "chestTrapYou": "The chest's {trap} goes off as you open it!",
+    "saved": "New floor. Your save code is in the menu (☰).",
+    "continued": "You continue your delve on floor {floor}."
   },
   "death": {
     "title": "You died",
@@ -149,7 +151,8 @@
     "fire": "fire",
     "lightning": "lightning",
     "gasExplosion": "gas explosion",
-    "toxicGas": "cloud of toxic gas"
+    "toxicGas": "cloud of toxic gas",
+    "mainMenu": "Main menu"
   },
   "terrainEnter": {
     "glowing-fungus": "You step into glowing fungus. Its cold light shows you more, and shows you to others.",
@@ -294,11 +297,47 @@
   },
   "share": {
     "win": "{dungeon} · {length} · {boss} slain · {gold} gold",
-    "loss": "{dungeon} · {length} · died on floor {floor} · {gold} gold"
+    "loss": "{dungeon} · {length} · died on floor {floor} · {gold} gold",
+    "continuedTag": " · continued",
+    "freeTag": " · free play"
   },
   "unknownWand": "{material} {kind}",
   "wandKinds": {
     "wand": "Wand",
     "staff": "Staff"
+  },
+  "title_screen": {
+    "modes": {
+      "daily": "Daily",
+      "free": "Free Play"
+    },
+    "modeHint": {
+      "daily": "Today's dungeon, the same for everyone.",
+      "free": "A new dungeon every time."
+    },
+    "continue": "Continue",
+    "continueDetail": "{dungeon} · {length} · floor {floor}",
+    "codeToggle": "Enter a save code",
+    "codePlaceholder": "Paste your save code here",
+    "codeLoad": "Load",
+    "codeInvalid": "That code isn't valid. Check that it was copied in full.",
+    "codeVersion": "That code is from an older version of the game and can't be loaded.",
+    "codeDungeon": "That code is for a dungeon that isn't available right now.",
+    "version": "v{version}"
+  },
+  "menu": {
+    "button": "☰",
+    "title": "Menu",
+    "resume": "Resume",
+    "saveTitle": "Save code",
+    "saveHelp": "Made when you reached this floor. Paste it on the title screen to continue from here.",
+    "saveNone": "Your first save code is made when you reach floor 2.",
+    "copy": "Copy code",
+    "copied": "Copied!",
+    "mainMenu": "Main menu",
+    "confirmQuit": "Leave this run? You can continue it later with the save code (or Continue on this device).",
+    "confirmYes": "Leave run",
+    "confirmNo": "Stay",
+    "savedLocal": "Saved on this device too."
   }
 }

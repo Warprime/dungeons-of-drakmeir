@@ -18,5 +18,12 @@ python3 tools/serve.py
 ```
 Open http://localhost:8000/tools/harness.html. It runs the game inside the same sandbox Rool uses, at phone and desktop sizes.
 
-## Shipping
-Upload the contents of `app/` only. Run `python3 tools/check_sandbox.py` first.
+## Shipping to Rool
+1. `python3 tools/package.py` runs every pre-share check (sandbox rules, slug, icon 256², card 1200×630 < 1 MiB,
+   `dynamic` matches the code, no stray files, no keys or local paths) and builds `dist/dungeons-of-drakmeir.zip`.
+   It refuses to build if anything fails. Sprite sheets are left out while `data/sprites.json` has `enabled: false`.
+2. Give the zip to Rool's assistant: it unpacks to `/rool-drive/Applications/dungeons-of-drakmeir/`,
+   runs `rool-app bundle` (real size), then `rool-app share`.
+3. **A share is public immediately and nobody reviews it.** Re-sharing replaces the app under the same link,
+   but copies players already installed keep their old version, so bump `config.save.version` whenever
+   old save codes would stop loading (old codes then get a clear message).

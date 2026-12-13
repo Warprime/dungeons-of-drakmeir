@@ -19,6 +19,10 @@ See `docs/rool-sandbox-rules.md`. Before every commit, run:
 python3 tools/check_sandbox.py
 ```
 
+## Releasing
+`python3 tools/package.py` checks everything and builds `dist/<slug>.zip` (see README). Never hand over `app/` any other way.
+Bump `config.save.version` when a change would break old save codes; installed copies keep old builds.
+
 ## Local testing
 ```
 python3 tools/serve.py          # then open http://localhost:8000/tools/harness.html

@@ -4,7 +4,11 @@ Serves the repo root on http://localhost:8000 with `Access-Control-Allow-Origin:
 which a sandboxed (origin null) iframe needs to load modules and JSON, the same
 as Rool's host does.
 
-Usage:  python3 tools/serve.py [port]
+It also imitates an *installed* Rool app: PUT to any file under /app/ is kept in
+memory (never written to disk, so nothing lands in the shippable folder) and served
+back on GET. Pass --no-put to imitate a Rool *shared link*, where writes are refused.
+
+Usage:  python3 tools/serve.py [port] [--no-put]
 Then open http://localhost:8000/tools/harness.html
 """
 import http.server
@@ -12,7 +16,40 @@ import os
 import sys
 
 
+PUT_FILES = {}
+ALLOW_PUT = "--no-put" not in sys.argv
+
+
 class CorsHandler(http.server.SimpleHTTPRequestHandler):
+    def do_OPTIONS(self):  # CORS preflight for PUT, as Rool's host answers for installed apps
+        self.send_response(200 if ALLOW_PUT else 403)
+        self.send_header("Access-Control-Allow-Methods", "GET, PUT")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
+
+    def do_PUT(self):
+        path = self.path.split("?")[0]
+        if not ALLOW_PUT or not path.startswith("/app/"):
+            self.send_response(403)
+            self.end_headers()
+            return
+        length = int(self.headers.get("Content-Length", 0))
+        PUT_FILES[path] = self.rfile.read(length)
+        self.send_response(200)
+        self.end_headers()
+
+    def do_GET(self):
+        path = self.path.split("?")[0]
+        if path in PUT_FILES:
+            body = PUT_FILES[path]
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        super().do_GET()
+
     def end_headers(self):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Cache-Control", "no-store")
@@ -20,7 +57,8 @@ class CorsHandler(http.server.SimpleHTTPRequestHandler):
 
 
 def main():
-    port = int(sys.argv[1]) if len(sys.argv) > 1 else 8000
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    port = int(args[0]) if args else 8000
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
     server = http.server.ThreadingHTTPServer(("127.0.0.1", port), CorsHandler)
     print(f"Serving on http://localhost:{port}/tools/harness.html")

@@ -213,8 +213,16 @@ export function createInput(canvas, visuals) {
     setPreview(path.length ? path : null);
   }
 
+  let modal = false; // title or menu open over the map: keys belong to it
+  EventBus.on('modal:changed', (open) => { modal = open; if (open) stopTravel(); });
+
   function onKey(event) {
+    if (modal) {
+      if (event.key === 'Escape') EventBus.emit('ui:back');
+      return;
+    }
     if (!state || state.dead) return;
+    if (event.key === 'm' || event.key === 'M') { stopTravel(); EventBus.emit('menu:toggle'); return; }
     const dir = KEYS[event.key] ?? KEYS[event.key.toLowerCase()];
     if (event.key === 'Escape' && mode === 'aim') { endAim(); return; }
     if (event.key === 'Escape' && mode === 'normal') { EventBus.emit('ui:back'); return; } // closes the Pack

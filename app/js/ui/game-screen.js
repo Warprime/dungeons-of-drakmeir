@@ -63,6 +63,10 @@ export function buildGameScreen(root, data) {
   const { text } = data;
   const screen = el('div', 'game-screen');
   const hud = el('div', 'hud');
+  const hudText = el('span', 'hud-text');
+  const menuBtn = el('button', 'menu-button', text.menu.button);
+  menuBtn.addEventListener('click', () => EventBus.emit('menu:toggle'));
+  hud.append(hudText, menuBtn);
   const mapWrap = el('div', 'map-wrap');
   const canvas = el('canvas', 'map');
   const death = el('div', 'death hidden');
@@ -152,7 +156,7 @@ export function buildGameScreen(root, data) {
     const r = player.stats.ranged;
     const ammo = !r ? null : r.ammo === 'unlimited' ? '∞'
       : `${player.quiver[r.ammo] ?? 0}${player.stats.rangedItem?.unloaded ? '*' : ''}`;
-    hud.textContent = [
+    hudText.textContent = [
       `${h.health} ${Math.max(0, player.hp)}/${player.maxHp}`, `${h.damage} ${lo}–${hi}`, `${h.armor} ${player.stats.armor}`,
       `${h.glow} ${player.glow}`, ammo !== null ? `${h.ammo} ${ammo}` : null, `${h.gold} ${player.gold}`, format(h.floorOf, { floor: run.floor, total: run.totalFloors }),
     ].filter(Boolean).join('  ');
@@ -185,8 +189,10 @@ export function buildGameScreen(root, data) {
   function endScreen(title, detail, share, againLabel, won) {
     const again = el('button', null, againLabel);
     again.addEventListener('click', () => EventBus.emit('run:restart'));
+    const menu = el('button', null, text.death.mainMenu);
+    menu.addEventListener('click', () => EventBus.emit('ui:mainMenu'));
     const heading = el('h2', won ? 'won' : null, title);
-    death.replaceChildren(heading, el('p', null, detail), shareBlock(share), again);
+    death.replaceChildren(heading, el('p', null, detail), shareBlock(share), again, menu);
     death.classList.remove('hidden');
   }
 

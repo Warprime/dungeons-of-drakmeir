@@ -1,0 +1,83 @@
+// In-game menu (☰ in the HUD, or the M key): Resume, the current save code with a Copy
+// button, and Main menu (leave the run). Text: data/text.json "menu".
+// Listens: 'menu:toggle', 'run:saved', 'run:starting', 'save:persisted', 'ui:back'.
+// Emits: 'ui:mainMenu', 'overlay:opened/closed', 'modal:changed'.
+
+import { EventBus } from '../core/event-bus.js';
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+export function createMenuScreen(parent, data) {
+  const t = data.text.menu;
+  const panel = el('div', 'menu-panel hidden');
+  parent.append(panel);
+  let code = null;
+  let persisted = false;
+  let confirming = false;
+
+  function render() {
+    const resume = el('button', null, t.resume);
+    resume.addEventListener('click', close);
+
+    const save = el('div', 'menu-save');
+    save.append(el('h3', null, t.saveTitle));
+    if (code) {
+      const area = el('textarea', 'share-line');
+      area.value = code;
+      area.readOnly = true;
+      area.rows = 3;
+      const copy = el('button', null, t.copy);
+      // execCommand works in the Rool sandbox (clipboard.writeText does not); the text stays selectable.
+      copy.addEventListener('click', () => {
+        area.focus();
+        area.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch { ok = false; }
+        if (ok) copy.textContent = t.copied;
+      });
+      save.append(el('p', 'menu-help', t.saveHelp), area, copy);
+      if (persisted) save.append(el('p', 'menu-help', t.savedLocal));
+    } else save.append(el('p', 'menu-help', t.saveNone));
+
+    const quit = el('div', 'menu-quit');
+    if (confirming) {
+      const yes = el('button', null, t.confirmYes);
+      const no = el('button', null, t.confirmNo);
+      yes.addEventListener('click', () => { close(); EventBus.emit('ui:mainMenu'); });
+      no.addEventListener('click', () => { confirming = false; render(); });
+      quit.append(el('p', 'menu-help', t.confirmQuit), yes, no);
+    } else {
+      const leave = el('button', null, t.mainMenu);
+      leave.addEventListener('click', () => { confirming = true; render(); });
+      quit.append(leave);
+    }
+    panel.replaceChildren(el('h2', null, t.title), resume, save, quit);
+  }
+
+  function open() {
+    confirming = false;
+    render();
+    panel.classList.remove('hidden');
+    EventBus.emit('overlay:opened');
+    EventBus.emit('modal:changed', true);
+  }
+  function close() {
+    if (panel.classList.contains('hidden')) return;
+    panel.classList.add('hidden');
+    EventBus.emit('overlay:closed');
+    EventBus.emit('modal:changed', false);
+  }
+
+  EventBus.on('menu:toggle', () => (panel.classList.contains('hidden') ? open() : close()));
+  EventBus.on('ui:back', close);
+  EventBus.on('run:saved', (s) => { code = s.code; persisted = false; });
+  EventBus.on('save:persisted', () => { persisted = true; });
+  EventBus.on('run:starting', () => { code = null; persisted = false; close(); });
+  // A continued run starts with the code it was loaded from.
+  EventBus.on('menu:setCode', (c) => { code = c; });
+}

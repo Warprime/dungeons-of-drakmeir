@@ -318,6 +318,14 @@ Phase 2 option: the short code becomes a lookup key on a Pixel Crown server.
 
 **Runs that have been restored from a save code are not eligible for leaderboards.**
 
+**Built in Phase 6 (2026-12-13):**
+- A save code is made on arrival at each new floor and lives in the in-game menu (☰, or M), with a Copy button and the code shown as selectable text. It holds the run and the character only (seed, floor, health, gold, gear, pack, quiver, identified items); floors rebuild from the seed, and combat randomness restarts per floor, so a continued floor plays out exactly as it would have.
+- Codes are ~280 characters, compressed, with a checksum: a cut-short or mistyped code gets a clear message, and a code from an older version says so (`config.save.version`).
+- **Continue** appears on the title when this device has a save: browser storage everywhere, plus `save.json` via `fetch(PUT)` on Rool (works in installed copies; on a shared link it fails quietly and the code is the way back). A finished run clears its save.
+- **Daily / Free Play** on the title. Free Play uses a random seed each time. Share lines add "· free play" and "· continued" so results stay honest.
+- **Main menu** from the in-game menu and the end screens. Leaving a run keeps its save.
+- Note from Rool: re-sharing doesn't update copies players already installed, so old builds stay in the wild; that's why codes carry a version.
+
 ---
 
 ## 15. Leaderboards (Phase 2+)

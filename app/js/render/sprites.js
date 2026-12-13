@@ -5,9 +5,11 @@
 export function createSprites(spriteData, onLoad) {
   const images = new Map();
   let loaded = 0;
-  const total = Object.keys(spriteData?.sheets ?? {}).length;
+  // Sheets load only when sprites are switched on (data/sprites.json "enabled"); while they're off,
+  // the art isn't even shipped (tools/package.py leaves it out).
+  const sheets = spriteData?.enabled ? spriteData.sheets ?? {} : {};
 
-  for (const [name, sheet] of Object.entries(spriteData?.sheets ?? {})) {
+  for (const [name, sheet] of Object.entries(sheets)) {
     const img = new Image();
     img.onload = () => { loaded += 1; onLoad(); };
     img.src = sheet.file;
@@ -80,6 +82,6 @@ export function createSprites(spriteData, onLoad) {
     drawShaded,
     drawTile,
     memoryDarkness: spriteData?.memoryDarkness ?? 0.78,
-    total,
+    total: Object.keys(sheets).length,
   };
 }

@@ -1,15 +1,20 @@
-// Boot sequence: detect platform -> load data -> show title.
+// Boot sequence: detect platform -> load data -> find any saved run -> show title.
+// The game screen is built once, on the first start; "Main menu" shows the title over it.
 
 import { EventBus } from './core/event-bus.js';
 import { loadGameData } from './core/data-loader.js';
 import { detectPlatform } from './core/platform.js';
 import { dailySeed } from './core/rng.js';
+import { createSaveStore } from './core/save-store.js';
 import { showTitleScreen, showLoadError } from './ui/title-screen.js';
 import { buildGameScreen } from './ui/game-screen.js';
 import { createRenderer } from './render/renderer.js';
 import { createInput } from './ui/input.js';
 import { createGame } from './game/game.js';
+import { decode } from './game/save-code.js';
+import { buildCatalog } from './game/items.js';
 import { createInventoryScreen } from './ui/inventory-screen.js';
+import { createMenuScreen } from './ui/menu-screen.js';
 import { installBackButton } from './ui/back-button.js';
 
 const root = document.getElementById('game');
@@ -20,28 +25,75 @@ EventBus.on('data:error', ({ errors, data }) => {
   window.__drakmeirBoot = { ok: false, errors };
 });
 
-EventBus.on('data:loaded', ({ data, files }) => {
-  const state = {
-    platform: detectPlatform(),
-    data,
-    files,
-    seed: dailySeed(data.dungeons.blackWarren.id),
-    audio: null,
-  };
-  showTitleScreen(root, state);
-  EventBus.once('title:start', ({ preset }) => startGame(state, preset));
-  window.__drakmeirBoot = { ok: true, files: files.length, host: state.platform.host };
-});
+EventBus.on('data:loaded', async ({ data, files }) => {
+  const platform = detectPlatform();
+  const dungeon = data.dungeons.blackWarren;
+  const state = { platform, data, files, seed: dailySeed(dungeon.id), mode: null, game: null };
+  const store = createSaveStore(platform, data.config.save);
+  let latest = null; // { code, snap } of the newest save this session (or found at boot)
 
-function startGame({ data, seed }, preset) {
-  const game = createGame(data, seed);
-  const { canvas, mapWrap } = buildGameScreen(root, { ...data, catalog: game.catalog });
-  createRenderer(canvas, data.visuals, data.config.viewport.maxDevicePixelRatio, (item) => { const e = game.catalog.get(item.id); return e.look ?? e.kind; }, data.sprites, data.elements.gas);
-  createInput(canvas, data.visuals);
-  createInventoryScreen(mapWrap, data, game.catalog);
-  installBackButton();
-  game.start(preset);
-  window.__drakmeirGame = game; // dev/testing hook
-}
+  const catalog = buildCatalog(data); // item ids known to this build (old codes may name removed items)
+  const decodeCode = (code) => decode(code, data.config.save, (id) => id === dungeon.id, (id) => !!catalog.get(id));
+
+  const found = await store.load(dungeon.id).catch(() => null);
+  if (found) {
+    const result = await decodeCode(found);
+    if (result.ok) latest = { code: found, snap: result.snap };
+  }
+
+  function ensureGame() {
+    if (state.game) return state.game;
+    const game = createGame(data);
+    const { canvas, mapWrap } = buildGameScreen(root, { ...data, catalog: game.catalog });
+    createRenderer(canvas, data.visuals, data.config.viewport.maxDevicePixelRatio, (item) => { const e = game.catalog.get(item.id); return e.look ?? e.kind; }, data.sprites, data.elements.gas);
+    createInput(canvas, data.visuals);
+    createInventoryScreen(mapWrap, data, game.catalog);
+    createMenuScreen(mapWrap, data);
+    installBackButton();
+    window.__drakmeirGame = game; // dev/testing hook
+    state.game = game;
+    return game;
+  }
+
+  function continueRun(saved) {
+    ensureGame().start({ restore: saved.snap });
+    EventBus.emit('menu:setCode', saved.code);
+  }
+
+  function showTitle() {
+    const s = latest?.snap;
+    showTitleScreen(root, state, {
+      continueInfo: s ? { dungeon: dungeon.name, length: data.text.runLength[s.p], floor: s.f } : null,
+      onStart: ({ preset, mode }) => {
+        // Free Play: a fresh random seed (crypto, not Math.random, which the game never uses).
+        const seed = mode === 'free' ? crypto.getRandomValues(new Uint32Array(1))[0] : state.seed;
+        ensureGame().start({ preset, mode, seed });
+      },
+      onContinue: () => continueRun(latest),
+      onCode: async (code) => {
+        const result = await decodeCode(code);
+        if (result.ok) {
+          latest = { code: code.replace(/\s+/g, ''), snap: result.snap };
+          continueRun(latest);
+        }
+        return result;
+      },
+    });
+  }
+
+  EventBus.on('run:saved', async ({ code, dungeonId }) => {
+    const result = await decodeCode(code);
+    latest = { code, snap: result.snap };
+    if (await store.save(dungeonId, code)) EventBus.emit('save:persisted');
+  });
+  // A finished run can't be continued.
+  const finish = () => { latest = null; store.clear(dungeon.id); };
+  EventBus.on('player:died', finish);
+  EventBus.on('player:won', finish);
+  EventBus.on('ui:mainMenu', showTitle);
+
+  showTitle();
+  window.__drakmeirBoot = { ok: true, files: files.length, host: platform.host };
+});
 
 loadGameData();

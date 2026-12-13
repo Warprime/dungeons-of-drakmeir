@@ -22,10 +22,13 @@ import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js';
 import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js';
 import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js';
 import { moveIntoChest, burnChests } from './chests.js';
+import { snapshot, encode } from './save-code.js';
 import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js';
 import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js';
 
-export function createGame(data, runSeed) {
+export function createGame(data) {
+  let runSeed = 0;
+  let mode = 'daily';
   const { config, text } = data;
   const dungeon = data.dungeons.blackWarren;
   // Bosses are monsters too (same lookup everywhere).
@@ -123,6 +126,7 @@ export function createGame(data, runSeed) {
 
   function enterFloor(number) {
     const floorRng = createRng(hashString(`${runSeed}:floor:${number}`));
+    state.run.wanderingBeforeFloor = state.run.wanderingSpawned ?? null; // saved, so this floor rebuilds the same
     const floor = generateFloor({
       config, dungeon, monsters: data.monsters, bosses: data.bosses, roster: dungeon.activeRoster, terrain: data.terrain,
       floorNumber: number, totalFloors: state.run.totalFloors, wanderingAllowed: !state.run.wanderingSpawned, traps: data.traps,
@@ -147,6 +151,8 @@ export function createGame(data, runSeed) {
     state.groundLights = [];
     state.env = new Map();
     state.envRng = createRng(hashString(`${runSeed}:env:${number}`));
+    // Combat rolls restart per floor, so a run continued from a save code plays out the same.
+    state.combatRng = createRng(hashString(`${runSeed}:combat:${number}`));
     vision = createVision(state.grid, state.terrain, state.env);
     updateVisibility();
     if (number === state.run.totalFloors) log(text.log.finalFloor);
@@ -154,10 +160,11 @@ export function createGame(data, runSeed) {
 
   let preset = 'standard';
 
-  function newRun() {
+  // restore: a decoded save-code snapshot (see save-code.js), or null for a fresh run.
+  function newRun(restore = null) {
     EventBus.emit('run:starting'); // UI clears the old run before the new one logs anything
     state = {
-      run: { seed: runSeed, floor: 1, commands: [], turn: 0, preset, totalFloors: config.runPresets[preset] },
+      run: { seed: runSeed, floor: 1, commands: [], turn: 0, preset, mode, totalFloors: config.runPresets[preset], continued: !!restore },
       won: false,
       combatRng: createRng(hashString(`${runSeed}:combat`)),
       terrain: data.terrain,
@@ -178,11 +185,37 @@ export function createGame(data, runSeed) {
     };
     factory.reset();
     assignAppearances(state, data, catalog, createRng(hashString(`${runSeed}:appearances`)), text, format);
-    giveStartingKit(state.player);
-    refreshStats();
-    enterFloor(1);
-    log(text.log.welcome);
+    if (restore) {
+      applySnapshot(restore);
+      log(text.log.continued, { floor: restore.f });
+    } else {
+      giveStartingKit(state.player);
+      refreshStats();
+      enterFloor(1);
+      log(text.log.welcome);
+    }
     EventBus.emit('state:changed', state);
+  }
+
+  function applySnapshot(snap) {
+    const p = state.player;
+    const item = (it) => ({ ...it, uid: factory.make(it.id).uid });
+    Object.assign(p, { hp: snap.hp, maxHp: snap.mh, gold: snap.g, facing: snap.fc, conditions: snap.c ?? {}, quiver: snap.q ?? {} });
+    for (const [slot, it] of Object.entries(snap.e ?? {})) p.equip[slot] = item(it);
+    p.pack = (snap.k ?? []).map(item);
+    state.identified = new Set(snap.id ?? []);
+    state.run.turn = snap.t ?? 0;
+    state.run.wanderingSpawned = snap.w ?? null;
+    for (let f = 1; f <= snap.f; f++) state.refilledFloors.add(f);
+    refreshStats();
+    enterFloor(snap.f);
+  }
+
+  // A save code for the floor you just reached (see save-code.js). Shown in the menu.
+  async function makeSave() {
+    const snap = snapshot(state, { dungeonId: dungeon.id, mode });
+    const code = await encode(snap, config.save);
+    EventBus.emit('run:saved', { code, dungeonId: dungeon.id, floor: snap.f });
   }
 
   function killMonster(monster, template) {
@@ -477,6 +510,7 @@ export function createGame(data, runSeed) {
     if (!result) { EventBus.emit('travel:interrupt'); return; }
     state.run.commands.push(cmd);
     state.run.turn += 1;
+    if (result === 'floor-changed' && !state.dead) { log(text.log.saved); makeSave(); }
     if (result !== 'floor-changed') {
       tickPlayerConditions(ctx());
       rechargeStaffs(state, catalog);
@@ -506,10 +540,11 @@ export function createGame(data, runSeed) {
       dungeon: dungeon.name, length: text.runLength[r.preset], boss: state.bossName ?? '',
       floor: r.floor, gold: state.player.gold,
     };
-    return { gold: state.player.gold, share: format(state.won ? text.share.win : text.share.loss, values) };
+    const tags = (r.mode === 'free' ? text.share.freeTag : '') + (r.continued ? text.share.continuedTag : '');
+    return { gold: state.player.gold, share: format(state.won ? text.share.win : text.share.loss, values) + tags };
   }
 
-  EventBus.on('run:restart', newRun);
+  EventBus.on('run:restart', () => newRun());
 
   // Torch targeting preview: which tile catches, and the flammable region it could spread through.
   EventBus.on('torch:preview', ({ x, y }) => {
@@ -557,7 +592,14 @@ export function createGame(data, runSeed) {
   };
 
   return {
-    start(chosenPreset = 'standard') { preset = chosenPreset; newRun(); },
+    // options: { preset, seed, mode: 'daily' | 'free', restore: snapshot | null }
+    start({ preset: chosenPreset = 'standard', seed, mode: chosenMode = 'daily', restore = null }) {
+      runSeed = restore ? restore.s : seed;
+      mode = restore ? restore.m : chosenMode;
+      preset = restore ? restore.p : chosenPreset;
+      newRun(restore);
+    },
+    dungeonId: dungeon.id,
     getState: () => state, dev, catalog, ctxForTests: () => ctx(),
   };
 }
