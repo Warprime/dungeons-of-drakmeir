@@ -417,8 +417,10 @@ Wands and staffs are unknown until zapped or identified; unknown wands show only
 ### Wand / ring / amulet effects (proposal, not built)
 **Wands & staffs:** Fire, Frost, Lightning (built) · Light (glowing pool at target) · Force (knocks the target back 3, slams) · Webbing (holds target 3 turns) · Blinking (teleport to target tile) · Darkness (snuffs all light in 3×3, including carried torches) · Digging (tunnels through rock; staff only)
 **Rings:** Dark Vision (radius 3) · Light (+1 Glow) · Shadows (−2 Noise) · Fire Ward · Frost Ward · Storm Ward (resistances) · Regeneration (slow healing) · Protection (+1 Armor)
-**Amulets:** Life (+10 max HP) · Warding (+2 Armor) · the Deep (walk in deep water) · Embers (immune to burning) · Fortune (+25% gold) · Vigilance (reveals traps within 3) · Second Wind (one emergency heal) · Starlight (Dark Vision 3 + Glow 1)
+**Amulets:** Life (+10 max HP) · Warding (+2 Armor) · **Water Walking** (walk on water of any depth, and never electrified by water — lure monsters into a pool, then use lightning) · Embers (immune to burning) · Fortune (+25% gold) · Vigilance (reveals traps within 3) · **Invisibility** (monsters can't see your body — but your light still gives you away; see below) · Starlight (Dark Vision 3 + Glow 1)
 Curses attach as drawbacks (e.g. Ring of Light that also adds +2 Noise).
+
+**Amulet of Invisibility (proposal):** monsters can't see *you*, only light. Carrying a lit torch or lantern, standing in lit tiles, or attacking still reveals you (attacking reveals you for 3 turns). Monsters already chasing you keep following your last known position. In the dark — especially with Dark Vision — you're a ghost; with a torch in hand it does nothing. Values **TBD (Eric)**.
 
 ### Chests & chest traps (proposal, not built)
 - **Chests:** bump to open; hold 1–3 items/gold, better than floor loot. Some are Mimics.
