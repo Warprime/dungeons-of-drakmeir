@@ -25,7 +25,7 @@
     "gloomcrawler"
   ],
   "boss": {
-    "monster": "troll",
+    "monster": "troll-chieftain",
     "tier": "boss",
     "roomBound": true,
     "lair": {

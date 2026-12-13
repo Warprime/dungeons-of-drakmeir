@@ -289,3 +289,7 @@ Original creatures make Drakmeir its own. These are starting points only.
 - Drinkable Polymorph (needs every creature to be playable).
 - Multi-tile non-boss creatures.
 - Families beyond the launch elements: Madness, Abyssal, Nightmare, Void.
+
+### v0.8.1 changes
+- **Webs vs flyers:** flyers still pass over webs in open floor, but a web next to a wall (orthogonally) is strung high enough to catch them (`terrain.web.catchesFlyersNearWalls`). Bats still skip floor traps.
+- **Troll split:** `troll` is now a regular monster (20 HP, 4–7 dmg, regen 2/turn, tier tough) usable in any dungeon. The Black Warren boss is `troll-chieftain` (the old 36 HP / 5–9 boss stats, tier boss). It will get a generated name once the name generator is ported.

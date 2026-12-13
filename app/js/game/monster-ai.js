@@ -5,13 +5,13 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.8.0';
-import { findPath } from './pathing.js?v=0.8.0';
-import { canEnter, isDangerous } from './movement.js?v=0.8.0';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.8.0';
-import { trapAt } from './traps.js?v=0.8.0';
-import { feed, findFood } from './hunting.js?v=0.8.0';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.8.0';
+import { key, DIRS_8, getCell } from './grid.js?v=0.8.1';
+import { findPath } from './pathing.js?v=0.8.1';
+import { canEnter, isDangerous } from './movement.js?v=0.8.1';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.8.1';
+import { trapAt } from './traps.js?v=0.8.1';
+import { feed, findFood } from './hunting.js?v=0.8.1';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.8.1';
 
 const isPassable = canEnter;
 
@@ -42,11 +42,21 @@ function fits(state, m, x, y) {
   return true;
 }
 
+// Flyers pass over open webs; a web strung against a wall reaches high enough to catch them.
+function webHolds(state, m, x, y, cell) {
+  const t = state.terrain[cell];
+  if (!t?.holdsTurns) return false;
+  if (cell === 'web' && m.ignoresWebs) return false;
+  if (!m.flies) return true;
+  return !!t.catchesFlyersNearWalls && [[1, 0], [-1, 0], [0, 1], [0, -1]]
+    .some(([dx, dy]) => state.terrain[getCell(state.grid, x + dx, y + dy)]?.blocksMove);
+}
+
 function moveTo(state, m, x, y) {
   m.x = x;
   m.y = y;
   const cell = state.grid.cells[y * state.grid.width + x];
-  m.held = (m.ignoresWebs || m.flies) && cell === 'web' ? 0 : state.terrain[cell].holdsTurns ?? 0;
+  m.held = webHolds(state, m, x, y, cell) ? state.terrain[cell].holdsTurns ?? 0 : 0;
   m.heldBy = m.held ? cell : null;
 }
 

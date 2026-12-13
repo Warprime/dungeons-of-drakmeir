@@ -184,6 +184,10 @@
     "rat-king": {
       "glyph": "R",
       "color": "#d0a878"
+    },
+    "troll-chieftain": {
+      "glyph": "T",
+      "color": "#6aa060"
     }
   },
   "light": {

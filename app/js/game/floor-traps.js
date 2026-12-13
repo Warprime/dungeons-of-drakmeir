@@ -2,7 +2,7 @@
 // dungeon's trapOrigins. Made traps prefer narrow passages; natural traps go anywhere.
 // Deterministic: uses the floor's RNG stream, after everything else is placed.
 
-import { getCell, chebyshev } from './grid.js?v=0.8.0';
+import { getCell, chebyshev } from './grid.js?v=0.8.1';
 
 const DIRS_4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 

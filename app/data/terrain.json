@@ -91,7 +91,8 @@
     "burnsTo": "floor",
     "holdsTurns": 3,
     "tearsWhenFree": true,
-    "_note": "Holds whoever walks in for holdsTurns; the web tears when they break free (one catch per web). Spiders (ignoresWebs) walk through."
+    "_note": "Holds whoever walks into it for holdsTurns; the web tears when they break free (one catch per web). Spiders (ignoresWebs) walk through. Flyers pass over open webs, but a web strung against a wall reaches high enough to catch them (Eric).",
+    "catchesFlyersNearWalls": true
   },
   "barricade": {
     "name": "Goblin barricade",
