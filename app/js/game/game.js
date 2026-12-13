@@ -20,6 +20,7 @@ import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } 
 import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js';
 import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js';
 import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js';
+import { moveIntoChest, burnChests } from './chests.js';
 import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js';
 import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js';
 
@@ -56,6 +57,7 @@ export function createGame(data, runSeed) {
     env, applyElement, damagePlayer, monsterDef,
     fx: (effect) => EventBus.emit('fx:shot', effect), // cosmetic projectile effects
     onPickup: () => refillQuiver(true),
+    catalog, spawnLoot: (x, y, c) => state.items.push(c.gold ? { x, y, gold: c.gold } : { x, y, item: newItem(factory, catalog, c.itemId) }),
     dungeon, activateSwitch: (kind) => { if (kind === 'drain') drainChamber(state); },
     vision, dropToNextFloor, dropCarriedLight: (m) => dropCarriedLight(m, monsterDef(m)),
     landed: (x, y) => triggerAt(ctx(), x, y), // something thrown or shot came down here
@@ -132,6 +134,7 @@ export function createGame(data, runSeed) {
     for (const m of state.monsters) m.knowsTraps = knowsTraps(data, monsterDef(m));
     state.traps = floor.traps ?? [];
     state.gasVents = floor.gasVents ?? [];
+    state.chests = floor.chests ?? [];
     state.chamber = floor.chamber ? { ...floor.chamber, triggered: false, level: 0, turns: 0, drained: false } : null;
     state.items = floor.loot.map((l) => (l.gold ? { x: l.x, y: l.y, gold: l.gold } : { x: l.x, y: l.y, item: newItem(factory, catalog, l.itemId) }));
     state.tileHp = new Map();
@@ -435,6 +438,8 @@ export function createGame(data, runSeed) {
       const target = monsterAt(state, nx, ny);
       if (target) { playerAttack(ctx(), target); return true; }
       if (!isPassable(state, nx, ny)) return hitTerrain(ctx(), nx, ny);
+      const chest = moveIntoChest(ctx(), nx, ny);
+      if (chest !== null) return chest;
       player.confirmTrap = confirming;
       const known = moveIntoKnownTrap(ctx(), nx, ny);
       if (known !== null) return known;
@@ -472,6 +477,7 @@ export function createGame(data, runSeed) {
       env.tick(state, state.envRng);
       if (tickGas({ ...ctx(), rng: state.envRng })) EventBus.emit('travel:interrupt');
       burnTraps(ctx());
+      burnChests(ctx());
       hurtCreaturesInHazards();
       burnGroundLights();
       updateVisibility();

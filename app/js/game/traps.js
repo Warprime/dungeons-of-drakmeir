@@ -5,10 +5,11 @@
 // ctx is game.js's context: { state, data, text, log, rng, damagePlayer, killMonster,
 //   monsterDef, dropToNextFloor, vision }
 
-import { key, setCell, chebyshev } from './grid.js';
+import { key, setCell, chebyshev, DIRS_8 } from './grid.js';
 import { canEnter } from './movement.js';
 import { tilesOf, isVisible, occupies } from './creatures.js';
 import { rollDamage } from './combat.js';
+import { puffGas } from './gas.js';
 
 export const trapAt = (state, x, y) => state.traps?.find((t) => t.x === x && t.y === y) ?? null;
 export const isKnownTrap = (state, x, y) => !!trapAt(state, x, y)?.known;
@@ -22,7 +23,9 @@ function removeTrap(state, trap) {
 function reveal(ctx, trap, template) {
   if (trap.known) return false;
   trap.known = true;
-  if (template) ctx.log(template, { trap: lower(defOf(ctx.data, trap)) });
+  const def = defOf(ctx.data, trap);
+  if (def.origin === 'chest') template = ctx.text.log.chestTrapSpotted;
+  if (template) ctx.log(template, { trap: lower(def) });
   return true;
 }
 
@@ -110,7 +113,7 @@ export function trigger(ctx, trap, victim) {
     ctx.activateSwitch(def.switch);
     return null;
   }
-  if (isPlayer) log(text.log.trapYou, { trap: name });
+  if (isPlayer) log(def.origin === 'chest' ? text.log.chestTrapYou : text.log.trapYou, { trap: name });
   else if (victim && seen) log(text.log.trapMonster, { monster: ctx.monsterDef(victim).name, trap: name });
   else if (!victim && seen) log(text.log.trapRemote, { trap: name });
   if (seen || isPlayer) trap.known = true;
@@ -118,6 +121,11 @@ export function trigger(ctx, trap, victim) {
   if (e.alarmRadius) {
     alert(state, trap.x, trap.y, e.alarmRadius);
     log(text.log.trapAlarm); // you hear it even out of sight
+  }
+  if (e.gas) puffGas(state, data, trap.x, trap.y, e.gas.density, e.gas.radius);
+  if (e.flame) {
+    ctx.env.flame(state, trap.x, trap.y, { intensity: e.flame.centerIntensity, turns: e.flame.turns });
+    for (const [dx, dy] of DIRS_8) ctx.env.flame(state, trap.x + dx, trap.y + dy, { intensity: e.flame.ringIntensity, turns: e.flame.turns });
   }
   if (def.becomes) {
     setCell(state.grid, trap.x, trap.y, def.becomes);
@@ -135,6 +143,7 @@ export function trigger(ctx, trap, victim) {
     return null;
   }
 
+  if (def.origin === 'chest' && !isPlayer) return null; // a chest trap only hurts whoever opens it
   let damage = e.damage ? rollDamage(rng, e.damage) : 0;
   if (e.push && trap.dir) {
     const slam = push(ctx, victim, trap.dir[0], trap.dir[1], e.push);
@@ -198,7 +207,7 @@ export function checkMonsterSteps(ctx, before) {
     if (m.hp <= 0 || before.get(m) === key(m.x, m.y)) continue;
     for (const [tx, ty] of tilesOf(m)) {
       const trap = trapAt(ctx.state, tx, ty);
-      if (trap) { trigger(ctx, trap, m); break; }
+      if (trap && !defOf(ctx.data, trap).onOpen) { trigger(ctx, trap, m); break; }
     }
   }
   ctx.state.monsters = ctx.state.monsters.filter((m) => m.hp > 0);

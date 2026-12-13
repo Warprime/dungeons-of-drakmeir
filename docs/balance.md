@@ -310,3 +310,21 @@ All values live in `app/data/elements.json` ("gas") and the dungeon's `gasChambe
 
 **Fight math:** with a torch in hand, the chamber explodes on about turn 6: ~6–9 blast + 3 fire, and the way out is open. Without a torch you have ~13 turns before it turns toxic, plenty to break the barricade or find the grate.
 
+## 11. Chests (Phase 5b-3, Claude's starting values)
+Values live in the dungeon's `chests` block and `app/data/traps.json` (origin "chest").
+
+| Rule | Value |
+|---|---|
+| Chests per floor | 1–2 (floor 1: 0–1), at least 4 tiles from the start, 70% in a nook |
+| Contents | 1–3 things; each is gold (35%, 20–40) or an item rolled as if one floor deeper |
+| Trapped | 50% |
+| Revealed by | Same as goblin floor traps: brightness 0.65 or Search |
+| Disarm | 3 moves, noisy (same as floor traps) |
+
+| Chest trap | Weight | Effect |
+|---|---|---|
+| Needle | 3 | 3–5 damage to whoever opens it |
+| Gas puff | 2 | Toxic gas (density 7) in the 3×3 around the chest. With a torch in hand it explodes at once (~6–9 + fire) |
+| Flame burst | 2 | Fire on the chest (1.0) and around it (0.5) for 2 turns; scrolls inside burn |
+| Alarm | 2 | Alerts everything within 10 to come to the chest |
+

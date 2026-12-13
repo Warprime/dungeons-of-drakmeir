@@ -121,5 +121,19 @@
     "material": "stone",
     "gasVent": true,
     "origin": "natural"
+  },
+  "chest": {
+    "name": "Chest",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "wood",
+    "burnsTo": "scorched-floor",
+    "origin": "made"
+  },
+  "chest-open": {
+    "name": "Open chest",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "stone"
   }
 }

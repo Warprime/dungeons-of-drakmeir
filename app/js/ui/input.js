@@ -4,7 +4,7 @@
 // Long-press (touch) or hover (mouse) inspects a tile. 'torch:start' enters torch targeting.
 
 import { EventBus } from '../core/event-bus.js';
-import { key, chebyshev, DIRS_8 } from '../game/grid.js';
+import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js';
 import { findPath } from '../game/pathing.js';
 import { canEnter, isDangerous } from '../game/movement.js';
 import { isKnownTrap } from '../game/traps.js';
@@ -206,7 +206,7 @@ export function createInput(canvas, visuals) {
     if (!knownPassable(tx, ty)) { setPreview(null); return; }
     const isTarget = (px, py) => px === tx && py === ty;
     // Travel never walks over a known trap (only onto one you tapped, which disarms or warns).
-    const ok = (px, py) => knownPassable(px, py) && (isTarget(px, py) || (!visibleMonsterAt(px, py) && !isKnownTrap(state, px, py)));
+    const ok = (px, py) => knownPassable(px, py) && (isTarget(px, py) || (!visibleMonsterAt(px, py) && !isKnownTrap(state, px, py) && getCell(state.grid, px, py) !== 'chest'));
     // Route around fire when possible.
     let path = findPath(x, y, tx, ty, (px, py) => ok(px, py) && !isDangerous(state, px, py));
     if (!path.length) path = findPath(x, y, tx, ty, ok);

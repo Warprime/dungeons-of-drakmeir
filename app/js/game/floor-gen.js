@@ -9,6 +9,7 @@ import { placeLoot } from './loot.js';
 import { placeMonsters, buildLair } from './floor-monsters.js';
 import { placeTraps } from './floor-traps.js';
 import { buildChamber, placeGasVents } from './floor-gas.js';
+import { placeChests } from './floor-chests.js';
 
 const MAX_ATTEMPTS = 20;
 
@@ -97,13 +98,16 @@ export function generateFloor(data, rng) {
     // Traps last, so adding them doesn't change the rest of the layout for a seed.
     const taken = new Set([...monsters.map((m) => key(m.x, m.y)), ...loot.map((l) => key(l.x, l.y))]);
     const traps = data.traps ? placeTraps(data, rng, grid, spawnable.filter(([x, y]) => !taken.has(key(x, y))), start) : [];
+    const trapTiles = new Set(traps.map((t) => key(t.x, t.y)));
+    const placedChests = placeChests(data, rng, grid, spawnable.filter(([x, y]) => !taken.has(key(x, y)) && !trapTiles.has(key(x, y))), start);
+    traps.push(...placedChests.traps);
     if (chamber) {
       loot.push(...chamber.loot);
       traps.push({ id: 'drain-grate', x: chamber.grate[0], y: chamber.grate[1], known: false, disarm: 0 });
     }
     return {
       grid, start, stairs: isFinal ? null : stairs, monsters, loot, traps, lair: lair?.room ?? null, wandering: placed.wandering,
-      gasVents, chamber: chamber && { room: chamber.room, entrance: chamber.entrance, vent: chamber.vent },
+      gasVents, chests: placedChests.chests, chamber: chamber && { room: chamber.room, entrance: chamber.entrance, vent: chamber.vent },
     };
   }
   throw new Error('Floor generation failed: cave too small after max attempts');

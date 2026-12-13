@@ -34,11 +34,16 @@ function inspectLines(state, data, x, y) {
         : format(text.inspect.item, { item: itemName(data.catalog, g.item, state) }));
   }
   const trap = state.traps?.find((t) => t.known && t.x === x && t.y === y);
+  const isChest = getCell(state.grid, x, y) === 'chest' && state.chests?.some((c) => c.x === x && c.y === y);
   if (trap) {
     const def = data.traps.types.find((t) => t.id === trap.id);
-    lines.splice(1, 0, format(text.inspect.trap, { trap: def.name, description: def.description }));
-    if (def.disarmable) lines.splice(2, 0, format(text.inspect.trapDisarm, { turns: data.traps.disarm.turns - trap.disarm }));
-  }
+    const turns = data.traps.disarm.turns - trap.disarm;
+    if (def.origin === 'chest') lines.splice(1, 0, format(text.inspect.chestTrapped, { trap: def.name, turns }));
+    else {
+      lines.splice(1, 0, format(text.inspect.trap, { trap: def.name, description: def.description }));
+      if (def.disarmable) lines.splice(2, 0, format(text.inspect.trapDisarm, { turns }));
+    }
+  } else if (isChest) lines.splice(1, 0, text.inspect.chest);
   if (state.player.x === x && state.player.y === y) lines.unshift(text.inspect.you);
   if (state.visible.has(k)) {
     const monster = monsterAt(state, x, y);

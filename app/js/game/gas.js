@@ -22,6 +22,16 @@ export function gasLevel(data, density) {
   return density >= g.igniteDensity ? 'thick' : 'thin';
 }
 
+// Adds gas to a square around (x, y) (chest gas puffs). Never thins existing gas.
+export function puffGas(state, data, x, y, density, radius) {
+  for (let dy = -radius; dy <= radius; dy++) {
+    for (let dx = -radius; dx <= radius; dx++) {
+      if (blocksGas(state, x + dx, y + dy)) continue;
+      setGas(state, x + dx, y + dy, Math.min(data.elements.gas.maxDensity, Math.max(gasAt(state, x + dx, y + dy), density)));
+    }
+  }
+}
+
 function setGas(state, x, y, value) {
   const k = key(x, y);
   const s = state.env.get(k) ?? {};

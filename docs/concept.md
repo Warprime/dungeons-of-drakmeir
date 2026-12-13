@@ -423,7 +423,10 @@ Curses attach as drawbacks (e.g. Ring of Light that also adds +2 Noise).
 
 **Invisibility is not an amulet** (Eric, 2026-12-12): an always-on item is too strong, and monsters already see you only by light. It moves to the potion list (§11).
 
-### Chests & chest traps (proposal, not built)
+### Chests & chest traps (built in Phase 5b-3)
+Built as proposed below, with these details: chests (`&`) are placed 1–2 per floor (0–1 on floor 1), often tucked into nooks. Bumping one opens it and its contents spill onto its tile. A known trap shows as an orange corner on the chest. Moving into a known-trapped chest disarms it (3 moves) rather than opening it. Burning a chest sets off its trap, destroys scrolls inside, and spills the rest. Monsters walking past never set a chest trap off. Spear reach is not a way to trigger it yet (attacks need a monster). Numbers: `docs/balance.md` §11.
+
+#### Original proposal
 - **Chests:** bump to open; hold 1–3 items/gold, better than floor loot. Some are Mimics.
 - **Trapped chests** (goblin-made): needle (damage), gas puff (poison cloud), flame burst, alarm (wakes nearby monsters).
 - **Detecting:** Search while adjacent reveals the trap; a brightly lit chest shows a visible tell on inspect (made traps are crude), consistent with the trap rules.

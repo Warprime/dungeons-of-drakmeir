@@ -138,6 +138,73 @@
       "consumed": true,
       "switch": "drain",
       "effect": {}
+    },
+    {
+      "id": "chest-needle",
+      "name": "Needle trap",
+      "description": "A needle hidden in the lock.",
+      "weight": 3,
+      "origin": "chest",
+      "revealBrightness": 0.65,
+      "disarmable": true,
+      "consumed": true,
+      "onOpen": true,
+      "effect": {
+        "damage": [
+          3,
+          5
+        ]
+      }
+    },
+    {
+      "id": "chest-gas",
+      "name": "Gas puff trap",
+      "description": "A bladder of toxic gas in the lid.",
+      "weight": 2,
+      "origin": "chest",
+      "revealBrightness": 0.65,
+      "disarmable": true,
+      "consumed": true,
+      "onOpen": true,
+      "effect": {
+        "gas": {
+          "density": 7,
+          "radius": 1
+        }
+      }
+    },
+    {
+      "id": "chest-flame",
+      "name": "Flame burst trap",
+      "description": "A flask of oil and a flint in the lid. Burns whatever is inside, too.",
+      "weight": 2,
+      "origin": "chest",
+      "revealBrightness": 0.65,
+      "disarmable": true,
+      "consumed": true,
+      "onOpen": true,
+      "effect": {
+        "flame": {
+          "centerIntensity": 1,
+          "ringIntensity": 0.5,
+          "turns": 2
+        }
+      }
+    },
+    {
+      "id": "chest-alarm",
+      "name": "Alarm trap",
+      "description": "Bells and bones tied to the lid.",
+      "weight": 2,
+      "origin": "chest",
+      "revealBrightness": 0.65,
+      "disarmable": true,
+      "consumed": true,
+      "onOpen": true,
+      "effect": {
+        "alarmRadius": 10
+      }
     }
-  ]
+  ],
+  "_chestNote": "Chest traps (origin 'chest') go off when the chest is opened, set off from a distance, or burned; monsters walking past never trigger them."
 }

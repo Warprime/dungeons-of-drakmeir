@@ -264,6 +264,18 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     const trap = state.traps?.find((t) => t.known && t.x === x && t.y === y);
     const look = trap && visuals.traps?.[trap.id];
     if (!look) return;
+    if (look.chestMark) { // a trapped chest keeps its own glyph and gets a warning corner
+      if (grey) return;
+      ctx.globalAlpha = visible ? 1 : visuals.traps.memoryAlpha;
+      ctx.fillStyle = visuals.traps.chestMarkColor;
+      ctx.beginPath();
+      ctx.moveTo(px + tile - 2, py + 2);
+      ctx.lineTo(px + tile - 2, py + tile * 0.35);
+      ctx.lineTo(px + tile * 0.65, py + 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      return;
+    }
     ctx.fillStyle = visuals.background;
     ctx.fillRect(px + 1, py + 1, tile - 2, tile - 2);
     if (!visible) drawGlyph(look.glyph, look.color, px, py, visuals.traps.memoryAlpha);

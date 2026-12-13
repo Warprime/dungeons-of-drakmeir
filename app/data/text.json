@@ -134,7 +134,13 @@
     "gasEnter": "You smell gas.",
     "gasDrained": "You pry open the drain grate. The gas drains away.",
     "grateUnderfoot": "There's a drain grate under your feet. You pry it open, and the gas drains away.",
-    "ventHiss": "A gas vent hisses."
+    "ventHiss": "A gas vent hisses.",
+    "chestOpen": "You open the chest.",
+    "chestEmpty": "You open the chest. It's empty.",
+    "chestScrollsBurn": "The scrolls inside burn.",
+    "chestBurnsOpen": "The chest burns open.",
+    "chestTrapSpotted": "The chest is trapped: {trap}.",
+    "chestTrapYou": "The chest's {trap} goes off as you open it!"
   },
   "death": {
     "title": "You died",
@@ -181,7 +187,9 @@
       "thin": "thin gas",
       "thick": "thick gas (flame ignites)",
       "toxic": "toxic gas"
-    }
+    },
+    "chest": "Move into it to open.",
+    "chestTrapped": "Trapped: {trap}. Move into it to disarm ({turns} turns), or set it off from a distance."
   },
   "inventory": {
     "title": "Pack",
