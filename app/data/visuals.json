@@ -335,5 +335,7 @@
       "glyph": "#",
       "color": "#a0a8b0"
     }
-  }
+  },
+  "glyphStretchX": 1.3,
+  "_glyphStretchNote": "Monospace glyphs are about 60% as wide as tall; 1.3 widens them to look squarer in a square tile. 1 = no stretch."
 }

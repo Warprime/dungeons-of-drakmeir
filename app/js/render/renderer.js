@@ -161,8 +161,19 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   function drawGlyph(glyph, color, px, py, alpha = 1) {
     ctx.globalAlpha = alpha;
     ctx.fillStyle = color;
-    ctx.fillText(glyph, px + tile / 2, py + tile / 2 + 1);
+    glyphText(glyph, px + tile / 2, py + tile / 2 + 1);
     ctx.globalAlpha = 1;
+  }
+
+  // Monospace glyphs are narrow; stretch them sideways (visuals.glyphStretchX) so they fill a square tile.
+  function glyphText(glyph, cx, cy) {
+    const sx = visuals.glyphStretchX ?? 1;
+    if (sx === 1) { ctx.fillText(glyph, cx, cy); return; }
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(sx, 1);
+    ctx.fillText(glyph, 0, 0);
+    ctx.restore();
   }
 
   // Visible tiles draw the remembered (dark) look first, then the lit look on top
@@ -432,7 +443,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     ctx.font = fontAt(tile * visuals.fontScale * size);
     ctx.globalAlpha = lit;
     ctx.fillStyle = color;
-    ctx.fillText(look.glyph, camera.originX + dx * tile + (tile * size) / 2, camera.originY + dy * tile + (tile * size) / 2 + 2);
+    glyphText(look.glyph, camera.originX + dx * tile + (tile * size) / 2, camera.originY + dy * tile + (tile * size) / 2 + 2);
     ctx.globalAlpha = 1;
     ctx.font = mainFont;
   }
