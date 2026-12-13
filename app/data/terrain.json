@@ -32,42 +32,48 @@
     "blocksMove": false,
     "blocksSight": false,
     "material": "water",
-    "waterDepth": 0
+    "waterDepth": 0,
+    "habitat": "water"
   },
   "water-foot": {
     "name": "A foot of water",
     "blocksMove": false,
     "blocksSight": false,
     "material": "water",
-    "waterDepth": 1
+    "waterDepth": 1,
+    "habitat": "water"
   },
   "water-knee": {
     "name": "Knee-high water",
     "blocksMove": false,
     "blocksSight": false,
     "material": "water",
-    "waterDepth": 2
+    "waterDepth": 2,
+    "habitat": "water"
   },
   "water-waist": {
     "name": "Waist-high water",
     "blocksMove": false,
     "blocksSight": false,
     "material": "water",
-    "waterDepth": 3
+    "waterDepth": 3,
+    "habitat": "water"
   },
   "water-chest": {
     "name": "Chest-high water",
     "blocksMove": false,
     "blocksSight": false,
     "material": "water",
-    "waterDepth": 4
+    "waterDepth": 4,
+    "habitat": "water"
   },
   "water-deep": {
     "name": "Deep water",
     "blocksMove": true,
     "blocksSight": false,
     "material": "water",
-    "waterDepth": 5
+    "waterDepth": 5,
+    "habitat": "water"
   },
   "oil": {
     "name": "Oil-soaked floor",

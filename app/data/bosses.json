@@ -27,6 +27,7 @@
       "braziers": 4,
       "oilPatches": 2
     },
-    "glyphScale": 2
+    "glyphScale": 2,
+    "tier": "boss"
   }
 ]

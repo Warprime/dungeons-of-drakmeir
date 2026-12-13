@@ -11,6 +11,7 @@ import { rollDamage, applyArmor } from './combat.js';
 import { runMonsterTurn, monsterAt, isPassable } from './monster-ai.js';
 import { tilesOf, isVisible, distanceTo } from './creatures.js';
 import { getCell, key } from './grid.js';
+import { line } from './projectiles.js';
 import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js';
 import { createEnvironment } from './environment.js';
 import { chebyshev } from './grid.js';
@@ -335,6 +336,14 @@ export function createGame(data, runSeed) {
         if (event.type === 'wake') log(text.log.wakes, { monster: name });
         if (event.type === 'reveal') log(text.log.mimicReveal, { item: catalog.get(monster.disguiseItem)?.name ?? name });
         if (event.type === 'attack') monsterAttacks(monster);
+        // Show the stone or web flying at you.
+        if (event.type === 'ranged' || event.type === 'web') {
+          const p = state.player;
+          EventBus.emit('fx:shot', {
+            kind: event.type === 'web' ? 'web' : 'stone', from: [monster.x, monster.y],
+            path: line(monster.x, monster.y, p.x, p.y).slice(1), end: [p.x, p.y], enemy: true,
+          });
+        }
         if (event.type === 'ranged') monsterAttacks(monster, true);
         if (event.type === 'web') {
           state.player.held = def.webShot.holdTurns;

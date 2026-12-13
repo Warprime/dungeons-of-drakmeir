@@ -4,7 +4,7 @@
 //   disguised (mimic) · light-averse idling (rats, spiders) · roomBound bosses (troll, 2×2)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal.
 
-import { key, DIRS_8 } from './grid.js';
+import { key, DIRS_8, getCell } from './grid.js';
 import { findPath } from './pathing.js';
 import { canEnter, isDangerous } from './movement.js';
 import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js';
@@ -81,7 +81,8 @@ function stepAwayFromLight(state, m, rng) {
 
 function randomStep(state, m, rng) {
   const options = DIRS_8.map(([dx, dy]) => [m.x + dx, m.y + dy])
-    .filter(([x, y]) => fits(state, m, x, y) && !(m.knowsTraps && trapAt(state, x, y)));
+    .filter(([x, y]) => fits(state, m, x, y) && !(m.knowsTraps && trapAt(state, x, y))
+      && (!m.habitats || m.habitats.includes(state.terrain[getCell(state.grid, x, y)]?.habitat ?? 'land')));
   if (options.length) { const [x, y] = rng.pick(options); moveTo(state, m, x, y); }
 }
 

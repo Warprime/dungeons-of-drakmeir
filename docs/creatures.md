@@ -33,6 +33,8 @@ Monsters and the player share one data structure, so a monster can later be made
 | `tier` | monster, hazard, boss | §1 |
 | `disguised` | yes / no | Mimics, doppelgangers |
 | `knockback` | pushable / immune | Blunt weapons. Immune by default: plants, giants, elementals, ghosts, slimes, Large/boss, shield carriers |
+| `habitats` | land (default), water, … | **Placement rule (Eric, 2026-12-12): never place a monster somewhere it wouldn't naturally be found.** Monsters only spawn, and only wander idly, on terrain matching a habitat. Water tiles (including wet floor) are `water`. Bats fly, so they have land + water. Future aquatic monsters get `water` only; lava, ice, etc. become new habitats. A hunting monster can still chase you through water |
+| `tier` (display) | tough · boss | **Readability rule (Eric, 2026-12-12):** tough monsters (Bear, Glass Ooze, Mimic, Gloomcrawler) and bosses get a thick outline around their letter, so they differ from common monsters by shape, not just colour. Big dangerous things use capital letters (Bear `B` vs bat `b`; a future Red Dragon is a capital `D`) |
 
 ---
 

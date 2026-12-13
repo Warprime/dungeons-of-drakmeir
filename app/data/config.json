@@ -168,5 +168,11 @@
       "Amber",
       "Skull"
     ]
+  },
+  "monsterHabitats": {
+    "_note": "Monsters are only placed (and only wander idly) on terrain matching their habitats. Terrain without a 'habitat' is 'land'. Rule: never place a monster somewhere it wouldn't naturally be found (Eric, 2026-12-12).",
+    "default": [
+      "land"
+    ]
   }
 }

@@ -73,14 +73,15 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     for (let i = effects.length - 1; i >= 0; i--) {
       const e = effects[i];
       const age = t - e.start;
-      const total = f.shotMs + (e.bounce ? f.bounceMs + 400 : 0);
+      const shotMs = e.enemy ? f.enemyShotMs : f.shotMs; // enemy shots fly slower, so you notice them
+      const total = shotMs + (e.bounce ? f.bounceMs + 400 : 0) + (e.enemy ? f.enemyHitMs : 0);
       if (age > total) { effects.splice(i, 1); continue; }
       let px;
       let py;
       let alpha = 1;
-      const pts = [[state.player.x, state.player.y], ...e.path];
-      if (age <= f.shotMs) {
-        const p = Math.min(pts.length - 1, (age / f.shotMs) * (pts.length - 1));
+      const pts = [e.from ?? [state.player.x, state.player.y], ...e.path];
+      if (age <= shotMs) {
+        const p = Math.min(pts.length - 1, (age / shotMs) * (pts.length - 1));
         const a = pts[Math.floor(p)];
         const b = pts[Math.min(pts.length - 1, Math.floor(p) + 1)];
         const k = p - Math.floor(p);
@@ -92,10 +93,20 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
         px = ex + (e.bounce[0] - ex) * k;
         py = ey + (e.bounce[1] - ey) * k - Math.sin(k * Math.PI) * 0.35;
         if (k >= 1) alpha = 1 - (age - f.shotMs - f.bounceMs) / 400;
+      } else if (e.enemy) {
+        // A brief flash on you where it hit.
+        [px, py] = e.end;
+        alpha = 1 - (age - shotMs) / f.enemyHitMs;
+        ctx.globalAlpha = Math.max(0, alpha) * 0.8;
+        ctx.strokeStyle = f[e.kind] ?? f.stone;
+        ctx.lineWidth = Math.max(2, tile * 0.06);
+        ctx.strokeRect(camera.originX + px * tile + 3, camera.originY + py * tile + 3, tile - 6, tile - 6);
+        ctx.globalAlpha = 1;
+        continue;
       } else continue;
       ctx.globalAlpha = Math.max(0, alpha);
-      ctx.fillStyle = e.kind === 'stone' ? f.stone : f.arrow;
-      const r = tile * f.dotSize;
+      ctx.fillStyle = f[e.kind] ?? f.arrow;
+      const r = tile * (e.enemy ? f.enemyDotSize : f.dotSize);
       ctx.beginPath();
       ctx.arc(camera.originX + (px + 0.5) * tile, camera.originY + (py + 0.5) * tile, r / 2, 0, Math.PI * 2);
       ctx.fill();
@@ -158,21 +169,34 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     return true;
   }
 
-  function drawGlyph(glyph, color, px, py, alpha = 1) {
+  function drawGlyph(glyph, color, px, py, alpha = 1, tier = null) {
+    if (tier) strokeOutline(glyph, px + tile / 2, py + tile / 2 + 1, tier, tile);
     ctx.globalAlpha = alpha;
     ctx.fillStyle = color;
     glyphText(glyph, px + tile / 2, py + tile / 2 + 1);
     ctx.globalAlpha = 1;
   }
 
+  // Tough monsters and bosses: a thick outline behind the letter (visuals.actorTiers).
+  // Drawn near full strength even in dim light, so a Bear never passes for a bat.
+  function strokeOutline(glyph, cx, cy, tier, size) {
+    ctx.globalAlpha = 0.95;
+    ctx.strokeStyle = tier.outline;
+    ctx.lineWidth = Math.max(2, size * tier.outlineWidth);
+    ctx.lineJoin = 'round';
+    glyphText(glyph, cx, cy, true);
+    ctx.globalAlpha = 1;
+  }
+
   // Monospace glyphs are narrow; stretch them sideways (visuals.glyphStretchX) so they fill a square tile.
-  function glyphText(glyph, cx, cy) {
+  function glyphText(glyph, cx, cy, stroke = false) {
     const sx = visuals.glyphStretchX ?? 1;
-    if (sx === 1) { ctx.fillText(glyph, cx, cy); return; }
+    const put = (x, y) => (stroke ? ctx.strokeText(glyph, x, y) : ctx.fillText(glyph, x, y));
+    if (sx === 1) { put(cx, cy); return; }
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(sx, 1);
-    ctx.fillText(glyph, 0, 0);
+    put(0, 0);
     ctx.restore();
   }
 
@@ -355,11 +379,11 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
 
   // Draws a glyph lit by the light on its tile, its color shifted toward that light's color.
   // (dx, dy) is where to draw (mid-slide); (x, y) is the real tile whose light it uses.
-  function drawLit(look, x, y, minBrightness = visuals.light.actorMinBrightness, dx = x, dy = y, spriteId = null) {
+  function drawLit(look, x, y, minBrightness = visuals.light.actorMinBrightness, dx = x, dy = y, spriteId = null, tier = null) {
     const cell = lightAt(x, y);
     const lit = Math.max(minBrightness, cell?.brightness ?? 0);
     if (state.darkSeen?.has(key(x, y))) { // seen only through Dark Vision
-      drawGlyph(look.glyph, toGrey(look.color), camera.originX + dx * tile, camera.originY + dy * tile, visuals.darkVision.brightness + 0.2);
+      drawGlyph(look.glyph, toGrey(look.color), camera.originX + dx * tile, camera.originY + dy * tile, visuals.darkVision.brightness + 0.2, tier);
       return;
     }
     const spr = spriteId && spritesOn() ? sprites.actor(spriteId) : null;
@@ -369,7 +393,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       return;
     }
     const color = cell ? mixColor(look.color, cell.rgb, visuals.light.actorTintStrength) : look.color;
-    drawGlyph(look.glyph, color, camera.originX + dx * tile, camera.originY + dy * tile, lit);
+    drawGlyph(look.glyph, color, camera.originX + dx * tile, camera.originY + dy * tile, lit, tier);
   }
 
   function drawTargeting() {
@@ -453,9 +477,13 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     const lit = Math.max(visuals.light.actorMinBrightness, cell?.brightness ?? 0);
     const color = cell ? mixColor(look.color, cell.rgb, visuals.light.actorTintStrength) : look.color;
     ctx.font = fontAt(tile * visuals.fontScale * size);
+    const cx = camera.originX + dx * tile + (tile * size) / 2;
+    const cy = camera.originY + dy * tile + (tile * size) / 2 + 2;
+    const tier = visuals.actorTiers?.[m.tier];
+    if (tier) strokeOutline(look.glyph, cx, cy, tier, tile * size * 0.6);
     ctx.globalAlpha = lit;
     ctx.fillStyle = color;
-    glyphText(look.glyph, camera.originX + dx * tile + (tile * size) / 2, camera.originY + dy * tile + (tile * size) / 2 + 2);
+    glyphText(look.glyph, cx, cy);
     ctx.globalAlpha = 1;
     ctx.font = mainFont;
   }
@@ -478,7 +506,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
         continue;
       }
       if (size > 1) { drawBig(visuals.actors[m.type], m, dx, dy, size); continue; }
-      drawLit(visuals.actors[m.type], m.x, m.y, undefined, dx, dy, m.type);
+      drawLit(visuals.actors[m.type], m.x, m.y, undefined, dx, dy, m.type, visuals.actorTiers?.[m.tier]);
     }
     const [px, py] = displayPos('player', state.player.x, state.player.y);
     drawLit(visuals.actors.player, state.player.x, state.player.y, 1, px, py, 'player');

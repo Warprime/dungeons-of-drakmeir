@@ -3,8 +3,10 @@
 
 import { getCell, setCell, key, DIRS_8 } from './grid.js';
 
-function makeMonster(def, id, x, y) {
+function makeMonster(def, id, x, y, habitats) {
   return {
+    habitats: def.habitats ?? habitats,
+    tier: def.tier ?? null,
     id, type: def.id, x, y,
     hp: def.hp, maxHp: def.hp,
     aware: false, lastKnown: null,
@@ -27,23 +29,32 @@ export function placeMonsters(data, rng, grid, open, distances, blocked) {
   const take = (x, y) => { used.add(key(x, y)); };
   const free = (x, y) => !used.has(key(x, y)) && candidates.some(([cx, cy]) => cx === x && cy === y);
   const defOf = (id) => monsters.find((m) => m.id === id);
+  // Habitat: a land animal is never placed in water (and so on).
+  const habitatsOf = (def) => def.habitats ?? config.monsterHabitats.default;
+  const fits = (def, x, y) => habitatsOf(def).includes(data.terrain[getCell(grid, x, y)]?.habitat ?? 'land');
+  const make = (def, id, x, y) => makeMonster(def, id, x, y, config.monsterHabitats.default);
 
   const groups = rng.range(config.floors.monstersPerFloor);
   for (let i = 0; i < groups && candidates.length; i++) {
-    const [x, y] = candidates.splice(rng.int(0, candidates.length - 1), 1)[0];
+    let [x, y] = candidates.splice(rng.int(0, candidates.length - 1), 1)[0];
     if (used.has(key(x, y))) continue;
     const entry = rng.weighted(roster);
     const def = defOf(entry.id);
+    if (!fits(def, x, y)) {
+      const alt = candidates.findIndex(([cx, cy]) => !used.has(key(cx, cy)) && fits(def, cx, cy));
+      if (alt < 0) continue;
+      [x, y] = candidates.splice(alt, 1)[0];
+    }
     take(x, y);
-    placed.push(makeMonster(def, `m${n++}`, x, y));
+    placed.push(make(def, `m${n++}`, x, y));
 
     // Packs gather around the first one.
     const extra = entry.pack ? rng.range(entry.pack) - 1 : 0;
     for (let p = 0; p < extra; p++) {
-      const spot = DIRS_8.map(([dx, dy]) => [x + dx, y + dy]).find(([px, py]) => free(px, py));
+      const spot = DIRS_8.map(([dx, dy]) => [x + dx, y + dy]).find(([px, py]) => free(px, py) && fits(def, px, py));
       if (!spot) break;
       take(spot[0], spot[1]);
-      placed.push(makeMonster(def, `m${n++}`, spot[0], spot[1]));
+      placed.push(make(def, `m${n++}`, spot[0], spot[1]));
     }
 
     // Spiders spin webs around their lair.
@@ -61,9 +72,9 @@ export function placeMonsters(data, rng, grid, open, distances, blocked) {
   let wandering = null;
   if (data.wanderingAllowed && dungeon.wanderingMonstrosities?.length && rng.chance(dungeon.wanderingChancePerFloor)) {
     const def = defOf(rng.pick(dungeon.wanderingMonstrosities));
-    const spot = candidates.find(([x, y]) => !used.has(key(x, y)));
+    const spot = candidates.find(([x, y]) => !used.has(key(x, y)) && fits(def, x, y));
     if (spot) {
-      const m = makeMonster(def, `w${n++}`, spot[0], spot[1]);
+      const m = make(def, `w${n++}`, spot[0], spot[1]);
       if (def.disguise === 'item') {
         m.disguised = true;
         m.disguiseItem = rng.weighted(dungeon.loot).id;
@@ -99,7 +110,7 @@ export function buildLair(data, rng, grid, cx, cy) {
       y = Math.max(room.y0, Math.min(room.y1, y + dy));
     }
   }
-  const troll = makeMonster(boss, 'boss', bx, by);
+  const troll = makeMonster(boss, 'boss', bx, by, data.config.monsterHabitats.default);
   troll.size = boss.size[0];
   troll.room = room;
   troll.boss = true;

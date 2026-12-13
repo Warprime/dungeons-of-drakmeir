@@ -158,7 +158,7 @@
     },
     "bear": {
       "glyph": "B",
-      "color": "#a0703a"
+      "color": "#e09050"
     },
     "glass-ooze": {
       "glyph": "o",
@@ -308,7 +308,11 @@
     "bounceMs": 160,
     "stone": "#c8c0b0",
     "arrow": "#e0d0a0",
-    "dotSize": 0.16
+    "dotSize": 0.16,
+    "enemyShotMs": 260,
+    "enemyHitMs": 220,
+    "enemyDotSize": 0.24,
+    "web": "#f0f0f0"
   },
   "darkVision": {
     "brightness": 0.5,
@@ -360,5 +364,18 @@
     "chestMarkColor": "#ff7050"
   },
   "glyphStretchX": 1.3,
-  "_glyphStretchNote": "Monospace glyphs are about 60% as wide as tall; 1.3 widens them to look squarer in a square tile. 1 = no stretch."
+  "_glyphStretchNote": "Monospace glyphs are about 60% as wide as tall; 1.3 widens them to look squarer in a square tile. 1 = no stretch.",
+  "actorTiers": {
+    "_note": "Tough monsters and bosses get a bold letter with a thick outline, so they stand apart from common ones by shape, not just color (Eric is shade-blind). Tier comes from monsters.json/bosses.json 'tier'.",
+    "tough": {
+      "outline": "#ff4a3a",
+      "outlineWidth": 0.07,
+      "bold": true
+    },
+    "boss": {
+      "outline": "#ffb02e",
+      "outlineWidth": 0.08,
+      "bold": true
+    }
+  }
 }
