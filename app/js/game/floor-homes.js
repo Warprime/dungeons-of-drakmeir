@@ -3,11 +3,39 @@
 // Uses its own forked RNG stream, so adding homes never changes the cave layout for a seed.
 // Each home's members share a side (behaviour.js): they defend each other, and flee home (monster-ai.js).
 
-import { getCell, setCell, key, chebyshev, DIRS_8 } from './grid.js?v=0.10.0';
-import { makeMonster } from './floor-monsters.js?v=0.10.0';
-import { rollContents } from './floor-chests.js?v=0.10.0';
+import { getCell, setCell, key, chebyshev, floodDistances, DIRS_8 } from './grid.js?v=0.11.0';
+import { makeMonster } from './floor-monsters.js?v=0.11.0';
+import { rollContents } from './floor-chests.js?v=0.11.0';
 
 const isNook = (grid, x, y) => DIRS_8.filter(([dx, dy]) => getCell(grid, x + dx, y + dy) === 'wall').length >= 4;
+
+// A camp in open ground walls itself in: a ring of barricades with a few gaps.
+// Undone if it would cut off any tile that was reachable before.
+function wallIn(data, rng, grid, b, cx, cy, isFree, take, start) {
+  const d = b.ringDistance;
+  const walkable = (x, y) => { const c = getCell(grid, x, y); return c !== null && !data.terrain[c].blocksMove; };
+  let open = 0;
+  let total = 0;
+  for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) { total++; if (walkable(cx + dx, cy + dy)) open++; }
+  if (open / total < b.openRatio) return;
+  // Ring tiles in order around the camp, so the gaps can be spread out.
+  const ring = [];
+  for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) === d && isFree(cx + dx, cy + dy)) ring.push([cx + dx, cy + dy, Math.atan2(dy, dx)]);
+  }
+  ring.sort((p, q) => p[2] - q[2]);
+  const gaps = Math.min(ring.length, rng.range(b.openings));
+  const offset = rng.int(0, ring.length - 1);
+  const gapAt = new Set();
+  for (let g = 0; g < gaps; g++) gapAt.add((offset + Math.floor((g * ring.length) / gaps)) % ring.length);
+  const walls = ring.filter((_, i) => !gapAt.has(i));
+  const before = floodDistances(grid, start[0], start[1], walkable);
+  for (const [x, y] of walls) setCell(grid, x, y, 'barricade');
+  const after = floodDistances(grid, start[0], start[1], walkable);
+  const cutOff = [...before.keys()].some((k) => !after.has(k) && !walls.some(([x, y]) => key(x, y) === k));
+  if (cutOff) { for (const [x, y] of walls) setCell(grid, x, y, 'floor'); return; }
+  for (const [x, y] of walls) take(x, y);
+}
 
 // Which homes this floor gets. Rolled before monsters are placed, so they can make room.
 export function planHomes(data, rng) {
@@ -61,6 +89,7 @@ export function placeHomes(data, rng, grid, plan, free, start) {
     const side = `${typeId}#${i}`;
 
     if (type.centre) { setCell(grid, cx, cy, type.centre); take(cx, cy); }
+    if (type.barricades) wallIn(data, rng, grid, type.barricades, cx, cy, isFree, take, start);
     const near = () => area(cx, cy).sort((a, b) => chebyshev(a[0], a[1], cx, cy) - chebyshev(b[0], b[1], cx, cy));
     if (type.spread) {
       const tiles = near().filter(([x, y]) => !(x === cx && y === cy));
@@ -68,6 +97,11 @@ export function placeHomes(data, rng, grid, plan, free, start) {
         const [x, y] = tiles.splice(rng.int(0, Math.min(tiles.length - 1, 5)), 1)[0];
         setCell(grid, x, y, type.spread.terrain);
       }
+    }
+    // Humanoid camps plant a banner next to the fire (Eric).
+    if (type.banner) {
+      const spot = near().find(([x, y]) => chebyshev(x, y, cx, cy) === 1);
+      if (spot) { setCell(grid, spot[0], spot[1], 'banner'); take(...spot); }
     }
     if (type.gold && rng.chance(type.gold.chance)) {
       const spot = near()[0];
@@ -92,7 +126,7 @@ export function placeHomes(data, rng, grid, plan, free, start) {
     }
     let n = 0;
     for (const member of type.members) {
-      if ((member.minFloor ?? 1) > floor) continue;
+      if ((member.minFloor ?? 1) > floor || (member.chance != null && !rng.chance(member.chance))) continue;
       const def = data.monsters.find((d) => d.id === member.id);
       for (let k = rng.range(member.count); k > 0; k--) {
         const tiles = near().filter(([x, y]) => (def.habitats ?? data.config.monsterHabitats.default)

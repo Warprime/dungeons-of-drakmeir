@@ -102,7 +102,8 @@
     "burnsTo": "scorched-floor",
     "origin": "made",
     "hp": 20,
-    "blocksGas": true
+    "blocksGas": true,
+    "_campNote": "Also used for goblin camp walls in open caves (homes.json 'barricades')."
   },
   "scorched-floor": {
     "name": "Scorched floor",
@@ -160,5 +161,13 @@
     "material": "plant",
     "burnsTo": "scorched-floor",
     "_note": "Rat nest. Burns."
+  },
+  "banner": {
+    "name": "Camp banner",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "wood",
+    "burnsTo": "scorched-floor",
+    "_note": "Planted by humanoid camps (Eric). Burns."
   }
 }

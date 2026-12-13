@@ -1,7 +1,8 @@
 // Creature footprint helpers. Most creatures fill one tile; bosses can be size 2 (2×2).
 // Every "is there a monster here?" check goes through these so big creatures work everywhere.
 
-import { key } from './grid.js?v=0.10.0';
+import { key } from './grid.js?v=0.11.0';
+import { makeMonster } from './floor-monsters.js?v=0.11.0';
 
 export const sizeOf = (m) => m.size ?? 1;
 
@@ -36,9 +37,32 @@ export function isVisible(state, m) {
 // Removes dead monsters, leaving a body where each fell (see data: monsters.json "corpse").
 // No body if it fell through the floor, was eaten whole, or is a slime.
 // A dead leader's followers rout: they flee in fear for the leader's routTurns.
+// Riders (monsters.json "split"): rider and mount share health. Low enough, the weaker part
+// dies and drops its body, and the survivor carries on alone with what health is left (Eric).
+function splitRider(state, m) {
+  const def = m.def ?? state.rules?.defs.get(m.type);
+  const s = def?.split;
+  if (!s) return;
+  if (m.hp <= 0) { // killed outright: both bodies drop
+    if (!m.fell && !m.eaten) state.corpses.push({ x: m.x, y: m.y, type: s.falls, side: m.side ?? null });
+    m.type = s.survivor; // the normal death below leaves the mount's body
+    return;
+  }
+  if (m.hp > m.maxHp * s.at) return;
+  const survivor = state.rules.defs.get(s.survivor);
+  state.corpses.push({ x: m.x, y: m.y, type: s.falls, side: m.side ?? null });
+  const fresh = makeMonster(survivor, m.id, m.x, m.y, m.habitats);
+  const hp = m.hp;
+  const keep = { side: m.side, home: m.home, aware: m.aware, lastKnown: m.lastKnown, foe: m.foe, leader: m.leader, attackedBy: m.attackedBy, attackedTurn: m.attackedTurn };
+  for (const k of Object.keys(m)) delete m[k];
+  Object.assign(m, fresh, keep, { hp: Math.min(fresh.hp, hp) });
+  (state.splits ??= []).push({ fell: s.falls, survivor: s.survivor, x: m.x, y: m.y, monster: m });
+}
+
 export function removeDead(state) {
   state.corpses ??= [];
   for (const m of state.monsters) {
+    if (m.def?.split || state.rules?.defs.get(m.type)?.split) splitRider(state, m);
     if (m.hp > 0) continue;
     if (m.group?.onDeath === 'rout') {
       const followers = state.monsters.filter((o) => o.hp > 0 && o.leader === m.id);

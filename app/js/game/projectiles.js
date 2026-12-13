@@ -1,6 +1,6 @@
 // Lines of flight for thrown potions, wand bolts and arrows.
 
-import { getCell, chebyshev } from './grid.js?v=0.10.0';
+import { getCell, chebyshev } from './grid.js?v=0.11.0';
 
 // Bresenham line from (x0,y0) to (x1,y1), excluding the start.
 export function line(x0, y0, x1, y1) {
@@ -21,7 +21,7 @@ export function line(x0, y0, x1, y1) {
   return points;
 }
 
-import { monsterAt } from './creatures.js?v=0.10.0';
+import { monsterAt } from './creatures.js?v=0.11.0';
 
 // Traces a projectile from the player toward (tx, ty).
 // opts: { range, pierce, intoWalls }

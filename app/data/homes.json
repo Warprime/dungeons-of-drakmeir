@@ -31,10 +31,49 @@
             1
           ],
           "minFloor": 2
+        },
+        {
+          "id": "goblin-wolf-rider",
+          "count": [
+            1,
+            1
+          ],
+          "minFloor": 2,
+          "chance": 0.4
+        },
+        {
+          "id": "goblin-spider-rider",
+          "count": [
+            1,
+            1
+          ],
+          "minFloor": 3,
+          "chance": 0.15,
+          "_note": "rare"
+        },
+        {
+          "id": "troll",
+          "count": [
+            1,
+            1
+          ],
+          "minFloor": 3,
+          "chance": 0.2,
+          "_note": "Eric: a camp can keep a troll. Same side, so no one eats anyone."
         }
       ],
       "chest": {
         "chance": 0.6
+      },
+      "banner": true,
+      "barricades": {
+        "_note": "Only in open ground: if at least openRatio of the tiles around the camp are open, goblins wall it in with a ring of barricades, leaving a few gaps. Never cuts off the rest of the floor.",
+        "openRatio": 0.8,
+        "ringDistance": 4,
+        "openings": [
+          2,
+          3
+        ]
       }
     },
     "rat-nest": {
@@ -167,5 +206,6 @@
         ]
       }
     }
-  }
+  },
+  "_memberNote": "Member fields: count [min,max], minFloor, chance (whether this member appears at all)."
 }

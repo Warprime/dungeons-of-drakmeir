@@ -1,12 +1,12 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.10.0';
-import { format } from '../util/format.js?v=0.10.0';
-import { getCell, key } from '../game/grid.js?v=0.10.0';
-import { itemName } from '../game/items.js?v=0.10.0';
-import { monsterAt } from '../game/creatures.js?v=0.10.0';
-import { gasLevel } from '../game/gas.js?v=0.10.0';
-import { fullName } from '../game/promotion.js?v=0.10.0';
+import { EventBus } from '../core/event-bus.js?v=0.11.0';
+import { format } from '../util/format.js?v=0.11.0';
+import { getCell, key } from '../game/grid.js?v=0.11.0';
+import { itemName } from '../game/items.js?v=0.11.0';
+import { monsterAt } from '../game/creatures.js?v=0.11.0';
+import { gasLevel } from '../game/gas.js?v=0.11.0';
+import { fullName } from '../game/promotion.js?v=0.11.0';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);

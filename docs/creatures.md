@@ -349,3 +349,12 @@ Loners have no home: Gloomcrawler, Glass Ooze, Mimic.
 - Homes roll on their own forked dice stream and are placed last, so cave layouts don't change.
 
 **Fixed in v0.10.0: floors weren't repeatable since v0.7.1.** The version stamper missed the cave generator's subfolder (`vendor/rot/map/`), which then loaded its own unseeded copy of the dice, so every cave was random: daily seeds differed between players and save codes couldn't rebuild a floor. The stamper now covers every vendor subfolder, and the floor test checks the same seed gives the same cave.
+
+### v0.11.0: banners, walled camps, riders, camp trolls
+- **Banner** (Eric): goblin camps plant one next to the fire. ASCII `¶` (a flag on a pole), terrain `banner`, burns. Sprite variants from Eric's `monster_camp_01/02` sheets (goblin face, crossed knives, crossed axes, skull and axe, red axe); other tribes' banners are noted in sprites.json for when gnolls, ratmen and lizardfolk arrive. Campfire is now `Ж` (crossed logs), because chests use `&`.
+- **Walled camps** (Eric): a camp in open ground (at least 80% open within 4 tiles) builds a ring of barricades 4 tiles out with 2–3 gaps. The ring is undone if it would cut off any part of the floor. Tested over 320 floors: about a quarter of camps get walls; the stairs are always reachable. Barricades can be broken or burned as usual.
+- **Riders** (Eric): rider and mount share one health pool. At half health the weaker part dies and drops its body; the survivor carries on with the health left, on the same side. Killed outright, both bodies drop.
+  - **Goblin Wolf Rider** `G`: 18 HP, 3–5. Goblin camps from floor 2 (40%). Splits into a Wolf (`w`, 10 HP, 2–4; new monster, mount only for now).
+  - **Goblin Spider Rider** `Ĝ` (rare, shaman-tamed): 16 HP, 3–5, spits webs and walks through them. Camps from floor 3 (15%). Splits into a Giant Spider.
+- **Camp trolls** (Eric): from floor 3 a camp keeps a Troll 20% of the time. Same side, so nobody eats anybody.
+- Camp members can now have a `chance` (homes.json).

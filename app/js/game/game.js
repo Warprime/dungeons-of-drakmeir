@@ -2,32 +2,32 @@
 // emits 'state:changed', 'log', 'travel:interrupt', 'player:died'.
 // Every accepted player command is recorded in state.run.commands (replays / leaderboard checks later).
 
-import { EventBus } from '../core/event-bus.js?v=0.10.0';
-import { createRng, hashString } from '../core/rng.js?v=0.10.0';
-import { format } from '../util/format.js?v=0.10.0';
-import { generateFloor } from './floor-gen.js?v=0.10.0';
-import { createVision } from './vision.js?v=0.10.0';
-import { rollDamage, applyArmor } from './combat.js?v=0.10.0';
-import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.10.0';
-import { tilesOf, isVisible, distanceTo, removeDead } from './creatures.js?v=0.10.0';
-import { getCell, key } from './grid.js?v=0.10.0';
-import { line } from './projectiles.js?v=0.10.0';
-import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.10.0';
-import { createEnvironment } from './environment.js?v=0.10.0';
-import { chebyshev } from './grid.js?v=0.10.0';
-import { buildCatalog, createItemFactory, newItem } from './items.js?v=0.10.0';
-import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.10.0';
-import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.10.0';
-import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.10.0';
-import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.10.0';
-import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js?v=0.10.0';
-import { moveIntoChest, burnChests } from './chests.js?v=0.10.0';
-import { snapshot, encode } from './save-code.js?v=0.10.0';
-import { createBeats } from './turn-beats.js?v=0.10.0';
-import { initRules } from './behaviour.js?v=0.10.0';
-import { promoteFloor, fullName } from './promotion.js?v=0.10.0';
-import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js?v=0.10.0';
-import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js?v=0.10.0';
+import { EventBus } from '../core/event-bus.js?v=0.11.0';
+import { createRng, hashString } from '../core/rng.js?v=0.11.0';
+import { format } from '../util/format.js?v=0.11.0';
+import { generateFloor } from './floor-gen.js?v=0.11.0';
+import { createVision } from './vision.js?v=0.11.0';
+import { rollDamage, applyArmor } from './combat.js?v=0.11.0';
+import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.11.0';
+import { tilesOf, isVisible, distanceTo, removeDead } from './creatures.js?v=0.11.0';
+import { getCell, key } from './grid.js?v=0.11.0';
+import { line } from './projectiles.js?v=0.11.0';
+import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.11.0';
+import { createEnvironment } from './environment.js?v=0.11.0';
+import { chebyshev } from './grid.js?v=0.11.0';
+import { buildCatalog, createItemFactory, newItem } from './items.js?v=0.11.0';
+import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.11.0';
+import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.11.0';
+import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.11.0';
+import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.11.0';
+import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js?v=0.11.0';
+import { moveIntoChest, burnChests } from './chests.js?v=0.11.0';
+import { snapshot, encode } from './save-code.js?v=0.11.0';
+import { createBeats } from './turn-beats.js?v=0.11.0';
+import { initRules } from './behaviour.js?v=0.11.0';
+import { promoteFloor, fullName } from './promotion.js?v=0.11.0';
+import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js?v=0.11.0';
+import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js?v=0.11.0';
 
 export function createGame(data) {
   let runSeed = 0;
@@ -670,6 +670,11 @@ export function createGame(data) {
       beats.close(state, null);
       updateVisibility();
     }
+    // A rider fell from its mount this turn.
+    for (const sp of state.splits ?? []) {
+      if (state.visible?.has(key(sp.x, sp.y))) log(text.log.riderFalls, { rider: monsterDef({ type: sp.fell }).name, mount: monsterDef({ type: sp.survivor }).name });
+    }
+    state.splits = [];
     // A leader died this turn: its followers scatter.
     for (const r of state.routs ?? []) log(text.log.followersRout, { leader: r.name ?? monsterDef({ type: r.type }).name });
     state.routs = [];

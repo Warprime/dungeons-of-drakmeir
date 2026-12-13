@@ -47,6 +47,16 @@
       "file": "assets/sprites/cave-rocks.png",
       "cell": 64,
       "spacing": 0
+    },
+    "campA": {
+      "file": "assets/sprites/monster-camp-01.png",
+      "cell": 64,
+      "spacing": 0
+    },
+    "campB": {
+      "file": "assets/sprites/monster-camp-02.png",
+      "cell": 64,
+      "spacing": 0
     }
   },
   "actors": {
@@ -203,6 +213,33 @@
         "col": 3,
         "row": 3
       }
+    ],
+    "banner": [
+      {
+        "sheet": "campB",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "sheet": "campB",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "sheet": "campB",
+        "col": 3,
+        "row": 1
+      },
+      {
+        "sheet": "campB",
+        "col": 2,
+        "row": 1
+      },
+      {
+        "sheet": "campA",
+        "col": 0,
+        "row": 0
+      }
     ]
   },
   "terrainUnderlay": {
@@ -211,5 +248,6 @@
   },
   "glyphTerrainOnFloor": true,
   "_glyphNote": "Terrain without its own sprite (webs, stairs, scorched floor) is drawn as its glyph on top of a floor sprite.",
-  "_enabledNote": "Off while Eric does an art pass. Set true to use sprites again."
+  "_enabledNote": "Off while Eric does an art pass. Set true to use sprites again.",
+  "_bannerNote": "Goblin camp banners from Eric's monster_camp_01/02 sheets (goblin face, crossed knives, crossed axes, skull and axe, red axe). Other tribes (gnolls: campA 3,0; ratmen: campA 0,1 / campB 3,2; lizardfolk: campA 3,2 / campB 3,3) get their own banner terrain when they arrive."
 }

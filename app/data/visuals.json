@@ -127,15 +127,22 @@
       "memoryColor": "#30281a"
     },
     "campfire": {
-      "glyph": "&",
+      "glyph": "Ж",
       "color": "#ff9a40",
-      "memoryColor": "#4a3220"
+      "memoryColor": "#4a3220",
+      "_note": "Ж: crossed logs. Not & (chests use it) or ¤ (traps)."
     },
     "nest": {
       "glyph": ";",
       "color": "#c8b898",
       "memoryColor": "#38332a",
       "_note": "Bone-and-junk pile (not %, which is oil)."
+    },
+    "banner": {
+      "glyph": "¶",
+      "color": "#d0503c",
+      "memoryColor": "#4a2a24",
+      "_note": "¶ reads as a flag on a pole (Eric suggested Ü, Ï or ÿ; any works, just change the glyph)."
     }
   },
   "actors": {
@@ -195,6 +202,20 @@
     "rat-king": {
       "glyph": "R",
       "color": "#d0a878"
+    },
+    "wolf": {
+      "glyph": "w",
+      "color": "#a8a8b0"
+    },
+    "goblin-wolf-rider": {
+      "glyph": "G",
+      "color": "#8fcf6a",
+      "_note": "Capital G: a goblin on a mount."
+    },
+    "goblin-spider-rider": {
+      "glyph": "Ĝ",
+      "color": "#c07050",
+      "_note": "Ĝ: the hat marks the spider mount, so it differs from the wolf rider by shape, not color."
     }
   },
   "light": {

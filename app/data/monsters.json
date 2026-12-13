@@ -459,5 +459,109 @@
     ],
     "_note": "A regular troll for any dungeon (Eric: a normal troll should be less than the boss). Regenerates unless burned.",
     "tier": "tough"
+  },
+  {
+    "id": "wolf",
+    "name": "Wolf",
+    "family": "animals",
+    "hp": 10,
+    "damage": [
+      2,
+      4
+    ],
+    "armor": 0,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "flesh",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "diet": [
+      "rat",
+      "giant-rat",
+      "bat",
+      "goblin"
+    ],
+    "eatsCorpses": "wounded",
+    "faction": "beasts",
+    "sizeClass": "medium",
+    "senses": {
+      "sight": 6,
+      "smell": 8
+    },
+    "movement": [
+      "walk"
+    ],
+    "stances": {
+      "player": "hunts"
+    },
+    "_note": "For now only appears as a goblin's mount (Goblin Wolf Rider). Claude's starting stats."
+  },
+  {
+    "id": "goblin-wolf-rider",
+    "name": "Goblin Wolf Rider",
+    "family": "beastkin",
+    "hp": 18,
+    "damage": [
+      3,
+      5
+    ],
+    "armor": 0,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "flesh",
+    "faction": "beastkin",
+    "sizeClass": "medium",
+    "senses": {
+      "sight": 6,
+      "smell": 8
+    },
+    "movement": [
+      "walk"
+    ],
+    "knockback": "immune",
+    "split": {
+      "at": 0.5,
+      "falls": "goblin",
+      "survivor": "wolf"
+    },
+    "_note": "Rider and mount share health (Eric). At half health the weaker part (the goblin, 8 HP vs the wolf's 10) dies and drops its body; the wolf fights on alone. Killed outright, both bodies drop. Floor 2+, in goblin camps."
+  },
+  {
+    "id": "goblin-spider-rider",
+    "name": "Goblin Spider Rider",
+    "family": "beastkin",
+    "hp": 16,
+    "damage": [
+      3,
+      5
+    ],
+    "armor": 0,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "flesh",
+    "faction": "beastkin",
+    "sizeClass": "medium",
+    "senses": {
+      "sight": 5,
+      "vibration": 10
+    },
+    "movement": [
+      "walk"
+    ],
+    "knockback": "immune",
+    "split": {
+      "at": 0.5,
+      "falls": "goblin",
+      "survivor": "giant-spider"
+    },
+    "_note": "Rare (Eric): a spider tamed by goblin shaman magic. Spits webs like its mount. At half health the goblin falls (tie on HP: the spider is the survivor, it's the scarier half). Floor 3+, in goblin camps.",
+    "ignoresWebs": true,
+    "webShot": {
+      "holdTurns": 2,
+      "range": 4,
+      "cooldown": 5
+    }
   }
 ]

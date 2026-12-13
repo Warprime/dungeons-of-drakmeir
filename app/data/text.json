@@ -159,7 +159,8 @@
     "lifeDrain": "The {monster} drains life (+{amount}).",
     "bossNamed": "This is the lair of {name}.",
     "homeRally": "The {monster} reaches its {home} and raises the alarm!",
-    "homeRegroup": "The {monster} regroups."
+    "homeRegroup": "The {monster} regroups.",
+    "riderFalls": "The {rider} falls dead from its {mount}!"
   },
   "death": {
     "title": "You died",
