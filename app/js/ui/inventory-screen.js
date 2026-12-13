@@ -192,6 +192,8 @@ export function createInventoryScreen(container, data, catalog) {
   }
 
   EventBus.on('pack:toggle', () => (panel.classList.contains('hidden') ? open() : close()));
+  // Read from the quick menu: scrolls that need a target open the Pack at the chooser.
+  EventBus.on('pack:read', ({ uid }) => { open(); upgrading = uid; render(); });
   EventBus.on('state:changed', (s) => { state = s; render(); });
   EventBus.on('run:restart', close);
   EventBus.on('ui:back', close);

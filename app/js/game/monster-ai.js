@@ -42,7 +42,9 @@ function fits(state, m, x, y) {
 function moveTo(state, m, x, y) {
   m.x = x;
   m.y = y;
-  m.held = state.terrain[state.grid.cells[y * state.grid.width + x]].holdsTurns ?? 0;
+  const cell = state.grid.cells[y * state.grid.width + x];
+  m.held = state.terrain[cell].holdsTurns ?? 0;
+  m.heldBy = m.held ? cell : null;
 }
 
 function stepToward(state, m, tx, ty) {

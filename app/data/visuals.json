@@ -244,7 +244,10 @@
   "animation": {
     "moveMs": 200,
     "fireFadeMs": 200,
-    "_note": "Quick slides so movement and fire spread are readable without slowing the game."
+    "_note": "Quick slides so movement and fire spread are readable without slowing the game.",
+    "bumpMs": 160,
+    "bumpDistance": 0.3,
+    "_bumpNote": "Attacks and blocked moves lunge bumpDistance tiles toward the target and snap back."
   },
   "items": {
     "weapon": {
@@ -376,6 +379,21 @@
       "outline": "#ffb02e",
       "outlineWidth": 0.08,
       "bold": true
+    }
+  },
+  "held": {
+    "_note": "Overlay on a creature that is held. 'web' draws a cobweb; everything else a dashed ring.",
+    "web": {
+      "style": "web",
+      "color": "#f2f2f2",
+      "alpha": 0.85,
+      "lineWidth": 0.03
+    },
+    "default": {
+      "style": "ring",
+      "color": "#f2d080",
+      "alpha": 0.9,
+      "lineWidth": 0.05
     }
   }
 }

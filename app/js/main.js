@@ -15,6 +15,7 @@ import { decode } from './game/save-code.js';
 import { buildCatalog } from './game/items.js';
 import { createInventoryScreen } from './ui/inventory-screen.js';
 import { createMenuScreen } from './ui/menu-screen.js';
+import { createQuickMenu } from './ui/quick-menu.js';
 import { installBackButton } from './ui/back-button.js';
 
 const root = document.getElementById('game');
@@ -49,6 +50,7 @@ EventBus.on('data:loaded', async ({ data, files }) => {
     createInput(canvas, data.visuals);
     createInventoryScreen(mapWrap, data, game.catalog);
     createMenuScreen(mapWrap, data);
+    createQuickMenu(mapWrap, data, game.catalog);
     installBackButton();
     window.__drakmeirGame = game; // dev/testing hook
     state.game = game;

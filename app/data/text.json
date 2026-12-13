@@ -339,5 +339,17 @@
     "confirmYes": "Leave run",
     "confirmNo": "Stay",
     "savedLocal": "Saved on this device too."
+  },
+  "quick": {
+    "burn": "Set something alight ({item})",
+    "putAway": "Put away the {item}",
+    "hold": "Hold the {item}",
+    "drink": "Drink",
+    "throw": "Throw",
+    "read": "Read",
+    "zap": "Zap",
+    "equip": "Equip",
+    "openPack": "Open pack…",
+    "emptyPack": "Your pack is empty."
   }
 }

@@ -102,7 +102,9 @@ function hitMonster(ctx, monster, raw, { primary, dx, dy }) {
   if (outcome?.type === 'push') {
     monster.x = outcome.to[0];
     monster.y = outcome.to[1];
-    monster.held = state.terrain[getCell(state.grid, monster.x, monster.y)].holdsTurns ?? 0;
+    const cell = getCell(state.grid, monster.x, monster.y);
+    monster.held = state.terrain[cell].holdsTurns ?? 0;
+    monster.heldBy = monster.held ? cell : null;
     log(text.log.knockback, { monster: def.name, terrain: outcome.terrain });
   } else if (outcome?.type === 'slam') {
     log(text.log.slam, { monster: def.name, obstacle: outcome.obstacle ?? 'wall', bonus: data.config.combat.knockback.slamBonus });

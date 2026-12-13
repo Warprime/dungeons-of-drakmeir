@@ -32,12 +32,24 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   const now = () => performance.now();
   const ease = (t) => 1 - (1 - t) ** 3;
 
+  // Bumps: an attack or a blocked move lunges partway toward the target and snaps back.
+  const bumps = new Map(); // id -> { dx, dy, start }
+  function bumpOffset(id) {
+    const b = bumps.get(id);
+    if (!b) return [0, 0];
+    const t = (now() - b.start) / visuals.animation.bumpMs;
+    if (t >= 1) { bumps.delete(id); return [0, 0]; }
+    const k = Math.sin(Math.PI * t) * visuals.animation.bumpDistance; // out and back
+    return [b.dx * k, b.dy * k];
+  }
+
   function displayPos(id, x, y) {
+    const [ox, oy] = bumpOffset(id);
     const m = motion.get(id);
-    if (!m) return [x, y];
+    if (!m) return [x + ox, y + oy];
     const t = Math.min(1, (now() - m.start) / visuals.animation.moveMs);
     const e = ease(t);
-    return [m.fx + (m.tx - m.fx) * e, m.fy + (m.ty - m.fy) * e];
+    return [m.fx + (m.tx - m.fx) * e + ox, m.fy + (m.ty - m.fy) * e + oy];
   }
 
   function trackMotion(id, x, y, snap) {
@@ -116,7 +128,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
 
   function animating() {
     const t = now();
-    if (effects.length) return true;
+    if (effects.length || bumps.size) return true;
     for (const m of motion.values()) if (t - m.start < visuals.animation.moveMs) return true;
     for (const start of fireStart.values()) if (t - start < visuals.animation.fireFadeMs) return true;
     return false;
@@ -147,8 +159,10 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
 
   function updateCamera() {
     const { player } = state;
-    // Player (as drawn, mid-slide) centered in the view.
-    const [px, py] = displayPos('player', player.x, player.y);
+    // Player (as drawn, mid-slide) centered in the view. Bumps don't move the camera.
+    const [bx, by] = bumpOffset('player');
+    const [dpx, dpy] = displayPos('player', player.x, player.y);
+    const [px, py] = [dpx - bx, dpy - by];
     camera.originX = Math.round(camera.cssWidth / 2 - (px + 0.5) * tile);
     camera.originY = Math.round(camera.cssHeight / 2 - (py + 0.5) * tile);
     EventBus.emit('camera:changed', { ...camera });
@@ -507,9 +521,46 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       }
       if (size > 1) { drawBig(visuals.actors[m.type], m, dx, dy, size); continue; }
       drawLit(visuals.actors[m.type], m.x, m.y, undefined, dx, dy, m.type, visuals.actorTiers?.[m.tier]);
+      if (m.held > 0 && isVisibleTile(m.x, m.y)) drawHeld(m.heldBy, dx, dy);
     }
     const [px, py] = displayPos('player', state.player.x, state.player.y);
     drawLit(visuals.actors.player, state.player.x, state.player.y, 1, px, py, 'player');
+    if (state.player.held > 0) drawHeld(state.player.heldBy, px, py);
+  }
+
+  const isVisibleTile = (x, y) => !!state.visible?.has(`${x},${y}`);
+
+  // Something is holding this creature: a web is drawn as a web over it; anything else
+  // (snare, bite, paralysis) as a ring. Shapes, not just colors. Looks: visuals.held.
+  function drawHeld(kind, dx, dy) {
+    const look = visuals.held[kind] ?? visuals.held.default;
+    const cx = camera.originX + (dx + 0.5) * tile;
+    const cy = camera.originY + (dy + 0.5) * tile;
+    const r = tile * 0.46;
+    ctx.save();
+    ctx.globalAlpha = look.alpha;
+    ctx.strokeStyle = look.color;
+    ctx.lineWidth = Math.max(1, tile * look.lineWidth);
+    ctx.beginPath();
+    if (look.style === 'web') {
+      for (let i = 0; i < 8; i++) { // spokes
+        const a = (Math.PI / 4) * i + Math.PI / 8;
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      }
+      for (const ring of [0.45, 0.8]) { // two rings of thread
+        for (let i = 0; i <= 8; i++) {
+          const a = (Math.PI / 4) * i + Math.PI / 8;
+          const [x, y] = [cx + Math.cos(a) * r * ring, cy + Math.sin(a) * r * ring];
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+      }
+    } else {
+      ctx.setLineDash([tile * 0.08, tile * 0.06]);
+      ctx.arc(cx, cy, r * 0.9, 0, Math.PI * 2);
+    }
+    ctx.stroke();
+    ctx.restore();
   }
 
   function draw() {
@@ -538,6 +589,11 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   EventBus.on('targeting:changed', (t) => { targeting = t?.aim ? null : t; draw(); });
   EventBus.on('aim:changed', (a) => { aimView = a; draw(); });
   EventBus.on('fx:shot', (e) => { effects.push({ ...e, start: now() }); if (!frame) loop(); });
+  EventBus.on('fx:bump', ({ id, dx, dy }) => {
+    const len = Math.hypot(dx, dy) || 1;
+    bumps.set(id, { dx: dx / len, dy: dy / len, start: now() });
+    if (!frame) loop();
+  });
   EventBus.on('view:toggleSprites', () => { useSprites = !useSprites; draw(); });
   new ResizeObserver(resize).observe(canvas);
   resize();

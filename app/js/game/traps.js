@@ -152,9 +152,9 @@ export function trigger(ctx, trap, victim) {
   }
   if (isPlayer) {
     if (damage) { log(text.log.trapDamage, { damage }); ctx.damagePlayer(damage, name); }
-    if (e.hold) { state.player.held = Math.max(state.player.held, e.hold); log(text.log.trapHeld); }
+    if (e.hold) { state.player.held = Math.max(state.player.held, e.hold); state.player.heldBy = 'trap'; log(text.log.trapHeld); }
   } else {
-    if (e.hold) victim.held = Math.max(victim.held ?? 0, e.hold);
+    if (e.hold) { victim.held = Math.max(victim.held ?? 0, e.hold); victim.heldBy = 'trap'; }
     if (damage) hurtMonster(ctx, victim, damage, def);
   }
   return null;

@@ -96,8 +96,9 @@ export function buildGameScreen(root, data) {
 
   waitBtn.addEventListener('click', () => EventBus.emit('command', { t: 'wait' }));
   descendBtn.addEventListener('click', () => EventBus.emit('command', { t: 'descend' }));
-  torchBtn.addEventListener('click', () => EventBus.emit('torch:start'));
-  packBtn.addEventListener('click', () => EventBus.emit('pack:toggle'));
+  // While aiming or choosing a tile, Torch is the Cancel button; otherwise both open quick menus.
+  torchBtn.addEventListener('click', () => EventBus.emit(targetingActive ? 'torch:start' : 'quick:torch'));
+  packBtn.addEventListener('click', () => EventBus.emit('quick:pack'));
 
   let targetingActive = false;
   EventBus.on('targeting:changed', (t) => {
@@ -163,7 +164,9 @@ export function buildGameScreen(root, data) {
     hud.classList.toggle('low', player.hp <= player.maxHp / 3);
     const cell = getCell(state.grid, player.x, player.y);
     descendBtn.disabled = state.terrain[cell].action !== 'descend';
-    torchBtn.disabled = player.light?.element !== 'fire';
+    // Torch opens the light menu whenever you hold or carry any light.
+    torchBtn.disabled = !targetingActive && ![...Object.values(player.equip), ...player.pack]
+      .some((it) => it && data.catalog.get(it.id)?.kind === 'light');
     if (!state.dead) death.classList.add('hidden');
   });
 

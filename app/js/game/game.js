@@ -305,8 +305,12 @@ export function createGame(data) {
     if (burnedOut.some((g) => state.visible?.has(key(g.x, g.y)))) log(text.log.torchOut);
   }
 
+  // Lunge animation for attacks and blocked moves (cosmetic only).
+  const bump = (id, fromX, fromY, toX, toY) => EventBus.emit('fx:bump', { id, dx: Math.sign(toX - fromX), dy: Math.sign(toY - fromY) });
+
   function monsterAttacks(monster, ranged = false) {
     const def = monsterDef(monster);
+    if (!ranged) bump(monster.id, monster.x, monster.y, state.player.x, state.player.y);
     const raw = rollDamage(state.combatRng, def.damage);
     const taken = applyArmor(raw, state.player.stats.armor, config.combat.minDamageTaken);
     log(ranged ? text.log.slingHits : text.log.monsterHits, { attacker: def.name, monster: def.name, damage: taken });
@@ -315,11 +319,13 @@ export function createGame(data) {
     // On-hit effects.
     if (def.paralyzeTurns && !monster.cooldown) {
       state.player.held = def.paralyzeTurns;
+      state.player.heldBy = 'paralysis';
       monster.cooldown = def.paralyzeCooldown ?? 0;
       log(text.log.paralyzed, { monster: def.name });
     }
     if (def.biteHoldTurns) {
       state.player.held = Math.max(state.player.held, def.biteHoldTurns);
+      state.player.heldBy = 'bite';
       log(text.log.bitten, { monster: def.name });
     }
   }
@@ -380,6 +386,7 @@ export function createGame(data) {
         if (event.type === 'ranged') monsterAttacks(monster, true);
         if (event.type === 'web') {
           state.player.held = def.webShot.holdTurns;
+          state.player.heldBy = 'web';
           log(text.log.webbed, { monster: name });
         }
         if (event.type !== 'attack') EventBus.emit('travel:interrupt');
@@ -456,6 +463,7 @@ export function createGame(data) {
     if (cmd.t === 'attack') {
       const target = monsterAt(state, cmd.x, cmd.y);
       if (!target || !canReach(state, target)) return false;
+      bump('player', player.x, player.y, target.x, target.y);
       playerAttack(ctx(), target);
       return true;
     }
@@ -478,13 +486,13 @@ export function createGame(data) {
       const nx = player.x + cmd.dx;
       const ny = player.y + cmd.dy;
       const target = monsterAt(state, nx, ny);
-      if (target) { playerAttack(ctx(), target); return true; }
-      if (!isPassable(state, nx, ny)) return hitTerrain(ctx(), nx, ny);
+      if (target) { bump('player', player.x, player.y, nx, ny); playerAttack(ctx(), target); return true; }
+      if (!isPassable(state, nx, ny)) { bump('player', player.x, player.y, nx, ny); return hitTerrain(ctx(), nx, ny); }
       const chest = moveIntoChest(ctx(), nx, ny);
-      if (chest !== null) return chest;
+      if (chest !== null) { bump('player', player.x, player.y, nx, ny); return chest; }
       player.confirmTrap = confirming;
       const known = moveIntoKnownTrap(ctx(), nx, ny);
-      if (known !== null) return known;
+      if (known !== null) { bump('player', player.x, player.y, nx, ny); return known; }
       player.confirmTrap = null;
       const fromCell = getCell(state.grid, player.x, player.y);
       const [fromX, fromY] = [player.x, player.y];
@@ -494,6 +502,7 @@ export function createGame(data) {
       const toCell = getCell(state.grid, nx, ny);
       describeTerrainChange(fromCell, toCell);
       player.held = state.terrain[toCell].holdsTurns ?? 0;
+      player.heldBy = player.held ? toCell : null; // 'web' draws a web over you
       if (config.inventory.autoPickup) pickUp(ctx(), true);
       const trap = trapAt(state, nx, ny);
       if (trap) { const fell = trigger(ctx(), trap, player); if (fell) return fell; }
