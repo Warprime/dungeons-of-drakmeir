@@ -155,11 +155,13 @@
       "hands": 1,
       "damage": [
         2,
-        4
+        3
       ],
       "range": 5,
       "reloadTurns": 0,
-      "ammo": "unlimited"
+      "ammo": "unlimited",
+      "pointBlankDamage": 1,
+      "bounces": true
     },
     {
       "id": "bow",

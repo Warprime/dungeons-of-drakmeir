@@ -123,14 +123,20 @@ export function createInventoryScreen(container, data, catalog) {
 
     const upgradable = (item) => ['weapon', 'armor', 'shield', 'ranged'].includes(catalog.get(item.id).kind);
     if (upgrading) {
-      list.append(el('div', 'pack-section', t.chooseUpgrade));
-      const all = [...SLOTS.map((s) => player.equip[s]).filter(Boolean), ...player.pack].filter(upgradable);
+      // The scroll decides what it can target: Identify → unknown potions; Upgrade → gear.
+      const scroll = player.pack.find((i) => i.uid === upgrading);
+      const identify = !!catalog.get(scroll?.id)?.def.read?.identify;
+      list.append(el('div', 'pack-section', identify ? t.chooseIdentify : t.chooseUpgrade));
+      const all = identify
+        ? player.pack.filter((i) => isUnknown(state, catalog, i))
+        : [...SLOTS.map((s) => player.equip[s]).filter(Boolean), ...player.pack].filter(upgradable);
+      if (!all.length) list.append(el('div', 'pack-row empty', t.noUnknown));
       for (const item of all) {
         const r = el('div', 'pack-row');
         const main = el('div', 'pack-main');
         main.append(glyphFor(item), el('span', 'name', itemName(catalog, item, state)));
         const bar = el('div', 'pack-actions');
-        bar.append(button(t.upgrade, () => { const scroll = upgrading; upgrading = null; act({ t: 'read', uid: scroll, target: item.uid }); }));
+        bar.append(button(identify ? t.identifyBtn : t.upgrade, () => { upgrading = null; act({ t: 'read', uid: scroll.uid, target: item.uid }); }));
         r.append(main, bar);
         list.append(r);
       }
@@ -148,7 +154,12 @@ export function createInventoryScreen(container, data, catalog) {
         list.append(r);
         continue;
       }
-      list.append(row(item, t.slots[slot], { slot }, [button(t.unequip, () => act({ t: 'unequip', slot }))]));
+      const slotActions = [button(t.unequip, () => act({ t: 'unequip', slot }))];
+      if (item) {
+        const lit = catalog.get(item.id).def.staysLitWhenDropped;
+        slotActions.push(button(lit ? t.putDown : t.drop, () => act({ t: 'drop', slot })));
+      }
+      list.append(row(item, t.slots[slot], { slot }, slotActions));
     }
 
     list.append(el('div', 'pack-section', `${t.backpack} (${player.pack.length}/${eqConfig.backpackSize})`));

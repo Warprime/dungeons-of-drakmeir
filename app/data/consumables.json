@@ -45,15 +45,24 @@
     },
     "throw": {
       "fireBurst": 1,
-      "damage": 6
+      "centerIntensity": 1,
+      "ringIntensity": 0.5,
+      "turns": 2
     },
-    "_note": "From the concept doc's 'no trap items, only misused ones'. Drinking sets you alight; throwing bursts into flame (radius 1)."
+    "_note": "Drinking sets you alight. Thrown: full flame on the target tile, half flame on the 8 around it, for 2 turns; flammable tiles there catch fire normally."
   },
   {
     "id": "scroll-upgrade",
     "name": "Upgrade Scroll",
     "read": {
       "upgrade": 1
+    }
+  },
+  {
+    "id": "scroll-identify",
+    "name": "Scroll of Identify",
+    "read": {
+      "identify": 1
     }
   }
 ]

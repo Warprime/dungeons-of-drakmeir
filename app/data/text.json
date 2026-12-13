@@ -95,7 +95,10 @@
     "trollRegen": "The {monster}'s wounds knit closed (+{amount}).",
     "trollBurned": "The {monster}'s burns won't heal!",
     "finalFloor": "The bottom of the Warren. There's no way further down.",
-    "monsterBurns": "The {monster} burns."
+    "monsterBurns": "The {monster} burns.",
+    "putDownTorch": "You set your torch down. It keeps burning.",
+    "identifiedScroll": "The scroll reveals: {item}.",
+    "torchIgnites": "Your torch sets the {target} alight!"
   },
   "death": {
     "title": "You died",
@@ -132,7 +135,8 @@
     "you": "You",
     "item": "{item} (on the floor)",
     "gold": "{amount} gold",
-    "innerGlow": "Inner glow"
+    "innerGlow": "Inner glow",
+    "litTorch": "Lit torch (on the floor)"
   },
   "inventory": {
     "title": "Pack",
@@ -190,7 +194,10 @@
       "upgrade": "+{value} to a weapon or armor",
       "burnSelf": "you catch fire ({value}/turn)",
       "fireBurst": "bursts into flame",
-      "damage": "{value} damage"
+      "damage": "{value} damage",
+      "identify": "identifies an unknown potion",
+      "centerIntensity": "full flame in the middle",
+      "ringIntensity": "half flame around it"
     },
     "drink": "Drink",
     "throw": "Throw",
@@ -202,7 +209,11 @@
     "cancel": "Cancel",
     "charges": "{charges}/{max} charges",
     "rechargeNote": "recharges 1 every {turns} turns",
-    "maxUpgrade": "That's already at the maximum."
+    "maxUpgrade": "That's already at the maximum.",
+    "chooseIdentify": "Choose a potion to identify.",
+    "identifyBtn": "Identify",
+    "noUnknown": "You have no unknown potions.",
+    "putDown": "Put down"
   },
   "unknownPotion": "{appearance} Potion",
   "ammoNames": {

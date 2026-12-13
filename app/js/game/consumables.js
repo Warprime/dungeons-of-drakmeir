@@ -57,6 +57,7 @@ export function throwItem(ctx, uid, x, y) {
   const shot = throwPath(state, data, x, y);
   if (!shot.impact) return false;
   log(text.log.throw, { item: itemName(catalog, item, state) });
+  ctx.fx({ kind: 'flask', path: shot.path, end: shot.impact });
   takeFromPack(state, uid);
   identify(ctx, item);
   log(text.log.shatter);
@@ -84,15 +85,9 @@ export function throwItem(ctx, uid, x, y) {
     state.groundLights.push({ x: ix, y: iy, source: 'glow-pool', turnsLeft: t.turns, total: t.turns, glow: t.glow ?? lightDef.glow });
   }
   if (t.fireBurst) {
-    const tiles = [[ix, iy], ...DIRS_8.map(([dx, dy]) => [ix + dx, iy + dy])];
-    const struck = new Set(); // a big creature is hit once, not once per tile
-    for (const [fx, fy] of tiles) {
-      if (getCell(state.grid, fx, fy) === null || state.terrain[getCell(state.grid, fx, fy)].blocksSight) continue;
-      ctx.applyElement('fire', fx, fy);
-      const m = monsterAt(state, fx, fy);
-      if (m && !struck.has(m)) { struck.add(m); ctx.markBurned(m); hurtMonster(ctx, m, t.damage, text.log.boltHits); }
-      if (state.player.x === fx && state.player.y === fy) ctx.damagePlayer(t.damage, text.death.fire);
-    }
+    // Full flame where it lands, half flame around it. Flammable tiles catch fire properly.
+    ctx.env.flame(state, ix, iy, { intensity: t.centerIntensity, turns: t.turns });
+    for (const [dx, dy] of DIRS_8) ctx.env.flame(state, ix + dx, iy + dy, { intensity: t.ringIntensity, turns: t.turns });
   }
   return true;
 }
@@ -113,6 +108,13 @@ export function read(ctx, uid, targetUid) {
   if (!def?.read) return false;
   const all = [...state.player.pack, ...Object.values(state.player.equip).filter(Boolean)];
   const target = all.find((i) => i.uid === targetUid);
+  if (def.read.identify) {
+    if (!target || !isUnknown(state, catalog, target)) return false;
+    takeFromPack(state, uid);
+    state.identified.add(target.id);
+    log(text.log.identifiedScroll, { item: catalog.get(target.id).name });
+    return true;
+  }
   const kind = target && catalog.get(target.id).kind;
   if (!target || !['weapon', 'armor', 'shield', 'ranged'].includes(kind)) return false;
   if (target.upgrade >= data.config.combat.upgradeCap) { log(text.inventory.maxUpgrade); return false; }

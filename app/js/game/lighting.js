@@ -39,6 +39,10 @@ export function collectSources(state, lightDefs, extra = []) {
       def: { ...base, glow: Math.max(1, Math.ceil(base.glow * left)), intensity: 0.35 + 0.65 * left },
     });
   }
+  // Lit torches set down on the floor.
+  for (const g of state.items ?? []) {
+    if (g.lit) sources.push({ owner: 'ground', x: g.x, y: g.y, def: byId(g.item.id) });
+  }
   sources.push(...extra);
   const { grid, terrain } = state;
   for (let y = 0; y < grid.height; y++) {

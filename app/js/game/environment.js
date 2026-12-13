@@ -132,6 +132,18 @@ export function createEnvironment(data) {
     return region;
   }
 
+  // A burst of flame on any tile: flammable tiles ignite normally; bare floor gets a short
+  // surface fire at the given intensity (1 = full, 0.5 = half). Water and walls don't burn.
+  function flame(state, x, y, { intensity = 1, turns = 2 }) {
+    const t = terrainAt(state, x, y);
+    if (!t || t.blocksSight) return null;
+    if (props(state, x, y).flammable) return results.ignite(state, x, y);
+    if (materialOf(t).conductsLightning || cellState(state, x, y)?.burning) return null; // water, metal
+    const s = ensure(state, x, y);
+    s.burning = { turnsLeft: turns, total: turns, glow: Math.max(1, Math.round(3 * intensity)), intensity, age: 0, surface: true };
+    return 'flame';
+  }
+
   // Connected tiles lightning would run through from (x, y). Used for previews.
   function conductiveRegion(state, x, y) {
     if (!props(state, x, y).conductive) return [[x, y]];
@@ -184,11 +196,13 @@ export function createEnvironment(data) {
     const burnedOut = [];
     for (const [x, y] of burningNow) {
       const s = cellState(state, x, y);
+      if (s.burning.age === 0) continue; // a fire lit this turn burns its full time
       s.burning.turnsLeft -= 1;
       if (s.burning.turnsLeft <= 0) {
+        const surface = s.burning.surface;
         delete s.burning;
         const into = terrainAt(state, x, y).burnsTo;
-        if (into) setCell(state.grid, x, y, into);
+        if (into && !surface) setCell(state.grid, x, y, into);
         if (elements.fire.emberTurns > 0) s.embers = elements.fire.emberTurns + 1; // +1: decremented below this turn
         burnedOut.push([x, y]);
       }
@@ -211,8 +225,8 @@ export function createEnvironment(data) {
     for (const [k, s] of state.env) {
       const [x, y] = k.split(',').map(Number);
       if (s.burning) {
-        const { turnsLeft, total, glow } = s.burning;
-        lights.push({ x, y, glow: Math.max(1, Math.ceil(glow * (turnsLeft / total))), intensity: 1 });
+        const { turnsLeft, total, glow, intensity = 1 } = s.burning;
+        lights.push({ x, y, glow: Math.max(1, Math.ceil(glow * (turnsLeft / total))), intensity });
       } else if (s.embers) {
         lights.push({ x, y, glow: 0, intensity: elements.fire.emberIntensity });
       }
@@ -221,7 +235,12 @@ export function createEnvironment(data) {
   }
 
   return {
-    applyElement, tick, burnRegion, conductiveRegion, fireLights, props,
+    applyElement, tick, burnRegion, conductiveRegion, fireLights, props, flame,
+    // Fire damage on a tile scales with its flame intensity.
+    fireDamageAt: (state, x, y) => {
+      const b = cellState(state, x, y)?.burning;
+      return b ? Math.ceil(elements.fire.damagePerTurn * (b.intensity ?? 1)) : 0;
+    },
     isBurning: (state, x, y) => !!cellState(state, x, y)?.burning,
     isFrozen: (state, x, y) => !!cellState(state, x, y)?.frozen,
     fireColor: elements.fire.color,

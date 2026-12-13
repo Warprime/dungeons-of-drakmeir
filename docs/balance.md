@@ -83,7 +83,7 @@ Monsters follow the same rules: a goblin with a sword makes you bleed.
 ### Ranged weapons
 | Weapon | Hands | Damage | Range | Rate | Ammo | Special |
 |---|---|---|---|---|---|---|
-| Sling | **1** (torch OK) | 2–4 | 5 | Every turn | **Unlimited** | Weak, but the only ranged weapon that works with a torch |
+| Sling | **1** (torch OK) | 2–3 (1 at point-blank) | 5 | Every turn | **Unlimited** | Weak, but the only ranged weapon that works with a torch |
 | Bow | 2 | 3–5 | 7 | Every turn | Arrows | — |
 | Crossbow | 2 | 6–9 | 8 | Fire, then 1 turn to reload | Bolts | **Piercing:** hits every target in a straight line |
 
@@ -167,7 +167,9 @@ Phase 3: everything except Deep is walkable and makes you wet (conducts lightnin
 ### Phase 4b starting values
 | Item | Values |
 |---|---|
-| Potion of Flame (new) | Drink: you burn 3/turn for 3 turns (water puts you out). Throw: bursts into flame in a 3×3 area, 6 damage |
+| Potion of Flame | Drink: you burn 3/turn for 3 turns (water puts you out). Throw: full flame on the target tile + half flame on the 8 around it, for 2 turns (fire damage and light scale with intensity: full 3/turn, half 2/turn); flammable tiles catch normally |
+| Scroll of Identify (new) | Identifies one unknown potion |
+| Torch set down | An equipped torch can be put down and keeps burning (no burnout); dropping it on a flammable tile ignites it |
 | Glow potion thrown | Glowing mist, Glow 5 for 30 turns (dims as it fades) |
 | Wands (Fire / Frost / Lightning) | 3 charges, no recharge, range 7. Fire 6 + ignites; Frost 3 + freezes water + holds target 2 turns; Lightning 6 + electrifies connected water (including yours) |
 | Staffs (same three) | 3 charges, +1 charge every 20 turns. From floor 2 |
@@ -181,7 +183,7 @@ Phase 3: everything except Deep is walkable and makes you wet (conducts lightnin
 ### Phase 5a starting values
 | Value | Start |
 |---|---|
-| Black Warren roster weights | Goblin 4 · Torchbearer 2 · Slinger 2 (floor 2+) · Rat pack 3 (3–5 rats) · Bat 3 · Spider 2 · Bear 1 (floor 2+) |
+| Black Warren roster weights | Goblin 4 · Torchbearer 1 · Slinger 2 (floor 2+) · Rat pack 3 (3–5 rats) · Bat 3 · Spider 2 · Bear 1 (floor 2+) |
 | Bat | 50% erratic moves; flees tiles at ≥60% brightness |
 | Spider | Web shot range 4, holds 2 turns, 5-turn cooldown; 2–3 webs around where it spawns |
 | Bear | Sleeps; wakes when your light reaches it or you're within 2 + your armor Noise tiles |

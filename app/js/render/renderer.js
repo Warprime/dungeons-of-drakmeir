@@ -64,8 +64,47 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData) {
     lastBurning = burning;
   }
 
+  // ---- projectile effects (cosmetic) ----
+  const effects = []; // { start, path, end, bounce, kind }
+  function drawEffects() {
+    const t = now();
+    const f = visuals.fx;
+    for (let i = effects.length - 1; i >= 0; i--) {
+      const e = effects[i];
+      const age = t - e.start;
+      const total = f.shotMs + (e.bounce ? f.bounceMs + 400 : 0);
+      if (age > total) { effects.splice(i, 1); continue; }
+      let px;
+      let py;
+      let alpha = 1;
+      const pts = [[state.player.x, state.player.y], ...e.path];
+      if (age <= f.shotMs) {
+        const p = Math.min(pts.length - 1, (age / f.shotMs) * (pts.length - 1));
+        const a = pts[Math.floor(p)];
+        const b = pts[Math.min(pts.length - 1, Math.floor(p) + 1)];
+        const k = p - Math.floor(p);
+        [px, py] = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+      } else if (e.bounce) {
+        // Skips off the target and lands next to it, then fades.
+        const k = Math.min(1, (age - f.shotMs) / f.bounceMs);
+        const [ex, ey] = e.end;
+        px = ex + (e.bounce[0] - ex) * k;
+        py = ey + (e.bounce[1] - ey) * k - Math.sin(k * Math.PI) * 0.35;
+        if (k >= 1) alpha = 1 - (age - f.shotMs - f.bounceMs) / 400;
+      } else continue;
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.fillStyle = e.kind === 'stone' ? f.stone : f.arrow;
+      const r = tile * f.dotSize;
+      ctx.beginPath();
+      ctx.arc(camera.originX + (px + 0.5) * tile, camera.originY + (py + 0.5) * tile, r / 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+
   function animating() {
     const t = now();
+    if (effects.length) return true;
     for (const m of motion.values()) if (t - m.start < visuals.animation.moveMs) return true;
     for (const start of fireStart.values()) if (t - start < visuals.animation.fireFadeMs) return true;
     return false;
@@ -184,7 +223,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData) {
     }
     if (s.burning) {
       // Flames replace the tile's own glyph; they fade in when they spread and dim as they burn out.
-      const appear = fireAlpha(key(x, y));
+      // Half flames (e.g. a Potion of Flame's outer ring) draw fainter.
+      const appear = fireAlpha(key(x, y)) * ((s.burning.intensity ?? 1) < 1 ? looks.burning.halfAlpha : 1);
       const strength = (0.5 + 0.5 * (s.burning.turnsLeft / s.burning.total)) * appear;
       ctx.globalAlpha = appear;
       ctx.fillStyle = looks.burning.fill;
@@ -393,6 +433,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData) {
     drawAim();
     drawActors();
     drawKnockback();
+    drawEffects();
   }
 
   EventBus.on('state:changed', (s) => {
@@ -403,6 +444,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData) {
   EventBus.on('preview:changed', (p) => { preview = p; draw(); });
   EventBus.on('targeting:changed', (t) => { targeting = t?.aim ? null : t; draw(); });
   EventBus.on('aim:changed', (a) => { aimView = a; draw(); });
+  EventBus.on('fx:shot', (e) => { effects.push({ ...e, start: now() }); if (!frame) loop(); });
   EventBus.on('view:toggleSprites', () => { useSprites = !useSprites; draw(); });
   new ResizeObserver(resize).observe(canvas);
   resize();

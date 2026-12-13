@@ -6,7 +6,15 @@ import { itemName } from './items.js';
 import { rollDamage, applyArmor } from './combat.js';
 import { getCell, key } from './grid.js';
 
-import { monsterAt } from './creatures.js';
+import { monsterAt, distanceTo } from './creatures.js';
+import { DIRS_8 } from './grid.js';
+import { canEnter } from './movement.js';
+
+// Cosmetic: where a sling stone skips to after it hits (deterministic, no RNG use).
+function bounceTile(state, [x, y]) {
+  const options = DIRS_8.map(([dx, dy]) => [x + dx, y + dy]).filter(([bx, by]) => canEnter(state, bx, by));
+  return options.length ? options[state.run.turn % options.length] : null;
+}
 
 // ---------- wands & staffs ----------
 
@@ -33,6 +41,7 @@ export function zap(ctx, uid, x, y) {
   if (!shot.impact) return false;
   item.charges -= 1;
   log(text.log.zap, { item: entry.name });
+  ctx.fx({ kind: def.element, path: shot.path, end: shot.impact });
 
   const def = entry.def;
   const [ix, iy] = shot.impact;
@@ -107,7 +116,10 @@ export function shoot(ctx, x, y) {
 
   for (const m of shot.hits) {
     const mdef = ctx.monsterDef(m);
-    const dealt = applyArmor(rollDamage(ctx.rng, r.damage, weapon.upgrade ?? 0), mdef.armor, data.config.combat.minDamageTaken);
+    // Slings are weak point-blank: no room to swing.
+    const pointBlank = r.pointBlankDamage !== undefined && distanceTo(m, p.x, p.y) <= 1;
+    const raw = pointBlank ? r.pointBlankDamage : rollDamage(ctx.rng, r.damage, weapon.upgrade ?? 0);
+    const dealt = pointBlank ? raw : applyArmor(raw, mdef.armor, data.config.combat.minDamageTaken);
     m.hp -= dealt;
     m.aware = true;
     m.lastKnown = [p.x, p.y];
@@ -115,6 +127,8 @@ export function shoot(ctx, x, y) {
     else log(text.log.shotHits, { ammo: ammoName.replace(/s$/, ''), monster: mdef.name, damage: dealt });
   }
   if (!shot.hits.length) log(text.log.shotMisses, { ammo: ammoName.replace(/s$/, '') });
+  const end = shot.hits.length && !r.piercing ? [shot.hits[0].x, shot.hits[0].y] : shot.impact;
+  ctx.fx({ kind: r.ammo === 'unlimited' ? 'stone' : 'arrow', path: shot.path, end, bounce: r.bounces ? bounceTile(state, end) : null });
   if (r.ammo !== 'unlimited') {
     const [lx, ly] = shot.hits.length && !r.piercing ? [shot.hits[0].x, shot.hits[0].y] : shot.impact;
     dropAmmo(state, r.ammo, lx, ly);

@@ -52,6 +52,7 @@ export function createGame(data, runSeed) {
   const ctx = () => ({
     state, data, catalog, eqConfig, text, log, refreshStats, killMonster, markBurned, rng: state.combatRng,
     env, applyElement, damagePlayer, monsterDef,
+    fx: (effect) => EventBus.emit('fx:shot', effect), // cosmetic projectile effects
     onPickup: () => refillQuiver(true),
   });
 
@@ -199,9 +200,10 @@ export function createGame(data, runSeed) {
   function hurtCreaturesInHazards(electrified = []) {
     const shocked = new Set(electrified.map(([x, y]) => key(x, y)));
     const { player } = state;
-    if (env.isBurning(state, player.x, player.y)) {
-      log(text.log.fireHitsYou, { damage: env.fireDamage });
-      damagePlayer(env.fireDamage, text.death.fire);
+    const fireHere = env.fireDamageAt(state, player.x, player.y);
+    if (fireHere) {
+      log(text.log.fireHitsYou, { damage: fireHere });
+      damagePlayer(fireHere, text.death.fire);
     }
     if (shocked.has(key(player.x, player.y))) {
       log(text.log.shocked, { damage: env.lightningDamage });
@@ -211,7 +213,8 @@ export function createGame(data, runSeed) {
       if (m.hp <= 0) continue;
       let dmg = 0;
       const tiles = tilesOf(m);
-      if (tiles.some(([tx, ty]) => env.isBurning(state, tx, ty))) { dmg += env.fireDamage; markBurned(m); }
+      const fire = Math.max(0, ...tiles.map(([tx, ty]) => env.fireDamageAt(state, tx, ty)));
+      if (fire) { dmg += fire; markBurned(m); }
       if (tiles.some(([tx, ty]) => shocked.has(key(tx, ty)))) dmg += env.lightningDamage;
       if (!dmg) continue;
       m.hp -= dmg;
@@ -364,7 +367,7 @@ export function createGame(data, runSeed) {
     if (cmd.t === 'read') return read(ctx(), cmd.uid, cmd.target);
     if (cmd.t === 'zap') return zap(ctx(), cmd.uid, cmd.x, cmd.y);
     if (cmd.t === 'shoot') return shoot(ctx(), cmd.x, cmd.y);
-    if (cmd.t === 'drop') return drop(ctx(), cmd.uid);
+    if (cmd.t === 'drop') return drop(ctx(), cmd.uid, cmd.slot);
     if (cmd.t === 'equip') return equipItem(ctx(), cmd.uid, cmd.slot);
     if (cmd.t === 'unequip') return unequipSlot(ctx(), cmd.slot);
     if (cmd.t === 'attack') {

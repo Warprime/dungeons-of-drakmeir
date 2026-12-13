@@ -41,14 +41,31 @@ export function pickUp(ctx, auto) {
   return took;
 }
 
-export function drop(ctx, uid) {
+// Drop from the pack (uid) or straight from an equipped slot (slot).
+// An equipped torch is set down still burning: a light you can leave behind (and it can light oil).
+export function drop(ctx, uid, slot = null) {
   const { state, catalog, log, text } = ctx;
   const { player } = state;
-  const item = player.pack.find((i) => i.uid === uid);
-  if (!item) return false;
-  player.pack = player.pack.filter((i) => i !== item);
-  state.items.push({ x: player.x, y: player.y, item, dropped: true });
-  log(text.log.drop, { item: itemName(catalog, item, state) });
+  let item;
+  if (slot) {
+    item = player.equip[slot];
+    if (!item) return false;
+    player.equip[slot] = null;
+  } else {
+    item = player.pack.find((i) => i.uid === uid);
+    if (!item) return false;
+    player.pack = player.pack.filter((i) => i !== item);
+  }
+  const def = catalog.get(item.id).def;
+  const lit = !!slot && !!def.staysLitWhenDropped;
+  state.items.push({ x: player.x, y: player.y, item, dropped: true, lit });
+  if (slot) ctx.refreshStats();
+  if (lit) {
+    log(text.log.putDownTorch);
+    if (ctx.env.props(state, player.x, player.y).flammable) ctx.applyElement('fire', player.x, player.y);
+  } else {
+    log(text.log.drop, { item: itemName(catalog, item, state) });
+  }
   return true;
 }
 

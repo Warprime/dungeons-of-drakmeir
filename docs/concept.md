@@ -381,6 +381,20 @@ Code follows the principles in your Pixel Crown working rules: small files, syst
 
 ---
 
+## 17b. Design Topics Raised in Playtest (2026-12-12)
+
+### Dark Vision (proposal, not built)
+A way to see without light, so stealth builds (daggers, no torch) are viable.
+- **Potion of Dark Vision:** drink to see unlit tiles within 5 for 30 turns (drawn greyscale); your Glow doesn't change, so you stay hidden. Thrown (the "misused" side): every creature in a 3×3 area gains Dark Vision and can spot you in the dark.
+- **Ring of Dark Vision:** permanent radius 3. A natural home for a curse drawback (e.g. −2 Glow from bright light hurting your eyes).
+- Values **TBD (Eric)**.
+
+### Monster Camps (to design)
+Barricades should stretch across gaps near where goblins are camped, not appear randomly. A "camp" would be a placed group with its own features. Open questions:
+- What makes a camp: a cluster of one tribe, a campfire (light source), a loot cache, barricades across the approaches, alarm tripwires?
+- Which dungeons have camps, and how many per floor?
+- Do camps react as a group (one alarm wakes all)?
+
 ## 18. Open Questions
 
 1. iOS probe (Rool iOS app). Android and desktop are done.

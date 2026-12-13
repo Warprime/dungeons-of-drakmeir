@@ -215,6 +215,7 @@ export function createInput(canvas, visuals) {
     if (!state || state.dead) return;
     const dir = KEYS[event.key] ?? KEYS[event.key.toLowerCase()];
     if (event.key === 'Escape' && mode === 'aim') { endAim(); return; }
+    if (event.key === 'Escape' && mode === 'normal') { EventBus.emit('ui:back'); return; } // closes the Pack
     if (dir && mode === 'torch') { torchTap(state.player.x + dir[0], state.player.y + dir[1]); event.preventDefault(); return; }
     if (dir) { stopTravel(); step(dir[0], dir[1]); event.preventDefault(); return; }
     if (event.key === ' ' || event.key === '.') { stopTravel(); EventBus.emit('command', { t: 'wait' }); event.preventDefault(); }

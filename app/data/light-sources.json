@@ -8,7 +8,8 @@
     "material": "wood",
     "element": "fire",
     "color": "#f0a040",
-    "droppedBurnTurns": 50
+    "droppedBurnTurns": 50,
+    "staysLitWhenDropped": true
   },
   {
     "id": "lantern",

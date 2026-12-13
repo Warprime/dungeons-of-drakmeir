@@ -182,7 +182,8 @@
     "burning": {
       "glyph": "^",
       "color": "#ffd060",
-      "fill": "#7a2a08"
+      "fill": "#7a2a08",
+      "halfAlpha": 0.55
     },
     "frozen": {
       "fill": "#bfe8ff",
@@ -274,5 +275,12 @@
     "affected": "rgba(255,240,120,0.30)",
     "danger": "rgba(255,80,60,0.55)"
   },
-  "fontScale": 0.75
+  "fontScale": 0.75,
+  "fx": {
+    "shotMs": 140,
+    "bounceMs": 160,
+    "stone": "#c8c0b0",
+    "arrow": "#e0d0a0",
+    "dotSize": 0.16
+  }
 }

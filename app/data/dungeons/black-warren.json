@@ -60,7 +60,7 @@
     },
     {
       "id": "goblin-torchbearer",
-      "weight": 2,
+      "weight": 1,
       "minFloor": 1
     },
     {
@@ -322,6 +322,11 @@
       "id": "crossbow",
       "weight": 2,
       "minFloor": 2
+    },
+    {
+      "id": "scroll-identify",
+      "weight": 5,
+      "minFloor": 1
     }
   ],
   "_lootNote": "Weights for random floor items (Phase 4a: equipment only). Small dungeons rarely go above Chain/Breastplate.",
