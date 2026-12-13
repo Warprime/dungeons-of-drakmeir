@@ -1,10 +1,10 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.7.2';
-import { getSettings } from '../core/settings.js?v=0.7.2';
-import { getCell, key } from '../game/grid.js?v=0.7.2';
-import { createSprites } from './sprites.js?v=0.7.2';
+import { EventBus } from '../core/event-bus.js?v=0.8.0';
+import { getSettings } from '../core/settings.js?v=0.8.0';
+import { getCell, key } from '../game/grid.js?v=0.8.0';
+import { createSprites } from './sprites.js?v=0.8.0';
 
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig) {
   const gasDots = (d) => (d >= gasConfig.toxicDensity ? 3 : d >= gasConfig.igniteDensity ? 2 : 1);
@@ -446,7 +446,9 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       return;
     }
     const color = cell ? mixColor(look.color, cell.rgb, visuals.light.actorTintStrength) : look.color;
+    if (look.scale) ctx.font = fontAt(tile * visuals.fontScale * look.scale); // small creatures draw smaller
     drawGlyph(look.glyph, color, camera.originX + dx * tile, camera.originY + dy * tile, lit, tier);
+    if (look.scale) ctx.font = mainFont;
   }
 
   function drawTargeting() {

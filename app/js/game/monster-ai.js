@@ -1,15 +1,17 @@
 // Monster behavior. Detection radius = player Glow × 2 + armor Noise (docs/balance.md §1);
-// monsters need line of sight. Behaviors come from monsters.json:
+// monsters need line of sight to see you. How they treat everything else comes from
+// behaviour.js (stances, data/factions.json). Special behaviours from monsters.json:
 //   sleeper (bear) · erratic + flees bright light (bat) · ranged (slinger) · webShot (spider)
-//   disguised (mimic) · light-averse idling (rats, spiders) · roomBound bosses (troll, 2×2)
-// Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal.
+//   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
+// Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.7.2';
-import { findPath } from './pathing.js?v=0.7.2';
-import { canEnter, isDangerous } from './movement.js?v=0.7.2';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.7.2';
-import { trapAt } from './traps.js?v=0.7.2';
-import { findPrey, feed, findFood, livingNeighbour } from './hunting.js?v=0.7.2';
+import { key, DIRS_8, getCell } from './grid.js?v=0.8.0';
+import { findPath } from './pathing.js?v=0.8.0';
+import { canEnter, isDangerous } from './movement.js?v=0.8.0';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.8.0';
+import { trapAt } from './traps.js?v=0.8.0';
+import { feed, findFood } from './hunting.js?v=0.8.0';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.8.0';
 
 const isPassable = canEnter;
 
@@ -44,7 +46,7 @@ function moveTo(state, m, x, y) {
   m.x = x;
   m.y = y;
   const cell = state.grid.cells[y * state.grid.width + x];
-  m.held = m.ignoresWebs && cell === 'web' ? 0 : state.terrain[cell].holdsTurns ?? 0;
+  m.held = (m.ignoresWebs || m.flies) && cell === 'web' ? 0 : state.terrain[cell].holdsTurns ?? 0;
   m.heldBy = m.held ? cell : null;
 }
 
@@ -104,29 +106,56 @@ function randomStep(state, m, rng) {
   if (options.length) { const [x, y] = rng.pick(options); moveTo(state, m, x, y); }
 }
 
-function scavengerTurn(state, m, def, vision, rng, dist, events) {
-  if (feed(m, def)) {
-    if (dist === 1) events.push({ type: 'attack', monster: m });
+// Steps to the neighbouring tile farthest from (fx, fy). Returns false if cornered.
+function stepAwayFrom(state, m, fx, fy) {
+  const here = distanceTo(m, fx, fy);
+  let best = null;
+  let bestD = here;
+  for (const [dx, dy] of DIRS_8) {
+    const x = m.x + dx;
+    const y = m.y + dy;
+    if (!fits(state, m, x, y) || isDangerous(state, x, y)) continue;
+    const d = distanceTo({ ...m, x, y }, fx, fy);
+    if (d > bestD) { best = [x, y]; bestD = d; }
+  }
+  if (!best) return false;
+  moveTo(state, m, best[0], best[1]);
+  return true;
+}
+
+const posOf = (state, t) => (t === PLAYER ? [state.player.x, state.player.y] : [t.x, t.y]);
+
+// Attack (if next to it) or close in on a target: the player or another monster.
+function engage(state, m, def, vision, rng, target, playerDist, sees, events) {
+  if (target !== PLAYER) {
+    if (distanceTo(m, target.x, target.y) === 1) events.push({ type: 'maul', monster: m, target });
+    else stepToward(state, m, target.x, target.y);
     return events;
   }
-  if (dist === 1) { events.push({ type: 'attack', monster: m }); return events; }
-  const foe = m.foe ? state.monsters.find((o) => o.id === m.foe && o.hp > 0) : null;
-  const neighbour = foe && distanceTo(m, foe.x, foe.y) === 1 ? foe : livingNeighbour(state, m);
-  if (neighbour) { events.push({ type: 'maul', monster: m, target: neighbour }); return events; }
-  if (foe && distanceTo(m, foe.x, foe.y) <= 6) { stepToward(state, m, foe.x, foe.y); return events; }
-  const food = findFood(state, m, def, vision);
-  if (food) {
-    if (distanceTo(m, food.x, food.y) <= 1) events.push({ type: 'eat', monster: m, corpse: food });
-    else stepToward(state, m, food.x, food.y);
+  const { player } = state;
+  if (playerDist === 1) { events.push({ type: 'attack', monster: m }); return events; }
+  // Bats: flee bright light, and flutter about.
+  if (def.fleesBrightLight && brightnessAt(state, m.x, m.y) >= def.fleeBrightness) { stepAwayFromLight(state, m, rng); return events; }
+  if (def.erraticChance && rng.chance(def.erraticChance)) { randomStep(state, m, rng); return events; }
+  // Ranged attackers and web-spitters act from a distance when they can see you.
+  const reach = Math.max(def.range ?? 0, def.webShot?.range ?? 0);
+  const inSight = reach > 0 && vision.canSee(m.x, m.y, player.x, player.y, reach);
+  if (def.behavior === 'ranged' && inSight && playerDist <= def.range) { events.push({ type: 'ranged', monster: m }); return events; }
+  if (def.webShot && inSight && playerDist <= def.webShot.range && !m.cooldown && !player.held) {
+    m.cooldown = def.webShot.cooldown;
+    events.push({ type: 'web', monster: m });
     return events;
   }
-  randomStep(state, m, rng); // wanders, sniffing
+  const [tx, ty] = m.lastKnown ?? [player.x, player.y];
+  if (occupies(m, tx, ty) && !sees) { m.aware = false; m.lastKnown = null; return events; } // lost the trail
+  stepToward(state, m, tx, ty);
   return events;
 }
 
 export function runMonsterTurn(state, m, vision, def, rng) {
   const events = [];
   if (m.cooldown > 0) m.cooldown -= 1;
+  tickStatus(m);
   if (m.held > 0) {
     m.held -= 1;
     if (m.held === 0) tearFree(state, m.x, m.y);
@@ -134,14 +163,16 @@ export function runMonsterTurn(state, m, vision, def, rng) {
   }
   const { player } = state;
   const dist = distanceTo(m, player.x, player.y);
+  const ranges = state.rules.factions.ranges;
 
-  // Mimic: an item on the floor until you're next to it.
+  // Mimic: an item on the floor until you (or something it ambushes) are next to it.
   if (m.disguised) {
-    if (dist === 1) {
+    const prey = dist === 1 && stanceToward(state, m, PLAYER) === 'ambush' ? PLAYER
+      : state.monsters.find((o) => o !== m && o.hp > 0 && distanceTo(m, o.x, o.y) === 1 && stanceToward(state, m, o) === 'ambush');
+    if (prey) {
       m.disguised = false;
-      m.aware = true;
-      m.lastKnown = [player.x, player.y];
       events.push({ type: 'reveal', monster: m });
+      if (prey === PLAYER) { m.aware = true; m.lastKnown = [player.x, player.y]; } else events.push({ type: 'maul', monster: m, target: prey });
     }
     return events;
   }
@@ -158,77 +189,108 @@ export function runMonsterTurn(state, m, vision, def, rng) {
     return events;
   }
 
-  // Scavengers (the Gloomcrawler) don't hunt: they bite what's right next to them, fight back,
-  // and otherwise go for carrion. Hurting one (m.provoked) makes it hunt you like anything else.
-  if (def.scavenger && !m.provoked) return scavengerTurn(state, m, def, vision, rng, dist, events);
+  if (def.group?.role === 'leader') recruit(state, m, def);
 
-  // Big creatures sense you anywhere in their lair.
+  // Seeing you: your light, the lair (big bosses), or Dark Vision.
   const sees = vision.canSee(m.x, m.y, player.x, player.y, player.detection)
     || (m.room && inRoom(m.room, player.x, player.y))
     || (m.darkVision && dist <= m.darkVision.radius && vision.canSee(m.x, m.y, player.x, player.y, m.darkVision.radius));
-  if (sees) {
-    if (!m.aware) events.push({ type: 'notice', monster: m });
+  const towardYou = m.foe === PLAYER ? 'hunts' : stanceToward(state, m, PLAYER);
+  if (sees && isHostile(towardYou)) {
+    if (!m.aware && towardYou !== 'attacksAdjacent') events.push({ type: 'notice', monster: m });
     m.aware = true;
     m.lastKnown = [player.x, player.y];
   }
+  const seen = perceive(state, m, def, vision);
+  if (sees) seen.push({ c: PLAYER, d: dist });
 
-  // Feeding: stays put and eats, but still bites you if you're right there.
+  // Feeding: stays put and eats, but still bites you (or anything hostile) right next to it.
   if (feed(m, def)) {
-    if (m.aware && dist === 1) events.push({ type: 'attack', monster: m });
+    const next = seen.find(({ c, d }) => d === 1 && isHostile(c === PLAYER ? towardYou : stanceToward(state, m, c)));
+    if (next) return engage(state, m, def, vision, rng, next.c, dist, sees, events);
     return events;
   }
 
-  // Hunting other monsters: goes for its prey if that's nearer than you (or it hasn't noticed you).
-  const prey = (def.hunts || def.huntsWhenWounded || m.foe) ? findPrey(state, m, def, vision) : null;
-  if (prey && (!m.aware || distanceTo(m, prey.x, prey.y) < dist)) {
-    if (distanceTo(m, prey.x, prey.y) === 1) events.push({ type: 'maul', monster: m, target: prey });
-    else stepToward(state, m, prey.x, prey.y);
+  // 1. Fear (a status, or a leader's death): run from the nearest thing it can see.
+  if (m.status?.fear > 0) {
+    const near = seen.filter(({ d }) => d <= ranges.fleeRadius).sort((a, b) => a.d - b.d)[0];
+    if (near) stepAwayFrom(state, m, ...posOf(state, near.c));
+    else randomStep(state, m, rng);
     return events;
   }
 
-  // Wounded monsters go for a body they'd eat, if it's nearer than you.
+  // 2. A leader's orders are absolute: fight what it fights, otherwise stay close.
+  const leader = leaderOf(state, m);
+  if (leader) {
+    const order = leader.intent === PLAYER ? PLAYER : state.monsters.find((o) => o.id === leader.intent && o.hp > 0);
+    if (order) {
+      if (order === PLAYER) { m.aware = true; m.lastKnown = leader.lastKnown ?? [player.x, player.y]; }
+      m.intent = order === PLAYER ? PLAYER : order.id;
+      return engage(state, m, def, vision, rng, order, dist, sees || order === PLAYER, events);
+    }
+    const leash = leader.group?.leash ?? 3;
+    if (distanceTo(m, leader.x, leader.y) > leash) stepToward(state, m, leader.x, leader.y);
+    return events;
+  }
+
+  // 3. Morale: badly hurt, it breaks and runs from whatever threatens it.
+  if (def.morale && m.hp < m.maxHp * def.morale.fleeBelow) {
+    const threat = seen.filter(({ c }) => c === PLAYER || m.foe === c.id || isHostile(stanceToward(state, c, m)))
+      .sort((a, b) => a.d - b.d)[0];
+    if (threat) {
+      if (!m.routed) { m.routed = true; events.push({ type: 'flee', monster: m, from: [m.x, m.y] }); }
+      if (!stepAwayFrom(state, m, ...posOf(state, threat.c)) && threat.d === 1) return engage(state, m, def, vision, rng, threat.c, dist, sees, events);
+      return events;
+    }
+  }
+
+  // 4–6. Stances toward everything it notices.
+  const stanceOf = (c) => (c === PLAYER ? towardYou : m.foe === c.id ? 'hunts' : stanceToward(state, m, c));
+  const flee = seen.filter(({ c, d }) => stanceOf(c) === 'flees' && d <= ranges.fleeRadius).sort((a, b) => a.d - b.d)[0];
+  if (flee) { stepAwayFrom(state, m, ...posOf(state, flee.c)); return events; }
+  const avoid = seen.filter(({ c, d }) => stanceOf(c) === 'avoids' && d <= ranges.avoidRadius).sort((a, b) => a.d - b.d)[0];
+  if (avoid) { stepAwayFrom(state, m, ...posOf(state, avoid.c)); return events; }
+
+  // Defends: an ally of its own kind under attack makes the attacker its foe.
+  const turn = state.run?.turn ?? 0;
+  for (const { c } of seen) {
+    if (c === PLAYER || stanceOf(c) !== 'defends' || !c.attackedBy) continue;
+    if (turn - (c.attackedTurn ?? -99) > ranges.attackedMemoryTurns) continue;
+    m.foe = c.attackedBy;
+    if (c.attackedBy === PLAYER) { m.aware = true; m.lastKnown = [player.x, player.y]; }
+  }
+
+  // Targets: its foe, what it hunts, and anything hostile right next to it.
+  const wounded = isWounded(state, m);
+  const targets = [];
+  for (const { c, d } of seen) {
+    const st = c === PLAYER ? towardYou : m.foe === c.id ? 'hunts' : stanceOf(c);
+    if (chases(st, wounded) || (d === 1 && isHostile(st))) targets.push({ t: c, d });
+  }
+  if (m.foe === PLAYER || (m.aware && chases(towardYou, wounded))) {
+    if (!targets.some((x) => x.t === PLAYER) && m.lastKnown) targets.push({ t: PLAYER, d: dist });
+  } else if (m.foe && m.foe !== PLAYER) {
+    const foe = state.monsters.find((o) => o.id === m.foe && o.hp > 0);
+    if (foe && distanceTo(m, foe.x, foe.y) <= ranges.fightBackRadius && !targets.some((x) => x.t === foe)) targets.push({ t: foe, d: distanceTo(m, foe.x, foe.y) });
+    if (!foe) m.foe = null;
+  }
   const food = findFood(state, m, def, vision);
-  if (food && (!m.aware || distanceTo(m, food.x, food.y) < dist)) {
+  const best = targets.sort((a, b) => a.d - b.d)[0];
+  if (food && (!best || distanceTo(m, food.x, food.y) < best.d)) {
+    m.intent = null;
     if (distanceTo(m, food.x, food.y) <= 1) events.push({ type: 'eat', monster: m, corpse: food });
     else stepToward(state, m, food.x, food.y);
     return events;
   }
-
-  if (!m.aware) {
-    // Light-averse creatures drift out of the light while they're idle.
-    if (def.light === 'averse' && brightnessAt(state, m.x, m.y) > 0.3) stepAwayFromLight(state, m, rng);
-    return events;
+  if (best) {
+    m.intent = best.t === PLAYER ? PLAYER : best.t.id;
+    return engage(state, m, def, vision, rng, best.t, dist, sees, events);
   }
+  m.intent = null;
 
-  if (dist === 1) { events.push({ type: 'attack', monster: m }); return events; }
-
-  // Bats: flee bright light, and flutter about.
-  if (def.fleesBrightLight && brightnessAt(state, m.x, m.y) >= def.fleeBrightness) {
-    stepAwayFromLight(state, m, rng);
-    return events;
-  }
-  if (def.erraticChance && rng.chance(def.erraticChance)) { randomStep(state, m, rng); return events; }
-
-  // Ranged attackers and web-spitters act from a distance when they can see you.
-  const reach = Math.max(def.range ?? 0, def.webShot?.range ?? 0);
-  const inSight = reach > 0 && vision.canSee(m.x, m.y, player.x, player.y, reach);
-  if (def.behavior === 'ranged' && inSight && dist <= def.range) {
-    events.push({ type: 'ranged', monster: m });
-    return events;
-  }
-  if (def.webShot && inSight && dist <= def.webShot.range && !m.cooldown && !player.held) {
-    m.cooldown = def.webShot.cooldown;
-    events.push({ type: 'web', monster: m });
-    return events;
-  }
-
-  const [tx, ty] = m.lastKnown;
-  if (occupies(m, tx, ty) && !sees) {
-    m.aware = false; // lost the trail
-    m.lastKnown = null;
-    return events;
-  }
-  stepToward(state, m, tx, ty);
+  // Idle: light-averse creatures drift out of the light; scavengers wander, sniffing.
+  if (def.light === 'averse' && brightnessAt(state, m.x, m.y) > 0.3) stepAwayFromLight(state, m, rng);
+  else if (def.eatsCorpses === 'always') randomStep(state, m, rng);
   return events;
 }
 

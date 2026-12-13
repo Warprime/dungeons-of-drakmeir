@@ -183,7 +183,7 @@
     "file": "save.json",
     "defaultMode": "daily"
   },
-  "version": "0.7.2",
+  "version": "0.8.0",
   "settings": {
     "_note": "Player options in the ☰ menu. Saved on the device when it can be.",
     "storageKey": "drakmeir.settings",

@@ -1,5 +1,40 @@
 [
   {
+    "id": "rat",
+    "name": "Rat",
+    "family": "animals",
+    "faction": "vermin",
+    "sizeClass": "tiny",
+    "hp": 1,
+    "damage": [
+      1,
+      1
+    ],
+    "armor": 0,
+    "behavior": "melee",
+    "light": "averse",
+    "material": "flesh",
+    "habitats": [
+      "land"
+    ],
+    "movement": [
+      "walk"
+    ],
+    "stances": {
+      "*": "flees"
+    },
+    "diet": "any",
+    "eatsCorpses": "always",
+    "senses": {
+      "smell": 6
+    },
+    "feed": {
+      "turns": 2,
+      "healPerTurn": 0
+    },
+    "_note": "Ambient vermin (Eric): flees everything, nibbles bodies. Under a Rat King it fights."
+  },
+  {
     "id": "giant-rat",
     "name": "Giant Rat",
     "family": "animals",
@@ -21,7 +56,53 @@
     "feed": {
       "turns": 2,
       "healPerTurn": 1
-    }
+    },
+    "faction": "vermin",
+    "sizeClass": "small",
+    "movement": [
+      "walk"
+    ]
+  },
+  {
+    "id": "rat-king",
+    "name": "Rat King",
+    "family": "animals",
+    "faction": "vermin",
+    "sizeClass": "small",
+    "tier": "tough",
+    "hp": 14,
+    "damage": [
+      2,
+      4
+    ],
+    "armor": 0,
+    "behavior": "melee",
+    "light": "averse",
+    "material": "flesh",
+    "habitats": [
+      "land"
+    ],
+    "movement": [
+      "walk"
+    ],
+    "diet": "any",
+    "eatsCorpses": "wounded",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "group": {
+      "role": "leader",
+      "recruits": [
+        "rat",
+        "giant-rat"
+      ],
+      "recruitRadius": 8,
+      "leash": 4,
+      "onDeath": "rout",
+      "routTurns": 8
+    },
+    "_note": "Rare leader (Eric): every rat and giant rat near it follows it absolutely, even rats that normally flee. Kill it and they scatter."
   },
   {
     "id": "bat",
@@ -43,7 +124,12 @@
       "land",
       "water"
     ],
-    "diet": []
+    "diet": [],
+    "faction": "vermin",
+    "sizeClass": "tiny",
+    "movement": [
+      "fly"
+    ]
   },
   {
     "id": "goblin",
@@ -58,25 +144,28 @@
     "light": "neutral",
     "behavior": "melee",
     "material": "flesh",
-    "huntsWhenWounded": {
-      "below": 0.6,
-      "prey": [
-        "giant-rat",
-        "bat"
-      ]
-    },
-    "huntRadius": 5,
     "feed": {
       "turns": 3,
       "healPerTurn": 2
     },
-    "_huntNote": "Goblins only hunt to eat when wounded, and heal by eating (Eric, 2026-12-13).",
     "diet": [
       "giant-rat",
       "bat",
       "giant-spider"
     ],
-    "eatsCorpses": "wounded"
+    "eatsCorpses": "wounded",
+    "faction": "beastkin",
+    "sizeClass": "small",
+    "morale": {
+      "fleeBelow": 0.25
+    },
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "_note": "Hunt rats and bats only when wounded, to eat (Eric). Break and run below 25% health."
   },
   {
     "id": "goblin-torchbearer",
@@ -93,25 +182,28 @@
     "carries": "small-torch",
     "dropsLightOnDeath": true,
     "material": "flesh",
-    "huntsWhenWounded": {
-      "below": 0.6,
-      "prey": [
-        "giant-rat",
-        "bat"
-      ]
-    },
-    "huntRadius": 5,
     "feed": {
       "turns": 3,
       "healPerTurn": 2
     },
-    "_huntNote": "Goblins only hunt to eat when wounded, and heal by eating (Eric, 2026-12-13).",
     "diet": [
       "giant-rat",
       "bat",
       "giant-spider"
     ],
-    "eatsCorpses": "wounded"
+    "eatsCorpses": "wounded",
+    "faction": "beastkin",
+    "sizeClass": "small",
+    "morale": {
+      "fleeBelow": 0.25
+    },
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "_note": "Hunt rats and bats only when wounded, to eat (Eric). Break and run below 25% health."
   },
   {
     "id": "goblin-slinger",
@@ -127,25 +219,28 @@
     "behavior": "ranged",
     "range": 5,
     "material": "flesh",
-    "huntsWhenWounded": {
-      "below": 0.6,
-      "prey": [
-        "giant-rat",
-        "bat"
-      ]
-    },
-    "huntRadius": 5,
     "feed": {
       "turns": 3,
       "healPerTurn": 2
     },
-    "_huntNote": "Goblins only hunt to eat when wounded, and heal by eating (Eric, 2026-12-13).",
     "diet": [
       "giant-rat",
       "bat",
       "giant-spider"
     ],
-    "eatsCorpses": "wounded"
+    "eatsCorpses": "wounded",
+    "faction": "beastkin",
+    "sizeClass": "small",
+    "morale": {
+      "fleeBelow": 0.25
+    },
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "_note": "Hunt rats and bats only when wounded, to eat (Eric). Break and run below 25% health."
   },
   {
     "id": "giant-spider",
@@ -172,20 +267,10 @@
     ],
     "staysInHabitat": true,
     "_staysNote": "Won't follow you into water, even when hunting (Eric, 2026-12-12). It can still web you from the shore.",
-    "hunts": [
-      "giant-rat",
-      "bat",
-      "goblin",
-      "goblin-torchbearer",
-      "goblin-slinger"
-    ],
-    "huntRadius": 5,
-    "webSense": 10,
     "feed": {
       "turns": 3,
       "healPerTurn": 1
     },
-    "_huntNote": "Eats anything it can catch (Eric, 2026-12-13). Senses prey by vibration, so light doesn't matter; anything stuck in a web within webSense calls it.",
     "ignoresWebs": true,
     "diet": [
       "giant-rat",
@@ -194,7 +279,19 @@
       "goblin-torchbearer",
       "goblin-slinger"
     ],
-    "eatsCorpses": "wounded"
+    "eatsCorpses": "wounded",
+    "faction": "insects",
+    "sizeClass": "small",
+    "stances": {
+      "mimic": "ignores"
+    },
+    "senses": {
+      "sight": 5,
+      "vibration": 10
+    },
+    "movement": [
+      "walk"
+    ]
   },
   {
     "id": "bear",
@@ -217,15 +314,21 @@
     "asleep": true,
     "wakeNoiseRadius": 2,
     "tier": "tough",
-    "hunts": "any",
-    "huntRadius": 1,
-    "_huntNote": "Awake, it mauls whatever is next to it.",
     "diet": "any",
     "eatsCorpses": "wounded",
     "feed": {
       "turns": 3,
       "healPerTurn": 3
-    }
+    },
+    "faction": "beasts",
+    "sizeClass": "large",
+    "senses": {
+      "sight": 1
+    },
+    "movement": [
+      "walk"
+    ],
+    "_note": "Awake, it attacks whatever is next to it (beasts grid: attacksAdjacent)."
   },
   {
     "id": "glass-ooze",
@@ -246,8 +349,15 @@
     "wanderingMonstrosity": true,
     "visibleBrightness": 0.5,
     "tier": "tough",
-    "corpse": false,
-    "diet": []
+    "diet": [],
+    "faction": "slimes",
+    "sizeClass": "large",
+    "death": {
+      "body": false
+    },
+    "movement": [
+      "walk"
+    ]
   },
   {
     "id": "mimic",
@@ -267,8 +377,20 @@
     "knockback": "immune",
     "wanderingMonstrosity": true,
     "tier": "tough",
-    "corpse": false,
-    "diet": []
+    "diet": [],
+    "faction": "slimes",
+    "sizeClass": "medium",
+    "stances": {
+      "player": "ambush",
+      "beastkin": "ambush",
+      "*": "ignores"
+    },
+    "death": {
+      "body": false
+    },
+    "movement": [
+      "walk"
+    ]
   },
   {
     "id": "gloomcrawler",
@@ -287,14 +409,48 @@
     "wanderingMonstrosity": true,
     "paralyzeCooldown": 4,
     "tier": "tough",
-    "scavenger": true,
     "diet": "any",
     "eatsCorpses": "always",
-    "corpseSense": 12,
     "feed": {
       "turns": 4,
       "healPerTurn": 2
     },
-    "_scavengerNote": "Not an active predator (Eric, 2026-12-13): it smells carrion up to corpseSense tiles away (no line of sight needed) and goes to eat it. It only attacks something living that's right next to it, or whatever attacked it."
+    "_scavengerNote": "Not an active predator (Eric): smells bodies up to senses.smell tiles away, through walls, and goes to eat them. Attacks only what's right next to it, or whatever hurt it.",
+    "faction": "horrors",
+    "sizeClass": "medium",
+    "senses": {
+      "smell": 12
+    },
+    "movement": [
+      "walk"
+    ]
+  },
+  {
+    "id": "troll",
+    "name": "Troll",
+    "family": "giants",
+    "hp": 36,
+    "damage": [
+      5,
+      9
+    ],
+    "armor": 1,
+    "regeneration": {
+      "perTurn": 3,
+      "suppressedBy": "fire",
+      "suppressTurns": 5
+    },
+    "material": "flesh",
+    "knockback": "immune",
+    "faction": "giants",
+    "sizeClass": "large",
+    "behavior": "melee",
+    "habitats": [
+      "land"
+    ],
+    "movement": [
+      "walk"
+    ],
+    "_note": "A normal 1-tile monster (Eric). The Black Warren's boss Troll gets its lair and boss status from the dungeon file."
   }
 ]

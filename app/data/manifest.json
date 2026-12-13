@@ -9,7 +9,7 @@
   "materials.json",
   "interactions.json",
   "monsters.json",
-  "bosses.json",
+  "factions.json",
   "dungeons/black-warren.json",
   "terrain.json",
   "traps.json",

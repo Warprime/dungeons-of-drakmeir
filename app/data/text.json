@@ -153,7 +153,9 @@
     "rockHeard": "Something is coming to look.",
     "rockHits": "The rock bounces off the {monster}. It turns toward you.",
     "monsterEats": "The {monster} feeds on the {corpse} body.",
-    "corpsesAhead": ""
+    "corpsesAhead": "",
+    "monsterFlees": "The {monster} breaks and runs!",
+    "followersRout": "With the {leader} dead, its followers scatter!"
   },
   "death": {
     "title": "You died",
@@ -374,6 +376,8 @@
     "webbed": "Webbed!",
     "burning": "Burning",
     "bleeding": "Bleeding",
-    "eating": "Eating"
+    "eating": "Eating",
+    "fleeing": "Fleeing!",
+    "rallied": "Rallied"
   }
 }

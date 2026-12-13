@@ -175,6 +175,15 @@
     "troll": {
       "glyph": "T",
       "color": "#6aa060"
+    },
+    "rat": {
+      "glyph": "r",
+      "color": "#9a8a7a",
+      "scale": 0.72
+    },
+    "rat-king": {
+      "glyph": "R",
+      "color": "#d0a878"
     }
   },
   "light": {

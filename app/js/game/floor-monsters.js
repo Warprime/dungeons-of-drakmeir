@@ -1,14 +1,16 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.7.2';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.8.0';
 
 function makeMonster(def, id, x, y, habitats) {
   return {
     habitats: def.habitats ?? habitats,
     staysInHabitat: !!def.staysInHabitat,
     ignoresWebs: !!def.ignoresWebs,
-    leavesCorpse: def.corpse !== false,
+    flies: (def.movement ?? []).includes('fly'), // flyers skip webs and floor traps
+    leavesCorpse: def.death?.body !== false,
+    group: def.group ?? null,
     tier: def.tier ?? null,
     id, type: def.id, x, y,
     hp: def.hp, maxHp: def.hp,
@@ -23,7 +25,8 @@ function makeMonster(def, id, x, y, habitats) {
 export function placeMonsters(data, rng, grid, open, distances, blocked) {
   const { config, monsters, dungeon } = data;
   const floor = data.floorNumber ?? 1;
-  const roster = data.roster.filter((r) => (r.minFloor ?? 1) <= floor);
+  const count = new Map(); // per-floor limits (maxPerFloor), e.g. the rare Rat King
+  const allowed = () => data.roster.filter((r) => (r.minFloor ?? 1) <= floor && (count.get(r.id) ?? 0) < (r.maxPerFloor ?? Infinity));
   const minDist = config.floors.minMonsterSpawnDistance;
   const candidates = open.filter(([x, y]) => (distances.get(key(x, y)) ?? 0) >= minDist && !blocked.has(key(x, y)));
   const used = new Set();
@@ -41,7 +44,10 @@ export function placeMonsters(data, rng, grid, open, distances, blocked) {
   for (let i = 0; i < groups && candidates.length; i++) {
     let [x, y] = candidates.splice(rng.int(0, candidates.length - 1), 1)[0];
     if (used.has(key(x, y))) continue;
+    const roster = allowed();
+    if (!roster.length) break;
     const entry = rng.weighted(roster);
+    count.set(entry.id, (count.get(entry.id) ?? 0) + 1);
     const def = defOf(entry.id);
     if (!fits(def, x, y)) {
       const alt = candidates.findIndex(([cx, cy]) => !used.has(key(cx, cy)) && fits(def, cx, cy));
@@ -58,6 +64,23 @@ export function placeMonsters(data, rng, grid, open, distances, blocked) {
       if (!spot) break;
       take(spot[0], spot[1]);
       placed.push(make(def, `m${n++}`, spot[0], spot[1]));
+    }
+
+    // Leaders arrive with an escort (the Rat King's rats).
+    if (entry.escort) {
+      const escortDef = defOf(entry.escort.id);
+      const head = placed.find((p) => p.x === x && p.y === y);
+      const around = DIRS_8.map(([dx, dy]) => [x + dx, y + dy]).concat(DIRS_8.map(([dx, dy]) => [x + 2 * dx, y + 2 * dy]));
+      let left = rng.range(entry.escort.count);
+      for (const [ex, ey] of around) {
+        if (!left) break;
+        if (!free(ex, ey) || !fits(escortDef, ex, ey)) continue;
+        take(ex, ey);
+        const f = make(escortDef, `m${n++}`, ex, ey);
+        f.leader = head.id;
+        placed.push(f);
+        left -= 1;
+      }
     }
 
     // Spiders spin webs around their lair.
@@ -91,8 +114,9 @@ export function placeMonsters(data, rng, grid, open, distances, blocked) {
 
 // Carves the boss lair around (cx, cy): floor, braziers in the corners, oil patches, and the boss.
 export function buildLair(data, rng, grid, cx, cy) {
-  const boss = data.bosses[0];
-  const { width, height, braziers, oilPatches } = boss.lair;
+  const setup = data.dungeon.boss; // which monster is the boss, and its lair (dungeon file)
+  const boss = data.monsters.find((m) => m.id === setup.monster);
+  const { width, height, braziers, oilPatches } = setup.lair;
   const x0 = Math.max(1, Math.min(grid.width - 1 - width, cx - Math.floor(width / 2)));
   const y0 = Math.max(1, Math.min(grid.height - 1 - height, cy - Math.floor(height / 2)));
   const room = { x0, y0, x1: x0 + width - 1, y1: y0 + height - 1 };
@@ -114,8 +138,8 @@ export function buildLair(data, rng, grid, cx, cy) {
     }
   }
   const troll = makeMonster(boss, 'boss', bx, by, data.config.monsterHabitats.default);
-  troll.size = boss.size[0];
-  troll.room = room;
+  if (setup.roomBound) troll.room = room;
+  troll.tier = setup.tier ?? troll.tier;
   troll.boss = true;
   return { room, boss: troll };
 }

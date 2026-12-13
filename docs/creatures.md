@@ -109,6 +109,29 @@ Data in `monsters.json` (see `app/js/game/hunting.js`). Starting values:
 - A predator that kills its food eats it on the spot (no body). Otherwise the body stays for others.
 - Behaviour tracking sheet: "Drakmeir — Monster Behaviour" in Eric's Google Drive folder "Dungeon Game", generated from the JSON with `tools/export_behaviour.py`.
 
+## 3c. Behaviour system v2 (built 2026-12-13)
+Data: `app/data/factions.json` (stances, size classes, faction grid, ranges) and per-monster fields in `monsters.json`. Code: `app/js/game/behaviour.js` (stances, perception, leaders) and `monster-ai.js` (decisions).
+
+**Stances (fixed list):** Hunts · Hunts when wounded · Attacks if next to it · Ambush · Ignores · Avoids · Flees · Defends. Everything also fights back.
+
+**Decision order (highest first):** status effect (fear) > leader's orders > morale > the monster's own exceptions > faction grid > size default.
+- **Size defaults:** hunters only hunt things their size or smaller; things flee bigger hunters. Never affects how anything treats the player. Size classes: tiny, small, medium, large, huge, gargantuan. Footprint is separate: everything is 1×1 except Giants (2×2) and Dragons (3×3) when they arrive.
+- **Factions:** Vermin, Beastkin, Insects, Beasts, Slimes, Horrors, Giants, and the Player. Grid in factions.json; monster exceptions by monster id, faction, or "*" (everything else).
+
+**Per-monster fields:** faction, sizeClass, size (footprint), movement (walk/fly; swim/burrow/phase later), habitats, senses (sight, smell, vibration; hearing via noise), stances (exceptions), group (leader: recruits, recruitRadius, leash, onDeath rout + routTurns), morale (fleeBelow), diet, eatsCorpses, feed, death (body; rises/splits/bursts later).
+
+**Leaders (Eric):** orders are absolute; only fear (magic, abilities) breaks them. Followers fight what the leader fights, otherwise stay within its leash. When the leader dies its followers rout (fear) for routTurns.
+
+**Rats:** Rat (1 HP, flees everything, nibbles bodies), Giant Rat, and the rare **Rat King** (14 HP, `R`, tough): never on floor 1, at most one per floor, arrives with 4–6 rats, and recruits any rat or giant rat within 8.
+
+**Goblins:** break and run below 25% health; defend each other.
+
+**Troll:** a normal 1-tile monster (large, regenerates). The Black Warren's boss setup (monster, lair, room-bound, boss tier) lives in the dungeon file's `boss` block, so other dungeons can use Trolls as ordinary monsters.
+
+**Combined creatures (planned, Eric):** rider and mount share health; at a threshold the weaker dies and drops a body, and the survivor continues alone.
+
+**Flyers** pass over webs and floor traps.
+
 ## 4. Hazards and Terrain
 
 | Name | Tier | Material | Behavior |

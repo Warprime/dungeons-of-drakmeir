@@ -1,8 +1,8 @@
 """Builds the monster behaviour workbook (dist/drakmeir-monster-behaviour.xlsx) from the game data,
 so the design sheet always matches what the game actually does.
 
-Tabs: Read me · Monsters · Who attacks whom · Food · Rules
-Source: app/data/monsters.json, bosses.json, visuals.json, config.json, the dungeon file.
+Tabs: Read me · Stances · Factions · Monsters · Food · Rules
+Source: app/data/factions.json, monsters.json, visuals.json, config.json, the dungeon file.
 
 Usage:  python3 tools/export_behaviour.py
 """
@@ -20,11 +20,11 @@ OUT = os.path.join(ROOT, "dist", "drakmeir-monster-behaviour.xlsx")
 
 load = lambda name: json.load(open(os.path.join(DATA, name)))
 monsters = load("monsters.json")
-bosses = load("bosses.json")
+factions = load("factions.json")
 visuals = load("visuals.json")
 config = load("config.json")
 dungeon = load("dungeons/black-warren.json")
-everyone = monsters + [b for b in bosses if b["id"] not in {m["id"] for m in monsters}]
+everyone = monsters
 names = {m["id"]: m["name"] for m in everyone}
 
 HEAD = Font(bold=True, color="FFFFFF")
@@ -60,34 +60,62 @@ def light_text(m):
         bits.append(f"carries {m['carries']}")
     if m.get("fleesBrightLight"):
         bits.append(f"flees light ≥ {m.get('fleeBrightness')}")
-    if m.get("invisibleInDarkness") or m.get("visibleBrightness"):
+    if m.get("visibleBrightness"):
         bits.append(f"hard to see (needs brightness {m.get('visibleBrightness')})")
     return "; ".join(bits) or "—"
 
 
-def behaviour_text(m):
-    if m.get("scavenger"):
-        return "Scavenger: seeks bodies; bites only what's next to it or what hurt it"
-    if m.get("roomBound"):
-        return "Boss: stays in its lair"
-    b = m.get("behavior", "melee")
+def special_text(m):
     extra = []
     if m.get("asleep"):
         extra.append(f"asleep; wakes at {m.get('wakeNoiseRadius')} tiles or in light")
     if m.get("range"):
-        extra.append(f"ranged {m['range']}")
+        extra.append(f"sling, range {m['range']}")
     if m.get("webShot"):
         w = m["webShot"]
         extra.append(f"spits webs (range {w['range']}, holds {w['holdTurns']}, every {w['cooldown']} turns)")
-    if m.get("packSize"):
-        extra.append(f"packs of {m['packSize'][0]}–{m['packSize'][1]}")
+    if m.get("erraticChance"):
+        extra.append("erratic flight")
     if m.get("disguise"):
         extra.append("disguised as an item")
     if m.get("paralyzeTurns"):
         extra.append(f"paralyses {m['paralyzeTurns']} turns")
+    if m.get("biteHoldTurns"):
+        extra.append(f"bite holds {m['biteHoldTurns']} turns")
     if m.get("regeneration"):
-        extra.append("regenerates (fire stops it)")
-    return b + (": " + "; ".join(extra) if extra else "")
+        r = m["regeneration"]
+        extra.append(f"regenerates {r['perTurn']}/turn ({r['suppressedBy']} stops it for {r['suppressTurns']})")
+    if m.get("ignoresWebs"):
+        extra.append("walks through webs")
+    return "; ".join(extra) or "—"
+
+
+def senses_text(m):
+    s = m.get("senses", {})
+    parts = [f"sight {s.get('sight', factions['ranges']['sight'])}"]
+    if s.get("smell"):
+        parts.append(f"smell {s['smell']} (through walls)")
+    if s.get("vibration"):
+        parts.append(f"vibration {s['vibration']} (webs)")
+    return ", ".join(parts)
+
+
+def group_text(m):
+    g = m.get("group")
+    if not g:
+        return "—"
+    return (f"Leader of {id_list(g['recruits'])} within {g['recruitRadius']}; keeps them within {g['leash']}; "
+            f"on death they {g['onDeath']} for {g['routTurns']} turns")
+
+
+def exceptions_text(m):
+    st = m.get("stances") or {}
+    label = lambda k: "everything else" if k == "*" else names.get(k) or factions["factions"].get(k, {}).get("name", k)
+    return "; ".join(f"{STANCE_NAMES.get(v, v)} {label(k)}" for k, v in st.items()) or "—"
+
+
+STANCE_NAMES = {"hunts": "Hunts", "huntsWounded": "Hunts when wounded", "attacksAdjacent": "Attacks if next to it",
+                "ambush": "Ambush", "ignores": "Ignores", "avoids": "Avoids", "flees": "Flees", "defends": "Defends"}
 
 
 def monsters_tab(ws):
@@ -95,65 +123,54 @@ def monsters_tab(ws):
     for m in everyone:
         look = visuals["actors"].get(m["id"], {})
         feed = m.get("feed")
-        wounded = m.get("huntsWhenWounded")
+        size = m.get("size", [1, 1])
         rows.append([
-            m["id"], m["name"], look.get("glyph", ""), m.get("family", ""), m.get("tier", "") or "common",
+            m["id"], m["name"], look.get("glyph", ""), factions["factions"].get(m.get("faction"), {}).get("name", m.get("faction")),
+            m.get("sizeClass", ""), f"{size[0]}×{size[1]}", m.get("tier", "") or "common",
             m.get("hp"), "–".join(map(str, m.get("damage", []))), m.get("armor", 0),
-            ", ".join(m.get("habitats", config["monsterHabitats"]["default"])),
-            "yes" if m.get("staysInHabitat") else "no",
-            light_text(m), behaviour_text(m),
-            id_list(m.get("hunts")) if m.get("hunts") else "—",
-            f"{id_list(wounded['prey'])} (below {int(wounded['below'] * 100)}% HP)" if wounded else "—",
-            m.get("huntRadius", "—"), m.get("webSense", "—"),
+            ", ".join(m.get("movement", ["walk"])), ", ".join(m.get("habitats", config["monsterHabitats"]["default"])),
+            "yes" if m.get("staysInHabitat") else "no", senses_text(m), light_text(m),
+            exceptions_text(m), group_text(m),
+            f"runs below {int(m['morale']['fleeBelow'] * 100)}% HP" if m.get("morale") else "—",
             id_list(m.get("diet")) if "diet" in m else "—",
             {"always": "always (scavenger)", "wounded": f"when wounded (below {int(config['hunting']['woundedBelow'] * 100)}% HP)"}.get(m.get("eatsCorpses"), "never"),
-            m.get("corpseSense", "—"),
             f"{feed['turns']} turns, +{feed['healPerTurn']} HP/turn" if feed else "—",
-            "no" if m.get("corpse") is False else "yes",
-            "yes" if m.get("family") in dungeon.get("trapKnowledgeFamilies", ["beastkin"]) else "no",
+            "no" if m.get("death", {}).get("body") is False else "yes",
+            special_text(m),
             " ".join(v for k, v in m.items() if k.startswith("_") and isinstance(v, str)),
         ])
-    table(ws, ["ID", "Name", "Letter", "Family", "Tier", "HP", "Damage", "Armour", "Habitats", "Stays in habitat",
-               "Light", "Behaviour", "Hunts (alive)", "Hunts when wounded", "Hunt range", "Web sense",
-               "Diet (what it eats)", "Eats bodies", "Smell range", "Feeding", "Leaves a body",
-               "Knows goblin traps", "Notes"],
-          rows, [16, 16, 7, 11, 9, 5, 8, 8, 12, 9, 22, 40, 26, 26, 8, 8, 28, 22, 8, 18, 8, 9, 50])
+    table(ws, ["ID", "Name", "Letter", "Faction", "Size class", "Footprint", "Tier", "HP", "Damage", "Armour",
+               "Movement", "Habitats", "Stays in habitat", "Senses", "Light", "Stance exceptions", "Group",
+               "Morale", "Diet", "Eats bodies", "Feeding", "Leaves a body", "Special", "Notes"],
+          rows, [16, 16, 7, 11, 10, 9, 8, 5, 8, 8, 9, 11, 9, 26, 22, 30, 34, 16, 26, 22, 18, 9, 40, 50])
 
 
-def relation(attacker, target):
-    a = attacker
-    if a.get("scavenger"):
-        return "Only if next to it"
-    hunts = a.get("hunts")
-    if hunts == "any" and a.get("huntRadius", 0) <= 1:
-        return "Mauls if next to it"
-    if hunts == "any" or (hunts and target["id"] in hunts):
-        return "Hunts"
-    w = a.get("huntsWhenWounded")
-    if w and target["id"] in w["prey"]:
-        return "Hunts if wounded"
-    return ""
-
-
-def attacks_tab(ws):
-    order = [m for m in everyone]
-    headers = ["Attacker ↓ / Target →", "The player"] + [m["name"] for m in order]
-    rows = []
-    for a in order:
-        if a.get("scavenger"):
-            vs_player = "Only if next to it (or hurt by you)"
-        elif a.get("roomBound"):
-            vs_player = "Hunts (in its lair)"
-        elif a.get("disguise"):
-            vs_player = "Ambush when next to it"
-        elif a.get("asleep"):
-            vs_player = "Hunts once awake"
-        else:
-            vs_player = "Hunts"
-        rows.append([a["name"], vs_player] + [("—" if t is a else relation(a, t)) for t in order])
-    table(ws, headers, rows, [20, 22] + [14] * len(order))
+def stances_tab(ws):
+    rows = [[STANCE_NAMES[k], k, v] for k, v in factions["stances"].items()]
+    table(ws, ["Stance", "Data key", "What it does"], rows, [22, 16, 90])
     ws.append([])
-    ws.append(["Everything fights back against whatever attacked it (chases it up to 6 tiles). Blank = ignores it."])
+    ws.append(["Order a stance is decided in (highest first): status effect (fear) > leader's orders > morale > "
+               "monster's own exceptions > faction grid > size default."])
+    ws.append(["Size defaults: hunters only hunt things their size or smaller; things flee bigger hunters. "
+               "They never change how anything treats the player. Sizes: " + ", ".join(factions["sizeClasses"]) + "."])
+    r = factions["ranges"]
+    ws.append([f"Ranges: sight {r['sight']}, flees within {r['fleeRadius']}, avoids within {r['avoidRadius']}, "
+               f"fights back up to {r['fightBackRadius']}, defends allies within {r['defendRadius']}."])
+
+
+def factions_tab(ws):
+    keys = list(factions["factions"].keys())
+    rows_keys = [k for k in keys if k != "player"]
+    label = lambda k: factions["factions"][k]["name"]
+    rows = []
+    for a in rows_keys:
+        row = factions["grid"].get(a, {})
+        rows.append([label(a)] + [STANCE_NAMES.get(row.get(t), "") if t != a or row.get(t) else "" for t in keys])
+    table(ws, ["Faction ↓ treats →"] + [label(k) for k in keys], rows, [18] + [16] * len(keys))
+    ws.append([])
+    ws.append(["Blank = Ignores. Monster rows on the Monsters tab can override this (Stance exceptions)."])
+    ws.append(["Members: " + "; ".join(f"{label(k)}: " + ", ".join(m['name'] for m in everyone if m.get('faction') == k)
+                                        for k in rows_keys)])
 
 
 def food_tab(ws):
@@ -179,7 +196,12 @@ def food_tab(ws):
 def rules_tab(ws):
     h = config["hunting"]
     rules = [
-        ("Fighting back", "Anything attacked by a monster fights back, chasing its attacker up to 6 tiles."),
+        ("Fighting back", "Anything attacked fights back, chasing its attacker up to the fight-back range."),
+        ("Leaders", "A leader's orders are absolute: followers fight what it fights, even ones that normally flee. Only fear (magic, abilities) breaks it. When the leader dies its followers rout."),
+        ("Morale", "Some monsters break and run when badly hurt, unless a leader holds them."),
+        ("Defends", "When something attacks a monster, nearby monsters that 'defend' it make the attacker their foe."),
+        ("Flyers", "Flying monsters pass over webs, water and floor traps."),
+        ("Combined creatures (planned)", "A rider and mount share health; at a threshold the weaker dies, leaving a body, and the other carries on (Eric)."),
         ("Nearest target", "A hunter goes for whichever is nearer: its prey, a body it wants, or you."),
         ("Feeding", "After a kill or reaching a body, a monster eats for its feeding turns and heals. It won't chase you while eating, but still bites if you're next to it."),
         ("Shrieks", f"A kill out of sight within {h['shriekRadius']} tiles of you: 'Something shrieks in the dark.'"),
@@ -189,6 +211,7 @@ def rules_tab(ws):
         ("Goblin traps", "Goblins know where their traps are and walk around them. Everything else can be lured onto them."),
         ("Throw rock", f"Monsters within {config['throwRock']['noiseRadius']} tiles of where a rock lands, that aren't already after you, come to look (sleepers wake)."),
         ("Bodies", "Dead things leave a body unless they're slimes, fell through a sinkhole, or were eaten on the spot."),
+        ("Bosses", "Any monster can be a dungeon's boss: the dungeon file picks the monster and its lair. The Black Warren's boss is a Troll."),
         ("Kills by monsters", "Give you nothing. Carried torches drop where they fall."),
     ]
     table(ws, ["Rule", "How it works"], rules, [18, 100])
@@ -207,12 +230,13 @@ def main():
         "To change a behaviour: edit it here (or add a comment), then ask Claude to sync the sheet into the game.",
         "Claude regenerates the sheet after changing monsters, so it stays current.",
         "",
-        "Tabs: Monsters (one row each) · Who attacks whom · Food (who eats which bodies) · Rules (shared rules).",
+        "Tabs: Stances (the fixed list) · Factions (who treats whom how) · Monsters (one row each, with exceptions) · Food · Rules.",
     ]:
         ws.append([line])
     ws["A1"].font = Font(bold=True, size=14)
+    stances_tab(wb.create_sheet("Stances"))
+    factions_tab(wb.create_sheet("Factions"))
     monsters_tab(wb.create_sheet("Monsters"))
-    attacks_tab(wb.create_sheet("Who attacks whom"))
     food_tab(wb.create_sheet("Food"))
     rules_tab(wb.create_sheet("Rules"))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

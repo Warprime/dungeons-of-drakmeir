@@ -5,11 +5,11 @@
 // ctx is game.js's context: { state, data, text, log, rng, damagePlayer, killMonster,
 //   monsterDef, dropToNextFloor, vision }
 
-import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.7.2';
-import { canEnter } from './movement.js?v=0.7.2';
-import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.7.2';
-import { rollDamage } from './combat.js?v=0.7.2';
-import { puffGas } from './gas.js?v=0.7.2';
+import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.8.0';
+import { canEnter } from './movement.js?v=0.8.0';
+import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.8.0';
+import { rollDamage } from './combat.js?v=0.8.0';
+import { puffGas } from './gas.js?v=0.8.0';
 
 export const trapAt = (state, x, y) => state.traps?.find((t) => t.x === x && t.y === y) ?? null;
 export const isKnownTrap = (state, x, y) => !!trapAt(state, x, y)?.known;
@@ -205,7 +205,7 @@ export function moveIntoKnownTrap(ctx, x, y) {
 // Monsters that moved onto a trap this turn set it off. before: Map of monster -> 'x,y'.
 export function checkMonsterSteps(ctx, before) {
   for (const m of ctx.state.monsters) {
-    if (m.hp <= 0 || before.get(m) === key(m.x, m.y)) continue;
+    if (m.hp <= 0 || m.flies || before.get(m) === key(m.x, m.y)) continue; // flyers pass over floor traps
     for (const [tx, ty] of tilesOf(m)) {
       const trap = trapAt(ctx.state, tx, ty);
       if (trap && !defOf(ctx.data, trap).onOpen) { trigger(ctx, trap, m); break; }

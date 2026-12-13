@@ -1,7 +1,7 @@
 // Creature footprint helpers. Most creatures fill one tile; bosses can be size 2 (2×2).
 // Every "is there a monster here?" check goes through these so big creatures work everywhere.
 
-import { key } from './grid.js?v=0.7.2';
+import { key } from './grid.js?v=0.8.0';
 
 export const sizeOf = (m) => m.size ?? 1;
 
@@ -35,10 +35,17 @@ export function isVisible(state, m) {
 
 // Removes dead monsters, leaving a body where each fell (see data: monsters.json "corpse").
 // No body if it fell through the floor, was eaten whole, or is a slime.
+// A dead leader's followers rout: they flee in fear for the leader's routTurns.
 export function removeDead(state) {
   state.corpses ??= [];
   for (const m of state.monsters) {
-    if (m.hp > 0 || m.fell || m.eaten || m.leavesCorpse === false) continue;
+    if (m.hp > 0) continue;
+    if (m.group?.onDeath === 'rout') {
+      const followers = state.monsters.filter((o) => o.hp > 0 && o.leader === m.id);
+      for (const o of followers) { o.leader = null; o.status = { ...(o.status ?? {}), fear: m.group.routTurns }; }
+      if (followers.length) (state.routs ??= []).push(m.type);
+    }
+    if (m.fell || m.eaten || m.leavesCorpse === false) continue;
     state.corpses.push({ x: m.x, y: m.y, type: m.type });
   }
   state.monsters = state.monsters.filter((m) => m.hp > 0);

@@ -3,8 +3,8 @@
 // Listens: 'menu:toggle', 'run:saved', 'run:starting', 'save:persisted', 'ui:back'.
 // Emits: 'ui:mainMenu', 'overlay:opened/closed', 'modal:changed'.
 
-import { EventBus } from '../core/event-bus.js?v=0.7.2';
-import { getSettings, setSetting } from '../core/settings.js?v=0.7.2';
+import { EventBus } from '../core/event-bus.js?v=0.8.0';
+import { getSettings, setSetting } from '../core/settings.js?v=0.8.0';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

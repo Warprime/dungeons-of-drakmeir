@@ -1,0 +1,116 @@
+{
+  "_note": "How monsters treat each other (docs/creatures.md §3c). A monster's stance toward something is decided in this order: status effect (fear) > its leader's orders > morale (badly hurt) > the monster's own 'stances' exceptions > this faction grid > the size default. Missing grid entries mean 'ignores'.",
+  "stances": {
+    "hunts": "Seeks it out and attacks when it's within sight range.",
+    "huntsWounded": "Hunts it only when below the wounded threshold, to eat and heal.",
+    "attacksAdjacent": "Won't chase, but attacks it if it's right next to it.",
+    "ambush": "Waits hidden and strikes when it comes next to it.",
+    "ignores": "Never starts a fight with it.",
+    "avoids": "Won't approach; steps away if it comes within avoidRadius.",
+    "flees": "Runs from it when it's within fleeRadius.",
+    "defends": "Ignores it, but joins the fight against anything that attacks it."
+  },
+  "sizeClasses": [
+    "tiny",
+    "small",
+    "medium",
+    "large",
+    "huge",
+    "gargantuan"
+  ],
+  "sizeRules": {
+    "_note": "Defaults that save typing. They never change how monsters treat the player.",
+    "huntOnlySameSizeOrSmaller": true,
+    "fleeBiggerHunters": true
+  },
+  "ranges": {
+    "sight": 6,
+    "fleeRadius": 5,
+    "avoidRadius": 2,
+    "fightBackRadius": 6,
+    "defendRadius": 6,
+    "attackedMemoryTurns": 3
+  },
+  "factions": {
+    "player": {
+      "name": "The player",
+      "size": "medium"
+    },
+    "vermin": {
+      "name": "Vermin"
+    },
+    "beastkin": {
+      "name": "Beastkin"
+    },
+    "insects": {
+      "name": "Insects"
+    },
+    "beasts": {
+      "name": "Beasts"
+    },
+    "slimes": {
+      "name": "Slimes"
+    },
+    "horrors": {
+      "name": "Horrors"
+    },
+    "giants": {
+      "name": "Giants"
+    }
+  },
+  "grid": {
+    "vermin": {
+      "player": "hunts",
+      "vermin": "defends"
+    },
+    "beastkin": {
+      "player": "hunts",
+      "beastkin": "defends",
+      "vermin": "huntsWounded",
+      "beasts": "avoids",
+      "slimes": "avoids",
+      "horrors": "avoids",
+      "giants": "avoids"
+    },
+    "insects": {
+      "player": "hunts",
+      "vermin": "hunts",
+      "beastkin": "hunts",
+      "beasts": "flees",
+      "slimes": "flees",
+      "horrors": "flees",
+      "giants": "flees"
+    },
+    "beasts": {
+      "player": "hunts",
+      "vermin": "attacksAdjacent",
+      "beastkin": "attacksAdjacent",
+      "insects": "attacksAdjacent",
+      "beasts": "attacksAdjacent",
+      "slimes": "attacksAdjacent",
+      "horrors": "attacksAdjacent",
+      "giants": "attacksAdjacent"
+    },
+    "slimes": {
+      "player": "hunts"
+    },
+    "horrors": {
+      "player": "attacksAdjacent",
+      "vermin": "attacksAdjacent",
+      "beastkin": "attacksAdjacent",
+      "insects": "attacksAdjacent",
+      "beasts": "attacksAdjacent",
+      "slimes": "attacksAdjacent",
+      "giants": "attacksAdjacent"
+    },
+    "giants": {
+      "player": "hunts",
+      "vermin": "hunts",
+      "beastkin": "hunts",
+      "insects": "hunts",
+      "beasts": "hunts",
+      "slimes": "hunts",
+      "horrors": "hunts"
+    }
+  }
+}

@@ -9,7 +9,9 @@
     }
   ],
   "roster": [
+    "rat",
     "giant-rat",
+    "rat-king",
     "bat",
     "goblin",
     "goblin-torchbearer",
@@ -22,7 +24,18 @@
     "mimic",
     "gloomcrawler"
   ],
-  "boss": "troll",
+  "boss": {
+    "monster": "troll",
+    "tier": "boss",
+    "roomBound": true,
+    "lair": {
+      "width": 9,
+      "height": 7,
+      "braziers": 4,
+      "oilPatches": 2
+    },
+    "_note": "The final floor's boss: which monster, and its lair. The monster itself is ordinary (monsters.json)."
+  },
   "trapOrigins": [
     "made",
     "natural"
@@ -54,6 +67,15 @@
   },
   "activeRoster": [
     {
+      "id": "rat",
+      "weight": 3,
+      "minFloor": 1,
+      "pack": [
+        3,
+        6
+      ]
+    },
+    {
       "id": "goblin",
       "weight": 4,
       "minFloor": 1
@@ -70,7 +92,7 @@
     },
     {
       "id": "giant-rat",
-      "weight": 3,
+      "weight": 2,
       "minFloor": 1,
       "pack": [
         3,
@@ -91,6 +113,20 @@
       "id": "bear",
       "weight": 1,
       "minFloor": 2
+    },
+    {
+      "id": "rat-king",
+      "weight": 1,
+      "minFloor": 2,
+      "maxPerFloor": 1,
+      "escort": {
+        "id": "rat",
+        "count": [
+          4,
+          6
+        ]
+      },
+      "_note": "Rare: never on floor 1, at most one per floor."
     }
   ],
   "_activeRosterNote": "Weights are Claude's starting picks. 'pack' spawns a group around one spot.",
@@ -166,6 +202,10 @@
         4
       ],
       "types": [
+        {
+          "id": "rat",
+          "weight": 3
+        },
         {
           "id": "giant-rat",
           "weight": 4
