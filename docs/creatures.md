@@ -100,6 +100,16 @@ All plants are flammable, so fire clears them.
 
 ## 5. Traps
 
+### Built in Phase 5b-1 (Black Warren)
+Snare, Spiked pit, Tripwire, Swinging log (Made); Loose ceiling (rockfall), Sinkhole (Natural). Numbers: `docs/balance.md` §9.
+- **Hidden until revealed.** Bright light reveals made traps (a lantern next to it, not a torch); natural traps show their tell (cracks, sagging floor) in any light. Grey Dark Vision never reveals traps.
+- **Search** (the Wait button) reveals all traps within a light-based radius.
+- **Goblins know their traps** and walk around them; animals and everything else don't, so they can be lured on.
+- **Disarm:** move into a known made trap, one turn of work per move (3 total); each turn makes noise.
+- **Natural traps** can't be disarmed: the first move warns you, a second move steps on. A known **sinkhole** is a deliberate shortcut down a floor (never into the boss floor).
+- **From a distance:** a thrown flask, sling stone or arrow landing on a trap sets it off. A tripwire set off this way lures monsters to *that spot*.
+- Fire burns snares and tripwires away.
+
 ### Trap rules (proposal)
 - Traps affect **monsters too**. Luring a monster onto a trap is a valid strategy.
 - Every trap uses the interaction table where it can.
@@ -146,6 +156,8 @@ Origin decides where a trap appears, what it looks like, and how readable it is.
 | Mud | Slows movement | Fire dries it; cold freezes it |
 
 ### Flood Room (set piece)
+*Deferred to the Flooded Prison (Eric, 2026-12-12): it's an Ancient trap, and the Black Warren uses Made and Natural traps only. It will reuse the Gas Chamber's sealing and stages code.*
+
 The doors lock and the room starts filling with water.
 
 **Water stages** (number of turns per stage **TBD (Eric)**):

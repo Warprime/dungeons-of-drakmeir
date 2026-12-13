@@ -7,6 +7,7 @@ import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './gri
 import { placeFeatures } from './floor-features.js';
 import { placeLoot } from './loot.js';
 import { placeMonsters, buildLair } from './floor-monsters.js';
+import { placeTraps } from './floor-traps.js';
 
 const MAX_ATTEMPTS = 20;
 
@@ -88,7 +89,10 @@ export function generateFloor(data, rng) {
     const monsters = lair ? [...placed.monsters, lair.boss] : placed.monsters;
     const reserved = new Set([key(start[0], start[1]), key(stairs[0], stairs[1])]);
     const loot = placeLoot(data, rng, spawnable.filter(([x, y]) => getCell(grid, x, y) === 'floor'), data.floorNumber ?? 1, reserved);
-    return { grid, start, stairs: isFinal ? null : stairs, monsters, loot, lair: lair?.room ?? null, wandering: placed.wandering };
+    // Traps last, so adding them doesn't change the rest of the layout for a seed.
+    const taken = new Set([...monsters.map((m) => key(m.x, m.y)), ...loot.map((l) => key(l.x, l.y))]);
+    const traps = data.traps ? placeTraps(data, rng, grid, spawnable.filter(([x, y]) => !taken.has(key(x, y))), start) : [];
+    return { grid, start, stairs: isFinal ? null : stairs, monsters, loot, traps, lair: lair?.room ?? null, wandering: placed.wandering };
   }
   throw new Error('Floor generation failed: cave too small after max attempts');
 }

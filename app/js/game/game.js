@@ -20,6 +20,7 @@ import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } 
 import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js';
 import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js';
 import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js';
+import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js';
 
 export function createGame(data, runSeed) {
   const { config, text } = data;
@@ -54,6 +55,8 @@ export function createGame(data, runSeed) {
     env, applyElement, damagePlayer, monsterDef,
     fx: (effect) => EventBus.emit('fx:shot', effect), // cosmetic projectile effects
     onPickup: () => refillQuiver(true),
+    vision, dropToNextFloor, dropCarriedLight: (m) => dropCarriedLight(m, monsterDef(m)),
+    landed: (x, y) => triggerAt(ctx(), x, y), // something thrown or shot came down here
   });
 
   function giveStartingKit(player) {
@@ -103,6 +106,7 @@ export function createGame(data, runSeed) {
       if (x >= r.x0 - 2 && x <= r.x1 + 2 && y >= r.y0 - 2 && y <= r.y1 + 2) { state.lairAnnounced = true; log(text.log.bossRoom); }
     }
     updateKnockbackPreview();
+    if (revealByLight(ctx())) EventBus.emit('travel:interrupt');
     const newlySeen = visibleMonsterIds().some((id) => !before.has(id));
     if (newlySeen) EventBus.emit('travel:interrupt');
   }
@@ -116,13 +120,15 @@ export function createGame(data, runSeed) {
     const floorRng = createRng(hashString(`${runSeed}:floor:${number}`));
     const floor = generateFloor({
       config, dungeon, monsters: data.monsters, bosses: data.bosses, roster: dungeon.activeRoster, terrain: data.terrain,
-      floorNumber: number, totalFloors: state.run.totalFloors, wanderingAllowed: !state.run.wanderingSpawned,
+      floorNumber: number, totalFloors: state.run.totalFloors, wanderingAllowed: !state.run.wanderingSpawned, traps: data.traps,
     }, floorRng);
     if (floor.wandering) state.run.wanderingSpawned = floor.wandering;
     state.lair = floor.lair;
     state.lairAnnounced = false;
     state.grid = floor.grid;
     state.monsters = floor.monsters;
+    for (const m of state.monsters) m.knowsTraps = knowsTraps(data, monsterDef(m));
+    state.traps = floor.traps ?? [];
     state.items = floor.loot.map((l) => (l.gold ? { x: l.x, y: l.y, gold: l.gold } : { x: l.x, y: l.y, item: newItem(factory, catalog, l.itemId) }));
     state.tileHp = new Map();
     state.player.x = floor.start[0];
@@ -349,6 +355,25 @@ export function createGame(data, runSeed) {
     }
   }
 
+  // Sinkhole: fall to the next floor and land somewhere away from monsters.
+  function dropToNextFloor(damage, trapName) {
+    log(text.log.trapFall, { damage });
+    descend();
+    const { grid, monsters, player } = state;
+    const spots = [];
+    for (let y = 0; y < grid.height; y++) {
+      for (let x = 0; x < grid.width; x++) {
+        if (getCell(grid, x, y) !== 'floor' || trapAt(state, x, y)) continue;
+        if (monsters.some((m) => chebyshev(m.x, m.y, x, y) <= 3)) continue;
+        spots.push([x, y]);
+      }
+    }
+    if (spots.length) [player.x, player.y] = state.combatRng.pick(spots);
+    updateVisibility();
+    damagePlayer(damage, trapName);
+    return 'floor-changed';
+  }
+
   // Announce notable terrain when the player steps onto it (not on every step within it).
   function describeTerrainChange(fromCell, toCell) {
     if (fromCell === toCell) return;
@@ -361,7 +386,9 @@ export function createGame(data, runSeed) {
     const { player } = state;
     // Webbed, bitten or paralyzed: any action is spent struggling free.
     if (player.held > 0) { player.held -= 1; log(text.log.stuck); return true; }
-    if (cmd.t === 'wait') return true;
+    const confirming = player.confirmTrap;
+    player.confirmTrap = null; // stepping onto a known trap needs two moves in a row
+    if (cmd.t === 'wait') { search(ctx()); return true; }
     if (cmd.t === 'pickup') return pickUp(ctx(), false);
     if (cmd.t === 'drink') return drink(ctx(), cmd.uid);
     if (cmd.t === 'throw') return throwItem(ctx(), cmd.uid, cmd.x, cmd.y);
@@ -396,6 +423,10 @@ export function createGame(data, runSeed) {
       const target = monsterAt(state, nx, ny);
       if (target) { playerAttack(ctx(), target); return true; }
       if (!isPassable(state, nx, ny)) return hitTerrain(ctx(), nx, ny);
+      player.confirmTrap = confirming;
+      const known = moveIntoKnownTrap(ctx(), nx, ny);
+      if (known !== null) return known;
+      player.confirmTrap = null;
       const fromCell = getCell(state.grid, player.x, player.y);
       player.x = nx;
       player.y = ny;
@@ -404,6 +435,8 @@ export function createGame(data, runSeed) {
       describeTerrainChange(fromCell, toCell);
       player.held = state.terrain[toCell].holdsTurns ?? 0;
       if (config.inventory.autoPickup) pickUp(ctx(), true);
+      const trap = trapAt(state, nx, ny);
+      if (trap) return trigger(ctx(), trap, player) ?? true;
       return true;
     }
     return false;
@@ -411,6 +444,7 @@ export function createGame(data, runSeed) {
 
   EventBus.on('command', (cmd) => {
     if (!state || state.dead || state.won) return;
+    const before = new Map(state.monsters.map((m) => [m, key(m.x, m.y)])); // to spot monsters stepping on traps
     const result = applyCommand(cmd);
     if (!result) { EventBus.emit('travel:interrupt'); return; }
     state.run.commands.push(cmd);
@@ -420,7 +454,9 @@ export function createGame(data, runSeed) {
       rechargeStaffs(state, catalog);
       updateLight(); // monsters react to where the player is now
       monstersAct();
+      checkMonsterSteps(ctx(), before);
       env.tick(state, state.envRng);
+      burnTraps(ctx());
       hurtCreaturesInHazards();
       burnGroundLights();
       updateVisibility();

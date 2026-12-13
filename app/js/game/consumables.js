@@ -100,6 +100,7 @@ export function throwItem(ctx, uid, x, y) {
     ctx.env.flame(state, ix, iy, { intensity: t.centerIntensity, turns: t.turns });
     for (const [dx, dy] of DIRS_8) ctx.env.flame(state, ix + dx, iy + dy, { intensity: t.ringIntensity, turns: t.turns });
   }
+  ctx.landed?.(ix, iy); // a flask can set off a trap
   return true;
 }
 

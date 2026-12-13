@@ -105,6 +105,11 @@
       "glyph": "Ψ",
       "color": "#ffb050",
       "memoryColor": "#4a3220"
+    },
+    "rubble": {
+      "glyph": ",",
+      "color": "#a09480",
+      "memoryColor": "#35302a"
     }
   },
   "actors": {
@@ -286,5 +291,33 @@
   "darkVision": {
     "brightness": 0.5,
     "_note": "Tiles seen only through Dark Vision are drawn in grey at this brightness; lit tiles keep their color."
+  },
+  "traps": {
+    "_note": "Known traps. Made traps share one glyph; natural traps show their tell.",
+    "snare": {
+      "glyph": "¤",
+      "color": "#e0c080"
+    },
+    "spiked-pit": {
+      "glyph": "¤",
+      "color": "#e0a070"
+    },
+    "tripwire": {
+      "glyph": "¤",
+      "color": "#d8d8b0"
+    },
+    "swinging-log": {
+      "glyph": "¤",
+      "color": "#c09060"
+    },
+    "rockfall": {
+      "glyph": ":",
+      "color": "#c8b8a0"
+    },
+    "sinkhole": {
+      "glyph": "o",
+      "color": "#b0a080"
+    },
+    "memoryAlpha": 0.35
   }
 }

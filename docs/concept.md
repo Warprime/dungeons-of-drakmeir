@@ -76,7 +76,7 @@ A Short run is Act 1 → one Act 2 floor → Act 3.
 
 ### Stairs, searching, score (locked 2026-12-12)
 - **Stairs go up and down.** The stairs refills (heal 50% of missing Health, quiver to full) happen **once per floor, on first arrival.** Monsters still don't respawn.
-- **Search:** standing still for a turn searches nearby tiles for secret doors, secret switches and traps. Bright light reveals more (radius **TBD**).
+- **Search:** the Wait action (now labelled **Search**) searches nearby tiles for traps (later also secret doors and switches). Radius depends on your light: dark 1, torches 2, lantern 3. Built in Phase 5b-1.
 - **Score:**
   1. **Outcome first:** a victory (boss slain) always ranks above a death. Deaths are ranked by floor reached.
   2. **Then Treasure (gold)** as the score within each outcome.
@@ -267,6 +267,7 @@ Light source, shield, or nothing (with a two-handed weapon). The trade-offs are 
 | Glow | Personal glow raised to max for a while (you see everything; everything sees you) | Lights up an area for a while |
 | Regeneration | Heals over time | Heals the target it hits (a misuse on enemies); **damages undead** |
 | Polymorph | *Deferred until after launch* | Turns a living target into a random creature (no effect on undead, elementals or constructs) |
+| **Invisibility** (proposal, Eric 2026-12-12) | Halves your detection radius for a while (rounded down, minimum 1); attacking breaks it. Fine as a potion because it wears off. Values **TBD** | Makes the target harder to see (misuse) |
 
 - **All healing harms undead.**
 - Creatures, hazards, traps and bosses: see `docs/creatures.md`.
@@ -417,10 +418,10 @@ Wands and staffs are unknown until zapped or identified; unknown wands show only
 ### Wand / ring / amulet effects (proposal, not built)
 **Wands & staffs:** Fire, Frost, Lightning (built) · Light (glowing pool at target) · Force (knocks the target back 3, slams) · Webbing (holds target 3 turns) · Blinking (teleport to target tile) · Darkness (snuffs all light in 3×3, including carried torches) · Digging (tunnels through rock; staff only)
 **Rings:** Dark Vision (radius 3) · Light (+1 Glow) · Shadows (−2 Noise) · Fire Ward · Frost Ward · Storm Ward (resistances) · Regeneration (slow healing) · Protection (+1 Armor)
-**Amulets:** Life (+10 max HP) · Warding (+2 Armor) · **Water Walking** (walk on water of any depth, and never electrified by water — lure monsters into a pool, then use lightning) · Embers (immune to burning) · Fortune (+25% gold) · Vigilance (reveals traps within 3) · **Invisibility** (monsters can't see your body — but your light still gives you away; see below) · Starlight (Dark Vision 3 + Glow 1)
+**Amulets:** Life (+10 max HP) · Warding (+2 Armor) · **Water Walking** (walk on water of any depth, and never electrified by water — lure monsters into a pool, then use lightning) · Embers (immune to burning) · Fortune (+25% gold) · Vigilance (reveals traps within 3) · Starlight (Dark Vision 3 + Glow 1)
 Curses attach as drawbacks (e.g. Ring of Light that also adds +2 Noise).
 
-**Amulet of Invisibility (proposal):** monsters can't see *you*, only light. Carrying a lit torch or lantern, standing in lit tiles, or attacking still reveals you (attacking reveals you for 3 turns). Monsters already chasing you keep following your last known position. In the dark — especially with Dark Vision — you're a ghost; with a torch in hand it does nothing. Values **TBD (Eric)**.
+**Invisibility is not an amulet** (Eric, 2026-12-12): an always-on item is too strong, and monsters already see you only by light. It moves to the potion list (§11).
 
 ### Chests & chest traps (proposal, not built)
 - **Chests:** bump to open; hold 1–3 items/gold, better than floor loot. Some are Mimics.

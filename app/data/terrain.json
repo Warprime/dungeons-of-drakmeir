@@ -105,5 +105,11 @@
     "blocksSight": false,
     "material": "metal",
     "light": "brazier"
+  },
+  "rubble": {
+    "name": "Rubble",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "stone"
   }
 }

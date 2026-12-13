@@ -1,0 +1,96 @@
+{
+  "_note": "Floor traps (Phase 5b-1). Values are Claude's starting picks; see docs/balance.md §9. Origins: made (beastkin), natural (the world), ancient (structures, later dungeons).",
+  "placement": {
+    "perFloor": [2, 4],
+    "firstFloor": [1, 2],
+    "minDistanceFromStart": 5,
+    "minSpacing": 3,
+    "chokepointChance": 0.7,
+    "_chokepointNote": "Chance that a made trap goes in a narrow passage (walls on two opposite sides) when one is available."
+  },
+  "reveal": {
+    "_note": "Light reveals a hidden trap when the brightness on its tile reaches the trap's revealBrightness. Grey Dark Vision tiles never reveal traps.",
+    "searchBaseRadius": 1,
+    "searchGlowPerRadius": 2,
+    "_searchNote": "Wait = Search. Radius = searchBaseRadius + floor(your Glow / searchGlowPerRadius): dark 1, torches 2, lantern 3."
+  },
+  "knownByFamilies": ["beastkin"],
+  "_knownByNote": "These monsters know where the traps are and walk around them. Everything else can be lured onto them.",
+  "disarm": {
+    "turns": 3,
+    "noiseRadius": 3,
+    "_note": "Move into a known made trap to work on it. Each turn of work wakes and alerts monsters within noiseRadius."
+  },
+  "types": [
+    {
+      "id": "snare",
+      "name": "Snare",
+      "origin": "made",
+      "description": "A rope noose. Holds whoever steps in it.",
+      "weight": 3,
+      "revealBrightness": 0.65,
+      "disarmable": true,
+      "burnable": true,
+      "consumed": true,
+      "effect": { "hold": 3 }
+    },
+    {
+      "id": "spiked-pit",
+      "name": "Spiked pit",
+      "origin": "made",
+      "description": "A hidden pit lined with sharpened stakes.",
+      "weight": 3,
+      "revealBrightness": 0.65,
+      "disarmable": true,
+      "consumed": false,
+      "effect": { "damage": [3, 5], "hold": 2 }
+    },
+    {
+      "id": "tripwire",
+      "name": "Tripwire",
+      "origin": "made",
+      "description": "A cord strung with bones and junk. Sets off an alarm.",
+      "weight": 2,
+      "revealBrightness": 0.65,
+      "disarmable": true,
+      "burnable": true,
+      "consumed": true,
+      "effect": { "alarmRadius": 10 }
+    },
+    {
+      "id": "swinging-log",
+      "name": "Swinging log",
+      "origin": "made",
+      "description": "A log hung from the ceiling. Knocks whoever trips it across the passage.",
+      "weight": 2,
+      "revealBrightness": 0.65,
+      "disarmable": true,
+      "consumed": false,
+      "effect": { "damage": [2, 4], "push": 2 }
+    },
+    {
+      "id": "rockfall",
+      "name": "Loose ceiling",
+      "origin": "natural",
+      "description": "Cracks overhead. Rocks fall on whoever passes beneath.",
+      "weight": 2,
+      "revealBrightness": 0.05,
+      "disarmable": false,
+      "consumed": true,
+      "becomes": "rubble",
+      "effect": { "damage": [4, 6] }
+    },
+    {
+      "id": "sinkhole",
+      "name": "Sinkhole",
+      "origin": "natural",
+      "description": "The floor sags here. It would drop you to the floor below.",
+      "weight": 1,
+      "revealBrightness": 0.05,
+      "disarmable": false,
+      "consumed": false,
+      "notBeforeBossFloor": true,
+      "effect": { "drop": true, "damage": [2, 4] }
+    }
+  ]
+}

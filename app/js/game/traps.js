@@ -1,0 +1,209 @@
+// Trap runtime: revealing (light and Search), triggering (player, monsters, or from a distance),
+// disarming, and burning. Trap types and numbers: data/traps.json.
+// state.traps = [{ id, x, y, known, disarm, dir? }]
+//
+// ctx is game.js's context: { state, data, text, log, rng, damagePlayer, killMonster,
+//   monsterDef, dropToNextFloor, vision }
+
+import { key, setCell, chebyshev } from './grid.js';
+import { canEnter } from './movement.js';
+import { tilesOf, isVisible, occupies } from './creatures.js';
+import { rollDamage } from './combat.js';
+
+export const trapAt = (state, x, y) => state.traps?.find((t) => t.x === x && t.y === y) ?? null;
+export const isKnownTrap = (state, x, y) => !!trapAt(state, x, y)?.known;
+const defOf = (data, trap) => data.traps.types.find((t) => t.id === trap.id);
+const lower = (def) => def.name.toLowerCase();
+
+function removeTrap(state, trap) {
+  state.traps = state.traps.filter((t) => t !== trap);
+}
+
+function reveal(ctx, trap, template) {
+  if (trap.known) return false;
+  trap.known = true;
+  if (template) ctx.log(template, { trap: lower(defOf(ctx.data, trap)) });
+  return true;
+}
+
+// Light reveals traps on lit, visible tiles (never on grey Dark Vision tiles). Returns true if any were found.
+export function revealByLight(ctx) {
+  const { state, data, text } = ctx;
+  let found = false;
+  for (const trap of state.traps ?? []) {
+    if (trap.known) continue;
+    const k = key(trap.x, trap.y);
+    if (!state.visible?.has(k) || state.darkSeen?.has(k)) continue;
+    const brightness = state.light?.get(k)?.brightness ?? 0;
+    if (brightness >= defOf(data, trap).revealBrightness) found = reveal(ctx, trap, text.log.trapSpotted) || found;
+  }
+  return found;
+}
+
+// Search (the Wait action): reveals every trap within a radius set by your light.
+export function search(ctx) {
+  const { state, data, text, vision } = ctx;
+  const { player } = state;
+  const r = data.traps.reveal;
+  const radius = r.searchBaseRadius + Math.floor((player.glow ?? 0) / r.searchGlowPerRadius);
+  let found = false;
+  for (const trap of state.traps ?? []) {
+    if (trap.known || chebyshev(player.x, player.y, trap.x, trap.y) > radius) continue;
+    if (!vision.canSee(player.x, player.y, trap.x, trap.y, radius + 1)) continue;
+    found = reveal(ctx, trap, text.log.searchFound) || found;
+  }
+  return found;
+}
+
+// Wakes and alerts monsters near a spot; they come to look at (x, y).
+function alert(state, x, y, radius) {
+  for (const m of state.monsters) {
+    if (m.hp <= 0 || m.disguised || chebyshev(m.x, m.y, x, y) > radius) continue;
+    m.asleep = false;
+    m.aware = true;
+    m.lastKnown = [x, y];
+  }
+}
+
+// Moves a creature up to `steps` tiles; returns the slam damage if something stopped it early.
+function push(ctx, who, dx, dy, steps) {
+  const { state, data } = ctx;
+  const isPlayer = who === state.player;
+  for (let i = 0; i < steps; i++) {
+    const nx = who.x + dx;
+    const ny = who.y + dy;
+    const blocked = !canEnter(state, nx, ny)
+      || state.monsters.some((m) => m !== who && m.hp > 0 && occupies(m, nx, ny))
+      || (!isPlayer && state.player.x === nx && state.player.y === ny);
+    if (blocked) return data.config.combat.knockback.slamBonus;
+    who.x = nx;
+    who.y = ny;
+  }
+  return 0;
+}
+
+function hurtMonster(ctx, m, amount, def) {
+  m.hp -= amount;
+  m.aware = true;
+  if (m.hp > 0) {
+    if (isVisible(ctx.state, m)) ctx.log(ctx.text.log.trapDamageMonster, { monster: ctx.monsterDef(m).name, damage: amount });
+    return;
+  }
+  if (isVisible(ctx.state, m)) ctx.killMonster(m, ctx.text.log.trapKillsMonster.replace('{trap}', lower(def)));
+  else ctx.dropCarriedLight?.(m);
+}
+
+// Sets off a trap. victim: the player, a monster, or null (set off from a distance).
+// Returns 'floor-changed' if the player fell through a sinkhole.
+export function trigger(ctx, trap, victim) {
+  const { state, data, text, log, rng } = ctx;
+  const def = defOf(data, trap);
+  const e = def.effect;
+  const isPlayer = victim === state.player;
+  const seen = state.visible?.has(key(trap.x, trap.y));
+  const name = lower(def);
+
+  if (isPlayer) log(text.log.trapYou, { trap: name });
+  else if (victim && seen) log(text.log.trapMonster, { monster: ctx.monsterDef(victim).name, trap: name });
+  else if (!victim && seen) log(text.log.trapRemote, { trap: name });
+  if (seen || isPlayer) trap.known = true;
+
+  if (e.alarmRadius) {
+    alert(state, trap.x, trap.y, e.alarmRadius);
+    log(text.log.trapAlarm); // you hear it even out of sight
+  }
+  if (def.becomes) {
+    setCell(state.grid, trap.x, trap.y, def.becomes);
+    if (seen || isPlayer) log(text.log.trapRubble);
+  }
+  if (def.consumed) removeTrap(state, trap);
+  if (!victim) return null;
+
+  // Sinkhole: the player drops a floor; a monster is gone.
+  if (e.drop) {
+    const damage = rollDamage(rng, e.damage);
+    if (isPlayer) return ctx.dropToNextFloor(damage, name);
+    if (seen) log(text.log.trapMonsterFalls, { monster: ctx.monsterDef(victim).name });
+    victim.hp = 0;
+    return null;
+  }
+
+  let damage = e.damage ? rollDamage(rng, e.damage) : 0;
+  if (e.push && trap.dir) {
+    const slam = push(ctx, victim, trap.dir[0], trap.dir[1], e.push);
+    if (isPlayer) log(text.log.trapPushed);
+    if (slam) { damage += slam; if (isPlayer) log(text.log.trapSlam, { damage: slam }); }
+  }
+  if (isPlayer) {
+    if (damage) { log(text.log.trapDamage, { damage }); ctx.damagePlayer(damage, name); }
+    if (e.hold) { state.player.held = Math.max(state.player.held, e.hold); log(text.log.trapHeld); }
+  } else {
+    if (e.hold) victim.held = Math.max(victim.held ?? 0, e.hold);
+    if (damage) hurtMonster(ctx, victim, damage, def);
+  }
+  return null;
+}
+
+// Something landed on a tile (thrown flask, sling stone, arrow): set off a trap there.
+export function triggerAt(ctx, x, y) {
+  const trap = trapAt(ctx.state, x, y);
+  if (!trap) return null;
+  const victim = ctx.state.monsters.find((m) => m.hp > 0 && occupies(m, x, y)) ?? null;
+  return trigger(ctx, trap, victim);
+}
+
+// The player moves toward a known trap. Made traps: work on disarming it (one turn per bump).
+// Natural traps: the first bump warns, a second bump steps on it.
+// Returns null to let the move go ahead, or true/false (turn used or not).
+export function moveIntoKnownTrap(ctx, x, y) {
+  const { state, data, text, log } = ctx;
+  const trap = trapAt(state, x, y);
+  const { player } = state;
+  if (!trap?.known) return null;
+  const def = defOf(data, trap);
+  const k = key(x, y);
+  if (def.disarmable) {
+    player.confirmTrap = null;
+    const d = data.traps.disarm;
+    trap.disarm += 1;
+    alert(state, player.x, player.y, d.noiseRadius);
+    if (trap.disarm >= d.turns) {
+      removeTrap(state, trap);
+      log(text.log.disarmDone, { trap: lower(def) });
+    } else log(text.log.disarmWork, { trap: lower(def), done: trap.disarm, total: d.turns });
+    return true;
+  }
+  if (player.confirmTrap === k) return null;
+  player.confirmTrap = k;
+  log(text.log.trapConfirm, { trap: def.name, description: def.description });
+  return false;
+}
+
+// Monsters that moved onto a trap this turn set it off. before: Map of monster -> 'x,y'.
+export function checkMonsterSteps(ctx, before) {
+  for (const m of ctx.state.monsters) {
+    if (m.hp <= 0 || before.get(m) === key(m.x, m.y)) continue;
+    for (const [tx, ty] of tilesOf(m)) {
+      const trap = trapAt(ctx.state, tx, ty);
+      if (trap) { trigger(ctx, trap, m); break; }
+    }
+  }
+  ctx.state.monsters = ctx.state.monsters.filter((m) => m.hp > 0);
+}
+
+// Rope traps burn away in fire.
+export function burnTraps(ctx) {
+  const { state, data, text, log } = ctx;
+  for (const trap of [...(state.traps ?? [])]) {
+    const def = defOf(data, trap);
+    if (!def.burnable || !state.env.get(key(trap.x, trap.y))?.burning) continue;
+    removeTrap(state, trap);
+    if (trap.known && state.visible?.has(key(trap.x, trap.y))) log(text.log.trapBurns, { trap: lower(def) });
+  }
+}
+
+// Monsters in these families know the traps and walk around them.
+export function knowsTraps(data, monsterDef) {
+  return (data.traps?.knownByFamilies ?? []).includes(monsterDef.family);
+}
+

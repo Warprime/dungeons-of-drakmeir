@@ -8,6 +8,7 @@ import { key, DIRS_8 } from './grid.js';
 import { findPath } from './pathing.js';
 import { canEnter, isDangerous } from './movement.js';
 import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js';
+import { trapAt } from './traps.js';
 
 const isPassable = canEnter;
 
@@ -48,8 +49,9 @@ function stepToward(state, m, tx, ty) {
   if (sizeOf(m) > 1) { stepBig(state, m, tx, ty); return; }
   const isGoal = (x, y) => x === tx && y === ty;
   const open = (x, y) => canEnter(state, x, y) && (isGoal(x, y) || fits(state, m, x, y));
-  // Prefer a route around fire; walk through it only if there is no other way.
-  let path = findPath(m.x, m.y, tx, ty, (x, y) => open(x, y) && !isDangerous(state, x, y));
+  // Prefer a route around fire (and, for goblins, their own traps); walk through only if there is no other way.
+  const avoid = (x, y) => isDangerous(state, x, y) || (m.knowsTraps && !!trapAt(state, x, y));
+  let path = findPath(m.x, m.y, tx, ty, (x, y) => open(x, y) && !avoid(x, y));
   if (!path.length) path = findPath(m.x, m.y, tx, ty, open);
   if (!path.length) return;
   const [nx, ny] = path[0];
@@ -78,7 +80,8 @@ function stepAwayFromLight(state, m, rng) {
 }
 
 function randomStep(state, m, rng) {
-  const options = DIRS_8.map(([dx, dy]) => [m.x + dx, m.y + dy]).filter(([x, y]) => fits(state, m, x, y));
+  const options = DIRS_8.map(([dx, dy]) => [m.x + dx, m.y + dy])
+    .filter(([x, y]) => fits(state, m, x, y) && !(m.knowsTraps && trapAt(state, x, y)));
   if (options.length) { const [x, y] = rng.pick(options); moveTo(state, m, x, y); }
 }
 

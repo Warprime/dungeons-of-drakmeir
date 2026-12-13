@@ -246,6 +246,17 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData) {
     if (s.electrified) drawGlyph(looks.electrified.glyph, looks.electrified.color, px, py);
   }
 
+  // Known traps replace the floor glyph. Remembered ones draw faint.
+  function drawTrap(x, y, px, py, visible, light, grey) {
+    const trap = state.traps?.find((t) => t.known && t.x === x && t.y === y);
+    const look = trap && visuals.traps?.[trap.id];
+    if (!look) return;
+    ctx.fillStyle = visuals.background;
+    ctx.fillRect(px + 1, py + 1, tile - 2, tile - 2);
+    if (!visible) drawGlyph(look.glyph, look.color, px, py, visuals.traps.memoryAlpha);
+    else drawGlyph(look.glyph, grey ? toGrey(look.color) : look.color, px, py, Math.max(visuals.traps.memoryAlpha, light));
+  }
+
   function tintTile(x, y, px, py, light) {
     if (tint(x, y, visuals.light.tintStrength, light)) {
       ctx.fillRect(px, py, tile, tile);
@@ -271,6 +282,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData) {
         const light = grey ? visuals.darkVision.brightness : visible ? brightness(x, y) : 0;
         drawTerrain(getCell(grid, x, y), px, py, visible, light, x, y, grey);
         if (visible && !grey) tintTile(x, y, px, py, light);
+        drawTrap(x, y, px, py, visible, light, grey);
         drawStates(x, y, px, py, visible);
       }
     }

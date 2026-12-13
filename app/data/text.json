@@ -16,7 +16,7 @@
     "floorOf": "F{floor}/{total}"
   },
   "actions": {
-    "wait": "Wait",
+    "wait": "Search",
     "descend": "Descend",
     "torch": "Torch",
     "cancel": "Cancel",
@@ -101,7 +101,26 @@
     "torchIgnites": "Your torch sets the {target} alight!",
     "darkVisionOn": "Your eyes adjust. The dark turns to grey.",
     "darkVisionOff": "The grey fades back to black.",
-    "monsterDarkVision": "The {monster}'s eyes gleam in the dark."
+    "monsterDarkVision": "The {monster}'s eyes gleam in the dark.",
+    "trapSpotted": "You spot a {trap}.",
+    "searchFound": "Searching, you find a {trap}.",
+    "trapYou": "You trigger a {trap}!",
+    "trapMonster": "The {monster} triggers a {trap}!",
+    "trapRemote": "The {trap} goes off.",
+    "trapDamage": "It hits you for {damage}.",
+    "trapDamageMonster": "It hits the {monster} for {damage}.",
+    "trapHeld": "You're caught!",
+    "trapAlarm": "Bones and junk rattle loudly. Something will come to look.",
+    "trapPushed": "The log knocks you back.",
+    "trapSlam": "You slam into something for {damage}.",
+    "trapFall": "The floor gives way! You fall to the floor below and take {damage}.",
+    "trapMonsterFalls": "The {monster} falls through the floor.",
+    "trapRubble": "Rocks crash down.",
+    "disarmWork": "You work at the {trap} ({done}/{total}).",
+    "disarmDone": "You disarm the {trap}.",
+    "trapConfirm": "{trap}: {description} Move again to step on it.",
+    "trapBurns": "The {trap} burns away.",
+    "trapKillsMonster": "The {trap} kills the {monster}."
   },
   "death": {
     "title": "You died",
@@ -139,7 +158,9 @@
     "item": "{item} (on the floor)",
     "gold": "{amount} gold",
     "innerGlow": "Inner glow",
-    "litTorch": "Lit torch (on the floor)"
+    "litTorch": "Lit torch (on the floor)",
+    "trap": "{trap}: {description}",
+    "trapDisarm": "Move into it to disarm ({turns} turns)."
   },
   "inventory": {
     "title": "Pack",
@@ -224,7 +245,8 @@
   "unknownPotion": "{appearance} Potion",
   "ammoNames": {
     "arrow": "arrows",
-    "bolt": "bolts"
+    "bolt": "bolts",
+    "unlimited": "stones"
   },
   "runLength": {
     "prompt": "Choose your delve",

@@ -257,3 +257,28 @@ Damage below is before the player's Armor is subtracted.
 | Items per floor | 3–5 |
 | Traps per floor | 2–4 |
 | Set pieces (Flood Room / Gas Chamber) | 0–1 per floor; never on floor 1 |
+
+## 9. Traps (Phase 5b-1, Claude's starting values)
+All values live in `app/data/traps.json`.
+
+| Trap | Origin | Effect | Notes |
+|---|---|---|---|
+| Snare | Made | Held 3 turns | One use; burns away |
+| Spiked pit | Made | 3–5 damage, held 2 turns | Stays after it's sprung |
+| Tripwire | Made | Alerts everything within 10 to come to the trap | One use; burns away |
+| Swinging log | Made | 2–4 damage, pushed 2 tiles (slam +3 if blocked) | Stays; swings one fixed direction |
+| Loose ceiling | Natural | 4–6 damage | One use; leaves rubble (walkable) |
+| Sinkhole | Natural | Drop to the next floor, 2–4 damage | Never on the floor above the boss |
+
+| Rule | Value |
+|---|---|
+| Traps per floor | 2–4 (floor 1: 1–2) |
+| Not within this distance of the start | 5 |
+| Minimum spacing | 3 |
+| Made traps in a narrow passage | 70% when one exists |
+| Light needed to reveal a made trap | brightness 0.65 (lantern next to it; a large torch next to it gives 0.60, so it doesn't) |
+| Light needed to see a natural tell | 0.05 (any light) |
+| Search radius | 1 + floor(Glow ÷ 2): dark 1, torches 2, lantern 3 |
+| Disarm | 3 turns; each turn alerts monsters within 3 |
+| Monsters that know the traps | Beastkin (goblins) |
+

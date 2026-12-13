@@ -128,7 +128,10 @@ export function shoot(ctx, x, y) {
     if (m.hp <= 0) ctx.killMonster(m, text.log.playerKills);
     else log(text.log.shotHits, { ammo: ammoName.replace(/s$/, ''), monster: mdef.name, damage: dealt });
   }
-  if (!shot.hits.length) log(text.log.shotMisses, { ammo: ammoName.replace(/s$/, '') });
+  if (!shot.hits.length) {
+    log(text.log.shotMisses, { ammo: ammoName.replace(/s$/, '') });
+    ctx.landed?.(shot.impact[0], shot.impact[1]); // a stone or arrow can set off a trap
+  }
   const end = shot.hits.length && !r.piercing ? [shot.hits[0].x, shot.hits[0].y] : shot.impact;
   ctx.fx({ kind: r.ammo === 'unlimited' ? 'stone' : 'arrow', path: shot.path, end, bounce: r.bounces ? bounceTile(state, end) : null });
   if (r.ammo !== 'unlimited') {
