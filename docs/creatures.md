@@ -97,6 +97,10 @@ Data in `monsters.json` (see `app/js/game/hunting.js`). Starting values:
 - Hunting goes for the nearer target: prey or you.
 - Chain reactions are possible: a spider attacks goblins, the goblins kill it, then a wounded goblin eats a rat to heal.
 
+**Webs (2026-12-13):** a web holds whoever walks into it for 3 turns (monsters and you alike), then tears when they break free, so each web catches one creature. Giant Spiders walk through webs. Giant Spider is now 8 HP, armour 0 (Eric: the webs already make it scary).
+
+**Throw Rock (2026-12-13):** always available (fourth button; it becomes Descend on the stairs). Costs a turn. Monsters within 6 tiles of where it lands that aren't already after you come to look, and sleepers wake (the Bear too). A rock that hits a monster only makes it notice you. The aim preview highlights visible monsters that will hear it. Rocks also set off traps they land on.
+
 ## 4. Hazards and Terrain
 
 | Name | Tier | Material | Behavior |

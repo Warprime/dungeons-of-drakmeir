@@ -6,7 +6,7 @@ import { EventBus } from './event-bus.js';
 const DATA_ROOT = 'data/';
 
 async function fetchJson(path) {
-  const response = await fetch(DATA_ROOT + path);
+  const response = await fetch(DATA_ROOT + path, { cache: 'no-cache' }); // always check for a newer version
   if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
   return response.json();
 }

@@ -231,6 +231,7 @@ export function createInput(canvas, visuals) {
     if (event.key === ' ' || event.key === '.') { stopTravel(); EventBus.emit('command', { t: 'wait' }); event.preventDefault(); }
     if (event.key === '>' || event.key === 'Enter') { stopTravel(); EventBus.emit('command', { t: 'descend' }); }
     if (event.key === 'g') { stopTravel(); EventBus.emit('command', { t: 'pickup' }); }
+    if (event.key === 'r') { stopTravel(); startAim('rock', null); return; }
     if (event.key === 'i') { stopTravel(); EventBus.emit('pack:toggle'); }
     if (event.key === 'v') EventBus.emit('view:toggleSprites');
     if (event.key === 'f' && state.player.stats.ranged) {

@@ -95,7 +95,12 @@ export function buildGameScreen(root, data) {
   const MAX_LINES = 2;
 
   waitBtn.addEventListener('click', () => EventBus.emit('command', { t: 'wait' }));
-  descendBtn.addEventListener('click', () => EventBus.emit('command', { t: 'descend' }));
+  // Fourth button: Descend while you stand on the stairs down, otherwise Throw rock.
+  let onStairs = false;
+  descendBtn.addEventListener('click', () => {
+    if (onStairs) EventBus.emit('command', { t: 'descend' });
+    else EventBus.emit(targetingActive ? 'torch:start' : 'aim:start', { mode: 'rock' });
+  });
   // While aiming or choosing a tile, Torch is the Cancel button; otherwise both open quick menus.
   torchBtn.addEventListener('click', () => EventBus.emit(targetingActive ? 'torch:start' : 'quick:torch', { anchor: torchBtn }));
   packBtn.addEventListener('click', () => EventBus.emit('quick:pack', { anchor: packBtn }));
@@ -158,7 +163,9 @@ export function buildGameScreen(root, data) {
     latestState = state;
     if (!turnPlaying) renderHud(state);
     const cell = getCell(state.grid, state.player.x, state.player.y);
-    descendBtn.disabled = state.terrain[cell].action !== 'descend';
+    onStairs = state.terrain[cell].action === 'descend';
+    descendBtn.textContent = onStairs ? text.actions.descend : text.actions.rock;
+    descendBtn.classList.toggle('stairs', onStairs);
     // Torch opens the light menu whenever you hold or carry any light.
     torchBtn.disabled = !targetingActive && ![...Object.values(state.player.equip), ...state.player.pack]
       .some((it) => it && data.catalog.get(it.id)?.kind === 'light');

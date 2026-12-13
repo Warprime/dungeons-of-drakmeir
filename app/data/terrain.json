@@ -89,7 +89,9 @@
     "blocksSight": false,
     "material": "web",
     "burnsTo": "floor",
-    "holdsTurns": 1
+    "holdsTurns": 3,
+    "tearsWhenFree": true,
+    "_note": "Holds whoever walks in for holdsTurns; the web tears when they break free (one catch per web). Spiders (ignoresWebs) walk through."
   },
   "barricade": {
     "name": "Goblin barricade",

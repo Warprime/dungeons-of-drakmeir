@@ -7,6 +7,7 @@ function makeMonster(def, id, x, y, habitats) {
   return {
     habitats: def.habitats ?? habitats,
     staysInHabitat: !!def.staysInHabitat,
+    ignoresWebs: !!def.ignoresWebs,
     tier: def.tier ?? null,
     id, type: def.id, x, y,
     hp: def.hp, maxHp: def.hp,

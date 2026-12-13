@@ -71,6 +71,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
 
   // Floating damage numbers and effect words (Settings: Damage numbers).
   const popups = []; // { x, y, text, kind, start, stack }
+  EventBus.on('run:starting', () => { popups.length = 0; bumps.clear(); waitingMoves.clear(); });
   EventBus.on('fx:popup', (p) => {
     if (getSettings()?.popups === false) return;
     const stack = popups.filter((q) => q.x === p.x && q.y === p.y && now() - q.start < visuals.popups.ms / 2).length;

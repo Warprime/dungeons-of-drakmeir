@@ -126,12 +126,12 @@
     "id": "giant-spider",
     "name": "Giant Spider",
     "family": "insects",
-    "hp": 10,
+    "hp": 8,
     "damage": [
       3,
       5
     ],
-    "armor": 1,
+    "armor": 0,
     "light": "averse",
     "behavior": "melee",
     "webShot": {
@@ -160,7 +160,8 @@
       "turns": 3,
       "healPerTurn": 1
     },
-    "_huntNote": "Eats anything it can catch (Eric, 2026-12-13). Senses prey by vibration, so light doesn't matter; anything stuck in a web within webSense calls it."
+    "_huntNote": "Eats anything it can catch (Eric, 2026-12-13). Senses prey by vibration, so light doesn't matter; anything stuck in a web within webSense calls it.",
+    "ignoresWebs": true
   },
   {
     "id": "bear",

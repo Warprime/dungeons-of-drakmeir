@@ -8,7 +8,7 @@ import { format } from '../util/format.js';
 import { generateFloor } from './floor-gen.js';
 import { createVision } from './vision.js';
 import { rollDamage, applyArmor } from './combat.js';
-import { runMonsterTurn, monsterAt, isPassable } from './monster-ai.js';
+import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js';
 import { tilesOf, isVisible, distanceTo } from './creatures.js';
 import { getCell, key } from './grid.js';
 import { line } from './projectiles.js';
@@ -410,6 +410,31 @@ export function createGame(data) {
     }
   }
 
+  // Throw Rock: a noise somewhere else. Monsters that aren't already after you come to look
+  // (sleepers wake); a rock that hits a monster just makes it notice you. config.throwRock.
+  function rockListeners(x, y) {
+    return state.monsters.filter((m) => m.hp > 0 && !m.disguised && !m.boss && !(m.aware && m.lastKnown)
+      && chebyshev(m.x, m.y, x, y) <= config.throwRock.noiseRadius);
+  }
+  function throwRock(x, y) {
+    const shot = throwPath(state, data, x, y);
+    if (!shot.impact) return false;
+    log(text.log.rockThrow);
+    ctx().fx({ kind: 'stone', path: shot.path, end: shot.impact });
+    const [ix, iy] = shot.impact;
+    const hit = monsterAt(state, ix, iy);
+    if (hit) {
+      hit.aware = true; hit.asleep = false; hit.lastKnown = [state.player.x, state.player.y];
+      if (isVisible(state, hit)) log(text.log.rockHits, { monster: monsterDef(hit).name });
+      return true;
+    }
+    triggerAt(ctx(), ix, iy);
+    const heard = rockListeners(ix, iy);
+    for (const m of heard) { m.asleep = false; m.aware = true; m.lastKnown = [ix, iy]; }
+    if (heard.some((m) => isVisible(state, m))) log(text.log.rockHeard);
+    return true;
+  }
+
   // One monster attacks another (see hunting.js). You see it if either is in view; a kill
   // out of sight but close by is heard as a shriek.
   function monsterFights(attacker, def, target) {
@@ -496,6 +521,7 @@ export function createGame(data) {
         show('fx:popup', { x: player.x, y: player.y, text: player.heldBy === 'web' ? text.popups.webbed : text.popups.stuck, kind: 'status', id: 'player' });
       }
       log(player.held > 0 ? text.log.struggle : text.log.stuck);
+      if (player.held === 0 && player.heldBy === 'web') tearFree(state, player.x, player.y);
       return true;
     }
     const confirming = player.confirmTrap;
@@ -510,6 +536,7 @@ export function createGame(data) {
     if (cmd.t === 'drop') return drop(ctx(), cmd.uid, cmd.slot);
     if (cmd.t === 'equip') return equipItem(ctx(), cmd.uid, cmd.slot);
     if (cmd.t === 'unequip') return unequipSlot(ctx(), cmd.slot);
+    if (cmd.t === 'rock') return throwRock(cmd.x, cmd.y);
     if (cmd.t === 'attack') {
       const target = monsterAt(state, cmd.x, cmd.y);
       if (!target || !canReach(state, target)) return false;
@@ -630,7 +657,13 @@ export function createGame(data) {
     if (!state) return;
     let shot;
     let affected = [];
-    if (mode === 'throw') {
+    if (mode === 'rock') {
+      // Show who will hear it land.
+      shot = throwPath(state, data, x, y);
+      if (shot.impact && !monsterAt(state, shot.impact[0], shot.impact[1])) {
+        affected = rockListeners(shot.impact[0], shot.impact[1]).filter((m) => isVisible(state, m)).map((m) => [m.x, m.y]);
+      }
+    } else if (mode === 'throw') {
       shot = throwPath(state, data, x, y);
       const item = state.player.pack.find((i) => i.uid === uid);
       if (shot.impact && item && catalog.get(item.id).def.throw?.fireBurst && state.identified.has(item.id)) {

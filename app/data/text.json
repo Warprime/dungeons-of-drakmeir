@@ -21,7 +21,8 @@
     "torch": "Torch",
     "cancel": "Cancel",
     "pack": "Pack",
-    "fire": "Fire"
+    "fire": "Fire",
+    "rock": "Throw rock"
   },
   "log": {
     "playerHits": "You hit the {target} for {damage}.",
@@ -147,7 +148,10 @@
     "monsterBites": "The {attacker} attacks the {target} for {damage}.",
     "monsterKills": "The {attacker} kills the {target}.",
     "monsterFeeds": "The {monster} feeds.",
-    "shriek": "Something shrieks in the dark."
+    "shriek": "Something shrieks in the dark.",
+    "rockThrow": "You throw a rock. It clatters away.",
+    "rockHeard": "Something is coming to look.",
+    "rockHits": "The rock bounces off the {monster}. It turns toward you."
   },
   "death": {
     "title": "You died",

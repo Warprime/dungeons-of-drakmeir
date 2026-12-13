@@ -228,3 +228,6 @@ html, body {
 .quick-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .quick-use { min-height: 32px; flex: 0 0 auto; text-align: center; }
 .quick-more { color: var(--dim); text-align: center; }
+
+.actions button.stairs { border-color: var(--torch); color: var(--torch); }
+.actions button { line-height: 1.1; }

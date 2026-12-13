@@ -44,7 +44,7 @@ function moveTo(state, m, x, y) {
   m.x = x;
   m.y = y;
   const cell = state.grid.cells[y * state.grid.width + x];
-  m.held = state.terrain[cell].holdsTurns ?? 0;
+  m.held = m.ignoresWebs && cell === 'web' ? 0 : state.terrain[cell].holdsTurns ?? 0;
   m.heldBy = m.held ? cell : null;
 }
 
@@ -91,6 +91,12 @@ function stepAwayFromLight(state, m, rng) {
   if (options.length) { const [x, y] = rng.pick(options); moveTo(state, m, x, y); }
 }
 
+// Breaking free of a web tears it (each web catches one creature).
+export function tearFree(state, x, y) {
+  const cell = getCell(state.grid, x, y);
+  if (state.terrain[cell]?.tearsWhenFree) state.grid.cells[y * state.grid.width + x] = state.terrain[cell].burnsTo ?? 'floor';
+}
+
 function randomStep(state, m, rng) {
   const options = DIRS_8.map(([dx, dy]) => [m.x + dx, m.y + dy])
     .filter(([x, y]) => fits(state, m, x, y) && !(m.knowsTraps && trapAt(state, x, y))
@@ -101,7 +107,11 @@ function randomStep(state, m, rng) {
 export function runMonsterTurn(state, m, vision, def, rng) {
   const events = [];
   if (m.cooldown > 0) m.cooldown -= 1;
-  if (m.held > 0) { m.held -= 1; return events; }
+  if (m.held > 0) {
+    m.held -= 1;
+    if (m.held === 0) tearFree(state, m.x, m.y);
+    return events;
+  }
   const { player } = state;
   const dist = distanceTo(m, player.x, player.y);
 
