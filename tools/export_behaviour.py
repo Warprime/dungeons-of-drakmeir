@@ -210,6 +210,8 @@ def rules_tab(ws):
         ("Webs", "A web holds whoever walks into it for 3 turns, then tears. Anything stuck in a web within a spider's web sense calls it. Spiders walk through webs."),
         ("Goblin traps", "Goblins know where their traps are and walk around them. Everything else can be lured onto them."),
         ("Throw rock", f"Monsters within {config['throwRock']['noiseRadius']} tiles of where a rock lands, that aren't already after you, come to look (sleepers wake)."),
+        ("Sides", "Monsters from one home share a side: always allies, whatever their kinds. They defend each other and never hunt, flee from or eat each other."),
+        ("Homes", "Goblin camps, rat nests, bat roosts, spider lairs and bear dens (homes.json). A monster that breaks or flees runs home, raises the alarm, and regroups there. Idle members stay near home. Loners (Gloomcrawler, oozes, mimics) have none."),
         ("Bodies", "Dead things leave a body unless they're slimes, fell through a sinkhole, or were eaten on the spot."),
         ("Bosses", "Any monster can be a dungeon's boss: the dungeon file picks the monster and its lair. Bosses are promoted monsters with a generated name and title (promotions.json, names.json). The Black Warren's boss is a promoted Troll, e.g. 'Murbuk Marrow-Smasher, Troll Chieftain'."),
         ("Kills by monsters", "Give you nothing. Carried torches drop where they fall."),

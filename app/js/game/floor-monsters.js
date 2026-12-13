@@ -1,9 +1,9 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.9.0';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.10.0';
 
-function makeMonster(def, id, x, y, habitats) {
+export function makeMonster(def, id, x, y, habitats) {
   return {
     habitats: def.habitats ?? habitats,
     staysInHabitat: !!def.staysInHabitat,
@@ -40,7 +40,8 @@ export function placeMonsters(data, rng, grid, open, distances, blocked) {
   const fits = (def, x, y) => habitatsOf(def).includes(data.terrain[getCell(grid, x, y)]?.habitat ?? 'land');
   const make = (def, id, x, y) => makeMonster(def, id, x, y, config.monsterHabitats.default);
 
-  const groups = rng.range(config.floors.monstersPerFloor);
+  // Homes (floor-homes.js) replace some random groups, so floors don't get more crowded.
+  const groups = Math.max(1, rng.range(config.floors.monstersPerFloor) - (data.homeGroups ?? 0));
   for (let i = 0; i < groups && candidates.length; i++) {
     let [x, y] = candidates.splice(rng.int(0, candidates.length - 1), 1)[0];
     if (used.has(key(x, y))) continue;

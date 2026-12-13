@@ -1,15 +1,16 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.9.0';
-import RotRNG from '../../vendor/rot/rng.js?v=0.9.0';
-import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.9.0';
-import { placeFeatures } from './floor-features.js?v=0.9.0';
-import { placeLoot } from './loot.js?v=0.9.0';
-import { placeMonsters, buildLair } from './floor-monsters.js?v=0.9.0';
-import { placeTraps } from './floor-traps.js?v=0.9.0';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.9.0';
-import { placeChests } from './floor-chests.js?v=0.9.0';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.10.0';
+import RotRNG from '../../vendor/rot/rng.js?v=0.10.0';
+import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.10.0';
+import { placeFeatures } from './floor-features.js?v=0.10.0';
+import { placeLoot } from './loot.js?v=0.10.0';
+import { placeMonsters, buildLair } from './floor-monsters.js?v=0.10.0';
+import { placeTraps } from './floor-traps.js?v=0.10.0';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.10.0';
+import { placeChests } from './floor-chests.js?v=0.10.0';
+import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.10.0';
 
 const MAX_ATTEMPTS = 20;
 
@@ -91,7 +92,10 @@ export function generateFloor(data, rng) {
     const reach = floodDistances(grid, start[0], start[1], walkable);
     const spawnable = [...reach.keys()].map((k) => k.split(',').map(Number))
       .filter(([x, y]) => !(x === stairs[0] && y === stairs[1]) && getCell(grid, x, y) !== 'oil' && !inLair(x, y) && !inChamber(x, y));
-    const placed = placeMonsters(data, rng, grid, spawnable, reach, new Set());
+    // Homes roll on their own stream (forking doesn't advance the floor's), so caves stay the same per seed.
+    const homeRng = rng.fork('homes');
+    const homePlan = planHomes(data, homeRng);
+    const placed = placeMonsters({ ...data, homeGroups: groupsReplaced(data, homePlan) }, rng, grid, spawnable, reach, new Set());
     const monsters = lair ? [...placed.monsters, lair.boss] : placed.monsters;
     const reserved = new Set([key(start[0], start[1]), key(stairs[0], stairs[1])]);
     const loot = placeLoot(data, rng, spawnable.filter(([x, y]) => getCell(grid, x, y) === 'floor'), data.floorNumber ?? 1, reserved);
@@ -111,6 +115,13 @@ export function generateFloor(data, rng) {
         corpses.push({ x, y, type: rng.weighted(c.types).id });
       }
     }
+    // Homes last: camps, nests, roosts, lairs and dens on whatever ground is still free.
+    const used = new Set([...taken, ...trapTiles, ...placedChests.chests.map((ch) => key(ch.x, ch.y)), ...corpses.map((b) => key(b.x, b.y))]);
+    const homes = placeHomes(data, homeRng, grid, homePlan, spawnable.filter(([x, y]) => !used.has(key(x, y))), start);
+    monsters.push(...homes.monsters);
+    loot.push(...homes.loot);
+    placedChests.chests.push(...homes.chests);
+    corpses.push(...homes.corpses);
     if (chamber) {
       loot.push(...chamber.loot);
       traps.push({ id: 'drain-grate', x: chamber.grate[0], y: chamber.grate[1], known: false, disarm: 0 });

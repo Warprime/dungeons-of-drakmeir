@@ -1,0 +1,111 @@
+// Monster homes on a generated floor: goblin camps, rat nests, bat roosts, spider lairs, bear dens.
+// Settings: data/homes.json (types) and the dungeon file's 'homes' block (how many, which).
+// Uses its own forked RNG stream, so adding homes never changes the cave layout for a seed.
+// Each home's members share a side (behaviour.js): they defend each other, and flee home (monster-ai.js).
+
+import { getCell, setCell, key, chebyshev, DIRS_8 } from './grid.js?v=0.10.0';
+import { makeMonster } from './floor-monsters.js?v=0.10.0';
+import { rollContents } from './floor-chests.js?v=0.10.0';
+
+const isNook = (grid, x, y) => DIRS_8.filter(([dx, dy]) => getCell(grid, x + dx, y + dy) === 'wall').length >= 4;
+
+// Which homes this floor gets. Rolled before monsters are placed, so they can make room.
+export function planHomes(data, rng) {
+  const h = data.dungeon.homes;
+  const types = data.homes?.types;
+  if (!h || !types) return [];
+  const floor = data.floorNumber ?? 1;
+  const pool = h.types.filter((t) => types[t.id] && (types[t.id].minFloor ?? 1) <= floor);
+  const plan = [];
+  for (let i = rng.range(h.perFloor); i > 0 && pool.length; i--) plan.push(rng.weighted(pool).id);
+  return plan;
+}
+
+export const groupsReplaced = (data, plan) => plan.reduce((n, id) => n + (data.homes.types[id].replacesGroups ?? 1), 0);
+
+// free: [[x, y], ...] walkable floor tiles nobody is using. Returns { monsters, chests, loot, corpses }.
+export function placeHomes(data, rng, grid, plan, free, start) {
+  const out = { monsters: [], chests: [], loot: [], corpses: [] };
+  if (!plan.length) return out;
+  const h = data.dungeon.homes;
+  const floor = data.floorNumber ?? 1;
+  const freeSet = new Set(free.map(([x, y]) => key(x, y)));
+  const isFree = (x, y) => freeSet.has(key(x, y)) && getCell(grid, x, y) === 'floor';
+  const take = (x, y) => freeSet.delete(key(x, y));
+  const lit = (x, y) => DIRS_8.some(([dx, dy]) => data.terrain[getCell(grid, x + dx * 2, y + dy * 2)]?.light);
+  const centres = [];
+
+  plan.forEach((typeId, i) => {
+    const type = data.homes.types[typeId];
+    const r = type.radius;
+    const area = (x, y) => {
+      const tiles = [];
+      for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (isFree(x + dx, y + dy)) tiles.push([x + dx, y + dy]);
+      return tiles;
+    };
+    let spots = free.filter(([x, y]) => isFree(x, y)
+      && chebyshev(x, y, start[0], start[1]) >= h.minDistanceFromStart
+      && centres.every(([cx, cy]) => chebyshev(x, y, cx, cy) >= h.spacing)
+      && area(x, y).length >= type.minOpen
+      && (!type.darkOnly || !lit(x, y))
+      // A blocking centre (campfire) needs open ground all round, so it never cuts a passage.
+      && (!data.terrain[type.centre]?.blocksMove || DIRS_8.every(([dx, dy]) => isFree(x + dx, y + dy))));
+    if (type.prefersNook) {
+      const nooks = spots.filter(([x, y]) => isNook(grid, x, y));
+      if (nooks.length) spots = nooks;
+    }
+    if (!spots.length) return;
+    const [cx, cy] = rng.pick(spots);
+    centres.push([cx, cy]);
+    const home = { id: typeId, name: type.name, x: cx, y: cy, radius: r, regroupTurns: type.regroupTurns };
+    const side = `${typeId}#${i}`;
+
+    if (type.centre) { setCell(grid, cx, cy, type.centre); take(cx, cy); }
+    const near = () => area(cx, cy).sort((a, b) => chebyshev(a[0], a[1], cx, cy) - chebyshev(b[0], b[1], cx, cy));
+    if (type.spread) {
+      const tiles = near().filter(([x, y]) => !(x === cx && y === cy));
+      for (let n = rng.range(type.spread.tiles); n > 0 && tiles.length; n--) {
+        const [x, y] = tiles.splice(rng.int(0, Math.min(tiles.length - 1, 5)), 1)[0];
+        setCell(grid, x, y, type.spread.terrain);
+      }
+    }
+    if (type.gold && rng.chance(type.gold.chance)) {
+      const spot = near()[0];
+      if (spot) { out.loot.push({ x: spot[0], y: spot[1], gold: rng.range(type.gold.amount) }); take(...spot); }
+    }
+    if (type.chest && data.dungeon.chests && rng.chance(type.chest.chance)) {
+      const ring = near().filter(([x, y]) => chebyshev(x, y, cx, cy) >= 2);
+      const spot = ring.length ? rng.pick(ring) : null;
+      if (spot) {
+        const c = data.dungeon.chests;
+        const table = (data.dungeon.loot ?? []).filter((e) => (e.minFloor ?? 1) <= floor + c.lootFloorBonus);
+        setCell(grid, spot[0], spot[1], 'chest');
+        out.chests.push({ x: spot[0], y: spot[1], contents: rollContents(rng, c, table) });
+        take(...spot);
+      }
+    }
+    if (type.bodies) {
+      for (let n = rng.range(type.bodies.count); n > 0; n--) {
+        const spot = rng.pick(near());
+        if (spot) out.corpses.push({ x: spot[0], y: spot[1], type: rng.pick(type.bodies.types) });
+      }
+    }
+    let n = 0;
+    for (const member of type.members) {
+      if ((member.minFloor ?? 1) > floor) continue;
+      const def = data.monsters.find((d) => d.id === member.id);
+      for (let k = rng.range(member.count); k > 0; k--) {
+        const tiles = near().filter(([x, y]) => (def.habitats ?? data.config.monsterHabitats.default)
+          .includes(data.terrain[getCell(grid, x, y)]?.habitat ?? 'land'));
+        if (!tiles.length) break;
+        const [x, y] = tiles[rng.int(0, Math.min(tiles.length - 1, 6))];
+        take(x, y);
+        const m = makeMonster(def, `home${i}-${n++}`, x, y, data.config.monsterHabitats.default);
+        Object.assign(m, { home, side });
+        if (member.asleep) m.asleep = true;
+        out.monsters.push(m);
+      }
+    }
+  });
+  return out;
+}

@@ -2,7 +2,7 @@
 // behaviour.js (stances). Monster data: diet, eatsCorpses ('always' | 'wounded'),
 // senses.smell (scavengers smell bodies through walls), feed { turns, healPerTurn }.
 
-import { distanceTo } from './creatures.js?v=0.9.0';
+import { distanceTo } from './creatures.js?v=0.10.0';
 
 // A feeding monster stays put, eats, and heals. Returns true while it's feeding.
 export function feed(m, def) {
@@ -25,7 +25,7 @@ export function findFood(state, m, def, vision) {
   let best = null;
   let bestDist = Infinity;
   for (const c of state.corpses) {
-    if (!eats(def, c.type)) continue;
+    if (!eats(def, c.type) || (m.side && c.side === m.side)) continue; // never eats its own homemates
     const d = distanceTo(m, c.x, c.y);
     if (d > radius || (!smell && !vision.canSee(m.x, m.y, c.x, c.y, radius))) continue;
     if (d < bestDist) { best = c; bestDist = d; }

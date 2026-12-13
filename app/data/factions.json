@@ -29,7 +29,9 @@
     "avoidRadius": 2,
     "fightBackRadius": 6,
     "defendRadius": 6,
-    "attackedMemoryTurns": 3
+    "attackedMemoryTurns": 3,
+    "regroupTurns": 5,
+    "_regroupNote": "A broken monster with no home lies low this many turns out of sight, then fights again. Homes set their own (homes.json)."
   },
   "factions": {
     "player": {

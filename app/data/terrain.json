@@ -144,5 +144,21 @@
     "blocksMove": false,
     "blocksSight": false,
     "material": "stone"
+  },
+  "campfire": {
+    "name": "Campfire",
+    "blocksMove": true,
+    "blocksSight": false,
+    "material": "wood",
+    "light": "campfire",
+    "_note": "Centre of a goblin camp."
+  },
+  "nest": {
+    "name": "Nest of bones and junk",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "plant",
+    "burnsTo": "scorched-floor",
+    "_note": "Rat nest. Burns."
   }
 }

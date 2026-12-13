@@ -40,8 +40,10 @@ def main():
     targets = [(os.path.join(APP, "index.html"), HTML_REF)]
     for dirpath, _, names in os.walk(os.path.join(APP, "js")):
         targets += [(os.path.join(dirpath, n), IMPORT) for n in names if n.endswith(".js")]
-    targets += [(os.path.join(APP, "vendor", d, n), IMPORT) for d in os.listdir(os.path.join(APP, "vendor"))
-                for n in os.listdir(os.path.join(APP, "vendor", d)) if n.endswith(".js")] if os.path.isdir(os.path.join(APP, "vendor")) else []
+    # Every vendor file at every depth: a module imported both with and without ?v= loads twice,
+    # and the copy nobody seeded makes caves random (rot/map/cellular.js -> rot/rng.js, fixed v0.10.0).
+    for dirpath, _, names in os.walk(os.path.join(APP, "vendor")):
+        targets += [(os.path.join(dirpath, n), IMPORT) for n in names if n.endswith(".js")]
 
     for path, pattern in targets:
         text = open(path, encoding="utf-8").read()

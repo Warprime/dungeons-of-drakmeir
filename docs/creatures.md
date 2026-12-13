@@ -323,3 +323,29 @@ A Troll boss works out to the old boss: 36 HP, 5–9, regen 3.
 **Titles** (bosses only): byMonster (Troll Chieftain, Goblin Warlord, Brood Mother, Lord of Rats, Lord of the Den), byFaction (Hunger Below, Thing in the Dark), default "{monster} Lord". Entering the lair: "This is the lair of {name}, {title}." The share line names it.
 
 **Code:** `promotion.js` builds a boosted copy of the monster's data in `m.def`; `monsterDef(m)` in game.js returns it, so logs, attacks and behaviour all use it. Rolls use their own stream (`${seed}:promote:${floor}`), so floor layouts don't change.
+
+## 3e. Homes and sides (v0.10.0)
+
+Eric (2026-12-13): factions should override flee and hunt (a goblin camp can include a troll; riders don't eat their mounts), and group monsters have a home they run to.
+
+**Sides.** Every monster from one home shares a side. Same side = always allies, whatever their kinds: they defend each other and never hunt, flee from or eat each other (bodies remember their side). Only fear and magic come before this. Riders (Goblin Wolf Rider, rare Goblin Spider Rider) will use sides next.
+
+**Homes** (`app/data/homes.json`; how many per floor in the dungeon file's `homes` block, Black Warren 1–2):
+| Home | Members | Features |
+|---|---|---|
+| Goblin camp | 2–3 goblins, 0–1 torchbearer, 0–1 slinger (floor 2+) | Campfire `&` in the middle (lights the camp), chest 60% |
+| Rat nest | 3–5 rats, 1–2 giant rats | Nest piles `;` (burn), gold 50%; tucked in a nook |
+| Bat roost | 3–5 bats | Only in dark spots |
+| Spider lair | 1 spider (+1 from floor 3) | Webs around it, 1–2 bodies of prey |
+| Bear den (floor 2+) | 1 sleeping bear | Bodies of prey; tucked in a nook |
+Loners have no home: Gloomcrawler, Glass Ooze, Mimic.
+
+**Behaviour:**
+- A monster that breaks, is afraid or routed, or flees runs **home**, not just away. At home it holds its ground and bites back if cornered (a rat in its nest fights).
+- Arriving home it **raises the alarm**: homemates wake, and hunters go after you, to where it last saw you. Timid ones (rats) just know you're there. Log: "The Goblin reaches its goblin camp and raises the alarm!"
+- After `regroupTurns` at home it gets its nerve back and can fight again. A broken monster with no home lies low for 5 turns out of sight (factions.json ranges.regroupTurns), instead of coming straight back.
+- Idle members drift back within the home's radius.
+- Each home replaces 1–2 of the floor's random monster groups, so floors aren't more crowded (tested: about the same count, 16–19 per floor).
+- Homes roll on their own forked dice stream and are placed last, so cave layouts don't change.
+
+**Fixed in v0.10.0: floors weren't repeatable since v0.7.1.** The version stamper missed the cave generator's subfolder (`vendor/rot/map/`), which then loaded its own unseeded copy of the dice, so every cave was random: daily seeds differed between players and save codes couldn't rebuild a floor. The stamper now covers every vendor subfolder, and the floor test checks the same seed gives the same cave.

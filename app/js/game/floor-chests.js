@@ -2,9 +2,20 @@
 // the floor (rolled as if deeper), and goblin-trapped about half the time.
 // Settings: dungeon.chests; chest trap types: data/traps.json (origin "chest"). Deterministic.
 
-import { getCell, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.9.0';
+import { getCell, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.10.0';
 
 const isNook = (grid, x, y) => DIRS_8.filter(([dx, dy]) => getCell(grid, x + dx, y + dy) === 'wall').length >= 5;
+
+// What's inside one chest (also used by goblin camps).
+export function rollContents(rng, c, table) {
+  const contents = [];
+  const n = rng.range(c.contents);
+  for (let k = 0; k < n; k++) {
+    if (rng.chance(c.goldChance) || !table.length) contents.push({ gold: rng.range(c.gold) });
+    else contents.push({ itemId: rng.weighted(table).id });
+  }
+  return contents;
+}
 
 // candidates: [[x, y], ...] free floor tiles. Returns { chests, traps }.
 export function placeChests(data, rng, grid, candidates, start) {
@@ -24,12 +35,7 @@ export function placeChests(data, rng, grid, candidates, start) {
       .filter(([x, y]) => chests.every((ch) => chebyshev(ch.x, ch.y, x, y) > 3));
     if (!pool.length) break;
     const [x, y] = rng.pick(pool);
-    const contents = [];
-    const n = rng.range(c.contents);
-    for (let k = 0; k < n; k++) {
-      if (rng.chance(c.goldChance) || !table.length) contents.push({ gold: rng.range(c.gold) });
-      else contents.push({ itemId: rng.weighted(table).id });
-    }
+    const contents = rollContents(rng, c, table);
     setCell(grid, x, y, 'chest');
     chests.push({ x, y, contents });
     if (trapTypes.length && rng.chance(c.trappedChance)) {

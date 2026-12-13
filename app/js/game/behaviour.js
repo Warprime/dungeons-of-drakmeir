@@ -10,7 +10,7 @@
 //      hunters. Size rules never change how anything treats the player.
 // state.rules = { factions, defs, woundedBelow } is set by game.js at the start of a run.
 
-import { distanceTo } from './creatures.js?v=0.9.0';
+import { distanceTo } from './creatures.js?v=0.10.0';
 
 export const PLAYER = 'player';
 const HOSTILE = new Set(['hunts', 'huntsWounded', 'attacksAdjacent', 'ambush']);
@@ -52,6 +52,8 @@ export function isWounded(state, m) {
 // The stance monster m takes toward target (a monster, or PLAYER).
 export function stanceToward(state, m, target) {
   if (m.status?.fear > 0) return 'flees';
+  // Same side (one home: a camp, a nest): always allies, whatever their kinds (Eric).
+  if (m.side && target !== PLAYER && target?.side === m.side) return 'defends';
   const def = defOf(state, m);
   const t = who(state, target);
   let [stance, exception] = baseStance(state, def, t);

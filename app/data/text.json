@@ -157,7 +157,9 @@
     "monsterFlees": "The {monster} breaks and runs!",
     "followersRout": "With the {leader} dead, its followers scatter!",
     "lifeDrain": "The {monster} drains life (+{amount}).",
-    "bossNamed": "This is the lair of {name}."
+    "bossNamed": "This is the lair of {name}.",
+    "homeRally": "The {monster} reaches its {home} and raises the alarm!",
+    "homeRegroup": "The {monster} regroups."
   },
   "death": {
     "title": "You died",
@@ -209,7 +211,8 @@
     "chest": "Move into it to open.",
     "chestTrapped": "Trapped: {trap}. Move into it to disarm ({turns} turns), or set it off from a distance.",
     "corpse": "{monster} body",
-    "promoted": "{tier}: {traits}"
+    "promoted": "{tier}: {traits}",
+    "home": "Lives in a {home}"
   },
   "inventory": {
     "title": "Pack",

@@ -71,5 +71,13 @@
     "shape": "radial",
     "color": "#ff9a40",
     "element": "fire"
+  },
+  {
+    "id": "campfire",
+    "name": "Campfire",
+    "glow": 3,
+    "shape": "radial",
+    "color": "#ff9a40",
+    "element": "fire"
   }
 ]

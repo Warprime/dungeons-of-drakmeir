@@ -477,5 +477,36 @@
       "minFloor": 2,
       "maxPerFloor": 1
     }
+  },
+  "homes": {
+    "_note": "Homes per floor (homes.json has the types). Each replaces some of the floor's random monster groups, so floors don't get more crowded.",
+    "perFloor": [
+      1,
+      2
+    ],
+    "minDistanceFromStart": 8,
+    "spacing": 10,
+    "types": [
+      {
+        "id": "goblin-camp",
+        "weight": 3
+      },
+      {
+        "id": "rat-nest",
+        "weight": 3
+      },
+      {
+        "id": "bat-roost",
+        "weight": 2
+      },
+      {
+        "id": "spider-lair",
+        "weight": 2
+      },
+      {
+        "id": "bear-den",
+        "weight": 1
+      }
+    ]
   }
 }

@@ -5,13 +5,13 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.9.0';
-import { findPath } from './pathing.js?v=0.9.0';
-import { canEnter, isDangerous } from './movement.js?v=0.9.0';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.9.0';
-import { trapAt } from './traps.js?v=0.9.0';
-import { feed, findFood } from './hunting.js?v=0.9.0';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.9.0';
+import { key, DIRS_8, getCell } from './grid.js?v=0.10.0';
+import { findPath } from './pathing.js?v=0.10.0';
+import { canEnter, isDangerous } from './movement.js?v=0.10.0';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.10.0';
+import { trapAt } from './traps.js?v=0.10.0';
+import { feed, findFood } from './hunting.js?v=0.10.0';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.10.0';
 
 const isPassable = canEnter;
 
@@ -136,6 +136,46 @@ function stepAwayFrom(state, m, fx, fy) {
 const posOf = (state, t) => (t === PLAYER ? [state.player.x, state.player.y] : [t.x, t.y]);
 
 // Attack (if next to it) or close in on a target: the player or another monster.
+// Homes (floor-homes.js): a monster that runs goes home instead of just away.
+const atHome = (m) => m.home && distanceTo(m, m.home.x, m.home.y) <= m.home.radius;
+
+// Running from (fx, fy). Returns 'home' when it's already home: it holds its ground there.
+function retreat(state, m, fx, fy, threat, events) {
+  if (!m.home) return stepAwayFrom(state, m, fx, fy) ? 'moved' : 'stuck';
+  if (!atHome(m)) {
+    const before = [m.x, m.y];
+    stepToward(state, m, m.home.x, m.home.y);
+    if (m.x !== before[0] || m.y !== before[1]) return 'moved';
+    return stepAwayFrom(state, m, fx, fy) ? 'moved' : 'stuck';
+  }
+  if (!m.regrouping) {
+    m.regrouping = m.home.regroupTurns ?? 4;
+    // Raises the alarm: everyone from its home goes after whatever chased it.
+    let alerted = false;
+    for (const o of state.monsters) {
+      if (o === m || o.hp <= 0 || o.side !== m.side) continue;
+      o.asleep = false;
+      // Hunters come after you; timid ones (rats) just know you're there.
+      if (threat === PLAYER) { o.aware = true; o.lastKnown = m.lastKnown ?? [state.player.x, state.player.y]; } // where it last saw you else if (threat?.id) o.foe = threat.id;
+      alerted = true;
+    }
+    if (alerted) events.push({ type: 'rally', monster: m });
+  }
+  return 'home';
+}
+
+// Regrouping at home: after a few turns it gets its nerve back.
+function regroup(m, events) {
+  if (!m.regrouping || (m.home && !atHome(m))) return;
+  m.regrouping -= 1;
+  if (m.regrouping > 0) return;
+  const shaken = m.broken || m.status?.fear > 0;
+  m.broken = false;
+  m.routed = false;
+  if (m.status?.fear) m.status.fear = 0;
+  if (shaken) events.push({ type: 'regroup', monster: m });
+}
+
 function engage(state, m, def, vision, rng, target, playerDist, sees, events) {
   if (target !== PLAYER) {
     if (distanceTo(m, target.x, target.y) === 1) events.push({ type: 'maul', monster: m, target });
@@ -166,6 +206,7 @@ export function runMonsterTurn(state, m, vision, def, rng) {
   const events = [];
   if (m.cooldown > 0) m.cooldown -= 1;
   tickStatus(m);
+  regroup(m, events);
   if (m.held > 0) {
     m.held -= 1;
     if (m.held === 0) tearFree(state, m.x, m.y);
@@ -224,8 +265,10 @@ export function runMonsterTurn(state, m, vision, def, rng) {
   // 1. Fear (a status, or a leader's death): run from the nearest thing it can see.
   if (m.status?.fear > 0) {
     const near = seen.filter(({ d }) => d <= ranges.fleeRadius).sort((a, b) => a.d - b.d)[0];
-    if (near) stepAwayFrom(state, m, ...posOf(state, near.c));
-    else randomStep(state, m, rng);
+    if (near) {
+      if (retreat(state, m, ...posOf(state, near.c), near.c, events) === 'home' && near.d === 1) return engage(state, m, def, vision, rng, near.c, dist, sees, events);
+    } else if (m.home && !atHome(m)) stepToward(state, m, m.home.x, m.home.y);
+    else if (!m.home) randomStep(state, m, rng);
     return events;
   }
 
@@ -253,15 +296,24 @@ export function runMonsterTurn(state, m, vision, def, rng) {
       .sort((a, b) => a.d - b.d)[0];
     if (threat) {
       if (!m.routed) { m.routed = true; events.push({ type: 'flee', monster: m, from: [m.x, m.y] }); }
-      if (!stepAwayFrom(state, m, ...posOf(state, threat.c)) && threat.d === 1) return engage(state, m, def, vision, rng, threat.c, dist, sees, events);
+      if (retreat(state, m, ...posOf(state, threat.c), threat.c, events) !== 'moved' && threat.d === 1) return engage(state, m, def, vision, rng, threat.c, dist, sees, events);
       return events;
     }
+    // Out of sight: it keeps going home and won't come back for more until it has regrouped.
+    if (m.home && !atHome(m)) stepToward(state, m, m.home.x, m.home.y);
+    else if (m.home) retreat(state, m, m.x, m.y, m.aware ? PLAYER : null, events);
+    else m.regrouping ||= ranges.regroupTurns ?? 5; // homeless: lies low where it is
+    return events;
   }
 
   // 4–6. Stances toward everything it notices.
   const stanceOf = (c) => (c === PLAYER ? towardYou : m.foe === c.id ? 'hunts' : stanceToward(state, m, c));
   const flee = seen.filter(({ c, d }) => stanceOf(c) === 'flees' && d <= ranges.fleeRadius).sort((a, b) => a.d - b.d)[0];
-  if (flee) { stepAwayFrom(state, m, ...posOf(state, flee.c)); return events; }
+  if (flee) {
+    // Cornered at home (a rat in its nest), it bites back.
+    if (retreat(state, m, ...posOf(state, flee.c), flee.c, events) === 'home' && flee.d === 1) return engage(state, m, def, vision, rng, flee.c, dist, sees, events);
+    return events;
+  }
   const avoid = seen.filter(({ c, d }) => stanceOf(c) === 'avoids' && d <= ranges.avoidRadius).sort((a, b) => a.d - b.d)[0];
   if (avoid) { stepAwayFrom(state, m, ...posOf(state, avoid.c)); return events; }
 
@@ -302,7 +354,8 @@ export function runMonsterTurn(state, m, vision, def, rng) {
   }
   m.intent = null;
 
-  // Idle: light-averse creatures drift out of the light; scavengers wander, sniffing.
+  // Idle: homebodies drift back home; light-averse creatures drift out of the light; scavengers wander, sniffing.
+  if (m.home && !atHome(m)) { stepToward(state, m, m.home.x, m.home.y); return events; }
   if (def.light === 'averse' && brightnessAt(state, m.x, m.y) > 0.3) stepAwayFromLight(state, m, rng);
   else if (def.eatsCorpses === 'always') randomStep(state, m, rng);
   return events;

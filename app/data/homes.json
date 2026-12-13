@@ -1,0 +1,171 @@
+{
+  "_note": "Monster homes (docs/creatures.md §3e). Members of one home share a side: they defend each other and never hunt, flee from or eat each other. A member that breaks (morale, fear, rout) or flees runs home instead of just away; at home it holds its ground (fights if cornered), raises the alarm so its homemates come after the threat, and regroups after regroupTurns. Idle members stay within the home's radius. Loners (Gloomcrawler, oozes, mimics) have no home. Numbers are Claude's starting values.",
+  "types": {
+    "goblin-camp": {
+      "name": "goblin camp",
+      "minFloor": 1,
+      "radius": 3,
+      "minOpen": 18,
+      "regroupTurns": 5,
+      "replacesGroups": 2,
+      "centre": "campfire",
+      "members": [
+        {
+          "id": "goblin",
+          "count": [
+            2,
+            3
+          ]
+        },
+        {
+          "id": "goblin-torchbearer",
+          "count": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "goblin-slinger",
+          "count": [
+            0,
+            1
+          ],
+          "minFloor": 2
+        }
+      ],
+      "chest": {
+        "chance": 0.6
+      }
+    },
+    "rat-nest": {
+      "name": "rat nest",
+      "minFloor": 1,
+      "radius": 2,
+      "minOpen": 7,
+      "prefersNook": true,
+      "regroupTurns": 4,
+      "replacesGroups": 1,
+      "centre": "nest",
+      "spread": {
+        "terrain": "nest",
+        "tiles": [
+          1,
+          3
+        ]
+      },
+      "members": [
+        {
+          "id": "rat",
+          "count": [
+            3,
+            5
+          ]
+        },
+        {
+          "id": "giant-rat",
+          "count": [
+            1,
+            2
+          ]
+        }
+      ],
+      "gold": {
+        "chance": 0.5,
+        "amount": [
+          5,
+          15
+        ]
+      }
+    },
+    "bat-roost": {
+      "name": "bat roost",
+      "minFloor": 1,
+      "radius": 2,
+      "minOpen": 7,
+      "darkOnly": true,
+      "regroupTurns": 3,
+      "replacesGroups": 1,
+      "members": [
+        {
+          "id": "bat",
+          "count": [
+            3,
+            5
+          ]
+        }
+      ]
+    },
+    "spider-lair": {
+      "name": "spider lair",
+      "minFloor": 1,
+      "radius": 2,
+      "minOpen": 8,
+      "regroupTurns": 4,
+      "replacesGroups": 1,
+      "spread": {
+        "terrain": "web",
+        "tiles": [
+          3,
+          5
+        ]
+      },
+      "members": [
+        {
+          "id": "giant-spider",
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "giant-spider",
+          "count": [
+            0,
+            1
+          ],
+          "minFloor": 3
+        }
+      ],
+      "bodies": {
+        "count": [
+          1,
+          2
+        ],
+        "types": [
+          "giant-rat",
+          "bat",
+          "goblin"
+        ]
+      }
+    },
+    "bear-den": {
+      "name": "bear den",
+      "minFloor": 2,
+      "radius": 2,
+      "minOpen": 7,
+      "prefersNook": true,
+      "regroupTurns": 6,
+      "replacesGroups": 1,
+      "members": [
+        {
+          "id": "bear",
+          "count": [
+            1,
+            1
+          ],
+          "asleep": true
+        }
+      ],
+      "bodies": {
+        "count": [
+          1,
+          2
+        ],
+        "types": [
+          "goblin",
+          "giant-rat"
+        ]
+      }
+    }
+  }
+}

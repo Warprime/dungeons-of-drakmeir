@@ -125,6 +125,17 @@
       "glyph": "_",
       "color": "#907040",
       "memoryColor": "#30281a"
+    },
+    "campfire": {
+      "glyph": "&",
+      "color": "#ff9a40",
+      "memoryColor": "#4a3220"
+    },
+    "nest": {
+      "glyph": ";",
+      "color": "#c8b898",
+      "memoryColor": "#38332a",
+      "_note": "Bone-and-junk pile (not %, which is oil)."
     }
   },
   "actors": {
