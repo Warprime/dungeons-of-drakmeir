@@ -5,13 +5,13 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.12.0';
-import { findPath } from './pathing.js?v=0.12.0';
-import { canEnter, isDangerous } from './movement.js?v=0.12.0';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.12.0';
-import { trapAt } from './traps.js?v=0.12.0';
-import { feed, findFood } from './hunting.js?v=0.12.0';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.12.0';
+import { key, DIRS_8, getCell } from './grid.js?v=0.12.1';
+import { findPath } from './pathing.js?v=0.12.1';
+import { canEnter, isDangerous } from './movement.js?v=0.12.1';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.12.1';
+import { trapAt } from './traps.js?v=0.12.1';
+import { feed, findFood } from './hunting.js?v=0.12.1';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.12.1';
 
 const isPassable = canEnter;
 
@@ -136,6 +136,13 @@ function stepAwayFrom(state, m, fx, fy) {
 const posOf = (state, t) => (t === PLAYER ? [state.player.x, state.player.y] : [t.x, t.y]);
 
 // Attack (if next to it) or close in on a target: the player or another monster.
+// Courage: counts its own kind nearby (itself included).
+function braveEnough(state, m, c) {
+  let n = 0;
+  for (const o of state.monsters) if (o.hp > 0 && c.kinds.includes(o.type) && distanceTo(m, o.x, o.y) <= c.radius) n++;
+  return n >= c.atLeast;
+}
+
 // Homes (floor-homes.js): a monster that runs goes home instead of just away.
 const atHome = (m) => m.home && distanceTo(m, m.home.x, m.home.y) <= m.home.radius;
 
@@ -246,7 +253,9 @@ export function runMonsterTurn(state, m, vision, def, rng) {
   const sees = vision.canSee(m.x, m.y, player.x, player.y, player.detection)
     || (m.room && inRoom(m.room, player.x, player.y))
     || (m.darkVision && dist <= m.darkVision.radius && vision.canSee(m.x, m.y, player.x, player.y, m.darkVision.radius));
-  const towardYou = m.foe === PLAYER ? 'hunts' : stanceToward(state, m, PLAYER);
+  // Safety in numbers (rats): brave in a pack, timid alone, whatever happened before.
+  const brave = def.courage ? braveEnough(state, m, def.courage) : null;
+  const towardYou = brave !== null ? (brave ? 'hunts' : 'flees') : m.foe === PLAYER ? 'hunts' : stanceToward(state, m, PLAYER);
   if (sees && isHostile(towardYou)) {
     if (!m.aware && towardYou !== 'attacksAdjacent') events.push({ type: 'notice', monster: m });
     m.aware = true;
@@ -310,6 +319,8 @@ export function runMonsterTurn(state, m, vision, def, rng) {
   const stanceOf = (c) => (c === PLAYER ? towardYou : m.foe === c.id ? 'hunts' : stanceToward(state, m, c));
   const flee = seen.filter(({ c, d }) => stanceOf(c) === 'flees' && d <= ranges.fleeRadius).sort((a, b) => a.d - b.d)[0];
   if (flee) {
+    // Too few rats: it runs, even away from its nest (Eric).
+    if (flee.c === PLAYER && brave === false) { stepAwayFrom(state, m, ...posOf(state, flee.c)); return events; }
     // Cornered at home (a rat in its nest), it bites back.
     if (retreat(state, m, ...posOf(state, flee.c), flee.c, events) === 'home' && flee.d === 1) return engage(state, m, def, vision, rng, flee.c, dist, sees, events);
     return events;

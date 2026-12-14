@@ -32,7 +32,17 @@
       "turns": 2,
       "healPerTurn": 0
     },
-    "_note": "Ambient vermin (Eric): flees everything, nibbles bodies. Under a Rat King it fights."
+    "_note": "Ambient vermin (Eric): flees everything, nibbles bodies. Under a Rat King it fights.",
+    "courage": {
+      "kinds": [
+        "rat",
+        "giant-rat",
+        "rat-king"
+      ],
+      "atLeast": 3,
+      "radius": 3,
+      "_note": "Safety in numbers (Eric): with at least atLeast rats (itself included) within radius, it hunts you; with fewer it flees, even from its nest."
+    }
   },
   {
     "id": "giant-rat",

@@ -88,8 +88,9 @@
     "_note": "Raised from 2 so 32x32 art stays crisp on 3x phone screens."
   },
   "inventory": {
-    "backpackSize": 12,
-    "autoPickup": true
+    "backpackSize": 6,
+    "autoPickup": true,
+    "_note": "6 slots (Eric 2026-12-13); Pack Mule +2 per rank."
   },
   "gold": {
     "pilesPerFloor": [
@@ -184,7 +185,7 @@
     "defaultMode": "daily",
     "_versionNote": "v2 (game 0.12.0): codes carry XP and perks."
   },
-  "version": "0.12.0",
+  "version": "0.12.1",
   "settings": {
     "_note": "Player options in the ☰ menu. Saved on the device when it can be.",
     "storageKey": "drakmeir.settings",

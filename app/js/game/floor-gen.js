@@ -1,16 +1,16 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.12.0';
-import RotRNG from '../../vendor/rot/rng.js?v=0.12.0';
-import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.12.0';
-import { placeFeatures } from './floor-features.js?v=0.12.0';
-import { placeLoot } from './loot.js?v=0.12.0';
-import { placeMonsters, buildLair } from './floor-monsters.js?v=0.12.0';
-import { placeTraps } from './floor-traps.js?v=0.12.0';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.12.0';
-import { placeChests } from './floor-chests.js?v=0.12.0';
-import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.12.0';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.12.1';
+import RotRNG from '../../vendor/rot/rng.js?v=0.12.1';
+import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.12.1';
+import { placeFeatures } from './floor-features.js?v=0.12.1';
+import { placeLoot } from './loot.js?v=0.12.1';
+import { placeMonsters, buildLair } from './floor-monsters.js?v=0.12.1';
+import { placeTraps } from './floor-traps.js?v=0.12.1';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.12.1';
+import { placeChests } from './floor-chests.js?v=0.12.1';
+import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.12.1';
 
 const MAX_ATTEMPTS = 20;
 
@@ -24,7 +24,30 @@ function buildCave(width, height, gen) {
     const edge = x === 0 || y === 0 || x === width - 1 || y === height - 1;
     setCell(grid, x, y, value === 0 && !edge ? 'floor' : 'wall');
   }, 0);
+  keepLargestArea(grid);
   return grid;
+}
+
+// The cave generator can join areas through the outer edge, which then becomes wall,
+// sealing some areas off (a 6-tile floor 1 was possible). Keep only the biggest connected area.
+function keepLargestArea(grid) {
+  const isFloor = (x, y) => getCell(grid, x, y) === 'floor';
+  const seen = new Set();
+  let best = null;
+  const areas = [];
+  for (let y = 0; y < grid.height; y++) {
+    for (let x = 0; x < grid.width; x++) {
+      if (!isFloor(x, y) || seen.has(key(x, y))) continue;
+      const area = floodDistances(grid, x, y, isFloor);
+      for (const k of area.keys()) seen.add(k);
+      areas.push(area);
+      if (!best || area.size > best.size) best = area;
+    }
+  }
+  for (const area of areas) {
+    if (area === best) continue;
+    for (const k of area.keys()) { const [x, y] = k.split(',').map(Number); setCell(grid, x, y, 'wall'); }
+  }
 }
 
 function floorCells(grid) {
