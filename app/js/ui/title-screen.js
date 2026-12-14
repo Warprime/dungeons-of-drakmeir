@@ -7,9 +7,10 @@
 //   onStart({ preset, mode }), onContinue(), onCode(code) -> Promise<{ ok, error }>
 // }
 
-import { EventBus } from '../core/event-bus.js?v=0.17.1';
-import { format } from '../util/format.js?v=0.17.1';
-import { unlockAudio, playBlip } from '../core/audio.js?v=0.17.1';
+import { EventBus } from '../core/event-bus.js?v=0.17.2';
+import { format } from '../util/format.js?v=0.17.2';
+import { BUILD, isStale } from '../core/build.js?v=0.17.2';
+import { unlockAudio, playBlip } from '../core/audio.js?v=0.17.2';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -108,7 +109,9 @@ export function showTitleScreen(root, state, options) {
     begin(() => {});
   });
   codeBox.append(el('summary', null, t.codeToggle), area, load, error);
-  screen.append(codeBox, el('p', 'version', format(t.version, { version: config.version })));
+  // The running code's version (not the data's): an old cached build can't pass for the new one.
+  screen.append(codeBox, el('p', 'version', format(t.version, { version: BUILD })));
+  if (isStale(config.version)) screen.prepend(el('p', 'stale-banner', format(t.staleBuild, { running: BUILD, latest: config.version })));
 
   if (state.platform.host === 'local') {
     const report = el('pre', 'boot-report', reportLines(state).join('\n'));

@@ -380,7 +380,8 @@
     "codeInvalid": "That code isn't valid. Check that it was copied in full.",
     "codeVersion": "That code is from an older version of the game and can't be loaded.",
     "codeDungeon": "That code is for a dungeon that isn't available right now.",
-    "version": "v{version}"
+    "version": "v{version}",
+    "staleBuild": "Out of date: you're running v{running}, the latest is v{latest}. Reload the page to update. (An installed copy needs reinstalling.)"
   },
   "menu": {
     "button": "☰",

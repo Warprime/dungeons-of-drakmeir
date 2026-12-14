@@ -200,6 +200,7 @@ html, body {
 }
 .code-error { color: #ff6b5a; min-height: 1em; margin: 4px 0 0; }
 .version { color: var(--dim); font-size: 0.7rem; margin-top: 1rem; }
+.stale-banner { background: #5a1e1e; color: #ffd0c0; border: 1px solid #c05040; border-radius: 6px; padding: 0.5rem 0.75rem; font-size: 0.85rem; margin: 0 0 0.75rem; text-align: center; }
 .menu-panel {
   position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; gap: 10px;
   padding: 12px; background: rgba(11, 10, 15, 0.97); overflow-y: auto;
