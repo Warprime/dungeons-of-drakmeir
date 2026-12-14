@@ -1,10 +1,10 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.3';
-import { getSettings } from '../core/settings.js?v=0.18.3';
-import { getCell, key } from '../game/grid.js?v=0.18.3';
-import { createSprites } from './sprites.js?v=0.18.3';
+import { EventBus } from '../core/event-bus.js?v=0.18.4';
+import { getSettings } from '../core/settings.js?v=0.18.4';
+import { getCell, key } from '../game/grid.js?v=0.18.4';
+import { createSprites } from './sprites.js?v=0.18.4';
 
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig) {
   const gasDots = (d) => (d >= gasConfig.toxicDensity ? 3 : d >= gasConfig.igniteDensity ? 2 : 1);
@@ -463,7 +463,23 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     }
     const spr = spriteId && spritesOn() ? sprites.actor(spriteId) : null;
     if (spr) {
-      sprites.drawShaded(ctx, spr, camera.originX + dx * tile, camera.originY + dy * tile, tile, tile,
+      // Creatures stand up out of their square (sprites.json actorLook): bigger, feet near the
+      // bottom of the tile, with a soft shadow under them.
+      const look2 = spriteData.actorLook ?? {};
+      const size = tile * (look2.scale ?? 1);
+      const left = camera.originX + dx * tile;
+      const top = camera.originY + dy * tile;
+      const sh = look2.shadow;
+      if (sh) {
+        ctx.save();
+        ctx.globalAlpha = sh.alpha * lit;
+        ctx.fillStyle = '#000';
+        ctx.beginPath();
+        ctx.ellipse(left + tile / 2, top + tile * sh.y, tile * sh.width / 2, tile * sh.height / 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      sprites.drawShaded(ctx, spr, left + (tile - size) / 2, top + tile - size + tile * (look2.footOffset ?? 0), size, size,
         lit, cell?.rgb, cell ? visuals.light.actorTintStrength * 0.5 : 0, dpr);
       return;
     }
@@ -586,7 +602,11 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     for (const g of state.groundLights) {
       if (state.visible.has(key(g.x, g.y))) drawLit(visuals.groundLights[g.source], g.x, g.y);
     }
-    for (const m of state.monsters) {
+    // Back to front (by row), so a taller sprite in front overlaps the one behind it; the hero
+    // is drawn in its row too.
+    const order = [...state.monsters, null].sort((a, b) => (a ? a.y : state.player.y) - (b ? b.y : state.player.y));
+    for (const m of order) {
+      if (m === null) { drawPlayer(); continue; }
       if (m.hidden) continue; // Glass Ooze in poor light
       const size = m.size ?? 1;
       const seen = size > 1
@@ -604,6 +624,9 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       if (m.held > 0 && isVisibleTile(m.x, m.y)) drawHeld(m.heldBy, dx, dy);
       if (m.groggy?.mark) drawMark(m.groggy.mark, dx, dy);
     }
+  }
+
+  function drawPlayer() {
     const [px, py] = displayPos('player', state.player.x, state.player.y);
     drawLit(visuals.actors.player, state.player.x, state.player.y, 1, px, py, 'player');
     if (state.player.held > 0) drawHeld(state.player.heldBy, px, py);

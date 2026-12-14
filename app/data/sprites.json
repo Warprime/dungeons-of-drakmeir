@@ -3,13 +3,13 @@
   "enabled": true,
   "memoryDarkness": 0.78,
   "sheets": {
-    "terrain": {
-      "file": "assets/sprites/terrain.png",
-      "cell": 64,
-      "spacing": 0
-    },
     "actors": {
       "file": "assets/sprites/actors.png",
+      "cell": 96,
+      "spacing": 0
+    },
+    "terrain": {
+      "file": "assets/sprites/terrain.png",
       "cell": 64,
       "spacing": 0
     }
@@ -220,5 +220,16 @@
   "_glyphNote": "Terrain without its own sprite (webs, stairs, scorched floor) is drawn as its glyph on top of a floor sprite.",
   "_enabledNote": "true: the ☰ menu offers Display: ASCII / Sprites (default ASCII, config.settings), and the art ships but only downloads when a player picks Sprites. false: no option, art left out of the zip.",
   "_bannerNote": "Goblin camp banners from Eric's monster_camp_01/02 sheets (goblin face, crossed knives, crossed axes, skull and axe, red axe). Other tribes (gnolls: campA 3,0; ratmen: campA 0,1 / campB 3,2; lizardfolk: campA 3,2 / campB 3,3) get their own banner terrain when they arrive.",
-  "items": {}
+  "items": {},
+  "actorLook": {
+    "scale": 1.4,
+    "footOffset": 0.06,
+    "shadow": {
+      "alpha": 0.5,
+      "width": 0.76,
+      "height": 0.3,
+      "y": 0.83
+    },
+    "_note": "Eric 2026-12-14 (mockup panel 3): creatures and the hero drawn 1.4x the tile, standing up out of their square, feet 0.06 tile below its bottom edge, with a soft shadow (width/height/y in tiles). A 1px outline was tried and left out."
+  }
 }

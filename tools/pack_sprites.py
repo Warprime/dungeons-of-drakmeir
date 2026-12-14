@@ -20,6 +20,7 @@ APP = os.path.join(ROOT, "app")
 OUT = os.path.join(APP, "assets", "sprites")
 DATA = os.path.join(APP, "data")
 CELL = 64          # pixels per sprite in the game's sheets (a phone tile is at most 64 real pixels)
+CELLS = {"actors": 96, "terrain": 64, "items": 64}  # creatures are drawn 1.4x a tile (sprites.json actorLook), so ~90px
 COLS = 8           # sprites per row in a packed sheet
 GROUPS = {"heroes": "actors", "monsters": "actors", "items": "items", "terrain": "terrain"}
 SOLID_OK = {"terrain"}  # terrain tiles may fill their square
@@ -56,10 +57,10 @@ def read_assign():
         out[game] = image.removesuffix(".png")
     return out
 
-def check(folder, name, im):
+def check(folder, name, im, cell=CELL):
     w, h = im.size
     if w != h: warnings.append(f"{folder}/{name}.png is {w}x{h}, not square (it will be padded)")
-    if max(w, h) < CELL // 2: warnings.append(f"{folder}/{name}.png is only {w}x{h}; it will look blurry")
+    if max(w, h) < cell // 2: warnings.append(f"{folder}/{name}.png is only {w}x{h}; it will look blurry")
     if folder not in SOLID_OK:
         a = im.getchannel("A")
         corners = [a.getpixel(p) for p in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1))]
@@ -68,15 +69,15 @@ def check(folder, name, im):
             return False
     return True
 
-def to_cell(im):
+def to_cell(im, cell=CELL):
     w, h = im.size
     s = max(w, h)
     if w != h:  # pad: centred, feet on the bottom
         sq = Image.new("RGBA", (s, s))
         sq.alpha_composite(im, ((s - w) // 2, s - h))
         im = sq
-    if s > CELL: return im.resize((CELL, CELL), Image.BOX)        # averages: keeps pixel art clean
-    if s < CELL: return im.resize((CELL, CELL), Image.NEAREST)    # whole pixels, no blur
+    if s > cell: return im.resize((cell, cell), Image.BOX)        # averages: keeps pixel art clean
+    if s < cell: return im.resize((cell, cell), Image.NEAREST)    # whole pixels, no blur
     return im
 
 def main():
@@ -112,9 +113,9 @@ def main():
             refs = []
             for var, folder, f in sorted(by_base[image]):
                 im = Image.open(os.path.join(ART, folder, f)).convert("RGBA")
-                if not check(folder, f[:-4], im): continue
+                if not check(folder, f[:-4], im, CELLS[group]): continue
                 refs.append(len(cells))
-                cells.append(to_cell(im))
+                cells.append(to_cell(im, CELLS[group]))
             used_images.add((group, image))
             if refs: maps[group][game] = refs
         for base in by_base:
@@ -122,8 +123,9 @@ def main():
                 warnings.append(f"{group}: '{base}' isn't a game name and isn't in assign.txt, so nothing uses it")
         if not cells: continue
         rows = (len(cells) + COLS - 1) // COLS
-        sheet = Image.new("RGBA", (COLS * CELL, rows * CELL))
-        for i, c in enumerate(cells): sheet.paste(c, ((i % COLS) * CELL, (i // COLS) * CELL))
+        C = CELLS[group]
+        sheet = Image.new("RGBA", (COLS * C, rows * C))
+        for i, c in enumerate(cells): sheet.paste(c, ((i % COLS) * C, (i // COLS) * C))
         sheets[group] = sheet
     for game, image in assign.items():
         if not any(game in known[g] for g in known): errors.append(f"assign.txt: '{game}' isn't a game name")
@@ -139,7 +141,7 @@ def main():
     data["sheets"] = {}
     for group, sheet in sheets.items():
         sheet.save(os.path.join(OUT, f"{group}.png"), optimize=True)
-        data["sheets"][group] = {"file": f"assets/sprites/{group}.png", "cell": CELL, "spacing": 0}
+        data["sheets"][group] = {"file": f"assets/sprites/{group}.png", "cell": CELLS[group], "spacing": 0}
     ref = lambda group, i: {"sheet": group, "col": i % COLS, "row": i // COLS}
     data["actors"] = {g: ref("actors", r[0]) for g, r in maps["actors"].items()}
     data["terrain"] = {g: [ref("terrain", i) for i in r] for g, r in maps["terrain"].items()}

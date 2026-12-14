@@ -17,7 +17,8 @@
 ## Rules (the tool checks them)
 - PNG, transparent background (terrain may be solid). A solid background stops the build.
 - Square (otherwise padded: centred, feet at the bottom). 128×128 masters for creatures.
-- The game uses **64px cells** (a phone tile is at most 64 real pixels): bigger images are averaged down, smaller ones scaled up by whole pixels.
+- **Creatures and the hero** are drawn 1.4× a tile, standing up out of their square with a soft shadow (`sprites.json` `actorLook`, Eric 2026-12-14), and are packed at **96px**; drawn back to front by row so the one in front overlaps.
+- Terrain and items use **64px cells** (a phone tile is at most 64 real pixels): bigger images are averaged down, smaller ones scaled up by whole pixels.
 
 ## Updating ("sprites updated")
 1. Stage Eric's `game\` folder from his PC.
