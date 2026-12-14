@@ -1,0 +1,268 @@
+{
+  "_note": "Dungeon stories (docs/concept.md: Story card). A seeded phrase grammar: #symbol# picks from a list, #symbol.cap# capitalises it, {var} is fixed for the whole tale ({dungeon} (the name without 'The', e.g. Black Warren) {town} {kingdom} {war} {boss} {bossTitle} {his}), @name is a fresh villager (Eric's Human names), @place a fresh place name. First draft by Claude for Eric to rewrite. Preview many at once: tools/lore-preview.html.",
+  "clueCount": [
+    2,
+    2
+  ],
+  "places": {
+    "first": [
+      "Harrow",
+      "Ash",
+      "Grey",
+      "Cold",
+      "Raven",
+      "Thorn",
+      "Stone",
+      "Mill",
+      "Wolf",
+      "Brack",
+      "Fen",
+      "Gallow",
+      "Black",
+      "Elder",
+      "Hollow",
+      "Crow",
+      "Salt",
+      "Marrow",
+      "Wick",
+      "Dun"
+    ],
+    "second": [
+      "mere",
+      "ford",
+      "wick",
+      "holt",
+      "stead",
+      "by",
+      "ton",
+      "moor",
+      "dale",
+      "crag",
+      "barrow",
+      "fell",
+      "well",
+      "hythe",
+      "combe"
+    ]
+  },
+  "symbols": {
+    "kingdomName": [
+      "the Kingdom of #realm#",
+      "old #realm#",
+      "the #realm# Marches",
+      "the Ashen Crown",
+      "the Free Holds of #realm#",
+      "the Last Kingdom of #realm#"
+    ],
+    "realm": [
+      "Varn",
+      "Esk",
+      "Mordrel",
+      "Caldmere",
+      "Thrane",
+      "Hollin",
+      "Vesk",
+      "Aldermark",
+      "Orrin",
+      "Kesh",
+      "Velmoor",
+      "Dray"
+    ],
+    "war": [
+      "the Goblin Wars",
+      "the War of Three Crowns",
+      "the Long Winter War",
+      "the Burning of {town}",
+      "the Siege of @place",
+      "the Rebellion of the Hill Lords",
+      "the War of Broken Oaths",
+      "the Night of Ash"
+    ],
+    "age": [
+      "Three hundred years ago",
+      "Long before the old king's road was cut",
+      "In the days of {kingdom}",
+      "Before anyone in {town} can remember",
+      "Nine generations back",
+      "When {kingdom} still had a king"
+    ],
+    "diggers": [
+      "the miners of {town}",
+      "dwarven prospectors",
+      "convicts in the chains of {kingdom}",
+      "a company of silver-diggers out of {town}",
+      "the monks of @place",
+      "fortune-hunters from every corner of the realm"
+    ],
+    "ore": [
+      "silver",
+      "iron",
+      "black salt",
+      "coal",
+      "a seam of moonstone that was never found",
+      "gold, or so the stories go",
+      "bloodstone"
+    ],
+    "downfall": [
+      "the tunnels began to answer back",
+      "the deep shafts flooded in a single night",
+      "the lamps started going out one by one",
+      "a whole shift went down and never came up",
+      "the rock began to bleed",
+      "the digging went one level too deep",
+      "the canaries stopped singing and the men didn't listen"
+    ],
+    "aftermath": [
+      "No one has worked the deep shafts since, and the crew lists still hang in the chapel at {town}, every name crossed out.",
+      "The entrance was boarded up, and the boards were found torn out the next spring. From the inside.",
+      "{town} grew up around the old spoil heaps, and learned to bolt its doors at night.",
+      "The company's ledgers simply stop.",
+      "The survivors never went back, and never said why.",
+      "{town} still rings its bell for the lost every winter."
+    ],
+    "defenders": [
+      "the last soldiers of {kingdom}",
+      "the Grey Company",
+      "the miners of {town}, armed with picks",
+      "a band of deserters",
+      "the Iron Wardens of {kingdom}"
+    ],
+    "duration": [
+      "forty days",
+      "a whole winter",
+      "three bloody weeks",
+      "a year and a day"
+    ],
+    "battleEnd": [
+      "When the siege broke, nobody came out.",
+      "The victors sealed the entrance behind them and never spoke of what they saw.",
+      "Their bones are still down there. Some say they're still standing guard.",
+      "Only one came back, and he never spoke again.",
+      "The war ended. The killing in the tunnels didn't."
+    ],
+    "rumor": [
+      "Children dare each other to touch the entrance stones.",
+      "@name the shepherd swears the cave breathes on cold mornings.",
+      "Travellers say you can hear digging, deep down, when the wind drops.",
+      "Some say there's still silver below. Some say that's what the dark wants you to think.",
+      "Nothing grows within a stone's throw of the entrance.",
+      "Old @name keeps a lantern burning in her window, facing the hill, and won't say why."
+    ],
+    "person": [
+      "old @name",
+      "@name the shepherd",
+      "@name the woodcutter",
+      "the widow @name",
+      "@name the tinker",
+      "a trapper called @name",
+      "@name, the miller's boy"
+    ]
+  },
+  "dungeons": {
+    "black-warren": {
+      "history": [
+        "#age#, #diggers# dug into these hills for #ore#, until #downfall#. #aftermath#",
+        "During {war}, #defenders# held these tunnels for #duration#. #battleEnd# #rumor#",
+        "The {dungeon} was old when {kingdom} was young. Later, #diggers# widened it, looking for #ore#, until #downfall#. #rumor#",
+        "Nobody built the {dungeon}. It was simply there, black and wet, when the first settlers came to {town}. #age#, #diggers# went in after #ore#. #aftermath#"
+      ]
+    },
+    "default": {
+      "history": [
+        "#age#, #diggers# came here for #ore#, until #downfall#. #aftermath#"
+      ]
+    }
+  },
+  "threatOpen": [
+    "Lately the stories have turned darker.",
+    "Nobody goes near the {dungeon} anymore.",
+    "Things have been coming up out of the dark.",
+    "This year the rumours are worse than ever.",
+    "In {town}, they've started bolting their doors at noon."
+  ],
+  "clues": {
+    "rat": [
+      "#person.cap# keeps losing grain, and the cats won't go near the cellar.",
+      "There's scratching in the walls of every house nearest the hill.",
+      "The spoil heaps crawl with rats at dusk, more every week."
+    ],
+    "giant-rat": [
+      "Rats the size of dogs have been seen at the spoil heaps.",
+      "#person.cap# lost a calf to something with long yellow teeth.",
+      "Something gnawed straight through the door of the chapel."
+    ],
+    "rat-king": [
+      "Some swear they've seen a knot of rats moving as one, with something at its heart."
+    ],
+    "bat": [
+      "At dusk the entrance spills out bats by the thousand.",
+      "The bats have stopped coming out at night. Something has made them afraid to leave."
+    ],
+    "goblin": [
+      "Shepherds see torchlight moving below the north crag.",
+      "#person.cap# found a snare in the woods, crude and cruel, baited with a dead crow.",
+      "On still nights there are drums."
+    ],
+    "goblin-torchbearer": [
+      "Lights move in the hills where no one should be.",
+      "Someone has been stealing lamp oil from {town}."
+    ],
+    "goblin-slinger": [
+      "A woodcutter came home with a broken head from a stone out of nowhere.",
+      "Every window in the old mine office has been put out with stones."
+    ],
+    "giant-spider": [
+      "#person.cap# came back with silk in their hair and won't speak of it.",
+      "A dog was found by the entrance, wrapped tight in grey thread.",
+      "The old shafts are hung with webs as thick as rope."
+    ],
+    "bear": [
+      "Hunters find claw marks on the trees higher than a man can reach.",
+      "Something big sleeps in there. You can hear it breathing from the entrance."
+    ]
+  },
+  "bossStyle": {
+    "_note": "known = a creature people understand (trolls, goblin warlords, bears): named openly. monstrous = something unnatural (horrors, slimes, insects): vague, with a nickname.",
+    "byFaction": {
+      "giants": "known",
+      "beastkin": "known",
+      "beasts": "known",
+      "vermin": "known",
+      "insects": "monstrous",
+      "horrors": "monstrous",
+      "slimes": "monstrous"
+    },
+    "default": "known"
+  },
+  "pronouns": {
+    "troll": {
+      "he": "he",
+      "him": "him",
+      "his": "his"
+    },
+    "default": {
+      "he": "it",
+      "him": "it",
+      "his": "its"
+    }
+  },
+  "bossLines": {
+    "known": [
+      "After {war}, the {bossTitle}, {boss}, made this place {his} home. None dare get too close.",
+      "Everyone in {town} knows the name {boss}, {bossTitle}. Nobody who has met {his} gaze has come back to say it.",
+      "The deep belongs to {boss} now, the {bossTitle}, and {his} servants pay no taxes to {kingdom}."
+    ],
+    "monstrous": [
+      "Something horrible shifts in the dark. None know its true name, but {town} has begun calling it {boss}, the {bossTitle}.",
+      "Whatever waits at the bottom has no name. The children of {town} call it {boss}, and won't say it after dark.",
+      "There is something down there that should not be. The few who glimpsed it call it {boss}."
+    ]
+  },
+  "bossHints": {
+    "troll": [
+      "They say {his} wounds close before your eyes, unless you put {his} flesh to the flame.",
+      "Cut {him} and {he} heals. Burn {him} and {he} remembers.",
+      "Keep at {him}, the old soldiers say. Give {him} a moment's rest and {he} will knit back whole."
+    ]
+  }
+}

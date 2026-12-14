@@ -277,3 +277,17 @@ html, body {
 .pack-backpack button { text-transform: none; letter-spacing: 0; min-height: 28px; }
 .name.magic, .quick-menu .magic { color: #5aa2ff; }
 .death .report-button { flex: 0; min-height: 34px; font-size: 12px; color: var(--dim); }
+
+/* Dungeon story card (before floor 1, and from the menu) */
+.lore {
+  position: absolute; inset: 0; z-index: 8; display: flex; flex-direction: column; gap: 4px; overflow-y: auto;
+  padding: 10px 14px 10px; background: radial-gradient(circle at 50% 20%, rgba(38, 30, 20, 0.98), rgba(11, 10, 15, 0.98) 70%);
+}
+.lore h2 { margin: 0 0 2px; text-align: center; color: var(--torch); font-size: 20px; letter-spacing: 0.04em; }
+.lore h3 { margin: 6px 0 0; font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.1em; }
+.lore p { margin: 0; font-size: 12px; line-height: 1.4; max-width: 560px; }
+@media (min-width: 600px) { .lore { justify-content: center; align-items: center; padding: 18px; } .lore p { font-size: 14px; line-height: 1.55; } .lore h3, .lore p { width: 100%; max-width: 560px; } }
+.lore button {
+  align-self: center; margin-top: 8px; min-height: 44px; min-width: 160px; flex-shrink: 0; font: inherit; font-size: 14px; color: var(--ink);
+  background: #1c1a22; border: 1px solid #6a5a2a; border-radius: 8px;
+}

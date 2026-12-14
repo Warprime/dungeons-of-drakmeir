@@ -1,0 +1,79 @@
+// Dungeon stories: a seeded phrase grammar (data/lore.json), so every run gets a short tale
+// (name, history, threat) and a daily seed gives everyone the same one. Nothing is AI-written:
+// every phrase is hand-written data, combined by these rules.
+//
+// Text syntax in lore.json:
+//   #symbol#      a random entry from that list (lists can contain more #symbols#)
+//   #symbol.cap#  the same, with a capital first letter
+//   {var}         a value fixed for the whole tale: {dungeon} {town} {kingdom} {war} {boss} {bossTitle} {he} {him} {his}
+//   @name         a fresh villager's name (Eric's Human names);  @place  a fresh place name
+
+import { createRng, hashString } from '../core/rng.js?v=0.13.0';
+import { generateName } from './names.js?v=0.13.0';
+import { promote } from './promotion.js?v=0.13.0';
+
+const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
+function makeExpander(rng, lore, names, vars) {
+  const human = { id: 'villager', faction: 'villagers' };
+  const humanNames = { ...names, byMonster: { villager: 'human' } };
+  const place = () => {
+    const p = lore.places;
+    return rng.pick(p.first) + rng.pick(p.second);
+  };
+  const expand = (text, depth = 0) => {
+    if (depth > 12) return text;
+    let out = text.replace(/#(\w+)(\.cap)?#/g, (_, sym, c) => {
+      const list = lore.symbols[sym];
+      if (!list?.length) return `[${sym}]`;
+      const picked = expand(rng.pick(list), depth + 1);
+      return c ? cap(picked) : picked;
+    });
+    out = out.replace(/\{(\w+)\}/g, (whole, v) => (v in vars ? vars[v] : whole));
+    out = out.replace(/@name/g, () => generateName(rng, humanNames, human) ?? 'someone');
+    out = out.replace(/@place/g, place);
+    return out;
+  };
+  return { expand, place };
+}
+
+// The boss this seed will have (promotion.js rolls it on the last floor with this same stream).
+function foretellBoss(ctx, dungeon, seed, totalFloors) {
+  const setup = dungeon.boss;
+  const def = ctx.monsters.find((m) => m.id === setup.monster);
+  const dummy = { type: def.id, x: 0, y: 0, boss: true };
+  promote(ctx, dummy, def, setup.tier ?? 'boss', createRng(hashString(`${seed}:promote:${totalFloors}`)));
+  return { def, name: dummy.promo?.name ?? def.name, title: dummy.promo?.title ?? def.name };
+}
+
+// data: { lore, names, monsters, promotions, factions }. Returns { name, history, threat }.
+export function tellTale(data, dungeon, seed, totalFloors) {
+  const lore = data.lore;
+  const d = lore.dungeons[dungeon.id] ?? lore.dungeons.default;
+  const rng = createRng(hashString(`${seed}:lore`));
+  const vars = { dungeon: dungeon.name.replace(/^The /, '') }; // templates write "the {dungeon}"
+  const ex = makeExpander(rng, { ...lore, symbols: { ...lore.symbols, ...(d.symbols ?? {}) } }, data.names, vars);
+  vars.town = ex.place();
+  vars.kingdom = ex.expand('#kingdomName#');
+  vars.war = ex.expand('#war#');
+
+  const boss = foretellBoss({ monsters: data.monsters, names: data.names, promotions: data.promotions, factions: data.factions }, dungeon, seed, totalFloors);
+  const style = lore.bossStyle.byMonster?.[boss.def.id] ?? lore.bossStyle.byFaction?.[boss.def.faction] ?? lore.bossStyle.default;
+  Object.assign(vars, { boss: boss.name, bossTitle: boss.title }, lore.pronouns[boss.def.id] ?? lore.pronouns.default);
+
+  const history = ex.expand(rng.pick(d.history));
+
+  // Clues: rumours about two or three of the dungeon's monsters, picked by how common they are.
+  const pool = dungeon.activeRoster.filter((r) => lore.clues[r.id]).map((r) => ({ id: r.id, weight: r.weight }));
+  const clues = [];
+  const count = rng.range(lore.clueCount);
+  while (clues.length < count && pool.length) {
+    const pick = rng.weighted(pool);
+    pool.splice(pool.indexOf(pick), 1);
+    clues.push(ex.expand(rng.pick(lore.clues[pick.id])));
+  }
+  const bossLines = lore.bossLines[style];
+  const hint = lore.bossHints[boss.def.id] ? ` ${ex.expand(rng.pick(lore.bossHints[boss.def.id]))}` : '';
+  const threat = [ex.expand(rng.pick(lore.threatOpen)), ...clues, ex.expand(rng.pick(bossLines)) + hint].join(' ');
+  return { name: dungeon.name, history, threat };
+}

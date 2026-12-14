@@ -3,10 +3,10 @@
 // Listens: 'menu:toggle', 'run:saved', 'run:starting', 'save:persisted', 'ui:back'.
 // Emits: 'ui:mainMenu', 'overlay:opened/closed', 'modal:changed'.
 
-import { format } from '../util/format.js?v=0.12.8';
-import { copyText } from '../util/copy.js?v=0.12.8';
-import { EventBus } from '../core/event-bus.js?v=0.12.8';
-import { getSettings, setSetting } from '../core/settings.js?v=0.12.8';
+import { format } from '../util/format.js?v=0.13.0';
+import { copyText } from '../util/copy.js?v=0.13.0';
+import { EventBus } from '../core/event-bus.js?v=0.13.0';
+import { getSettings, setSetting } from '../core/settings.js?v=0.13.0';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -94,7 +94,9 @@ export function createMenuScreen(parent, data) {
       report.addEventListener('click', () => EventBus.emit('report:request', (r) => { if (copyText(r)) report.textContent = data.text.report.copied; }));
       seedBox.append(report);
     }
-    panel.replaceChildren(el('h2', null, t.title), resume, save, seedBox, settings, quit);
+    const story = el('button', null, data.text.lore.menuButton);
+    story.addEventListener('click', () => { close(); EventBus.emit('lore:request'); });
+    panel.replaceChildren(el('h2', null, t.title), resume, story, save, seedBox, settings, quit);
   }
 
   function open() {

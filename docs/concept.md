@@ -473,3 +473,13 @@ Built as proposed below, with these details: chests (`&`) are placed 1–2 per f
 | 7+ | Leaderboards, more dungeons, monthly rotation |
 
 Each phase ends with a playtest before the next one starts.
+
+
+## Dungeon stories (v0.13.0, Eric 2026-12-13)
+Before floor 1 of a new run, a card tells the dungeon's story: **Name**, **History** (how old it is, who dug or fought here, what went wrong, a rumour) and **Threat** (two rumours about what lives there now, then the boss). Re-read it from the ☰ menu ("The story").
+- **Not AI-written.** A seeded phrase grammar (`app/js/game/lore.js`) combines hand-written pieces from `app/data/lore.json`. Same story for everyone on a daily seed.
+- **The world is implied** (Eric): made-up kingdoms, wars, villages and villagers are generated each time (villager names from Eric's Impossible Codex Human names; places from two word lists). Solidify later if needed.
+- **The boss is named** — the same boss you'll meet (worked out from the seed). Common creatures are named openly ("After the Goblin Wars, the Troll Chieftain, Garrim Skull-Wrecker, made this place his home. None dare get too close."); monstrous ones stay vague ("None know its true name, but Harrowmere has begun calling it…"). `bossStyle` by faction decides which. Boss-specific hints follow (trolls: fire, and keep hitting).
+- **Rumours are clues**, picked by how common each monster is in the dungeon (rats: scratching in the walls; spiders: silk in someone's hair; goblins: torchlight and drums; bear: claw marks high on the trees).
+- **Writing tool:** `tools/lore-preview.html` (dev only) rolls 12 stories at a time to judge the lists together. All text is Claude's first draft for Eric to rewrite.
+- Also new: floor 1 starts at the entrance (`<`) with daylight in a cone; mimics are always disguised as chests.

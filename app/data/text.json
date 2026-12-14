@@ -427,5 +427,11 @@
   },
   "disguises": {
     "chest": "chest"
+  },
+  "lore": {
+    "history": "History",
+    "threat": "Threat",
+    "enter": "Enter",
+    "menuButton": "The story"
   }
 }

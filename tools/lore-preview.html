@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- Dev tool (never shipped): rolls many dungeon stories at once so the phrase lists in
+     app/data/lore.json can be judged as a whole. Run: python3 tools/serve.py, then open
+     http://localhost:8000/tools/lore-preview.html -->
+<meta charset="utf-8">
+<title>Drakmeir — story preview</title>
+<style>
+  body { background: #0b0a0f; color: #e8dcc0; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; max-width: 760px; margin: 2em auto; padding: 0 1em; }
+  h1 { color: #f0a040; font-size: 18px; } h2 { color: #f0a040; font-size: 15px; margin: 1.6em 0 0.2em; }
+  .label { color: #8a7f6a; } button { font: inherit; padding: 6px 12px; background: #1c1a22; color: #e8dcc0; border: 1px solid #3a3542; border-radius: 6px; }
+</style>
+<h1>Dungeon stories <button id="again">Roll 12 more</button></h1>
+<div id="out"></div>
+<script type="module">
+  import { tellTale } from '../app/js/game/lore.js';
+  const load = (f) => fetch(`../app/data/${f}`).then((r) => r.json());
+  const [lore, names, monsters, promotions, factions, dungeon] = await Promise.all(
+    ['lore.json', 'names.json', 'monsters.json', 'promotions.json', 'factions.json', 'dungeons/black-warren.json'].map(load));
+  const data = { lore, names, monsters, promotions, factions };
+  function roll() {
+    const out = document.getElementById('out');
+    out.replaceChildren();
+    for (let i = 0; i < 12; i++) {
+      const seed = Math.floor(Math.random() * 1e9); // dev tool only: any seed will do
+      const t = tellTale(data, dungeon, seed, 3);
+      out.insertAdjacentHTML('beforeend', `<h2>${t.name} <span class="label">(seed ${seed})</span></h2><p><span class="label">History:</span> ${t.history}</p><p><span class="label">Threat:</span> ${t.threat}</p>`);
+    }
+  }
+  document.getElementById('again').onclick = roll;
+  roll();
+</script>
