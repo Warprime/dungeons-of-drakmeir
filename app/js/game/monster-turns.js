@@ -3,13 +3,13 @@
 // Split out of game.js (v0.16.0). game.js passes its helpers in; state and vision change every
 // floor, so they are fetched fresh each turn.
 
-import { EventBus } from '../core/event-bus.js?v=0.16.0';
-import { getCell, key, chebyshev } from './grid.js?v=0.16.0';
-import { line } from './projectiles.js?v=0.16.0';
-import { isVisible, removeDead } from './creatures.js?v=0.16.0';
-import { runMonsterTurn } from './monster-ai.js?v=0.16.0';
-import { rollDamage, applyArmor } from './combat.js?v=0.16.0';
-import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.16.0';
+import { EventBus } from '../core/event-bus.js?v=0.17.0';
+import { getCell, key, chebyshev } from './grid.js?v=0.17.0';
+import { line } from './projectiles.js?v=0.17.0';
+import { isVisible, removeDead } from './creatures.js?v=0.17.0';
+import { runMonsterTurn } from './monster-ai.js?v=0.17.0';
+import { rollDamage, applyArmor } from './combat.js?v=0.17.0';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.17.0';
 
 export function createMonsterTurns(deps) {
   const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName } = deps;
@@ -29,7 +29,7 @@ export function createMonsterTurns(deps) {
     const def = monsterDef(monster);
     if (!ranged) { bump(monster.id, monster.x, monster.y, state.player.x, state.player.y); sound('bite'); }
     const raw = rollDamage(state.combatRng, def.damage) + chantBonus(monster, data); // a Shaman's War Chant
-    const taken = applyArmor(raw, state.player.stats.armor, config.combat.minDamageTaken);
+    const taken = applyArmor(raw, state.player.stats.armor, config.combat, state.combatRng);
     log(ranged ? text.log.slingHits : text.log.monsterHits, { attacker: def.name, monster: def.name, damage: taken });
     damagePlayer(taken, def.name);
     drainLife(monster, def, taken);
@@ -92,7 +92,7 @@ export function createMonsterTurns(deps) {
   const castCtx = () => ({
     state, data, text, log, show, sound, line, damagePlayer, applyElement,
     rollDamage: (range) => rollDamage(state.combatRng, range),
-    applyArmor: (raw) => applyArmor(raw, state.player.stats.armor, config.combat.minDamageTaken),
+    applyArmor: (raw) => applyArmor(raw, state.player.stats.armor, config.combat, state.combatRng),
     isVisible: (m) => isVisible(state, m),
     nameOf: (m) => monsterDef(m).name,
     hurtMonster: (m, dmg) => { m.hp -= dmg; if (m.hp <= 0) killMonster(m, text.log.monsterDies); },
@@ -146,7 +146,7 @@ export function createMonsterTurns(deps) {
         }
         if (event.type === 'ranged') monsterAttacks(monster, true);
         if (event.type === 'hurl') {
-          const taken = applyArmor(rollDamage(state.combatRng, def.hurl.damage), state.player.stats.armor, config.combat.minDamageTaken);
+          const taken = applyArmor(rollDamage(state.combatRng, def.hurl.damage), state.player.stats.armor, config.combat, state.combatRng);
           log(text.log.monsterHurls, { monster: def.name, damage: taken });
           damagePlayer(taken, def.name);
         }
@@ -164,7 +164,7 @@ export function createMonsterTurns(deps) {
   // out of sight but close by is heard as a shriek.
   function monsterFights(attacker, def, target) {
     const tdef = monsterDef(target);
-    const damage = Math.max(1, rollDamage(state.combatRng, def.damage) + chantBonus(attacker, data) - (tdef.armor ?? 0));
+    const damage = applyArmor(rollDamage(state.combatRng, def.damage) + chantBonus(attacker, data), tdef.armor, config.combat, state.combatRng);
     target.hp -= damage;
     target.foe = attacker.id; // it fights back
     target.attackedBy = attacker.id; // its friends may join in (stance: defends)

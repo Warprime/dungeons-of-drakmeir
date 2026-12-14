@@ -22,6 +22,8 @@
   "combat": {
     "alwaysHit": true,
     "minDamageTaken": 1,
+    "armorModel": "random",
+    "_armorModelNote": "What armor blocks per hit (Eric 2026-12-13, docs/balance.md §18): 'random' = 0 up to the armor value each hit (default); 'flat' = the full value every hit (old rule: 4 armor made most monsters do 1); 'percent' = damage × 10/(10+armor).",
     "upgradeCap": 3,
     "knockback": {
       "harmfulTerrain": [
@@ -214,7 +216,7 @@
     "defaultMode": "daily",
     "_versionNote": "v4 (game 0.14.1): water styles and narrower mine shafts changed layouts again, so older codes would rebuild different floors."
   },
-  "version": "0.16.0",
+  "version": "0.17.0",
   "activeDungeon": "black-warren",
   "settings": {
     "_note": "Player options in the ☰ menu. Saved on the device when it can be.",

@@ -3,10 +3,10 @@
 //   dagger: sneak attack ×3 on unaware targets · blunt: tactical knockback + ×2 vs bone
 // An off-hand weapon adds its family's trait, but damage and material bonus come from the main hand.
 
-import { getCell, key } from './grid.js?v=0.16.0';
-import { rollDamage, applyArmor } from './combat.js?v=0.16.0';
-import { canEnter } from './movement.js?v=0.16.0';
-import { monsterAt, distanceTo } from './creatures.js?v=0.16.0';
+import { getCell, key } from './grid.js?v=0.17.0';
+import { rollDamage, applyArmor } from './combat.js?v=0.17.0';
+import { canEnter } from './movement.js?v=0.17.0';
+import { monsterAt, distanceTo } from './creatures.js?v=0.17.0';
 
 const sign = (n) => Math.sign(n);
 
@@ -81,7 +81,7 @@ function hitMonster(ctx, monster, raw, { primary, dx, dy }) {
   const bonus = families[stats.mainFamily]?.materialBonus?.[def.material];
   if (bonus) amount *= bonus;
 
-  let dealt = applyArmor(amount, def.armor, data.config.combat.minDamageTaken);
+  let dealt = applyArmor(amount, def.armor, data.config.combat, ctx.rng);
   let outcome = null;
   if (primary && stats.traits.has('knockback')) {
     outcome = knockbackOutcome(state, data, monster, dx, dy, stats.knockbackDistance);

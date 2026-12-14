@@ -463,3 +463,41 @@ Data: `app/data/jewelry.json` (also on the Items sheet, Jewelry tab). Effects us
 ## 17. Promotion traits v2 (v0.16.0)
 
 Swift, Venomous, Spellcaster, Necromancer and Shaman: see `docs/creatures.md` §3f. Measured in the browser: a Firecaller at 5 tiles did 1 a turn through 1 armor, then a 7-damage Fireball on turn 7. A Necromancer did 8 damage over 9 turns through **10 armor**, raising a body on turns 1 and 5. A Shaman healed an ally from 3 to 8 over 5 turns. A Swift goblin covered 4 tiles in 2 turns (a normal one, 2). Venom ticked 1 a turn, and a Healing Potion cured it.
+
+## 18. Armor investigation and the random armor rule (v0.17.0, Eric 2026-12-13)
+
+**How much armor players reach** (1,500 simulated standard runs; the player picks up everything, chests too, and always wears the best armor found; armor at the end of each floor as typical / lucky (top 10%) / luckiest run):
+
+| Floor | Torch kept, half the upgrade scrolls on armor | Torch, all scrolls on armor, Hardy whenever offered, jewelry | Shield instead of torch, everything |
+|---|---|---|---|
+| 1 | 2 / 3 / 7 | 2 / 4 / 8 | 2 / 4 / 8 |
+| 2 | 3 / 5 / 9 | 4 / 7 / 11 | 4 / 7 / 12 |
+| 3 | 4 / 7 / 10 | 6 / 9 / 14 | 6 / 9 / 15 |
+| 4 | 5 / 7 / 11 | 7 / 10 / 15 | 8 / 11 / 16 |
+| 5 | 6 / 8 / 11 | 8 / 12 / 15 | 9 / 12 / 18 |
+
+Half Plate and Full Plate are in `armor.json` but in **no loot table**, so they never drop. Adding them barely changes these numbers: upgrade scrolls (+3 per piece), Hardy and jewelry do the climbing.
+
+**The real problem was the flat rule.** Armor was subtracted in full from every hit, and monster damage is small. At 4 armor (a typical player on floor 3), goblins, spiders, rats and the Rat King all did 1 damage on every hit. At 8 armor, the Troll boss did too.
+
+**Rules compared** (damage per hit):
+
+| Rule | Goblin 2–4 at 2 / 4 / 6 / 8 / 10 armor | Troll boss 5–9 at 2 / 4 / 6 / 8 / 10 armor |
+|---|---|---|
+| Flat (old) | 1.3 / 1.0 / 1.0 / 1.0 / 1.0 | 5.0 / 3.0 / 1.6 / 1.0 / 1.0 |
+| **Random 0 to armor (chosen)** | 2.1 / 1.7 / 1.5 / 1.4 / 1.3 | 6.0 / 5.0 / 4.1 / 3.4 / 3.0 |
+| Half fixed + half random | 1.7 / 1.1 / 1.0 / 1.0 / 1.0 | 5.5 / 4.0 / 2.7 / 1.8 / 1.3 |
+| Percent ×10/(10+armor) | 2.7 / 2.0 / 2.0 / 1.7 / 1.7 | 6.0 / 5.0 / 4.4 / 3.8 / 3.8 |
+
+**Chosen (Eric):** `config.combat.armorModel: "random"`. Each hit, armor blocks a random amount from 0 up to its value, rolled on the seeded combat stream. You still always take at least 1 (`minDamageTaken`). The same rule applies to monster armor (your hits on the Mimic, Bear and Troll), and to monsters hitting each other. Switching back is one word (`flat` or `percent`).
+
+**Fights re-simulated** (20,000 duels each, always attacking, drinking a potion at 35% health; win % / HP lost, old flat → random):
+
+| Fight | Level 1 (30 HP, 3–5, 1 armor, no potions) | Level 4 (42 HP, 4–6, 2 armor, 2 potions) | Level 4 with 6 armor | Level 6 (50 HP, 5–7, 10 armor) |
+|---|---|---|---|---|
+| Troll boss (36 HP, 5–9, armor 1) | 0% → 0% | 100%/24 → 99%/27 | 100%/13 → 100%/22 | 100%/7 → 100%/18 |
+| Mimic (16 HP, 4–7, armor 2) | 30%/29 → **86%/23** | 100%/16 → 100%/15 | 100%/5 → 100%/10 | 100%/3 → 100%/6 |
+| Bear (20 HP, 6–9, armor 1) | 3% → 14% | 100%/22 → 100%/23 | 100%/8 → 100%/17 | 100%/3 → 100%/10 |
+| One goblin (8 HP, 2–4) | 2.7 → 3.3 HP lost | 1.3 → 2.1 | 1.0 → 1.5 | 1.0 → 1.3 |
+
+Heavily armored characters now still lose real health to bosses and big monsters (Troll at 10 armor: 7 → 18 HP). Side effect: the random rule also weakens *monster* armor, so a level-1 player now beats the Mimic 86% of the time instead of 30%. Eric chose to keep the Mimic dangerous; options are Mimic armor 3–4, or more HP.
