@@ -22,6 +22,8 @@ Add `?dungeon=test-mine` to play the test-only mine.
 Dev pages (never shipped): `tools/floor-preview.html` draws every floor of a run, fully revealed (pick dungeon, seed, length);
 `tools/lore-preview.html` rolls a dozen dungeon stories and names at once, for caverns or mines.
 
+Player reports: the **Copy report** button (death/victory screens and the ☰ menu) copies the player's stats, equipment, nearby monsters, the last 40 log lines and a **replay code** (`REPLAY1.…`: the seed plus every action). Save the pasted report to a file and run `node tools/replay.mjs report.txt` to play the run back with the game's own code (`--from TURN` for the log from a turn on, `--turn TURN` for the state then, `--map TURN` for the floor around the player). The checkout must be at the same game version as the report.
+
 ## Shipping to Rool
 1. `python3 tools/package.py` runs every pre-share check (sandbox rules, slug, icon 256², card 1200×630 < 1 MiB,
    `dynamic` matches the code, no stray files, no keys or local paths) and builds `dist/dungeons-of-drakmeir.zip`.

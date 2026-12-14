@@ -74,6 +74,9 @@ A Short run is Act 1 → one Act 2 floor → Act 3.
 
 ---
 
+### Debug reports (v0.17.1)
+Copy report now ends with a replay code: the seed and every action, so a player's whole run can be played back exactly (`tools/replay.mjs`, README). Players paste it to Eric, Eric passes it on; nothing to decipher. Perk picks and pack sorting are recorded too. Tested: three bot runs to death, including one killed by the Troll boss, and a run continued from a save code, all replayed to the identical turn, HP, position and perks.
+
 ### Future objectives (parked, Eric 2026-12-13)
 Every run so far ends the same way: kill the boss at the bottom. Another kind of goal: **the relic.** The story's rumours talk of a great treasure at the bottom (for example, the Red Sun Idol, said to be worth a king's ransom). Taking it changes the dungeon: it floods, traps wake up, monsters that weren't there on the way down appear. Then you climb back out through the same floors. Runs with this goal would be at most 4–5 floors long, since you cross each floor twice. Not designed yet.
 
