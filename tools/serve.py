@@ -73,6 +73,9 @@ def main():
     # The Sprite Picker asks for hundreds of thumbnails at once; with the default queue of 5,
     # Windows refuses some connections and those images come out broken.
     http.server.ThreadingHTTPServer.request_queue_size = 128
+    # On Windows, address reuse lets a second server start on a port that's still in use, and the
+    # browser keeps talking to the old one. Refuse instead, so a busy port is a clear error.
+    http.server.ThreadingHTTPServer.allow_reuse_address = False
     server = http.server.ThreadingHTTPServer(("127.0.0.1", port), CorsHandler)
     print(f"Serving on http://localhost:{port}/tools/harness.html")
     server.serve_forever()
