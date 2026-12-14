@@ -452,9 +452,11 @@
     ],
     "armor": 1,
     "regeneration": {
-      "perTurn": 2,
+      "perTurn": 3,
       "suppressedBy": "fire",
-      "suppressTurns": 5
+      "suppressTurns": 5,
+      "pausedWhenHurt": true,
+      "_note": "Heals 3 a turn (Eric), but not on a turn right after you hurt it: fight it and it can't out-heal you; back off and it knits up. Fire stops it for 5 turns."
     },
     "material": "flesh",
     "knockback": "immune",

@@ -24,11 +24,10 @@
       "look": "boss",
       "hpMult": 1.8,
       "damageMult": 1.25,
-      "regenMult": 1.5,
       "traits": 1,
       "named": true,
       "titled": true,
-      "_note": "A Troll (20 HP, 4-7) becomes a 36 HP, 5-9 boss that regenerates 3/turn: the old Troll boss. Never Hulking (Claude: a 54 HP Troll at the end of a short run is too much); its lair is its edge.",
+      "_note": "A boss Troll: 36 HP, 5-9, heals 3/turn (a set value, Eric) except right after you hurt it.",
       "excludeTraits": [
         "hulking"
       ]

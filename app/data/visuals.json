@@ -143,6 +143,11 @@
       "color": "#d0503c",
       "memoryColor": "#4a2a24",
       "_note": "¶ reads as a flag on a pole (Eric suggested Ü, Ï or ÿ; any works, just change the glyph)."
+    },
+    "lair-seal": {
+      "glyph": "▒",
+      "color": "#8a8070",
+      "memoryColor": "#35302a"
     }
   },
   "actors": {

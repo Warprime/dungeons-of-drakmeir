@@ -366,3 +366,11 @@ Eric (2026-12-13): the game had got very hard, and the player never got stronger
 - **Testing for mimics:** a rock thrown at an item makes a mimic flinch and show itself ("The Longsword flinches! It's a Mimic!"). Costs a turn and makes noise like any rock.
 - **Magic items are blue and glow (Eric):** wands, staffs and enchanted gear are blue in the pack, quick menu and on the floor, and glow faintly on the ground (`magic-glow`, glow 1) — which also lights anything standing next to them. Plain armor is now grey-brown so blue only means magic.
 - **Secretly enchanted gear:** found weapons, armor, shields and bows are enchanted 17% of the time (+1 ×3 : +2 ×1; measured 16% over 150 floors). The bonus is hidden ("Mace", in blue) until you read Identify on it or equip it ("It's Mace +1!"). Settings: `config.identification.enchant`.
+
+## 14. Boss fight (v0.12.5, Eric 2026-12-13)
+
+- **The problem:** the room-bound Troll boss never left its lair, so you could stand outside and hit it (reach, throws, shots) with no risk.
+- **Boss leash is now per dungeon** (`dungeon.boss.leash`): `chase` (the boss leaves its lair and hunts you; caves, so the Black Warren), `lockIn` (when you step fully inside, the lair's openings fill with fallen rocks `▒` until the boss dies; for tombs and vaults), or `room` (old behaviour; avoid).
+- **Troll healing:** a set +3 a turn (Eric), for the boss and regular trolls. Claude's change: **no healing on a turn right after you hurt it**. Fight it and it can't out-heal you; back off and it knits back up. Fire still stops healing for 5 turns. The lair hint now says: "Its wounds knit shut whenever it gets a moment. Keep at it, or burn it."
+- **Can you win in melee (no fire)?** Simulated (20,000 fights): level 1 starting kit: 0%. Level 4 (42 HP, 4–6 damage, 2 armor, 2 healing potions), the typical end of a short run: wins. So the boss is a check on how the run went, and fire is a shortcut, not a requirement.
+- **Copy report** button on the death and victory screens and in the ☰ menu: version, dungeon, mode, length, seed, result, turn, stats, perks, equipment, pack, monsters within 8 tiles, and the last 40 log lines. Paste it to Claude when something looks wrong.

@@ -169,5 +169,12 @@
     "material": "wood",
     "burnsTo": "scorched-floor",
     "_note": "Planted by humanoid camps (Eric). Burns."
+  },
+  "lair-seal": {
+    "name": "Fallen rocks",
+    "blocksMove": true,
+    "blocksSight": false,
+    "material": "stone",
+    "_note": "Seals a 'lockIn' boss lair while you're inside; clears when the boss dies. Not breakable."
   }
 }

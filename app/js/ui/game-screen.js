@@ -1,12 +1,13 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.12.4';
-import { format } from '../util/format.js?v=0.12.4';
-import { getCell, key } from '../game/grid.js?v=0.12.4';
-import { itemName } from '../game/items.js?v=0.12.4';
-import { monsterAt } from '../game/creatures.js?v=0.12.4';
-import { gasLevel } from '../game/gas.js?v=0.12.4';
-import { fullName } from '../game/promotion.js?v=0.12.4';
+import { EventBus } from '../core/event-bus.js?v=0.12.5';
+import { format } from '../util/format.js?v=0.12.5';
+import { copyText } from '../util/copy.js?v=0.12.5';
+import { getCell, key } from '../game/grid.js?v=0.12.5';
+import { itemName } from '../game/items.js?v=0.12.5';
+import { monsterAt } from '../game/creatures.js?v=0.12.5';
+import { gasLevel } from '../game/gas.js?v=0.12.5';
+import { fullName } from '../game/promotion.js?v=0.12.5';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -227,7 +228,10 @@ export function buildGameScreen(root, data) {
     const menu = el('button', null, text.death.mainMenu);
     menu.addEventListener('click', () => EventBus.emit('ui:mainMenu'));
     const heading = el('h2', won ? 'won' : null, title);
-    death.replaceChildren(heading, el('p', null, detail), shareBlock(share), again, menu);
+    // Copy report: the run's seed, state and last log lines, for sending to Claude when something looks wrong.
+    const report = el('button', 'report-button', text.report.copy);
+    report.addEventListener('click', () => EventBus.emit('report:request', (r) => { if (copyText(r)) report.textContent = text.report.copied; }));
+    death.replaceChildren(heading, el('p', null, detail), shareBlock(share), again, menu, report);
     death.classList.remove('hidden');
   }
 

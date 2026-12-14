@@ -2,33 +2,33 @@
 // emits 'state:changed', 'log', 'travel:interrupt', 'player:died'.
 // Every accepted player command is recorded in state.run.commands (replays / leaderboard checks later).
 
-import { EventBus } from '../core/event-bus.js?v=0.12.4';
-import { createRng, hashString } from '../core/rng.js?v=0.12.4';
-import { format } from '../util/format.js?v=0.12.4';
-import { generateFloor } from './floor-gen.js?v=0.12.4';
-import { createVision } from './vision.js?v=0.12.4';
-import { rollDamage, applyArmor } from './combat.js?v=0.12.4';
-import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.12.4';
-import { tilesOf, isVisible, distanceTo, removeDead } from './creatures.js?v=0.12.4';
-import { getCell, key } from './grid.js?v=0.12.4';
-import { line } from './projectiles.js?v=0.12.4';
-import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.12.4';
-import { createEnvironment } from './environment.js?v=0.12.4';
-import { chebyshev } from './grid.js?v=0.12.4';
-import { buildCatalog, createItemFactory, newItem, itemName } from './items.js?v=0.12.4';
-import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.12.4';
-import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.12.4';
-import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.12.4';
-import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.12.4';
-import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js?v=0.12.4';
-import { moveIntoChest, burnChests } from './chests.js?v=0.12.4';
-import { snapshot, encode } from './save-code.js?v=0.12.4';
-import { createBeats } from './turn-beats.js?v=0.12.4';
-import { initRules } from './behaviour.js?v=0.12.4';
-import { promoteFloor, fullName } from './promotion.js?v=0.12.4';
-import { applyPerks, grantXp, firstTime, killXp, takePerk, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.12.4';
-import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js?v=0.12.4';
-import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js?v=0.12.4';
+import { EventBus } from '../core/event-bus.js?v=0.12.5';
+import { createRng, hashString } from '../core/rng.js?v=0.12.5';
+import { format } from '../util/format.js?v=0.12.5';
+import { generateFloor } from './floor-gen.js?v=0.12.5';
+import { createVision } from './vision.js?v=0.12.5';
+import { rollDamage, applyArmor } from './combat.js?v=0.12.5';
+import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.12.5';
+import { tilesOf, isVisible, distanceTo, removeDead } from './creatures.js?v=0.12.5';
+import { getCell, setCell, key } from './grid.js?v=0.12.5';
+import { line } from './projectiles.js?v=0.12.5';
+import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.12.5';
+import { createEnvironment } from './environment.js?v=0.12.5';
+import { chebyshev } from './grid.js?v=0.12.5';
+import { buildCatalog, createItemFactory, newItem, itemName } from './items.js?v=0.12.5';
+import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.12.5';
+import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.12.5';
+import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.12.5';
+import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.12.5';
+import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js?v=0.12.5';
+import { moveIntoChest, burnChests } from './chests.js?v=0.12.5';
+import { snapshot, encode } from './save-code.js?v=0.12.5';
+import { createBeats } from './turn-beats.js?v=0.12.5';
+import { initRules } from './behaviour.js?v=0.12.5';
+import { promoteFloor, fullName } from './promotion.js?v=0.12.5';
+import { applyPerks, grantXp, firstTime, killXp, takePerk, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.12.5';
+import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js?v=0.12.5';
+import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js?v=0.12.5';
 
 export function createGame(data) {
   let runSeed = 0;
@@ -49,7 +49,13 @@ export function createGame(data) {
   const beats = createBeats((event, payload) => EventBus.emit(event, payload), config.turnPlayback, text);
   const show = (event, payload) => beats.present(event, payload);
   const sound = (name) => show('sfx', { name });
-  const log = (template, values) => show('log', format(template, values));
+  const logTail = []; // last lines, for the debug report
+  const log = (template, values) => {
+    const line = format(template, values);
+    logTail.push(`${state?.run?.turn ?? 0}: ${line}`);
+    if (logTail.length > 40) logTail.shift();
+    show('log', line);
+  };
   // Promoted monsters (champions, uniques, bosses) carry their own boosted copy in m.def.
   const monsterDef = (m) => m.def ?? data.monsters.find((d) => d.id === m.type);
   const promoCtx = { monsters: data.monsters, names: data.names, promotions: data.promotions, factions: data.factions };
@@ -143,6 +149,12 @@ export function createGame(data) {
         if (boss && monsterDef(boss).regeneration) log(text.log.bossFireHint); // fire is the way to win (braziers, oil)
       }
     }
+    // 'lockIn' lairs seal once you're all the way inside.
+    if (state.lair && dungeon.boss?.leash === 'lockIn' && !state.lairSealed) {
+      const { x, y } = state.player;
+      const r = state.lair;
+      if (x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1) { state.lairSealed = true; sealLair(); }
+    }
     updateKnockbackPreview();
     if (revealByLight(ctx())) EventBus.emit('travel:interrupt');
     const newlySeen = visibleMonsterIds().some((id) => !before.has(id));
@@ -164,6 +176,8 @@ export function createGame(data) {
     if (floor.wandering) state.run.wanderingSpawned = floor.wandering;
     state.lair = floor.lair;
     state.lairAnnounced = false;
+    state.lairSealed = false;
+    state.lairSeal = [];
     state.run.floor = number;
     if (number > 1) award('newFloor', 'arrived'); // first visit only (stairs are two-way)
     state.grid = floor.grid;
@@ -264,6 +278,29 @@ export function createGame(data) {
     EventBus.emit('run:saved', { code, dungeonId: dungeon.id, floor: snap.f });
   }
 
+  // 'lockIn' bosses: the openings around the lair fill with rocks while the boss lives.
+  function sealLair() {
+    const r = state.lair;
+    state.lairSeal = [];
+    for (let y = r.y0 - 1; y <= r.y1 + 1; y++) {
+      for (let x = r.x0 - 1; x <= r.x1 + 1; x++) {
+        const ring = x === r.x0 - 1 || x === r.x1 + 1 || y === r.y0 - 1 || y === r.y1 + 1;
+        const c = getCell(state.grid, x, y);
+        if (!ring || c === null || data.terrain[c].blocksMove || monsterAt(state, x, y) || (state.player.x === x && state.player.y === y)) continue;
+        state.lairSeal.push({ x, y, was: c });
+        setCell(state.grid, x, y, 'lair-seal');
+      }
+    }
+    if (state.lairSeal.length) { log(text.log.lairSealed); sound('trap'); }
+  }
+
+  function unsealLair() {
+    if (!state.lairSeal?.length) return;
+    for (const s of state.lairSeal) setCell(state.grid, s.x, s.y, s.was);
+    state.lairSeal = [];
+    log(text.log.lairOpens);
+  }
+
   // First-time XP that isn't tied to one action: escaping the gas chamber, clearing a home.
   function checkFirstTimes() {
     const c = state.chamber;
@@ -284,6 +321,26 @@ export function createGame(data) {
     const name = (it) => itemName(catalog, it, state);
     state.player.pack.sort((a, b) => group(a) - group(b) || name(a).localeCompare(name(b)));
     EventBus.emit('state:changed', state);
+  });
+
+  // Debug report (Copy report button): everything Claude needs to understand a run from one paste.
+  EventBus.on('report:request', (reply) => {
+    if (!state) return;
+    const p = state.player;
+    const r = state.run;
+    const nm = (it) => (it ? itemName(catalog, it, state) + (it.hidden ? '(hidden+' + it.upgrade + ')' : '') : '-');
+    const near = state.monsters.filter((m) => m.hp > 0 && chebyshev(m.x, m.y, p.x, p.y) <= 8)
+      .map((m) => `${monsterDef(m).name}${m.boss ? '[boss]' : ''}${m.promo ? '[' + m.promo.tier + ']' : ''} ${m.hp}/${m.maxHp} @${m.x},${m.y}${m.aware ? ' aware' : ''}${m.broken ? ' broken' : ''}`);
+    reply([
+      `Drakmeir report · v${config.version} · ${dungeon.name} · ${r.mode} · ${r.preset} · seed ${r.seed}`,
+      `Result: ${state.dead ? `died on floor ${r.floor} (${state.killer})` : state.won ? `won on floor ${r.floor}` : `playing, floor ${r.floor}`} · turn ${r.turn}`,
+      `Player: Lv ${p.level} (${p.xp} XP) · HP ${p.hp}/${p.maxHp} · DMG ${p.stats.damage.join('-')} · ARM ${p.stats.armor} · GLOW ${p.glow} · @${p.x},${p.y}`,
+      `Perks: ${Object.entries(p.perks ?? {}).map(([k, v]) => `${k} ${v}`).join(', ') || '-'}`,
+      `Equipped: ${Object.entries(p.equip).filter(([, it]) => it).map(([s, it]) => `${s}=${nm(it)}`).join(', ')}`,
+      `Pack: ${p.pack.map(nm).join(', ') || '-'}`,
+      `Nearby (8): ${near.join('; ') || '-'}`,
+      'Log:', ...logTail,
+    ].join('\n'));
   });
 
   // The player picks a perk on the level-up card.
@@ -309,7 +366,7 @@ export function createGame(data) {
     }
     if (monster.side) (state.sideKills ??= new Set()).add(monster.side);
     dropCarriedLight(monster, def);
-    if (monster.boss) { state.won = true; state.bossName = fullName(monster, def); }
+    if (monster.boss) { state.won = true; state.bossName = fullName(monster, def); unsealLair(); }
   }
 
   // Fire damage stops regeneration (the Troll) for a while.
@@ -446,8 +503,9 @@ export function createGame(data) {
     }
     // Natural regeneration (Troll), unless recently burned.
     if (def.regeneration && m.hp < m.maxHp) {
+      const justHurt = def.regeneration.pausedWhenHurt && state.run.turn - (m.attackedTurn ?? -99) <= 1;
       if (m.burned > 0) m.burned -= 1;
-      else {
+      else if (!justHurt) {
         const amount = Math.min(def.regeneration.perTurn, m.maxHp - m.hp);
         m.hp += amount;
         if (!m.regenAnnounced && seen) { m.regenAnnounced = true; log(text.log.trollRegen, { monster: def.name, amount }); }

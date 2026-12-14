@@ -165,9 +165,11 @@
     "levelUp": "You reach level {level}! (+{hp} max HP)",
     "perkTaken": "{perk}: {description}",
     "bloodthirsty": "You feel stronger for the kill (+{amount}).",
-    "bossFireHint": "Its wounds knit shut as you watch. Only fire seems to stop that.",
+    "bossFireHint": "Its wounds knit shut whenever it gets a moment. Keep at it, or burn it.",
     "mimicFlinches": "The {item} flinches! It's a {monster}!",
-    "enchantRevealed": "It's {item}!"
+    "enchantRevealed": "It's {item}!",
+    "lairSealed": "Rocks crash down behind you. There's no way out but through it!",
+    "lairOpens": "The rocks blocking the way shift and fall away."
   },
   "death": {
     "title": "You died",
@@ -415,5 +417,10 @@
     "disarm": "trap disarmed",
     "chamberEscape": "escaped the chamber",
     "homeCleared": "{home} cleared"
+  },
+  "report": {
+    "copy": "Copy report",
+    "copied": "Copied",
+    "title": "Report (for bugs and balance)"
   }
 }

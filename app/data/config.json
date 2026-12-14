@@ -209,7 +209,7 @@
     "defaultMode": "daily",
     "_versionNote": "v2 (game 0.12.0): codes carry XP and perks."
   },
-  "version": "0.12.4",
+  "version": "0.12.5",
   "settings": {
     "_note": "Player options in the ☰ menu. Saved on the device when it can be.",
     "storageKey": "drakmeir.settings",

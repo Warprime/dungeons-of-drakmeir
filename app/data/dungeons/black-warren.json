@@ -27,14 +27,15 @@
   "boss": {
     "monster": "troll",
     "tier": "boss",
-    "roomBound": true,
     "lair": {
       "width": 9,
       "height": 7,
       "braziers": 4,
       "oilPatches": 2
     },
-    "_note": "The final floor's boss: which monster, and its lair. The monster itself is ordinary (monsters.json)."
+    "_note": "The final floor's boss: which monster, and its lair. The monster itself is ordinary (monsters.json).",
+    "leash": "chase",
+    "_leashNote": "How the boss fight is held (Eric 2026-12-13): 'chase' = the boss leaves its lair to hunt you (caves); 'lockIn' = the lair seals when you step in and opens when the boss dies (tombs, vaults); 'room' = it never leaves (old behaviour; lets you attack it from outside, so avoid)."
   },
   "trapOrigins": [
     "made",

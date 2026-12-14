@@ -2,10 +2,10 @@
 // ctx: { state, data, catalog, text, log, refreshStats, applyElement, killMonster, damagePlayer,
 //        monsterDef, eqConfig }
 
-import { itemName, isUnknown, needsIdentify } from './items.js?v=0.12.4';
-import { trace } from './projectiles.js?v=0.12.4';
-import { monsterAt } from './creatures.js?v=0.12.4';
-import { getCell, key, DIRS_8 } from './grid.js?v=0.12.4';
+import { itemName, isUnknown, needsIdentify } from './items.js?v=0.12.5';
+import { trace } from './projectiles.js?v=0.12.5';
+import { monsterAt } from './creatures.js?v=0.12.5';
+import { getCell, key, DIRS_8 } from './grid.js?v=0.12.5';
 
 const isUndead = (def) => def.family === 'undead';
 
