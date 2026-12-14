@@ -4,7 +4,7 @@
 // Settings: dungeon.water (see docs/balance.md §15). The run-wide plan: water-plan.js.
 // Deterministic: everything comes from the rng passed in.
 
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.14.0';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.14.1';
 
 const DIRS_4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 // Plain ground that water may cover (never stairs, braziers, chests, camp pieces...).
@@ -260,6 +260,26 @@ function flood(grid, elev, depths, target, steps, reserved, ground) {
   }
 }
 
+// A river can run its whole length through solid rock without touching the floor: nobody would
+// ever see it, so that water goes back to rock.
+function dropHidden(grid, terrain, depths, start) {
+  const open = (x, y) => { const c = getCell(grid, x, y); return c && (!terrain[c].blocksMove || depthOf(depths, c) >= 0 || terrain[c].waterDepth !== undefined); };
+  const seen = new Set([key(...start)]);
+  const queue = [start];
+  while (queue.length) {
+    const [x, y] = queue.shift();
+    for (const [dx, dy] of DIRS_8) {
+      const k = key(x + dx, y + dy);
+      if (!seen.has(k) && open(x + dx, y + dy)) { seen.add(k); queue.push([x + dx, y + dy]); }
+    }
+  }
+  for (let y = 0; y < grid.height; y++) {
+    for (let x = 0; x < grid.width; x++) {
+      if (depthOf(depths, getCell(grid, x, y)) >= 1 && !seen.has(key(x, y))) setCell(grid, x, y, 'wall');
+    }
+  }
+}
+
 // ---------- Bridges ----------
 
 // Goblin bridges: short straight spans across deep water, land on both ends. Burnable (terrain).
@@ -342,7 +362,7 @@ export function ensureReachable(grid, terrain, start, ford, deep, bridge) {
 
 // plan: this floor's entry from water-plan.js. reserved: tiles water must not cover (the start,
 // the stairs, the boss lair). Returns what was made, for the floor and for tests.
-export function applyWater(grid, terrain, elev, rng, cfg, plan, reserved) {
+export function applyWater(grid, terrain, elev, rng, cfg, plan, reserved, start) {
   const depths = cfg.depths;
   const made = { rivers: 0, waterfalls: [], sinkholes: [], bridges: 0 };
   if (!plan) return made;
@@ -397,6 +417,7 @@ export function applyWater(grid, terrain, elev, rng, cfg, plan, reserved) {
   // Flood the low ground up to this floor's share of water.
   const target = Math.round(ground.length * Math.min(plan.floodPct, cfg.maxFloodPercent) / 100);
   flood(grid, elev, depths, target, cfg.lakeDepthSteps, reserved, ground);
+  dropHidden(grid, terrain, depths, start);
   wetBanks(grid, depths);
   made.waterPct = Math.round(100 * waterOn(grid, depths, ground) / ground.length);
   return made;

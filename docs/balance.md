@@ -390,9 +390,9 @@ Eric (2026-12-13): the game had got very hard, and the player never got stronger
 **Mine layout** (`generator.type: "mine"`, Eric's spec; numbers are Claude's starting values):
 | Setting | Value |
 |---|---|
-| Main shaft | 5–7 wide, 70–95% of the map's long side, vertical or horizontal; you enter at its head |
+| Main shaft | 5 wide (Eric, v0.14.1: 5–7 took too much room), 70–95% of the map's long side, vertical or horizontal; you enter at its head |
 | Rock pillars | down the middle of the shaft, every 6 tiles (`pillar` terrain, blocks movement and sight) |
-| Side cuts | from both shaft walls every 4–7 tiles (70% chance each); width 2 or 3 (1 for a rare exploration cut, weights 1:5:4); 4–12 long; 40% turn once (3–9 more) |
+| Side cuts | from both shaft walls every 4–7 tiles (70% chance each); width 1–3 (weights 3:4:3); 4–12 long; 40% turn once (3–9 more) |
 | Exploration cuts | 30% of side cuts sprout one: width 1–2, 3–7 long |
 | End of a cut | 35% square room (4–7 × 4–6), 35% rough vein area (a wandering 2×2 dig, 10–24 steps), 30% dead end |
 
@@ -403,7 +403,8 @@ A **test-only mine** (`dungeons/test-mine.json`, same monsters as the Warren) is
 **Water plan** (`dungeon.water`, planned for the whole run from the seed, so floors agree with each other and save codes still work):
 | Setting | Value |
 |---|---|
-| Wet runs | 75% of runs have water (the rest are dry). The test mine is always wet |
+| Water style per run | a quarter each (Eric, v0.14.1): **dry** (no water at all), **pools** (only the round pools and ponds, as before v0.14), **streams** (below), **flooded** (everything in the rest of this table) |
+| Streams | 1 wide, knee-deep, keep to the open passages (rock costs them 8× instead of 2×). Floor 1 always has one; floors below 80% chance, plus waterfalls from a sinkhole above (50%). They never flow past floor 3 and never reach the run's last floor (short runs: floors 1–2; standard: 1–3). No flooding, no fords needed. Measured: water on 90% of stream floors, median 7–8% of the ground (max 24%) |
 | Floor 1 | a single source: a river (2 in 3) or a lake (4–7% of the floor) |
 | Flooded share of the walkable ground, by floor | 1: its source only · 2: 5–10% · 3: 15–20% · 4: 25–30% · 5: 35–40% · never above 40% (Eric) |
 | Rivers below floor 1 | 50% chance one also comes in from the map edge |
@@ -418,5 +419,7 @@ Tested over 3,200 floors (both dungeons, short and standard runs): every walkabl
 **Water looks** (Eric: stack the waves): depth is the number of stacked `~` in the tile, 1 (ankle) to 5 (deep, can't wade). The rows shift side to side across neighbouring tiles like waves. This reads by count, not by shade.
 
 **Fixed along the way:** the gas-chamber set piece only checked that the stairs stayed reachable, so its walls could seal off a corner of the cave (seen in about 1 in 300 floors before water). It now also checks that everything you could reach before is still reachable.
+
+**v0.14.1:** water that runs its whole length through solid rock, never touching the floor, turns back into rock (you'd never see it).
 
 **Not done yet:** waterfall sound, flowing water that pushes you (Eric: later), a mine roster and story of its own, a shaft instead of stairs in mines.

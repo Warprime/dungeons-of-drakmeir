@@ -119,9 +119,9 @@ These are examples; final content is **TBD (Eric)**.
 - Starting numbers: `docs/balance.md`.
 
 ### Kinds, names and water (v0.14.0, 2026-12-13)
-- **Kinds:** every dungeon is a `cavern` or a `mine` (tombs etc. later). The kind decides the floor plan, the story's words and the name list. Caverns are natural caves. Mines are a wide main shaft with rock pillars, straight side cuts, square-cut rooms and rough vein areas.
+- **Kinds:** every dungeon is a `cavern` or a `mine` (tombs etc. later). The kind decides the floor plan, the story's words and the name list. Caverns are natural caves. Mines are a 5-wide main shaft with a row of rock pillars, straight side cuts, square-cut rooms and rough vein areas.
 - **Names are generated** from the kind's name list for every seed (Eric: hand-made names will fall by the wayside). The Black Warren was the first, and is now one of many cavern names.
-- **Rivers and flooding:** floors have a simple height map. Rivers run downhill and can cut through rock. A sinkhole on one floor is a waterfall on the floor below, and the deeper you go, the more of the floor is under water: up to 40%, never more. Some runs are dry. Deep water never cuts off the way on (there's always a ford), and goblin bridges burn. Numbers: `docs/balance.md` §15.
+- **Rivers and flooding:** floors have a simple height map. Rivers run downhill and can cut through rock. A sinkhole on one floor is a waterfall on the floor below, and the deeper you go, the more of the floor is under water: up to 40%, never more. Each run rolls a water style, a quarter each: dry, pools only, small streams (floors 1–3, never the bottom), or flooded. Deep water never cuts off the way on (there's always a ford), and goblin bridges burn. Numbers: `docs/balance.md` §15.
 
 ### Launch elements
 **Undead, Fire, Ice, Water, Nature.** All are instantly recognizable, and all use the four launch effects (§7).

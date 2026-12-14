@@ -52,11 +52,11 @@
   },
   "generator": {
     "type": "mine",
-    "_note": "Mine layout (Eric 2026-12-13): a main shaft 5-7 wide with rock pillars every 6 tiles, straight side cuts 2-3 wide (rarely 1), ending in square-cut rooms or rough vein areas. Ranges are [min, max]; lengths in tiles; mainLength is % of the map's long side.",
+    "_note": "Mine layout (Eric 2026-12-13): a main shaft 5 wide with a row of rock pillars down its middle every 6 tiles, straight side cuts 1-3 wide, ending in square-cut rooms or rough vein areas. Ranges are [min, max]; lengths in tiles; mainLength is % of the map's long side.",
     "verticalChance": 0.5,
     "mainWidth": [
       5,
-      7
+      5
     ],
     "mainLength": [
       70,
@@ -78,15 +78,15 @@
     "branchWidth": [
       {
         "value": 1,
-        "weight": 1
+        "weight": 3
       },
       {
         "value": 2,
-        "weight": 5
+        "weight": 4
       },
       {
         "value": 3,
-        "weight": 4
+        "weight": 3
       }
     ],
     "branchLength": [
@@ -132,11 +132,79 @@
   },
   "water": {
     "_note": "Rivers, lakes and flooding (Eric 2026-12-13; docs/balance.md §15). Planned for the whole run from the seed (water-plan.js), built per floor (floor-water.js). Ranges are [min, max].",
-    "wetChance": 1,
-    "_wetNote": "Chance a run has any water at all; the rest are dry.",
+    "styles": [
+      {
+        "id": "dry",
+        "weight": 1,
+        "pools": false,
+        "flow": false,
+        "_note": "No water at all."
+      },
+      {
+        "id": "pools",
+        "weight": 1,
+        "pools": true,
+        "flow": false,
+        "_note": "Only the round pools and ponds (dungeon.features.waterPools), no flowing water."
+      },
+      {
+        "id": "streams",
+        "weight": 1,
+        "pools": true,
+        "flow": true,
+        "lastFloor": 3,
+        "notBottom": true,
+        "firstFloorSource": [
+          {
+            "value": "river",
+            "weight": 1
+          }
+        ],
+        "floodPercent": [
+          [
+            0,
+            0
+          ]
+        ],
+        "riverChance": 0.8,
+        "sinkChance": 0.5,
+        "river": {
+          "startWidth": [
+            1,
+            1
+          ],
+          "width": [
+            1,
+            1
+          ],
+          "widthChange": 0.08,
+          "uphillCost": 15,
+          "rockCost": 8,
+          "meander": 2.5,
+          "profiles": {
+            "1": [
+              "water-knee"
+            ]
+          }
+        },
+        "_note": "Small, shallow streams (no flooding) that keep to the open passages (rock costs them a lot more than rivers). They never flow past floor 3 (lastFloor) and never reach the run's last floor (notBottom)."
+      },
+      {
+        "id": "flooded",
+        "weight": 1,
+        "pools": true,
+        "flow": true,
+        "_note": "Rivers, waterfalls and flooding that gets deeper floor by floor (the shared settings below)."
+      }
+    ],
+    "_stylesNote": "Each run rolls one style by weight (Eric 2026-12-13: a quarter each). A style's own values replace the shared ones below.",
     "firstFloorSource": [
       {
         "value": "river",
+        "weight": 2
+      },
+      {
+        "value": "lake",
         "weight": 1
       }
     ],
@@ -168,7 +236,7 @@
     ],
     "_floodNote": "Percent of the floor's walkable ground under water, by floor (floor 1, 2, 3...; deeper floors use the last entry). Floor 1's water is its single source (river or lake). Never more than maxFloodPercent.",
     "maxFloodPercent": 40,
-    "riverChance": 0.7,
+    "riverChance": 0.5,
     "_riverNote": "Below floor 1: chance a river also comes in from the edge (waterfalls from the floor above always run somewhere).",
     "sinkChance": 0.6,
     "_sinkNote": "A floor's water drains into a sinkhole, which is a waterfall on the floor below at the same spot. Always when the floor below floods (so its water comes from somewhere); otherwise with sinkChance.",

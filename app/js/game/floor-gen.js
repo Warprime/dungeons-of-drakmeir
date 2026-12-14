@@ -1,18 +1,19 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.14.0';
-import RotRNG from '../../vendor/rot/rng.js?v=0.14.0';
-import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.14.0';
-import { placeFeatures } from './floor-features.js?v=0.14.0';
-import { placeLoot } from './loot.js?v=0.14.0';
-import { placeMonsters, buildLair } from './floor-monsters.js?v=0.14.0';
-import { placeTraps } from './floor-traps.js?v=0.14.0';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.14.0';
-import { placeChests } from './floor-chests.js?v=0.14.0';
-import { buildMine } from './floor-mine.js?v=0.14.0';
-import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.14.0';
-import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.14.0';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.14.1';
+import RotRNG from '../../vendor/rot/rng.js?v=0.14.1';
+import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.14.1';
+import { placeFeatures } from './floor-features.js?v=0.14.1';
+import { placeLoot } from './loot.js?v=0.14.1';
+import { placeMonsters, buildLair } from './floor-monsters.js?v=0.14.1';
+import { placeTraps } from './floor-traps.js?v=0.14.1';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.14.1';
+import { placeChests } from './floor-chests.js?v=0.14.1';
+import { buildMine } from './floor-mine.js?v=0.14.1';
+import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.14.1';
+import { styleConfig } from './water-plan.js?v=0.14.1';
+import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.14.1';
 
 const MAX_ATTEMPTS = 20;
 
@@ -133,15 +134,19 @@ export function generateFloor(data, rng) {
     }
     const isFinal = data.floorNumber === data.totalFloors;
     // Height: own stream, so adding it changed nothing else. The boss lair sits on high ground.
-    const waterCfg = data.dungeon.water;
+    const plan = data.waterPlan;
+    const waterCfg = styleConfig(data.dungeon.water, plan?.style);
     const elev = makeElevation(width, height, rng.fork('elevation'), waterCfg?.elevation ?? DEFAULT_ELEVATION);
     if (isFinal) stairs = highGround(open, distances, elev, width, best);
-    const water = waterCfg && data.waterPlan
-      ? applyWater(grid, data.terrain, elev, rng.fork('water'), waterCfg, data.waterPlan, dryTiles(data, start, stairs, isFinal, waterCfg))
+    const water = waterCfg && plan?.flow
+      ? applyWater(grid, data.terrain, elev, rng.fork('water'), waterCfg, plan, dryTiles(data, start, stairs, isFinal, waterCfg), start)
       : null;
+    if (water) water.style = plan.style;
     if (!isFinal) setCell(grid, stairs[0], stairs[1], 'stairs-down');
     placeFungus(grid, rng, open.filter(([x, y]) => getCell(grid, x, y) === 'floor'), data.dungeon.fungusPatches);
-    placeFeatures(grid, rng, data.dungeon.features, start, stairs, data.terrain);
+    // Runs whose water style has no pools (dry runs) skip the round pools.
+    const features = plan && !plan.pools ? { ...data.dungeon.features, waterPools: null } : data.dungeon.features;
+    placeFeatures(grid, rng, features, start, stairs, data.terrain);
     const walkableAt = (g, x, y) => { const c = getCell(g, x, y); return c !== null && !data.terrain[c].blocksMove; };
     const chamber = buildChamber(data, rng, grid, start, stairs, walkableAt);
     const inChamber = (x, y) => chamber && x >= chamber.ring.x0 && x <= chamber.ring.x1 && y >= chamber.ring.y0 && y <= chamber.ring.y1;

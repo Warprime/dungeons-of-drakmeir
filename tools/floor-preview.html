@@ -25,7 +25,7 @@
 </div>
 <div id="name"></div>
 <div class="floors" id="out"></div>
-<p class="key">@ start · &gt; stairs · water: 1–5 stacked ~ = ankle to deep (5 can't be waded) · ║ waterfall · ○ sinkhole (falls to the next floor, same spot) · brown # bridge · grey squares: rock pillars · red box: boss lair</p>
+<p class="key">Water styles (a quarter each): dry · pools (ponds only) · streams (small, floors 1–3, never the bottom floor) · flooded.<br>@ start · &gt; stairs · water: 1–5 stacked ~ = ankle to deep (5 can't be waded) · ║ waterfall · ○ sinkhole (falls to the next floor, same spot) · brown # bridge · grey squares: rock pillars · red box: boss lair</p>
 <script type="module">
   import { generateFloor } from '../app/js/game/floor-gen.js';
   import { planWater } from '../app/js/game/water-plan.js';
@@ -83,14 +83,14 @@
     const seed = Number($('seed').value) || $('seed').value;
     const total = D.config.runPresets[$('length').value];
     const plan = planWater(dungeon.water, seed, total, D.config.floors.width, D.config.floors.height);
-    $('name').textContent = `${dungeonName(D, dungeon, seed)} — ${plan[0] ? 'wet run' : 'dry run'}`;
+    $('name').textContent = `${dungeonName(D, dungeon, seed)} — water style: ${plan[0]?.style ?? 'none'}`;
     $('out').replaceChildren();
     for (let n = 1; n <= total; n++) {
       const f = generateFloor({ ...D, dungeon, roster: dungeon.activeRoster, floorNumber: n, totalFloors: total, wanderingAllowed: true, waterPlan: plan[n - 1] },
         createRng(hashString(`${seed}:floor:${n}`)));
       const box = document.createElement('div');
       const w = f.water;
-      const info = w ? `water ${w.waterPct}% · rivers ${w.rivers} · waterfalls ${w.waterfalls.length} · sinkholes ${w.sinkholes.length} · fords ${w.fords} · bridges ${w.bridges}` : 'dry';
+      const info = w ? `water ${w.waterPct}% · rivers ${w.rivers} · waterfalls ${w.waterfalls.length} · sinkholes ${w.sinkholes.length} · fords ${w.fords} · bridges ${w.bridges}` : (plan[n - 1]?.pools ? 'no flowing water (pools only)' : 'dry');
       box.append(drawFloor(f, dungeon));
       box.insertAdjacentHTML('beforeend', `<div class="label">Floor ${n}${n === total ? ' (boss)' : ''} · ${info}</div>`);
       $('out').append(box);

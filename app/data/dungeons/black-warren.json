@@ -69,8 +69,72 @@
   },
   "water": {
     "_note": "Rivers, lakes and flooding (Eric 2026-12-13; docs/balance.md §15). Planned for the whole run from the seed (water-plan.js), built per floor (floor-water.js). Ranges are [min, max].",
-    "wetChance": 0.75,
-    "_wetNote": "Chance a run has any water at all; the rest are dry.",
+    "styles": [
+      {
+        "id": "dry",
+        "weight": 1,
+        "pools": false,
+        "flow": false,
+        "_note": "No water at all."
+      },
+      {
+        "id": "pools",
+        "weight": 1,
+        "pools": true,
+        "flow": false,
+        "_note": "Only the round pools and ponds (dungeon.features.waterPools), no flowing water."
+      },
+      {
+        "id": "streams",
+        "weight": 1,
+        "pools": true,
+        "flow": true,
+        "lastFloor": 3,
+        "notBottom": true,
+        "firstFloorSource": [
+          {
+            "value": "river",
+            "weight": 1
+          }
+        ],
+        "floodPercent": [
+          [
+            0,
+            0
+          ]
+        ],
+        "riverChance": 0.8,
+        "sinkChance": 0.5,
+        "river": {
+          "startWidth": [
+            1,
+            1
+          ],
+          "width": [
+            1,
+            1
+          ],
+          "widthChange": 0.08,
+          "uphillCost": 15,
+          "rockCost": 8,
+          "meander": 2.5,
+          "profiles": {
+            "1": [
+              "water-knee"
+            ]
+          }
+        },
+        "_note": "Small, shallow streams (no flooding) that keep to the open passages (rock costs them a lot more than rivers). They never flow past floor 3 (lastFloor) and never reach the run's last floor (notBottom)."
+      },
+      {
+        "id": "flooded",
+        "weight": 1,
+        "pools": true,
+        "flow": true,
+        "_note": "Rivers, waterfalls and flooding that gets deeper floor by floor (the shared settings below)."
+      }
+    ],
+    "_stylesNote": "Each run rolls one style by weight (Eric 2026-12-13: a quarter each). A style's own values replace the shared ones below.",
     "firstFloorSource": [
       {
         "value": "river",
