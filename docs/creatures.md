@@ -367,3 +367,17 @@ Loners have no home: Gloomcrawler, Glass Ooze, Mimic.
   - Fresh water: Lizard Men, Giant Toads (tongue pull), Death-Spore Mushrooms (a visible spore hazard), Glass Ooze as a water-only monster (near-invisible in water until it moves).
   - Salt water, for a coastal dungeon kind of its own (sea caves, a drowned temple): Giant Crabs, Spine Spitters (urchins), Deep Dwellers (fish men).
 - A dungeon "variants" system (swap monsters, traps and homes when a condition holds, such as water style or dungeon kind) is the planned way to do these swaps. It isn't built yet.
+
+## 3f. New promotion traits (v0.16.0, Eric 2026-12-13)
+
+| Trait | Who can roll it | What it does |
+|---|---|---|
+| Swift | any promoted monster, not the boss, not sleepers or mimics | Two steps when it moves toward you; still one attack a turn |
+| Venomous | any promoted monster | Its melee hits poison you: 1 damage a turn for 4 turns (a new bite restarts it). A Healing Potion cures it |
+| Spellcaster | champions and uniques, beastkin only (goblins), never trolls or slingers | Keeps 3–6 tiles away. Every turn it sees you (range 6): a weak bolt, 1–3 (armor applies, can't set things alight). Every 5 turns: a turn of warning ("begins to chant", or "something begins to chant" if you can't see it), then the big spell on a 3×3 around you, ignoring armor. One of: **Firecaller** (Fire Bolt / Fireball 4–7, lights oil and webs), **Stormcaller** (Spark / Chain Lightning 4–7, runs through water), **Frostcaller** (Ice Shard / Ice Storm 3–5, freezes water). Break line of sight during the warning to dodge it |
+| Necromancer | champions and uniques, beastkin only, never trolls | Death Bolt every turn it sees you (range 5): 1–2 damage, **ignores armor**. Every 4 turns raises the nearest unburned body within 5 tiles: same monster, half health, grey, "Risen Goblin". No limit (Eric). The risen hunt only you, share their master's side, leave no body and give no XP; they all fall when the Necromancer dies. Bodies in fire burn and can't be raised |
+| Shaman | a camp role: ordinary camp goblins (35% each, at most 2 per camp; Eric), never trolls | Free actions each turn it's fighting: Mend (every 2 turns, 2 HP to the most wounded ally in sight within 5, or itself) and War Chant (every 6 turns, allies within 4 hit 1 harder for 3 turns). Fights normally otherwise. Named "Goblin Shaman" |
+
+All cast times and numbers are in `promotions.json` (Eric expects them to come down after testing). Spellcasters and Necromancers are rare: each champion rolls 1 trait out of about 14, so about one per 20 floors. A camp has a Shaman about two times in three.
+
+Trolls (the boss and camp trolls) can roll Venomous, but never Swift (boss), Shaman, Spellcaster or Necromancer. Cold damage now exists, so the Ring of Frost Ward is back (jewelry.json).

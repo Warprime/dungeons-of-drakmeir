@@ -1,13 +1,13 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.15.1';
-import { format } from '../util/format.js?v=0.15.1';
-import { copyText } from '../util/copy.js?v=0.15.1';
-import { getCell, key } from '../game/grid.js?v=0.15.1';
-import { itemName } from '../game/items.js?v=0.15.1';
-import { monsterAt } from '../game/creatures.js?v=0.15.1';
-import { gasLevel } from '../game/gas.js?v=0.15.1';
-import { fullName } from '../game/promotion.js?v=0.15.1';
+import { EventBus } from '../core/event-bus.js?v=0.16.0';
+import { format } from '../util/format.js?v=0.16.0';
+import { copyText } from '../util/copy.js?v=0.16.0';
+import { getCell, key } from '../game/grid.js?v=0.16.0';
+import { itemName } from '../game/items.js?v=0.16.0';
+import { monsterAt } from '../game/creatures.js?v=0.16.0';
+import { gasLevel } from '../game/gas.js?v=0.16.0';
+import { fullName } from '../game/promotion.js?v=0.16.0';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -61,7 +61,7 @@ function inspectLines(state, data, x, y) {
       lines.unshift(`${fullName(monster, def)} — ${format(text.inspect.hp, { hp: monster.hp, max: monster.maxHp })}`);
       if (monster.home) lines.splice(1, 0, format(text.inspect.home, { home: monster.home.name }));
       if (monster.promo?.traits.length) {
-        const traits = monster.promo.traits.map((id) => data.promotions.traits[id].name).join(', ');
+        const traits = monster.promo.traits.map((id) => { const [t, v] = id.split(':'); const def = data.promotions.traits[t]; return def.variants?.find((x) => x.id === v)?.adjective ?? def.name; }).join(', ');
         lines.splice(1, 0, format(text.inspect.promoted, { tier: monster.promo.label, traits }));
       }
     }

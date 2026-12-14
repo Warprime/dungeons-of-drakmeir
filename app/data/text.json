@@ -174,7 +174,19 @@
     "jewelryCursed": "It's cursed, {curse}: {description} You can take it off any time.",
     "jewelryCancel": "The duplicated magic cancels each other out. Take one off to regain the effect.",
     "trapSensed": "Your amulet tingles: a trap, close by.",
-    "jewelryUnknown": "You feel its magic settle on you, but you can't tell what it does. A Scroll of Identify would."
+    "jewelryUnknown": "You feel its magic settle on you, but you can't tell what it does. A Scroll of Identify would.",
+    "casterBolt": "The {monster} casts {spell}: {damage} damage.",
+    "casterChannel": "The {monster} begins to chant. {spell} is coming. Get out of its sight!",
+    "casterSpell": "The {monster} unleashes {spell}!",
+    "necroRaise": "The {monster} raises the dead: a {risen} gets up.",
+    "shamanMend": "The {monster} mends {target} (+{amount}).",
+    "shamanChant": "The {monster} howls a War Chant. Its allies hit harder!",
+    "itself": "itself",
+    "risenFall": "The {monster} collapses, lifeless again.",
+    "poisoned": "The {monster}'s bite poisons you.",
+    "poisonHurts": "Poison: {damage} damage.",
+    "poisonCured": "The poison is gone.",
+    "casterChannelUnseen": "Somewhere in the dark, something begins to chant. Get out of its sight!"
   },
   "death": {
     "title": "You died",
@@ -184,7 +196,8 @@
     "lightning": "lightning",
     "gasExplosion": "gas explosion",
     "toxicGas": "cloud of toxic gas",
-    "mainMenu": "Main menu"
+    "mainMenu": "Main menu",
+    "poison": "poison"
   },
   "terrainEnter": {
     "glowing-fungus": "You step into glowing fungus. Its cold light shows you more, and shows you to others.",
@@ -415,7 +428,9 @@
     "eating": "Eating",
     "fleeing": "Fleeing!",
     "rallied": "Rallied",
-    "trap": "*TRAP*"
+    "trap": "*TRAP*",
+    "channel": "!!",
+    "chant": "Chant"
   },
   "levelUp": {
     "title": "Level {level}!",
@@ -443,5 +458,6 @@
     "threat": "Threat",
     "enter": "Enter",
     "menuButton": "The story"
-  }
+  },
+  "risenName": "Risen {monster}"
 }

@@ -5,13 +5,14 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.15.1';
-import { findPath } from './pathing.js?v=0.15.1';
-import { canEnter, isDangerous } from './movement.js?v=0.15.1';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.15.1';
-import { trapAt } from './traps.js?v=0.15.1';
-import { feed, findFood } from './hunting.js?v=0.15.1';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.15.1';
+import { key, DIRS_8, getCell } from './grid.js?v=0.16.0';
+import { findPath } from './pathing.js?v=0.16.0';
+import { canEnter, isDangerous } from './movement.js?v=0.16.0';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.16.0';
+import { trapAt } from './traps.js?v=0.16.0';
+import { feed, findFood } from './hunting.js?v=0.16.0';
+import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.16.0';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.16.0';
 
 const isPassable = canEnter;
 
@@ -192,6 +193,9 @@ function engage(state, m, def, vision, rng, target, playerDist, sees, events) {
   }
   const { player } = state;
   if (playerDist === 1) { events.push({ type: 'attack', monster: m }); return events; }
+  // Spellcasters and Necromancers (promotion traits): bolts, big spells, raising the dead.
+  const cast = chooseCast(state, m, def, vision, playerDist, () => stepAwayFrom(state, m, player.x, player.y));
+  if (cast) { if (cast.type !== 'moved') events.push({ ...cast, monster: m }); return events; }
   // Bats: flee bright light, and flutter about.
   if (def.fleesBrightLight && brightnessAt(state, m.x, m.y) >= def.fleeBrightness) { stepAwayFromLight(state, m, rng); return events; }
   if (def.erraticChance && rng.chance(def.erraticChance)) { randomStep(state, m, rng); return events; }
@@ -217,8 +221,19 @@ function engage(state, m, def, vision, rng, target, playerDist, sees, events) {
   return events;
 }
 
+// Swift monsters (promotion trait) take a second step when they moved toward you and didn't attack.
 export function runMonsterTurn(state, m, vision, def, rng) {
+  const before = [m.x, m.y];
+  const events = monsterTurn(state, m, vision, def, rng);
+  if (def.swift && m.hp > 0 && m.aware && m.lastKnown && !m.legsResting && !(m.held > 0) && !m.broken
+    && (m.x !== before[0] || m.y !== before[1]) && !events.some((e) => e.type !== 'notice')
+    && distanceTo(m, state.player.x, state.player.y) > 1) stepToward(state, m, ...m.lastKnown);
+  return events;
+}
+
+function monsterTurn(state, m, vision, def, rng) {
   const events = [];
+  tickCasting(m);
   if (m.cooldown > 0) m.cooldown -= 1;
   if (m.hurlCooldown > 0) m.hurlCooldown -= 1;
   if ((m.moveEvery ?? 1) > 1) { m.moveTick = ((m.moveTick ?? 0) + 1) % m.moveEvery; m.legsResting = m.moveTick !== 0; }
@@ -273,6 +288,7 @@ export function runMonsterTurn(state, m, vision, def, rng) {
   }
   const seen = perceive(state, m, def, vision);
   if (sees) seen.push({ c: PLAYER, d: dist });
+  events.push(...supportActions(state, m, def, vision)); // Shamans: Mend and War Chant (free actions)
 
   // Feeding: stays put and eats, but still bites you (or anything hostile) right next to it.
   if (feed(m, def)) {

@@ -1,5 +1,5 @@
 {
-  "_note": "Rings and amulets (Eric 2026-12-13; docs/balance.md §16). effects use the same words as perks (progression.json): maxHp, armor, noise, glow, darkVision, fireTaken (fraction: -0.5 = half fire damage), lightningTaken, regen (heal 1 HP every N turns, not right after you're hurt), trapSense (traps within N tiles show themselves), waterWalking (walk on water of any depth, never shocked through water). Unknown until read with a Scroll of Identify (Eric): wearing one makes its magic (and any curse) work, but doesn't name it. Two of the same item cancel out. weight/minFloor: how often it drops (loot table share). glow is only for light-themed items; negative glow = stealth items.",
+  "_note": "Rings and amulets (Eric 2026-12-13; docs/balance.md §16). effects use the same words as perks (progression.json): maxHp, armor, noise, glow, darkVision, fireTaken (fraction: -0.5 = half fire damage), coldTaken, lightningTaken, regen (heal 1 HP every N turns, not right after you're hurt), trapSense (traps within N tiles show themselves), waterWalking (walk on water of any depth, never shocked through water). Unknown until read with a Scroll of Identify (Eric): wearing one makes its magic (and any curse) work, but doesn't name it. Two of the same item cancel out. weight/minFloor: how often it drops (loot table share). glow is only for light-themed items; negative glow = stealth items.",
   "rings": [
     {
       "id": "ring-dark-vision",
@@ -50,6 +50,16 @@
       "weight": 1,
       "minFloor": 1,
       "description": "Half damage from fire."
+    },
+    {
+      "id": "ring-frost-ward",
+      "name": "Ring of Frost Ward",
+      "effects": {
+        "coldTaken": -0.5
+      },
+      "weight": 1,
+      "minFloor": 1,
+      "description": "Half damage from cold."
     },
     {
       "id": "ring-storm-ward",

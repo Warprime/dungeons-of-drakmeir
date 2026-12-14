@@ -1,0 +1,140 @@
+// Promotion-trait abilities (promotions.json): Spellcasters (a weak bolt every turn, a big spell
+// every few turns after a turn's warning), Necromancers (Death Bolt, Raise Dead), Shamans (Mend,
+// War Chant). Choosing happens in monster-ai.js (chooseCast, supportActions); this file also
+// resolves the events in game.js (resolveCast) and keeps the risen tied to their master (sweepRisen).
+
+import { key, chebyshev } from './grid.js?v=0.16.0';
+import { distanceTo } from './creatures.js?v=0.16.0';
+import { makeMonster } from './floor-monsters.js?v=0.16.0';
+import { PLAYER } from './behaviour.js?v=0.16.0';
+
+// What a caster does this turn, or null to fall back to its normal behaviour (melee, moving).
+// stepAway(): tries to back off; returns true if it moved.
+export function chooseCast(state, m, def, vision, playerDist, stepAway) {
+  const c = def.caster;
+  if (!c) return null;
+  const { player } = state;
+  const r = def.raiseDead;
+  const sees = (range) => vision.canSee(m.x, m.y, player.x, player.y, range);
+  // A big spell is coming: it casts as soon as it sees you again.
+  if (m.channeling) {
+    if (sees(c.big.range ?? c.bolt.range)) { m.channeling = false; m.bigTimer = c.big.every; return { type: 'spell', at: [player.x, player.y] }; }
+    return null;
+  }
+  // Raise Dead: the nearest unburned body in reach.
+  if (r && !(m.raiseTimer > 0)) {
+    const body = (state.corpses ?? []).filter((b) => !b.burned && !b.raised && chebyshev(b.x, b.y, m.x, m.y) <= r.range && !state.monsters.some((o) => o.hp > 0 && o.x === b.x && o.y === b.y))
+      .sort((a, b) => chebyshev(a.x, a.y, m.x, m.y) - chebyshev(b.x, b.y, m.x, m.y))[0];
+    if (body) { m.raiseTimer = r.every; return { type: 'raise', corpse: body }; }
+  }
+  if (!sees(c.bolt.range) || playerDist > c.bolt.range) return null;
+  if (c.keepAway && playerDist < c.keepAway[0] && playerDist > 1 && stepAway()) return { type: 'moved' };
+  m.bigTimer ??= c.big?.every; // the first big spell comes a few turns into the fight
+  if (c.big && !(m.bigTimer > 0)) { m.channeling = true; return { type: 'channel' }; }
+  return { type: 'bolt' };
+}
+
+// Free actions before a Shaman's turn: Mend and War Chant. Returns events (no turn spent).
+export function supportActions(state, m, def, vision) {
+  const s = def.shaman;
+  if (!s || !m.aware) return [];
+  const events = [];
+  const allies = state.monsters.filter((o) => o.hp > 0 && (o === m || (o.side && o.side === m.side) || (!o.side && o.type === m.type))
+    && distanceTo(m, o.x, o.y) <= s.range && (o === m || vision.canSee(m.x, m.y, o.x, o.y, s.range)));
+  if (!(m.mendTimer > 0)) {
+    const hurt = allies.filter((o) => o.hp < o.maxHp).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+    if (hurt) { m.mendTimer = s.mendEvery; events.push({ type: 'mend', target: hurt, amount: Math.min(s.mend, hurt.maxHp - hurt.hp) }); }
+  }
+  if (!(m.chantTimer > 0)) {
+    const near = allies.filter((o) => o !== m && distanceTo(m, o.x, o.y) <= s.chantRadius);
+    if (near.length) { m.chantTimer = s.chantEvery; events.push({ type: 'chant', targets: [m, ...near], turns: s.chantTurns }); }
+  }
+  return events;
+}
+
+// Cooldowns, once per monster turn.
+export function tickCasting(m) {
+  for (const t of ['bigTimer', 'raiseTimer', 'mendTimer', 'chantTimer']) if (m[t] > 0) m[t] -= 1;
+}
+
+export const CAST_EVENTS = new Set(['bolt', 'channel', 'spell', 'raise', 'mend', 'chant']);
+
+// ctx: game helpers (see game.js castCtx): state, data, text, log, show, sound, rng, damagePlayer,
+// applyArmor, rollDamage, applyElement, hurtMonster, makeRisen, isVisible, line.
+export function resolveCast(ctx, m, def, event) {
+  const { state, text, log, show, sound } = ctx;
+  const p = state.player;
+  const seen = ctx.isVisible(m);
+  const c = def.caster;
+  if (event.type === 'bolt') {
+    const b = c.bolt;
+    show('fx:shot', { kind: b.element ?? 'death', from: [m.x, m.y], path: ctx.line(m.x, m.y, p.x, p.y).slice(1), end: [p.x, p.y], enemy: true });
+    sound('shoot');
+    const raw = ctx.rollDamage(b.damage);
+    const taken = b.ignoresArmor ? raw : ctx.applyArmor(raw);
+    log(text.log.casterBolt, { monster: def.name, spell: b.name, damage: taken });
+    ctx.damagePlayer(taken, def.name, b.element);
+  } else if (event.type === 'channel') {
+    log(seen ? text.log.casterChannel : text.log.casterChannelUnseen, { monster: def.name, spell: c.big.name });
+    show('fx:popup', { x: m.x, y: m.y, text: text.popups.channel, kind: 'status', id: m.id });
+    sound('ambush');
+  } else if (event.type === 'spell') {
+    const big = c.big;
+    const [cx, cy] = event.at;
+    log(text.log.casterSpell, { monster: def.name, spell: big.name });
+    sound('trap');
+    for (let y = cy - big.radius; y <= cy + big.radius; y++) {
+      for (let x = cx - big.radius; x <= cx + big.radius; x++) {
+        if (big.element) ctx.applyElement(big.element, x, y); // fire lights oil and webs, cold freezes water, lightning runs through it
+        const dmg = ctx.rollDamage(big.damage);
+        if (p.x === x && p.y === y) ctx.damagePlayer(big.ignoresArmor ? dmg : ctx.applyArmor(dmg), def.name, big.element);
+        const other = state.monsters.find((o) => o !== m && o.hp > 0 && o.x === x && o.y === y);
+        if (other) ctx.hurtMonster(other, dmg);
+      }
+    }
+  } else if (event.type === 'raise') {
+    const risen = ctx.makeRisen(m, event.corpse);
+    if (risen && (seen || ctx.isVisible(risen))) log(text.log.necroRaise, { monster: def.name, risen: risen.def.name });
+  } else if (event.type === 'mend') {
+    event.target.hp += event.amount;
+    if (seen) log(text.log.shamanMend, { monster: def.name, target: event.target === m ? text.log.itself : ctx.nameOf(event.target), amount: event.amount });
+  } else if (event.type === 'chant') {
+    for (const o of event.targets) o.status = { ...(o.status ?? {}), chant: event.turns };
+    if (seen) log(text.log.shamanChant, { monster: def.name });
+    for (const o of event.targets) if (ctx.isVisible(o)) show('fx:popup', { x: o.x, y: o.y, text: text.popups.chant, kind: 'status', id: o.id });
+  }
+}
+
+// Raise Dead: the body gets up as the same monster at reduced health, greyed and named "Risen …".
+// It fights for its master, never flees, leaves no body and gives no XP.
+export function makeRisen(data, necro, corpse) {
+  const base = data.monsters.find((d) => d.id === corpse.type);
+  if (!base) return null;
+  const r = necro.def?.raiseDead ?? { hpMult: 0.5 };
+  const d = structuredClone(base);
+  d.hp = Math.max(1, Math.round(base.hp * r.hpMult));
+  d.name = data.text.risenName.replace('{monster}', base.name);
+  d.baseName = base.name;
+  delete d.morale;
+  delete d.courage;
+  delete d.group;
+  const m = makeMonster(d, `risen-${necro.id}-${corpse.x}-${corpse.y}`, corpse.x, corpse.y, data.config.monsterHabitats.default);
+  necro.side ??= `risen:${necro.id}`; // master and risen are one side: they defend each other (behaviour.js)
+  Object.assign(m, { carries: null, def: d, hp: d.hp, maxHp: d.hp, risenBy: necro.id, side: necro.side, foe: PLAYER, // the risen only ever hunt you
+    leavesCorpse: false, aware: necro.aware, lastKnown: necro.lastKnown, risen: true });
+  return m;
+}
+
+// The risen fall when their Necromancer dies. Bodies in fire burn (and can't be raised).
+export function sweepRisen(state, env) {
+  for (const b of state.corpses ?? []) if (env.get(key(b.x, b.y))?.burning) b.burned = true;
+  const alive = new Set(state.monsters.filter((o) => o.hp > 0).map((o) => o.id));
+  const fallen = [];
+  for (const o of state.monsters) {
+    if (o.hp > 0 && o.risenBy && !alive.has(o.risenBy)) { o.hp = 0; o.leavesCorpse = false; fallen.push(o); }
+  }
+  return fallen;
+}
+
+// War Chant: the extra damage a chanted monster deals.
+export const chantBonus = (m, data) => (m.status?.chant > 0 ? data.promotions.traits.shaman.set.shaman.chantBonus : 0);

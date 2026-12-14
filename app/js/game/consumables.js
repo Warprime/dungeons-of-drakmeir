@@ -2,10 +2,10 @@
 // ctx: { state, data, catalog, text, log, refreshStats, applyElement, killMonster, damagePlayer,
 //        monsterDef, eqConfig }
 
-import { itemName, isUnknown, needsIdentify } from './items.js?v=0.15.1';
-import { trace } from './projectiles.js?v=0.15.1';
-import { monsterAt } from './creatures.js?v=0.15.1';
-import { getCell, key, DIRS_8 } from './grid.js?v=0.15.1';
+import { itemName, isUnknown, needsIdentify } from './items.js?v=0.16.0';
+import { trace } from './projectiles.js?v=0.16.0';
+import { monsterAt } from './creatures.js?v=0.16.0';
+import { getCell, key, DIRS_8 } from './grid.js?v=0.16.0';
 
 const isUndead = (def) => def.family === 'undead';
 
@@ -51,6 +51,7 @@ export function drink(ctx, uid) {
     const before = p.hp;
     p.hp = Math.min(p.maxHp, p.hp + d.heal);
     log(text.log.heal, { amount: p.hp - before });
+    if (p.conditions.poison) { delete p.conditions.poison; log(text.log.poisonCured); } // healing cures poison
   }
   if (d.healPerTurn) { p.conditions.regen = { perTurn: d.healPerTurn, turns: d.turns }; log(text.log.regen); }
   if (d.setGlow) { p.conditions.glow = { value: d.setGlow, turns: d.turns }; ctx.refreshStats(); log(text.log.glowUp); }
@@ -176,6 +177,11 @@ export function tickPlayerConditions(ctx) {
     delete c.glow;
     ctx.refreshStats();
     log(text.log.glowFades);
+  }
+  if (c.poison) { // Venomous bites
+    log(text.log.poisonHurts, { damage: c.poison.perTurn });
+    ctx.damagePlayer(c.poison.perTurn, text.death.poison, 'poison');
+    if (--c.poison.turns <= 0) delete c.poison;
   }
   if (c.burning) {
     const cell = getCell(state.grid, p.x, p.y);

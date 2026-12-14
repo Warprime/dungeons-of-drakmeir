@@ -516,5 +516,7 @@
     "color": "#9a8e80",
     "alpha": 0.85,
     "memoryAlpha": 0.3
-  }
+  },
+  "risenColor": "#9a9a9a",
+  "_risenNote": "Monsters raised by a Necromancer are drawn grey."
 }

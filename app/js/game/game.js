@@ -2,36 +2,37 @@
 // emits 'state:changed', 'log', 'travel:interrupt', 'player:died'.
 // Every accepted player command is recorded in state.run.commands (replays / leaderboard checks later).
 
-import { EventBus } from '../core/event-bus.js?v=0.15.1';
-import { createRng, hashString } from '../core/rng.js?v=0.15.1';
-import { format } from '../util/format.js?v=0.15.1';
-import { generateFloor } from './floor-gen.js?v=0.15.1';
-import { createVision } from './vision.js?v=0.15.1';
-import { rollDamage, applyArmor } from './combat.js?v=0.15.1';
-import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.15.1';
-import { tilesOf, isVisible, distanceTo, removeDead } from './creatures.js?v=0.15.1';
-import { getCell, setCell, key } from './grid.js?v=0.15.1';
-import { line } from './projectiles.js?v=0.15.1';
-import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.15.1';
-import { createEnvironment } from './environment.js?v=0.15.1';
-import { chebyshev, DIRS_8 } from './grid.js?v=0.15.1';
-import { buildCatalog, createItemFactory, newItem, itemName } from './items.js?v=0.15.1';
-import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.15.1';
-import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.15.1';
-import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.15.1';
-import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.15.1';
-import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js?v=0.15.1';
-import { moveIntoChest, burnChests } from './chests.js?v=0.15.1';
-import { snapshot, encode } from './save-code.js?v=0.15.1';
-import { createBeats } from './turn-beats.js?v=0.15.1';
-import { initRules } from './behaviour.js?v=0.15.1';
-import { promoteFloor, fullName } from './promotion.js?v=0.15.1';
-import { tellTale } from './lore.js?v=0.15.1';
-import { planWater } from './water-plan.js?v=0.15.1';
-import { jewelryEffects, jewelryTurn } from './jewelry.js?v=0.15.1';
-import { applyPerks, grantXp, firstTime, killXp, takePerk, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.15.1';
-import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js?v=0.15.1';
-import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js?v=0.15.1';
+import { EventBus } from '../core/event-bus.js?v=0.16.0';
+import { createRng, hashString } from '../core/rng.js?v=0.16.0';
+import { format } from '../util/format.js?v=0.16.0';
+import { generateFloor } from './floor-gen.js?v=0.16.0';
+import { createVision } from './vision.js?v=0.16.0';
+import { rollDamage, applyArmor } from './combat.js?v=0.16.0';
+import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.16.0';
+import { tilesOf, isVisible, distanceTo, removeDead } from './creatures.js?v=0.16.0';
+import { getCell, setCell, key } from './grid.js?v=0.16.0';
+import { line } from './projectiles.js?v=0.16.0';
+import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.16.0';
+import { createEnvironment } from './environment.js?v=0.16.0';
+import { chebyshev, DIRS_8 } from './grid.js?v=0.16.0';
+import { buildCatalog, createItemFactory, newItem, itemName } from './items.js?v=0.16.0';
+import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.16.0';
+import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.16.0';
+import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.16.0';
+import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.16.0';
+import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js?v=0.16.0';
+import { moveIntoChest, burnChests } from './chests.js?v=0.16.0';
+import { snapshot, encode } from './save-code.js?v=0.16.0';
+import { createBeats } from './turn-beats.js?v=0.16.0';
+import { initRules } from './behaviour.js?v=0.16.0';
+import { promoteFloor, fullName } from './promotion.js?v=0.16.0';
+import { tellTale } from './lore.js?v=0.16.0';
+import { planWater } from './water-plan.js?v=0.16.0';
+import { jewelryEffects, jewelryTurn } from './jewelry.js?v=0.16.0';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.16.0';
+import { applyPerks, grantXp, firstTime, killXp, takePerk, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.16.0';
+import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js?v=0.16.0';
+import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js?v=0.16.0';
 
 export function createGame(data, dungeon) {
   let runSeed = 0;
@@ -518,13 +519,17 @@ export function createGame(data, dungeon) {
   function monsterAttacks(monster, ranged = false) {
     const def = monsterDef(monster);
     if (!ranged) { bump(monster.id, monster.x, monster.y, state.player.x, state.player.y); sound('bite'); }
-    const raw = rollDamage(state.combatRng, def.damage);
+    const raw = rollDamage(state.combatRng, def.damage) + chantBonus(monster, data); // a Shaman's War Chant
     const taken = applyArmor(raw, state.player.stats.armor, config.combat.minDamageTaken);
     log(ranged ? text.log.slingHits : text.log.monsterHits, { attacker: def.name, monster: def.name, damage: taken });
     damagePlayer(taken, def.name);
     drainLife(monster, def, taken);
     if (ranged) return;
     // On-hit effects.
+    if (def.venom && taken > 0) { // Venomous: a new bite restarts the poison
+      if (!state.player.conditions.poison) log(text.log.poisoned, { monster: def.name });
+      state.player.conditions.poison = { ...def.venom };
+    }
     if (def.paralyzeTurns && !monster.cooldown) {
       state.player.held = def.paralyzeTurns;
       state.player.heldBy = 'paralysis';
@@ -574,7 +579,26 @@ export function createGame(data, dungeon) {
     if (m.hp <= 0) { if (seen) killMonster(m, text.log.monsterDies); else dropCarriedLight(m, def); }
   }
 
+  // Helpers for promotion-trait abilities (monster-casting.js).
+  const castCtx = () => ({
+    state, data, text, log, show, sound, line, damagePlayer, applyElement,
+    rollDamage: (range) => rollDamage(state.combatRng, range),
+    applyArmor: (raw) => applyArmor(raw, state.player.stats.armor, config.combat.minDamageTaken),
+    isVisible: (m) => isVisible(state, m),
+    nameOf: (m) => monsterDef(m).name,
+    hurtMonster: (m, dmg) => { m.hp -= dmg; if (m.hp <= 0) killMonster(m, text.log.monsterDies); },
+    makeRisen: (necro, corpse) => {
+      const risen = makeRisen(data, necro, corpse);
+      if (!risen) return null;
+      state.corpses = state.corpses.filter((c) => c !== corpse);
+      state.monsters.push(risen);
+      return risen;
+    },
+  });
+
   function monstersAct() {
+    // A Necromancer's risen fall when it dies; bodies in fire burn (can't be raised).
+    for (const o of sweepRisen(state, state.env)) if (isVisible(state, o)) log(text.log.risenFall, { monster: monsterDef(o).name });
     for (const monster of state.monsters) {
       if (monster.hp <= 0 || state.dead) continue;
       beats.open(state);
@@ -600,6 +624,7 @@ export function createGame(data, dungeon) {
         if (event.type === 'reveal') sound('ambush');
         if (event.type === 'reveal') log(text.log.mimicReveal, { item: disguiseName(monster) ?? name });
         if (event.type === 'attack') monsterAttacks(monster);
+        if (CAST_EVENTS.has(event.type)) resolveCast(castCtx(), monster, def, event);
         if (event.type === 'maul') monsterFights(monster, def, event.target);
         if (event.type === 'eat') monsterEats(monster, def, event.corpse);
         // Show the stone or web flying at you.
@@ -662,7 +687,7 @@ export function createGame(data, dungeon) {
   // out of sight but close by is heard as a shriek.
   function monsterFights(attacker, def, target) {
     const tdef = monsterDef(target);
-    const damage = Math.max(1, rollDamage(state.combatRng, def.damage) - (tdef.armor ?? 0));
+    const damage = Math.max(1, rollDamage(state.combatRng, def.damage) + chantBonus(attacker, data) - (tdef.armor ?? 0));
     target.hp -= damage;
     target.foe = attacker.id; // it fights back
     target.attackedBy = attacker.id; // its friends may join in (stance: defends)

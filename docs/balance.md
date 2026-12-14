@@ -439,6 +439,7 @@ Data: `app/data/jewelry.json` (also on the Items sheet, Jewelry tab). Effects us
 | Ring of Shadows | ring | −2 Noise | 1 |
 | Ring of Dusk | ring | −1 Glow (stealth: your light shrinks, and so does the distance you're seen from) | 1 |
 | Ring of Fire Ward | ring | half fire damage | 1 |
+| Ring of Frost Ward | ring | half cold damage (added in v0.16.0, when Frostcallers brought cold damage) | 1 |
 | Ring of Storm Ward | ring | half lightning damage | 1 |
 | Ring of Regeneration | ring | +1 HP every 8 turns, not on the turn after you're hurt | 2 |
 | Ring of Protection | ring | +1 Armor | 1 |
@@ -450,7 +451,7 @@ Data: `app/data/jewelry.json` (also on the Items sheet, Jewelry tab). Effects us
 | Amulet of Starlight | amulet | Dark Vision 3 and +1 Glow | 2 |
 | Amulet of the Veil | amulet | −1 Glow, −1 Noise (stealth) | 2 |
 
-- **Dropped from the list:** Fortune (Eric: gold is only score, so in public runs it would be the only pick, and in private runs never worth it; revisit if shops arrive). Frost Ward is held back: nothing deals cold damage to you yet.
+- **Dropped from the list:** Fortune (Eric: gold is only score, so in public runs it would be the only pick, and in private runs never worth it; revisit if shops arrive). Frost Ward was held back until v0.16.0, when cold damage arrived.
 - **Glow:** only the light-themed items add Glow. Stealth items take it away (Eric: they'll read like a curse, and stealth players will love them). Glow never drops below 0.
 - **Finding them:** all jewelry together has weight 9 in each dungeon's loot table (a `{"group": "jewelry"}` entry), split evenly among the items allowed on that floor. That covers the floor, chests, camp chests and the gas chamber. Measured over 800 runs: **1.2 per short run** (31% of runs find none) and **2.0 per standard run** (13% find none).
 - **Unknown looks:** rings are metals and stones (Wood, Iron… Jade, Ivory), amulets are Crystal, Signet, Ruby…, shuffled per seed like potions. **Wearing one doesn't identify it** (Eric, v0.15.1: taking it off is free, so wearing it must not reveal it, or Identify would be pointless). Its magic and any curse work as soon as you put it on, but only a Scroll of Identify names it and shows the curse.
@@ -458,3 +459,7 @@ Data: `app/data/jewelry.json` (also on the Items sheet, Jewelry tab). Effects us
 - **Health:** putting on Life adds the 6 HP to your current health as well. Taking it off removes them, but never below 1, so swapping it on and off doesn't heal you.
 - **Curses** (20% of found jewelry; can always be taken off, Eric): Jingling +2 Noise · Dim −1 Glow · Draining −4 max HP · Brittle −1 Armor · Kindling fire hurts 50% more. Once identified, the name shows the curse: "Ring of Light (Brittle)".
 - Tested in the browser: every effect, cancelling, curses working while unnamed, Identify, and a save code that restores worn jewelry, health and hidden curses exactly.
+
+## 17. Promotion traits v2 (v0.16.0)
+
+Swift, Venomous, Spellcaster, Necromancer and Shaman: see `docs/creatures.md` §3f. Measured in the browser: a Firecaller at 5 tiles did 1 a turn through 1 armor, then a 7-damage Fireball on turn 7. A Necromancer did 8 damage over 9 turns through **10 armor**, raising a body on turns 1 and 5. A Shaman healed an ally from 3 to 8 over 5 turns. A Swift goblin covered 4 tiles in 2 turns (a normal one, 2). Venom ticked 1 a turn, and a Healing Potion cured it.

@@ -3,8 +3,8 @@
 // so every log line, attack and behaviour check picks up the boosted stats and the new name.
 // All rolls use the seeded promotion stream: same seed, same champions, same boss name.
 
-import { generateName, titleFor } from './names.js?v=0.15.1';
-import { format, markProper } from '../util/format.js?v=0.15.1';
+import { generateName, titleFor } from './names.js?v=0.16.0';
+import { format, markProper } from '../util/format.js?v=0.16.0';
 
 const scale = (n, mult) => Math.max(1, Math.round(n * mult));
 
@@ -15,19 +15,29 @@ function packOf(ctx, def) {
   return ctx.monsters.filter((d) => d.faction === def.faction && rank(d) <= rank(def)).map((d) => d.id);
 }
 
-function traitFits(ctx, def, trait) {
+function traitFits(ctx, def, trait, tierId) {
+  if (trait.factions && !trait.factions.includes(def.faction)) return false;
+  if ((trait.notMonsters ?? []).includes(def.id)) return false;
+  if (trait.tiers && !trait.tiers.includes(tierId)) return false;
   if ((trait.requires ?? []).some((f) => def[f] == null)) return false;
   if ((trait.excludesIf ?? []).some((f) => def[f] != null)) return false;
   if (trait.leader && packOf(ctx, def).length === 0) return false;
   return true;
 }
 
-function rollTraits(ctx, rng, def, tier) {
+// A trait with variants (Spellcaster: fire, storm, frost) becomes the one variant this monster rolled.
+function pickVariant(rng, [id, t]) {
+  if (!t.variants) return [id, t];
+  const v = t.variants[Math.floor(rng.next() * t.variants.length)];
+  return [id, { ...t, ...v, set: { ...(t.set ?? {}), ...(v.set ?? {}) }, variant: v.id }];
+}
+
+function rollTraits(ctx, rng, def, tier, tierId) {
   const count = tier.traits ?? 0;
   const pool = Object.entries(ctx.promotions.traits)
-    .filter(([id, t]) => !id.startsWith('_') && !(tier.excludeTraits ?? []).includes(id) && traitFits(ctx, def, t));
+    .filter(([id, t]) => !id.startsWith('_') && !t.roleOnly && !(tier.excludeTraits ?? []).includes(id) && traitFits(ctx, def, t, tierId));
   const chosen = [];
-  while (chosen.length < count && pool.length) chosen.push(pool.splice(Math.floor(rng.next() * pool.length), 1)[0]);
+  while (chosen.length < count && pool.length) chosen.push(pickVariant(rng, pool.splice(Math.floor(rng.next() * pool.length), 1)[0]));
   return chosen;
 }
 
@@ -54,20 +64,23 @@ function derive(ctx, base, tier, traits) {
 }
 
 // ctx: { monsters, names, promotions, factions }
-export function promote(ctx, m, base, tierId, rng) {
+// fixedTrait: a role's trait (camp Shaman) instead of rolled ones.
+export function promote(ctx, m, base, tierId, rng, fixedTrait = null) {
   const tier = ctx.promotions.tiers[tierId];
   if (!tier) return;
-  const traits = rollTraits(ctx, rng, base, tier);
+  const fixed = fixedTrait && ctx.promotions.traits[fixedTrait];
+  const traits = fixed ? [pickVariant(rng, [fixedTrait, fixed])] : rollTraits(ctx, rng, base, tier, tierId);
   const d = derive(ctx, base, tier, traits);
   const personal = tier.named ? generateName(rng, ctx.names, base) : null;
   const title = tier.titled ? titleFor(ctx.names, base) : null;
   const adjective = traits[0]?.[1].adjective;
+  const nameFormat = traits[0]?.[1].nameFormat ?? ctx.names.champion; // 'Goblin Firecaller' or 'Brutal Goblin'
   d.baseName = base.name;
-  d.name = personal ?? (adjective ? format(ctx.names.champion, { adjective, monster: base.name }) : base.name);
+  d.name = personal ?? (adjective ? format(nameFormat, { adjective, monster: base.name }) : base.name);
   if (personal) markProper(personal);
   Object.assign(m, {
-    def: d, hp: d.hp, maxHp: d.hp, tier: tier.look, group: d.group ?? null,
-    promo: { tier: tierId, label: tier.label, name: personal, title, traits: traits.map(([id]) => id) },
+    def: d, hp: d.hp, maxHp: d.hp, tier: tier.look ?? m.tier ?? null, group: d.group ?? null,
+    promo: { tier: tierId, label: tier.label, name: personal, title, traits: traits.map(([id, t]) => (t.variant ? `${id}:${t.variant}` : id)) },
   });
 }
 
@@ -75,12 +88,13 @@ export function promote(ctx, m, base, tierId, rng) {
 export function promoteFloor(ctx, dungeon, monsters, rng, floor) {
   const defOf = (m) => ctx.monsters.find((d) => d.id === m.type);
   for (const m of monsters) if (m.boss) promote(ctx, m, defOf(m), m.promoteTo ?? 'boss', rng);
+  for (const m of monsters) if (m.roleTrait) promote(ctx, m, defOf(m), 'role', rng, m.roleTrait); // camp Shamans
 
   const rules = dungeon.promotions;
   if (!rules) return;
   const eligible = monsters.filter((m) => {
     const def = defOf(m);
-    return !m.boss && !(rules.exclude ?? []).includes(m.type) && !(rules.excludeSizes ?? []).includes(def.sizeClass);
+    return !m.boss && !m.roleTrait && !(rules.exclude ?? []).includes(m.type) && !(rules.excludeSizes ?? []).includes(def.sizeClass);
   });
   const u = rules.unique;
   if (u && floor >= (u.minFloor ?? 1)) {

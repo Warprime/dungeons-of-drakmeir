@@ -74,7 +74,18 @@
           2,
           3
         ]
-      }
+      },
+      "roles": [
+        {
+          "trait": "shaman",
+          "monsters": [
+            "goblin"
+          ],
+          "chance": 0.35,
+          "max": 2,
+          "_note": "Ordinary camp goblins may be Shamans (Eric: no more than 2 per camp)."
+        }
+      ]
     },
     "rat-nest": {
       "name": "rat nest",
