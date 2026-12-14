@@ -3,8 +3,8 @@
 // so every log line, attack and behaviour check picks up the boosted stats and the new name.
 // All rolls use the seeded promotion stream: same seed, same champions, same boss name.
 
-import { generateName, titleFor } from './names.js?v=0.17.2';
-import { format, markProper } from '../util/format.js?v=0.17.2';
+import { generateName, titleFor } from './names.js?v=0.17.3';
+import { format, markProper } from '../util/format.js?v=0.17.3';
 
 const scale = (n, mult) => Math.max(1, Math.round(n * mult));
 
@@ -82,6 +82,7 @@ export function promote(ctx, m, base, tierId, rng, fixedTrait = null) {
     def: d, hp: d.hp, maxHp: d.hp, tier: tier.look ?? m.tier ?? null, group: d.group ?? null,
     promo: { tier: tierId, label: tier.label, name: personal, title, traits: traits.map(([id, t]) => (t.variant ? `${id}:${t.variant}` : id)) },
   });
+  if (d.moveEvery !== undefined) m.moveEvery = d.moveEvery; // Spider Mimic: no longer slow
 }
 
 // Promotes this floor's boss and rolls champions and uniques (dungeon file 'promotions').
@@ -89,12 +90,20 @@ export function promoteFloor(ctx, dungeon, monsters, rng, floor) {
   const defOf = (m) => ctx.monsters.find((d) => d.id === m.type);
   for (const m of monsters) if (m.boss) promote(ctx, m, defOf(m), m.promoteTo ?? 'boss', rng);
   for (const m of monsters) if (m.roleTrait) promote(ctx, m, defOf(m), 'role', rng, m.roleTrait); // camp Shamans
+  // Depth variants (monsters.json depthMods): deeper Mimics are Armored, Spider, Venomous or Hungry.
+  for (const m of monsters) {
+    const mods = defOf(m)?.depthMods;
+    if (!mods || m.promo || floor < mods.fromFloor) continue;
+    const mod = rng.weighted(mods.mods);
+    promote(ctx, m, defOf(m), 'mod', rng, mod.trait);
+    m.depthMod = true;
+  }
 
   const rules = dungeon.promotions;
   if (!rules) return;
   const eligible = monsters.filter((m) => {
     const def = defOf(m);
-    return !m.boss && !m.roleTrait && !(rules.exclude ?? []).includes(m.type) && !(rules.excludeSizes ?? []).includes(def.sizeClass);
+    return !m.boss && !m.roleTrait && !m.depthMod && !(rules.exclude ?? []).includes(m.type) && !(rules.excludeSizes ?? []).includes(def.sizeClass);
   });
   const u = rules.unique;
   if (u && floor >= (u.minFloor ?? 1)) {

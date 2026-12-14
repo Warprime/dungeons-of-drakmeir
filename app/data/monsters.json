@@ -410,7 +410,29 @@
     "moveEvery": 2,
     "biteHoldFirstOnly": true,
     "_mimicNote": "Eric 2026-12-13: too deadly on floor 1 (a fresh character died 9 in 10). Now it shrieks when it springs, moves every other turn (you can outrun it), and only its first bite clamps you.",
-    "_disguiseNote": "Always looks like a treasure chest (Eric): one thing to be careful of, not every item."
+    "_disguiseNote": "Always looks like a treasure chest (Eric): one thing to be careful of, not every item.",
+    "depthMods": {
+      "_note": "Eric 2026-12-13: floor 1-2 mimics are plain (beatable); from floor 3 every mimic is one of these variants (promotions.json mimic-* traits). Still looks like a chest until it springs.",
+      "fromFloor": 3,
+      "mods": [
+        {
+          "trait": "mimic-armored",
+          "weight": 1
+        },
+        {
+          "trait": "mimic-spider",
+          "weight": 1
+        },
+        {
+          "trait": "mimic-venomous",
+          "weight": 1
+        },
+        {
+          "trait": "mimic-hungry",
+          "weight": 1
+        }
+      ]
+    }
   },
   {
     "id": "gloomcrawler",

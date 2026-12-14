@@ -381,3 +381,13 @@ Loners have no home: Gloomcrawler, Glass Ooze, Mimic.
 All cast times and numbers are in `promotions.json` (Eric expects them to come down after testing). Spellcasters and Necromancers are rare: each champion rolls 1 trait out of about 14, so about one per 20 floors. A camp has a Shaman about two times in three.
 
 Trolls (the boss and camp trolls) can roll Venomous, but never Swift (boss), Shaman, Spellcaster or Necromancer. Cold damage now exists, so the Ring of Frost Ward is back (jewelry.json).
+
+## 3g. Mimic variants by depth (v0.17.3, Eric 2026-12-13)
+
+Floor 1–2 mimics are plain, and beatable under the random armor rule (Eric: leave them beatable). From floor 3 every mimic is one of these four (monsters.json `depthMods`, promotions.json `mimic-*`), equally likely. Each still looks like a chest until it springs, and a thrown rock still makes it flinch:
+- **Armored Mimic:** iron-banded lid, +3 armor (5 total).
+- **Spider Mimic:** sprouts legs; moves every turn (not every other) and takes two steps when it moves. You can't outrun it.
+- **Venomous Mimic:** its bite poisons (1 a turn for 4 turns; a Healing Potion cures it).
+- **Hungry Mimic:** heals half the damage it deals.
+
+Decisions the same evening: Half Plate and Full Plate stay out of the loot until bigger threats (dragons) arrive. Trolls may roll Venomous (Eric: "Poison Trolls are good").

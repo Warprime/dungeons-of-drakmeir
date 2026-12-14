@@ -41,6 +41,15 @@
       "traits": 0,
       "named": false,
       "_note": "A home role (camp Shaman): the role's trait, no extra health or damage."
+    },
+    "mod": {
+      "label": "Variant",
+      "look": "tough",
+      "hpMult": 1,
+      "damageMult": 1,
+      "traits": 0,
+      "named": false,
+      "_note": "A monster's depth variant (monsters.json depthMods), e.g. Spider Mimic: just the mod's trait."
     }
   },
   "traits": {
@@ -343,6 +352,44 @@
           "chantBonus": 1,
           "chantRadius": 4
         }
+      }
+    },
+    "mimic-armored": {
+      "name": "Armored",
+      "adjective": "Armored",
+      "description": "Iron-banded lid: 3 extra armor.",
+      "roleOnly": true,
+      "armorBonus": 3
+    },
+    "mimic-spider": {
+      "name": "Spider",
+      "adjective": "Spider",
+      "description": "Sprouts long legs: moves at full speed and takes two steps when it moves. You can't outrun it.",
+      "roleOnly": true,
+      "set": {
+        "swift": true,
+        "moveEvery": 1
+      }
+    },
+    "mimic-venomous": {
+      "name": "Venomous",
+      "adjective": "Venomous",
+      "description": "Its bite poisons: 1 damage a turn for 4 turns.",
+      "roleOnly": true,
+      "set": {
+        "venom": {
+          "perTurn": 1,
+          "turns": 4
+        }
+      }
+    },
+    "mimic-hungry": {
+      "name": "Hungry",
+      "adjective": "Hungry",
+      "description": "Heals half the damage it deals.",
+      "roleOnly": true,
+      "set": {
+        "lifeDrain": 0.5
       }
     }
   }
