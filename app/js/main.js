@@ -1,27 +1,28 @@
 // Boot sequence: detect platform -> load data -> find any saved run -> show title.
 // The game screen is built once, on the first start; "Main menu" shows the title over it.
 
-import { EventBus } from './core/event-bus.js?v=0.13.0';
-import { loadGameData } from './core/data-loader.js?v=0.13.0';
-import { detectPlatform } from './core/platform.js?v=0.13.0';
-import { dailySeed } from './core/rng.js?v=0.13.0';
-import { createSaveStore } from './core/save-store.js?v=0.13.0';
-import { showTitleScreen, showLoadError } from './ui/title-screen.js?v=0.13.0';
-import { buildGameScreen } from './ui/game-screen.js?v=0.13.0';
-import { createRenderer } from './render/renderer.js?v=0.13.0';
-import { createInput } from './ui/input.js?v=0.13.0';
-import { createGame } from './game/game.js?v=0.13.0';
-import { decode } from './game/save-code.js?v=0.13.0';
-import { buildCatalog } from './game/items.js?v=0.13.0';
-import { createInventoryScreen } from './ui/inventory-screen.js?v=0.13.0';
-import { createMenuScreen } from './ui/menu-screen.js?v=0.13.0';
-import { createQuickMenu } from './ui/quick-menu.js?v=0.13.0';
-import { createLevelUi } from './ui/level-ui.js?v=0.13.0';
-import { createLoreCard } from './ui/lore-card.js?v=0.13.0';
-import { installBackButton } from './ui/back-button.js?v=0.13.0';
-import { initSettings } from './core/settings.js?v=0.13.0';
-import { installSfx } from './core/sfx.js?v=0.13.0';
-import { installSequencer } from './ui/sequencer.js?v=0.13.0';
+import { EventBus } from './core/event-bus.js?v=0.14.0';
+import { loadGameData } from './core/data-loader.js?v=0.14.0';
+import { detectPlatform } from './core/platform.js?v=0.14.0';
+import { dailySeed } from './core/rng.js?v=0.14.0';
+import { createSaveStore } from './core/save-store.js?v=0.14.0';
+import { showTitleScreen, showLoadError } from './ui/title-screen.js?v=0.14.0';
+import { buildGameScreen } from './ui/game-screen.js?v=0.14.0';
+import { createRenderer } from './render/renderer.js?v=0.14.0';
+import { createInput } from './ui/input.js?v=0.14.0';
+import { createGame } from './game/game.js?v=0.14.0';
+import { decode } from './game/save-code.js?v=0.14.0';
+import { dungeonName } from './game/lore.js?v=0.14.0';
+import { buildCatalog } from './game/items.js?v=0.14.0';
+import { createInventoryScreen } from './ui/inventory-screen.js?v=0.14.0';
+import { createMenuScreen } from './ui/menu-screen.js?v=0.14.0';
+import { createQuickMenu } from './ui/quick-menu.js?v=0.14.0';
+import { createLevelUi } from './ui/level-ui.js?v=0.14.0';
+import { createLoreCard } from './ui/lore-card.js?v=0.14.0';
+import { installBackButton } from './ui/back-button.js?v=0.14.0';
+import { initSettings } from './core/settings.js?v=0.14.0';
+import { installSfx } from './core/sfx.js?v=0.14.0';
+import { installSequencer } from './ui/sequencer.js?v=0.14.0';
 
 const root = document.getElementById('game');
 const FALLBACK_ERROR = 'Data failed to load'; // shown only if text.json itself is missing
@@ -39,13 +40,21 @@ EventBus.on('data:loaded', (payload) => {
   });
 });
 
+// The dungeon this build plays (config.activeDungeon). ?dungeon=<id> picks another one, for
+// test-only dungeons in the harness (e.g. ?dungeon=test-mine).
+function pickDungeon(data) {
+  const all = Object.values(data.dungeons);
+  const asked = new URLSearchParams(location.search).get('dungeon');
+  return all.find((d) => d.id === asked) ?? all.find((d) => d.id === data.config.activeDungeon) ?? all[0];
+}
+
 async function boot({ data, files }) {
   const platform = detectPlatform();
   initSettings(data.config);
   installSfx(data.sounds);
   installSequencer();
-  const dungeon = data.dungeons.blackWarren;
-  const state = { platform, data, files, seed: dailySeed(dungeon.id), mode: null, game: null };
+  const dungeon = pickDungeon(data);
+  const state = { platform, data, files, dungeon, seed: dailySeed(dungeon.id), mode: null, game: null };
   const store = createSaveStore(platform, data.config.save);
   let latest = null; // { code, snap } of the newest save this session (or found at boot)
 
@@ -60,7 +69,7 @@ async function boot({ data, files }) {
 
   function ensureGame() {
     if (state.game) return state.game;
-    const game = createGame(data);
+    const game = createGame(data, dungeon);
     const { canvas, mapWrap } = buildGameScreen(root, { ...data, catalog: game.catalog });
     createRenderer(canvas, data.visuals, data.config.viewport.maxDevicePixelRatio, (item) => { const e = game.catalog.get(item.id); return e.look ?? e.kind; }, data.sprites, data.elements.gas);
     createInput(canvas, data.visuals);
@@ -84,7 +93,8 @@ async function boot({ data, files }) {
   function showTitle() {
     const s = latest?.snap;
     showTitleScreen(root, state, {
-      continueInfo: s ? { dungeon: dungeon.name, length: data.text.runLength[s.p], floor: s.f } : null,
+      todayName: dungeonName(data, dungeon, state.seed),
+      continueInfo: s ? { dungeon: dungeonName(data, dungeon, s.s), length: data.text.runLength[s.p], floor: s.f } : null,
       onStart: ({ preset, mode }) => {
         // Free Play: a fresh random seed (crypto, not Math.random, which the game never uses).
         const seed = mode === 'free' ? crypto.getRandomValues(new Uint32Array(1))[0] : state.seed;

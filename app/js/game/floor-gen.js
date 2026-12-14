@@ -1,16 +1,18 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.13.0';
-import RotRNG from '../../vendor/rot/rng.js?v=0.13.0';
-import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.13.0';
-import { placeFeatures } from './floor-features.js?v=0.13.0';
-import { placeLoot } from './loot.js?v=0.13.0';
-import { placeMonsters, buildLair } from './floor-monsters.js?v=0.13.0';
-import { placeTraps } from './floor-traps.js?v=0.13.0';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.13.0';
-import { placeChests } from './floor-chests.js?v=0.13.0';
-import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.13.0';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.14.0';
+import RotRNG from '../../vendor/rot/rng.js?v=0.14.0';
+import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.14.0';
+import { placeFeatures } from './floor-features.js?v=0.14.0';
+import { placeLoot } from './loot.js?v=0.14.0';
+import { placeMonsters, buildLair } from './floor-monsters.js?v=0.14.0';
+import { placeTraps } from './floor-traps.js?v=0.14.0';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.14.0';
+import { placeChests } from './floor-chests.js?v=0.14.0';
+import { buildMine } from './floor-mine.js?v=0.14.0';
+import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.14.0';
+import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.14.0';
 
 const MAX_ATTEMPTS = 20;
 
@@ -75,18 +77,50 @@ function placeFungus(grid, rng, open, patches) {
   }
 }
 
-// data: { config, dungeon, monsters, roster }
+const DEFAULT_ELEVATION = { cell: 8, tilt: 0.6 };
+
+// The boss lair's spot: the highest ground in the far part of the floor (Eric: trolls live up high).
+function highGround(open, distances, elev, width, farthest) {
+  let best = null;
+  for (const [x, y] of open) {
+    if ((distances.get(key(x, y)) ?? -1) < farthest * 0.5) continue;
+    if (!best || elev[y * width + x] > elev[best[1] * width + best[0]]) best = [x, y];
+  }
+  return best ?? open[0];
+}
+
+// Tiles water must leave dry: around the start, the stairs, and the whole boss lair plus a margin.
+function dryTiles(data, start, stairs, isFinal, waterCfg) {
+  const dry = new Set();
+  const square = ([cx, cy], rx, ry) => { for (let y = cy - ry; y <= cy + ry; y++) for (let x = cx - rx; x <= cx + rx; x++) dry.add(key(x, y)); };
+  square(start, 2, 2);
+  square(stairs, 1, 1);
+  if (isFinal) {
+    const { width, height } = data.dungeon.boss.lair;
+    const m = waterCfg.lairDry ?? 2;
+    square(stairs, Math.ceil(width / 2) + m, Math.ceil(height / 2) + m);
+  }
+  return dry;
+}
+
+// data: { config, dungeon, monsters, roster, waterPlan (this floor's entry from water-plan.js) }
 export function generateFloor(data, rng) {
   const { width, height } = data.config.floors;
   const gen = data.dungeon.generator;
 
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-    RotRNG.setSeed(rng.int(1, 2147483646));
-    const grid = buildCave(width, height, gen);
+    let grid;
+    let start;
+    if (gen.type === 'mine') {
+      ({ grid, start } = buildMine(width, height, gen, rng));
+      keepLargestArea(grid);
+    } else {
+      RotRNG.setSeed(rng.int(1, 2147483646));
+      grid = buildCave(width, height, gen);
+    }
     const open = floorCells(grid);
     if (open.length < gen.minFloorTiles) continue;
-
-    const start = rng.pick(open);
+    start ??= rng.pick(open);
     const passable = (x, y) => getCell(grid, x, y) !== 'wall' && getCell(grid, x, y) !== null;
     const distances = floodDistances(grid, start[0], start[1], passable);
 
@@ -98,6 +132,13 @@ export function generateFloor(data, rng) {
       if (d > best) { best = d; stairs = [x, y]; }
     }
     const isFinal = data.floorNumber === data.totalFloors;
+    // Height: own stream, so adding it changed nothing else. The boss lair sits on high ground.
+    const waterCfg = data.dungeon.water;
+    const elev = makeElevation(width, height, rng.fork('elevation'), waterCfg?.elevation ?? DEFAULT_ELEVATION);
+    if (isFinal) stairs = highGround(open, distances, elev, width, best);
+    const water = waterCfg && data.waterPlan
+      ? applyWater(grid, data.terrain, elev, rng.fork('water'), waterCfg, data.waterPlan, dryTiles(data, start, stairs, isFinal, waterCfg))
+      : null;
     if (!isFinal) setCell(grid, stairs[0], stairs[1], 'stairs-down');
     placeFungus(grid, rng, open.filter(([x, y]) => getCell(grid, x, y) === 'floor'), data.dungeon.fungusPatches);
     placeFeatures(grid, rng, data.dungeon.features, start, stairs, data.terrain);
@@ -108,6 +149,8 @@ export function generateFloor(data, rng) {
 
     // The last floor ends in the boss lair (carved over whatever was there) instead of stairs.
     const lair = isFinal ? buildLair(data, rng, grid, stairs[0], stairs[1]) : null;
+    // Goblin bridges, then fords wherever deep water would cut ground off.
+    if (water) Object.assign(water, finishWater(grid, data.terrain, rng.fork('bridges'), waterCfg, start, data.roster));
     const inLair = (x, y) => lair && x >= lair.room.x0 - 1 && x <= lair.room.x1 + 1 && y >= lair.room.y0 - 1 && y <= lair.room.y1 + 1;
 
     // Monsters go on walkable tiles, measured by walking distance after features are placed.
@@ -151,8 +194,8 @@ export function generateFloor(data, rng) {
     }
     return {
       grid, start, stairs: isFinal ? null : stairs, monsters, loot, traps, lair: lair?.room ?? null, wandering: placed.wandering,
-      gasVents, chests: placedChests.chests, corpses, chamber: chamber && { room: chamber.room, entrance: chamber.entrance, vent: chamber.vent },
+      gasVents, chests: placedChests.chests, corpses, elev, water, chamber: chamber && { room: chamber.room, entrance: chamber.entrance, vent: chamber.vent },
     };
   }
-  throw new Error('Floor generation failed: cave too small after max attempts');
+  throw new Error('Floor generation failed: floor too small after max attempts');
 }

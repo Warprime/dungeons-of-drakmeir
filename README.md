@@ -17,6 +17,10 @@ Requires a copy of this repo on your computer and Python installed.
 python3 tools/serve.py
 ```
 Open http://localhost:8000/tools/harness.html. It runs the game inside the same sandbox Rool uses, at phone and desktop sizes.
+Add `?dungeon=test-mine` to play the test-only mine.
+
+Dev pages (never shipped): `tools/floor-preview.html` draws every floor of a run, fully revealed (pick dungeon, seed, length);
+`tools/lore-preview.html` rolls a dozen dungeon stories and names at once, for caverns or mines.
 
 ## Shipping to Rool
 1. `python3 tools/package.py` runs every pre-share check (sandbox rules, slug, icon 256², card 1200×630 < 1 MiB,

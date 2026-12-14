@@ -2,7 +2,7 @@
 // goblins sealed off, with treasure inside, a vent in the middle and a hidden drain grate).
 // Settings: dungeon.features.gasVents and dungeon.gasChamber. Deterministic (floor RNG).
 
-import { getCell, setCell, key, chebyshev, floodDistances } from './grid.js?v=0.13.0';
+import { getCell, setCell, key, chebyshev, floodDistances } from './grid.js?v=0.14.0';
 
 const SIDES = [[0, -1], [0, 1], [-1, 0], [1, 0]];
 
@@ -23,6 +23,13 @@ export function buildChamber(data, rng, grid, start, stairs, walkable) {
     if (inside({ x0: ring.x0 - 1, y0: ring.y0 - 1, x1: ring.x1 + 1, y1: ring.y1 + 1 }, start[0], start[1])) continue;
 
     const backup = grid.cells.slice();
+    // Counting water and barricades as open here: deep water is made fordable later
+    // (floor-water.js) and barricades can be broken, so ground behind them is part of the floor.
+    const open = (x, y) => {
+      const t = data.terrain[getCell(grid, x, y)];
+      return walkable(grid, x, y) || t?.waterDepth !== undefined || !!t?.hp;
+    };
+    const before = floodDistances(grid, start[0], start[1], open);
     for (let y = ring.y0; y <= ring.y1; y++) {
       for (let x = ring.x0; x <= ring.x1; x++) setCell(grid, x, y, inside(room, x, y) ? 'floor' : 'wall');
     }
@@ -45,9 +52,12 @@ export function buildChamber(data, rng, grid, start, stairs, walkable) {
     if (!reached) { grid.cells = backup; continue; }
     tunnel.forEach(([tx, ty]) => setCell(grid, tx, ty, 'floor'));
 
-    // The rest of the floor must still connect: start → stairs and start → chamber.
+    // The rest of the floor must still connect: the stairs, the chamber, and everything you could
+    // reach before the chamber's walls went up (they used to wall off corners of the cave).
     const reach = floodDistances(grid, start[0], start[1], (x, y) => walkable(grid, x, y));
-    if (!reach.has(key(stairs[0], stairs[1])) || !reach.has(key(midX, midY))) { grid.cells = backup; continue; }
+    const after = floodDistances(grid, start[0], start[1], open);
+    const lost = [...before.keys()].some((k) => { const [x, y] = k.split(',').map(Number); return !inside(ring, x, y) && !after.has(k); });
+    if (lost || !reach.has(key(stairs[0], stairs[1])) || !reach.has(key(midX, midY))) { grid.cells = backup; continue; }
 
     const vent = [midX, midY];
     setCell(grid, vent[0], vent[1], 'gas-vent');

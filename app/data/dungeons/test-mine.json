@@ -1,0 +1,706 @@
+{
+  "id": "test-mine",
+  "testOnly": true,
+  "_testNote": "Test-only (Eric 2026-12-13): reach it with ?dungeon=test-mine in the harness. Same monsters as the Black Warren until a real mine is designed.",
+  "kind": "mine",
+  "_nameNote": "No fixed name: each seed rolls a name from its kind's list in lore.json (Eric 2026-12-13). Add \"name\" to fix one.",
+  "element": "earth-caves",
+  "rules": [
+    {
+      "id": "darkness",
+      "ambientLight": 0
+    }
+  ],
+  "roster": [
+    "rat",
+    "giant-rat",
+    "rat-king",
+    "bat",
+    "goblin",
+    "goblin-torchbearer",
+    "goblin-slinger",
+    "giant-spider",
+    "bear"
+  ],
+  "wanderingMonstrosities": [
+    "glass-ooze",
+    "mimic",
+    "gloomcrawler"
+  ],
+  "boss": {
+    "monster": "troll",
+    "tier": "boss",
+    "lair": {
+      "width": 9,
+      "height": 7,
+      "braziers": 4,
+      "oilPatches": 2
+    },
+    "_note": "The final floor's boss: which monster, and its lair. The monster itself is ordinary (monsters.json).",
+    "leash": "chase",
+    "_leashNote": "How the boss fight is held (Eric 2026-12-13): 'chase' = the boss leaves its lair to hunt you (caves); 'lockIn' = the lair seals when you step in and opens when the boss dies (tombs, vaults); 'room' = it never leaves (old behaviour; lets you attack it from outside, so avoid)."
+  },
+  "trapOrigins": [
+    "made",
+    "natural"
+  ],
+  "terrainMix": null,
+  "acts": {
+    "intro": 1,
+    "build": "middle floors",
+    "finale": "last floor"
+  },
+  "generator": {
+    "type": "mine",
+    "_note": "Mine layout (Eric 2026-12-13): a main shaft 5-7 wide with rock pillars every 6 tiles, straight side cuts 2-3 wide (rarely 1), ending in square-cut rooms or rough vein areas. Ranges are [min, max]; lengths in tiles; mainLength is % of the map's long side.",
+    "verticalChance": 0.5,
+    "mainWidth": [
+      5,
+      7
+    ],
+    "mainLength": [
+      70,
+      95
+    ],
+    "mainOffset": 3,
+    "pillar": "pillar",
+    "pillarFirst": 3,
+    "pillarEvery": 6,
+    "branchStart": [
+      2,
+      4
+    ],
+    "branchSpacing": [
+      4,
+      7
+    ],
+    "branchChance": 0.7,
+    "branchWidth": [
+      {
+        "value": 1,
+        "weight": 1
+      },
+      {
+        "value": 2,
+        "weight": 5
+      },
+      {
+        "value": 3,
+        "weight": 4
+      }
+    ],
+    "branchLength": [
+      4,
+      12
+    ],
+    "turnChance": 0.4,
+    "turnLength": [
+      3,
+      9
+    ],
+    "subBranchChance": 0.3,
+    "subBranchLength": [
+      3,
+      7
+    ],
+    "subBranchWidth": [
+      {
+        "value": 1,
+        "weight": 2
+      },
+      {
+        "value": 2,
+        "weight": 3
+      }
+    ],
+    "roomChance": 0.35,
+    "roomWidth": [
+      4,
+      7
+    ],
+    "roomHeight": [
+      4,
+      6
+    ],
+    "veinChance": 0.35,
+    "veinSteps": [
+      10,
+      24
+    ],
+    "veinTurn": 0.35,
+    "minFloorTiles": 300
+  },
+  "water": {
+    "_note": "Rivers, lakes and flooding (Eric 2026-12-13; docs/balance.md §15). Planned for the whole run from the seed (water-plan.js), built per floor (floor-water.js). Ranges are [min, max].",
+    "wetChance": 1,
+    "_wetNote": "Chance a run has any water at all; the rest are dry.",
+    "firstFloorSource": [
+      {
+        "value": "river",
+        "weight": 1
+      }
+    ],
+    "firstFloorLake": [
+      4,
+      7
+    ],
+    "floodPercent": [
+      [
+        0,
+        0
+      ],
+      [
+        5,
+        10
+      ],
+      [
+        15,
+        20
+      ],
+      [
+        25,
+        30
+      ],
+      [
+        35,
+        40
+      ]
+    ],
+    "_floodNote": "Percent of the floor's walkable ground under water, by floor (floor 1, 2, 3...; deeper floors use the last entry). Floor 1's water is its single source (river or lake). Never more than maxFloodPercent.",
+    "maxFloodPercent": 40,
+    "riverChance": 0.7,
+    "_riverNote": "Below floor 1: chance a river also comes in from the edge (waterfalls from the floor above always run somewhere).",
+    "sinkChance": 0.6,
+    "_sinkNote": "A floor's water drains into a sinkhole, which is a waterfall on the floor below at the same spot. Always when the floor below floods (so its water comes from somewhere); otherwise with sinkChance.",
+    "sinkMargin": 4,
+    "depths": [
+      "wet-floor",
+      "water-foot",
+      "water-knee",
+      "water-waist",
+      "water-chest",
+      "water-deep"
+    ],
+    "elevation": {
+      "cell": 8,
+      "tilt": 0.6,
+      "_note": "Height map: noise lattice size in tiles, and how strongly the floor slopes one way."
+    },
+    "river": {
+      "width": [
+        1,
+        3
+      ],
+      "startWidth": [
+        1,
+        2
+      ],
+      "widthChange": 0.08,
+      "uphillCost": 40,
+      "rockCost": 2,
+      "meander": 2.5,
+      "profiles": {
+        "1": [
+          "water-chest"
+        ],
+        "2": [
+          "water-deep",
+          "water-waist"
+        ],
+        "3": [
+          "water-waist",
+          "water-deep",
+          "water-waist"
+        ]
+      },
+      "_note": "Width starts in startWidth and wanders within width (a 3-wide stretch is rare); each width's depth across the channel. Rivers prefer going downhill and through open ground, but cut through rock when they must."
+    },
+    "lakeDepthSteps": [
+      0,
+      0,
+      0.03,
+      0.07,
+      0.12,
+      0.18
+    ],
+    "_lakeNote": "Flooded ground: how far below the water line a tile is (in height-map units, 0-1) for each depth: foot, knee (0.03), waist (0.07), chest (0.12), deep (0.18).",
+    "waterfall": {
+      "terrain": "waterfall",
+      "radius": 2,
+      "pool": "water-chest"
+    },
+    "sinkhole": {
+      "terrain": "sinkhole",
+      "radius": 1,
+      "pool": "water-waist"
+    },
+    "ford": "water-knee",
+    "_fordNote": "Wherever deep water would cut ground off from the start, the shortest crossing becomes this depth. Bridges don't count (they burn).",
+    "bridges": {
+      "terrain": "bridge",
+      "count": [
+        0,
+        2
+      ],
+      "maxLength": 4,
+      "spacing": 8,
+      "over": "water-deep",
+      "needsRoster": [
+        "goblin",
+        "goblin-torchbearer",
+        "goblin-slinger"
+      ],
+      "_note": "Goblin bridges over deep water (only if goblins live here). Placed after the fords, so burning one never cuts anything off."
+    },
+    "lairDry": 2,
+    "_lairNote": "The boss lair sits on high ground and stays dry, with this many tiles of dry margin."
+  },
+  "activeRoster": [
+    {
+      "id": "rat",
+      "weight": 3,
+      "minFloor": 1,
+      "pack": [
+        3,
+        6
+      ]
+    },
+    {
+      "id": "goblin",
+      "weight": 4,
+      "minFloor": 1
+    },
+    {
+      "id": "goblin-torchbearer",
+      "weight": 1,
+      "minFloor": 1
+    },
+    {
+      "id": "goblin-slinger",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "giant-rat",
+      "weight": 2,
+      "minFloor": 1,
+      "pack": [
+        3,
+        5
+      ]
+    },
+    {
+      "id": "bat",
+      "weight": 3,
+      "minFloor": 1
+    },
+    {
+      "id": "giant-spider",
+      "weight": 2,
+      "minFloor": 1
+    },
+    {
+      "id": "bear",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "rat-king",
+      "weight": 1,
+      "minFloor": 2,
+      "maxPerFloor": 1,
+      "escort": {
+        "id": "rat",
+        "count": [
+          4,
+          6
+        ]
+      },
+      "_note": "Rare: never on floor 1, at most one per floor."
+    }
+  ],
+  "_activeRosterNote": "Weights are Claude's starting picks. 'pack' spawns a group around one spot.",
+  "fungusPatches": {
+    "perFloor": [
+      2,
+      4
+    ],
+    "tilesPerPatch": [
+      1,
+      3
+    ]
+  },
+  "features": {
+    "waterPools": {
+      "perFloor": [
+        1,
+        2
+      ],
+      "radius": [
+        2,
+        4
+      ],
+      "depthRings": [
+        "water-deep",
+        "water-chest",
+        "water-waist",
+        "water-knee",
+        "water-foot",
+        "wet-floor"
+      ],
+      "_note": "Ring 0 is the pool center; a pool of radius r uses the last r+1 rings, so small pools are shallow."
+    },
+    "oilSlicks": {
+      "perFloor": [
+        1,
+        2
+      ],
+      "tiles": [
+        4,
+        8
+      ]
+    },
+    "webPatches": {
+      "perFloor": [
+        0,
+        2
+      ],
+      "tiles": [
+        2,
+        4
+      ]
+    },
+    "barricades": {
+      "perFloor": [
+        0,
+        2
+      ],
+      "maxLength": 3
+    },
+    "gasVents": {
+      "perFloor": [
+        0,
+        1
+      ],
+      "minFloor": 2,
+      "minDistanceFromStart": 6
+    },
+    "corpses": {
+      "_note": "Bodies already on the floor when you arrive: things happened here before you. Types are picked by weight.",
+      "perFloor": [
+        2,
+        4
+      ],
+      "types": [
+        {
+          "id": "rat",
+          "weight": 3
+        },
+        {
+          "id": "giant-rat",
+          "weight": 4
+        },
+        {
+          "id": "bat",
+          "weight": 2
+        },
+        {
+          "id": "goblin",
+          "weight": 3
+        },
+        {
+          "id": "giant-spider",
+          "weight": 1
+        }
+      ]
+    }
+  },
+  "loot": [
+    {
+      "id": "dagger",
+      "weight": 8,
+      "minFloor": 1
+    },
+    {
+      "id": "short-sword",
+      "weight": 6,
+      "minFloor": 1
+    },
+    {
+      "id": "longsword",
+      "weight": 3,
+      "minFloor": 1
+    },
+    {
+      "id": "hand-axe",
+      "weight": 6,
+      "minFloor": 1
+    },
+    {
+      "id": "battle-axe",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "spear",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "pike",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "mace",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "warhammer",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "greatsword",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "leather",
+      "weight": 6,
+      "minFloor": 1
+    },
+    {
+      "id": "chain",
+      "weight": 3,
+      "minFloor": 2
+    },
+    {
+      "id": "breastplate",
+      "weight": 1,
+      "minFloor": 3
+    },
+    {
+      "id": "leather-cap",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "iron-helm",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "leather-boots",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "iron-greaves",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "shield",
+      "weight": 4,
+      "minFloor": 1
+    },
+    {
+      "id": "potion-healing",
+      "weight": 16,
+      "minFloor": 1
+    },
+    {
+      "id": "potion-regeneration",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "potion-glow",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "potion-flame",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "scroll-upgrade",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "wand-fire",
+      "weight": 2,
+      "minFloor": 1
+    },
+    {
+      "id": "wand-frost",
+      "weight": 2,
+      "minFloor": 1
+    },
+    {
+      "id": "wand-lightning",
+      "weight": 2,
+      "minFloor": 1
+    },
+    {
+      "id": "staff-fire",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "staff-frost",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "staff-lightning",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "sling",
+      "weight": 4,
+      "minFloor": 1
+    },
+    {
+      "id": "bow",
+      "weight": 3,
+      "minFloor": 1
+    },
+    {
+      "id": "crossbow",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "scroll-identify",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "small-torch",
+      "weight": 3,
+      "minFloor": 1
+    },
+    {
+      "id": "large-torch",
+      "weight": 2,
+      "minFloor": 1
+    },
+    {
+      "id": "lantern",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "bullseye-lantern",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "potion-dark-vision",
+      "weight": 4,
+      "minFloor": 1
+    }
+  ],
+  "_lootNote": "Weights for random floor items (Phase 4a: equipment only). Small dungeons rarely go above Chain/Breastplate. Healing potion weight 16 (was 8): about 0.7 per floor (Eric 2026-12-13, with levelling).",
+  "wanderingChancePerFloor": 0.25,
+  "gasChamber": {
+    "_note": "Natural gas pocket that goblins sealed. Set piece: 0-1 per floor, never on floor 1 or the boss floor.",
+    "chance": 0.5,
+    "minFloor": 2,
+    "interior": [
+      5,
+      4
+    ],
+    "fillEveryTurns": 2,
+    "treasureGold": [
+      30,
+      60
+    ],
+    "treasureItems": 1,
+    "minDistanceFromStart": 8
+  },
+  "chests": {
+    "_note": "Chests hold better loot than the floor (rolled as if one floor deeper). Goblin-trapped about half the time.",
+    "perFloor": [
+      1,
+      2
+    ],
+    "firstFloor": [
+      0,
+      1
+    ],
+    "contents": [
+      1,
+      3
+    ],
+    "goldChance": 0.35,
+    "gold": [
+      20,
+      40
+    ],
+    "lootFloorBonus": 1,
+    "trappedChance": 0.5,
+    "minDistanceFromStart": 4,
+    "nookChance": 0.7,
+    "_nookNote": "Chance to tuck a chest into a nook (3+ walls around it) when one exists."
+  },
+  "promotions": {
+    "_note": "How often promoted monsters appear on this dungeon's floors (promotions.json has the tiers). The boss is promoted by the 'boss' block.",
+    "exclude": [
+      "mimic"
+    ],
+    "excludeSizes": [
+      "tiny"
+    ],
+    "champion": {
+      "chance": 0.06,
+      "minFloor": 1
+    },
+    "unique": {
+      "chancePerFloor": 0.35,
+      "minFloor": 2,
+      "maxPerFloor": 1
+    }
+  },
+  "homes": {
+    "_note": "Homes per floor (homes.json has the types). Each replaces some of the floor's random monster groups, so floors don't get more crowded.",
+    "perFloor": [
+      1,
+      2
+    ],
+    "minDistanceFromStart": 8,
+    "spacing": 10,
+    "types": [
+      {
+        "id": "goblin-camp",
+        "weight": 3
+      },
+      {
+        "id": "rat-nest",
+        "weight": 3
+      },
+      {
+        "id": "bat-roost",
+        "weight": 2
+      },
+      {
+        "id": "spider-lair",
+        "weight": 2
+      },
+      {
+        "id": "bear-den",
+        "weight": 1
+      }
+    ]
+  },
+  "entrance": {
+    "light": "entrance-light",
+    "_note": "Floor 1: the start tile is the entrance, lit by daylight in a cone."
+  }
+}

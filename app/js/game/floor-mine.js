@@ -1,0 +1,134 @@
+// Mine floors (dungeon generator type "mine"): a wide main shaft with rock pillars, straight
+// side cuts branching off it, and at the ends of the cuts square-cut rooms or rough areas where
+// a vein was dug out. All sizes come from dungeon.generator (see the test mine for the fields).
+// Deterministic: everything comes from the floor's seeded rng.
+
+import { createGrid, setCell, getCell } from './grid.js?v=0.14.0';
+
+// Carve a rectangle of floor, kept 1 tile inside the map edge.
+function carve(grid, x0, y0, x1, y1) {
+  const [ax, bx] = [Math.min(x0, x1), Math.max(x0, x1)];
+  const [ay, by] = [Math.min(y0, y1), Math.max(y0, y1)];
+  for (let y = Math.max(1, ay); y <= Math.min(grid.height - 2, by); y++) {
+    for (let x = Math.max(1, ax); x <= Math.min(grid.width - 2, bx); x++) setCell(grid, x, y, 'floor');
+  }
+}
+
+const inside = (grid, x, y) => x >= 1 && y >= 1 && x <= grid.width - 2 && y <= grid.height - 2;
+
+// A straight cut of the given width from (x, y) going (dx, dy) for `length` tiles.
+// Returns the tile where it ended (clipped at the map edge).
+function cut(grid, x, y, dx, dy, length, width) {
+  const lo = -Math.floor((width - 1) / 2);
+  const hi = lo + width - 1;
+  let ex = x;
+  let ey = y;
+  for (let i = 0; i < length; i++) {
+    const cx = x + dx * i;
+    const cy = y + dy * i;
+    if (!inside(grid, cx, cy)) break;
+    if (dx) carve(grid, cx, cy + lo, cx, cy + hi);
+    else carve(grid, cx + lo, cy, cx + hi, cy);
+    ex = cx;
+    ey = cy;
+  }
+  return [ex, ey];
+}
+
+// A square-cut room touching (x, y).
+function room(grid, rng, x, y, g) {
+  const w = rng.range(g.roomWidth);
+  const h = rng.range(g.roomHeight);
+  const x0 = x - rng.int(0, w - 1);
+  const y0 = y - rng.int(0, h - 1);
+  carve(grid, x0, y0, x0 + w - 1, y0 + h - 1);
+}
+
+// A rough, uneven area where a vein was followed: a wandering 2×2 dig.
+function vein(grid, rng, x, y, g) {
+  let cx = x;
+  let cy = y;
+  let [dx, dy] = rng.pick([[1, 0], [-1, 0], [0, 1], [0, -1]]);
+  for (let i = rng.range(g.veinSteps); i > 0; i--) {
+    carve(grid, cx, cy, cx + 1, cy + 1);
+    if (rng.chance(g.veinTurn)) [dx, dy] = rng.pick([[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]]);
+    const nx = cx + dx;
+    const ny = cy + dy;
+    if (inside(grid, nx, ny) && inside(grid, nx + 1, ny + 1)) { cx = nx; cy = ny; } else [dx, dy] = [-dx, -dy];
+  }
+}
+
+// What a cut ends in: a square room, a rough vein area, or nothing (a dead end).
+function endOfCut(grid, rng, x, y, g) {
+  const r = rng.next();
+  if (r < g.roomChance) room(grid, rng, x, y, g);
+  else if (r < g.roomChance + g.veinChance) vein(grid, rng, x, y, g);
+}
+
+// A side cut: straight out from the shaft, maybe turning once, maybe sprouting a smaller cut.
+function branch(grid, rng, x, y, dx, dy, g) {
+  const width = rng.weighted(g.branchWidth).value;
+  let [ex, ey] = cut(grid, x, y, dx, dy, rng.range(g.branchLength), width);
+  if (rng.chance(g.subBranchChance)) {
+    // An exploration cut off the side of this one: narrow, short.
+    const along = rng.int(2, Math.max(2, Math.abs(ex - x) + Math.abs(ey - y)));
+    const [sx, sy] = [x + dx * along, y + dy * along];
+    const side = rng.chance(0.5) ? 1 : -1;
+    const [tx, ty] = cut(grid, sx, sy, dy * side, dx * side, rng.range(g.subBranchLength), rng.weighted(g.subBranchWidth).value);
+    endOfCut(grid, rng, tx, ty, g);
+  }
+  if (rng.chance(g.turnChance)) {
+    const side = rng.chance(0.5) ? 1 : -1;
+    [ex, ey] = cut(grid, ex, ey, dy * side, dx * side, rng.range(g.turnLength), width);
+  }
+  endOfCut(grid, rng, ex, ey, g);
+}
+
+// Returns { grid, start }: the start is the head of the main shaft (where you come in).
+export function buildMine(width, height, g, rng) {
+  const grid = createGrid(width, height, 'wall');
+  const vertical = rng.chance(g.verticalChance);
+  const along = vertical ? height : width; // the main shaft's long axis
+  const across = vertical ? width : height;
+  const w = rng.range(g.mainWidth);
+  const length = Math.round(along * rng.range(g.mainLength) / 100);
+  const fromStart = rng.chance(0.5); // which edge the shaft head is on
+  const mid = Math.round(across / 2) + rng.int(-g.mainOffset, g.mainOffset);
+  const lo = mid - Math.floor(w / 2);
+  const hi = lo + w - 1;
+  const headAt = fromStart ? 1 : along - 2;
+  const step = fromStart ? 1 : -1;
+  const at = (a, b) => (vertical ? [b, a] : [a, b]); // (along, across) -> (x, y)
+
+  for (let i = 0; i < length; i++) {
+    const a = headAt + step * i;
+    const [x0, y0] = at(a, lo);
+    const [x1, y1] = at(a, hi);
+    carve(grid, x0, y0, x1, y1);
+  }
+
+  // Side cuts along both walls of the shaft.
+  for (const side of [-1, 1]) {
+    let i = rng.range(g.branchStart);
+    while (i < length - 1) {
+      if (rng.chance(g.branchChance)) {
+        const a = headAt + step * i;
+        const [bx, by] = at(a, side < 0 ? lo - 1 : hi + 1);
+        const [dx, dy] = at(0, side);
+        branch(grid, rng, bx, by, dx, dy, g);
+      }
+      i += rng.range(g.branchSpacing);
+    }
+  }
+  // The far end of the shaft opens into a working too.
+  const [ex, ey] = at(headAt + step * (length - 1), mid);
+  endOfCut(grid, rng, ex, ey, g);
+
+  // Rock pillars down the middle of the shaft, every few tiles (after the cuts, so none is carved away).
+  const centre = lo + Math.floor(w / 2);
+  for (let i = g.pillarFirst; i < length - 1; i += g.pillarEvery) {
+    const [px, py] = at(headAt + step * i, centre);
+    if (getCell(grid, px, py) === 'floor') setCell(grid, px, py, g.pillar);
+  }
+  return { grid, start: at(headAt, centre) };
+}

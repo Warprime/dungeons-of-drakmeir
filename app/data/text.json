@@ -1,6 +1,6 @@
 {
   "title": "Dungeons of Drakmeir",
-  "subtitle": "The Black Warren",
+  "subtitle": "Today: {dungeon}",
   "tapToBegin": "Tap to begin",
   "loadFailed": "Some game data failed to load",
   "bootReport": "Boot report",
@@ -32,7 +32,7 @@
     "monsterNotices": "A {monster} notices you.",
     "descend": "You descend to floor {floor}.",
     "recover": "You catch your breath (+{amount} HP).",
-    "welcome": "The Black Warren. Your torch is all the light there is.",
+    "welcome": "{dungeon}. Your torch is all the light there is.",
     "torchDropped": "The {monster}'s torch falls to the ground, still burning.",
     "torchOut": "A torch on the ground gutters out.",
     "torchTargeting": "Tap a tile next to you to set it alight.",
@@ -96,7 +96,7 @@
     "bossRoom": "A foul stench. Something huge breathes in the dark ahead.",
     "trollRegen": "The {monster}'s wounds knit closed (+{amount}).",
     "trollBurned": "The {monster}'s burns won't heal!",
-    "finalFloor": "The bottom of the Warren. There's no way further down.",
+    "finalFloor": "The very bottom. There's no way further down.",
     "monsterBurns": "The {monster} burns.",
     "putDownTorch": "You set your torch down. It keeps burning.",
     "identifiedScroll": "The scroll reveals: {item}.",
@@ -184,7 +184,7 @@
   },
   "terrainEnter": {
     "glowing-fungus": "You step into glowing fungus. Its cold light shows you more, and shows you to others.",
-    "stairs-down": "Stairs lead deeper into the Warren. Tap Descend to go down.",
+    "stairs-down": "Stairs lead deeper down. Tap Descend to go down.",
     "oil": "Your boots stick in oil. One spark and this whole floor goes up.",
     "web": "You walk into sticky webs.",
     "water-deep": "Deep water.",
@@ -192,7 +192,8 @@
     "water-foot": "You splash into a foot of water.",
     "water-knee": "The water is up to your knees.",
     "water-waist": "The water rises to your waist.",
-    "water-chest": "Chest-deep. Your torch is just above the water."
+    "water-chest": "Chest-deep. Your torch is just above the water.",
+    "bridge": "Planks lashed across the water. They creak under you, and they would burn."
   },
   "inspect": {
     "lit": "Lit by {sources}",

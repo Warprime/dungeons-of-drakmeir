@@ -7,9 +7,9 @@
 //   onStart({ preset, mode }), onContinue(), onCode(code) -> Promise<{ ok, error }>
 // }
 
-import { EventBus } from '../core/event-bus.js?v=0.13.0';
-import { format } from '../util/format.js?v=0.13.0';
-import { unlockAudio, playBlip } from '../core/audio.js?v=0.13.0';
+import { EventBus } from '../core/event-bus.js?v=0.14.0';
+import { format } from '../util/format.js?v=0.14.0';
+import { unlockAudio, playBlip } from '../core/audio.js?v=0.14.0';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -25,7 +25,7 @@ function reportLines(state) {
     `host: ${platform.host} (origin ${platform.origin})`,
     `viewport: ${platform.viewport.width}×${platform.viewport.height} @${platform.dpr}x`,
     `localStorage: ${platform.localStorage ? 'yes' : 'no'} · data files: ${files.length}`,
-    `daily seed (${data.dungeons.blackWarren.id}): ${seed}`,
+    `daily seed (${state.dungeon.id}): ${seed}`,
   ];
 }
 
@@ -82,7 +82,7 @@ export function showTitleScreen(root, state, options) {
     choices.append(b);
   }
 
-  screen.append(el('h1', 'title', text.title), el('p', 'subtitle', text.subtitle), modes, hint,
+  screen.append(el('h1', 'title', text.title), el('p', 'subtitle', format(text.subtitle, { dungeon: options.todayName ?? '' })), modes, hint,
     el('p', 'tap-prompt', text.runLength.prompt), choices);
 
   if (options.continueInfo) {

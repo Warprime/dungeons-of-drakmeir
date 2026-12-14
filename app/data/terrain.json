@@ -183,5 +183,38 @@
     "blocksSight": false,
     "material": "stone",
     "_note": "Floor 1 start: daylight shines in from here."
+  },
+  "pillar": {
+    "name": "Rock pillar",
+    "blocksMove": true,
+    "blocksSight": true,
+    "material": "stone",
+    "blocksGas": true,
+    "_note": "Rock left standing to hold up a mine's main shaft (generator 'mine': pillarEvery)."
+  },
+  "waterfall": {
+    "name": "Waterfall",
+    "blocksMove": true,
+    "blocksSight": false,
+    "material": "water",
+    "waterDepth": 5,
+    "_note": "Water falling from the floor above (that floor's sinkhole, same spot). Can't be walked into."
+  },
+  "sinkhole": {
+    "name": "Sinkhole",
+    "blocksMove": true,
+    "blocksSight": false,
+    "material": "water",
+    "waterDepth": 5,
+    "_note": "Where a river drains down to the floor below; it comes out there as a waterfall."
+  },
+  "bridge": {
+    "name": "Goblin bridge",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "wood",
+    "burnsTo": "water-deep",
+    "origin": "made",
+    "_note": "Planks across deep water. Burns away to deep water, so it is never the only way across (floor-water.js always leaves a ford)."
   }
 }

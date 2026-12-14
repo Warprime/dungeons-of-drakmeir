@@ -20,5 +20,9 @@
     <div>Desktop preview (798 × 735)</div>
     <iframe id="desktop" sandbox="allow-scripts" src="../app/index.html" width="798" height="735"></iframe>
   </div>
+<script>
+  // Pass the harness's query on to the game: harness.html?dungeon=test-mine plays the test mine.
+  if (location.search) for (const f of document.querySelectorAll('iframe')) f.src = '../app/index.html' + location.search;
+</script>
 </body>
 </html>

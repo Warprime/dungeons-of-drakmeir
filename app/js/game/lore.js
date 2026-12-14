@@ -5,12 +5,12 @@
 // Text syntax in lore.json:
 //   #symbol#      a random entry from that list (lists can contain more #symbols#)
 //   #symbol.cap#  the same, with a capital first letter
-//   {var}         a value fixed for the whole tale: {dungeon} {town} {kingdom} {war} {boss} {bossTitle} {he} {him} {his}
+//   {var}         a value fixed for the whole tale: {dungeon} {Dungeon} {town} {kingdom} {war} {boss} {bossTitle} {he} {him} {his}
 //   @name         a fresh villager's name (Eric's Human names);  @place  a fresh place name
 
-import { createRng, hashString } from '../core/rng.js?v=0.13.0';
-import { generateName } from './names.js?v=0.13.0';
-import { promote } from './promotion.js?v=0.13.0';
+import { createRng, hashString } from '../core/rng.js?v=0.14.0';
+import { generateName } from './names.js?v=0.14.0';
+import { promote } from './promotion.js?v=0.14.0';
 
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
@@ -46,13 +46,38 @@ function foretellBoss(ctx, dungeon, seed, totalFloors) {
   return { def, name: dummy.promo?.name ?? def.name, title: dummy.promo?.title ?? def.name };
 }
 
+// The story data for a dungeon: its kind (cavern, mine...) with any per-dungeon overrides on top.
+function loreFor(lore, dungeon) {
+  const kind = lore.kinds[dungeon.kind] ?? lore.kinds.cavern;
+  const own = lore.dungeons?.[dungeon.id] ?? {};
+  return {
+    names: own.names ?? kind.names,
+    history: own.history ?? kind.history,
+    symbols: { ...lore.symbols, ...(kind.symbols ?? {}), ...(own.symbols ?? {}) },
+  };
+}
+
+// The dungeon's name for this seed: a fixed "name" in the dungeon file wins, otherwise it is
+// rolled from the kind's name list (own stream, so the story can change without renaming it).
+export function dungeonName(data, dungeon, seed) {
+  if (dungeon.name) return dungeon.name;
+  const d = loreFor(data.lore, dungeon);
+  const rng = createRng(hashString(`${seed}:name`));
+  const ex = makeExpander(rng, { ...data.lore, symbols: d.symbols }, data.names, {});
+  return ex.expand(rng.pick(d.names));
+}
+
+// "The Black Warren" reads "the Black Warren" mid-sentence; "Garric's Delve" stays as it is.
+const midSentence = (name) => name.replace(/^The /, 'the ');
+
 // data: { lore, names, monsters, promotions, factions }. Returns { name, history, threat }.
 export function tellTale(data, dungeon, seed, totalFloors) {
   const lore = data.lore;
-  const d = lore.dungeons[dungeon.id] ?? lore.dungeons.default;
+  const d = loreFor(lore, dungeon);
+  const name = dungeonName(data, dungeon, seed);
   const rng = createRng(hashString(`${seed}:lore`));
-  const vars = { dungeon: dungeon.name.replace(/^The /, '') }; // templates write "the {dungeon}"
-  const ex = makeExpander(rng, { ...lore, symbols: { ...lore.symbols, ...(d.symbols ?? {}) } }, data.names, vars);
+  const vars = { dungeon: midSentence(name), Dungeon: cap(name) };
+  const ex = makeExpander(rng, { ...lore, symbols: d.symbols }, data.names, vars);
   vars.town = ex.place();
   vars.kingdom = ex.expand('#kingdomName#');
   vars.war = ex.expand('#war#');
@@ -75,5 +100,5 @@ export function tellTale(data, dungeon, seed, totalFloors) {
   const bossLines = lore.bossLines[style];
   const hint = lore.bossHints[boss.def.id] ? ` ${ex.expand(rng.pick(lore.bossHints[boss.def.id]))}` : '';
   const threat = [ex.expand(rng.pick(lore.threatOpen)), ...clues, ex.expand(rng.pick(bossLines)) + hint].join(' ');
-  return { name: dungeon.name, history, threat };
+  return { name, history, threat };
 }

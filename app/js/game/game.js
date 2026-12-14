@@ -2,40 +2,40 @@
 // emits 'state:changed', 'log', 'travel:interrupt', 'player:died'.
 // Every accepted player command is recorded in state.run.commands (replays / leaderboard checks later).
 
-import { EventBus } from '../core/event-bus.js?v=0.13.0';
-import { createRng, hashString } from '../core/rng.js?v=0.13.0';
-import { format } from '../util/format.js?v=0.13.0';
-import { generateFloor } from './floor-gen.js?v=0.13.0';
-import { createVision } from './vision.js?v=0.13.0';
-import { rollDamage, applyArmor } from './combat.js?v=0.13.0';
-import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.13.0';
-import { tilesOf, isVisible, distanceTo, removeDead } from './creatures.js?v=0.13.0';
-import { getCell, setCell, key } from './grid.js?v=0.13.0';
-import { line } from './projectiles.js?v=0.13.0';
-import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.13.0';
-import { createEnvironment } from './environment.js?v=0.13.0';
-import { chebyshev, DIRS_8 } from './grid.js?v=0.13.0';
-import { buildCatalog, createItemFactory, newItem, itemName } from './items.js?v=0.13.0';
-import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.13.0';
-import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.13.0';
-import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.13.0';
-import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.13.0';
-import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js?v=0.13.0';
-import { moveIntoChest, burnChests } from './chests.js?v=0.13.0';
-import { snapshot, encode } from './save-code.js?v=0.13.0';
-import { createBeats } from './turn-beats.js?v=0.13.0';
-import { initRules } from './behaviour.js?v=0.13.0';
-import { promoteFloor, fullName } from './promotion.js?v=0.13.0';
-import { tellTale } from './lore.js?v=0.13.0';
-import { applyPerks, grantXp, firstTime, killXp, takePerk, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.13.0';
-import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js?v=0.13.0';
-import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js?v=0.13.0';
+import { EventBus } from '../core/event-bus.js?v=0.14.0';
+import { createRng, hashString } from '../core/rng.js?v=0.14.0';
+import { format } from '../util/format.js?v=0.14.0';
+import { generateFloor } from './floor-gen.js?v=0.14.0';
+import { createVision } from './vision.js?v=0.14.0';
+import { rollDamage, applyArmor } from './combat.js?v=0.14.0';
+import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.14.0';
+import { tilesOf, isVisible, distanceTo, removeDead } from './creatures.js?v=0.14.0';
+import { getCell, setCell, key } from './grid.js?v=0.14.0';
+import { line } from './projectiles.js?v=0.14.0';
+import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.14.0';
+import { createEnvironment } from './environment.js?v=0.14.0';
+import { chebyshev, DIRS_8 } from './grid.js?v=0.14.0';
+import { buildCatalog, createItemFactory, newItem, itemName } from './items.js?v=0.14.0';
+import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.14.0';
+import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.14.0';
+import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.14.0';
+import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.14.0';
+import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js?v=0.14.0';
+import { moveIntoChest, burnChests } from './chests.js?v=0.14.0';
+import { snapshot, encode } from './save-code.js?v=0.14.0';
+import { createBeats } from './turn-beats.js?v=0.14.0';
+import { initRules } from './behaviour.js?v=0.14.0';
+import { promoteFloor, fullName } from './promotion.js?v=0.14.0';
+import { tellTale } from './lore.js?v=0.14.0';
+import { planWater } from './water-plan.js?v=0.14.0';
+import { applyPerks, grantXp, firstTime, killXp, takePerk, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.14.0';
+import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js?v=0.14.0';
+import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js?v=0.14.0';
 
-export function createGame(data) {
+export function createGame(data, dungeon) {
   let runSeed = 0;
   let mode = 'daily';
   const { config, text } = data;
-  const dungeon = data.dungeons.blackWarren;
   // Bosses are monsters too (same lookup everywhere).
   const catalog = buildCatalog(data);
   const factory = createItemFactory();
@@ -175,6 +175,7 @@ export function createGame(data) {
     state.run.wanderingBeforeFloor = state.run.wanderingSpawned ?? null; // saved, so this floor rebuilds the same
     const floor = generateFloor({
       config, dungeon, monsters: data.monsters, roster: dungeon.activeRoster, terrain: data.terrain,
+      waterPlan: planWater(dungeon.water, runSeed, state.run.totalFloors, config.floors.width, config.floors.height)[number - 1],
       floorNumber: number, totalFloors: state.run.totalFloors, wanderingAllowed: !state.run.wanderingSpawned, traps: data.traps, homes: data.homes, weapons: data.weapons, armor: data.armor,
     }, floorRng);
     if (floor.wandering) state.run.wanderingSpawned = floor.wandering;
@@ -255,6 +256,8 @@ export function createGame(data) {
     factory.reset();
     initRules(state, data); // factions, stances and size classes for the monster AI
     assignAppearances(state, data, catalog, createRng(hashString(`${runSeed}:appearances`)), text, format);
+    // The dungeon's story and name (same for everyone on a seed). Shown before floor 1 of a new run.
+    state.tale = tellTale(data, dungeon, runSeed, state.run.totalFloors);
     if (restore) {
       applySnapshot(restore);
       refreshStats();
@@ -263,10 +266,8 @@ export function createGame(data) {
       giveStartingKit(state.player);
       refreshStats();
       enterFloor(1);
-      log(text.log.welcome);
+      log(text.log.welcome, { dungeon: state.tale.name });
     }
-    // The dungeon's story (same for everyone on a seed). Shown before floor 1 of a new run.
-    state.tale = tellTale(data, dungeon, runSeed, state.run.totalFloors);
     EventBus.emit('state:changed', state);
     if (!restore) EventBus.emit('lore:show', state.tale);
   }
@@ -355,7 +356,7 @@ export function createGame(data) {
     const near = state.monsters.filter((m) => m.hp > 0 && chebyshev(m.x, m.y, p.x, p.y) <= 8)
       .map((m) => `${monsterDef(m).name}${m.boss ? '[boss]' : ''}${m.promo ? '[' + m.promo.tier + ']' : ''} ${m.hp}/${m.maxHp} @${m.x},${m.y}${m.aware ? ' aware' : ''}${m.broken ? ' broken' : ''}`);
     reply([
-      `Drakmeir report · v${config.version} · ${dungeon.name} · ${r.mode} · ${r.preset} · seed ${r.seed}`,
+      `Drakmeir report · v${config.version} · ${state.tale?.name} · ${r.mode} · ${r.preset} · seed ${r.seed}`,
       `Result: ${state.dead ? `died on floor ${r.floor} (${state.killer})` : state.won ? `won on floor ${r.floor}` : `playing, floor ${r.floor}`} · turn ${r.turn}`,
       `Player: Lv ${p.level} (${p.xp} XP) · HP ${p.hp}/${p.maxHp} · DMG ${p.stats.damage.join('-')} · ARM ${p.stats.armor} · GLOW ${p.glow} · @${p.x},${p.y}`,
       `Perks: ${Object.entries(p.perks ?? {}).map(([k, v]) => `${k} ${v}`).join(', ') || '-'}`,
@@ -872,7 +873,7 @@ export function createGame(data) {
   function shareInfo() {
     const r = state.run;
     const values = {
-      dungeon: dungeon.name, length: text.runLength[r.preset], boss: state.bossName ?? '',
+      dungeon: state.tale?.name ?? '', length: text.runLength[r.preset], boss: state.bossName ?? '',
       floor: r.floor, gold: state.player.gold,
     };
     const tags = (r.mode === 'free' ? text.share.freeTag : '') + (r.continued ? text.share.continuedTag : '');

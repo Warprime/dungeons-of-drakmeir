@@ -41,7 +41,8 @@
       "memoryColor": "#2a3a4a",
       "fill": "#1a3550",
       "memoryFill": "#111b26",
-      "fillInset": 0
+      "fillInset": 0,
+      "stack": 1
     },
     "water-knee": {
       "glyph": "~",
@@ -49,31 +50,35 @@
       "memoryColor": "#2a3a4a",
       "fill": "#18406a",
       "memoryFill": "#111d2a",
-      "fillInset": 0
+      "fillInset": 0,
+      "stack": 2
     },
     "water-waist": {
-      "glyph": "≈",
+      "glyph": "~",
       "color": "#a8d0f4",
       "memoryColor": "#2a3a4a",
       "fill": "#154a80",
       "memoryFill": "#10202e",
-      "fillInset": 0
+      "fillInset": 0,
+      "stack": 3
     },
     "water-chest": {
-      "glyph": "≈",
+      "glyph": "~",
       "color": "#b4daf8",
       "memoryColor": "#2a3a4a",
       "fill": "#114f8f",
       "memoryFill": "#0e2132",
-      "fillInset": 0
+      "fillInset": 0,
+      "stack": 4
     },
     "water-deep": {
-      "glyph": "≈",
+      "glyph": "~",
       "color": "#c0e4ff",
       "memoryColor": "#2a3a4a",
       "fill": "#0b3c78",
       "memoryFill": "#0b1a2a",
-      "fillInset": 0
+      "fillInset": 0,
+      "stack": 5
     },
     "oil": {
       "glyph": "%",
@@ -153,6 +158,36 @@
       "glyph": "<",
       "color": "#e8eef8",
       "memoryColor": "#4a4e58"
+    },
+    "pillar": {
+      "fill": "#7a7a84",
+      "memoryFill": "#2e2e36",
+      "fillInset": 3
+    },
+    "_waterNote": "Water depth reads by how many ~ are stacked in the tile (stack: 1 ankle deep ... 5 deep, can't wade), not only by shade (Eric 2026-12-13).",
+    "waterfall": {
+      "glyph": "║",
+      "color": "#e8f4ff",
+      "memoryColor": "#3a4a5a",
+      "fill": "#2a6aa8",
+      "memoryFill": "#142636",
+      "fillInset": 0
+    },
+    "sinkhole": {
+      "glyph": "○",
+      "color": "#9cc4ec",
+      "memoryColor": "#2a3a4a",
+      "fill": "#06203c",
+      "memoryFill": "#0a1420",
+      "fillInset": 0
+    },
+    "bridge": {
+      "glyph": "#",
+      "color": "#c08850",
+      "memoryColor": "#3e2c1c",
+      "fill": "#0b3c78",
+      "memoryFill": "#0b1a2a",
+      "fillInset": 0
     }
   },
   "actors": {

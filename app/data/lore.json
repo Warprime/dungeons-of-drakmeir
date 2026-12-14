@@ -1,5 +1,5 @@
 {
-  "_note": "Dungeon stories (docs/concept.md: Story card). A seeded phrase grammar: #symbol# picks from a list, #symbol.cap# capitalises it, {var} is fixed for the whole tale ({dungeon} (the name without 'The', e.g. Black Warren) {town} {kingdom} {war} {boss} {bossTitle} {his}), @name is a fresh villager (Eric's Human names), @place a fresh place name. First draft by Claude for Eric to rewrite. Preview many at once: tools/lore-preview.html.",
+  "_note": "Dungeon stories (docs/concept.md: Story card). A seeded phrase grammar: #symbol# picks from a list, #symbol.cap# capitalises it, {var} is fixed for the whole tale: {dungeon} (the name as it reads mid-sentence, e.g. 'the Black Warren' or 'Garric's Delve'), {Dungeon} (the same at the start of a sentence), {town} {kingdom} {war} {boss} {bossTitle} {he} {him} {his}. @name is a fresh villager (Eric's Human names), @place a fresh place name. kinds.<kind> (cavern, mine) holds that kind's dungeon names, history and its own symbols, which replace the shared ones of the same name. dungeons.<id> can override a single dungeon. First draft by Claude for Eric to rewrite. Preview many at once: tools/lore-preview.html.",
   "clueCount": [
     2,
     2
@@ -86,44 +86,10 @@
       "Nine generations back",
       "When {kingdom} still had a king"
     ],
-    "diggers": [
-      "the miners of {town}",
-      "dwarven prospectors",
-      "convicts in the chains of {kingdom}",
-      "a company of silver-diggers out of {town}",
-      "the monks of @place",
-      "fortune-hunters from every corner of the realm"
-    ],
-    "ore": [
-      "silver",
-      "iron",
-      "black salt",
-      "coal",
-      "a seam of moonstone that was never found",
-      "gold, or so the stories go",
-      "bloodstone"
-    ],
-    "downfall": [
-      "the tunnels began to answer back",
-      "the deep shafts flooded in a single night",
-      "the lamps started going out one by one",
-      "a whole shift went down and never came up",
-      "the rock began to bleed",
-      "the digging went one level too deep",
-      "the canaries stopped singing and the men didn't listen"
-    ],
-    "aftermath": [
-      "No one has worked the deep shafts since, and the crew lists still hang in the chapel at {town}, every name crossed out.",
-      "The entrance was boarded up, and the boards were found torn out the next spring. From the inside.",
-      "{town} grew up around the old spoil heaps, and learned to bolt its doors at night.",
-      "The company's ledgers simply stop.",
-      "The survivors never went back, and never said why.",
-      "{town} still rings its bell for the lost every winter."
-    ],
     "defenders": [
       "the last soldiers of {kingdom}",
       "the Grey Company",
-      "the miners of {town}, armed with picks",
+      "the miners of {town} with nothing but their picks",
       "a band of deserters",
       "the Iron Wardens of {kingdom}"
     ],
@@ -142,11 +108,10 @@
     ],
     "rumor": [
       "Children dare each other to touch the entrance stones.",
-      "@name the shepherd swears the cave breathes on cold mornings.",
-      "Travellers say you can hear digging, deep down, when the wind drops.",
-      "Some say there's still silver below. Some say that's what the dark wants you to think.",
-      "Nothing grows within a stone's throw of the entrance.",
-      "Old @name keeps a lantern burning in her window, facing the hill, and won't say why."
+      "@name the shepherd swears #mouth# breathes on cold mornings.",
+      "Nothing grows within a stone's throw of #mouth#.",
+      "Old @name keeps a lantern burning in her window, facing the hill, and won't say why.",
+      "#rumorKind#"
     ],
     "person": [
       "old @name",
@@ -159,23 +124,11 @@
     ]
   },
   "dungeons": {
-    "black-warren": {
-      "history": [
-        "#age#, #diggers# dug into these hills for #ore#, until #downfall#. #aftermath#",
-        "During {war}, #defenders# held these tunnels for #duration#. #battleEnd# #rumor#",
-        "The {dungeon} was old when {kingdom} was young. Later, #diggers# widened it, looking for #ore#, until #downfall#. #rumor#",
-        "Nobody built the {dungeon}. It was simply there, black and wet, when the first settlers came to {town}. #age#, #diggers# went in after #ore#. #aftermath#"
-      ]
-    },
-    "default": {
-      "history": [
-        "#age#, #diggers# came here for #ore#, until #downfall#. #aftermath#"
-      ]
-    }
+    "_note": "Optional per-dungeon overrides (history, names, symbols), keyed by dungeon id. Empty for now: everything comes from the dungeon's kind."
   },
   "threatOpen": [
     "Lately the stories have turned darker.",
-    "Nobody goes near the {dungeon} anymore.",
+    "Nobody goes near {dungeon} anymore.",
     "Things have been coming up out of the dark.",
     "This year the rumours are worse than ever.",
     "In {town}, they've started bolting their doors at noon."
@@ -184,10 +137,10 @@
     "rat": [
       "#person.cap# keeps losing grain, and the cats won't go near the cellar.",
       "There's scratching in the walls of every house nearest the hill.",
-      "The spoil heaps crawl with rats at dusk, more every week."
+      "#spoil.cap# crawl with rats at dusk, more every week."
     ],
     "giant-rat": [
-      "Rats the size of dogs have been seen at the spoil heaps.",
+      "Rats the size of dogs have been seen around #spoil#.",
       "#person.cap# lost a calf to something with long yellow teeth.",
       "Something gnawed straight through the door of the chapel."
     ],
@@ -209,12 +162,12 @@
     ],
     "goblin-slinger": [
       "A woodcutter came home with a broken head from a stone out of nowhere.",
-      "Every window in the old mine office has been put out with stones."
+      "Every window in #ruin# has been put out with stones."
     ],
     "giant-spider": [
       "#person.cap# came back with silk in their hair and won't speak of it.",
       "A dog was found by the entrance, wrapped tight in grey thread.",
-      "The old shafts are hung with webs as thick as rope."
+      "#deep# are hung with webs as thick as rope."
     ],
     "bear": [
       "Hunters find claw marks on the trees higher than a man can reach.",
@@ -264,5 +217,205 @@
       "Cut {him} and {he} heals. Burn {him} and {he} remembers.",
       "Keep at {him}, the old soldiers say. Give {him} a moment's rest and {he} will knit back whole."
     ]
+  },
+  "kinds": {
+    "cavern": {
+      "_note": "Natural caves. History lines are neutral placeholders until Eric decides what these places are.",
+      "names": [
+        "The #cavAdj# #cavNoun#",
+        "The #cavAdj# #cavNoun#",
+        "The #cavAdj# #cavNoun#",
+        "@place #cavNoun#",
+        "The #cavPlural# of @place"
+      ],
+      "history": [
+        "{Dungeon} was old when {kingdom} was young. #cavernUse.cap#, until #cavernFall#. #rumor#",
+        "During {war}, #defenders# held these caves for #duration#. #battleEnd# #rumor#",
+        "Nobody made {dungeon}. It was simply there, black and wet, when the first settlers came to {town}. #cavernUse.cap#, until #cavernFall#. #cavernAfter#",
+        "#age#, #cavernUse#, until #cavernFall#. #cavernAfter#"
+      ],
+      "symbols": {
+        "cavAdj": [
+          "Black",
+          "Weeping",
+          "Drowned",
+          "Whispering",
+          "Sunless",
+          "Howling",
+          "Grey",
+          "Bleeding",
+          "Gloaming",
+          "Endless",
+          "Broken",
+          "Shivering",
+          "Hungry",
+          "Murmuring"
+        ],
+        "cavNoun": [
+          "Warren",
+          "Grotto",
+          "Hollow",
+          "Deep",
+          "Maw",
+          "Throat",
+          "Den",
+          "Gullet",
+          "Sink",
+          "Cleft",
+          "Rift",
+          "Hole"
+        ],
+        "cavPlural": [
+          "Caves",
+          "Deeps",
+          "Hollows",
+          "Grottoes"
+        ],
+        "cavernUse": [
+          "smugglers kept their goods in the dry upper caves",
+          "the hermits of @place prayed in the dark",
+          "{town} sheltered its herds there in hard winters",
+          "the people of {town} hid there whenever raiders came",
+          "pilgrims climbed down to drink from the black pool"
+        ],
+        "cavernFall": [
+          "the earth shook and the lower caves opened up",
+          "the water rose one spring and never fell",
+          "people began to go missing, one by one",
+          "something in the deep caves woke",
+          "the echoes started coming back wrong"
+        ],
+        "cavernAfter": [
+          "No one goes past the first bend now.",
+          "The mouth was walled up, and the wall was found broken the next spring. From the inside.",
+          "{town} learned to bolt its doors at night.",
+          "The survivors never went back, and never said why.",
+          "{town} still rings its bell for the lost every winter."
+        ],
+        "mouth": [
+          "the cave mouth",
+          "the cave"
+        ],
+        "rumorKind": [
+          "Travellers say the caves sing when the wind drops.",
+          "Some say the caves go down forever."
+        ],
+        "spoil": [
+          "the rocks below the cave mouth"
+        ],
+        "ruin": [
+          "the old shrine at the cave mouth"
+        ],
+        "deep": [
+          "The deep caves"
+        ]
+      }
+    },
+    "mine": {
+      "_note": "Dug places: tunnels cut for ore.",
+      "names": [
+        "@name's #mineNoun#",
+        "The Old #mineOre# #mineNoun#",
+        "Shaft #mineNumber#",
+        "The #mineAdj# #mineNoun#",
+        "@place #mineNoun#"
+      ],
+      "history": [
+        "#age#, #diggers# dug into these hills for #ore#, until #downfall#. #aftermath#",
+        "During {war}, #defenders# held these tunnels for #duration#. #battleEnd# #rumor#",
+        "{Dungeon} was dug in the days of {kingdom}. #diggers.cap# worked it for #ore#, until #downfall#. #rumor#"
+      ],
+      "symbols": {
+        "diggers": [
+          "the miners of {town}",
+          "dwarven prospectors",
+          "convicts in the chains of {kingdom}",
+          "a company of silver-diggers out of {town}",
+          "the monks of @place",
+          "fortune-hunters from every corner of the realm"
+        ],
+        "ore": [
+          "silver",
+          "iron",
+          "black salt",
+          "coal",
+          "a seam of moonstone that was never found",
+          "gold, or so the stories go",
+          "bloodstone"
+        ],
+        "downfall": [
+          "the tunnels began to answer back",
+          "the deep shafts flooded in a single night",
+          "the lamps started going out one by one",
+          "a whole shift went down and never came up",
+          "the rock began to bleed",
+          "the digging went one level too deep",
+          "the canaries stopped singing and the men didn't listen"
+        ],
+        "aftermath": [
+          "No one has worked the deep levels since, and the crew lists still hang in the chapel at {town}, every name crossed out.",
+          "The entrance was boarded up, and the boards were found torn out the next spring. From the inside.",
+          "{town} grew up around the old spoil heaps, and learned to bolt its doors at night.",
+          "The company's ledgers simply stop.",
+          "The survivors never went back, and never said why.",
+          "{town} still rings its bell for the lost every winter."
+        ],
+        "mineNoun": [
+          "Delve",
+          "Dig",
+          "Pit",
+          "Workings",
+          "Diggings",
+          "Mine",
+          "Lode",
+          "Cut"
+        ],
+        "mineOre": [
+          "Copper",
+          "Silver",
+          "Iron",
+          "Tin",
+          "Coal",
+          "Salt",
+          "Lead",
+          "Moonstone"
+        ],
+        "mineNumber": [
+          "Three",
+          "Seven",
+          "Nine",
+          "Twelve",
+          "Thirteen",
+          "Four"
+        ],
+        "mineAdj": [
+          "Drowned",
+          "Deep",
+          "Crooked",
+          "Bitter",
+          "Last",
+          "Hungry",
+          "Lost",
+          "Black"
+        ],
+        "mouth": [
+          "the pithead",
+          "the old shaft"
+        ],
+        "rumorKind": [
+          "Travellers say you can hear digging, deep down, when the wind drops.",
+          "Some say there's still silver below. Some say that's what the dark wants you to think."
+        ],
+        "spoil": [
+          "the spoil heaps"
+        ],
+        "ruin": [
+          "the old mine office"
+        ],
+        "deep": [
+          "The old shafts"
+        ]
+      }
+    }
   }
 }

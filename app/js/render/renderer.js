@@ -1,10 +1,10 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.13.0';
-import { getSettings } from '../core/settings.js?v=0.13.0';
-import { getCell, key } from '../game/grid.js?v=0.13.0';
-import { createSprites } from './sprites.js?v=0.13.0';
+import { EventBus } from '../core/event-bus.js?v=0.14.0';
+import { getSettings } from '../core/settings.js?v=0.14.0';
+import { getCell, key } from '../game/grid.js?v=0.14.0';
+import { createSprites } from './sprites.js?v=0.14.0';
 
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig) {
   const gasDots = (d) => (d >= gasConfig.toxicDensity ? 3 : d >= gasConfig.igniteDensity ? 2 : 1);
@@ -294,10 +294,32 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
         ctx.globalAlpha = 1;
       }
     }
-    if (look.glyph) {
+    if (look.stack) {
+      drawStack(look, look.memoryColor, px, py, 1, x, y);
+      if (visible) drawStack(look, grey ? toGrey(look.color) : look.color, px, py, light, x, y);
+    } else if (look.glyph) {
       drawGlyph(look.glyph, look.memoryColor, px, py);
       if (visible) drawGlyph(look.glyph, grey ? toGrey(look.color) : look.color, px, py, light);
     }
+  }
+
+  // Water: the glyph stacked look.stack times (1 = ankle deep ... 5 = too deep to wade), so depth
+  // reads by count, not by shade. Rows shift sideways in a wave that runs across neighbouring tiles.
+  function drawStack(look, color, px, py, alpha, x, y) {
+    const n = look.stack;
+    const scale = n <= 1 ? 1 : n <= 3 ? 0.72 : 0.58;
+    const gap = tile / (n + 1);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = color;
+    for (let i = 0; i < n; i++) {
+      const shift = ((x + y + i) % 2 ? 1 : -1) * tile * 0.1;
+      ctx.save();
+      ctx.translate(px + tile / 2 + shift, py + gap * (i + 1) + 1);
+      ctx.scale(scale, scale);
+      glyphText(look.glyph, 0, 0);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
   }
 
   // Tile states (burning, frozen, electrified, steam) drawn over terrain.

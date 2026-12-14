@@ -382,3 +382,41 @@ Eric (2026-12-13): the game had got very hard, and the player never got stronger
 **v0.12.7: Mimic (Eric: died to one on floor 1 after 3 healing potions).** Checked: 16 HP, 4–7, armor 2 vs a level 1 kit (3–5 sword → 1–3 through its armor) costs ~38 HP on average: a fresh character dies 9 times in 10. By level 3 it's ~26 HP and survivable. Changes: a jump-scare shriek when it springs (`sounds.json` ambush); once sprung it hunts you but moves every other turn (`moveEvery: 2`), so you can outrun it; only its first bite clamps you (`biteHoldFirstOnly`), so you can tear free and run. Stats unchanged for now (open question to Eric: 14 HP / 3–6 / armor 1 would cost ~18 HP; or keep it off floor 1).
 
 **v0.12.8:** Mimics are always disguised as chests (Eric: one thing to be wary of, not every item); inspect shows "Chest", a rock still makes it flinch. Floor 1's start is the entrance (`<`): daylight falls in a 80° cone (glow 7, `entrance-light`) pointing away from the nearest rock, and pools, oil and webs stay 2+ tiles from the start.
+
+## 15. Dungeon kinds, mines, rivers and flooding (v0.14.0, Eric 2026-12-13)
+
+**Kinds and names.** Every dungeon file has a `kind`: `cavern` or `mine`. Names are generated per seed from the kind's list in `lore.json` (`kinds.<kind>.names`), so a fixed `name` is now optional. Caverns get names like "The Sunless Throat", "The Deeps of Hollowholt" and "Ashdale Hollow". Mines get "Hildana's Diggings", "The Old Lead Delve" and "Shaft Seven". History, rumours and the places in them come from the kind: caverns have a cave mouth, mines have spoil heaps, a pithead and a mine office. Cavern histories are neutral placeholders until Eric settles what these places are. The Black Warren file (id unchanged, for save codes) is now a cavern with no fixed name.
+
+**Mine layout** (`generator.type: "mine"`, Eric's spec; numbers are Claude's starting values):
+| Setting | Value |
+|---|---|
+| Main shaft | 5–7 wide, 70–95% of the map's long side, vertical or horizontal; you enter at its head |
+| Rock pillars | down the middle of the shaft, every 6 tiles (`pillar` terrain, blocks movement and sight) |
+| Side cuts | from both shaft walls every 4–7 tiles (70% chance each); width 2 or 3 (1 for a rare exploration cut, weights 1:5:4); 4–12 long; 40% turn once (3–9 more) |
+| Exploration cuts | 30% of side cuts sprout one: width 1–2, 3–7 long |
+| End of a cut | 35% square room (4–7 × 4–6), 35% rough vein area (a wandering 2×2 dig, 10–24 steps), 30% dead end |
+
+A **test-only mine** (`dungeons/test-mine.json`, same monsters as the Warren) is reached with `tools/harness.html?dungeon=test-mine`. `tools/floor-preview.html` draws every floor of a run, fully revealed, for any dungeon and seed.
+
+**Height.** Each floor has a simple height map: smooth noise plus a tilt, so water has a direction. The boss lair sits on the highest ground in the far half of the last floor (Eric: trolls up high), and stays dry with a 2-tile margin.
+
+**Water plan** (`dungeon.water`, planned for the whole run from the seed, so floors agree with each other and save codes still work):
+| Setting | Value |
+|---|---|
+| Wet runs | 75% of runs have water (the rest are dry). The test mine is always wet |
+| Floor 1 | a single source: a river (2 in 3) or a lake (4–7% of the floor) |
+| Flooded share of the walkable ground, by floor | 1: its source only · 2: 5–10% · 3: 15–20% · 4: 25–30% · 5: 35–40% · never above 40% (Eric) |
+| Rivers below floor 1 | 50% chance one also comes in from the map edge |
+| Sinkholes `○` | a floor drains into a sinkhole whenever the floor below floods (otherwise 60%); on the floor below, a waterfall `║` pours out at the same spot |
+| Rivers | width 1–2 (rarely 3); 1 wide is chest-deep, 2 is deep + waist, 3 is waist/deep/waist. They run downhill and prefer open ground, but cut through rock (like Eric's sketch of a river eroding through a mine) |
+| Lakes | the lowest ground floods first: ankle at the edges, then knee, waist, chest, and deep where it's 0.18 below the water line |
+| Fords | wherever deep water would cut any ground off from the start, the shortest crossing becomes knee-deep. Bridges don't count |
+| Goblin bridges `#` | 0–2 per floor (only where goblins live), over deep water, 1–4 long. They burn away to deep water, and they go in after the fords, so burning one never strands you |
+
+Tested over 3,200 floors (both dungeons, short and standard runs): every walkable tile can be reached from the start without swimming or bridges (barricades count as breakable), stairs are always reachable, lairs are always dry, floors rebuild identically from the seed, and a save code made on a flooded floor restores the same floor. Measured water share, median (min–max): floor 2 9% (5–20; rivers can push it over), floor 3 18%, floor 4 27%, floor 5 37% (33–40). Water mix on a flooded floor: about 20% each of ankle, knee, waist and chest, and 13–23% deep.
+
+**Water looks** (Eric: stack the waves): depth is the number of stacked `~` in the tile, 1 (ankle) to 5 (deep, can't wade). The rows shift side to side across neighbouring tiles like waves. This reads by count, not by shade.
+
+**Fixed along the way:** the gas-chamber set piece only checked that the stairs stayed reachable, so its walls could seal off a corner of the cave (seen in about 1 in 300 floors before water). It now also checks that everything you could reach before is still reachable.
+
+**Not done yet:** waterfall sound, flowing water that pushes you (Eric: later), a mine roster and story of its own, a shaft instead of stairs in mines.
