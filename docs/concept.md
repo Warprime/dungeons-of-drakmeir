@@ -191,7 +191,7 @@ Wet, Burning, Frozen, Electrified, Steam (more later).
 
 ## 8. Character
 
-- One generic character. **No classes at launch.** They may come later if the game grows.
+- One generic character. **No classes at launch.** Planned later for Free Play only; the daily keeps one shared character so class balance never decides a leaderboard (perks carry class tags already).
 - Build identity comes from the items found during the run.
 
 ### Stats (locked 2026-12-11)
@@ -204,7 +204,7 @@ Wet, Burning, Frozen, Electrified, Steam (more later).
 | Resistances (fire / cold / lightning) | Item properties only | Status/inspect |
 
 - **No miss chance.** Attacks always hit. Defense comes from Armor.
-- **No XP or leveling.** Kills give no reward, so avoiding fights (darkness, stealth) is a valid strategy. Growth comes from items: upgrade scrolls (+N), max-Health potions, better finds deeper in the dungeon.
+- **Levels (changed 2026-12-13, Eric):** XP from kills *and* first-time things (new floor, chests, disarmed traps, escaping the gas chamber, clearing a home), so sneaking still earns progress. Each level: +4 max HP, full heal, pick one of three seeded perks. Details: `docs/balance.md` §12. Items still matter: upgrade scrolls, secretly enchanted gear, better finds deeper down.
 - Speed changes are temporary effects (haste/slow), not a stat.
 - No Strength/Dex/Int-style attributes.
 - Base Health, the damage formula and the armor formula are **TBD (Eric)**.
