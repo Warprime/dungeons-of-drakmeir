@@ -7,9 +7,9 @@
 //   onStart({ preset, mode }), onContinue(), onCode(code) -> Promise<{ ok, error }>
 // }
 
-import { EventBus } from '../core/event-bus.js?v=0.12.5';
-import { format } from '../util/format.js?v=0.12.5';
-import { unlockAudio, playBlip } from '../core/audio.js?v=0.12.5';
+import { EventBus } from '../core/event-bus.js?v=0.12.6';
+import { format } from '../util/format.js?v=0.12.6';
+import { unlockAudio, playBlip } from '../core/audio.js?v=0.12.6';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

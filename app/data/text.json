@@ -169,7 +169,8 @@
     "mimicFlinches": "The {item} flinches! It's a {monster}!",
     "enchantRevealed": "It's {item}!",
     "lairSealed": "Rocks crash down behind you. There's no way out but through it!",
-    "lairOpens": "The rocks blocking the way shift and fall away."
+    "lairOpens": "The rocks blocking the way shift and fall away.",
+    "monsterHurls": "The {monster} hurls a rock at you for {damage}!"
   },
   "death": {
     "title": "You died",

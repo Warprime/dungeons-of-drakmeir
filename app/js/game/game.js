@@ -2,33 +2,33 @@
 // emits 'state:changed', 'log', 'travel:interrupt', 'player:died'.
 // Every accepted player command is recorded in state.run.commands (replays / leaderboard checks later).
 
-import { EventBus } from '../core/event-bus.js?v=0.12.5';
-import { createRng, hashString } from '../core/rng.js?v=0.12.5';
-import { format } from '../util/format.js?v=0.12.5';
-import { generateFloor } from './floor-gen.js?v=0.12.5';
-import { createVision } from './vision.js?v=0.12.5';
-import { rollDamage, applyArmor } from './combat.js?v=0.12.5';
-import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.12.5';
-import { tilesOf, isVisible, distanceTo, removeDead } from './creatures.js?v=0.12.5';
-import { getCell, setCell, key } from './grid.js?v=0.12.5';
-import { line } from './projectiles.js?v=0.12.5';
-import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.12.5';
-import { createEnvironment } from './environment.js?v=0.12.5';
-import { chebyshev } from './grid.js?v=0.12.5';
-import { buildCatalog, createItemFactory, newItem, itemName } from './items.js?v=0.12.5';
-import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.12.5';
-import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.12.5';
-import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.12.5';
-import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.12.5';
-import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js?v=0.12.5';
-import { moveIntoChest, burnChests } from './chests.js?v=0.12.5';
-import { snapshot, encode } from './save-code.js?v=0.12.5';
-import { createBeats } from './turn-beats.js?v=0.12.5';
-import { initRules } from './behaviour.js?v=0.12.5';
-import { promoteFloor, fullName } from './promotion.js?v=0.12.5';
-import { applyPerks, grantXp, firstTime, killXp, takePerk, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.12.5';
-import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js?v=0.12.5';
-import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js?v=0.12.5';
+import { EventBus } from '../core/event-bus.js?v=0.12.6';
+import { createRng, hashString } from '../core/rng.js?v=0.12.6';
+import { format } from '../util/format.js?v=0.12.6';
+import { generateFloor } from './floor-gen.js?v=0.12.6';
+import { createVision } from './vision.js?v=0.12.6';
+import { rollDamage, applyArmor } from './combat.js?v=0.12.6';
+import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.12.6';
+import { tilesOf, isVisible, distanceTo, removeDead } from './creatures.js?v=0.12.6';
+import { getCell, setCell, key } from './grid.js?v=0.12.6';
+import { line } from './projectiles.js?v=0.12.6';
+import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.12.6';
+import { createEnvironment } from './environment.js?v=0.12.6';
+import { chebyshev } from './grid.js?v=0.12.6';
+import { buildCatalog, createItemFactory, newItem, itemName } from './items.js?v=0.12.6';
+import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.12.6';
+import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.12.6';
+import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.12.6';
+import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.12.6';
+import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js?v=0.12.6';
+import { moveIntoChest, burnChests } from './chests.js?v=0.12.6';
+import { snapshot, encode } from './save-code.js?v=0.12.6';
+import { createBeats } from './turn-beats.js?v=0.12.6';
+import { initRules } from './behaviour.js?v=0.12.6';
+import { promoteFloor, fullName } from './promotion.js?v=0.12.6';
+import { applyPerks, grantXp, firstTime, killXp, takePerk, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.12.6';
+import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js?v=0.12.6';
+import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js?v=0.12.6';
 
 export function createGame(data) {
   let runSeed = 0;
@@ -549,7 +549,7 @@ export function createGame(data) {
         if (event.type === 'maul') monsterFights(monster, def, event.target);
         if (event.type === 'eat') monsterEats(monster, def, event.corpse);
         // Show the stone or web flying at you.
-        if (event.type === 'ranged' || event.type === 'web') {
+        if (event.type === 'ranged' || event.type === 'web' || event.type === 'hurl') {
           const p = state.player;
           show('fx:shot', {
             kind: event.type === 'web' ? 'web' : 'stone', from: [monster.x, monster.y],
@@ -557,6 +557,11 @@ export function createGame(data) {
           });
         }
         if (event.type === 'ranged') monsterAttacks(monster, true);
+        if (event.type === 'hurl') {
+          const taken = applyArmor(rollDamage(state.combatRng, def.hurl.damage), state.player.stats.armor, config.combat.minDamageTaken);
+          log(text.log.monsterHurls, { monster: def.name, damage: taken });
+          damagePlayer(taken, def.name);
+        }
         if (event.type === 'web') {
           state.player.held = def.webShot.holdTurns;
           state.player.heldBy = 'web';

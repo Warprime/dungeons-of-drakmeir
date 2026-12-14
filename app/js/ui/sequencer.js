@@ -4,7 +4,7 @@
 // A new turn ('turn:begin') first plays anything still pending at once, so the player never
 // waits on an animation to act. Timing: data/config.json "turnPlayback".
 
-import { EventBus } from '../core/event-bus.js?v=0.12.5';
+import { EventBus } from '../core/event-bus.js?v=0.12.6';
 
 export function installSequencer() {
   let pending = []; // { at, event, payload, timer }

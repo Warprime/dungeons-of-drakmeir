@@ -374,3 +374,7 @@ Eric (2026-12-13): the game had got very hard, and the player never got stronger
 - **Troll healing:** a set +3 a turn (Eric), for the boss and regular trolls. Claude's change: **no healing on a turn right after you hurt it**. Fight it and it can't out-heal you; back off and it knits back up. Fire still stops healing for 5 turns. The lair hint now says: "Its wounds knit shut whenever it gets a moment. Keep at it, or burn it."
 - **Can you win in melee (no fire)?** Simulated (20,000 fights): level 1 starting kit: 0%. Level 4 (42 HP, 4–6 damage, 2 armor, 2 healing potions), the typical end of a short run: wins. So the boss is a check on how the run went, and fire is a shortcut, not a requirement.
 - **Copy report** button on the death and victory screens and in the ☰ menu: version, dungeon, mode, length, seed, result, turn, stats, perks, equipment, pack, monsters within 8 tiles, and the last 40 log lines. Paste it to Claude when something looks wrong.
+
+**v0.12.6 (Eric's playtest):**
+- The Troll boss showed +6/+7 after its hits: it had rolled the Life Drain trait (heals half the damage it deals) on top of regenerating. Life Drain can no longer roll on anything that already regenerates (`promotions.json` excludesIf). Tested over 300 bosses: Keen-Sensed, Brutal, Armored, Packmaster, Sneaky only.
+- Trolls move at your speed (one tile a turn). To stop you shooting them from somewhere they can't reach (across deep water, behind webs), trolls **hurl a rock**: range 2–6, 3–6 damage, every 4 turns (`monsters.json` troll `hurl`).

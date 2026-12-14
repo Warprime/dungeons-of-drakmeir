@@ -5,13 +5,13 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.12.5';
-import { findPath } from './pathing.js?v=0.12.5';
-import { canEnter, isDangerous } from './movement.js?v=0.12.5';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.12.5';
-import { trapAt } from './traps.js?v=0.12.5';
-import { feed, findFood } from './hunting.js?v=0.12.5';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.12.5';
+import { key, DIRS_8, getCell } from './grid.js?v=0.12.6';
+import { findPath } from './pathing.js?v=0.12.6';
+import { canEnter, isDangerous } from './movement.js?v=0.12.6';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.12.6';
+import { trapAt } from './traps.js?v=0.12.6';
+import { feed, findFood } from './hunting.js?v=0.12.6';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.12.6';
 
 const isPassable = canEnter;
 
@@ -194,6 +194,13 @@ function engage(state, m, def, vision, rng, target, playerDist, sees, events) {
   // Bats: flee bright light, and flutter about.
   if (def.fleesBrightLight && brightnessAt(state, m.x, m.y) >= def.fleeBrightness) { stepAwayFromLight(state, m, rng); return events; }
   if (def.erraticChance && rng.chance(def.erraticChance)) { randomStep(state, m, rng); return events; }
+  // Rock throwers (trolls): every few turns, a rock at you from a distance, so you can't shoot them from safety.
+  const h = def.hurl;
+  if (h && !m.hurlCooldown && playerDist >= (h.minRange ?? 2) && playerDist <= h.range && vision.canSee(m.x, m.y, player.x, player.y, h.range)) {
+    m.hurlCooldown = h.cooldown;
+    events.push({ type: 'hurl', monster: m });
+    return events;
+  }
   // Ranged attackers and web-spitters act from a distance when they can see you.
   const reach = Math.max(def.range ?? 0, def.webShot?.range ?? 0);
   const inSight = reach > 0 && vision.canSee(m.x, m.y, player.x, player.y, reach);
@@ -212,6 +219,7 @@ function engage(state, m, def, vision, rng, target, playerDist, sees, events) {
 export function runMonsterTurn(state, m, vision, def, rng) {
   const events = [];
   if (m.cooldown > 0) m.cooldown -= 1;
+  if (m.hurlCooldown > 0) m.hurlCooldown -= 1;
   tickStatus(m);
   regroup(m, events);
   if (m.held > 0) {

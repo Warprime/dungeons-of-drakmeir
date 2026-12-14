@@ -470,7 +470,17 @@
       "walk"
     ],
     "_note": "A regular troll for any dungeon (Eric: a normal troll should be less than the boss). Regenerates unless burned.",
-    "tier": "tough"
+    "tier": "tough",
+    "hurl": {
+      "range": 6,
+      "minRange": 2,
+      "damage": [
+        3,
+        6
+      ],
+      "cooldown": 4,
+      "_note": "Throws a rock at you when you're 2-6 tiles away and in sight, every 4 turns (Eric: so you can't shoot it from a spot it can't reach)."
+    }
   },
   {
     "id": "wolf",

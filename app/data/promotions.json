@@ -105,7 +105,11 @@
       "description": "Heals half the damage it deals.",
       "set": {
         "lifeDrain": 0.5
-      }
+      },
+      "excludesIf": [
+        "regeneration"
+      ],
+      "_note": "Not for monsters that already regenerate (a Life Drain Troll boss healed +6/+7 a turn, Eric's playtest)."
     },
     "sneaky": {
       "name": "Sneaky",
