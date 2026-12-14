@@ -1,0 +1,43 @@
+{
+  // Terminal > Run Task... (or Ctrl+Shift+B for the default build task)
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run game",
+      "detail": "Start the dev server and open the harness (stop: trash icon in the terminal panel)",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": ["/c", "run-game.bat"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Run game (shared-link mode, no saves)",
+      "detail": "Like a Rool shared link: file writes are refused",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": ["/c", "run-game.bat", "--no-put"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
+      "label": "Check sandbox",
+      "detail": "Run before every commit",
+      "type": "shell",
+      "command": "python tools/check_sandbox.py",
+      "problemMatcher": []
+    },
+    {
+      "label": "Package for release",
+      "detail": "Checks everything and builds dist/<slug>.zip",
+      "type": "shell",
+      "command": "python tools/package.py",
+      "problemMatcher": []
+    }
+  ]
+}

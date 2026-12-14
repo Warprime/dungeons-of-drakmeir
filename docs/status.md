@@ -22,6 +22,7 @@ Keep this file current at the end of each work session: it's how a new session (
 - Known gap: a Troll can again be shot from across deep water it can't cross.
 
 ## Working notes
+- Work moved from Claude Desktop to Claude Code in VS Code (2026-12-14). Run the game: double-click `run-game.bat`, or in VS Code press Ctrl+Shift+B (task "Run game" in `.vscode/tasks.json`; also tasks for the sandbox check and packaging). Both start `tools/serve.py` and open the harness.
 - Before commits: `python3 tools/check_sandbox.py`. Player-visible pushes: bump `config.version`, `python3 tools/stamp_version.py`. `python3 tools/package.py` builds the Rool zip.
 - Drive sheets: "Drakmeir — Items" (Jewelry, Levels & Perks tabs), "Drakmeir — Monster Behaviour".
 - Eric delegates numbers ("pick a starting place"): always state them and keep them in data.
