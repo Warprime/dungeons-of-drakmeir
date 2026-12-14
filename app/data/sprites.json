@@ -223,13 +223,13 @@
   "items": {},
   "actorLook": {
     "scale": 1.4,
-    "footOffset": 0.06,
+    "feetAt": 0.7,
     "shadow": {
       "alpha": 0.5,
       "width": 0.76,
       "height": 0.3,
-      "y": 0.83
+      "aboveFeet": 0.05
     },
-    "_note": "Eric 2026-12-14 (mockup panel 3): creatures and the hero drawn 1.4x the tile, standing up out of their square, feet 0.06 tile below its bottom edge, with a soft shadow (width/height/y in tiles). A 1px outline was tried and left out."
+    "_note": "Eric 2026-12-14 (mockup panel 3): creatures and the hero drawn 1.4x the tile, standing up out of their square with a soft shadow. A 1px outline was tried and left out. feetAt: where the bottom of the image (the feet) lands, as a fraction of the tile's height from its top (1 = bottom edge); the body rises into the row above. Shadow width/height in tiles; aboveFeet = how far the shadow's center sits above the feet, in tiles. Feet in the middle of the square: 2026-12-14 (v0.18.5)."
   }
 }

@@ -1,10 +1,10 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.4';
-import { getSettings } from '../core/settings.js?v=0.18.4';
-import { getCell, key } from '../game/grid.js?v=0.18.4';
-import { createSprites } from './sprites.js?v=0.18.4';
+import { EventBus } from '../core/event-bus.js?v=0.18.5';
+import { getSettings } from '../core/settings.js?v=0.18.5';
+import { getCell, key } from '../game/grid.js?v=0.18.5';
+import { createSprites } from './sprites.js?v=0.18.5';
 
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig) {
   const gasDots = (d) => (d >= gasConfig.toxicDensity ? 3 : d >= gasConfig.igniteDensity ? 2 : 1);
@@ -463,23 +463,25 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     }
     const spr = spriteId && spritesOn() ? sprites.actor(spriteId) : null;
     if (spr) {
-      // Creatures stand up out of their square (sprites.json actorLook): bigger, feet near the
-      // bottom of the tile, with a soft shadow under them.
+      // Creatures stand up out of their square (sprites.json actorLook): bigger, the bottom of the
+      // image (the feet) at feetAt of the tile's height, the body rising out of it into the row
+      // above, with a soft shadow placed relative to the feet.
       const look2 = spriteData.actorLook ?? {};
       const size = tile * (look2.scale ?? 1);
       const left = camera.originX + dx * tile;
       const top = camera.originY + dy * tile;
+      const feetY = top + tile * (look2.feetAt ?? 1);
       const sh = look2.shadow;
       if (sh) {
         ctx.save();
         ctx.globalAlpha = sh.alpha * lit;
         ctx.fillStyle = '#000';
         ctx.beginPath();
-        ctx.ellipse(left + tile / 2, top + tile * sh.y, tile * sh.width / 2, tile * sh.height / 2, 0, 0, Math.PI * 2);
+        ctx.ellipse(left + tile / 2, feetY - tile * (sh.aboveFeet ?? 0), tile * sh.width / 2, tile * sh.height / 2, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
-      sprites.drawShaded(ctx, spr, left + (tile - size) / 2, top + tile - size + tile * (look2.footOffset ?? 0), size, size,
+      sprites.drawShaded(ctx, spr, left + (tile - size) / 2, feetY - size, size, size,
         lit, cell?.rgb, cell ? visuals.light.actorTintStrength * 0.5 : 0, dpr);
       return;
     }
