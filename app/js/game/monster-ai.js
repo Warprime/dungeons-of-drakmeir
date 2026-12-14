@@ -5,13 +5,13 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.12.6';
-import { findPath } from './pathing.js?v=0.12.6';
-import { canEnter, isDangerous } from './movement.js?v=0.12.6';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.12.6';
-import { trapAt } from './traps.js?v=0.12.6';
-import { feed, findFood } from './hunting.js?v=0.12.6';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.12.6';
+import { key, DIRS_8, getCell } from './grid.js?v=0.12.7';
+import { findPath } from './pathing.js?v=0.12.7';
+import { canEnter, isDangerous } from './movement.js?v=0.12.7';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.12.7';
+import { trapAt } from './traps.js?v=0.12.7';
+import { feed, findFood } from './hunting.js?v=0.12.7';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.12.7';
 
 const isPassable = canEnter;
 
@@ -53,6 +53,7 @@ function webHolds(state, m, x, y, cell) {
 }
 
 function moveTo(state, m, x, y) {
+  if (m.legsResting) return; // slow monsters move every other turn (they still bite)
   m.x = x;
   m.y = y;
   const cell = state.grid.cells[y * state.grid.width + x];
@@ -220,6 +221,7 @@ export function runMonsterTurn(state, m, vision, def, rng) {
   const events = [];
   if (m.cooldown > 0) m.cooldown -= 1;
   if (m.hurlCooldown > 0) m.hurlCooldown -= 1;
+  if ((m.moveEvery ?? 1) > 1) { m.moveTick = ((m.moveTick ?? 0) + 1) % m.moveEvery; m.legsResting = m.moveTick !== 0; }
   tickStatus(m);
   regroup(m, events);
   if (m.held > 0) {

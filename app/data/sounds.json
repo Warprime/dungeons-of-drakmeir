@@ -158,6 +158,37 @@
         "type": "lowpass",
         "freq": 900
       }
+    },
+    "ambush": {
+      "_note": "Mimic springs: a jump-scare shriek.",
+      "notes": [
+        {
+          "wave": "noise",
+          "ms": 90,
+          "gain": 0.18,
+          "filter": {
+            "type": "highpass",
+            "freq": 1800
+          },
+          "at": 0
+        },
+        {
+          "wave": "square",
+          "from": 900,
+          "to": 180,
+          "ms": 260,
+          "gain": 0.09,
+          "at": 0
+        },
+        {
+          "wave": "sawtooth",
+          "from": 140,
+          "to": 70,
+          "ms": 300,
+          "gain": 0.08,
+          "at": 40
+        }
+      ]
     }
   }
 }

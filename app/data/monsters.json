@@ -406,7 +406,10 @@
     },
     "movement": [
       "walk"
-    ]
+    ],
+    "moveEvery": 2,
+    "biteHoldFirstOnly": true,
+    "_mimicNote": "Eric 2026-12-13: too deadly on floor 1 (a fresh character died 9 in 10). Now it shrieks when it springs, moves every other turn (you can outrun it), and only its first bite clamps you."
   },
   {
     "id": "gloomcrawler",

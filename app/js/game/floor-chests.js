@@ -2,8 +2,8 @@
 // the floor (rolled as if deeper), and goblin-trapped about half the time.
 // Settings: dungeon.chests; chest trap types: data/traps.json (origin "chest"). Deterministic.
 
-import { getCell, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.12.6';
-import { rollEnchant } from './loot.js?v=0.12.6';
+import { getCell, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.12.7';
+import { rollEnchant } from './loot.js?v=0.12.7';
 
 const isNook = (grid, x, y) => DIRS_8.filter(([dx, dy]) => getCell(grid, x + dx, y + dy) === 'wall').length >= 5;
 

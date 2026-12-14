@@ -10,7 +10,7 @@
 //      hunters. Size rules never change how anything treats the player.
 // state.rules = { factions, defs, woundedBelow } is set by game.js at the start of a run.
 
-import { distanceTo } from './creatures.js?v=0.12.6';
+import { distanceTo } from './creatures.js?v=0.12.7';
 
 export const PLAYER = 'player';
 const HOSTILE = new Set(['hunts', 'huntsWounded', 'attacksAdjacent', 'ambush']);
@@ -57,6 +57,7 @@ export function stanceToward(state, m, target) {
   const def = defOf(state, m);
   const t = who(state, target);
   let [stance, exception] = baseStance(state, def, t);
+  if (stance === 'ambush' && m.disguised === false) stance = 'hunts'; // a sprung mimic comes after you (slowly)
   if (t.id === PLAYER) return stance;
   const rules = state.rules.factions.sizeRules;
   const bigger = sizeRank(state, t.size) > sizeRank(state, def.sizeClass);
