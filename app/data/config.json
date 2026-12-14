@@ -178,7 +178,21 @@
       "Diamond",
       "Amber",
       "Skull"
-    ]
+    ],
+    "enchant": {
+      "_note": "Found weapons, armor, shields and bows are sometimes secretly enchanted (Eric 2026-12-13): shown blue, bonus hidden until you identify or equip it. Claude's starting odds.",
+      "chance": 0.17,
+      "plus": [
+        {
+          "value": 1,
+          "weight": 3
+        },
+        {
+          "value": 2,
+          "weight": 1
+        }
+      ]
+    }
   },
   "monsterHabitats": {
     "_note": "Monsters are only placed (and only wander idly) on terrain matching their habitats. Terrain without a 'habitat' is 'land'. Rule: never place a monster somewhere it wouldn't naturally be found (Eric, 2026-12-12).",
@@ -195,7 +209,7 @@
     "defaultMode": "daily",
     "_versionNote": "v2 (game 0.12.0): codes carry XP and perks."
   },
-  "version": "0.12.3",
+  "version": "0.12.4",
   "settings": {
     "_note": "Player options in the ☰ menu. Saved on the device when it can be.",
     "storageKey": "drakmeir.settings",

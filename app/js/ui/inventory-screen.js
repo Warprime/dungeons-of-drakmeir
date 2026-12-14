@@ -1,10 +1,10 @@
 // Pack screen: equipped slots + backpack, with Equip / Off hand / Unequip / Drop actions.
 // Opening it is free; each action is a normal turn-taking command.
 
-import { EventBus } from '../core/event-bus.js?v=0.12.3';
-import { format } from '../util/format.js?v=0.12.3';
-import { SLOTS, slotsFor } from '../game/equipment.js?v=0.12.3';
-import { itemName, isUnknown } from '../game/items.js?v=0.12.3';
+import { EventBus } from '../core/event-bus.js?v=0.12.4';
+import { format } from '../util/format.js?v=0.12.4';
+import { SLOTS, slotsFor } from '../game/equipment.js?v=0.12.4';
+import { itemName, isUnknown, needsIdentify, isMagical } from '../game/items.js?v=0.12.4';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -29,6 +29,7 @@ export function createInventoryScreen(container, data, catalog) {
     const s = t.stats;
     const bits = [];
     if (isUnknown(state, catalog, item)) return entry.kind === 'wand' ? t.unknownWand : t.unknownEffect;
+    if (item.hidden) return t.unknownEnchant;
     if (entry.kind === 'ranged') {
       bits.push(format(s.damage, { lo: def.damage[0] + item.upgrade, hi: def.damage[1] + item.upgrade }));
       bits.push(format(s.hands, { hands: entry.hands }), format(s.range, { range: def.range }));
@@ -97,7 +98,7 @@ export function createInventoryScreen(container, data, catalog) {
     const main = el('div', 'pack-main');
     if (label) main.append(el('span', 'slot', label));
     if (item) {
-      main.append(glyphFor(item), el('span', 'name', itemName(catalog, item, state)));
+      main.append(glyphFor(item), el('span', `name${isMagical(catalog, item) ? ' magic' : ''}`, itemName(catalog, item, state)));
     } else {
       main.append(el('span', 'empty', t.empty));
     }
@@ -128,7 +129,7 @@ export function createInventoryScreen(container, data, catalog) {
       const identify = !!catalog.get(scroll?.id)?.def.read?.identify;
       list.append(el('div', 'pack-section', identify ? t.chooseIdentify : t.chooseUpgrade));
       const all = identify
-        ? player.pack.filter((i) => isUnknown(state, catalog, i))
+        ? [...player.pack, ...Object.values(player.equip).filter(Boolean)].filter((i) => needsIdentify(state, catalog, i))
         : [...SLOTS.map((s) => player.equip[s]).filter(Boolean), ...player.pack].filter(upgradable);
       if (!all.length) list.append(el('div', 'pack-row empty', t.noUnknown));
       for (const item of all) {

@@ -351,3 +351,18 @@ Eric (2026-12-13): the game had got very hard, and the player never got stronger
 **Also in v0.12.0:** healing potions weight 8 → 16 (about 0.7–0.8 per floor); the lair warns "Only fire seems to stop that" about the boss regenerating; save codes are now version 2 (they carry XP and perks; old codes no longer load). Rings and amulets are still not built (concept.md §11 lists them).
 
 **Items sheet:** "Drakmeir — Items" in Eric's Drive folder "Dungeon Game", built by `tools/export_items.py`. Loot shares there are formulas over the weights.
+
+## 13. Fixes and feel pass (v0.12.1–0.12.4, Eric's playtest 2026-12-13)
+
+- **Mimic bite:** a bite pins you (can't move away) but you can fight back, drink, throw and zap. Webs, traps and paralysis still stop everything. Before, the mimic re-bit every turn and you could never act.
+- **Sealed caves fixed:** the cave generator could join areas through the outer edge, which then became wall; ~3% of floors started you in a small sealed pocket (one was 6 tiles). Now only the largest connected area is kept.
+- **Rats: safety in numbers (Eric).** With 3+ rats (rat, giant rat, rat king) within 3 tiles, a rat hunts you; with fewer it flees, even from its nest. (`monsters.json` rat `courage`.)
+- **Pack:** 6 slots (was 12); Pack Mule +2 per rank.
+- **Traps:** snap sound and a red \*TRAP\* popup over whoever set it off.
+- **Level-up:** gold card and a rising chime; death is red with a low tone.
+- **Seed** in the ☰ menu with a Copy button.
+- **PC hotkeys** (shown on the buttons with a mouse; never on phones): S Search, T Torch, I Pack, R Throw rock, > Descend. Movement keys are Q W E / A D / Z X C (X is down), arrows too.
+- **Pack Sort** button (by type: weapons, ranged, shield, armor, lights, potions, scrolls, wands; then name). No turn.
+- **Testing for mimics:** a rock thrown at an item makes a mimic flinch and show itself ("The Longsword flinches! It's a Mimic!"). Costs a turn and makes noise like any rock.
+- **Magic items are blue and glow (Eric):** wands, staffs and enchanted gear are blue in the pack, quick menu and on the floor, and glow faintly on the ground (`magic-glow`, glow 1) — which also lights anything standing next to them. Plain armor is now grey-brown so blue only means magic.
+- **Secretly enchanted gear:** found weapons, armor, shields and bows are enchanted 17% of the time (+1 ×3 : +2 ×1; measured 16% over 150 floors). The bonus is hidden ("Mace", in blue) until you read Identify on it or equip it ("It's Mace +1!"). Settings: `config.identification.enchant`.

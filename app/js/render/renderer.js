@@ -1,10 +1,10 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.12.3';
-import { getSettings } from '../core/settings.js?v=0.12.3';
-import { getCell, key } from '../game/grid.js?v=0.12.3';
-import { createSprites } from './sprites.js?v=0.12.3';
+import { EventBus } from '../core/event-bus.js?v=0.12.4';
+import { getSettings } from '../core/settings.js?v=0.12.4';
+import { getCell, key } from '../game/grid.js?v=0.12.4';
+import { createSprites } from './sprites.js?v=0.12.4';
 
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig) {
   const gasDots = (d) => (d >= gasConfig.toxicDensity ? 3 : d >= gasConfig.igniteDensity ? 2 : 1);
@@ -483,7 +483,9 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     }
     for (const g of state.items) {
       const k = key(g.x, g.y);
-      const look = g.gold ? visuals.items.gold : g.ammo ? visuals.items.ammo : visuals.items[itemKind(g.item)] ?? visuals.items.weapon;
+      let look = g.gold ? visuals.items.gold : g.ammo ? visuals.items.ammo : visuals.items[itemKind(g.item)] ?? visuals.items.weapon;
+      // Magical items (wands, staffs, enchanted gear) are blue on the floor.
+      if (g.item && ((g.item.upgrade ?? 0) > 0 || g.item.charges != null)) look = { ...look, color: visuals.items.magicColor };
       if (state.visible.has(k)) drawLit(look, g.x, g.y);
       else if (state.memory.has(k)) drawGlyph(look.glyph, look.color, camera.originX + g.x * tile, camera.originY + g.y * tile, 0.3);
     }

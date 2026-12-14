@@ -166,7 +166,8 @@
     "perkTaken": "{perk}: {description}",
     "bloodthirsty": "You feel stronger for the kill (+{amount}).",
     "bossFireHint": "Its wounds knit shut as you watch. Only fire seems to stop that.",
-    "mimicFlinches": "The {item} flinches! It's a {monster}!"
+    "mimicFlinches": "The {item} flinches! It's a {monster}!",
+    "enchantRevealed": "It's {item}!"
   },
   "death": {
     "title": "You died",
@@ -300,7 +301,8 @@
     "noUnknown": "You have nothing unidentified.",
     "putDown": "Put down",
     "unknownWand": "Unknown. Zap it to find out, or read a Scroll of Identify.",
-    "sort": "Sort"
+    "sort": "Sort",
+    "unknownEnchant": "Magical. Identify or equip it to learn more."
   },
   "unknownPotion": "{appearance} Potion",
   "ammoNames": {

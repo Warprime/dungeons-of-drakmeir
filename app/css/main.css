@@ -275,3 +275,4 @@ html, body {
 .death:not(:has(h2.won)) { background: radial-gradient(circle at 50% 30%, rgba(90, 15, 15, 0.5), rgba(11, 10, 15, 0.95) 70%); }
 .pack-backpack { display: flex; align-items: center; justify-content: space-between; }
 .pack-backpack button { text-transform: none; letter-spacing: 0; min-height: 28px; }
+.name.magic, .quick-menu .magic { color: #5aa2ff; }

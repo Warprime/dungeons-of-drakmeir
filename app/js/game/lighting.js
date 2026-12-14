@@ -2,7 +2,7 @@
 // Sources: the player's light, monsters carrying light, dropped torches, light-emitting terrain.
 // brightness at distance d from a source of glow r = (1 - d / (r + 1)) ^ config.light.falloffExponent
 
-import { key, getCell } from './grid.js?v=0.12.3';
+import { key, getCell } from './grid.js?v=0.12.4';
 
 function hexToRgb(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -39,9 +39,10 @@ export function collectSources(state, lightDefs, extra = []) {
       def: { ...base, glow: Math.max(1, Math.ceil(base.glow * left)), intensity: 0.35 + 0.65 * left },
     });
   }
-  // Lit torches set down on the floor.
+  // Lit torches set down on the floor; magical items glow faintly (blue).
   for (const g of state.items ?? []) {
     if (g.lit) sources.push({ owner: 'ground', x: g.x, y: g.y, def: byId(g.item.id) });
+    else if (g.item && ((g.item.upgrade ?? 0) > 0 || g.item.charges != null)) sources.push({ owner: 'ground', x: g.x, y: g.y, def: byId('magic-glow') });
   }
   sources.push(...extra);
   const { grid, terrain } = state;

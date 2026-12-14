@@ -3,9 +3,9 @@
 // Uses its own forked RNG stream, so adding homes never changes the cave layout for a seed.
 // Each home's members share a side (behaviour.js): they defend each other, and flee home (monster-ai.js).
 
-import { getCell, setCell, key, chebyshev, floodDistances, DIRS_8 } from './grid.js?v=0.12.3';
-import { makeMonster } from './floor-monsters.js?v=0.12.3';
-import { rollContents } from './floor-chests.js?v=0.12.3';
+import { getCell, setCell, key, chebyshev, floodDistances, DIRS_8 } from './grid.js?v=0.12.4';
+import { makeMonster } from './floor-monsters.js?v=0.12.4';
+import { rollContents } from './floor-chests.js?v=0.12.4';
 
 const isNook = (grid, x, y) => DIRS_8.filter(([dx, dy]) => getCell(grid, x + dx, y + dy) === 'wall').length >= 4;
 
@@ -114,7 +114,7 @@ export function placeHomes(data, rng, grid, plan, free, start) {
         const c = data.dungeon.chests;
         const table = (data.dungeon.loot ?? []).filter((e) => (e.minFloor ?? 1) <= floor + c.lootFloorBonus);
         setCell(grid, spot[0], spot[1], 'chest');
-        out.chests.push({ x: spot[0], y: spot[1], contents: rollContents(rng, c, table) });
+        out.chests.push({ x: spot[0], y: spot[1], contents: rollContents(rng, c, table, data) });
         take(...spot);
       }
     }

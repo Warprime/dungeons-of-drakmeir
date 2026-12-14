@@ -78,6 +78,7 @@ tabs["Read me"] = [
     ["To change an item: edit it here (or add a comment), then ask Claude to sync it into the game."],
     ["Loot tab: drop shares are formulas, so changing a weight shows the new odds right away."],
     ["Every hit lands (no chance to hit). Armor subtracts from each hit, minimum 1 damage."],
+    [f"Found weapons, armor, shields and bows are secretly enchanted {round(config['identification']['enchant']['chance'] * 100)}% of the time (+1 or +2): shown blue, bonus hidden until identified or equipped. Wands, staffs and enchanted gear glow blue on the floor."],
 ]
 
 rows = [["ID", "Name", "Family", "Hands", "Damage", "Average", "Family trait", "Off-hand OK", "Notes"]]

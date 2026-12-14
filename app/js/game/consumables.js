@@ -2,10 +2,10 @@
 // ctx: { state, data, catalog, text, log, refreshStats, applyElement, killMonster, damagePlayer,
 //        monsterDef, eqConfig }
 
-import { itemName, isUnknown } from './items.js?v=0.12.3';
-import { trace } from './projectiles.js?v=0.12.3';
-import { monsterAt } from './creatures.js?v=0.12.3';
-import { getCell, key, DIRS_8 } from './grid.js?v=0.12.3';
+import { itemName, isUnknown, needsIdentify } from './items.js?v=0.12.4';
+import { trace } from './projectiles.js?v=0.12.4';
+import { monsterAt } from './creatures.js?v=0.12.4';
+import { getCell, key, DIRS_8 } from './grid.js?v=0.12.4';
 
 const isUndead = (def) => def.family === 'undead';
 
@@ -135,8 +135,13 @@ export function read(ctx, uid, targetUid) {
   const all = [...state.player.pack, ...Object.values(state.player.equip).filter(Boolean)];
   const target = all.find((i) => i.uid === targetUid);
   if (def.read.identify) {
-    if (!target || !isUnknown(state, catalog, target)) return false;
+    if (!target || !needsIdentify(state, catalog, target)) return false;
     takeFromPack(state, uid);
+    if (target.hidden) {
+      target.hidden = false;
+      log(text.log.enchantRevealed, { item: itemName(catalog, target, state) });
+      return true;
+    }
     state.identified.add(target.id);
     log(text.log.identifiedScroll, { item: catalog.get(target.id).name });
     return true;

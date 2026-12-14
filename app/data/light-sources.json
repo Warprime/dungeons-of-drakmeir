@@ -79,5 +79,14 @@
     "shape": "radial",
     "color": "#ff9a40",
     "element": "fire"
+  },
+  {
+    "id": "magic-glow",
+    "name": "Magic glow",
+    "glow": 1,
+    "shape": "radial",
+    "color": "#5aa2ff",
+    "intensity": 0.6,
+    "_note": "A magical item lying on the floor."
   }
 ]

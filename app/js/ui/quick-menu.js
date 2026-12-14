@@ -6,10 +6,10 @@
 // Listens: 'quick:torch', 'quick:pack', 'state:changed', 'ui:back', 'run:starting', 'player:died'.
 // Emits: 'command', 'torch:start', 'aim:start', 'pack:toggle', 'pack:read', 'overlay:opened/closed'.
 
-import { EventBus } from '../core/event-bus.js?v=0.12.3';
-import { format } from '../util/format.js?v=0.12.3';
-import { itemName } from '../game/items.js?v=0.12.3';
-import { slotsFor } from '../game/equipment.js?v=0.12.3';
+import { EventBus } from '../core/event-bus.js?v=0.12.4';
+import { format } from '../util/format.js?v=0.12.4';
+import { itemName, isMagical } from '../game/items.js?v=0.12.4';
+import { slotsFor } from '../game/equipment.js?v=0.12.4';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -68,9 +68,10 @@ export function createQuickMenu(parent, data, catalog) {
       const slots = slotsFor(catalog, eqConfig, item);
       if (!uses.length && slots.length) uses.push([t.equip, () => send({ t: 'equip', uid: item.uid, slot: slots[0] })]);
 
-      if (uses.length === 1) { rows.push(choice(`${label} · ${uses[0][0]}`, uses[0][1])); continue; }
+      const magic = isMagical(catalog, item) ? 'magic' : ''; // blue: worth identifying
+      if (uses.length === 1) { rows.push(choice(`${label} · ${uses[0][0]}`, uses[0][1], magic)); continue; }
       const row = el('div', 'quick-row split');
-      row.append(el('span', 'quick-label', label));
+      row.append(el('span', `quick-label ${magic}`.trim(), label));
       for (const [useLabel, fn] of uses) row.append(choice(useLabel, fn, 'quick-use'));
       if (!uses.length) row.classList.add('inert');
       rows.push(row);

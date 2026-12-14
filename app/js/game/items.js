@@ -43,11 +43,21 @@ export function createItemFactory() {
   };
 }
 
+// Magical: wands and staffs, and enchanted gear (shown blue, and glows on the floor).
+export function isMagical(catalog, item) {
+  return catalog.get(item.id)?.kind === 'wand' || (item.upgrade ?? 0) > 0;
+}
+
+// Anything an Identify scroll can teach you: unknown potions and wands, or gear with a hidden enchantment.
+export function needsIdentify(state, catalog, item) {
+  return isUnknown(state, catalog, item) || !!item.hidden;
+}
+
 // Display name: "Mace +1", "Wand of Fire (2/3)", or "Amber Potion" while unidentified.
 export function itemName(catalog, item, state = null) {
   const entry = catalog.get(item.id);
   if (isUnknown(state, catalog, item)) return state.appearances.get(item.id).label;
-  let name = item.upgrade ? `${entry.name} +${item.upgrade}` : entry.name;
+  let name = item.upgrade && !item.hidden ? `${entry.name} +${item.upgrade}` : entry.name;
   if (entry.kind === 'wand') name += ` (${item.charges}/${entry.def.charges})`;
   return name;
 }
