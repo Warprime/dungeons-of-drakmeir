@@ -1,5 +1,5 @@
 {
-  "_note": "Built by tools/pack_sprites.py from art/sprites (one image per thing). Don't edit sheets/actors/terrain/items by hand; rename images or use art/sprites/assign.txt.",
+  "_note": "Built by tools/pack_sprites.py from art/sprites (one image per thing). Don't edit sheets/actors/terrain/items by hand; rename images or use art/sprites/assign.txt. actors[id].feet: where the creature's feet end, as a fraction of its cell's height (measured from the image), stood on actorLook.feetAt.",
   "enabled": true,
   "memoryDarkness": 0.78,
   "sheets": {
@@ -18,62 +18,74 @@
     "bear": {
       "sheet": "actors",
       "col": 0,
-      "row": 0
+      "row": 0,
+      "feet": 0.885
     },
     "crocodile": {
       "sheet": "actors",
       "col": 1,
-      "row": 0
+      "row": 0,
+      "feet": 0.781
     },
     "giant-rat": {
       "sheet": "actors",
       "col": 2,
-      "row": 0
+      "row": 0,
+      "feet": 0.896
     },
     "giant-spider": {
       "sheet": "actors",
       "col": 3,
-      "row": 0
+      "row": 0,
+      "feet": 0.865
     },
     "glass-ooze": {
       "sheet": "actors",
       "col": 4,
-      "row": 0
+      "row": 0,
+      "feet": 0.781
     },
     "gloomcrawler": {
       "sheet": "actors",
       "col": 5,
-      "row": 0
+      "row": 0,
+      "feet": 0.917
     },
     "goblin": {
       "sheet": "actors",
       "col": 6,
-      "row": 0
+      "row": 0,
+      "feet": 0.969
     },
     "goblin-slinger": {
       "sheet": "actors",
       "col": 7,
-      "row": 0
+      "row": 0,
+      "feet": 0.969
     },
     "goblin-torchbearer": {
       "sheet": "actors",
       "col": 0,
-      "row": 1
+      "row": 1,
+      "feet": 0.969
     },
     "ogre": {
       "sheet": "actors",
       "col": 1,
-      "row": 1
+      "row": 1,
+      "feet": 0.958
     },
     "player": {
       "sheet": "actors",
       "col": 2,
-      "row": 1
+      "row": 1,
+      "feet": 0.99
     },
     "troll": {
       "sheet": "actors",
       "col": 3,
-      "row": 1
+      "row": 1,
+      "feet": 0.99
     }
   },
   "terrain": {

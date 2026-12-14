@@ -17,7 +17,7 @@
 ## Rules (the tool checks them)
 - PNG, transparent background (terrain may be solid). A solid background stops the build.
 - Square (otherwise padded: centred, feet at the bottom). 128×128 masters for creatures.
-- **Creatures and the hero** are drawn 1.4× a tile, standing up out of their square with a soft shadow (`sprites.json` `actorLook`, Eric 2026-12-14), and are packed at **96px**; drawn back to front by row so the one in front overlaps. The bottom of the image lands at `feetAt` of the tile's height (0.7), so the body rises into the row above; the shadow sits `aboveFeet` tiles above that point. Keep the feet at the bottom of the image: empty space under them makes the creature float.
+- **Creatures and the hero** are drawn 1.4× a tile, standing up out of their square with a soft shadow (`sprites.json` `actorLook`, Eric 2026-12-14), and are packed at **96px**; drawn back to front by row so the one in front overlaps. Each creature's feet land at `feetAt` of the tile's height (0.7), so the body rises into the row above; the shadow sits `aboveFeet` tiles above that point. `pack_sprites.py` finds where each image's feet end (the lowest pixel at least 25% opaque) and records it as `actors[id].feet`, so empty space under the feet in the art doesn't make a creature float.
 - Terrain and items use **64px cells** (a phone tile is at most 64 real pixels): bigger images are averaged down, smaller ones scaled up by whole pixels.
 
 ## Updating ("sprites updated")
