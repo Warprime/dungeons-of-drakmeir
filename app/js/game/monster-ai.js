@@ -5,14 +5,14 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.18.1';
-import { findPath } from './pathing.js?v=0.18.1';
-import { canEnter, isDangerous, depthAt } from './movement.js?v=0.18.1';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.18.1';
-import { trapAt } from './traps.js?v=0.18.1';
-import { feed, findFood } from './hunting.js?v=0.18.1';
-import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.18.1';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.18.1';
+import { key, DIRS_8, getCell } from './grid.js?v=0.18.2';
+import { findPath } from './pathing.js?v=0.18.2';
+import { canEnter, isDangerous, depthAt } from './movement.js?v=0.18.2';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.18.2';
+import { trapAt } from './traps.js?v=0.18.2';
+import { feed, findFood } from './hunting.js?v=0.18.2';
+import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.18.2';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.18.2';
 
 const isPassable = canEnter;
 
@@ -192,7 +192,7 @@ function engage(state, m, def, vision, rng, target, playerDist, sees, events) {
     return events;
   }
   const { player } = state;
-  if (playerDist === 1) { events.push({ type: 'attack', monster: m }); return events; }
+  if (playerDist === 1) { if (!m.noBite) events.push({ type: 'attack', monster: m }); return events; } // groggy: no bite this turn
   // Spellcasters and Necromancers (promotion traits): bolts, big spells, raising the dead.
   const cast = chooseCast(state, m, def, vision, playerDist, () => stepAwayFrom(state, m, player.x, player.y));
   if (cast) { if (cast.type !== 'moved') events.push({ ...cast, monster: m }); return events; }
@@ -231,6 +231,33 @@ export function runMonsterTurn(state, m, vision, def, rng) {
   return events;
 }
 
+// Slow to wake (bears, monsters.json groggy): after waking it goes through each stage in turn
+// ('ZZZ' then 'zz' over its head), moving and attacking only every few turns, then is fully awake.
+function groggy(m, def) {
+  const stages = def.groggy?.stages;
+  if (!stages) return;
+  if (m.asleep) { m.dozing = true; return; }
+  if (m.dozing) startGroggy(m, def); // woken some other way (a rock, a noise, a hit)
+  const g = m.groggy;
+  if (!g) { m.noBite = false; return; }
+  const stage = stages[g.stage];
+  g.tick += 1;
+  m.legsResting ||= g.tick % stage.moveEvery !== 0;
+  m.noBite = g.tick % stage.attackEvery !== 0;
+  g.mark = stage.mark;
+  g.left -= 1;
+  if (g.left <= 0) {
+    if (g.stage + 1 < stages.length) m.groggy = { stage: g.stage + 1, left: stages[g.stage + 1].turns, tick: 0, mark: stages[g.stage + 1].mark };
+    else { m.groggy = null; m.noBite = false; }
+  }
+}
+
+function startGroggy(m, def) {
+  const first = def.groggy.stages[0];
+  m.dozing = false;
+  m.groggy = { stage: 0, left: first.turns, tick: 0, mark: first.mark };
+}
+
 function monsterTurn(state, m, vision, def, rng) {
   const events = [];
   tickCasting(m);
@@ -240,6 +267,7 @@ function monsterTurn(state, m, vision, def, rng) {
   const every = def.landMoveEvery && depthAt(state, m.x, m.y) < 0 ? def.landMoveEvery : m.moveEvery ?? 1;
   if (every > 1) { m.moveTick = ((m.moveTick ?? 0) + 1) % every; m.legsResting = m.moveTick !== 0; } else m.legsResting = false;
   if (m.surfaced > 0) m.surfaced -= 1;
+  groggy(m, def);
   tickStatus(m);
   regroup(m, events);
   if (m.held > 0) {
@@ -270,6 +298,7 @@ function monsterTurn(state, m, vision, def, rng) {
       m.asleep = false;
       m.aware = true;
       m.lastKnown = [player.x, player.y];
+      if (def.groggy) startGroggy(m, def); // show 'ZZZ' right away
       events.push({ type: 'wake', monster: m });
     }
     return events;

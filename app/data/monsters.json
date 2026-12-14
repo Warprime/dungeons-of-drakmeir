@@ -344,7 +344,24 @@
     "movement": [
       "walk"
     ],
-    "_note": "Awake, it attacks whatever is next to it (beasts grid: attacksAdjacent)."
+    "_note": "Awake, it attacks whatever is next to it (beasts grid: attacksAdjacent).",
+    "groggy": {
+      "stages": [
+        {
+          "mark": "ZZZ",
+          "turns": 4,
+          "moveEvery": 2,
+          "attackEvery": 2
+        },
+        {
+          "mark": "zz",
+          "turns": 4,
+          "moveEvery": 1,
+          "attackEvery": 2
+        }
+      ],
+      "_note": "Eric 2026-12-14: slow to wake. 'ZZZ': moves or attacks only every other turn. 'zz': moves every turn, attacks every other. Then full speed. Turns per stage are Claude's starting point."
+    }
   },
   {
     "id": "glass-ooze",

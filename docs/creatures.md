@@ -292,6 +292,8 @@ Two kinds: **brute** (one big monster and its lair; small monsters get boss-only
 - Lair `prey`: bodies lying in the lair.
 - **Bear, Lord of the Den** (dry/pools/streams, weight 4): 36 HP, 8–11, armor 1. Dark den (no braziers), 3–4 prey bodies. Asleep: your light reaching it wakes it, and so does being **right next to it** (regular bears wake at 2). Set your torch down and creep in for the first hit; once awake it **hunts you** (regular bears only bite what's next to them). Dungeon above: goblins 4→2, slingers 2→1, bears 1→2, **wild wolf packs** (2–3, weight 2, Bear days only), bear dens 1→3, goblin camps 3→2.
 - **Monstrous Gloomcrawler** (flooded, weight 1, rare): base 20 HP, 3–5 → boss 36 HP, 4–6, paralysing bite. Dark carcass heap with 5–7 bodies. Smells bodies anywhere on the floor and goes to eat them; **every body eaten heals it and adds +2 max HP** (no cap; tested: 36 → 52 in 60 turns of leaving it alone). Dungeon above: 4–6 bodies per floor (was 2–4), wandering monstrosity chance 60% (was 25%), mostly Gloomcrawlers (3 : 1 Glass Ooze : 1 Mimic).
+- **v0.18.2 (Eric 2026-12-14): bears are slow to wake** (all bears, `monsters.json` bear `groggy`). After waking: 4 turns of **'ZZZ'** (moves or attacks only every other turn), then 4 turns of **'zz'** (moves every turn, attacks every other), then full speed. The mark shows over its head. Tested: about 8 turns of grace before full-speed bites.
+- Sprites (v0.18.2): Bear `monsters-08.png`, Gloomcrawler `monsters-02.png`, Crocodile (white) `monsters-06.png`, Ogre `giants-ogres-01.png` (all 128px cells).
 - Measured odds (20,000 seeds): Troll, Ogre, Bear about 25% each; Crocodile about 20%; Monstrous Gloomcrawler about 5%.
 
 ### Undead bosses

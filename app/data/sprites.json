@@ -28,11 +28,6 @@
       "cell": 128,
       "spacing": 0
     },
-    "ogreBears": {
-      "file": "assets/sprites/ogre-bears.png",
-      "cell": 128,
-      "spacing": 0
-    },
     "floorA": {
       "file": "assets/sprites/cave-floor-a.png",
       "cell": 32,
@@ -56,6 +51,26 @@
     "campB": {
       "file": "assets/sprites/monster-camp-02.png",
       "cell": 64,
+      "spacing": 0
+    },
+    "beastsA": {
+      "file": "assets/sprites/monsters-08.png",
+      "cell": 128,
+      "spacing": 0
+    },
+    "monsters02": {
+      "file": "assets/sprites/monsters-02.png",
+      "cell": 128,
+      "spacing": 0
+    },
+    "monsters06": {
+      "file": "assets/sprites/monsters-06.png",
+      "cell": 128,
+      "spacing": 0
+    },
+    "ogres": {
+      "file": "assets/sprites/giants-ogres-01.png",
+      "cell": 128,
       "spacing": 0
     }
   },
@@ -91,7 +106,7 @@
       "row": 0
     },
     "bear": {
-      "sheet": "ogreBears",
+      "sheet": "beastsA",
       "col": 0,
       "row": 0
     },
@@ -102,6 +117,21 @@
     },
     "troll": {
       "sheet": "trolls",
+      "col": 0,
+      "row": 0
+    },
+    "gloomcrawler": {
+      "sheet": "monsters02",
+      "col": 1,
+      "row": 1
+    },
+    "crocodile": {
+      "sheet": "monsters06",
+      "col": 0,
+      "row": 1
+    },
+    "ogre": {
+      "sheet": "ogres",
       "col": 0,
       "row": 0
     }

@@ -1,10 +1,10 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.1';
-import { getSettings } from '../core/settings.js?v=0.18.1';
-import { getCell, key } from '../game/grid.js?v=0.18.1';
-import { createSprites } from './sprites.js?v=0.18.1';
+import { EventBus } from '../core/event-bus.js?v=0.18.2';
+import { getSettings } from '../core/settings.js?v=0.18.2';
+import { getCell, key } from '../game/grid.js?v=0.18.2';
+import { createSprites } from './sprites.js?v=0.18.2';
 
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig) {
   const gasDots = (d) => (d >= gasConfig.toxicDensity ? 3 : d >= gasConfig.igniteDensity ? 2 : 1);
@@ -602,10 +602,23 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       const look = m.risen ? { ...visuals.actors[m.type], color: visuals.risenColor } : visuals.actors[m.type]; // the risen are grey
       drawLit(look, m.x, m.y, undefined, dx, dy, m.type, visuals.actorTiers?.[m.tier]);
       if (m.held > 0 && isVisibleTile(m.x, m.y)) drawHeld(m.heldBy, dx, dy);
+      if (m.groggy?.mark) drawMark(m.groggy.mark, dx, dy);
     }
     const [px, py] = displayPos('player', state.player.x, state.player.y);
     drawLit(visuals.actors.player, state.player.x, state.player.y, 1, px, py, 'player');
     if (state.player.held > 0) drawHeld(state.player.heldBy, px, py);
+  }
+
+  // A word over a creature's head (a waking bear's 'ZZZ'). Look: visuals.groggy.
+  function drawMark(text, dx, dy) {
+    const look = visuals.groggy;
+    ctx.save();
+    ctx.font = fontAt(tile * look.size);
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = look.color;
+    ctx.fillText(text, camera.originX + (dx + 1) * tile - 1, camera.originY + dy * tile + 1);
+    ctx.restore();
   }
 
   const isVisibleTile = (x, y) => !!state.visible?.has(`${x},${y}`);

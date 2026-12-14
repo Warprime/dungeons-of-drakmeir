@@ -534,5 +534,10 @@
     "memoryAlpha": 0.3
   },
   "risenColor": "#9a9a9a",
-  "_risenNote": "Monsters raised by a Necromancer are drawn grey."
+  "_risenNote": "Monsters raised by a Necromancer are drawn grey.",
+  "groggy": {
+    "color": "#c8d4ff",
+    "size": 0.34,
+    "_note": "The 'ZZZ' / 'zz' over a waking bear."
+  }
 }
