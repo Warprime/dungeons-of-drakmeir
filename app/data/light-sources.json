@@ -88,5 +88,15 @@
     "color": "#5aa2ff",
     "intensity": 0.6,
     "_note": "A magical item lying on the floor."
+  },
+  {
+    "id": "entrance-light",
+    "name": "Daylight",
+    "glow": 7,
+    "shape": "cone",
+    "coneDegrees": 80,
+    "color": "#f0f4ff",
+    "_note": "Daylight falling in through the dungeon entrance, floor 1 only (Eric). Points down the most open direction.",
+    "intensity": 1.4
   }
 ]

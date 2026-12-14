@@ -223,7 +223,8 @@
     "chestTrapped": "Trapped: {trap}. Move into it to disarm ({turns} turns), or set it off from a distance.",
     "corpse": "{monster} body",
     "promoted": "{tier}: {traits}",
-    "home": "Lives in a {home}"
+    "home": "Lives in a {home}",
+    "mimicChest": "Chest"
   },
   "inventory": {
     "title": "Pack",
@@ -423,5 +424,8 @@
     "copy": "Copy report",
     "copied": "Copied",
     "title": "Report (for bugs and balance)"
+  },
+  "disguises": {
+    "chest": "chest"
   }
 }

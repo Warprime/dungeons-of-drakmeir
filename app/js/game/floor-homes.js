@@ -3,9 +3,9 @@
 // Uses its own forked RNG stream, so adding homes never changes the cave layout for a seed.
 // Each home's members share a side (behaviour.js): they defend each other, and flee home (monster-ai.js).
 
-import { getCell, setCell, key, chebyshev, floodDistances, DIRS_8 } from './grid.js?v=0.12.7';
-import { makeMonster } from './floor-monsters.js?v=0.12.7';
-import { rollContents } from './floor-chests.js?v=0.12.7';
+import { getCell, setCell, key, chebyshev, floodDistances, DIRS_8 } from './grid.js?v=0.12.8';
+import { makeMonster } from './floor-monsters.js?v=0.12.8';
+import { rollContents } from './floor-chests.js?v=0.12.8';
 
 const isNook = (grid, x, y) => DIRS_8.filter(([dx, dy]) => getCell(grid, x + dx, y + dy) === 'wall').length >= 4;
 

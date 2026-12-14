@@ -1,13 +1,13 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.12.7';
-import { format } from '../util/format.js?v=0.12.7';
-import { copyText } from '../util/copy.js?v=0.12.7';
-import { getCell, key } from '../game/grid.js?v=0.12.7';
-import { itemName } from '../game/items.js?v=0.12.7';
-import { monsterAt } from '../game/creatures.js?v=0.12.7';
-import { gasLevel } from '../game/gas.js?v=0.12.7';
-import { fullName } from '../game/promotion.js?v=0.12.7';
+import { EventBus } from '../core/event-bus.js?v=0.12.8';
+import { format } from '../util/format.js?v=0.12.8';
+import { copyText } from '../util/copy.js?v=0.12.8';
+import { getCell, key } from '../game/grid.js?v=0.12.8';
+import { itemName } from '../game/items.js?v=0.12.8';
+import { monsterAt } from '../game/creatures.js?v=0.12.8';
+import { gasLevel } from '../game/gas.js?v=0.12.8';
+import { fullName } from '../game/promotion.js?v=0.12.8';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -54,7 +54,8 @@ function inspectLines(state, data, x, y) {
   if (state.visible.has(k)) {
     const monster = monsterAt(state, x, y);
     if (monster?.disguised) {
-      lines.splice(1, 0, format(text.inspect.item, { item: data.catalog.get(monster.disguiseItem)?.name ?? '?' }));
+      if (monster.disguisedAs === 'chest') lines.splice(1, 0, text.inspect.mimicChest, text.inspect.chest);
+      else lines.splice(1, 0, format(text.inspect.item, { item: data.catalog.get(monster.disguiseItem)?.name ?? '?' }));
     } else if (monster && !monster.hidden) {
       const def = monster.def ?? data.monsters.find((d) => d.id === monster.type);
       lines.unshift(`${fullName(monster, def)} — ${format(text.inspect.hp, { hp: monster.hp, max: monster.maxHp })}`);

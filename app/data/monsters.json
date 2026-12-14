@@ -387,7 +387,7 @@
     "armor": 2,
     "light": "neutral",
     "behavior": "disguised",
-    "disguise": "item",
+    "disguise": "chest",
     "biteHoldTurns": 1,
     "material": "ooze",
     "knockback": "immune",
@@ -409,7 +409,8 @@
     ],
     "moveEvery": 2,
     "biteHoldFirstOnly": true,
-    "_mimicNote": "Eric 2026-12-13: too deadly on floor 1 (a fresh character died 9 in 10). Now it shrieks when it springs, moves every other turn (you can outrun it), and only its first bite clamps you."
+    "_mimicNote": "Eric 2026-12-13: too deadly on floor 1 (a fresh character died 9 in 10). Now it shrieks when it springs, moves every other turn (you can outrun it), and only its first bite clamps you.",
+    "_disguiseNote": "Always looks like a treasure chest (Eric): one thing to be careful of, not every item."
   },
   {
     "id": "gloomcrawler",

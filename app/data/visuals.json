@@ -148,6 +148,11 @@
       "glyph": "▒",
       "color": "#8a8070",
       "memoryColor": "#35302a"
+    },
+    "entrance": {
+      "glyph": "<",
+      "color": "#e8eef8",
+      "memoryColor": "#4a4e58"
     }
   },
   "actors": {

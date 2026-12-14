@@ -1,16 +1,16 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.12.7';
-import RotRNG from '../../vendor/rot/rng.js?v=0.12.7';
-import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.12.7';
-import { placeFeatures } from './floor-features.js?v=0.12.7';
-import { placeLoot } from './loot.js?v=0.12.7';
-import { placeMonsters, buildLair } from './floor-monsters.js?v=0.12.7';
-import { placeTraps } from './floor-traps.js?v=0.12.7';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.12.7';
-import { placeChests } from './floor-chests.js?v=0.12.7';
-import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.12.7';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.12.8';
+import RotRNG from '../../vendor/rot/rng.js?v=0.12.8';
+import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.12.8';
+import { placeFeatures } from './floor-features.js?v=0.12.8';
+import { placeLoot } from './loot.js?v=0.12.8';
+import { placeMonsters, buildLair } from './floor-monsters.js?v=0.12.8';
+import { placeTraps } from './floor-traps.js?v=0.12.8';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.12.8';
+import { placeChests } from './floor-chests.js?v=0.12.8';
+import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.12.8';
 
 const MAX_ATTEMPTS = 20;
 

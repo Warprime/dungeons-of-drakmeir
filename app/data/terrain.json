@@ -176,5 +176,12 @@
     "blocksSight": false,
     "material": "stone",
     "_note": "Seals a 'lockIn' boss lair while you're inside; clears when the boss dies. Not breakable."
+  },
+  "entrance": {
+    "name": "The way you came in",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "stone",
+    "_note": "Floor 1 start: daylight shines in from here."
   }
 }
