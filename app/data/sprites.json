@@ -3,14 +3,14 @@
   "enabled": true,
   "memoryDarkness": 0.78,
   "sheets": {
-    "terrain": {
-      "file": "assets/sprites/terrain.png",
-      "cell": 64,
-      "spacing": 0
-    },
     "actors": {
       "file": "assets/sprites/actors.png",
       "cell": 96,
+      "spacing": 0
+    },
+    "terrain": {
+      "file": "assets/sprites/terrain.png",
+      "cell": 64,
       "spacing": 0
     },
     "walls": {
@@ -498,5 +498,8 @@
         ]
       ]
     ]
+  },
+  "actorSize": {
+    "_note": "Per-look size (1 = actorLook.scale), set in tools/sprite-picker.html. A special look without its own size uses its monster's."
   }
 }

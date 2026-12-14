@@ -1,3 +1,7 @@
 # Which image a game thing uses, when its file name isn't the game's name.
 # Format:   game-name = image-name     (no .png)
 # Example:  crocodile = white-croc
+# Special looks: goblin.shaman (a trait), goblin.spellcaster:fire (a variant), troll.boss (a tier).
+# Library images: goblin.shaman = library/monsters/goblin_01_c   (@a @b @c @d = one quarter of it:
+#   top-left, top-right, bottom-left, bottom-right; for images holding 4 small figures)
+# Written by tools/sprite-picker.html (lines can still be edited by hand).

@@ -3,7 +3,7 @@
 // Each level: more max HP, a full heal, and one perk picked from a seeded offer of three,
 // so on a daily everyone sees the same choices at the same level.
 
-import { createRng, hashString } from '../core/rng.js?v=0.18.7';
+import { createRng, hashString } from '../core/rng.js?v=0.18.8';
 
 // Total XP needed to reach `level` (level 1 = 0).
 export function xpToReach(prog, level) {

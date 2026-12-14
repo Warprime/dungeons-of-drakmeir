@@ -10,10 +10,14 @@ back on GET. Pass --no-put to imitate a Rool *shared link*, where writes are ref
 
 Usage:  python3 tools/serve.py [port] [--no-put]
 Then open http://localhost:8000/tools/harness.html
+Sprite Picker (dev only, tools/dev_api.py): http://localhost:8000/tools/sprite-picker.html
 """
 import http.server
 import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dev_api  # noqa: E402
 
 
 PUT_FILES = {}
@@ -38,7 +42,13 @@ class CorsHandler(http.server.SimpleHTTPRequestHandler):
         self.send_response(200)
         self.end_headers()
 
+    def do_POST(self):
+        if not dev_api.handle(self, "POST"):
+            self.send_response(404)
+            self.end_headers()
+
     def do_GET(self):
+        if dev_api.handle(self, "GET"): return
         path = self.path.split("?")[0]
         if path in PUT_FILES:
             body = PUT_FILES[path]
@@ -60,6 +70,9 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     port = int(args[0]) if args else 8000
     os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    # The Sprite Picker asks for hundreds of thumbnails at once; with the default queue of 5,
+    # Windows refuses some connections and those images come out broken.
+    http.server.ThreadingHTTPServer.request_queue_size = 128
     server = http.server.ThreadingHTTPServer(("127.0.0.1", port), CorsHandler)
     print(f"Serving on http://localhost:{port}/tools/harness.html")
     server.serve_forever()

@@ -26,6 +26,17 @@
       "presentation": { "reveal": "always", "panel": "dedicated" }
     },
     {
+      "label": "Sprite Picker",
+      "detail": "Pick which image each creature uses, and its size (tools/sprite-picker.html)",
+      "type": "process",
+      "command": "cmd.exe",
+      "args": ["/c", "sprite-picker.bat"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    },
+    {
       "label": "Check sandbox",
       "detail": "Run before every commit",
       "type": "shell",

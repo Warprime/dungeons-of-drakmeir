@@ -5,7 +5,8 @@ rem Close this window (or press Ctrl+C) to stop the server.
 
 cd /d "%~dp0"
 set PORT=8000
-set URL=http://localhost:%PORT%/tools/harness.html
+if not defined PAGE set PAGE=tools/harness.html
+set URL=http://localhost:%PORT%/%PAGE%
 
 rem Already running? Just open the browser.
 netstat -ano | findstr /r /c:":%PORT% .*LISTENING" >nul

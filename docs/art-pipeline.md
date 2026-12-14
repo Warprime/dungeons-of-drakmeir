@@ -9,6 +9,12 @@
   - `assign.txt`, `README.txt` (the rules below, for Eric).
 - **Repo:** `art/sprites/` mirrors those four folders and `assign.txt` (masters, never shipped). `app/assets/sprites/` holds only the packed sheets the tool builds.
 
+## Sprite Picker (Eric 2026-12-14)
+- **`sprite-picker.bat`** (or VS Code task "Sprite Picker") opens `tools/sprite-picker.html`: every creature and the hero on the left, Eric's whole library on the right. Click a creature, click an image; a size slider shows it next to the hero at game size. **Save & pack** writes `art/sprites/assign.txt` and `sprites.json` `actorSize`, then runs `pack_sprites.py`; reload the game to see it.
+- **Special looks:** "+ special look" gives a trait, variant or tier its own picture: `goblin.shaman`, `goblin.spellcaster:fire`, `troll.boss`. The game uses the most specific look that has a sprite (trait, then tier, then the monster); one without its own picture or size uses its monster's.
+- **Library:** `art/library/{monsters,heroes,loot}/`, copied from Eric's `_library.zip` and cut from his 2×2 sheets by `python3 tools/import_library.py "<Sprites folder>"` (run it again after adding sheets; it only adds). Many library images hold 4 small figures: the picker's ⊞ splits one into quarters, and a quarter is named `...goblin_01_c@b` (a top-left, b top-right, c bottom-left, d bottom-right).
+- The picker owns `assign.txt` now: `pack_sprites.py --from` no longer copies `assign.txt` from Eric's game folder. The picker's save route (`tools/dev_api.py`) only answers pages from the dev server itself.
+
 ## Names are the labels
 - File name = the game's name for the thing: `crocodile.png`, `goblin-slinger.png`, `player.png`, terrain ids like `wet-floor.png`.
 - Variants: `floor_01.png`, `floor_02.png`… (the game picks one per tile).

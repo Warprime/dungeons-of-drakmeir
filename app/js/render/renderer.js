@@ -1,11 +1,11 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.7';
-import { getSettings } from '../core/settings.js?v=0.18.7';
-import { getCell, key } from '../game/grid.js?v=0.18.7';
-import { createSprites } from './sprites.js?v=0.18.7';
-import { createWalls } from './walls.js?v=0.18.7';
+import { EventBus } from '../core/event-bus.js?v=0.18.8';
+import { getSettings } from '../core/settings.js?v=0.18.8';
+import { getCell, key } from '../game/grid.js?v=0.18.8';
+import { createSprites } from './sprites.js?v=0.18.8';
+import { createWalls } from './walls.js?v=0.18.8';
 
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig) {
   const gasDots = (d) => (d >= gasConfig.toxicDensity ? 3 : d >= gasConfig.igniteDensity ? 2 : 1);
@@ -488,7 +488,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       // shadow placed relative to the feet. Each image's own feet line (actors[id].feet, measured
       // by tools/pack_sprites.py) is what lands there, so empty space under the feet doesn't float.
       const look2 = spriteData.actorLook ?? {};
-      const size = tile * (look2.scale ?? 1);
+      const grow = sprites.sizeOf(spriteId); // this creature's own size (sprites.json actorSize)
+      const size = tile * (look2.scale ?? 1) * grow;
       const left = camera.originX + dx * tile;
       const top = camera.originY + dy * tile;
       const feetY = top + tile * (look2.feetAt ?? 1);
@@ -498,7 +499,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
         ctx.globalAlpha = sh.alpha * lit;
         ctx.fillStyle = '#000';
         ctx.beginPath();
-        ctx.ellipse(left + tile / 2, feetY - tile * (sh.aboveFeet ?? 0), tile * sh.width / 2, tile * sh.height / 2, 0, 0, Math.PI * 2);
+        ctx.ellipse(left + tile / 2, feetY - tile * (sh.aboveFeet ?? 0) * grow, tile * sh.width * grow / 2, tile * sh.height * grow / 2, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
@@ -653,7 +654,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       }
       if (size > 1) { drawBig(visuals.actors[m.type], m, dx, dy, size); continue; }
       const look = m.risen ? { ...visuals.actors[m.type], color: visuals.risenColor } : visuals.actors[m.type]; // the risen are grey
-      drawLit(look, m.x, m.y, undefined, dx, dy, m.type, visuals.actorTiers?.[m.tier]);
+      drawLit(look, m.x, m.y, undefined, dx, dy, sprites.lookFor(m.type, m.promo), visuals.actorTiers?.[m.tier]);
       if (m.held > 0 && isVisibleTile(m.x, m.y)) drawHeld(m.heldBy, dx, dy);
       if (m.groggy?.mark) drawMark(m.groggy.mark, dx, dy);
     }

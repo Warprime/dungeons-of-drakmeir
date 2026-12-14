@@ -11,6 +11,13 @@ Checks every image (transparent background, square, size), shrinks each to the g
 size, packs one sheet per group into app/assets/sprites/, rewrites the sheet and mapping parts
 of app/data/sprites.json (its other settings are kept), and reports what's missing.
 
+Creatures can have special looks: 'goblin.shaman' (a trait, or 'goblin.spellcaster:fire' for a
+variant) or 'troll.boss' (a promotion tier); the game uses the most specific one that has a sprite.
+assign.txt can name any image in art/library (e.g. 'goblin.shaman = library/monsters/goblin_01_c'),
+or one quarter of it ('...goblin_01_c@b': a top-left, b top-right, c bottom-left, d bottom-right).
+tools/sprite-picker.html writes assign.txt and sprites.json actorSize; --from no longer copies
+assign.txt, so the picker's choices stay.
+
 Walls: art/sprites/walls/cave.png is a dual-grid pieces sheet (docs/art-pipeline.md): 9 x 4 pieces,
 each covering the point where 4 map squares meet. Columns are the top two corners (WALL_TOPS),
 rows the bottom two (WALL_BOTTOMS): W = rock, . = floor, o = floor with rock right above it (cliff
@@ -22,6 +29,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(ROOT, "art", "sprites")
+LIBRARY = os.path.join(ROOT, "art", "library")  # tools/import_library.py; assign.txt names these as library/<folder>/<name>
 APP = os.path.join(ROOT, "app")
 OUT = os.path.join(APP, "assets", "sprites")
 DATA = os.path.join(APP, "data")
@@ -42,8 +50,19 @@ errors, warnings = [], []
 def load_json(name):
     return json.load(open(os.path.join(DATA, name), encoding="utf-8"))
 
+def look_keys(monsters):
+    """Every special look a creature can have: monster.trait, monster.trait:variant, monster.tier."""
+    promo = load_json("promotions.json")
+    suffixes = [t for t in promo["tiers"] if not t.startswith("_")]
+    for tid, t in promo["traits"].items():
+        if tid.startswith("_"): continue
+        suffixes.append(tid)
+        suffixes += [f"{tid}:{v['id']}" for v in t.get("variants") or []]
+    return [f"{m}.{x}" for m in monsters for x in suffixes]
+
 def game_names():
-    names = {"actors": {m["id"] for m in load_json("monsters.json")} | {"player"},
+    monsters = [m["id"] for m in load_json("monsters.json")]
+    names = {"actors": set(monsters) | {"player"} | set(look_keys(monsters)),
              "terrain": set(load_json("terrain.json")), "items": set()}
     for f in ("weapons.json", "armor.json", "consumables.json", "jewelry.json", "light-sources.json"):
         d = load_json(f)
@@ -125,12 +144,11 @@ def main():
             if os.path.isdir(os.path.join(src, folder)):
                 shutil.rmtree(os.path.join(ART, folder), ignore_errors=True)
                 shutil.copytree(os.path.join(src, folder), os.path.join(ART, folder))
-        if os.path.exists(os.path.join(src, "assign.txt")): shutil.copy(os.path.join(src, "assign.txt"), ART)
 
     known = game_names()
     assign = read_assign()
     # Every image by group: base name -> [(variant, folder, file)]
-    images = {g: {} for g in set(GROUPS.values())}
+    images = {g: {} for g in sorted(set(GROUPS.values()))}
     for folder, group in GROUPS.items():
         d = os.path.join(ART, folder)
         if not os.path.isdir(d): continue
@@ -147,10 +165,18 @@ def main():
         cells = []
         for game in sorted(known[group] | {g for g in assign if any(assign[g] in images[x] for x in images) and g in known[group]}):
             image = assign.get(game, game)
+            if image.startswith("library/"):  # an image straight from art/library (maybe one quarter: @a-d)
+                file = image.split("@")[0]
+                if not os.path.exists(os.path.join(ROOT, "art", file + ".png")):
+                    errors.append(f"assign.txt: {game} = {image}, but art/{file}.png doesn't exist"); continue
+                by_base.setdefault(image, [(0, os.path.join("..", os.path.dirname(file)), os.path.basename(file) + ".png")])
             if image not in by_base: continue
             refs = []
             for var, folder, f in sorted(by_base[image]):
                 im = Image.open(os.path.join(ART, folder, f)).convert("RGBA")
+                if "@" in image:  # one quarter of an image that holds 4 small figures
+                    q, (w, h) = "abcd".index(image[-1]), im.size
+                    im = im.crop((q % 2 * w // 2, q // 2 * h // 2, q % 2 * w // 2 + w // 2, q // 2 * h // 2 + h // 2))
                 if not check(folder, f[:-4], im, CELLS[group]): continue
                 refs.append(len(cells))
                 cells.append(to_cell(im, CELLS[group]))
@@ -200,7 +226,7 @@ def main():
     print(f"Built {len(sheets) + bool(walls)} sheet(s), {kb} KB: " + ", ".join(f"{g} {len(m)}" for g, m in maps.items() if m)
           + (f", walls ({WALL_STYLE})" if walls else ""))
     for w in warnings: print("  note:", w)
-    missing = sorted(known["actors"] - set(maps["actors"]))
+    missing = sorted(k for k in known["actors"] - set(maps["actors"]) if "." not in k)  # special looks are optional
     print(f"\nMonsters without a sprite ({len(missing)}): " + ", ".join(missing))
     used_terrain = load_json("visuals.json").get("terrain", {})
     tmissing = sorted(t for t in known["terrain"] if t not in maps["terrain"] and t in used_terrain)

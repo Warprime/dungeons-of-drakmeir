@@ -83,6 +83,20 @@ export function createSprites(spriteData, onLoad) {
     get available() { return !!spriteData?.enabled; },
     load,
     actor(id) { const ref = spriteData?.actors?.[id]; return ref ? source(ref) : null; },
+    // The most specific look with a sprite: 'goblin.shaman' (a trait; 'goblin.spellcaster:fire' for a
+    // variant, then 'goblin.spellcaster'), 'troll.boss' (a promotion tier), else the plain 'goblin'.
+    lookFor(type, promo) {
+      const has = (k) => !!spriteData?.actors?.[k];
+      for (const t of promo?.traits ?? []) {
+        if (has(`${type}.${t}`)) return `${type}.${t}`;
+        const plain = t.split(':')[0];
+        if (has(`${type}.${plain}`)) return `${type}.${plain}`;
+      }
+      if (promo?.tier && has(`${type}.${promo.tier}`)) return `${type}.${promo.tier}`;
+      return type;
+    },
+    // Per-look size (sprites.json actorSize, set in tools/sprite-picker.html): the look's own, else its base monster's.
+    sizeOf(look) { const s = spriteData?.actorSize ?? {}; return s[look] ?? s[look.split('.')[0]] ?? 1; },
     terrain(cell, x, y) { const ref = pickVariant(spriteData?.terrain?.[cell], x, y); return ref ? source(ref) : null; },
     at: source, // { sheet, col, row } -> source rectangle, or null until that sheet has loaded
     drawShaded,

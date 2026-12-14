@@ -3,11 +3,13 @@
 Keep this file current at the end of each work session: it's how a new session (claude.ai, or Claude Code in VS Code) picks up where the last one left off. The full boss plan with numbers is `docs/boss-plan.md`.
 
 ## Where things are (2026-12-14)
-- **v0.18.7** on `main`. Live: https://warprime.github.io/dungeons-of-drakmeir/app/ (harness: `/tools/harness.html`, `?dungeon=test-mine` for the test mine). Save codes: version 6.
+- **v0.18.8** on `main`. Live: https://warprime.github.io/dungeons-of-drakmeir/app/ (harness: `/tools/harness.html`, `?dungeon=test-mine` for the test mine). Save codes: version 6.
 - Boss Plan phases 1–2 done: boss pools by water style (`app/data/bosses.json`, `app/js/game/boss-plan.js`), dungeon shaping, omens, lair texts; Troll (regen, no throw), Ogre (boulders), Crocodile (flooded: swims, hidden in deep water, drag bite, slow on land), Bear (dark den, groggy wake ZZZ/zz, hunts you; wolf packs above), Monstrous Gloomcrawler (flooded, rare: grows +2 max HP per body). Odds: Troll/Ogre/Bear ~25% each, Crocodile ~20%, Gloomcrawler ~5%.
 - Art pipeline (`docs/art-pipeline.md`): one image per thing, named by game id; `tools/pack_sprites.py` builds the sheets. Menu option Display: ASCII / Sprites (default ASCII). Creatures draw 1.4x with a shadow; since v0.18.5 their feet land 0.7 down their square (`actorLook.feetAt`) with the shadow at the feet (`shadow.aboveFeet` 0.05), the body rising into the row above. Since v0.18.6 `tools/pack_sprites.py` measures each creature's own feet line (`actors[id].feet`), so art with empty space under the feet stands level with the rest.
 
 - Walls (v0.18.7): Sprites mode draws rock with Eric's cave_walls_03 as dual-grid pieces (`art/sprites/walls/cave.png`, `app/js/render/walls.js`, `sprites.json` `dualWalls`; see `docs/art-pipeline.md`). 18 of the 36 pieces are cut from his sheet, 17 pieced together by Claude as stand-ins (the yellow ones in `environments\cave_walls_03_pieces_guide.png`), 1 stays empty. The old per-square wall sprites are only a fallback now. The inspect outline (hover / long-press) is now drawn in the canvas under the creatures, not as an overlay on top of them.
+
+- Sprite Picker (v0.18.8, `sprite-picker.bat`; see `docs/art-pipeline.md`): Eric picks each creature's image from his library (`art/library`, 341 images), gives traits/tiers their own look (e.g. Goblin Shaman), and sets per-creature size (goblins looked like giants next to the hero). The game looks sprites up by trait, then tier, then monster; `sprites.json` `actorSize` scales the sprite and its shadow. 2×2 bosses still draw as glyphs.
 
 ## Decisions on record (Eric)
 - Half and Full Plate stay out of loot until bigger threats (dragons). Base Mimic stays beatable. Fortune amulet dropped. Curses come off freely; Identify names jewelry. Goblins stay goblins (no water rosters yet).
@@ -17,10 +19,11 @@ Keep this file current at the end of each work session: it's how a new session (
 - Art: single images named by game id; Eric must always be able to rename/label any image (file names + `art/sprites/assign.txt`). Characters: bigger + shadow (no outline).
 
 ## Next up
-1. Eric playtests v0.18.7 (bosses, omens, Sprites mode: feet position, the new walls).
-2. Walls: Eric repaints the yellow stand-in pieces on `environments\cave_walls_03_pieces.png` (keep the 9x4 layout, 64px, floor transparent), saves it as `game\walls\cave.png`, then "sprites updated". Most used stand-ins: the corners on diagonal steps (`Wo/o.` and `oW/.o`, ~10-20 a floor), then drips landing on rock. (Earlier sets: `cave_walls_01` Godot 3x3-minimal; `cave_walls_02` tall walls, would need a row-by-row drawing mode.)
-3. Boss Plan phase 3: Goblin Warlord, Goblin Necromancer, Brood Mother (+ Spiderling). Phase 4: Oil flasks, then the Blob.
-4. Parked: the Dauzger, the relic objective, Gnolls or Ratmen, a variants system, trait weights, Potion of Invisibility, the iOS check, the first Rool upload (recommended soon).
+1. Eric picks sprites and sizes in the Sprite Picker, then playtests v0.18.8 (bosses, omens, Sprites mode: feet, walls, his sprite picks).
+2. Boss Plan phase 3, starting with the Goblin Warlord (Claude to research and bring a plan first).
+3. Walls: Eric repaints the yellow stand-in pieces on `environments\cave_walls_03_pieces.png` (keep the 9x4 layout, 64px, floor transparent), saves it as `game\walls\cave.png`, then "sprites updated". Most used stand-ins: the corners on diagonal steps (`Wo/o.` and `oW/.o`, ~10-20 a floor), then drips landing on rock. (Earlier sets: `cave_walls_01` Godot 3x3-minimal; `cave_walls_02` tall walls, would need a row-by-row drawing mode.)
+4. Boss Plan phase 3 after the Warlord: Brood Mother (+ Spiderling), then Goblin Necromancer. Phase 4: Oil flasks, then the Blob.
+5. Parked: the Dauzger, the relic objective, Gnolls or Ratmen, a variants system, trait weights, Potion of Invisibility, the iOS check, the first Rool upload (recommended soon).
 - Known gap: a Troll can again be shot from across deep water it can't cross.
 
 ## Working notes
