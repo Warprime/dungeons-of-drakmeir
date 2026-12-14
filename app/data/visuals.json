@@ -341,7 +341,8 @@
   },
   "inspect": {
     "longPressMs": 450,
-    "lineColor": "rgba(240,160,64,0.55)"
+    "lineColor": "rgba(240,160,64,0.55)",
+    "lineWidth": 1.5
   },
   "animation": {
     "moveMs": 200,

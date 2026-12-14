@@ -25,6 +25,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   let preview = null;
   let targeting = null; // { valid: [[x,y]], target: [x,y] | null, region: [[x,y]] }
   let aimView = null; // { target, path, impact, affected, danger }
+  let inspected = null; // [x, y]: the tile the inspect panel describes
 
   // ---- animation: quick slides for movement, fade-in for new fire ----
   const motion = new Map(); // id -> { fx, fy, tx, ty, start }
@@ -552,6 +553,15 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     }
   }
 
+  // The inspected tile's outline, drawn before the creatures so a sprite standing there covers it.
+  function drawInspect() {
+    if (!inspected) return;
+    const [x, y] = inspected;
+    ctx.strokeStyle = visuals.inspect.lineColor;
+    ctx.lineWidth = visuals.inspect.lineWidth;
+    ctx.strokeRect(camera.originX + x * tile + 1, camera.originY + y * tile + 1, tile - 2, tile - 2);
+  }
+
   // Blunt-weapon preview: where an adjacent enemy would be knocked, or that it would slam.
   function drawKnockback() {
     for (const kb of state.knockbackPreview ?? []) {
@@ -714,6 +724,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     drawPreview();
     drawTargeting();
     drawAim();
+    drawInspect();
     drawActors();
     drawKnockback();
     drawEffects();
@@ -728,6 +739,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   EventBus.on('preview:changed', (p) => { preview = p; draw(); });
   EventBus.on('targeting:changed', (t) => { targeting = t?.aim ? null : t; draw(); });
   EventBus.on('aim:changed', (a) => { aimView = a; draw(); });
+  EventBus.on('inspect:show', ({ x, y }) => { inspected = [x, y]; draw(); });
+  EventBus.on('inspect:hide', () => { inspected = null; draw(); });
   EventBus.on('fx:shot', (e) => { effects.push({ ...e, start: now() }); if (!frame) loop(); });
   EventBus.on('fx:bump', ({ id, dx, dy }) => {
     const len = Math.hypot(dx, dy) || 1;

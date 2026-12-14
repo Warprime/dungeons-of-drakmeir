@@ -89,15 +89,10 @@ export function buildGameScreen(root, data) {
   const torchBtn = el('button', null, text.actions.torch);
   const packBtn = el('button', null, text.actions.pack);
   const tooltip = el('div', 'inspect hidden');
-  const SVG = 'http://www.w3.org/2000/svg';
-  const callout = document.createElementNS(SVG, 'svg');
-  callout.setAttribute('class', 'callout hidden');
-  const marker = document.createElementNS(SVG, 'rect');
-  callout.append(marker);
   let camera = null;
   EventBus.on('camera:changed', (c) => { camera = c; });
 
-  mapWrap.append(canvas, callout, tooltip, death);
+  mapWrap.append(canvas, tooltip, death);
   actions.append(waitBtn, torchBtn, packBtn, descendBtn);
   // Hotkeys (shown on PC only, via CSS): T and I press the buttons; S and R are handled in input.js.
   EventBus.on('hotkey', (k) => { if (k === 'torch' && !torchBtn.disabled) torchBtn.click(); if (k === 'pack') packBtn.click(); });
@@ -130,12 +125,11 @@ export function buildGameScreen(root, data) {
 
   // Inspect panel sits along the top edge of the map, above the tile it describes and out of
   // the way of the center. If the tile itself is near the top, the panel drops to the bottom edge.
-  // A thin outline marks the inspected tile.
+  // The renderer outlines the inspected tile (under the creatures, so it never covers a sprite).
   EventBus.on('inspect:show', ({ x, y, left: pointerX }) => {
     if (!latestState || !camera) return;
     tooltip.replaceChildren(...inspectLines(latestState, data, x, y).map((text_) => el('div', null, text_)));
     tooltip.classList.remove('hidden');
-    callout.classList.remove('hidden');
 
     const size = camera.tile;
     const cx = camera.originX + (x + 0.5) * size;
@@ -150,16 +144,9 @@ export function buildGameScreen(root, data) {
     const anchor = pointerX ?? cx;
     tooltip.style.left = `${Math.max(margin, Math.min(W - pw - margin, anchor - pw / 2))}px`;
     tooltip.style.top = `${nearTop ? H - ph - margin : margin}px`;
-
-    marker.setAttribute('x', cx - size / 2 + 1);
-    marker.setAttribute('y', cy - size / 2 + 1);
-    marker.setAttribute('width', size - 2);
-    marker.setAttribute('height', size - 2);
-    marker.setAttribute('stroke', data.visuals.inspect.lineColor);
   });
   EventBus.on('inspect:hide', () => {
     tooltip.classList.add('hidden');
-    callout.classList.add('hidden');
   });
 
   EventBus.on('run:starting', () => { messages.length = 0; logBox.replaceChildren(); });
