@@ -2,8 +2,8 @@
 // put one on, and their per-turn effects (Regeneration, Vigilance). Effects use the same words as
 // perks, so progression.js adds them in alongside perk ranks.
 
-import { chebyshev } from './grid.js?v=0.15.0';
-import { itemName } from './items.js?v=0.15.0';
+import { chebyshev } from './grid.js?v=0.15.1';
+import { itemName } from './items.js?v=0.15.1';
 
 export const JEWELRY_SLOTS = ['amulet', 'ring1', 'ring2'];
 const isJewelry = (catalog, item) => ['ring', 'amulet'].includes(catalog.get(item?.id)?.kind);
@@ -25,16 +25,13 @@ export function jewelryEffects(player, catalog, data) {
   return { effects, cancelled: Object.keys(count).filter((id) => count[id] > 1) };
 }
 
-// Putting one on tells you what it is, and any curse.
+// Putting one on does NOT tell you what it is (Eric: taking it off is free, so wearing it must
+// not identify it, or Identify scrolls would be pointless). Its magic (and any curse) works at
+// once; only a Scroll of Identify names it. The one thing you do learn: two of a kind cancel out.
 export function onPutOn(ctx, item) {
   const { state, catalog, data, log, text } = ctx;
   if (!isJewelry(catalog, item)) return;
-  const wasUnknown = !state.identified.has(item.id);
-  state.identified.add(item.id);
-  const curseSeen = !!item.curseHidden;
-  item.curseHidden = false;
-  if (wasUnknown) log(text.log.jewelryRevealed, { item: catalog.get(item.id).name, description: catalog.get(item.id).def.description });
-  if (curseSeen) log(text.log.jewelryCursed, { curse: state.curseNames.get(item.curse), description: state.curseText.get(item.curse) });
+  if (!state.identified.has(item.id)) log(text.log.jewelryUnknown);
   if (jewelryEffects(state.player, catalog, data).cancelled.includes(item.id)) log(text.log.jewelryCancel);
 }
 

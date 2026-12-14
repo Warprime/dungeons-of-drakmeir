@@ -3,10 +3,10 @@
 // Listens: 'menu:toggle', 'run:saved', 'run:starting', 'save:persisted', 'ui:back'.
 // Emits: 'ui:mainMenu', 'overlay:opened/closed', 'modal:changed'.
 
-import { format } from '../util/format.js?v=0.15.0';
-import { copyText } from '../util/copy.js?v=0.15.0';
-import { EventBus } from '../core/event-bus.js?v=0.15.0';
-import { getSettings, setSetting } from '../core/settings.js?v=0.15.0';
+import { format } from '../util/format.js?v=0.15.1';
+import { copyText } from '../util/copy.js?v=0.15.1';
+import { EventBus } from '../core/event-bus.js?v=0.15.1';
+import { getSettings, setSetting } from '../core/settings.js?v=0.15.1';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

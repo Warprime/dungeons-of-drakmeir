@@ -1,5 +1,5 @@
 {
-  "_note": "Rings and amulets (Eric 2026-12-13; docs/balance.md §16). effects use the same words as perks (progression.json): maxHp, armor, noise, glow, darkVision, fireTaken (fraction: -0.5 = half fire damage), lightningTaken, regen (heal 1 HP every N turns, not right after you're hurt), trapSense (traps within N tiles show themselves), waterWalking (walk on water of any depth, never shocked through water). Unknown until worn (or read with Identify): wearing one tells you what it is, and any curse. Two of the same item cancel out. weight/minFloor: how often it drops (loot table share). glow is only for light-themed items; negative glow = stealth items.",
+  "_note": "Rings and amulets (Eric 2026-12-13; docs/balance.md §16). effects use the same words as perks (progression.json): maxHp, armor, noise, glow, darkVision, fireTaken (fraction: -0.5 = half fire damage), lightningTaken, regen (heal 1 HP every N turns, not right after you're hurt), trapSense (traps within N tiles show themselves), waterWalking (walk on water of any depth, never shocked through water). Unknown until read with a Scroll of Identify (Eric): wearing one makes its magic (and any curse) work, but doesn't name it. Two of the same item cancel out. weight/minFloor: how often it drops (loot table share). glow is only for light-themed items; negative glow = stealth items.",
   "rings": [
     {
       "id": "ring-dark-vision",
@@ -158,7 +158,7 @@
   ],
   "curses": {
     "chance": 0.2,
-    "_note": "Chance a found ring or amulet carries a drawback. It shows when you put it on (or read Identify), and you can always take it off (Eric: curses come off freely).",
+    "_note": "Chance a found ring or amulet carries a drawback. It works while you wear the item, but you only see it named after a Scroll of Identify. You can always take it off (Eric).",
     "list": [
       {
         "id": "jingling",

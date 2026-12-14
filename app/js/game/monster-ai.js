@@ -5,13 +5,13 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.15.0';
-import { findPath } from './pathing.js?v=0.15.0';
-import { canEnter, isDangerous } from './movement.js?v=0.15.0';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.15.0';
-import { trapAt } from './traps.js?v=0.15.0';
-import { feed, findFood } from './hunting.js?v=0.15.0';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.15.0';
+import { key, DIRS_8, getCell } from './grid.js?v=0.15.1';
+import { findPath } from './pathing.js?v=0.15.1';
+import { canEnter, isDangerous } from './movement.js?v=0.15.1';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.15.1';
+import { trapAt } from './traps.js?v=0.15.1';
+import { feed, findFood } from './hunting.js?v=0.15.1';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.15.1';
 
 const isPassable = canEnter;
 

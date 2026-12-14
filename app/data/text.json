@@ -171,10 +171,10 @@
     "lairSealed": "Rocks crash down behind you. There's no way out but through it!",
     "lairOpens": "The rocks blocking the way shift and fall away.",
     "monsterHurls": "The {monster} hurls a rock at you for {damage}!",
-    "jewelryRevealed": "Identified: {item}. {description}",
     "jewelryCursed": "It's cursed, {curse}: {description} You can take it off any time.",
     "jewelryCancel": "The duplicated magic cancels each other out. Take one off to regain the effect.",
-    "trapSensed": "Your amulet tingles: a trap, close by."
+    "trapSensed": "Your amulet tingles: a trap, close by.",
+    "jewelryUnknown": "You feel its magic settle on you, but you can't tell what it does. A Scroll of Identify would."
   },
   "death": {
     "title": "You died",
@@ -312,7 +312,7 @@
     "unknownWand": "Unknown. Zap it to find out, or read a Scroll of Identify.",
     "sort": "Sort",
     "unknownEnchant": "Magical. Identify or equip it to learn more.",
-    "unknownJewelry": "Magical. Put it on to find out what it does (and whether it's cursed), or read a Scroll of Identify.",
+    "unknownJewelry": "Magical. Its effect works while you wear it, but only a Scroll of Identify tells you what it is, and whether it's cursed.",
     "unknownCurse": "Wear it or identify it to see if it carries a curse.",
     "curseDetail": "Cursed, {curse}: {description} You can take it off any time."
   },
