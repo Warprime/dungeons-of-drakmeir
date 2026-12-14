@@ -1,13 +1,13 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.17.5';
-import { format } from '../util/format.js?v=0.17.5';
-import { copyText } from '../util/copy.js?v=0.17.5';
-import { getCell, key } from '../game/grid.js?v=0.17.5';
-import { itemName } from '../game/items.js?v=0.17.5';
-import { monsterAt } from '../game/creatures.js?v=0.17.5';
-import { gasLevel } from '../game/gas.js?v=0.17.5';
-import { fullName } from '../game/promotion.js?v=0.17.5';
+import { EventBus } from '../core/event-bus.js?v=0.17.6';
+import { format } from '../util/format.js?v=0.17.6';
+import { copyText } from '../util/copy.js?v=0.17.6';
+import { getCell, key } from '../game/grid.js?v=0.17.6';
+import { itemName } from '../game/items.js?v=0.17.6';
+import { monsterAt } from '../game/creatures.js?v=0.17.6';
+import { gasLevel } from '../game/gas.js?v=0.17.6';
+import { fullName } from '../game/promotion.js?v=0.17.6';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -186,7 +186,7 @@ export function buildGameScreen(root, data) {
     // Torch opens the light menu whenever you hold or carry any light.
     torchBtn.disabled = !targetingActive && ![...Object.values(state.player.equip), ...state.player.pack]
       .some((it) => it && data.catalog.get(it.id)?.kind === 'light');
-    if (!state.dead) death.classList.add('hidden');
+    if (!state.dead && !state.won) death.classList.add('hidden'); // the end screen stays up once the run is over (won or lost)
   });
 
   function renderHud(state) {
