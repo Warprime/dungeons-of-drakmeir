@@ -1,10 +1,11 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.6';
-import { getSettings } from '../core/settings.js?v=0.18.6';
-import { getCell, key } from '../game/grid.js?v=0.18.6';
-import { createSprites } from './sprites.js?v=0.18.6';
+import { EventBus } from '../core/event-bus.js?v=0.18.7';
+import { getSettings } from '../core/settings.js?v=0.18.7';
+import { getCell, key } from '../game/grid.js?v=0.18.7';
+import { createSprites } from './sprites.js?v=0.18.7';
+import { createWalls } from './walls.js?v=0.18.7';
 
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig) {
   const gasDots = (d) => (d >= gasConfig.toxicDensity ? 3 : d >= gasConfig.igniteDensity ? 2 : 1);
@@ -13,6 +14,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   let useSprites = false; // the Display setting (☰ menu, or 'V'): ASCII or Sprites
   const sprites = createSprites(spriteData, () => draw());
   const spritesOn = () => useSprites && sprites.enabled;
+  const walls = createWalls(spriteData, sprites);
+  const wallsOn = () => spritesOn() && walls.ready(); // dual-grid rock (walls.js) instead of per-square wall sprites
   // Bigger tiles with a mouse (PC), smaller on touch screens.
   const touch = matchMedia('(pointer: coarse)').matches;
   const tile = touch ? visuals.tileSize.touch : visuals.tileSize.desktop;
@@ -263,6 +266,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   }
 
   function drawTerrain(cell, px, py, visible, light, x, y, grey = false) {
+    if (wallsOn() && walls.isRock(cell)) cell = 'floor'; // the rock itself is drawn by walls.js, over this
     let spr = spritesOn() ? sprites.terrain(cell, x, y) : null;
     // Glyph-only terrain (webs, stairs) sits on a floor sprite instead of a black square.
     const glyphOnFloor = !spr && spritesOn() && spriteData.glyphTerrainOnFloor && !visuals.terrain[cell]?.fill;
@@ -411,21 +415,36 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     const x1 = Math.min(grid.width - 1, Math.ceil((camera.cssWidth - camera.originX) / tile));
     const y1 = Math.min(grid.height - 1, Math.ceil((camera.cssHeight - camera.originY) / tile));
 
-    for (let y = y0; y <= y1; y++) {
-      for (let x = x0; x <= x1; x++) {
-        const k = key(x, y);
-        const visible = state.visible.has(k);
-        if (!visible && !state.memory.has(k)) continue;
-        const px = camera.originX + x * tile;
-        const py = camera.originY + y * tile;
-        const grey = visible && state.darkSeen?.has(k);
-        const light = grey ? visuals.darkVision.brightness : visible ? brightness(x, y) : 0;
-        drawTerrain(getCell(grid, x, y), px, py, visible, light, x, y, grey);
-        if (visible && !grey) tintTile(x, y, px, py, light);
-        drawTrap(x, y, px, py, visible, light, grey);
-        drawStates(x, y, px, py, visible);
+    // How each square on screen is seen: null = never (stays black).
+    const seen = (x, y) => {
+      const k = key(x, y);
+      const visible = state.visible.has(k);
+      if (!visible && !state.memory.has(k)) return null;
+      const grey = visible && state.darkSeen?.has(k);
+      return { visible, grey, light: grey ? visuals.darkVision.brightness : visible ? brightness(x, y) : 0 };
+    };
+    const each = (fn) => {
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          const s = seen(x, y);
+          if (s) fn(x, y, camera.originX + x * tile, camera.originY + y * tile, s);
+        }
       }
+    };
+    each((x, y, px, py, s) => drawTerrain(getCell(grid, x, y), px, py, s.visible, s.light, x, y, s.grey));
+    if (wallsOn()) {
+      // Same darkening as terrain sprites: remembered squares dark, lit squares toward full.
+      const shadeAt = (x, y) => {
+        const s = seen(x, y);
+        return s && 1 - sprites.memoryDarkness * (s.visible ? 1 - s.light : 1);
+      };
+      walls.draw(ctx, { x0, y0, x1, y1 }, camera.originX, camera.originY, tile, dpr, (x, y) => getCell(grid, x, y), shadeAt);
     }
+    each((x, y, px, py, s) => {
+      if (s.visible && !s.grey) tintTile(x, y, px, py, s.light);
+      drawTrap(x, y, px, py, s.visible, s.light, s.grey);
+      drawStates(x, y, px, py, s.visible);
+    });
   }
 
   function drawPreview() {

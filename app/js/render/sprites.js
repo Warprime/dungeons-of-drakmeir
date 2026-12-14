@@ -84,6 +84,7 @@ export function createSprites(spriteData, onLoad) {
     load,
     actor(id) { const ref = spriteData?.actors?.[id]; return ref ? source(ref) : null; },
     terrain(cell, x, y) { const ref = pickVariant(spriteData?.terrain?.[cell], x, y); return ref ? source(ref) : null; },
+    at: source, // { sheet, col, row } -> source rectangle, or null until that sheet has loaded
     drawShaded,
     drawTile,
     memoryDarkness: spriteData?.memoryDarkness ?? 0.78,

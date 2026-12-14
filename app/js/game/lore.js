@@ -8,10 +8,10 @@
 //   {var}         a value fixed for the whole tale: {dungeon} {Dungeon} {town} {kingdom} {war} {boss} {bossTitle} {he} {him} {his}
 //   @name         a fresh villager's name (Eric's Human names);  @place  a fresh place name
 
-import { createRng, hashString } from '../core/rng.js?v=0.18.6';
-import { generateName } from './names.js?v=0.18.6';
-import { promote } from './promotion.js?v=0.18.6';
-import { waterStyle } from './water-plan.js?v=0.18.6';
+import { createRng, hashString } from '../core/rng.js?v=0.18.7';
+import { generateName } from './names.js?v=0.18.7';
+import { promote } from './promotion.js?v=0.18.7';
+import { waterStyle } from './water-plan.js?v=0.18.7';
 
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 

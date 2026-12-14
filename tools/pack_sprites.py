@@ -10,6 +10,12 @@ staged "game" folder) into art/sprites.
 Checks every image (transparent background, square, size), shrinks each to the game's cell
 size, packs one sheet per group into app/assets/sprites/, rewrites the sheet and mapping parts
 of app/data/sprites.json (its other settings are kept), and reports what's missing.
+
+Walls: art/sprites/walls/cave.png is a dual-grid pieces sheet (docs/art-pipeline.md): 9 x 4 pieces,
+each covering the point where 4 map squares meet. Columns are the top two corners (WALL_TOPS),
+rows the bottom two (WALL_BOTTOMS): W = rock, . = floor, o = floor with rock right above it (cliff
+drips hang into it). It's copied as app/assets/sprites/walls.png; sprites.json dualWalls gets the
+layout and which quarters of each piece are solid (the game shades those the cheap way).
 """
 import json, os, re, shutil, sys
 from PIL import Image
@@ -24,6 +30,10 @@ CELLS = {"actors": 96, "terrain": 64, "items": 64}  # creatures are drawn 1.4x a
 COLS = 8           # sprites per row in a packed sheet
 GROUPS = {"heroes": "actors", "monsters": "actors", "items": "items", "terrain": "terrain"}
 SOLID_OK = {"terrain"}  # terrain tiles may fill their square
+WALLS = "walls"     # art/sprites/walls/<style>.png: dual-grid pieces sheets
+WALL_STYLE = "cave"
+WALL_TOPS = ["..", ".o", "o.", "oo", ".W", "oW", "W.", "Wo", "WW"]
+WALL_BOTTOMS = ["..", ".W", "W.", "WW"]
 VARIANT = re.compile(r"^(.*)_(\d+)$")
 FEET_ALPHA = 64    # a pixel at least this opaque counts as part of the creature when finding its feet
 
@@ -88,11 +98,30 @@ def feet_line(cell_im):
     box = cell_im.getchannel("A").point(lambda a: 255 if a >= FEET_ALPHA else 0).getbbox()
     return round(box[3] / cell_im.size[1], 3) if box else 1
 
+def pack_walls():
+    """The dual-grid wall pieces: (image at 64px a piece, dualWalls data) or None if there's no sheet."""
+    path = os.path.join(ART, WALLS, f"{WALL_STYLE}.png")
+    if not os.path.exists(path): return None
+    im = Image.open(path).convert("RGBA")
+    cols, rows = len(WALL_TOPS), len(WALL_BOTTOMS)
+    w, h = im.size
+    if w * rows != h * cols or w % cols:
+        errors.append(f"{WALLS}/{WALL_STYLE}.png is {w}x{h}; it must be {cols} x {rows} square pieces (e.g. {cols * CELL}x{rows * CELL})")
+        return None
+    if w != cols * CELL:
+        im = im.resize((cols * CELL, rows * CELL), Image.BOX if w > cols * CELL else Image.NEAREST)
+    half = CELL // 2
+    alpha = im.getchannel("A")
+    solid = [[[alpha.crop((c * CELL + q % 2 * half, r * CELL + q // 2 * half, c * CELL + q % 2 * half + half,
+                               r * CELL + q // 2 * half + half)).getextrema()[0] == 255 for q in range(4)]
+              for c in range(cols)] for r in range(rows)]
+    return im, {"sheet": WALLS, "tops": WALL_TOPS, "bottoms": WALL_BOTTOMS, "solid": solid}
+
 def main():
     args = sys.argv[1:]
     if args[:1] == ["--from"]:
         src = args[1]
-        for folder in GROUPS:
+        for folder in [*GROUPS, WALLS]:
             if os.path.isdir(os.path.join(src, folder)):
                 shutil.rmtree(os.path.join(ART, folder), ignore_errors=True)
                 shutil.copytree(os.path.join(src, folder), os.path.join(ART, folder))
@@ -140,6 +169,7 @@ def main():
     for game, image in assign.items():
         if not any(game in known[g] for g in known): errors.append(f"assign.txt: '{game}' isn't a game name")
 
+    walls = pack_walls()
     if errors:
         print("Not built. Fix these first:"); [print("  -", e) for e in errors]
         sys.exit(1)
@@ -152,6 +182,12 @@ def main():
     for group, sheet in sheets.items():
         sheet.save(os.path.join(OUT, f"{group}.png"), optimize=True)
         data["sheets"][group] = {"file": f"assets/sprites/{group}.png", "cell": CELLS[group], "spacing": 0}
+    if walls:
+        walls[0].save(os.path.join(OUT, f"{WALLS}.png"), optimize=True)
+        data["sheets"][WALLS] = {"file": f"assets/sprites/{WALLS}.png", "cell": CELL, "spacing": 0}
+        data["dualWalls"] = {**data.get("dualWalls", {}), **walls[1]}
+    else:
+        data.pop("dualWalls", None)
     ref = lambda group, i: {"sheet": group, "col": i % COLS, "row": i // COLS}
     data["actors"] = {g: {**ref("actors", r[0]), "feet": feet[r[0]]} for g, r in maps["actors"].items()}
     data["terrain"] = {g: [ref("terrain", i) for i in r] for g, r in maps["terrain"].items()}
@@ -161,7 +197,8 @@ def main():
         json.dump(data, fh, indent=2, ensure_ascii=False); fh.write("\n")
 
     kb = sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT)) // 1024
-    print(f"Built {len(sheets)} sheet(s), {kb} KB: " + ", ".join(f"{g} {len(m)}" for g, m in maps.items() if m))
+    print(f"Built {len(sheets) + bool(walls)} sheet(s), {kb} KB: " + ", ".join(f"{g} {len(m)}" for g, m in maps.items() if m)
+          + (f", walls ({WALL_STYLE})" if walls else ""))
     for w in warnings: print("  note:", w)
     missing = sorted(known["actors"] - set(maps["actors"]))
     print(f"\nMonsters without a sprite ({len(missing)}): " + ", ".join(missing))
