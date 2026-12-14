@@ -283,7 +283,8 @@ Light source, shield, or nothing (with a two-handed weapon). The trade-offs are 
 
 | Action | Touch | Mouse | Keyboard / Gamepad |
 |---|---|---|---|
-| Move / travel | Tap a tile (path preview, then confirm) | Click | Arrows / WASD / d-pad |
+| Move / travel | Tap a tile (path preview, then confirm) | Click | Arrows, or Q W E / A D / Z X C (X is down) |
+| Hotkeys (PC, v0.12.2) | Buttons | Buttons | S Search · T Torch · I Pack · R Throw rock · > Descend · M Menu · G Pick up · F Fire |
 | Attack | Tap an adjacent enemy | Click | Bump |
 | Inspect | Long-press | Hover | Look key |
 | Auto-explore | Button | Button | Key |

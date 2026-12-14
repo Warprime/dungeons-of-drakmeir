@@ -369,7 +369,13 @@
     "popupsSetting": "Damage numbers",
     "soundSetting": "Sound",
     "on": "On",
-    "off": "Off"
+    "off": "Off",
+    "seedTitle": "Seed",
+    "seedHelp": "Share this to let someone play the same dungeon ({mode}, {length}).",
+    "modes": {
+      "daily": "daily",
+      "free": "free play"
+    }
   },
   "quick": {
     "burn": "Set something alight ({item})",
@@ -390,7 +396,8 @@
     "bleeding": "Bleeding",
     "eating": "Eating",
     "fleeing": "Fleeing!",
-    "rallied": "Rallied"
+    "rallied": "Rallied",
+    "trap": "*TRAP*"
   },
   "levelUp": {
     "title": "Level {level}!",

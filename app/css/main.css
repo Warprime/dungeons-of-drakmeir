@@ -259,3 +259,17 @@ html, body {
 .hud-stat { margin-right: 7px; }
 .hud-stat:last-child { margin-right: 0; }
 @media (max-width: 420px) { .hud { font-size: 11px; } .hud-stat { margin-right: 5px; } }
+
+/* PC hotkeys: each action button shows its key (never on touch screens) */
+@media (hover: hover) and (pointer: fine) {
+  .actions button[data-key]::after {
+    content: attr(data-key); margin-left: 8px; padding: 0 5px; font-size: 11px; color: var(--dim);
+    border: 1px solid #3a3542; border-radius: 4px;
+  }
+}
+/* Level-up is gold (good news), death is red */
+.levelup { background: radial-gradient(circle at 50% 30%, rgba(90, 70, 20, 0.55), rgba(11, 10, 15, 0.95) 70%); }
+.levelup h2 { color: #ffd75a; font-size: 24px; text-shadow: 0 0 12px rgba(255, 200, 60, 0.6); }
+.levelup .perk { border-color: #6a5a2a; }
+.levelup .perk:active, .levelup .perk:hover { border-color: #ffd75a; background: #2a2416; }
+.death:not(:has(h2.won)) { background: radial-gradient(circle at 50% 30%, rgba(90, 15, 15, 0.5), rgba(11, 10, 15, 0.95) 70%); }

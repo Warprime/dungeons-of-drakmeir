@@ -1,12 +1,12 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.12.1';
-import { format } from '../util/format.js?v=0.12.1';
-import { getCell, key } from '../game/grid.js?v=0.12.1';
-import { itemName } from '../game/items.js?v=0.12.1';
-import { monsterAt } from '../game/creatures.js?v=0.12.1';
-import { gasLevel } from '../game/gas.js?v=0.12.1';
-import { fullName } from '../game/promotion.js?v=0.12.1';
+import { EventBus } from '../core/event-bus.js?v=0.12.2';
+import { format } from '../util/format.js?v=0.12.2';
+import { getCell, key } from '../game/grid.js?v=0.12.2';
+import { itemName } from '../game/items.js?v=0.12.2';
+import { monsterAt } from '../game/creatures.js?v=0.12.2';
+import { gasLevel } from '../game/gas.js?v=0.12.2';
+import { fullName } from '../game/promotion.js?v=0.12.2';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -97,6 +97,10 @@ export function buildGameScreen(root, data) {
 
   mapWrap.append(canvas, callout, tooltip, death);
   actions.append(waitBtn, torchBtn, packBtn, descendBtn);
+  // Hotkeys (shown on PC only, via CSS): T and I press the buttons; S and R are handled in input.js.
+  EventBus.on('hotkey', (k) => { if (k === 'torch' && !torchBtn.disabled) torchBtn.click(); if (k === 'pack') packBtn.click(); });
+  const keyLabel = (btn, k) => { btn.dataset.key = k; };
+  keyLabel(waitBtn, 'S'); keyLabel(torchBtn, 'T'); keyLabel(packBtn, 'I');
   let latestState = null;
   screen.append(hud, mapWrap, logBox, actions);
   root.replaceChildren(screen);
@@ -175,6 +179,7 @@ export function buildGameScreen(root, data) {
     const cell = getCell(state.grid, state.player.x, state.player.y);
     onStairs = state.terrain[cell].action === 'descend';
     descendBtn.textContent = onStairs ? text.actions.descend : text.actions.rock;
+    descendBtn.dataset.key = onStairs ? '>' : 'R';
     descendBtn.classList.toggle('stairs', onStairs);
     // Torch opens the light menu whenever you hold or carry any light.
     torchBtn.disabled = !targetingActive && ![...Object.values(state.player.equip), ...state.player.pack]
@@ -227,6 +232,7 @@ export function buildGameScreen(root, data) {
   }
 
   EventBus.on('player:died', ({ floor, killer, share }) => {
+    EventBus.emit('sfx', { name: 'death' });
     endScreen(text.death.title, format(text.death.detail, { floor, killer }), share, text.death.restart, false);
   });
 

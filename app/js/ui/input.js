@@ -3,17 +3,18 @@
 // Travel stops on 'travel:interrupt' (monster seen, damage taken, blocked).
 // Long-press (touch) or hover (mouse) inspects a tile. 'torch:start' enters torch targeting.
 
-import { EventBus } from '../core/event-bus.js?v=0.12.1';
-import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.12.1';
-import { findPath } from '../game/pathing.js?v=0.12.1';
-import { canEnter, isDangerous } from '../game/movement.js?v=0.12.1';
-import { isKnownTrap } from '../game/traps.js?v=0.12.1';
-import { canReach } from '../game/combat-traits.js?v=0.12.1';
-import { monsterAt } from '../game/creatures.js?v=0.12.1';
+import { EventBus } from '../core/event-bus.js?v=0.12.2';
+import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.12.2';
+import { findPath } from '../game/pathing.js?v=0.12.2';
+import { canEnter, isDangerous } from '../game/movement.js?v=0.12.2';
+import { isKnownTrap } from '../game/traps.js?v=0.12.2';
+import { canReach } from '../game/combat-traits.js?v=0.12.2';
+import { monsterAt } from '../game/creatures.js?v=0.12.2';
 
 const KEYS = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
-  w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0],
+  // QWE / A·D / ZXC around S: S is Search (the middle key), X is down (v0.12.1, Eric's hotkeys).
+  w: [0, -1], x: [0, 1], a: [-1, 0], d: [1, 0],
   q: [-1, -1], e: [1, -1], z: [-1, 1], c: [1, 1],
 };
 
@@ -228,11 +229,11 @@ export function createInput(canvas, visuals) {
     if (event.key === 'Escape' && mode === 'normal') { EventBus.emit('ui:back'); return; } // closes the Pack
     if (dir && mode === 'torch') { torchTap(state.player.x + dir[0], state.player.y + dir[1]); event.preventDefault(); return; }
     if (dir) { stopTravel(); step(dir[0], dir[1]); event.preventDefault(); return; }
-    if (event.key === ' ' || event.key === '.') { stopTravel(); EventBus.emit('command', { t: 'wait' }); event.preventDefault(); }
+    if (event.key === ' ' || event.key === '.' || event.key === 's' || event.key === 'S') { stopTravel(); EventBus.emit('command', { t: 'wait' }); event.preventDefault(); }
     if (event.key === '>' || event.key === 'Enter') { stopTravel(); EventBus.emit('command', { t: 'descend' }); }
     if (event.key === 'g') { stopTravel(); EventBus.emit('command', { t: 'pickup' }); }
-    if (event.key === 'r') { stopTravel(); startAim('rock', null); return; }
-    if (event.key === 'i') { stopTravel(); EventBus.emit('pack:toggle'); }
+    if (event.key === 'r' || event.key === 'R') { stopTravel(); startAim('rock', null); return; }
+    if (event.key === 'i' || event.key === 'I') { stopTravel(); EventBus.emit('hotkey', 'pack'); }
     if (event.key === 'v') EventBus.emit('view:toggleSprites');
     if (event.key === 'f' && state.player.stats.ranged) {
       // Fire at the nearest visible enemy.
@@ -241,7 +242,9 @@ export function createInput(canvas, visuals) {
       if (mode === 'aim' && aim.target) aimTap(aim.target[0], aim.target[1]);
       else if (seen.length) startAim('shoot', null, [seen[0].x, seen[0].y]);
     }
-    if (event.key === 't' || event.key === 'Escape') { if (event.key === 't' || mode === 'torch') EventBus.emit('torch:start'); }
+    // T works like the Torch button (its quick menu, or Cancel while choosing a tile).
+    if (event.key === 't' || event.key === 'T') { stopTravel(); EventBus.emit('hotkey', 'torch'); return; }
+    if (event.key === 'Escape' && mode === 'torch') EventBus.emit('torch:start');
   }
 
   // Tap on release; a long press inspects instead of tapping.

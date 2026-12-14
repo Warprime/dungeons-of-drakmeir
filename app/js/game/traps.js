@@ -5,11 +5,11 @@
 // ctx is game.js's context: { state, data, text, log, rng, damagePlayer, killMonster,
 //   monsterDef, dropToNextFloor, vision }
 
-import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.12.1';
-import { canEnter } from './movement.js?v=0.12.1';
-import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.12.1';
-import { rollDamage } from './combat.js?v=0.12.1';
-import { puffGas } from './gas.js?v=0.12.1';
+import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.12.2';
+import { canEnter } from './movement.js?v=0.12.2';
+import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.12.2';
+import { rollDamage } from './combat.js?v=0.12.2';
+import { puffGas } from './gas.js?v=0.12.2';
 
 export const trapAt = (state, x, y) => state.traps?.find((t) => t.x === x && t.y === y) ?? null;
 export const isKnownTrap = (state, x, y) => !!trapAt(state, x, y)?.known;
@@ -105,6 +105,11 @@ export function trigger(ctx, trap, victim) {
   const isPlayer = victim === state.player;
   const seen = state.visible?.has(key(trap.x, trap.y));
   const name = lower(def);
+  // A trap going off: snap sound and a red *TRAP* over whoever set it off (if you can see it).
+  if (!def.switch && (isPlayer || seen)) {
+    ctx.sound?.('trap');
+    ctx.popup?.({ x: trap.x, y: trap.y, text: text.popups.trap, kind: 'trap', id: isPlayer ? 'player' : victim?.id });
+  }
 
   if (def.switch) { // a drain grate: stepping on it finds it, and you open it
     if (!isPlayer) return null;

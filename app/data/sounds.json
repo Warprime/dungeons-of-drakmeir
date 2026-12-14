@@ -86,6 +86,78 @@
       "to": 700,
       "ms": 160,
       "gain": 0.025
+    },
+    "levelUp": {
+      "_note": "Rising chime (Eric: a hooray, not scary).",
+      "notes": [
+        {
+          "wave": "triangle",
+          "from": 523,
+          "to": 523,
+          "ms": 160,
+          "gain": 0.09,
+          "at": 0
+        },
+        {
+          "wave": "triangle",
+          "from": 659,
+          "to": 659,
+          "ms": 160,
+          "gain": 0.09,
+          "at": 110
+        },
+        {
+          "wave": "triangle",
+          "from": 784,
+          "to": 784,
+          "ms": 180,
+          "gain": 0.09,
+          "at": 220
+        },
+        {
+          "wave": "triangle",
+          "from": 1047,
+          "to": 1047,
+          "ms": 420,
+          "gain": 0.1,
+          "at": 330
+        }
+      ]
+    },
+    "trap": {
+      "_note": "Snap and thud when a trap goes off.",
+      "notes": [
+        {
+          "wave": "noise",
+          "ms": 60,
+          "gain": 0.12,
+          "filter": {
+            "type": "highpass",
+            "freq": 2500
+          },
+          "at": 0
+        },
+        {
+          "wave": "sine",
+          "from": 140,
+          "to": 50,
+          "ms": 180,
+          "gain": 0.14,
+          "at": 30
+        }
+      ]
+    },
+    "death": {
+      "_note": "Low falling tone.",
+      "wave": "sawtooth",
+      "from": 220,
+      "to": 55,
+      "ms": 900,
+      "gain": 0.06,
+      "filter": {
+        "type": "lowpass",
+        "freq": 900
+      }
     }
   }
 }

@@ -2,9 +2,9 @@
 // Recipes: data/sounds.json. Plays on 'sfx' { name }; silent when Sound is off in Settings
 // or before the first tap has unlocked audio.
 
-import { EventBus } from './event-bus.js?v=0.12.1';
-import { getAudioContext } from './audio.js?v=0.12.1';
-import { getSettings } from './settings.js?v=0.12.1';
+import { EventBus } from './event-bus.js?v=0.12.2';
+import { getAudioContext } from './audio.js?v=0.12.2';
+import { getSettings } from './settings.js?v=0.12.2';
 
 let noiseBuffer = null;
 
@@ -18,10 +18,10 @@ function noise(ctx) {
   return noiseBuffer;
 }
 
-function play(recipe, master) {
+function play(recipe, master, offset = 0) {
   const ctx = getAudioContext();
   if (!ctx || ctx.state !== 'running') return;
-  const t0 = ctx.currentTime;
+  const t0 = ctx.currentTime + offset;
   const dur = recipe.ms / 1000;
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(recipe.gain * master, t0);
@@ -53,7 +53,9 @@ export function installSfx(soundData) {
   EventBus.on('sfx', ({ name }) => {
     const recipe = soundData.sounds[name];
     if (!recipe || getSettings()?.sound === false) return;
-    play(recipe, soundData.master);
+    // A recipe with 'notes' plays several tones, each starting 'at' ms in (a chime).
+    if (recipe.notes) for (const n of recipe.notes) play(n, soundData.master, (n.at ?? 0) / 1000);
+    else play(recipe, soundData.master);
   });
   // Every button press gets a soft click.
   document.addEventListener('click', (e) => { if (e.target.closest?.('button')) EventBus.emit('sfx', { name: 'click' }); }, true);

@@ -445,8 +445,10 @@
     "colors": {
       "damage": "#ff6b5a",
       "heal": "#7ee07e",
-      "status": "#f2d080"
-    }
+      "status": "#f2d080",
+      "trap": "#ff4040"
+    },
+    "_trapNote": "*TRAP* is red and bold (Eric)."
   },
   "quickMenu": {
     "minWidth": 230

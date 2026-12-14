@@ -3,8 +3,9 @@
 // Listens: 'menu:toggle', 'run:saved', 'run:starting', 'save:persisted', 'ui:back'.
 // Emits: 'ui:mainMenu', 'overlay:opened/closed', 'modal:changed'.
 
-import { EventBus } from '../core/event-bus.js?v=0.12.1';
-import { getSettings, setSetting } from '../core/settings.js?v=0.12.1';
+import { format } from '../util/format.js?v=0.12.2';
+import { EventBus } from '../core/event-bus.js?v=0.12.2';
+import { getSettings, setSetting } from '../core/settings.js?v=0.12.2';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -20,6 +21,8 @@ export function createMenuScreen(parent, data) {
   let code = null;
   let persisted = false;
   let confirming = false;
+  let run = null; // { seed, mode, preset } of the current run
+  EventBus.on('state:changed', (s) => { run = s?.run ?? null; });
 
   function render() {
     const resume = el('button', null, t.resume);
@@ -67,7 +70,25 @@ export function createMenuScreen(parent, data) {
       b.addEventListener('click', () => { setSetting(name, !on); render(); });
       settings.append(b);
     }
-    panel.replaceChildren(el('h2', null, t.title), resume, save, settings, quit);
+    // The run's seed, so a dungeon can be shared (and reported).
+    const seedBox = el('div', 'menu-save');
+    if (run) {
+      seedBox.append(el('h3', null, t.seedTitle), el('p', 'menu-help', format(t.seedHelp, { mode: t.modes[run.mode] ?? run.mode, length: data.text.runLength[run.preset] ?? run.preset })));
+      const line = el('textarea', 'share-line');
+      line.value = String(run.seed);
+      line.readOnly = true;
+      line.rows = 1;
+      const copySeed = el('button', null, t.copy);
+      copySeed.addEventListener('click', () => {
+        line.focus();
+        line.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch { ok = false; }
+        if (ok) copySeed.textContent = t.copied;
+      });
+      seedBox.append(line, copySeed);
+    }
+    panel.replaceChildren(el('h2', null, t.title), resume, save, seedBox, settings, quit);
   }
 
   function open() {
