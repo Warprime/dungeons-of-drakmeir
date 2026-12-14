@@ -358,3 +358,12 @@ Loners have no home: Gloomcrawler, Glass Ooze, Mimic.
   - **Goblin Spider Rider** `Ĝ` (rare, shaman-tamed): 16 HP, 3–5, spits webs and walks through them. Camps from floor 3 (15%). Splits into a Giant Spider.
 - **Camp trolls** (Eric): from floor 3 a camp keeps a Troll 20% of the time. Same side, so nobody eats anybody.
 - Camp members can now have a `chance` (homes.json).
+
+## Parked ideas (Eric 2026-12-13): not built yet
+
+- **Dauzger (mines).** A fell-dwarven race, twisted by some horror found in the deeps. They will be the mines' own people, in place of the goblins there. Roster, homes and story are still to be designed.
+- **Another tribe, if we want one:** Gnolls or Ratmen (Eric's picks).
+- **Water rosters, held back for now.** Eric: goblins stay; first test what we have before adding more monster types. Ideas for later:
+  - Fresh water: Lizard Men, Giant Toads (tongue pull), Death-Spore Mushrooms (a visible spore hazard), Glass Ooze as a water-only monster (near-invisible in water until it moves).
+  - Salt water, for a coastal dungeon kind of its own (sea caves, a drowned temple): Giant Crabs, Spine Spitters (urchins), Deep Dwellers (fish men).
+- A dungeon "variants" system (swap monsters, traps and homes when a condition holds, such as water style or dungeon kind) is the planned way to do these swaps. It isn't built yet.

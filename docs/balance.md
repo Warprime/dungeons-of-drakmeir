@@ -422,4 +422,6 @@ Tested over 3,200 floors (both dungeons, short and standard runs): every walkabl
 
 **v0.14.1:** water that runs its whole length through solid rock, never touching the floor, turns back into rock (you'd never see it).
 
+**v0.14.2: names and stories follow the water.** `lore.json` kinds.<kind>.water.<style> adds words per water style. Flooded runs get names like "The Drowned Sink", "The Sunken Deep" or "The Flooded Workings", and 70% of the time a flooded history ("the water rose one spring and never fell", "they broke into an underground river"). Streams get "The Murmuring Throat" or "The Singing Grotto". Dry runs get "The Ashen Den" or "The Parched Lode", and no wet words anywhere in their story. Rumours change with the style too. Pools runs use the kind's plain lists. Checked over 12,000 stories: no broken text, and no water words in dry runs.
+
 **Not done yet:** waterfall sound, flowing water that pushes you (Eric: later), a mine roster and story of its own, a shaft instead of stairs in mines.

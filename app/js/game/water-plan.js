@@ -4,7 +4,7 @@
 // Each run rolls a water style (dungeon.water.styles): dry, pools only, small streams, or flooded.
 // Settings: dungeon.water (docs/balance.md §15). Floors use it in floor-water.js.
 
-import { createRng, hashString } from '../core/rng.js?v=0.14.1';
+import { createRng, hashString } from '../core/rng.js?v=0.14.2';
 
 // The water settings for one style: the style's own values replace the shared ones.
 export function styleConfig(water, styleId) {
@@ -15,10 +15,16 @@ export function styleConfig(water, styleId) {
 // Returns one entry per floor (index 0 = floor 1), or nulls if the dungeon has no water settings:
 // { style, pools, flow, waterfalls: [[x,y]], sinks: [[x,y]], edgeRiver, floodPct }
 // pools: the old round pools may appear. flow: rivers/lakes/waterfalls are built (floor-water.js).
+// The run's water style id (null if the dungeon has no water settings). The story uses it too.
+export function waterStyle(water, seed) {
+  if (!water?.styles) return null;
+  return createRng(hashString(`${seed}:water`)).weighted(water.styles).id;
+}
+
 export function planWater(water, seed, totalFloors, width, height) {
   if (!water) return Array(totalFloors).fill(null);
   const rng = createRng(hashString(`${seed}:water`));
-  const style = rng.weighted(water.styles);
+  const style = rng.weighted(water.styles); // same first roll as waterStyle()
   const w = styleConfig(water, style.id);
   // Flowing water stops at lastFloor, and (notBottom) never reaches the last floor of the run.
   let lastFlow = style.flow ? totalFloors : 0;

@@ -237,8 +237,6 @@
       "symbols": {
         "cavAdj": [
           "Black",
-          "Weeping",
-          "Drowned",
           "Whispering",
           "Sunless",
           "Howling",
@@ -248,8 +246,7 @@
           "Endless",
           "Broken",
           "Shivering",
-          "Hungry",
-          "Murmuring"
+          "Hungry"
         ],
         "cavNoun": [
           "Warren",
@@ -280,7 +277,6 @@
         ],
         "cavernFall": [
           "the earth shook and the lower caves opened up",
-          "the water rose one spring and never fell",
           "people began to go missing, one by one",
           "something in the deep caves woke",
           "the echoes started coming back wrong"
@@ -309,6 +305,116 @@
         "deep": [
           "The deep caves"
         ]
+      },
+      "water": {
+        "_note": "Extra words for the run's water style (water-plan.js: dry, pools, streams, flooded). names replace the kind's names, symbols replace the kind's symbols of the same name, and history is used instead of the kind's history historyChance of the time. Styles not listed use the kind's own lists.",
+        "flooded": {
+          "names": [
+            "The #wetAdj# #cavNoun#",
+            "The #wetAdj# #cavNoun#",
+            "@place #wetNoun#",
+            "The #wetAdj# #wetNoun#"
+          ],
+          "history": [
+            "{Dungeon} was dry once. #cavernUse.cap#, until the water rose one spring and never fell. #wetAfter#",
+            "Nobody knows where the water in {dungeon} comes from. It runs in out of the hills and down, cave after cave, and every year it stands a little higher. #wetAfter#",
+            "#age#, #cavernUse#, until #wetFall#. #wetAfter#"
+          ],
+          "historyChance": 0.7,
+          "symbols": {
+            "wetAdj": [
+              "Drowned",
+              "Sunken",
+              "Weeping",
+              "Dripping",
+              "Flooded",
+              "Rising",
+              "Black",
+              "Cold"
+            ],
+            "wetNoun": [
+              "Mere",
+              "Deep",
+              "Sump",
+              "Fathoms",
+              "Sink"
+            ],
+            "wetFall": [
+              "the water rose one spring and never fell",
+              "an underground river broke through the floor of the deepest cave",
+              "the rains came and the caves drank them, and kept drinking"
+            ],
+            "wetAfter": [
+              "The lower caves are under water now, and something still moves down there.",
+              "{town} drew its water from the cave stream until the first child fell sick.",
+              "Boats were sent in once. Only the boats came back."
+            ],
+            "rumorKind": [
+              "Fishermen won't cast below where the stream comes out of the hill.",
+              "The well in {town} has started to taste of stone and rot.",
+              "On still nights you can hear water falling, deep in the hill."
+            ]
+          }
+        },
+        "streams": {
+          "names": [
+            "The #streamAdj# #cavNoun#",
+            "The #streamAdj# #cavNoun#",
+            "@place #cavNoun#",
+            "The #cavPlural# of @place"
+          ],
+          "symbols": {
+            "streamAdj": [
+              "Singing",
+              "Murmuring",
+              "Whispering",
+              "Weeping",
+              "Chattering",
+              "Trickling"
+            ],
+            "rumorKind": [
+              "Travellers say the caves sing when the wind drops. It's only the streams, they say.",
+              "Children float bark boats into the cave mouth. None has ever come out the other side."
+            ]
+          }
+        },
+        "dry": {
+          "names": [
+            "The #dryAdj# #cavNoun#",
+            "The #dryAdj# #cavNoun#",
+            "@place #cavNoun#",
+            "The #cavPlural# of @place"
+          ],
+          "symbols": {
+            "dryAdj": [
+              "Dust",
+              "Thirsting",
+              "Parched",
+              "Ashen",
+              "Bone-Dry",
+              "Silent",
+              "Withered"
+            ],
+            "rumorKind": [
+              "There's not a drop of water in there, they say, and yet things live.",
+              "The dust in the cave mouth holds footprints for years. Some of them are new."
+            ],
+            "cavernUse": [
+              "smugglers kept their goods in the dry upper caves",
+              "the hermits of @place prayed in the dark",
+              "{town} sheltered its herds there in hard winters",
+              "the people of {town} hid there whenever raiders came",
+              "bandits hid their loot in the dust of the upper caves"
+            ]
+          },
+          "history": [
+            "{Dungeon} was old when {kingdom} was young. #cavernUse.cap#, until #cavernFall#. #rumor#",
+            "During {war}, #defenders# held these caves for #duration#. #battleEnd# #rumor#",
+            "Nobody made {dungeon}. It was simply there, black and silent, when the first settlers came to {town}. #cavernUse.cap#, until #cavernFall#. #cavernAfter#",
+            "#age#, #cavernUse#, until #cavernFall#. #cavernAfter#"
+          ],
+          "historyChance": 1
+        }
       }
     },
     "mine": {
@@ -345,7 +451,6 @@
         ],
         "downfall": [
           "the tunnels began to answer back",
-          "the deep shafts flooded in a single night",
           "the lamps started going out one by one",
           "a whole shift went down and never came up",
           "the rock began to bleed",
@@ -389,7 +494,6 @@
           "Four"
         ],
         "mineAdj": [
-          "Drowned",
           "Deep",
           "Crooked",
           "Bitter",
@@ -415,6 +519,69 @@
         "deep": [
           "The old shafts"
         ]
+      },
+      "water": {
+        "_note": "As kinds.cavern.water.",
+        "flooded": {
+          "names": [
+            "The #wetMineAdj# #mineNoun#",
+            "The #wetMineAdj# #mineNoun#",
+            "@name's #mineNoun#",
+            "Shaft #mineNumber#"
+          ],
+          "history": [
+            "#age#, #diggers# dug into these hills for #ore#, until #wetDownfall#. #aftermath#",
+            "{Dungeon} was dug in the days of {kingdom}. #diggers.cap# worked it for #ore#, until #wetDownfall#. The pumps have been silent ever since."
+          ],
+          "historyChance": 0.7,
+          "symbols": {
+            "wetMineAdj": [
+              "Drowned",
+              "Flooded",
+              "Sunken",
+              "Weeping"
+            ],
+            "wetDownfall": [
+              "the deep shafts flooded in a single night",
+              "they broke into an underground river",
+              "the pumps failed, and nobody came to fix them",
+              "the seams began to weep water, then to pour it"
+            ],
+            "rumorKind": [
+              "The spoil heaps steam on cold mornings, and the stream below them runs rust-red.",
+              "Some say there's still silver below, under the water. Some say that's what the water wants you to think."
+            ]
+          }
+        },
+        "streams": {
+          "symbols": {
+            "rumorKind": [
+              "Water trickles out of the old adit, and the miners' widows won't drink from it.",
+              "Travellers say you can hear digging, deep down, under the sound of the water."
+            ]
+          }
+        },
+        "dry": {
+          "names": [
+            "The #dryMineAdj# #mineNoun#",
+            "The #dryMineAdj# #mineNoun#",
+            "@name's #mineNoun#",
+            "Shaft #mineNumber#",
+            "@place #mineNoun#"
+          ],
+          "symbols": {
+            "dryMineAdj": [
+              "Dust",
+              "Dry",
+              "Parched",
+              "Ashen",
+              "Silent"
+            ],
+            "rumorKind": [
+              "The old shafts breathe out dust, warm as breath, on the coldest days."
+            ]
+          }
+        }
       }
     }
   }

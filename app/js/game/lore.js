@@ -8,9 +8,10 @@
 //   {var}         a value fixed for the whole tale: {dungeon} {Dungeon} {town} {kingdom} {war} {boss} {bossTitle} {he} {him} {his}
 //   @name         a fresh villager's name (Eric's Human names);  @place  a fresh place name
 
-import { createRng, hashString } from '../core/rng.js?v=0.14.1';
-import { generateName } from './names.js?v=0.14.1';
-import { promote } from './promotion.js?v=0.14.1';
+import { createRng, hashString } from '../core/rng.js?v=0.14.2';
+import { generateName } from './names.js?v=0.14.2';
+import { promote } from './promotion.js?v=0.14.2';
+import { waterStyle } from './water-plan.js?v=0.14.2';
 
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
@@ -46,14 +47,18 @@ function foretellBoss(ctx, dungeon, seed, totalFloors) {
   return { def, name: dummy.promo?.name ?? def.name, title: dummy.promo?.title ?? def.name };
 }
 
-// The story data for a dungeon: its kind (cavern, mine...) with any per-dungeon overrides on top.
-function loreFor(lore, dungeon) {
+// The story data for a dungeon: its kind (cavern, mine...), the words for this run's water style
+// (flooded, streams, dry...) and any per-dungeon overrides on top.
+function loreFor(lore, dungeon, seed) {
   const kind = lore.kinds[dungeon.kind] ?? lore.kinds.cavern;
+  const wet = kind.water?.[waterStyle(dungeon.water, seed)] ?? {};
   const own = lore.dungeons?.[dungeon.id] ?? {};
   return {
-    names: own.names ?? kind.names,
+    names: own.names ?? wet.names ?? kind.names,
     history: own.history ?? kind.history,
-    symbols: { ...lore.symbols, ...(kind.symbols ?? {}), ...(own.symbols ?? {}) },
+    waterHistory: own.history ? null : wet.history,
+    waterHistoryChance: wet.historyChance ?? 0,
+    symbols: { ...lore.symbols, ...(kind.symbols ?? {}), ...(wet.symbols ?? {}), ...(own.symbols ?? {}) },
   };
 }
 
@@ -61,7 +66,7 @@ function loreFor(lore, dungeon) {
 // rolled from the kind's name list (own stream, so the story can change without renaming it).
 export function dungeonName(data, dungeon, seed) {
   if (dungeon.name) return dungeon.name;
-  const d = loreFor(data.lore, dungeon);
+  const d = loreFor(data.lore, dungeon, seed);
   const rng = createRng(hashString(`${seed}:name`));
   const ex = makeExpander(rng, { ...data.lore, symbols: d.symbols }, data.names, {});
   return ex.expand(rng.pick(d.names));
@@ -73,7 +78,7 @@ const midSentence = (name) => name.replace(/^The /, 'the ');
 // data: { lore, names, monsters, promotions, factions }. Returns { name, history, threat }.
 export function tellTale(data, dungeon, seed, totalFloors) {
   const lore = data.lore;
-  const d = loreFor(lore, dungeon);
+  const d = loreFor(lore, dungeon, seed);
   const name = dungeonName(data, dungeon, seed);
   const rng = createRng(hashString(`${seed}:lore`));
   const vars = { dungeon: midSentence(name), Dungeon: cap(name) };
@@ -86,7 +91,8 @@ export function tellTale(data, dungeon, seed, totalFloors) {
   const style = lore.bossStyle.byMonster?.[boss.def.id] ?? lore.bossStyle.byFaction?.[boss.def.faction] ?? lore.bossStyle.default;
   Object.assign(vars, { boss: boss.name, bossTitle: boss.title }, lore.pronouns[boss.def.id] ?? lore.pronouns.default);
 
-  const history = ex.expand(rng.pick(d.history));
+  const histories = d.waterHistory && rng.chance(d.waterHistoryChance) ? d.waterHistory : d.history;
+  const history = ex.expand(rng.pick(histories));
 
   // Clues: rumours about two or three of the dungeon's monsters, picked by how common they are.
   const pool = dungeon.activeRoster.filter((r) => lore.clues[r.id]).map((r) => ({ id: r.id, weight: r.weight }));

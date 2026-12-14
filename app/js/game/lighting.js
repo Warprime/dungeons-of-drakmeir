@@ -2,7 +2,7 @@
 // Sources: the player's light, monsters carrying light, dropped torches, light-emitting terrain.
 // brightness at distance d from a source of glow r = (1 - d / (r + 1)) ^ config.light.falloffExponent
 
-import { key, getCell } from './grid.js?v=0.14.1';
+import { key, getCell } from './grid.js?v=0.14.2';
 
 function hexToRgb(hex) {
   const n = parseInt(hex.slice(1), 16);
