@@ -385,7 +385,7 @@ Eric (2026-12-13): the game had got very hard, and the player never got stronger
 
 ## 15. Dungeon kinds, mines, rivers and flooding (v0.14.0, Eric 2026-12-13)
 
-**Kinds and names.** Every dungeon file has a `kind`: `cavern` or `mine`. Names are generated per seed from the kind's list in `lore.json` (`kinds.<kind>.names`), so a fixed `name` is now optional. Caverns get names like "The Sunless Throat", "The Deeps of Hollowholt" and "Ashdale Hollow". Mines get "Hildana's Diggings", "The Old Lead Delve" and "Shaft Seven". History, rumours and the places in them come from the kind: caverns have a cave mouth, mines have spoil heaps, a pithead and a mine office. Cavern histories are neutral placeholders until Eric settles what these places are. The Black Warren file (id unchanged, for save codes) is now a cavern with no fixed name.
+**Kinds and names.** Every dungeon file has a `kind`: `cavern` or `mine`. Names are generated per seed from the kind's list in `lore.json` (`kinds.<kind>.names`), so a fixed `name` is now optional. Caverns get names like "The Sunless Grotto", "The Deeps of Hollowholt" and "Ashdale Hollow". Mines get "Hildana's Diggings", "The Old Lead Delve" and "Shaft Seven". History, rumours and the places in them come from the kind: caverns have a cave mouth, mines have spoil heaps, a pithead and a mine office. Cavern histories are neutral placeholders until Eric settles what these places are. The Black Warren file (id unchanged, for save codes) is now a cavern with no fixed name.
 
 **Mine layout** (`generator.type: "mine"`, Eric's spec; numbers are Claude's starting values):
 | Setting | Value |
@@ -422,6 +422,39 @@ Tested over 3,200 floors (both dungeons, short and standard runs): every walkabl
 
 **v0.14.1:** water that runs its whole length through solid rock, never touching the floor, turns back into rock (you'd never see it).
 
-**v0.14.2: names and stories follow the water.** `lore.json` kinds.<kind>.water.<style> adds words per water style. Flooded runs get names like "The Drowned Sink", "The Sunken Deep" or "The Flooded Workings", and 70% of the time a flooded history ("the water rose one spring and never fell", "they broke into an underground river"). Streams get "The Murmuring Throat" or "The Singing Grotto". Dry runs get "The Ashen Den" or "The Parched Lode", and no wet words anywhere in their story. Rumours change with the style too. Pools runs use the kind's plain lists. Checked over 12,000 stories: no broken text, and no water words in dry runs.
+**v0.15.0:** "Throat" is gone from cavern names (Eric: it stood out too much).
+
+**v0.14.2: names and stories follow the water.** `lore.json` kinds.<kind>.water.<style> adds words per water style. Flooded runs get names like "The Drowned Sink", "The Sunken Deep" or "The Flooded Workings", and 70% of the time a flooded history ("the water rose one spring and never fell", "they broke into an underground river"). Streams get "The Murmuring Hollow" or "The Singing Grotto". Dry runs get "The Ashen Den" or "The Parched Lode", and no wet words anywhere in their story. Rumours change with the style too. Pools runs use the kind's plain lists. Checked over 12,000 stories: no broken text, and no water words in dry runs.
 
 **Not done yet:** waterfall sound, flowing water that pushes you (Eric: later), a mine roster and story of its own, a shaft instead of stairs in mines.
+
+## 16. Rings and amulets (v0.15.0, Eric 2026-12-13)
+
+Data: `app/data/jewelry.json` (also on the Items sheet, Jewelry tab). Effects use the same words as perks, so a ring and a perk add up the same way.
+
+| Item | Slot | Effect | From floor |
+|---|---|---|---|
+| Ring of Dark Vision | ring | Dark Vision 3 | 1 |
+| Ring of Light | ring | +1 Glow | 1 |
+| Ring of Shadows | ring | −2 Noise | 1 |
+| Ring of Dusk | ring | −1 Glow (stealth: your light shrinks, and so does the distance you're seen from) | 1 |
+| Ring of Fire Ward | ring | half fire damage | 1 |
+| Ring of Storm Ward | ring | half lightning damage | 1 |
+| Ring of Regeneration | ring | +1 HP every 8 turns, not on the turn after you're hurt | 2 |
+| Ring of Protection | ring | +1 Armor | 1 |
+| Amulet of Life | amulet | +6 max HP (Eric) | 2 |
+| Amulet of Warding | amulet | +2 Armor (Eric; you always take at least 1 damage, which was already the rule) | 2 |
+| Amulet of Water Walking | amulet | walk on water of any depth (not waterfalls or sinkholes); electrified water can't hurt you | 2 |
+| Amulet of Embers | amulet | fire can't hurt you (stand in burning oil next to the Troll) | 2 |
+| Amulet of Vigilance | amulet | traps within 3 tiles reveal themselves | 2 |
+| Amulet of Starlight | amulet | Dark Vision 3 and +1 Glow | 2 |
+| Amulet of the Veil | amulet | −1 Glow, −1 Noise (stealth) | 2 |
+
+- **Dropped from the list:** Fortune (Eric: gold is only score, so in public runs it would be the only pick, and in private runs never worth it; revisit if shops arrive). Frost Ward is held back: nothing deals cold damage to you yet.
+- **Glow:** only the light-themed items add Glow. Stealth items take it away (Eric: they'll read like a curse, and stealth players will love them). Glow never drops below 0.
+- **Finding them:** all jewelry together has weight 9 in each dungeon's loot table (a `{"group": "jewelry"}` entry), split evenly among the items allowed on that floor. That covers the floor, chests, camp chests and the gas chamber. Measured over 800 runs: **1.2 per short run** (31% of runs find none) and **2.0 per standard run** (13% find none).
+- **Unknown looks:** rings are metals and stones (Wood, Iron… Jade, Ivory), amulets are Crystal, Signet, Ruby…, shuffled per seed like potions. **Putting one on identifies it**, and shows any curse. A Scroll of Identify does the same without wearing it.
+- **Duplicates cancel:** two of the same item (two Rings of Protection) give nothing, curses included: "The duplicated magic cancels each other out. Take one off to regain the effect." (Eric)
+- **Health:** putting on Life adds the 6 HP to your current health as well. Taking it off removes them, but never below 1, so swapping it on and off doesn't heal you.
+- **Curses** (20% of found jewelry; can always be taken off, Eric): Jingling +2 Noise · Dim −1 Glow · Draining −4 max HP · Brittle −1 Armor · Kindling fire hurts 50% more. The name shows the curse once known: "Ring of Light (Brittle)".
+- Tested in the browser: every effect, cancelling, curse reveal, Identify, and a save code that restores worn jewelry, health and hidden curses exactly.

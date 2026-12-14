@@ -2,10 +2,10 @@
 // ctx: { state, data, catalog, text, log, refreshStats, applyElement, killMonster, damagePlayer,
 //        monsterDef, eqConfig }
 
-import { itemName, isUnknown, needsIdentify } from './items.js?v=0.14.2';
-import { trace } from './projectiles.js?v=0.14.2';
-import { monsterAt } from './creatures.js?v=0.14.2';
-import { getCell, key, DIRS_8 } from './grid.js?v=0.14.2';
+import { itemName, isUnknown, needsIdentify } from './items.js?v=0.15.0';
+import { trace } from './projectiles.js?v=0.15.0';
+import { monsterAt } from './creatures.js?v=0.15.0';
+import { getCell, key, DIRS_8 } from './grid.js?v=0.15.0';
 
 const isUndead = (def) => def.family === 'undead';
 
@@ -143,7 +143,10 @@ export function read(ctx, uid, targetUid) {
       return true;
     }
     state.identified.add(target.id);
-    log(text.log.identifiedScroll, { item: catalog.get(target.id).name });
+    const curseSeen = !!target.curseHidden;
+    target.curseHidden = false; // jewelry: the scroll shows its curse too
+    log(text.log.identifiedScroll, { item: itemName(catalog, target, state) });
+    if (curseSeen) log(text.log.jewelryCursed, { curse: state.curseNames.get(target.curse), description: state.curseText.get(target.curse) });
     return true;
   }
   const kind = target && catalog.get(target.id).kind;
@@ -209,6 +212,16 @@ export function assignAppearances(state, data, catalog, rng, text, format) {
       state.appearances.set(m.id, { label: format(text.unknownWand, { material: pool[i % pool.length], kind: text.wandKinds[kind] }) });
     });
   }
+  // Rings and amulets get metals and stones (after the wands, so their looks stay the same).
+  const j = data.jewelry;
+  if (!j) return;
+  for (const [list, looks, label] of [[j.rings, data.config.identification.ringLooks, text.unknownRing], [j.amulets, data.config.identification.amuletLooks, text.unknownAmulet]]) {
+    const pool = [...looks];
+    for (let i = pool.length - 1; i > 0; i--) { const k = rng.int(0, i); [pool[i], pool[k]] = [pool[k], pool[i]]; }
+    list.forEach((r, i) => state.appearances.set(r.id, { label: format(label, { material: pool[i % pool.length] }) }));
+  }
+  state.curseNames = new Map(j.curses.list.map((c) => [c.id, c.name]));
+  state.curseText = new Map(j.curses.list.map((c) => [c.id, c.description]));
 }
 
 export { key };

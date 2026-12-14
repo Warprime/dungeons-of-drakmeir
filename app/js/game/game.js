@@ -2,35 +2,36 @@
 // emits 'state:changed', 'log', 'travel:interrupt', 'player:died'.
 // Every accepted player command is recorded in state.run.commands (replays / leaderboard checks later).
 
-import { EventBus } from '../core/event-bus.js?v=0.14.2';
-import { createRng, hashString } from '../core/rng.js?v=0.14.2';
-import { format } from '../util/format.js?v=0.14.2';
-import { generateFloor } from './floor-gen.js?v=0.14.2';
-import { createVision } from './vision.js?v=0.14.2';
-import { rollDamage, applyArmor } from './combat.js?v=0.14.2';
-import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.14.2';
-import { tilesOf, isVisible, distanceTo, removeDead } from './creatures.js?v=0.14.2';
-import { getCell, setCell, key } from './grid.js?v=0.14.2';
-import { line } from './projectiles.js?v=0.14.2';
-import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.14.2';
-import { createEnvironment } from './environment.js?v=0.14.2';
-import { chebyshev, DIRS_8 } from './grid.js?v=0.14.2';
-import { buildCatalog, createItemFactory, newItem, itemName } from './items.js?v=0.14.2';
-import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.14.2';
-import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.14.2';
-import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.14.2';
-import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.14.2';
-import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js?v=0.14.2';
-import { moveIntoChest, burnChests } from './chests.js?v=0.14.2';
-import { snapshot, encode } from './save-code.js?v=0.14.2';
-import { createBeats } from './turn-beats.js?v=0.14.2';
-import { initRules } from './behaviour.js?v=0.14.2';
-import { promoteFloor, fullName } from './promotion.js?v=0.14.2';
-import { tellTale } from './lore.js?v=0.14.2';
-import { planWater } from './water-plan.js?v=0.14.2';
-import { applyPerks, grantXp, firstTime, killXp, takePerk, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.14.2';
-import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js?v=0.14.2';
-import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js?v=0.14.2';
+import { EventBus } from '../core/event-bus.js?v=0.15.0';
+import { createRng, hashString } from '../core/rng.js?v=0.15.0';
+import { format } from '../util/format.js?v=0.15.0';
+import { generateFloor } from './floor-gen.js?v=0.15.0';
+import { createVision } from './vision.js?v=0.15.0';
+import { rollDamage, applyArmor } from './combat.js?v=0.15.0';
+import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.15.0';
+import { tilesOf, isVisible, distanceTo, removeDead } from './creatures.js?v=0.15.0';
+import { getCell, setCell, key } from './grid.js?v=0.15.0';
+import { line } from './projectiles.js?v=0.15.0';
+import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.15.0';
+import { createEnvironment } from './environment.js?v=0.15.0';
+import { chebyshev, DIRS_8 } from './grid.js?v=0.15.0';
+import { buildCatalog, createItemFactory, newItem, itemName } from './items.js?v=0.15.0';
+import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.15.0';
+import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.15.0';
+import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.15.0';
+import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.15.0';
+import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js?v=0.15.0';
+import { moveIntoChest, burnChests } from './chests.js?v=0.15.0';
+import { snapshot, encode } from './save-code.js?v=0.15.0';
+import { createBeats } from './turn-beats.js?v=0.15.0';
+import { initRules } from './behaviour.js?v=0.15.0';
+import { promoteFloor, fullName } from './promotion.js?v=0.15.0';
+import { tellTale } from './lore.js?v=0.15.0';
+import { planWater } from './water-plan.js?v=0.15.0';
+import { jewelryEffects, jewelryTurn } from './jewelry.js?v=0.15.0';
+import { applyPerks, grantXp, firstTime, killXp, takePerk, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.15.0';
+import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js?v=0.15.0';
+import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js?v=0.15.0';
 
 export function createGame(data, dungeon) {
   let runSeed = 0;
@@ -64,7 +65,23 @@ export function createGame(data, dungeon) {
   function refreshStats() {
     const p = state.player;
     deriveStats(p, catalog, data);
-    applyPerks(p, prog);
+    // Rings and amulets (jewelry.js) add to the same stats perks do.
+    const gear = jewelryEffects(p, catalog, data).effects;
+    p.gear = gear;
+    applyPerks(p, prog, gear);
+    const gearHp = gear.maxHp ?? 0;
+    if (gearHp !== (p.gearMaxHp ?? 0)) { // put on: the new health comes with it; taken off: it goes (never below 1)
+      const d = gearHp - (p.gearMaxHp ?? 0);
+      p.gearMaxHp = gearHp;
+      p.maxHp += d;
+      p.hp = Math.max(1, Math.min(p.maxHp, p.hp + d));
+    }
+    if (gear.glow) { // Ring of Light, Starlight, and the stealth items (negative)
+      p.glow = Math.max(0, p.glow + gear.glow);
+      p.lightRadius = Math.min(config.light.maxRadius, p.glow);
+      if (p.light) p.light = { ...p.light, glow: p.glow };
+      else if (p.glow > 0) p.light = { id: 'inner-glow', name: text.inspect.innerGlow, glow: p.glow, color: '#e6f2a0', shape: 'radial' };
+    }
     if (p.conditions?.glow) { // Glow potion
       p.glow = Math.max(p.glow, p.conditions.glow.value);
       p.lightRadius = Math.min(config.light.maxRadius, p.glow);
@@ -77,6 +94,7 @@ export function createGame(data, dungeon) {
   function lootItem(l) {
     const it = newItem(factory, catalog, l.itemId, l.upgrade ?? 0);
     if (it.upgrade) it.hidden = true;
+    if (l.curse) { it.curse = l.curse; it.curseHidden = true; } // shows when worn or identified
     return it;
   }
 
@@ -176,7 +194,7 @@ export function createGame(data, dungeon) {
     const floor = generateFloor({
       config, dungeon, monsters: data.monsters, roster: dungeon.activeRoster, terrain: data.terrain,
       waterPlan: planWater(dungeon.water, runSeed, state.run.totalFloors, config.floors.width, config.floors.height)[number - 1],
-      floorNumber: number, totalFloors: state.run.totalFloors, wanderingAllowed: !state.run.wanderingSpawned, traps: data.traps, homes: data.homes, weapons: data.weapons, armor: data.armor,
+      floorNumber: number, totalFloors: state.run.totalFloors, wanderingAllowed: !state.run.wanderingSpawned, traps: data.traps, homes: data.homes, weapons: data.weapons, armor: data.armor, jewelry: data.jewelry,
     }, floorRng);
     if (floor.wandering) state.run.wanderingSpawned = floor.wandering;
     state.lair = floor.lair;
@@ -290,6 +308,7 @@ export function createGame(data, dungeon) {
     state.run.wanderingSpawned = snap.w ?? null;
     for (let f = 1; f <= snap.f; f++) state.refilledFloors.add(f);
     refreshStats();
+    p.hp = Math.min(snap.hp, p.maxHp); // the saved health already counts worn jewelry
     enterFloor(snap.f);
   }
 
@@ -404,15 +423,23 @@ export function createGame(data, dungeon) {
   const player0 = () => state.player;
 
   function damagePlayer(amount, killerName, element = null) {
-    if (element === 'fire') amount = Math.round(amount * (state.player.fireTaken ?? 1)); // Fire-Hardened
+    // Fire-Hardened, Fire/Storm Ward, Embers, Kindling: player.fireTaken / lightningTaken (1 = full).
+    if (element) amount = Math.round(amount * (state.player[`${element}Taken`] ?? 1));
     if (amount <= 0) return;
     state.player.hp -= amount;
+    state.player.hurtTurn = state.run.turn; // Ring of Regeneration waits a turn after you're hurt
     sound('hurt');
     EventBus.emit('travel:interrupt');
     if (state.player.hp <= 0 && !state.dead) {
       state.dead = true;
       state.killer = killerName;
     }
+  }
+
+  // Amulet of Water Walking: deep water (not waterfalls or sinkholes) can be walked on.
+  function waterWalkable(x, y) {
+    const cell = getCell(state.grid, x, y);
+    return !!state.player.gear?.waterWalking && !!cell?.startsWith('water-') && !monsterAt(state, x, y);
   }
 
   // Creatures standing in fire or electrified water take damage.
@@ -429,9 +456,9 @@ export function createGame(data, dungeon) {
       log(text.log.gasToxicHurts, { damage: toxic });
       damagePlayer(toxic, text.death.toxicGas);
     }
-    if (shocked.has(key(player.x, player.y))) {
+    if (shocked.has(key(player.x, player.y)) && !player.gear?.waterWalking) { // Water Walking: you're on top of it
       log(text.log.shocked, { damage: env.lightningDamage });
-      damagePlayer(env.lightningDamage, text.death.lightning);
+      damagePlayer(env.lightningDamage, text.death.lightning, 'lightning');
     }
     for (const m of state.monsters) {
       if (m.hp <= 0) continue;
@@ -783,7 +810,7 @@ export function createGame(data, dungeon) {
       const ny = player.y + cmd.dy;
       const target = monsterAt(state, nx, ny);
       if (target) { bump('player', player.x, player.y, nx, ny); sound('hit'); playerAttack(ctx(), target); return true; }
-      if (!isPassable(state, nx, ny)) { bump('player', player.x, player.y, nx, ny); sound('bump'); return hitTerrain(ctx(), nx, ny); }
+      if (!isPassable(state, nx, ny) && !waterWalkable(nx, ny)) { bump('player', player.x, player.y, nx, ny); sound('bump'); return hitTerrain(ctx(), nx, ny); }
       const chest = moveIntoChest(ctx(), nx, ny);
       if (chest !== null) { bump('player', player.x, player.y, nx, ny); return chest; }
       player.confirmTrap = confirming;
@@ -831,6 +858,7 @@ export function createGame(data, dungeon) {
     if (result !== 'floor-changed') {
       tickPlayerConditions(ctx());
       rechargeStaffs(state, catalog);
+      jewelryTurn(ctx());
     }
     beats.close(state, 'player');
     if (result !== 'floor-changed') {

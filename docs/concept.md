@@ -74,6 +74,9 @@ A Short run is Act 1 → one Act 2 floor → Act 3.
 
 ---
 
+### Future objectives (parked, Eric 2026-12-13)
+Every run so far ends the same way: kill the boss at the bottom. Another kind of goal: **the relic.** The story's rumours talk of a great treasure at the bottom (for example, the Red Sun Idol, said to be worth a king's ransom). Taking it changes the dungeon: it floods, traps wake up, monsters that weren't there on the way down appear. Then you climb back out through the same floors. Runs with this goal would be at most 4–5 floors long, since you cross each floor twice. Not designed yet.
+
 ### Stairs, searching, score (locked 2026-12-12)
 - **Stairs go up and down.** The stairs refills (heal 50% of missing Health, quiver to full) happen **once per floor, on first arrival.** Monsters still don't respawn.
 - **Search:** the Wait action (now labelled **Search**) searches nearby tiles for traps (later also secret doors and switches). Radius depends on your light: dark 1, torches 2, lantern 3. Built in Phase 5b-1.
@@ -437,7 +440,7 @@ Not a light: tiles you can see only through Dark Vision are drawn **grey**; lit 
 - **Amulets:** Crystal, Signet, Ruby, Emerald, Sapphire, Diamond, Amber, Skull
 Wands and staffs are unknown until zapped or identified; unknown wands show only the bolt's path when aiming.
 
-### Wand / ring / amulet effects (proposal, not built)
+### Wand / ring / amulet effects (rings and amulets built in v0.15.0: balance.md §16)
 **Wands & staffs:** Fire, Frost, Lightning (built) · Light (glowing pool at target) · Force (knocks the target back 3, slams) · Webbing (holds target 3 turns) · Blinking (teleport to target tile) · Darkness (snuffs all light in 3×3, including carried torches) · Digging (tunnels through rock; staff only)
 **Rings:** Dark Vision (radius 3) · Light (+1 Glow) · Shadows (−2 Noise) · Fire Ward · Frost Ward · Storm Ward (resistances) · Regeneration (slow healing) · Protection (+1 Armor)
 **Amulets:** Life (+10 max HP) · Warding (+2 Armor) · **Water Walking** (walk on water of any depth, and never electrified by water — lure monsters into a pool, then use lightning) · Embers (immune to burning) · Fortune (+25% gold) · Vigilance (reveals traps within 3) · Starlight (Dark Vision 3 + Glow 1)

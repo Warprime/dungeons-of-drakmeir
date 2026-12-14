@@ -1,7 +1,7 @@
 // Places items and gold on a floor at generation time (seeded), so a daily seed gives
 // every player the same loot in the same places.
 
-import { key } from './grid.js?v=0.14.2';
+import { key } from './grid.js?v=0.15.0';
 
 // Found gear is sometimes secretly enchanted (config.identification.enchant). Returns the bonus (0 if none).
 const GEAR = (data) => new Set([...data.weapons.melee, ...data.weapons.ranged, ...data.armor.body, ...(data.armor.helmet ?? []), ...(data.armor.boots ?? []), data.armor.shield].map((d) => d.id));
@@ -11,20 +11,42 @@ export function rollEnchant(data, rng, id) {
   return rng.weighted(e.plus).value;
 }
 
+// Jewelry sometimes carries a curse (jewelry.json curses). Returns the curse id, or null.
+export function rollCurse(data, rng, id) {
+  const j = data.jewelry;
+  if (!j || ![...j.rings, ...j.amulets].some((r) => r.id === id) || !rng.chance(j.curses.chance)) return null;
+  return rng.weighted(j.curses.list).id;
+}
+
+// The loot table for a floor: the dungeon's entries allowed this deep, with group entries
+// ({ group: 'jewelry', weight }) split among that group's items by their own weights.
+export function lootTable(data, floor) {
+  const out = [];
+  for (const e of data.dungeon.loot ?? []) {
+    if ((e.minFloor ?? 1) > floor) continue;
+    if (e.group !== 'jewelry') { out.push(e); continue; }
+    const items = [...(data.jewelry?.rings ?? []), ...(data.jewelry?.amulets ?? [])].filter((r) => (r.minFloor ?? 1) <= floor);
+    const total = items.reduce((a, r) => a + r.weight, 0);
+    for (const r of items) out.push({ id: r.id, weight: (e.weight * r.weight) / total });
+  }
+  return out;
+}
+
 // open: [[x,y]...] walkable tiles; floor: floor number.
 export function placeLoot(data, rng, open, floor, reserved) {
-  const { config, dungeon } = data;
-  const table = (dungeon.loot ?? []).filter((e) => (e.minFloor ?? 1) <= floor);
+  const { config } = data;
+  const table = lootTable(data, floor);
   const spots = open.filter(([x, y]) => !reserved.has(key(x, y)));
   const take = () => spots.splice(rng.int(0, spots.length - 1), 1)[0];
   const loot = [];
   const enchantRng = rng.fork('enchant'); // own stream: enchantments don't move anything else
+  const curseRng = rng.fork('curse');
 
   const itemCount = table.length ? rng.range(config.floors.itemsPerFloor) : 0;
   for (let i = 0; i < itemCount && spots.length; i++) {
     const [x, y] = take();
     const itemId = rng.weighted(table).id;
-    loot.push({ x, y, itemId, upgrade: rollEnchant(data, enchantRng, itemId) });
+    loot.push({ x, y, itemId, upgrade: rollEnchant(data, enchantRng, itemId), curse: rollCurse(data, curseRng, itemId) });
   }
 
   const g = config.gold;

@@ -2,7 +2,8 @@
 // goblins sealed off, with treasure inside, a vent in the middle and a hidden drain grate).
 // Settings: dungeon.features.gasVents and dungeon.gasChamber. Deterministic (floor RNG).
 
-import { getCell, setCell, key, chebyshev, floodDistances } from './grid.js?v=0.14.2';
+import { getCell, setCell, key, chebyshev, floodDistances } from './grid.js?v=0.15.0';
+import { lootTable } from './loot.js?v=0.15.0';
 
 const SIDES = [[0, -1], [0, 1], [-1, 0], [1, 0]];
 
@@ -68,7 +69,7 @@ export function buildChamber(data, rng, grid, start, stairs, walkable) {
     const loot = [];
     const [gx, gy] = take();
     loot.push({ x: gx, y: gy, gold: rng.range(s.treasureGold) });
-    const table = (data.dungeon.loot ?? []).filter((e) => (e.minFloor ?? 1) <= data.floorNumber);
+    const table = lootTable(data, data.floorNumber);
     for (let i = 0; i < s.treasureItems && table.length; i++) {
       const [ix, iy] = take();
       loot.push({ x: ix, y: iy, itemId: rng.weighted(table).id });

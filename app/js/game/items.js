@@ -16,6 +16,8 @@ export function buildCatalog(data) {
   for (const c of data.consumables) add(c, 'consumable', null, { look: c.read ? 'scroll' : 'consumable' });
   for (const r of data.weapons.ranged) add(r, 'ranged', 'hand', { hands: r.hands });
   for (const m of data.magic.items) add(m, 'wand', null, { look: 'wand' });
+  for (const r of data.jewelry?.rings ?? []) add(r, 'ring', 'ring', { look: 'ring' });
+  for (const a of data.jewelry?.amulets ?? []) add(a, 'amulet', 'amulet', { look: 'amulet' });
   return catalog;
 }
 
@@ -27,11 +29,11 @@ export function newItem(factory, catalog, id, upgrade = 0) {
   return item;
 }
 
-// Is this a potion whose identity the player hasn't learned yet?
+// Is this a potion, wand, ring or amulet whose identity the player hasn't learned yet?
 export function isUnknown(state, catalog, item) {
   const entry = catalog.get(item.id);
   const identifiable = (entry.kind === 'consumable' && entry.look !== 'scroll' && !entry.def.alwaysIdentified)
-    || entry.kind === 'wand';
+    || entry.kind === 'wand' || entry.kind === 'ring' || entry.kind === 'amulet';
   return identifiable && !!state?.appearances?.has(item.id) && !state.identified.has(item.id);
 }
 
@@ -43,14 +45,16 @@ export function createItemFactory() {
   };
 }
 
-// Magical: wands and staffs, and enchanted gear (shown blue, and glows on the floor).
+// Magical: wands, staffs, rings, amulets, and enchanted gear (shown blue, and glows on the floor).
+const MAGIC_KINDS = new Set(['wand', 'ring', 'amulet']);
 export function isMagical(catalog, item) {
-  return catalog.get(item.id)?.kind === 'wand' || (item.upgrade ?? 0) > 0;
+  return MAGIC_KINDS.has(catalog.get(item.id)?.kind) || (item.upgrade ?? 0) > 0;
 }
 
-// Anything an Identify scroll can teach you: unknown potions and wands, or gear with a hidden enchantment.
+// Anything an Identify scroll can teach you: unknown potions, wands and jewelry, gear with a
+// hidden enchantment, or jewelry whose curse you haven't seen yet.
 export function needsIdentify(state, catalog, item) {
-  return isUnknown(state, catalog, item) || !!item.hidden;
+  return isUnknown(state, catalog, item) || !!item.hidden || !!item.curseHidden;
 }
 
 // Display name: "Mace +1", "Wand of Fire (2/3)", or "Amber Potion" while unidentified.
@@ -59,6 +63,7 @@ export function itemName(catalog, item, state = null) {
   if (isUnknown(state, catalog, item)) return state.appearances.get(item.id).label;
   let name = item.upgrade && !item.hidden ? `${entry.name} +${item.upgrade}` : entry.name;
   if (entry.kind === 'wand') name += ` (${item.charges}/${entry.def.charges})`;
+  if (item.curse && !item.curseHidden && state?.curseNames) name += ` (${state.curseNames.get(item.curse)})`;
   return name;
 }
 

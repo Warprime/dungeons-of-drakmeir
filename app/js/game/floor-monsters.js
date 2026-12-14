@@ -1,7 +1,7 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.14.2';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.15.0';
 
 export function makeMonster(def, id, x, y, habitats) {
   return {
@@ -106,7 +106,7 @@ export function placeMonsters(data, rng, grid, open, distances, blocked) {
       if (def.disguise === 'chest') { m.disguised = true; m.disguisedAs = 'chest'; } // Mimics are always chests (Eric)
       else if (def.disguise === 'item') {
         m.disguised = true;
-        m.disguiseItem = rng.weighted(dungeon.loot).id;
+        m.disguiseItem = rng.weighted(dungeon.loot.filter((e) => e.id)).id;
       }
       placed.push(m);
       wandering = def.id;

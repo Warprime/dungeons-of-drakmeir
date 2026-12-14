@@ -1,0 +1,211 @@
+{
+  "_note": "Rings and amulets (Eric 2026-12-13; docs/balance.md §16). effects use the same words as perks (progression.json): maxHp, armor, noise, glow, darkVision, fireTaken (fraction: -0.5 = half fire damage), lightningTaken, regen (heal 1 HP every N turns, not right after you're hurt), trapSense (traps within N tiles show themselves), waterWalking (walk on water of any depth, never shocked through water). Unknown until worn (or read with Identify): wearing one tells you what it is, and any curse. Two of the same item cancel out. weight/minFloor: how often it drops (loot table share). glow is only for light-themed items; negative glow = stealth items.",
+  "rings": [
+    {
+      "id": "ring-dark-vision",
+      "name": "Ring of Dark Vision",
+      "effects": {
+        "darkVision": 3
+      },
+      "weight": 1,
+      "minFloor": 1,
+      "description": "See unlit ground within 3 tiles, in grey."
+    },
+    {
+      "id": "ring-light",
+      "name": "Ring of Light",
+      "effects": {
+        "glow": 1
+      },
+      "weight": 1,
+      "minFloor": 1,
+      "description": "+1 Glow: you see farther, and are seen from farther."
+    },
+    {
+      "id": "ring-shadows",
+      "name": "Ring of Shadows",
+      "effects": {
+        "noise": -2
+      },
+      "weight": 1,
+      "minFloor": 1,
+      "description": "−2 Noise."
+    },
+    {
+      "id": "ring-dusk",
+      "name": "Ring of Dusk",
+      "effects": {
+        "glow": -1
+      },
+      "weight": 1,
+      "minFloor": 1,
+      "description": "−1 Glow: your light reaches less far, and so do eyes looking for it. For sneaking."
+    },
+    {
+      "id": "ring-fire-ward",
+      "name": "Ring of Fire Ward",
+      "effects": {
+        "fireTaken": -0.5
+      },
+      "weight": 1,
+      "minFloor": 1,
+      "description": "Half damage from fire."
+    },
+    {
+      "id": "ring-storm-ward",
+      "name": "Ring of Storm Ward",
+      "effects": {
+        "lightningTaken": -0.5
+      },
+      "weight": 1,
+      "minFloor": 1,
+      "description": "Half damage from lightning."
+    },
+    {
+      "id": "ring-regeneration",
+      "name": "Ring of Regeneration",
+      "effects": {
+        "regen": 8
+      },
+      "weight": 1,
+      "minFloor": 2,
+      "description": "Heal 1 HP every 8 turns, unless you were just hurt."
+    },
+    {
+      "id": "ring-protection",
+      "name": "Ring of Protection",
+      "effects": {
+        "armor": 1
+      },
+      "weight": 1,
+      "minFloor": 1,
+      "description": "+1 Armor."
+    }
+  ],
+  "amulets": [
+    {
+      "id": "amulet-life",
+      "name": "Amulet of Life",
+      "effects": {
+        "maxHp": 6
+      },
+      "weight": 1,
+      "minFloor": 2,
+      "description": "+6 max HP."
+    },
+    {
+      "id": "amulet-warding",
+      "name": "Amulet of Warding",
+      "effects": {
+        "armor": 2
+      },
+      "weight": 1,
+      "minFloor": 2,
+      "description": "+2 Armor (you always take at least 1 damage)."
+    },
+    {
+      "id": "amulet-water-walking",
+      "name": "Amulet of Water Walking",
+      "effects": {
+        "waterWalking": 1
+      },
+      "weight": 1,
+      "minFloor": 2,
+      "description": "Walk on water of any depth; electrified water can't hurt you."
+    },
+    {
+      "id": "amulet-embers",
+      "name": "Amulet of Embers",
+      "effects": {
+        "fireTaken": -1
+      },
+      "weight": 1,
+      "minFloor": 2,
+      "description": "Fire can't hurt you."
+    },
+    {
+      "id": "amulet-vigilance",
+      "name": "Amulet of Vigilance",
+      "effects": {
+        "trapSense": 3
+      },
+      "weight": 1,
+      "minFloor": 2,
+      "description": "Traps within 3 tiles show themselves."
+    },
+    {
+      "id": "amulet-starlight",
+      "name": "Amulet of Starlight",
+      "effects": {
+        "darkVision": 3,
+        "glow": 1
+      },
+      "weight": 1,
+      "minFloor": 2,
+      "description": "Dark Vision 3 and +1 Glow."
+    },
+    {
+      "id": "amulet-veil",
+      "name": "Amulet of the Veil",
+      "effects": {
+        "glow": -1,
+        "noise": -1
+      },
+      "weight": 1,
+      "minFloor": 2,
+      "description": "−1 Glow and −1 Noise. For sneaking."
+    }
+  ],
+  "curses": {
+    "chance": 0.2,
+    "_note": "Chance a found ring or amulet carries a drawback. It shows when you put it on (or read Identify), and you can always take it off (Eric: curses come off freely).",
+    "list": [
+      {
+        "id": "jingling",
+        "name": "Jingling",
+        "effects": {
+          "noise": 2
+        },
+        "weight": 1,
+        "description": "+2 Noise."
+      },
+      {
+        "id": "dim",
+        "name": "Dim",
+        "effects": {
+          "glow": -1
+        },
+        "weight": 1,
+        "description": "−1 Glow."
+      },
+      {
+        "id": "draining",
+        "name": "Draining",
+        "effects": {
+          "maxHp": -4
+        },
+        "weight": 1,
+        "description": "−4 max HP."
+      },
+      {
+        "id": "brittle",
+        "name": "Brittle",
+        "effects": {
+          "armor": -1
+        },
+        "weight": 1,
+        "description": "−1 Armor."
+      },
+      {
+        "id": "kindling",
+        "name": "Kindling",
+        "effects": {
+          "fireTaken": 0.5
+        },
+        "weight": 1,
+        "description": "Fire hurts you 50% more."
+      }
+    ]
+  },
+  "_lootNote": "Each dungeon's loot table has one {\"group\": \"jewelry\", \"weight\": N} entry: all jewelry together has that weight, split by each item's own weight among those allowed on the floor."
+}

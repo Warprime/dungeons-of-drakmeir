@@ -673,6 +673,12 @@
       "id": "potion-dark-vision",
       "weight": 4,
       "minFloor": 1
+    },
+    {
+      "group": "jewelry",
+      "weight": 9,
+      "minFloor": 1,
+      "_note": "All rings and amulets together (jewelry.json); aim about 1 per short run, 2 per standard."
     }
   ],
   "_lootNote": "Weights for random floor items (Phase 4a: equipment only). Small dungeons rarely go above Chain/Breastplate. Healing potion weight 16 (was 8): about 0.7 per floor (Eric 2026-12-13, with levelling).",

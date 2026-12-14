@@ -2,8 +2,8 @@
 // the floor (rolled as if deeper), and goblin-trapped about half the time.
 // Settings: dungeon.chests; chest trap types: data/traps.json (origin "chest"). Deterministic.
 
-import { getCell, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.14.2';
-import { rollEnchant } from './loot.js?v=0.14.2';
+import { getCell, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.15.0';
+import { rollEnchant, rollCurse, lootTable } from './loot.js?v=0.15.0';
 
 const isNook = (grid, x, y) => DIRS_8.filter(([dx, dy]) => getCell(grid, x + dx, y + dy) === 'wall').length >= 5;
 
@@ -11,12 +11,13 @@ const isNook = (grid, x, y) => DIRS_8.filter(([dx, dy]) => getCell(grid, x + dx,
 export function rollContents(rng, c, table, data = null) {
   const contents = [];
   const enchantRng = rng.fork('enchant');
+  const curseRng = rng.fork('curse');
   const n = rng.range(c.contents);
   for (let k = 0; k < n; k++) {
     if (rng.chance(c.goldChance) || !table.length) contents.push({ gold: rng.range(c.gold) });
     else {
       const itemId = rng.weighted(table).id;
-      contents.push({ itemId, upgrade: data ? rollEnchant(data, enchantRng, itemId) : 0 });
+      contents.push({ itemId, upgrade: data ? rollEnchant(data, enchantRng, itemId) : 0, curse: data ? rollCurse(data, curseRng, itemId) : null });
     }
   }
   return contents;
@@ -29,7 +30,7 @@ export function placeChests(data, rng, grid, candidates, start) {
   const open = candidates.filter(([x, y]) => getCell(grid, x, y) === 'floor' && chebyshev(x, y, start[0], start[1]) >= c.minDistanceFromStart);
   const nooks = open.filter(([x, y]) => isNook(grid, x, y));
   const lootFloor = data.floorNumber + c.lootFloorBonus;
-  const table = (data.dungeon.loot ?? []).filter((e) => (e.minFloor ?? 1) <= lootFloor);
+  const table = lootTable(data, lootFloor);
   const trapTypes = data.traps?.types.filter((t) => t.origin === 'chest') ?? [];
 
   const chests = [];

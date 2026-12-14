@@ -382,7 +382,17 @@
     },
     "_armorNote": "Plain armor is grey-brown, so blue only ever means magic.",
     "magicColor": "#5aa2ff",
-    "_magicNote": "Magical items (wands, staffs, enchanted gear) are blue on the floor and in menus, and glow a little on the ground (Eric)."
+    "_magicNote": "Magical items (wands, staffs, enchanted gear) are blue on the floor and in menus, and glow a little on the ground (Eric).",
+    "ring": {
+      "glyph": "°",
+      "color": "#e8d070",
+      "_note": "rings (drawn blue: they're magical)"
+    },
+    "amulet": {
+      "glyph": "\"",
+      "color": "#e8d070",
+      "_note": "amulets"
+    }
   },
   "knockback": {
     "push": "rgba(255,150,40,0.9)",

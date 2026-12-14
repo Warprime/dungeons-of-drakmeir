@@ -6,10 +6,10 @@
 // Listens: 'quick:torch', 'quick:pack', 'state:changed', 'ui:back', 'run:starting', 'player:died'.
 // Emits: 'command', 'torch:start', 'aim:start', 'pack:toggle', 'pack:read', 'overlay:opened/closed'.
 
-import { EventBus } from '../core/event-bus.js?v=0.14.2';
-import { format } from '../util/format.js?v=0.14.2';
-import { itemName, isMagical } from '../game/items.js?v=0.14.2';
-import { slotsFor } from '../game/equipment.js?v=0.14.2';
+import { EventBus } from '../core/event-bus.js?v=0.15.0';
+import { format } from '../util/format.js?v=0.15.0';
+import { itemName, isMagical } from '../game/items.js?v=0.15.0';
+import { slotsFor } from '../game/equipment.js?v=0.15.0';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -48,7 +48,7 @@ export function createQuickMenu(parent, data, catalog) {
     }
     for (const item of player.pack) {
       if (catalog.get(item.id).kind !== 'light') continue;
-      const slots = slotsFor(catalog, eqConfig, item);
+      const slots = slotsFor(catalog, eqConfig, item, state.player);
       if (slots.length) rows.push(choice(format(t.hold, { item: name(item) }), () => send({ t: 'equip', uid: item.uid, slot: slots[0] })));
     }
     return rows;
@@ -65,7 +65,7 @@ export function createQuickMenu(parent, data, catalog) {
       if (entry.def.throw) uses.push([t.throw, then(() => EventBus.emit('aim:start', { mode: 'throw', uid: item.uid }))]);
       if (entry.def.read) uses.push([t.read, then(() => EventBus.emit('pack:read', { uid: item.uid }))]);
       if (entry.kind === 'wand') uses.push([t.zap, then(() => EventBus.emit('aim:start', { mode: 'zap', uid: item.uid }))]);
-      const slots = slotsFor(catalog, eqConfig, item);
+      const slots = slotsFor(catalog, eqConfig, item, state.player);
       if (!uses.length && slots.length) uses.push([t.equip, () => send({ t: 'equip', uid: item.uid, slot: slots[0] })]);
 
       const magic = isMagical(catalog, item) ? 'magic' : ''; // blue: worth identifying

@@ -9,10 +9,11 @@ export function emptyEquipment() {
 }
 
 // Where an item can go. Returns a list of slot names (first = default).
-export function slotsFor(catalog, config, item) {
+export function slotsFor(catalog, config, item, player = null) {
   const entry = catalog.get(item.id);
   if (!entry) return [];
-  if (entry.slot === 'body' || entry.slot === 'helmet' || entry.slot === 'boots') return [entry.slot];
+  if (entry.slot === 'body' || entry.slot === 'helmet' || entry.slot === 'boots' || entry.slot === 'amulet') return [entry.slot];
+  if (entry.slot === 'ring') return [...player?.equip.ring1 && !player?.equip.ring2 ? ['ring2', 'ring1'] : ['ring1', 'ring2']];
   if (entry.kind === 'shield' || entry.kind === 'light') return ['leftHand'];
   if (entry.kind === 'ranged') return ['rightHand'];
   if (entry.kind === 'weapon') {
@@ -27,7 +28,7 @@ const isTwoHanded = (catalog, item) => !!item && catalog.get(item.id).hands === 
 // Plans an equip: which equipped items get displaced into the pack.
 // Returns { ok, displaced: [slot...], reason }.
 export function planEquip(player, catalog, config, item, slot) {
-  if (!slotsFor(catalog, config, item).includes(slot)) return { ok: false, reason: 'noOffhand' };
+  if (!slotsFor(catalog, config, item, player).includes(slot)) return { ok: false, reason: 'noOffhand' };
   const eq = player.equip;
   const displaced = [];
   if (eq[slot]) displaced.push(slot);

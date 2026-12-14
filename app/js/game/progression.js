@@ -3,7 +3,7 @@
 // Each level: more max HP, a full heal, and one perk picked from a seeded offer of three,
 // so on a daily everyone sees the same choices at the same level.
 
-import { createRng, hashString } from '../core/rng.js?v=0.14.2';
+import { createRng, hashString } from '../core/rng.js?v=0.15.0';
 
 // Total XP needed to reach `level` (level 1 = 0).
 export function xpToReach(prog, level) {
@@ -29,21 +29,24 @@ function perkTotal(player, prog, field) {
 }
 
 export function maxHpFor(player, prog, baseHealth) {
-  return baseHealth + prog.levels.hpPerLevel * ((player.level ?? 1) - 1) + perkTotal(player, prog, 'maxHp');
+  return baseHealth + prog.levels.hpPerLevel * ((player.level ?? 1) - 1) + perkTotal(player, prog, 'maxHp') + (player.gearMaxHp ?? 0);
 }
 
-// After equipment stats are worked out: add what perks give.
-export function applyPerks(player, prog) {
+// After equipment stats are worked out: add what perks give, plus gear (worn jewelry's effects,
+// same words: jewelry.js). Max HP is handled in maxHpFor.
+export function applyPerks(player, prog, gear = {}) {
   const s = player.stats;
-  const dmg = perkTotal(player, prog, 'damage');
+  const total = (k) => perkTotal(player, prog, k) + (gear[k] ?? 0);
+  const dmg = total('damage');
   s.damage = s.damage.map((d) => d + dmg);
-  s.armor += perkTotal(player, prog, 'armor');
-  s.noise += perkTotal(player, prog, 'noise');
-  player.packBonus = perkTotal(player, prog, 'pack');
-  player.perkDarkVision = perkTotal(player, prog, 'darkVision');
-  player.potionBonus = perkTotal(player, prog, 'potionBonus');
-  player.fireTaken = Math.max(0, 1 + perkTotal(player, prog, 'fireTaken'));
-  player.healOnKill = perkTotal(player, prog, 'healOnKill');
+  s.armor = Math.max(0, s.armor + total('armor'));
+  s.noise += total('noise');
+  player.packBonus = total('pack');
+  player.perkDarkVision = total('darkVision');
+  player.potionBonus = total('potionBonus');
+  player.fireTaken = Math.max(0, 1 + total('fireTaken'));
+  player.lightningTaken = Math.max(0, 1 + total('lightningTaken'));
+  player.healOnKill = total('healOnKill');
 }
 
 export function killXp(prog, m) {

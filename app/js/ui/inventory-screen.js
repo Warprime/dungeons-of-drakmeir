@@ -1,10 +1,10 @@
 // Pack screen: equipped slots + backpack, with Equip / Off hand / Unequip / Drop actions.
 // Opening it is free; each action is a normal turn-taking command.
 
-import { EventBus } from '../core/event-bus.js?v=0.14.2';
-import { format } from '../util/format.js?v=0.14.2';
-import { SLOTS, slotsFor } from '../game/equipment.js?v=0.14.2';
-import { itemName, isUnknown, needsIdentify, isMagical } from '../game/items.js?v=0.14.2';
+import { EventBus } from '../core/event-bus.js?v=0.15.0';
+import { format } from '../util/format.js?v=0.15.0';
+import { SLOTS, slotsFor } from '../game/equipment.js?v=0.15.0';
+import { itemName, isUnknown, needsIdentify, isMagical } from '../game/items.js?v=0.15.0';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -28,7 +28,8 @@ export function createInventoryScreen(container, data, catalog) {
     const def = entry.def;
     const s = t.stats;
     const bits = [];
-    if (isUnknown(state, catalog, item)) return entry.kind === 'wand' ? t.unknownWand : t.unknownEffect;
+    const jewel = entry.kind === 'ring' || entry.kind === 'amulet';
+    if (isUnknown(state, catalog, item)) return entry.kind === 'wand' ? t.unknownWand : jewel ? t.unknownJewelry : t.unknownEffect;
     if (item.hidden) return t.unknownEnchant;
     if (entry.kind === 'ranged') {
       bits.push(format(s.damage, { lo: def.damage[0] + item.upgrade, hi: def.damage[1] + item.upgrade }));
@@ -54,6 +55,11 @@ export function createInventoryScreen(container, data, catalog) {
       if (def.noise) bits.push(format(s.noise, { noise: def.noise }));
     }
     if (entry.kind === 'light') bits.push(format(s.glow, { glow: def.glow }));
+    if (jewel) {
+      bits.push(def.description);
+      if (item.curse && item.curseHidden) bits.push(t.unknownCurse);
+      else if (item.curse) bits.push(format(t.curseDetail, { curse: state.curseNames.get(item.curse), description: state.curseText.get(item.curse) }));
+    }
     if (entry.kind === 'consumable') {
       for (const use of ['drink', 'throw', 'read']) {
         if (def[use]) bits.push(format(t.effects[use], { effect: describeEffect(def[use]) }));
@@ -168,7 +174,7 @@ export function createInventoryScreen(container, data, catalog) {
     list.append(packHeader);
     if (!player.pack.length) list.append(el('div', 'pack-row empty', t.empty));
     for (const item of player.pack) {
-      const slots = slotsFor(catalog, eqConfig, item);
+      const slots = slotsFor(catalog, eqConfig, item, player);
       const entry = catalog.get(item.id);
       const actions = [];
       if (entry.def.drink) actions.push(button(t.drink, () => act({ t: 'drink', uid: item.uid })));
