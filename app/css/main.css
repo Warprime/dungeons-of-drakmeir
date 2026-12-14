@@ -148,7 +148,7 @@ html, body {
 }
 .pack-header { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-bottom: 1px solid #222; }
 .pack-header h3 { margin: 0; font-size: 14px; color: var(--torch); }
-.pack-header button, .pack-actions button {
+.pack-header button, .pack-actions button, .pack-backpack button {
   min-height: 40px; padding: 0 14px; font: inherit; font-size: 13px; color: var(--ink);
   background: #1c1a22; border: 1px solid #3a3542; border-radius: 6px;
 }
@@ -273,3 +273,5 @@ html, body {
 .levelup .perk { border-color: #6a5a2a; }
 .levelup .perk:active, .levelup .perk:hover { border-color: #ffd75a; background: #2a2416; }
 .death:not(:has(h2.won)) { background: radial-gradient(circle at 50% 30%, rgba(90, 15, 15, 0.5), rgba(11, 10, 15, 0.95) 70%); }
+.pack-backpack { display: flex; align-items: center; justify-content: space-between; }
+.pack-backpack button { text-transform: none; letter-spacing: 0; min-height: 28px; }

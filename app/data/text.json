@@ -165,7 +165,8 @@
     "levelUp": "You reach level {level}! (+{hp} max HP)",
     "perkTaken": "{perk}: {description}",
     "bloodthirsty": "You feel stronger for the kill (+{amount}).",
-    "bossFireHint": "Its wounds knit shut as you watch. Only fire seems to stop that."
+    "bossFireHint": "Its wounds knit shut as you watch. Only fire seems to stop that.",
+    "mimicFlinches": "The {item} flinches! It's a {monster}!"
   },
   "death": {
     "title": "You died",
@@ -298,7 +299,8 @@
     "identifyBtn": "Identify",
     "noUnknown": "You have nothing unidentified.",
     "putDown": "Put down",
-    "unknownWand": "Unknown. Zap it to find out, or read a Scroll of Identify."
+    "unknownWand": "Unknown. Zap it to find out, or read a Scroll of Identify.",
+    "sort": "Sort"
   },
   "unknownPotion": "{appearance} Potion",
   "ammoNames": {

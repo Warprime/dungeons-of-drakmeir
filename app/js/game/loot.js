@@ -1,7 +1,7 @@
 // Places items and gold on a floor at generation time (seeded), so a daily seed gives
 // every player the same loot in the same places.
 
-import { key } from './grid.js?v=0.12.2';
+import { key } from './grid.js?v=0.12.3';
 
 // open: [[x,y]...] walkable tiles; floor: floor number.
 export function placeLoot(data, rng, open, floor, reserved) {
