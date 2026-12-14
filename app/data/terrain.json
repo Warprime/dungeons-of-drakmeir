@@ -216,5 +216,13 @@
     "burnsTo": "water-deep",
     "origin": "made",
     "_note": "Planks across deep water. Burns away to deep water, so it is never the only way across (floor-water.js always leaves a ford)."
+  },
+  "mine-shaft": {
+    "name": "Mine shaft",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "wood",
+    "action": "descend",
+    "_note": "The way down in mines (generator.exitTerrain): a shaft with an old ladder. Works exactly like stairs."
   }
 }

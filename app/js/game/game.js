@@ -2,39 +2,39 @@
 // emits 'state:changed', 'log', 'travel:interrupt', 'player:died'.
 // Every accepted player command is recorded in state.run.commands (replays / leaderboard checks later).
 
-import { EventBus } from '../core/event-bus.js?v=0.17.3';
-import { createRng, hashString } from '../core/rng.js?v=0.17.3';
-import { format } from '../util/format.js?v=0.17.3';
-import { generateFloor } from './floor-gen.js?v=0.17.3';
-import { createVision } from './vision.js?v=0.17.3';
-import { rollDamage, applyArmor } from './combat.js?v=0.17.3';
-import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.17.3';
-import { tilesOf, isVisible, distanceTo, removeDead } from './creatures.js?v=0.17.3';
-import { getCell, setCell, key } from './grid.js?v=0.17.3';
-import { line } from './projectiles.js?v=0.17.3';
-import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.17.3';
-import { createEnvironment } from './environment.js?v=0.17.3';
-import { chebyshev, DIRS_8 } from './grid.js?v=0.17.3';
-import { buildCatalog, createItemFactory, newItem, itemName } from './items.js?v=0.17.3';
-import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.17.3';
-import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.17.3';
-import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.17.3';
-import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.17.3';
-import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js?v=0.17.3';
-import { moveIntoChest, burnChests } from './chests.js?v=0.17.3';
-import { snapshot, encode } from './save-code.js?v=0.17.3';
-import { createBeats } from './turn-beats.js?v=0.17.3';
-import { initRules } from './behaviour.js?v=0.17.3';
-import { promoteFloor, fullName } from './promotion.js?v=0.17.3';
-import { tellTale } from './lore.js?v=0.17.3';
-import { planWater } from './water-plan.js?v=0.17.3';
-import { jewelryEffects, jewelryTurn } from './jewelry.js?v=0.17.3';
-import { createMonsterTurns } from './monster-turns.js?v=0.17.3';
-import { packReplay } from './replay-code.js?v=0.17.3';
-import { BUILD, isStale } from '../core/build.js?v=0.17.3';
-import { applyPerks, grantXp, firstTime, killXp, takePerk, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.17.3';
-import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js?v=0.17.3';
-import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js?v=0.17.3';
+import { EventBus } from '../core/event-bus.js?v=0.17.4';
+import { createRng, hashString } from '../core/rng.js?v=0.17.4';
+import { format } from '../util/format.js?v=0.17.4';
+import { generateFloor } from './floor-gen.js?v=0.17.4';
+import { createVision } from './vision.js?v=0.17.4';
+import { rollDamage, applyArmor } from './combat.js?v=0.17.4';
+import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.17.4';
+import { tilesOf, isVisible, distanceTo, removeDead } from './creatures.js?v=0.17.4';
+import { getCell, setCell, key } from './grid.js?v=0.17.4';
+import { line } from './projectiles.js?v=0.17.4';
+import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.17.4';
+import { createEnvironment } from './environment.js?v=0.17.4';
+import { chebyshev, DIRS_8 } from './grid.js?v=0.17.4';
+import { buildCatalog, createItemFactory, newItem, itemName } from './items.js?v=0.17.4';
+import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.17.4';
+import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.17.4';
+import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.17.4';
+import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.17.4';
+import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js?v=0.17.4';
+import { moveIntoChest, burnChests } from './chests.js?v=0.17.4';
+import { snapshot, encode } from './save-code.js?v=0.17.4';
+import { createBeats } from './turn-beats.js?v=0.17.4';
+import { initRules } from './behaviour.js?v=0.17.4';
+import { promoteFloor, fullName } from './promotion.js?v=0.17.4';
+import { tellTale } from './lore.js?v=0.17.4';
+import { planWater } from './water-plan.js?v=0.17.4';
+import { jewelryEffects, jewelryTurn } from './jewelry.js?v=0.17.4';
+import { createMonsterTurns } from './monster-turns.js?v=0.17.4';
+import { packReplay } from './replay-code.js?v=0.17.4';
+import { BUILD, isStale } from '../core/build.js?v=0.17.4';
+import { applyPerks, grantXp, firstTime, killXp, takePerk, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.17.4';
+import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js?v=0.17.4';
+import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js?v=0.17.4';
 
 export function createGame(data, dungeon) {
   let runSeed = 0;
@@ -157,6 +157,7 @@ export function createGame(data, dungeon) {
     updateLight();
     state.visible = computeVisible(state, vision, state.light, config);
     for (const k of state.visible.keys()) state.memory.add(k);
+    updateAmbience();
     // Glass Ooze: only seen in good light.
     for (const m of state.monsters) {
       const def = monsterDef(m);
@@ -184,6 +185,15 @@ export function createGame(data, dungeon) {
     if (revealByLight(ctx())) EventBus.emit('travel:interrupt');
     const newlySeen = visibleMonsterIds().some((id) => !before.has(id));
     if (newlySeen) EventBus.emit('travel:interrupt');
+  }
+
+  // The waterfall's rumble: louder the closer you are (core/ambience.js; sounds.json ambient).
+  function updateAmbience() {
+    const amb = data.sounds?.ambient?.waterfall;
+    if (!amb) return;
+    const p = state.player;
+    const d = Math.min(Infinity, ...(state.waterfalls ?? []).map(([x, y]) => chebyshev(x, y, p.x, p.y)));
+    EventBus.emit('ambient', { name: 'waterfall', level: Math.max(0, 1 - d / amb.radius) });
   }
 
   function visibleMonsterIds() {
@@ -216,6 +226,7 @@ export function createGame(data, dungeon) {
     state.gasVents = floor.gasVents ?? [];
     state.chests = floor.chests ?? [];
     state.corpses = floor.corpses ?? [];
+    state.waterfalls = floor.water?.waterfalls ?? [];
     state.chamber = floor.chamber ? { ...floor.chamber, triggered: false, level: 0, turns: 0, drained: false } : null;
     state.items = floor.loot.map((l) => (l.gold ? { x: l.x, y: l.y, gold: l.gold } : { x: l.x, y: l.y, item: lootItem(l) }));
     state.tileHp = new Map();

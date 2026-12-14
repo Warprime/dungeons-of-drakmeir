@@ -190,5 +190,17 @@
         }
       ]
     }
+  },
+  "ambient": {
+    "_note": "Looping sounds that get louder as you get closer (core/ambience.js). radius: tiles at which it fades to nothing.",
+    "waterfall": {
+      "gain": 0.22,
+      "filter": {
+        "type": "lowpass",
+        "freq": 650
+      },
+      "radius": 9,
+      "fadeSeconds": 0.4
+    }
   }
 }

@@ -1,6 +1,6 @@
 // Who can stand where. Shared by the player, monsters and path previews.
 
-import { getCell, key } from './grid.js?v=0.17.3';
+import { getCell, key } from './grid.js?v=0.17.4';
 
 // Can a creature enter this tile at all? Frozen water can be walked on.
 export function canEnter(state, x, y) {

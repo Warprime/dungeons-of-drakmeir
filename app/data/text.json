@@ -202,6 +202,7 @@
   "terrainEnter": {
     "glowing-fungus": "You step into glowing fungus. Its cold light shows you more, and shows you to others.",
     "stairs-down": "Stairs lead deeper down. Tap Descend to go down.",
+    "mine-shaft": "An old ladder goes down a mine shaft into the dark. Tap Descend to climb down.",
     "oil": "Your boots stick in oil. One spark and this whole floor goes up.",
     "web": "You walk into sticky webs.",
     "water-deep": "Deep water.",

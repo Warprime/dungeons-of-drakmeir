@@ -1,19 +1,19 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.17.3';
-import RotRNG from '../../vendor/rot/rng.js?v=0.17.3';
-import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.17.3';
-import { placeFeatures } from './floor-features.js?v=0.17.3';
-import { placeLoot } from './loot.js?v=0.17.3';
-import { placeMonsters, buildLair } from './floor-monsters.js?v=0.17.3';
-import { placeTraps } from './floor-traps.js?v=0.17.3';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.17.3';
-import { placeChests } from './floor-chests.js?v=0.17.3';
-import { buildMine } from './floor-mine.js?v=0.17.3';
-import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.17.3';
-import { styleConfig } from './water-plan.js?v=0.17.3';
-import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.17.3';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.17.4';
+import RotRNG from '../../vendor/rot/rng.js?v=0.17.4';
+import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.17.4';
+import { placeFeatures } from './floor-features.js?v=0.17.4';
+import { placeLoot } from './loot.js?v=0.17.4';
+import { placeMonsters, buildLair } from './floor-monsters.js?v=0.17.4';
+import { placeTraps } from './floor-traps.js?v=0.17.4';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.17.4';
+import { placeChests } from './floor-chests.js?v=0.17.4';
+import { buildMine } from './floor-mine.js?v=0.17.4';
+import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.17.4';
+import { styleConfig } from './water-plan.js?v=0.17.4';
+import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.17.4';
 
 const MAX_ATTEMPTS = 20;
 
@@ -142,7 +142,7 @@ export function generateFloor(data, rng) {
       ? applyWater(grid, data.terrain, elev, rng.fork('water'), waterCfg, plan, dryTiles(data, start, stairs, isFinal, waterCfg), start)
       : null;
     if (water) water.style = plan.style;
-    if (!isFinal) setCell(grid, stairs[0], stairs[1], 'stairs-down');
+    if (!isFinal) setCell(grid, stairs[0], stairs[1], gen.exitTerrain ?? 'stairs-down'); // mines: a shaft
     placeFungus(grid, rng, open.filter(([x, y]) => getCell(grid, x, y) === 'floor'), data.dungeon.fungusPatches);
     // Runs whose water style has no pools (dry runs) skip the round pools.
     const features = plan && !plan.pools ? { ...data.dungeon.features, waterPools: null } : data.dungeon.features;

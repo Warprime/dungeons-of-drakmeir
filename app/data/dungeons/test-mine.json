@@ -128,7 +128,8 @@
       24
     ],
     "veinTurn": 0.35,
-    "minFloorTiles": 300
+    "minFloorTiles": 300,
+    "exitTerrain": "mine-shaft"
   },
   "water": {
     "_note": "Rivers, lakes and flooding (Eric 2026-12-13; docs/balance.md §15). Planned for the whole run from the seed (water-plan.js), built per floor (floor-water.js). Ranges are [min, max].",

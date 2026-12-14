@@ -188,6 +188,14 @@
       "fill": "#0b3c78",
       "memoryFill": "#0b1a2a",
       "fillInset": 0
+    },
+    "mine-shaft": {
+      "glyph": ">",
+      "color": "#d8a868",
+      "memoryColor": "#4a3a28",
+      "fill": "#120c08",
+      "memoryFill": "#0a0705",
+      "fillInset": 2
     }
   },
   "actors": {

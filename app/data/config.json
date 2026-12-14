@@ -216,7 +216,7 @@
     "defaultMode": "daily",
     "_versionNote": "v4 (game 0.14.1): water styles and narrower mine shafts changed layouts again, so older codes would rebuild different floors."
   },
-  "version": "0.17.3",
+  "version": "0.17.4",
   "activeDungeon": "black-warren",
   "settings": {
     "_note": "Player options in the ☰ menu. Saved on the device when it can be.",
