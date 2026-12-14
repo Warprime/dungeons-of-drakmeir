@@ -2,8 +2,8 @@
 // goblins sealed off, with treasure inside, a vent in the middle and a hidden drain grate).
 // Settings: dungeon.features.gasVents and dungeon.gasChamber. Deterministic (floor RNG).
 
-import { getCell, setCell, key, chebyshev, floodDistances } from './grid.js?v=0.17.4';
-import { lootTable } from './loot.js?v=0.17.4';
+import { getCell, setCell, key, chebyshev, floodDistances } from './grid.js?v=0.17.5';
+import { lootTable } from './loot.js?v=0.17.5';
 
 const SIDES = [[0, -1], [0, 1], [-1, 0], [1, 0]];
 

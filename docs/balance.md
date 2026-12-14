@@ -503,3 +503,23 @@ Half Plate and Full Plate are in `armor.json` but in **no loot table**, so they 
 | One goblin (8 HP, 2–4) | 2.7 → 3.3 HP lost | 1.3 → 2.1 | 1.0 → 1.5 | 1.0 → 1.3 |
 
 Heavily armored characters now still lose real health to bosses and big monsters (Troll at 10 armor: 7 → 18 HP). Side effect: the random rule also weakens *monster* armor, so a level-1 player now beats the Mimic 86% of the time instead of 30%. Eric chose to keep the Mimic dangerous; options are Mimic armor 3–4, or more HP.
+
+## 19. One name per ability (v0.17.5, Eric 2026-12-13)
+
+Every ability has one keyword, used in every name and description ("Protection +2", "Fire Ward 50%"). Curses use one opposite word. Only display names changed: ids are the same, so save codes still work.
+
+| Keyword | Where | Opposite (curse) |
+|---|---|---|
+| Tough (max health) | Tough perk, Amulet of Toughness, Tough monsters (was Hulking) | Frail (was the Draining curse) |
+| Protection (armor) | Protection perk (was Hardy), Ring/Amulet of Protection (was Warding), Protected monsters and Protected Mimic (was Armored) | Brittle |
+| Strong (damage) | Strong perk, Strong monsters (was Brutal) | |
+| Draining (heals from damage dealt) | Draining monsters, Draining Mimic (was Hungry) | |
+| Regeneration | Regenerating monsters, Ring and Potion of Regeneration | |
+| Dark Vision | Dark Vision perk (was Keen Eyes), Ring and Potion of Dark Vision, Amulet of Starlight | |
+| Silent (noise) | Silent perk (was Light-Footed), Ring of Silence (was Ring of Shadows) | Jingling |
+| Shadow (less Glow) | Ring of Shadows (was Ring of Dusk), Amulet of the Veil | (the Dim curse is retired: it was the same effect) |
+| Glowing (more Glow) | Ring of Glowing (was Ring of Light), Potion of Glowing | |
+| Fire / Frost / Storm Ward | Fire Ward perk (was Fire-Hardened), the Ward rings, Amulet of Fire Immunity (was Embers) | Kindling |
+| Venomous, Swift | unchanged (the Spider Mimic's description says Swift) | |
+
+The Items sheet's Jewelry and Levels & Perks tabs use the new names. The Glow stat in the HUD keeps its short name.

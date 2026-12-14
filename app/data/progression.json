@@ -49,7 +49,7 @@
     "list": {
       "tough": {
         "name": "Tough",
-        "description": "+6 max HP.",
+        "description": "Tough +6: +6 max HP.",
         "maxRank": 3,
         "tags": [
           "warrior"
@@ -58,7 +58,7 @@
       },
       "strong": {
         "name": "Strong",
-        "description": "+1 damage.",
+        "description": "Strong +1: +1 damage.",
         "maxRank": 3,
         "tags": [
           "warrior"
@@ -66,8 +66,8 @@
         "damage": 1
       },
       "hardy": {
-        "name": "Hardy",
-        "description": "+1 armor.",
+        "name": "Protection",
+        "description": "Protection +1: +1 armor.",
         "maxRank": 3,
         "tags": [
           "warrior"
@@ -95,8 +95,8 @@
         "potionBonus": 0.3
       },
       "keen-eyes": {
-        "name": "Keen Eyes",
-        "description": "See 1 tile further into the dark (in grey), without making light.",
+        "name": "Dark Vision",
+        "description": "Dark Vision +1: see 1 tile further into the dark (in grey), without making light.",
         "maxRank": 3,
         "tags": [
           "rogue"
@@ -104,8 +104,8 @@
         "darkVision": 1
       },
       "light-footed": {
-        "name": "Light-Footed",
-        "description": "Make less noise: sleepers wake 1 tile later.",
+        "name": "Silent",
+        "description": "Silent 1: you make less noise; sleepers wake 1 tile later.",
         "maxRank": 3,
         "tags": [
           "rogue"
@@ -122,8 +122,8 @@
         "pack": 2
       },
       "fire-hardened": {
-        "name": "Fire-Hardened",
-        "description": "Fire hurts you 25% less.",
+        "name": "Fire Ward",
+        "description": "Fire Ward 25%: fire hurts you 25% less.",
         "maxRank": 3,
         "tags": [
           "warrior",
@@ -131,6 +131,7 @@
         ],
         "fireTaken": -0.25
       }
-    }
+    },
+    "_terms": "Terminology (Eric 2026-12-13): one keyword per ability, in every name and description: Tough (max health; opposite Frail), Protection (armor; monsters are 'Protected'; opposite Brittle), Strong (damage), Draining (heals from damage dealt), Regeneration, Dark Vision, Silent (noise; opposite Jingling), Shadow (less Glow), Glowing (more Glow), Fire/Frost/Storm Ward (opposite Kindling), Venomous, Swift."
   }
 }

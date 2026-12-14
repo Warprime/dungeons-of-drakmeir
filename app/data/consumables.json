@@ -13,7 +13,7 @@
   },
   {
     "id": "potion-regeneration",
-    "name": "Regeneration Potion",
+    "name": "Potion of Regeneration",
     "drink": {
       "healPerTurn": 2,
       "turns": 10
@@ -26,7 +26,7 @@
   },
   {
     "id": "potion-glow",
-    "name": "Glow Potion",
+    "name": "Potion of Glowing",
     "drink": {
       "setGlow": 8,
       "turns": 20

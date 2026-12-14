@@ -55,27 +55,27 @@
   "traits": {
     "_note": "Starting list (Eric approved 2026-12-13). 'requires' = only monsters whose data has that field; 'excludesIf' = not for monsters that already have it. Later: Shaman, Spellcaster, Necromancer, Swift, Venomous (need new systems).",
     "brutal": {
-      "name": "Brutal",
-      "adjective": "Brutal",
-      "description": "Hits 2 harder.",
+      "name": "Strong",
+      "adjective": "Strong",
+      "description": "Strong +2: hits 2 harder.",
       "damageBonus": 2
     },
     "armored": {
-      "name": "Armored",
-      "adjective": "Armored",
-      "description": "2 extra armor.",
+      "name": "Protection",
+      "adjective": "Protected",
+      "description": "Protection +2: 2 extra armor.",
       "armorBonus": 2
     },
     "hulking": {
-      "name": "Hulking",
-      "adjective": "Hulking",
-      "description": "Half again as much health.",
+      "name": "Tough",
+      "adjective": "Tough",
+      "description": "Tough: half again as much health.",
       "hpMult": 1.5
     },
     "regenerating": {
-      "name": "Regenerating",
+      "name": "Regeneration",
       "adjective": "Regenerating",
-      "description": "Heals 1 HP a turn unless burned.",
+      "description": "Regeneration: heals 1 HP a turn unless burned.",
       "set": {
         "regeneration": {
           "perTurn": 1,
@@ -119,9 +119,9 @@
       ]
     },
     "life-drain": {
-      "name": "Life Drain",
+      "name": "Draining",
       "adjective": "Draining",
-      "description": "Heals half the damage it deals.",
+      "description": "Draining: heals half the damage it deals.",
       "set": {
         "lifeDrain": 0.5
       },
@@ -355,16 +355,16 @@
       }
     },
     "mimic-armored": {
-      "name": "Armored",
-      "adjective": "Armored",
-      "description": "Iron-banded lid: 3 extra armor.",
+      "name": "Protection",
+      "adjective": "Protected",
+      "description": "Protection +3: iron-banded lid.",
       "roleOnly": true,
       "armorBonus": 3
     },
     "mimic-spider": {
       "name": "Spider",
       "adjective": "Spider",
-      "description": "Sprouts long legs: moves at full speed and takes two steps when it moves. You can't outrun it.",
+      "description": "Swift: sprouts long legs, moves at full speed and takes two steps when it moves. You can't outrun it.",
       "roleOnly": true,
       "set": {
         "swift": true,
@@ -384,13 +384,14 @@
       }
     },
     "mimic-hungry": {
-      "name": "Hungry",
-      "adjective": "Hungry",
-      "description": "Heals half the damage it deals.",
+      "name": "Draining",
+      "adjective": "Draining",
+      "description": "Draining: heals half the damage it deals.",
       "roleOnly": true,
       "set": {
         "lifeDrain": 0.5
       }
     }
-  }
+  },
+  "_terms": "Terminology (Eric 2026-12-13): one keyword per ability, in every name and description: Tough (max health; opposite Frail), Protection (armor; monsters are 'Protected'; opposite Brittle), Strong (damage), Draining (heals from damage dealt), Regeneration, Dark Vision, Silent (noise; opposite Jingling), Shadow (less Glow), Glowing (more Glow), Fire/Frost/Storm Ward (opposite Kindling), Venomous, Swift."
 }

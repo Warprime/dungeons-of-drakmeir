@@ -9,37 +9,37 @@
       },
       "weight": 1,
       "minFloor": 1,
-      "description": "See unlit ground within 3 tiles, in grey."
+      "description": "Dark Vision 3: see unlit ground within 3 tiles, in grey."
     },
     {
       "id": "ring-light",
-      "name": "Ring of Light",
+      "name": "Ring of Glowing",
       "effects": {
         "glow": 1
       },
       "weight": 1,
       "minFloor": 1,
-      "description": "+1 Glow: you see farther, and are seen from farther."
+      "description": "Glowing +1: you see farther, and are seen from farther."
     },
     {
       "id": "ring-shadows",
-      "name": "Ring of Shadows",
+      "name": "Ring of Silence",
       "effects": {
         "noise": -2
       },
       "weight": 1,
       "minFloor": 1,
-      "description": "−2 Noise."
+      "description": "Silent 2: −2 Noise."
     },
     {
       "id": "ring-dusk",
-      "name": "Ring of Dusk",
+      "name": "Ring of Shadows",
       "effects": {
         "glow": -1
       },
       "weight": 1,
       "minFloor": 1,
-      "description": "−1 Glow: your light reaches less far, and so do eyes looking for it. For sneaking."
+      "description": "Shadow 1: −1 Glow. Your light reaches less far, and so do eyes looking for it. For sneaking."
     },
     {
       "id": "ring-fire-ward",
@@ -49,7 +49,7 @@
       },
       "weight": 1,
       "minFloor": 1,
-      "description": "Half damage from fire."
+      "description": "Fire Ward 50%: half damage from fire."
     },
     {
       "id": "ring-frost-ward",
@@ -59,7 +59,7 @@
       },
       "weight": 1,
       "minFloor": 1,
-      "description": "Half damage from cold."
+      "description": "Frost Ward 50%: half damage from cold."
     },
     {
       "id": "ring-storm-ward",
@@ -69,7 +69,7 @@
       },
       "weight": 1,
       "minFloor": 1,
-      "description": "Half damage from lightning."
+      "description": "Storm Ward 50%: half damage from lightning."
     },
     {
       "id": "ring-regeneration",
@@ -79,7 +79,7 @@
       },
       "weight": 1,
       "minFloor": 2,
-      "description": "Heal 1 HP every 8 turns, unless you were just hurt."
+      "description": "Regeneration: heal 1 HP every 8 turns, unless you were just hurt."
     },
     {
       "id": "ring-protection",
@@ -89,29 +89,29 @@
       },
       "weight": 1,
       "minFloor": 1,
-      "description": "+1 Armor."
+      "description": "Protection +1: +1 armor."
     }
   ],
   "amulets": [
     {
       "id": "amulet-life",
-      "name": "Amulet of Life",
+      "name": "Amulet of Toughness",
       "effects": {
         "maxHp": 6
       },
       "weight": 1,
       "minFloor": 2,
-      "description": "+6 max HP."
+      "description": "Tough +6: +6 max HP."
     },
     {
       "id": "amulet-warding",
-      "name": "Amulet of Warding",
+      "name": "Amulet of Protection",
       "effects": {
         "armor": 2
       },
       "weight": 1,
       "minFloor": 2,
-      "description": "+2 Armor (you always take at least 1 damage)."
+      "description": "Protection +2: +2 armor (you always take at least 1 damage)."
     },
     {
       "id": "amulet-water-walking",
@@ -121,17 +121,17 @@
       },
       "weight": 1,
       "minFloor": 2,
-      "description": "Walk on water of any depth; electrified water can't hurt you."
+      "description": "Water Walking: walk on water of any depth; electrified water can't hurt you."
     },
     {
       "id": "amulet-embers",
-      "name": "Amulet of Embers",
+      "name": "Amulet of Fire Immunity",
       "effects": {
         "fireTaken": -1
       },
       "weight": 1,
       "minFloor": 2,
-      "description": "Fire can't hurt you."
+      "description": "Fire Ward 100%: fire can't hurt you."
     },
     {
       "id": "amulet-vigilance",
@@ -141,7 +141,7 @@
       },
       "weight": 1,
       "minFloor": 2,
-      "description": "Traps within 3 tiles show themselves."
+      "description": "Vigilance 3: traps within 3 tiles show themselves."
     },
     {
       "id": "amulet-starlight",
@@ -152,7 +152,7 @@
       },
       "weight": 1,
       "minFloor": 2,
-      "description": "Dark Vision 3 and +1 Glow."
+      "description": "Dark Vision 3, Glowing +1."
     },
     {
       "id": "amulet-veil",
@@ -163,7 +163,7 @@
       },
       "weight": 1,
       "minFloor": 2,
-      "description": "−1 Glow and −1 Noise. For sneaking."
+      "description": "Shadow 1, Silent 1. For sneaking."
     }
   ],
   "curses": {
@@ -177,7 +177,7 @@
           "noise": 2
         },
         "weight": 1,
-        "description": "+2 Noise."
+        "description": "Jingling: +2 Noise."
       },
       {
         "id": "dim",
@@ -185,17 +185,18 @@
         "effects": {
           "glow": -1
         },
-        "weight": 1,
-        "description": "−1 Glow."
+        "weight": 0,
+        "description": "−1 Glow.",
+        "_note": "Retired (Eric 2026-12-13): it was the same as the Shadow stealth effect. Weight 0 so it never rolls; kept so old saves still name it."
       },
       {
         "id": "draining",
-        "name": "Draining",
+        "name": "Frail",
         "effects": {
           "maxHp": -4
         },
         "weight": 1,
-        "description": "−4 max HP."
+        "description": "Frail: −4 max HP."
       },
       {
         "id": "brittle",
@@ -204,7 +205,7 @@
           "armor": -1
         },
         "weight": 1,
-        "description": "−1 Armor."
+        "description": "Brittle: −1 armor."
       },
       {
         "id": "kindling",
@@ -213,9 +214,10 @@
           "fireTaken": 0.5
         },
         "weight": 1,
-        "description": "Fire hurts you 50% more."
+        "description": "Kindling: fire hurts you 50% more."
       }
     ]
   },
-  "_lootNote": "Each dungeon's loot table has one {\"group\": \"jewelry\", \"weight\": N} entry: all jewelry together has that weight, split by each item's own weight among those allowed on the floor."
+  "_lootNote": "Each dungeon's loot table has one {\"group\": \"jewelry\", \"weight\": N} entry: all jewelry together has that weight, split by each item's own weight among those allowed on the floor.",
+  "_terms": "Terminology (Eric 2026-12-13): one keyword per ability, in every name and description: Tough (max health; opposite Frail), Protection (armor; monsters are 'Protected'; opposite Brittle), Strong (damage), Draining (heals from damage dealt), Regeneration, Dark Vision, Silent (noise; opposite Jingling), Shadow (less Glow), Glowing (more Glow), Fire/Frost/Storm Ward (opposite Kindling), Venomous, Swift."
 }
