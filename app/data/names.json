@@ -9,7 +9,9 @@
     "slimes": "horror",
     "horrors": "horror"
   },
-  "byMonster": {},
+  "byMonster": {
+    "crocodile": "reptile"
+  },
   "races": {
     "goblin": {
       "_note": "Impossible Codex: Fantasy / Goblin.",
@@ -766,6 +768,40 @@
         "Jaw"
       ]
     },
+    "reptile": {
+      "_note": "Crocodiles (first draft for Eric): the river folk's names for it.",
+      "formats": [
+        {
+          "format": "{first} {second}",
+          "weight": 1
+        }
+      ],
+      "first": [
+        "Old",
+        "Black",
+        "Mud",
+        "Still",
+        "Grey",
+        "One-Eye",
+        "Long",
+        "Sunken",
+        "Cold",
+        "Broken-Tooth",
+        "Mother"
+      ],
+      "second": [
+        "Jaw",
+        "Snap",
+        "Scale",
+        "Tooth",
+        "Belly",
+        "Drowner",
+        "Grin",
+        "Log",
+        "Maw",
+        "Gullet"
+      ]
+    },
     "vermin": {
       "_note": "Eric: Skitter, Rot, Plague, Tail. Joined into one word (Plaguetail) or 'Old Skitter'.",
       "formats": [
@@ -884,6 +920,8 @@
     "_note": "Bosses get a title after their name: byMonster, else byFaction, else default ({monster} = the monster's name).",
     "byMonster": {
       "troll": "Troll Chieftain",
+      "ogre": "Ogre Tyrant",
+      "crocodile": "Terror of the Black Water",
       "goblin": "Goblin Warlord",
       "goblin-torchbearer": "Goblin Warlord",
       "goblin-slinger": "Goblin Warlord",

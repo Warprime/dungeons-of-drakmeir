@@ -1,0 +1,77 @@
+{
+  "_note": "Boss setups (docs/creatures.md §7, the Boss Plan approved by Eric 2026-12-13). A dungeon's 'bossPools' picks one of these per run from the seed, by the run's water style. Each boss: which monster, its promotion tier, its lair, how the fight is held (leash), and how it shapes the whole dungeon ('shape'). Numbers are Claude's starting points (Eric delegated numbers).",
+  "_shapeNote": "shape (all optional): rosterWeights {monsterId: weight} replaces that monster's weight in activeRoster (0 removes it); homeWeights {homeId: weight} the same for homes.types; corpsesPerFloor [min, max] replaces features.corpses.perFloor; wanderingChance replaces wanderingChancePerFloor; wanderingWeights {monsterId: weight} picks the wandering monstrosity by weight. omens: one line is logged on arriving at each middle floor (not floor 1, not the boss floor), so you can work out what waits at the bottom. lairText replaces the generic 'Something huge breathes' line.",
+  "bosses": {
+    "troll": {
+      "monster": "troll",
+      "kind": "brute",
+      "tier": "boss",
+      "leash": "chase",
+      "lair": {
+        "width": 9,
+        "height": 7,
+        "braziers": 4,
+        "oilPatches": 2
+      },
+      "lairText": "A foul stench. Something huge breathes in the dark ahead.",
+      "omens": [
+        "Gnawed bones, split for the marrow. Something big eats down here.",
+        "Deep claw marks score the rock, the kind that heal over in green scar-moss.",
+        "A goblin skull, crushed flat in one great hand."
+      ],
+      "shape": {}
+    },
+    "ogre": {
+      "monster": "ogre",
+      "kind": "brute",
+      "tier": "boss",
+      "leash": "chase",
+      "lair": {
+        "width": 9,
+        "height": 7,
+        "braziers": 4,
+        "oilPatches": 2,
+        "pillars": 2
+      },
+      "lairText": "Boulders lie scattered everywhere, some of them red. Heavy footsteps ahead.",
+      "omens": [
+        "A boulder the size of a cart sits in the middle of the passage. It wasn't rolled here. It was thrown.",
+        "Huge footprints, flat and wide, lead deeper.",
+        "Someone stacked rocks into a crude throne, then smashed it."
+      ],
+      "shape": {}
+    },
+    "crocodile": {
+      "monster": "crocodile",
+      "kind": "brute",
+      "tier": "boss",
+      "leash": "chase",
+      "lair": {
+        "width": 11,
+        "height": 9,
+        "braziers": 4,
+        "oilPatches": 0,
+        "pool": {
+          "rings": [
+            "water-deep",
+            "water-deep",
+            "water-chest",
+            "water-knee",
+            "water-foot"
+          ],
+          "_note": "Distance from the lair's centre picks the ring: the middle is deep (where it hides), the edge is shallow."
+        },
+        "wet": true,
+        "_note": "The one lair that is under water (Eric 2026-12-13: flooded runs)."
+      },
+      "lairText": "The water ahead is black and very still. Bubbles rise, then stop.",
+      "omens": [
+        "Half a goblin floats past. The other half isn't anywhere.",
+        "Long drag marks lead from the bank into the water.",
+        "Something heavy slides off a rock and into the dark water. Then nothing."
+      ],
+      "shape": {}
+    }
+  },
+  "_leashNote": "How the boss fight is held (Eric 2026-12-13): 'chase' = the boss leaves its lair to hunt you (caves); 'lockIn' = the lair seals when you step in and opens when the boss dies (tombs, vaults); 'room' = it never leaves (old behaviour; lets you attack it from outside, so avoid)."
+}

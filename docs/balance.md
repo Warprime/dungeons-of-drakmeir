@@ -378,6 +378,7 @@ Eric (2026-12-13): the game had got very hard, and the player never got stronger
 **v0.12.6 (Eric's playtest):**
 - The Troll boss showed +6/+7 after its hits: it had rolled the Life Drain trait (heals half the damage it deals) on top of regenerating. Life Drain can no longer roll on anything that already regenerates (`promotions.json` excludesIf). Tested over 300 bosses: Keen-Sensed, Brutal, Armored, Packmaster, Sneaky only.
 - Trolls move at your speed (one tile a turn). To stop you shooting them from somewhere they can't reach (across deep water, behind webs), trolls **hurl a rock**: range 2–6, 3–6 damage, every 4 turns (`monsters.json` troll `hurl`).
+  - **v0.18.0 (Eric):** the boulder throw moved to the **Ogre** (`monsters.json` ogre `hurl`); Trolls no longer throw. The 'chase' leash now gets bosses out of their lairs. Known gap: a Troll can again be shot from across deep water it can't cross.
 
 **v0.12.7: Mimic (Eric: died to one on floor 1 after 3 healing potions).** Checked: 16 HP, 4–7, armor 2 vs a level 1 kit (3–5 sword → 1–3 through its armor) costs ~38 HP on average: a fresh character dies 9 times in 10. By level 3 it's ~26 HP and survivable. Changes: a jump-scare shriek when it springs (`sounds.json` ambush); once sprung it hunts you but moves every other turn (`moveEvery: 2`), so you can outrun it; only its first bite clamps you (`biteHoldFirstOnly`), so you can tear free and run. Stats unchanged for now (open question to Eric: 14 HP / 3–6 / armor 1 would cost ~18 HP; or keep it off floor 1).
 

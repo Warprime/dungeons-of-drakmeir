@@ -193,6 +193,11 @@
       "him": "him",
       "his": "his"
     },
+    "ogre": {
+      "he": "he",
+      "him": "him",
+      "his": "his"
+    },
     "default": {
       "he": "it",
       "him": "it",
@@ -216,6 +221,16 @@
       "They say {his} wounds close before your eyes, unless you put {his} flesh to the flame.",
       "Cut {him} and {he} heals. Burn {him} and {he} remembers.",
       "Keep at {him}, the old soldiers say. Give {him} a moment's rest and {he} will knit back whole."
+    ],
+    "ogre": [
+      "They say {boss} throws boulders the way a child throws pebbles. Keep a pillar between you.",
+      "Hunters say {he} can't hit what {he} can't see. Stone is your shield.",
+      "Get close, the old soldiers say. Run, and {he} will crush you from afar."
+    ],
+    "crocodile": [
+      "Nobody sees {him} coming. The water just moves, and then someone is gone.",
+      "Stay out of the deep water. On dry rock {he} is slow, and slower when wounded.",
+      "The fishermen say {boss} hides where the water is darkest. Fight {him} on dry ground, or not at all."
     ]
   },
   "kinds": {

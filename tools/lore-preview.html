@@ -13,10 +13,11 @@
 <div id="out"></div>
 <script type="module">
   import { tellTale } from '../app/js/game/lore.js';
+  import { runDungeon } from '../app/js/game/boss-plan.js';
   const load = (f) => fetch(`../app/data/${f}`).then((r) => r.json());
-  const [lore, names, monsters, promotions, factions, dungeon] = await Promise.all(
-    ['lore.json', 'names.json', 'monsters.json', 'promotions.json', 'factions.json', 'dungeons/black-warren.json'].map(load));
-  const data = { lore, names, monsters, promotions, factions };
+  const [lore, names, monsters, promotions, factions, bosses, dungeon] = await Promise.all(
+    ['lore.json', 'names.json', 'monsters.json', 'promotions.json', 'factions.json', 'bosses.json', 'dungeons/black-warren.json'].map(load));
+  const data = { lore, names, monsters, promotions, factions, bosses };
   let kind = dungeon.kind;
   for (const b of document.querySelectorAll('[data-kind]')) b.onclick = () => { kind = b.dataset.kind; roll(); };
   function roll() {
@@ -24,8 +25,9 @@
     out.replaceChildren();
     for (let i = 0; i < 12; i++) {
       const seed = Math.floor(Math.random() * 1e9); // dev tool only: any seed will do
-      const t = tellTale(data, { ...dungeon, kind }, seed, 3);
-      out.insertAdjacentHTML('beforeend', `<h2>${t.name} <span class="label">${kind}</span> <span class="label">(seed ${seed})</span></h2><p><span class="label">History:</span> ${t.history}</p><p><span class="label">Threat:</span> ${t.threat}</p>`);
+      const run = runDungeon(data, { ...dungeon, kind }, seed);
+      const t = tellTale(data, run, seed, 3);
+      out.insertAdjacentHTML('beforeend', `<h2>${t.name} <span class="label">${kind}</span> <span class="label">boss: ${run.boss?.id}</span> <span class="label">(seed ${seed})</span></h2><p><span class="label">History:</span> ${t.history}</p><p><span class="label">Threat:</span> ${t.threat}</p>`);
     }
   }
   document.getElementById('again').onclick = roll;

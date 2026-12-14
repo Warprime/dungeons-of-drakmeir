@@ -138,7 +138,8 @@
         "visibleBrightness": 0.5
       },
       "excludesIf": [
-        "visibleBrightness"
+        "visibleBrightness",
+        "submerge"
       ]
     },
     "swift": {

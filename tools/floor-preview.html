@@ -31,8 +31,9 @@
   import { planWater } from '../app/js/game/water-plan.js';
   import { createRng, hashString } from '../app/js/core/rng.js';
   import { dungeonName } from '../app/js/game/lore.js';
+  import { runDungeon } from '../app/js/game/boss-plan.js';
   const load = (f) => fetch(`../app/data/${f}`).then((r) => r.json());
-  const files = ['config', 'monsters', 'terrain', 'traps', 'homes', 'weapons', 'armor', 'visuals', 'lore', 'names', 'manifest'];
+  const files = ['config', 'monsters', 'terrain', 'traps', 'homes', 'weapons', 'armor', 'visuals', 'lore', 'names', 'bosses', 'manifest'];
   const D = Object.fromEntries(await Promise.all(files.map(async (f) => [f, await load(`${f}.json`)])));
   const dungeons = await Promise.all(D.manifest.filter((f) => f.startsWith('dungeons/')).map(load));
   const q = new URLSearchParams(location.search);
@@ -79,11 +80,11 @@
   }
 
   function draw() {
-    const dungeon = dungeons.find((d) => d.id === $('dungeon').value);
     const seed = Number($('seed').value) || $('seed').value;
+    const dungeon = runDungeon(D, dungeons.find((d) => d.id === $('dungeon').value), seed);
     const total = D.config.runPresets[$('length').value];
     const plan = planWater(dungeon.water, seed, total, D.config.floors.width, D.config.floors.height);
-    $('name').textContent = `${dungeonName(D, dungeon, seed)} — water style: ${plan[0]?.style ?? 'none'}`;
+    $('name').textContent = `${dungeonName(D, dungeon, seed)} — water style: ${plan[0]?.style ?? 'none'} — boss: ${dungeon.boss?.id}`;
     $('out').replaceChildren();
     for (let n = 1; n <= total; n++) {
       const f = generateFloor({ ...D, dungeon, roster: dungeon.activeRoster, floorNumber: n, totalFloors: total, wanderingAllowed: true, waterPlan: plan[n - 1] },

@@ -1,7 +1,7 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.17.6';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.18.0';
 
 export function makeMonster(def, id, x, y, habitats) {
   return {
@@ -9,6 +9,7 @@ export function makeMonster(def, id, x, y, habitats) {
     staysInHabitat: !!def.staysInHabitat,
     ignoresWebs: !!def.ignoresWebs,
     flies: (def.movement ?? []).includes('fly'), // flyers skip webs and floor traps
+    swims: (def.movement ?? []).includes('swim'), // swimmers cross deep water (the Crocodile)
     leavesCorpse: def.death?.body !== false,
     group: def.group ?? null,
     tier: def.tier ?? null,
@@ -130,6 +131,25 @@ export function buildLair(data, rng, grid, cx, cy) {
 
   const bx = Math.floor((room.x0 + room.x1) / 2) - 1;
   const by = Math.floor((room.y0 + room.y1) / 2) - 1;
+  const mx = (room.x0 + room.x1) / 2;
+  const my = (room.y0 + room.y1) / 2;
+  // A pool (the Crocodile): rings by distance from the centre, deepest in the middle. Braziers stay.
+  if (setup.lair.pool) {
+    const rings = setup.lair.pool.rings;
+    for (let y = room.y0; y <= room.y1; y++) {
+      for (let x = room.x0; x <= room.x1; x++) {
+        const ring = Math.round(Math.hypot((x - mx) / (width / 2), (y - my) / (height / 2)) * rings.length);
+        if (ring < rings.length && getCell(grid, x, y) === 'floor') setCell(grid, x, y, rings[ring]);
+      }
+    }
+  }
+  // Rock pillars (the Ogre): cover from its boulders, either side of the middle.
+  const pillarSpots = [[-2, 0], [2, 0], [0, -2], [0, 2]];
+  pillarSpots.slice(0, setup.lair.pillars ?? 0).forEach(([dx, dy]) => {
+    const x = Math.round(mx) + dx;
+    const y = Math.round(my) + dy;
+    if (getCell(grid, x, y) === 'floor') setCell(grid, x, y, 'pillar');
+  });
   for (let i = 0; i < oilPatches; i++) {
     let x = rng.int(room.x0 + 1, room.x1 - 1);
     let y = rng.int(room.y0 + 1, room.y1 - 1);
@@ -140,10 +160,13 @@ export function buildLair(data, rng, grid, cx, cy) {
       y = Math.max(room.y0, Math.min(room.y1, y + dy));
     }
   }
-  const troll = makeMonster(boss, 'boss', bx, by, data.config.monsterHabitats.default);
+  // Water bosses wait in the middle of their pool; the rest a step up and left of it.
+  const [px, py] = setup.lair.pool ? [Math.round(mx), Math.round(my)] : [bx, by];
+  const troll = makeMonster(boss, 'boss', px, py, data.config.monsterHabitats.default);
   // 'room' keeps it in its lair; 'chase' lets it hunt you anywhere; 'lockIn' seals the lair instead (game.js).
   if (setup.leash === 'room' || setup.roomBound) troll.room = room;
   troll.promoteTo = setup.tier ?? 'boss'; // promotion.js turns it into a named boss
   troll.boss = true;
+  troll.den = [px, py]; // where it goes back to when it loses you (monster-ai.js)
   return { room, boss: troll };
 }

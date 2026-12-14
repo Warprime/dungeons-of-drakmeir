@@ -17,7 +17,9 @@
       "glass-ooze": 10,
       "mimic": 10,
       "bear": 15,
-      "troll": 20
+      "troll": 20,
+      "ogre": 20,
+      "crocodile": 20
     },
     "defaultMonster": 3,
     "tierMult": {

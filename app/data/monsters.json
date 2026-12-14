@@ -495,7 +495,30 @@
     "movement": [
       "walk"
     ],
-    "_note": "A regular troll for any dungeon (Eric: a normal troll should be less than the boss). Regenerates unless burned.",
+    "_note": "A regular troll for any dungeon (Eric: a normal troll should be less than the boss). Regenerates unless burned. No boulder throw since v0.18 (Eric: the Ogre throws, the Troll heals).",
+    "tier": "tough"
+  },
+  {
+    "id": "ogre",
+    "name": "Ogre",
+    "family": "giants",
+    "hp": 24,
+    "damage": [
+      4,
+      7
+    ],
+    "armor": 2,
+    "material": "flesh",
+    "knockback": "immune",
+    "faction": "giants",
+    "sizeClass": "large",
+    "behavior": "melee",
+    "habitats": [
+      "land"
+    ],
+    "movement": [
+      "walk"
+    ],
     "tier": "tough",
     "hurl": {
       "range": 6,
@@ -505,8 +528,54 @@
         6
       ],
       "cooldown": 4,
-      "_note": "Throws a rock at you when you're 2-6 tiles away and in sight, every 4 turns (Eric: so you can't shoot it from a spot it can't reach)."
-    }
+      "_note": "Throws a boulder at you when you're 2-6 tiles away and in sight, every 4 turns (moved from the Troll, Eric 2026-12-13)."
+    },
+    "_note": "Eric 2026-12-13: a Troll variant with a little more health and armor, no regeneration; throws boulders. Numbers are Claude's starting point. As a boss: 43 HP, 5-9, armor 2."
+  },
+  {
+    "id": "crocodile",
+    "name": "Crocodile",
+    "family": "animals",
+    "hp": 22,
+    "damage": [
+      5,
+      8
+    ],
+    "armor": 2,
+    "material": "flesh",
+    "knockback": "immune",
+    "faction": "beasts",
+    "sizeClass": "large",
+    "behavior": "melee",
+    "light": "neutral",
+    "habitats": [
+      "water",
+      "land"
+    ],
+    "movement": [
+      "walk",
+      "swim"
+    ],
+    "tier": "tough",
+    "diet": "any",
+    "eatsCorpses": "wounded",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 3
+    },
+    "senses": {
+      "sight": 5
+    },
+    "submerge": {
+      "minDepth": 4,
+      "surfacedTurns": 2,
+      "_note": "Unseen while in chest-high or deeper water; a bite shows it for 2 turns."
+    },
+    "drag": {
+      "_note": "A bite that hurts drags you one tile toward deeper water (or toward it, on dry ground). Not while you're held."
+    },
+    "landMoveEvery": 2,
+    "_note": "Flooded-run boss (Eric 2026-12-13). Swims through deep water you can't enter; slow on land (moves every other turn). Numbers are Claude's starting point. As a boss: ~40 HP, 6-10, armor 2."
   },
   {
     "id": "wolf",

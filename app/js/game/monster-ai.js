@@ -5,14 +5,14 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.17.6';
-import { findPath } from './pathing.js?v=0.17.6';
-import { canEnter, isDangerous } from './movement.js?v=0.17.6';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.17.6';
-import { trapAt } from './traps.js?v=0.17.6';
-import { feed, findFood } from './hunting.js?v=0.17.6';
-import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.17.6';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.17.6';
+import { key, DIRS_8, getCell } from './grid.js?v=0.18.0';
+import { findPath } from './pathing.js?v=0.18.0';
+import { canEnter, isDangerous, depthAt } from './movement.js?v=0.18.0';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.18.0';
+import { trapAt } from './traps.js?v=0.18.0';
+import { feed, findFood } from './hunting.js?v=0.18.0';
+import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.18.0';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.18.0';
 
 const isPassable = canEnter;
 
@@ -36,7 +36,7 @@ function fits(state, m, x, y) {
     for (let dx = 0; dx < s; dx++) {
       const tx = x + dx;
       const ty = y + dy;
-      if (!canEnter(state, tx, ty) || blockedFor(state, m, tx, ty)) return false;
+      if (!canEnter(state, tx, ty, m) || blockedFor(state, m, tx, ty)) return false;
       if (m.room && !inRoom(m.room, tx, ty)) return false;
     }
   }
@@ -67,7 +67,7 @@ function stepToward(state, m, tx, ty) {
   const isGoal = (x, y) => x === tx && y === ty;
   // Some creatures never leave their habitat, even on the hunt (spiders won't cross water).
   const home = (x, y) => !m.staysInHabitat || m.habitats.includes(state.terrain[getCell(state.grid, x, y)]?.habitat ?? 'land');
-  const open = (x, y) => canEnter(state, x, y) && (isGoal(x, y) || fits(state, m, x, y)) && home(x, y);
+  const open = (x, y) => canEnter(state, x, y, m) && (isGoal(x, y) || fits(state, m, x, y)) && home(x, y);
   // Prefer a route around fire (and, for goblins, their own traps); walk through only if there is no other way.
   const avoid = (x, y) => isDangerous(state, x, y) || (m.knowsTraps && !!trapAt(state, x, y));
   let path = findPath(m.x, m.y, tx, ty, (x, y) => open(x, y) && !avoid(x, y));
@@ -236,7 +236,10 @@ function monsterTurn(state, m, vision, def, rng) {
   tickCasting(m);
   if (m.cooldown > 0) m.cooldown -= 1;
   if (m.hurlCooldown > 0) m.hurlCooldown -= 1;
-  if ((m.moveEvery ?? 1) > 1) { m.moveTick = ((m.moveTick ?? 0) + 1) % m.moveEvery; m.legsResting = m.moveTick !== 0; }
+  // Slow movers (Mimic: always; Crocodile: on dry ground, landMoveEvery) move every other turn.
+  const every = def.landMoveEvery && depthAt(state, m.x, m.y) < 0 ? def.landMoveEvery : m.moveEvery ?? 1;
+  if (every > 1) { m.moveTick = ((m.moveTick ?? 0) + 1) % every; m.legsResting = m.moveTick !== 0; } else m.legsResting = false;
+  if (m.surfaced > 0) m.surfaced -= 1;
   tickStatus(m);
   regroup(m, events);
   if (m.held > 0) {
@@ -368,6 +371,8 @@ function monsterTurn(state, m, vision, def, rng) {
   const targets = [];
   for (const { c, d } of seen) {
     const st = c === PLAYER ? towardYou : m.foe === c.id ? 'hunts' : stanceOf(c);
+    // Bosses only come out for you: other creatures they fight just when they're right next to it.
+    if (m.boss && c !== PLAYER && d > 1 && m.foe !== c.id) continue;
     if (chases(st, wounded) || (d === 1 && isHostile(st))) targets.push({ t: c, d });
   }
   if (m.foe === PLAYER || (m.aware && chases(towardYou, wounded))) {
@@ -393,6 +398,8 @@ function monsterTurn(state, m, vision, def, rng) {
 
   // Idle: homebodies drift back home; light-averse creatures drift out of the light; scavengers wander, sniffing.
   if (m.home && !atHome(m)) { stepToward(state, m, m.home.x, m.home.y); return events; }
+  // A boss that lost you goes back to its lair.
+  if (m.den && distanceTo(m, m.den[0], m.den[1]) > 1) { stepToward(state, m, m.den[0], m.den[1]); return events; }
   if (def.light === 'averse' && brightnessAt(state, m.x, m.y) > 0.3) stepAwayFromLight(state, m, rng);
   else if (def.eatsCorpses === 'always') randomStep(state, m, rng);
   return events;

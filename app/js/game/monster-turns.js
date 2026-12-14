@@ -3,16 +3,17 @@
 // Split out of game.js (v0.16.0). game.js passes its helpers in; state and vision change every
 // floor, so they are fetched fresh each turn.
 
-import { EventBus } from '../core/event-bus.js?v=0.17.6';
-import { getCell, key, chebyshev } from './grid.js?v=0.17.6';
-import { line } from './projectiles.js?v=0.17.6';
-import { isVisible, removeDead } from './creatures.js?v=0.17.6';
-import { runMonsterTurn } from './monster-ai.js?v=0.17.6';
-import { rollDamage, applyArmor } from './combat.js?v=0.17.6';
-import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.17.6';
+import { EventBus } from '../core/event-bus.js?v=0.18.0';
+import { getCell, key, chebyshev } from './grid.js?v=0.18.0';
+import { line } from './projectiles.js?v=0.18.0';
+import { isVisible, removeDead } from './creatures.js?v=0.18.0';
+import { runMonsterTurn } from './monster-ai.js?v=0.18.0';
+import { rollDamage, applyArmor } from './combat.js?v=0.18.0';
+import { canEnter, depthAt } from './movement.js?v=0.18.0';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.18.0';
 
 export function createMonsterTurns(deps) {
-  const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName } = deps;
+  const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer } = deps;
   const { config, text } = data;
   let state;
   let vision;
@@ -27,6 +28,11 @@ export function createMonsterTurns(deps) {
 
   function monsterAttacks(monster, ranged = false) {
     const def = monsterDef(monster);
+    if (def.submerge && !ranged) { // a Crocodile shows itself when it strikes
+      if (monster.hidden) log(text.log.surfaces, { monster: def.name });
+      monster.surfaced = def.submerge.surfacedTurns;
+      monster.hidden = false;
+    }
     if (!ranged) { bump(monster.id, monster.x, monster.y, state.player.x, state.player.y); sound('bite'); }
     const raw = rollDamage(state.combatRng, def.damage) + chantBonus(monster, data); // a Shaman's War Chant
     const taken = applyArmor(raw, state.player.stats.armor, config.combat, state.combatRng);
@@ -45,6 +51,7 @@ export function createMonsterTurns(deps) {
       monster.cooldown = def.paralyzeCooldown ?? 0;
       log(text.log.paralyzed, { monster: def.name });
     }
+    if (def.drag && taken > 0 && !state.player.held && !state.dead) dragPlayer(monster, def);
     // Mimic: only the first bite clamps you; after that you can tear free and run (it's slow).
     if (def.biteHoldTurns && !(def.biteHoldFirstOnly && monster.clampedOnce)) {
       monster.clampedOnce = true;
@@ -52,6 +59,28 @@ export function createMonsterTurns(deps) {
       state.player.heldBy = 'bite';
       log(text.log.bitten, { monster: def.name });
     }
+  }
+
+  // Crocodile: pulls you one tile toward deeper water (the deepest free tile next to you that you
+  // can stand on; ties go to the one nearest it). Nothing deeper next to you: you stay put.
+  function dragPlayer(monster, def) {
+    const p = state.player;
+    const here = depthAt(state, p.x, p.y);
+    let best = null;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const x = p.x + dx;
+        const y = p.y + dy;
+        if ((!dx && !dy) || !canEnter(state, x, y) || state.monsters.some((m) => m.hp > 0 && m.x === x && m.y === y)) continue;
+        const depth = depthAt(state, x, y);
+        if (depth <= here) continue;
+        const near = chebyshev(x, y, monster.x, monster.y);
+        if (!best || depth > best.depth || (depth === best.depth && near < best.near)) best = { x, y, depth, near };
+      }
+    }
+    if (!best) return;
+    log(text.log.dragged, { monster: def.name });
+    shovePlayer(best.x, best.y);
   }
 
   // Bleeding and drowning tick at the start of a monster's turn.
@@ -79,7 +108,7 @@ export function createMonsterTurns(deps) {
       }
     }
     const cell = getCell(state.grid, m.x, m.y);
-    if (cell === 'water-deep' && !state.env.get(key(m.x, m.y))?.frozen) {
+    if (cell === 'water-deep' && !m.swims && !state.env.get(key(m.x, m.y))?.frozen) { // swimmers are at home there
       dmg += data.elements.water.drownDamage;
       if (seen) log(text.log.drown, { monster: def.name, damage: data.elements.water.drownDamage });
     }

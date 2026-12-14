@@ -170,7 +170,7 @@
     "enchantRevealed": "It's {item}!",
     "lairSealed": "Rocks crash down behind you. There's no way out but through it!",
     "lairOpens": "The rocks blocking the way shift and fall away.",
-    "monsterHurls": "The {monster} hurls a rock at you for {damage}!",
+    "monsterHurls": "The {monster} hurls a boulder at you for {damage}!",
     "jewelryCursed": "It's cursed, {curse}: {description} You can take it off any time.",
     "jewelryCancel": "The duplicated magic cancels each other out. Take one off to regain the effect.",
     "trapSensed": "Your amulet tingles: a trap, close by.",
@@ -186,7 +186,9 @@
     "poisoned": "The {monster}'s bite poisons you.",
     "poisonHurts": "Poison: {damage} damage.",
     "poisonCured": "The poison is gone.",
-    "casterChannelUnseen": "Somewhere in the dark, something begins to chant. Get out of its sight!"
+    "casterChannelUnseen": "Somewhere in the dark, something begins to chant. Get out of its sight!",
+    "dragged": "The {monster} drags you toward the water!",
+    "surfaces": "The {monster} bursts out of the water!"
   },
   "death": {
     "title": "You died",

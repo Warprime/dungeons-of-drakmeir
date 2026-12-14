@@ -261,8 +261,31 @@ Original creatures make Drakmeir its own. These are starting points only.
 
 ### Boss rules
 - Bosses are the **final creature of a dungeon** (the Act 3 finale).
-- **Multi-tile** (2×2 or 3×3) and **bound to their room.** They never leave it, so no large-creature pathing is needed.
+- ~~Multi-tile and bound to their room~~ (superseded: cave bosses are promoted 1-tile monsters that 'chase'; see the Boss Plan below).
 - Each boss room is a set piece built around the dungeon's rule and the interaction table (braziers, water pools, bridges, pillars).
+
+### Boss Plan: a different boss per day (v0.18.0, Eric 2026-12-13)
+Each run picks its boss from the seed, by the run's water style (dungeon file `bossPools`; bosses in `app/data/bosses.json`, code `app/js/game/boss-plan.js`). The boss also **shapes the dungeon above it** (`shape`: roster and home weights, bodies, wandering monstrosities) and leaves **omens**: one line on arriving at each middle floor. Its lair has its own entry line (`lairText`).
+
+Two kinds: **brute** (one big monster and its lair; small monsters get boss-only base stats) and **court** (a weaker leader in a crowd; kill it and the crowd routs).
+
+| Run water style | Pool (weights) |
+|---|---|
+| Dry / pools / streams | Troll 4, Ogre 4, Bear 4\*, Goblin Warlord 4\*, Brood Mother 4\*, Goblin Necromancer 1\* |
+| Flooded | Crocodile 4, Monstrous Gloomcrawler 1\*, The Blob 1\* |
+
+\* weight 0 until built (phases 2–4). Full plan with numbers: the Project doc "Dungeons of Drakmeir: Boss Plan".
+
+**Built in v0.18.0 (phase 1):**
+- **Troll Chieftain:** unchanged, but **no boulder throw** any more (Eric: the Troll heals, the Ogre throws).
+- **Ogre** (new, giants): 24 HP, 4–7, armor 2, no regeneration; **throws boulders** (2–6 tiles, every 4 turns, 3–6). As boss: 43 HP, 5–9, armor 2, title Ogre Tyrant. Lair: braziers, oil, and **2 rock pillars** for cover.
+- **Crocodile** (new, beasts, glyph `C`): 22 HP, 5–8, armor 2. As boss: ~40 HP, 6–10, title Terror of the Black Water, reptile names ("Old Snap", "Mud Drowner"). Flooded runs only.
+  - **Swims** through deep water (you can't), and doesn't drown in it.
+  - **Unseen in chest-high or deeper water** until it strikes; a bite shows it for 2 turns. Never rolls Sneaky.
+  - **Drag:** a bite that hurts pulls you one tile into deeper water (the deepest free tile next to you; ties go nearest it). Not while you're held.
+  - **Slow on land:** moves every other turn on dry ground.
+  - Lair: 11×9, a pool deep in the middle and shallow at the edges, 4 braziers, no oil.
+  - Counter: fight it on dry ground; don't wade in.
 
 ### Undead bosses
 | Boss | Notes |
@@ -296,7 +319,7 @@ Original creatures make Drakmeir its own. These are starting points only.
 
 ## 3d. Promoted monsters: champions, uniques, bosses (v0.9.0)
 
-Eric (2026-12-13): no hand-crafting hundreds of bosses. Any monster can be **promoted**. Data: `app/data/promotions.json` (tiers, traits), `app/data/names.json` (names, titles), the dungeon file's `promotions` block (how often) and `boss` block (which monster is the boss).
+Eric (2026-12-13): no hand-crafting hundreds of bosses. Any monster can be **promoted**. Data: `app/data/promotions.json` (tiers, traits), `app/data/names.json` (names, titles), the dungeon file's `promotions` block (how often) and `bossPools` (which boss, §7 Boss Plan).
 
 **Tiers** (Claude's starting numbers):
 | Tier | Stats | Traits | Name | Look |

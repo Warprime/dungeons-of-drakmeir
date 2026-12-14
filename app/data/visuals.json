@@ -247,6 +247,14 @@
       "glyph": "T",
       "color": "#6aa060"
     },
+    "ogre": {
+      "glyph": "O",
+      "color": "#b08a60"
+    },
+    "crocodile": {
+      "glyph": "C",
+      "color": "#6a8a50"
+    },
     "rat": {
       "glyph": "r",
       "color": "#9a8a7a",

@@ -25,19 +25,67 @@
     "mimic",
     "gloomcrawler"
   ],
-  "boss": {
-    "monster": "troll",
-    "tier": "boss",
-    "lair": {
-      "width": 9,
-      "height": 7,
-      "braziers": 4,
-      "oilPatches": 2
+  "_bossPoolsNote": "Which boss waits at the bottom (Eric 2026-12-13, Boss Plan): one per run, picked from the seed by the run's water style. Bosses live in bosses.json. Weight 0 = not built yet.",
+  "bossPools": [
+    {
+      "styles": [
+        "dry",
+        "pools",
+        "streams"
+      ],
+      "bosses": [
+        {
+          "id": "troll",
+          "weight": 4
+        },
+        {
+          "id": "ogre",
+          "weight": 4
+        },
+        {
+          "id": "bear",
+          "weight": 0,
+          "_note": "Phase 2: weight 4 once its lair is built."
+        },
+        {
+          "id": "goblin-warlord",
+          "weight": 0,
+          "_note": "Phase 3: weight 4."
+        },
+        {
+          "id": "brood-mother",
+          "weight": 0,
+          "_note": "Phase 3: weight 4."
+        },
+        {
+          "id": "goblin-necromancer",
+          "weight": 0,
+          "_note": "Phase 3: weight 1 (rare)."
+        }
+      ]
     },
-    "_note": "The final floor's boss: which monster, and its lair. The monster itself is ordinary (monsters.json).",
-    "leash": "chase",
-    "_leashNote": "How the boss fight is held (Eric 2026-12-13): 'chase' = the boss leaves its lair to hunt you (caves); 'lockIn' = the lair seals when you step in and opens when the boss dies (tombs, vaults); 'room' = it never leaves (old behaviour; lets you attack it from outside, so avoid)."
-  },
+    {
+      "styles": [
+        "flooded"
+      ],
+      "bosses": [
+        {
+          "id": "crocodile",
+          "weight": 4
+        },
+        {
+          "id": "monstrous-gloomcrawler",
+          "weight": 0,
+          "_note": "Phase 2: weight 1 (rare)."
+        },
+        {
+          "id": "blob",
+          "weight": 0,
+          "_note": "Phase 4: weight 1 (rare)."
+        }
+      ]
+    }
+  ],
   "trapOrigins": [
     "made",
     "natural"
