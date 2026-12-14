@@ -44,8 +44,7 @@
         },
         {
           "id": "bear",
-          "weight": 0,
-          "_note": "Phase 2: weight 4 once its lair is built."
+          "weight": 4
         },
         {
           "id": "goblin-warlord",
@@ -75,8 +74,8 @@
         },
         {
           "id": "monstrous-gloomcrawler",
-          "weight": 0,
-          "_note": "Phase 2: weight 1 (rare)."
+          "weight": 1,
+          "_note": "Rare."
         },
         {
           "id": "blob",

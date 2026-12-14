@@ -1,7 +1,7 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.18.0';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.18.1';
 
 export function makeMonster(def, id, x, y, habitats) {
   return {
@@ -168,5 +168,19 @@ export function buildLair(data, rng, grid, cx, cy) {
   troll.promoteTo = setup.tier ?? 'boss'; // promotion.js turns it into a named boss
   troll.boss = true;
   troll.den = [px, py]; // where it goes back to when it loses you (monster-ai.js)
-  return { room, boss: troll };
+  if (setup.bossBase) troll.bossBase = setup.bossBase; // boss-only stats (promotion.js)
+  // Prey: bodies lying about the lair (the Bear's den, the Gloomcrawler's heap).
+  const corpses = [];
+  const prey = setup.lair.prey;
+  if (prey) {
+    const free = [];
+    for (let y = room.y0; y <= room.y1; y++) {
+      for (let x = room.x0; x <= room.x1; x++) if (getCell(grid, x, y) === 'floor' && Math.max(Math.abs(x - px), Math.abs(y - py)) > 1) free.push([x, y]);
+    }
+    for (let i = rng.range(prey.count); i > 0 && free.length; i--) {
+      const [x, y] = free.splice(rng.int(0, free.length - 1), 1)[0];
+      corpses.push({ x, y, type: rng.weighted(prey.types).id });
+    }
+  }
+  return { room, boss: troll, corpses };
 }

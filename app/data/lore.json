@@ -202,6 +202,11 @@
       "he": "it",
       "him": "it",
       "his": "its"
+    },
+    "bear": {
+      "he": "he",
+      "him": "him",
+      "his": "his"
     }
   },
   "bossLines": {
@@ -231,6 +236,16 @@
       "Nobody sees {him} coming. The water just moves, and then someone is gone.",
       "Stay out of the deep water. On dry rock {he} is slow, and slower when wounded.",
       "The fishermen say {boss} hides where the water is darkest. Fight {him} on dry ground, or not at all."
+    ],
+    "bear": [
+      "{boss} sleeps most of the day. Wake {him} and you won't get a second chance.",
+      "Hunters douse their torches before they go into a bear's den. The light wakes {him}.",
+      "Strike first, and strike hard. {boss} does."
+    ],
+    "gloomcrawler": [
+      "{boss} eats the dead, and grows with every meal. Don't leave {him} any.",
+      "Burn the bodies, the old miners say. It can smell them through solid rock.",
+      "It hates the light. Bring plenty."
     ]
   },
   "kinds": {

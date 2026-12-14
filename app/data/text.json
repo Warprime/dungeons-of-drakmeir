@@ -188,7 +188,8 @@
     "poisonCured": "The poison is gone.",
     "casterChannelUnseen": "Somewhere in the dark, something begins to chant. Get out of its sight!",
     "dragged": "The {monster} drags you toward the water!",
-    "surfaces": "The {monster} bursts out of the water!"
+    "surfaces": "The {monster} bursts out of the water!",
+    "monsterGrows": "The {monster} swells as it eats!"
   },
   "death": {
     "title": "You died",

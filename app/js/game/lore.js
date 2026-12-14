@@ -8,10 +8,10 @@
 //   {var}         a value fixed for the whole tale: {dungeon} {Dungeon} {town} {kingdom} {war} {boss} {bossTitle} {he} {him} {his}
 //   @name         a fresh villager's name (Eric's Human names);  @place  a fresh place name
 
-import { createRng, hashString } from '../core/rng.js?v=0.18.0';
-import { generateName } from './names.js?v=0.18.0';
-import { promote } from './promotion.js?v=0.18.0';
-import { waterStyle } from './water-plan.js?v=0.18.0';
+import { createRng, hashString } from '../core/rng.js?v=0.18.1';
+import { generateName } from './names.js?v=0.18.1';
+import { promote } from './promotion.js?v=0.18.1';
+import { waterStyle } from './water-plan.js?v=0.18.1';
 
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
@@ -41,7 +41,8 @@ function makeExpander(rng, lore, names, vars) {
 // The boss this seed will have (promotion.js rolls it on the last floor with this same stream).
 function foretellBoss(ctx, dungeon, seed, totalFloors) {
   const setup = dungeon.boss;
-  const def = ctx.monsters.find((m) => m.id === setup.monster);
+  const own = ctx.monsters.find((m) => m.id === setup.monster);
+  const def = setup.bossBase ? { ...own, ...setup.bossBase } : own; // boss-only stats (bosses.json)
   const dummy = { type: def.id, x: 0, y: 0, boss: true };
   promote(ctx, dummy, def, setup.tier ?? 'boss', createRng(hashString(`${seed}:promote:${totalFloors}`)));
   return { def, name: dummy.promo?.name ?? def.name, title: dummy.promo?.title ?? def.name };

@@ -3,8 +3,8 @@
 // so every log line, attack and behaviour check picks up the boosted stats and the new name.
 // All rolls use the seeded promotion stream: same seed, same champions, same boss name.
 
-import { generateName, titleFor } from './names.js?v=0.18.0';
-import { format, markProper } from '../util/format.js?v=0.18.0';
+import { generateName, titleFor } from './names.js?v=0.18.1';
+import { format, markProper } from '../util/format.js?v=0.18.1';
 
 const scale = (n, mult) => Math.max(1, Math.round(n * mult));
 
@@ -88,7 +88,8 @@ export function promote(ctx, m, base, tierId, rng, fixedTrait = null) {
 // Promotes this floor's boss and rolls champions and uniques (dungeon file 'promotions').
 export function promoteFloor(ctx, dungeon, monsters, rng, floor) {
   const defOf = (m) => ctx.monsters.find((d) => d.id === m.type);
-  for (const m of monsters) if (m.boss) promote(ctx, m, defOf(m), m.promoteTo ?? 'boss', rng);
+  // Bosses with boss-only stats (bosses.json bossBase) promote from those; lore.js does the same.
+  for (const m of monsters) if (m.boss) promote(ctx, m, m.bossBase ? { ...defOf(m), ...m.bossBase } : defOf(m), m.promoteTo ?? 'boss', rng);
   for (const m of monsters) if (m.roleTrait) promote(ctx, m, defOf(m), 'role', rng, m.roleTrait); // camp Shamans
   // Depth variants (monsters.json depthMods): deeper Mimics are Armored, Spider, Venomous or Hungry.
   for (const m of monsters) {

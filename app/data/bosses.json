@@ -71,7 +71,146 @@
         "Something heavy slides off a rock and into the dark water. Then nothing."
       ],
       "shape": {}
+    },
+    "bear": {
+      "monster": "bear",
+      "kind": "brute",
+      "tier": "boss",
+      "leash": "chase",
+      "bossBase": {
+        "stances": {
+          "player": "hunts"
+        },
+        "_note": "A regular bear only bites what's next to it; the Lord of the Den hunts you once awake. It wakes when you're right next to it (regular bears: 2), so a dark approach (set your torch down) gets you the first hit; heavy armor's noise still wakes it sooner.",
+        "wakeNoiseRadius": 1
+      },
+      "lair": {
+        "width": 9,
+        "height": 7,
+        "braziers": 0,
+        "oilPatches": 0,
+        "prey": {
+          "count": [
+            3,
+            4
+          ],
+          "types": [
+            {
+              "id": "goblin",
+              "weight": 2
+            },
+            {
+              "id": "giant-rat",
+              "weight": 2
+            },
+            {
+              "id": "wolf",
+              "weight": 1
+            }
+          ]
+        },
+        "_note": "A dark den (no braziers): it sleeps, and your light or noise wakes it. Douse your light to sneak in for the first hit."
+      },
+      "lairText": "The air is thick and warm, and smells of old blood. Something enormous is breathing slowly. Asleep.",
+      "omens": [
+        "Claw marks as high as a man, gouged deep into the rock.",
+        "Tufts of coarse brown fur snagged on the stone.",
+        "A goblin wolf-rider's saddle, torn in half. No sign of the wolf.",
+        "Bones, cracked open and licked clean."
+      ],
+      "shape": {
+        "rosterWeights": {
+          "goblin": 2,
+          "goblin-slinger": 1,
+          "bear": 2
+        },
+        "rosterAdd": [
+          {
+            "id": "wolf",
+            "weight": 2,
+            "minFloor": 1,
+            "pack": [
+              2,
+              3
+            ],
+            "_note": "Wild wolves, only on Bear days."
+          }
+        ],
+        "homeWeights": {
+          "bear-den": 3,
+          "goblin-camp": 2
+        },
+        "_note": "More wolves and bears, fewer goblins (Boss Plan)."
+      }
+    },
+    "monstrous-gloomcrawler": {
+      "monster": "gloomcrawler",
+      "kind": "brute",
+      "tier": "boss",
+      "leash": "chase",
+      "bossBase": {
+        "name": "Monstrous Gloomcrawler",
+        "hp": 20,
+        "damage": [
+          3,
+          5
+        ],
+        "senses": {
+          "smell": 99
+        },
+        "feedGrowth": 2,
+        "wanderingMonstrosity": false,
+        "_note": "Boss Plan: base 20 HP, 3-5 (boss: 36 HP, 4-6). Smells bodies anywhere on the floor; every body it eats also adds +2 max HP."
+      },
+      "lair": {
+        "width": 9,
+        "height": 7,
+        "braziers": 0,
+        "oilPatches": 0,
+        "prey": {
+          "count": [
+            5,
+            7
+          ],
+          "types": [
+            {
+              "id": "goblin",
+              "weight": 3
+            },
+            {
+              "id": "giant-rat",
+              "weight": 2
+            },
+            {
+              "id": "bat",
+              "weight": 1
+            }
+          ]
+        },
+        "_note": "A carcass heap, dark (it hates light)."
+      },
+      "lairText": "Heaped bodies, half eaten, fill the cave ahead. Something in the dark is still chewing.",
+      "omens": [
+        "A body, picked to the bone. The bite marks are round, and far too wide.",
+        "Slime trails lead away from every corpse on this floor.",
+        "Wet chewing echoes from somewhere below. It doesn't stop."
+      ],
+      "shape": {
+        "corpsesPerFloor": [
+          4,
+          6
+        ],
+        "wanderingChance": 0.6,
+        "wanderingWeights": {
+          "gloomcrawler": 3,
+          "glass-ooze": 1,
+          "mimic": 1
+        },
+        "_note": "More bodies, and Gloomcrawlers wander more (Boss Plan). Each body left lying is food for the boss."
+      }
     }
   },
-  "_leashNote": "How the boss fight is held (Eric 2026-12-13): 'chase' = the boss leaves its lair to hunt you (caves); 'lockIn' = the lair seals when you step in and opens when the boss dies (tombs, vaults); 'room' = it never leaves (old behaviour; lets you attack it from outside, so avoid)."
+  "_leashNote": "How the boss fight is held (Eric 2026-12-13): 'chase' = the boss leaves its lair to hunt you (caves); 'lockIn' = the lair seals when you step in and opens when the boss dies (tombs, vaults); 'room' = it never leaves (old behaviour; lets you attack it from outside, so avoid).",
+  "_bossBaseNote": "bossBase (optional): replaces fields of the monster's own data before promotion, for this boss only (Boss Plan: small monsters get boss-only stats; also a name or a stance). The regular monster is unchanged.",
+  "_preyNote": "lair.prey: bodies lying in the lair when you arrive: count [min, max], types by weight."
 }

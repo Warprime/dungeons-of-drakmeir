@@ -1,4 +1,4 @@
-import FOV from "./fov.js?v=0.18.0";
+import FOV from "./fov.js?v=0.18.1";
 /**
  * @class Precise shadowcasting algorithm
  * @augments ROT.FOV
