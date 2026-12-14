@@ -1,5 +1,8 @@
 # Dungeons of Drakmeir — rules for anyone writing code here
 
+## Start here
+Read `docs/status.md` first (where things stand, Eric's decisions, what's next), and update it at the end of a session.
+
 ## Layout
 - `app/` is the shippable game folder. **Only this folder is uploaded to Rool or Pixel Crown.** Everything in it becomes public.
 - `docs/` holds design docs. Never copy them into `app/`.
