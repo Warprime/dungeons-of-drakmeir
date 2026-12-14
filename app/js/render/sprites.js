@@ -5,15 +5,18 @@
 export function createSprites(spriteData, onLoad) {
   const images = new Map();
   let loaded = 0;
-  // Sheets load only when sprites are switched on (data/sprites.json "enabled"); while they're off,
-  // the art isn't even shipped (tools/package.py leaves it out).
+  // Sheets download only once the player picks Sprites in the menu (load()), so ASCII players
+  // never fetch the art. data/sprites.json "enabled": false hides the option and the art entirely.
   const sheets = spriteData?.enabled ? spriteData.sheets ?? {} : {};
 
-  for (const [name, sheet] of Object.entries(sheets)) {
-    const img = new Image();
-    img.onload = () => { loaded += 1; onLoad(); };
-    img.src = sheet.file;
-    images.set(name, img);
+  function load() {
+    if (images.size) return;
+    for (const [name, sheet] of Object.entries(sheets)) {
+      const img = new Image();
+      img.onload = () => { loaded += 1; onLoad(); };
+      img.src = sheet.file;
+      images.set(name, img);
+    }
   }
 
   const ready = (name) => images.get(name)?.complete && images.get(name).naturalWidth > 0;
@@ -77,6 +80,8 @@ export function createSprites(spriteData, onLoad) {
 
   return {
     get enabled() { return !!spriteData?.enabled && loaded > 0; },
+    get available() { return !!spriteData?.enabled; },
+    load,
     actor(id) { const ref = spriteData?.actors?.[id]; return ref ? source(ref) : null; },
     terrain(cell, x, y) { const ref = pickVariant(spriteData?.terrain?.[cell], x, y); return ref ? source(ref) : null; },
     drawShaded,

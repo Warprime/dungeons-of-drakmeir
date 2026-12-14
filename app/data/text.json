@@ -411,7 +411,10 @@
     "modes": {
       "daily": "daily",
       "free": "free play"
-    }
+    },
+    "displaySetting": "Display",
+    "displayAscii": "ASCII",
+    "displaySprites": "Sprites"
   },
   "quick": {
     "burn": "Set something alight ({item})",

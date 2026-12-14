@@ -3,10 +3,10 @@
 // Listens: 'menu:toggle', 'run:saved', 'run:starting', 'save:persisted', 'ui:back'.
 // Emits: 'ui:mainMenu', 'overlay:opened/closed', 'modal:changed'.
 
-import { format } from '../util/format.js?v=0.18.2';
-import { copyText } from '../util/copy.js?v=0.18.2';
-import { EventBus } from '../core/event-bus.js?v=0.18.2';
-import { getSettings, setSetting } from '../core/settings.js?v=0.18.2';
+import { format } from '../util/format.js?v=0.18.3';
+import { copyText } from '../util/copy.js?v=0.18.3';
+import { EventBus } from '../core/event-bus.js?v=0.18.3';
+import { getSettings, setSetting } from '../core/settings.js?v=0.18.3';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -69,6 +69,14 @@ export function createMenuScreen(parent, data) {
       const b = el('button', `setting${on ? ' on' : ''}`, `${label}: ${on ? t.on : t.off}`);
       b.dataset.setting = name;
       b.addEventListener('click', () => { setSetting(name, !on); render(); });
+      settings.append(b);
+    }
+    // Display: ASCII letters or sprite art (only when the build has art: data/sprites.json enabled).
+    if (data.sprites?.enabled) {
+      const sprites = getSettings()?.display === 'sprites';
+      const b = el('button', `setting${sprites ? ' on' : ''}`, `${t.displaySetting}: ${sprites ? t.displaySprites : t.displayAscii}`);
+      b.dataset.setting = 'display';
+      b.addEventListener('click', () => { setSetting('display', sprites ? 'ascii' : 'sprites'); render(); });
       settings.append(b);
     }
     // The run's seed, so a dungeon can be shared (and reported).

@@ -13,6 +13,9 @@
 - **Stop and ask** for any design data (stats, costs, formulas) that isn't in the docs. Never invent balance values.
 - **Determinism.** All randomness goes through the seeded RNG (`app/js/core/rng.js`), never `Math.random`. Every player action is a recorded command.
 
+## Art
+See `docs/art-pipeline.md`. One image per thing in `art/sprites/` (named by game id); `python3 tools/pack_sprites.py` builds `app/assets/sprites/` and the mapping in `app/data/sprites.json`. Never hand-edit those.
+
 ## Sandbox rules
 See `docs/rool-sandbox-rules.md`. Before every commit, run:
 ```

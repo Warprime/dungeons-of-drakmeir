@@ -1,0 +1,3 @@
+# Which image a game thing uses, when its file name isn't the game's name.
+# Format:   game-name = image-name     (no .png)
+# Example:  crocodile = white-croc

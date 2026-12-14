@@ -1,274 +1,214 @@
 {
-  "_note": "Which sheet cell draws each thing. Anything not listed falls back to its ASCII glyph. Source art: Eric's sprite folder.",
-  "enabled": false,
+  "_note": "Built by tools/pack_sprites.py from art/sprites (one image per thing). Don't edit sheets/actors/terrain/items by hand; rename images or use art/sprites/assign.txt.",
+  "enabled": true,
   "memoryDarkness": 0.78,
   "sheets": {
-    "heroes": {
-      "file": "assets/sprites/heroes.png",
+    "terrain": {
+      "file": "assets/sprites/terrain.png",
       "cell": 64,
       "spacing": 0
     },
-    "goblinsA": {
-      "file": "assets/sprites/goblins-spiders-a.png",
+    "actors": {
+      "file": "assets/sprites/actors.png",
       "cell": 64,
-      "spacing": 0
-    },
-    "goblinsB": {
-      "file": "assets/sprites/goblins-spiders-b.png",
-      "cell": 64,
-      "spacing": 0
-    },
-    "goblinTribe": {
-      "file": "assets/sprites/goblin-tribe.png",
-      "cell": 64,
-      "spacing": 0
-    },
-    "trolls": {
-      "file": "assets/sprites/trolls.png",
-      "cell": 128,
-      "spacing": 0
-    },
-    "floorA": {
-      "file": "assets/sprites/cave-floor-a.png",
-      "cell": 32,
-      "spacing": 1
-    },
-    "floorB": {
-      "file": "assets/sprites/cave-floor-b.png",
-      "cell": 32,
-      "spacing": 1
-    },
-    "rocks": {
-      "file": "assets/sprites/cave-rocks.png",
-      "cell": 64,
-      "spacing": 0
-    },
-    "campA": {
-      "file": "assets/sprites/monster-camp-01.png",
-      "cell": 64,
-      "spacing": 0
-    },
-    "campB": {
-      "file": "assets/sprites/monster-camp-02.png",
-      "cell": 64,
-      "spacing": 0
-    },
-    "beastsA": {
-      "file": "assets/sprites/monsters-08.png",
-      "cell": 128,
-      "spacing": 0
-    },
-    "monsters02": {
-      "file": "assets/sprites/monsters-02.png",
-      "cell": 128,
-      "spacing": 0
-    },
-    "monsters06": {
-      "file": "assets/sprites/monsters-06.png",
-      "cell": 128,
-      "spacing": 0
-    },
-    "ogres": {
-      "file": "assets/sprites/giants-ogres-01.png",
-      "cell": 128,
       "spacing": 0
     }
   },
   "actors": {
-    "player": {
-      "sheet": "heroes",
-      "col": 3,
-      "row": 3
-    },
-    "goblin": {
-      "sheet": "goblinsB",
+    "bear": {
+      "sheet": "actors",
       "col": 0,
       "row": 0
     },
-    "goblin-torchbearer": {
-      "sheet": "goblinTribe",
-      "col": 3,
-      "row": 3
-    },
-    "goblin-slinger": {
-      "sheet": "goblinsB",
+    "crocodile": {
+      "sheet": "actors",
       "col": 1,
       "row": 0
     },
     "giant-rat": {
-      "sheet": "goblinsA",
-      "col": 0,
-      "row": 3
-    },
-    "giant-spider": {
-      "sheet": "goblinsA",
+      "sheet": "actors",
       "col": 2,
       "row": 0
     },
-    "bear": {
-      "sheet": "beastsA",
-      "col": 0,
+    "giant-spider": {
+      "sheet": "actors",
+      "col": 3,
       "row": 0
     },
     "glass-ooze": {
-      "sheet": "goblinsA",
-      "col": 0,
-      "row": 1
-    },
-    "troll": {
-      "sheet": "trolls",
-      "col": 0,
+      "sheet": "actors",
+      "col": 4,
       "row": 0
     },
     "gloomcrawler": {
-      "sheet": "monsters02",
-      "col": 1,
-      "row": 1
+      "sheet": "actors",
+      "col": 5,
+      "row": 0
     },
-    "crocodile": {
-      "sheet": "monsters06",
+    "goblin": {
+      "sheet": "actors",
+      "col": 6,
+      "row": 0
+    },
+    "goblin-slinger": {
+      "sheet": "actors",
+      "col": 7,
+      "row": 0
+    },
+    "goblin-torchbearer": {
+      "sheet": "actors",
       "col": 0,
       "row": 1
     },
     "ogre": {
-      "sheet": "ogres",
-      "col": 0,
-      "row": 0
+      "sheet": "actors",
+      "col": 1,
+      "row": 1
+    },
+    "player": {
+      "sheet": "actors",
+      "col": 2,
+      "row": 1
+    },
+    "troll": {
+      "sheet": "actors",
+      "col": 3,
+      "row": 1
     }
   },
   "terrain": {
-    "floor": [
+    "banner": [
       {
-        "sheet": "floorB",
+        "sheet": "terrain",
         "col": 0,
         "row": 0
       },
       {
-        "sheet": "floorB",
+        "sheet": "terrain",
         "col": 1,
         "row": 0
       },
       {
-        "sheet": "floorB",
+        "sheet": "terrain",
         "col": 2,
         "row": 0
       },
       {
-        "sheet": "floorB",
-        "col": 1,
-        "row": 3
+        "sheet": "terrain",
+        "col": 3,
+        "row": 0
       },
       {
-        "sheet": "floorB",
+        "sheet": "terrain",
+        "col": 4,
+        "row": 0
+      }
+    ],
+    "floor": [
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 0
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 0
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 0
+      },
+      {
+        "sheet": "terrain",
         "col": 0,
-        "row": 3
+        "row": 1
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 1
+      }
+    ],
+    "glowing-fungus": [
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 1
+      }
+    ],
+    "oil": [
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 1
       }
     ],
     "wall": [
       {
-        "sheet": "rocks",
-        "col": 1,
-        "row": 0
-      },
-      {
-        "sheet": "rocks",
-        "col": 3,
-        "row": 0
-      },
-      {
-        "sheet": "rocks",
-        "col": 0,
+        "sheet": "terrain",
+        "col": 4,
         "row": 1
       },
       {
-        "sheet": "rocks",
-        "col": 1,
+        "sheet": "terrain",
+        "col": 5,
         "row": 1
       },
       {
-        "sheet": "rocks",
-        "col": 2,
+        "sheet": "terrain",
+        "col": 6,
         "row": 1
       },
       {
-        "sheet": "rocks",
-        "col": 3,
+        "sheet": "terrain",
+        "col": 7,
         "row": 1
       },
       {
-        "sheet": "rocks",
+        "sheet": "terrain",
         "col": 0,
         "row": 2
       },
       {
-        "sheet": "rocks",
+        "sheet": "terrain",
+        "col": 1,
+        "row": 2
+      },
+      {
+        "sheet": "terrain",
         "col": 2,
         "row": 2
       },
       {
-        "sheet": "rocks",
-        "col": 1,
-        "row": 3
+        "sheet": "terrain",
+        "col": 3,
+        "row": 2
       },
       {
-        "sheet": "rocks",
-        "col": 3,
-        "row": 3
-      }
-    ],
-    "wet-floor": [
+        "sheet": "terrain",
+        "col": 4,
+        "row": 2
+      },
       {
-        "sheet": "floorB",
-        "col": 0,
+        "sheet": "terrain",
+        "col": 5,
         "row": 2
       }
     ],
     "water-foot": [
       {
-        "sheet": "floorB",
-        "col": 1,
+        "sheet": "terrain",
+        "col": 6,
         "row": 2
       }
     ],
-    "oil": [
+    "wet-floor": [
       {
-        "sheet": "floorB",
-        "col": 2,
+        "sheet": "terrain",
+        "col": 7,
         "row": 2
-      }
-    ],
-    "glowing-fungus": [
-      {
-        "sheet": "floorB",
-        "col": 3,
-        "row": 3
-      }
-    ],
-    "banner": [
-      {
-        "sheet": "campB",
-        "col": 1,
-        "row": 0
-      },
-      {
-        "sheet": "campB",
-        "col": 2,
-        "row": 0
-      },
-      {
-        "sheet": "campB",
-        "col": 3,
-        "row": 1
-      },
-      {
-        "sheet": "campB",
-        "col": 2,
-        "row": 1
-      },
-      {
-        "sheet": "campA",
-        "col": 0,
-        "row": 0
       }
     ]
   },
@@ -278,6 +218,7 @@
   },
   "glyphTerrainOnFloor": true,
   "_glyphNote": "Terrain without its own sprite (webs, stairs, scorched floor) is drawn as its glyph on top of a floor sprite.",
-  "_enabledNote": "Off while Eric does an art pass. Set true to use sprites again.",
-  "_bannerNote": "Goblin camp banners from Eric's monster_camp_01/02 sheets (goblin face, crossed knives, crossed axes, skull and axe, red axe). Other tribes (gnolls: campA 3,0; ratmen: campA 0,1 / campB 3,2; lizardfolk: campA 3,2 / campB 3,3) get their own banner terrain when they arrive."
+  "_enabledNote": "true: the ☰ menu offers Display: ASCII / Sprites (default ASCII, config.settings), and the art ships but only downloads when a player picks Sprites. false: no option, art left out of the zip.",
+  "_bannerNote": "Goblin camp banners from Eric's monster_camp_01/02 sheets (goblin face, crossed knives, crossed axes, skull and axe, red axe). Other tribes (gnolls: campA 3,0; ratmen: campA 0,1 / campB 3,2; lizardfolk: campA 3,2 / campB 3,3) get their own banner terrain when they arrive.",
+  "items": {}
 }

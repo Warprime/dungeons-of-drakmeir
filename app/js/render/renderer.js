@@ -1,16 +1,16 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.2';
-import { getSettings } from '../core/settings.js?v=0.18.2';
-import { getCell, key } from '../game/grid.js?v=0.18.2';
-import { createSprites } from './sprites.js?v=0.18.2';
+import { EventBus } from '../core/event-bus.js?v=0.18.3';
+import { getSettings } from '../core/settings.js?v=0.18.3';
+import { getCell, key } from '../game/grid.js?v=0.18.3';
+import { createSprites } from './sprites.js?v=0.18.3';
 
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig) {
   const gasDots = (d) => (d >= gasConfig.toxicDensity ? 3 : d >= gasConfig.igniteDensity ? 2 : 1);
   const ctx = canvas.getContext('2d');
   let dpr = 1;
-  let useSprites = true; // 'V' toggles the ASCII look
+  let useSprites = false; // the Display setting (☰ menu, or 'V'): ASCII or Sprites
   const sprites = createSprites(spriteData, () => draw());
   const spritesOn = () => useSprites && sprites.enabled;
   // Bigger tiles with a mouse (PC), smaller on touch screens.
@@ -688,7 +688,12 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     bumps.set(id, { dx: dx / len, dy: dy / len, start: now() });
     if (!frame) loop();
   });
-  EventBus.on('view:toggleSprites', () => { useSprites = !useSprites; draw(); });
+  const applyDisplay = (s) => {
+    useSprites = s?.display === 'sprites' && sprites.available;
+    if (useSprites) sprites.load();
+  };
+  applyDisplay(getSettings());
+  EventBus.on('settings:changed', (s) => { applyDisplay(s); draw(); });
   new ResizeObserver(resize).observe(canvas);
   resize();
 
