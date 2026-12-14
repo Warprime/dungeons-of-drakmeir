@@ -7,9 +7,9 @@
 //
 // ctx is game.js's context (state, data, text, log, rng, damagePlayer, killMonster, monsterDef, env).
 
-import { key, getCell, setCell, DIRS_8, inBounds } from './grid.js?v=0.11.0';
-import { rollDamage } from './combat.js?v=0.11.0';
-import { tilesOf, isVisible, removeDead } from './creatures.js?v=0.11.0';
+import { key, getCell, setCell, DIRS_8, inBounds } from './grid.js?v=0.12.0';
+import { rollDamage } from './combat.js?v=0.12.0';
+import { tilesOf, isVisible, removeDead } from './creatures.js?v=0.12.0';
 
 const DIRS_4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
@@ -152,7 +152,7 @@ function explode(ctx, sx, sy) {
 
   const p = state.player;
   const toPlayer = damageFor(p.x, p.y);
-  if (toPlayer) { log(text.log.gasExplosionHits, { damage: toPlayer }); ctx.damagePlayer(toPlayer, text.death.gasExplosion); }
+  if (toPlayer) { log(text.log.gasExplosionHits, { damage: toPlayer }); ctx.damagePlayer(toPlayer, text.death.gasExplosion, 'fire'); }
   for (const m of state.monsters) {
     if (m.hp <= 0) continue;
     const dmg = Math.max(0, ...tilesOf(m).map(([tx, ty]) => damageFor(tx, ty)));

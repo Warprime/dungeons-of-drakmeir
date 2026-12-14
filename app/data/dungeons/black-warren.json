@@ -318,7 +318,7 @@
     },
     {
       "id": "potion-healing",
-      "weight": 8,
+      "weight": 16,
       "minFloor": 1
     },
     {
@@ -417,7 +417,7 @@
       "minFloor": 1
     }
   ],
-  "_lootNote": "Weights for random floor items (Phase 4a: equipment only). Small dungeons rarely go above Chain/Breastplate.",
+  "_lootNote": "Weights for random floor items (Phase 4a: equipment only). Small dungeons rarely go above Chain/Breastplate. Healing potion weight 16 (was 8): about 0.7 per floor (Eric 2026-12-13, with levelling).",
   "wanderingChancePerFloor": 0.25,
   "gasChamber": {
     "_note": "Natural gas pocket that goblins sealed. Set piece: 0-1 per floor, never on floor 1 or the boss floor.",

@@ -177,13 +177,14 @@
   },
   "save": {
     "_note": "Save codes are made on arrival at each new floor. Bump 'version' whenever a change would break old codes (new item ids, changed state); old codes then get a friendly message.",
-    "version": 1,
+    "version": 2,
     "codePrefix": "DRK",
     "storageKey": "drakmeir.save",
     "file": "save.json",
-    "defaultMode": "daily"
+    "defaultMode": "daily",
+    "_versionNote": "v2 (game 0.12.0): codes carry XP and perks."
   },
-  "version": "0.11.0",
+  "version": "0.12.0",
   "settings": {
     "_note": "Player options in the ☰ menu. Saved on the device when it can be.",
     "storageKey": "drakmeir.settings",

@@ -5,8 +5,8 @@
 //
 // ctx is game.js's context (state, data, text, log, catalog, spawnLoot, ...).
 
-import { key, getCell, setCell } from './grid.js?v=0.11.0';
-import { trapAt, trigger, moveIntoKnownTrap } from './traps.js?v=0.11.0';
+import { key, getCell, setCell } from './grid.js?v=0.12.0';
+import { trapAt, trigger, moveIntoKnownTrap } from './traps.js?v=0.12.0';
 
 export const chestAt = (state, x, y) => state.chests?.find((c) => c.x === x && c.y === y) ?? null;
 
@@ -38,6 +38,7 @@ export function moveIntoChest(ctx, x, y) {
   const empty = !chest.contents.length;
   spill(ctx, chest, 'chest-open');
   if (!state.dead) log(empty ? text.log.chestEmpty : text.log.chestOpen);
+  ctx.award?.('chest', `${x},${y}`);
   return true;
 }
 

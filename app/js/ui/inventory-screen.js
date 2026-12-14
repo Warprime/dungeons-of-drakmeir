@@ -1,10 +1,10 @@
 // Pack screen: equipped slots + backpack, with Equip / Off hand / Unequip / Drop actions.
 // Opening it is free; each action is a normal turn-taking command.
 
-import { EventBus } from '../core/event-bus.js?v=0.11.0';
-import { format } from '../util/format.js?v=0.11.0';
-import { SLOTS, slotsFor } from '../game/equipment.js?v=0.11.0';
-import { itemName, isUnknown } from '../game/items.js?v=0.11.0';
+import { EventBus } from '../core/event-bus.js?v=0.12.0';
+import { format } from '../util/format.js?v=0.12.0';
+import { SLOTS, slotsFor } from '../game/equipment.js?v=0.12.0';
+import { itemName, isUnknown } from '../game/items.js?v=0.12.0';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -162,7 +162,7 @@ export function createInventoryScreen(container, data, catalog) {
       list.append(row(item, t.slots[slot], { slot }, slotActions));
     }
 
-    list.append(el('div', 'pack-section', `${t.backpack} (${player.pack.length}/${eqConfig.backpackSize})`));
+    list.append(el('div', 'pack-section', `${t.backpack} (${player.pack.length}/${eqConfig.backpackSize + (player.packBonus ?? 0)})`));
     if (!player.pack.length) list.append(el('div', 'pack-row empty', t.empty));
     for (const item of player.pack) {
       const slots = slotsFor(catalog, eqConfig, item);

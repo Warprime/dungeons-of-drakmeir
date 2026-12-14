@@ -1,0 +1,136 @@
+{
+  "_note": "Experience and levels (docs/balance.md §12). XP comes from kills AND first-time things, so sneaking past a camp still earns progress (Eric, 2026-12-13). Numbers are Claude's starting values; tune here.",
+  "xp": {
+    "monsters": {
+      "rat": 1,
+      "bat": 1,
+      "giant-rat": 2,
+      "goblin": 4,
+      "goblin-torchbearer": 4,
+      "goblin-slinger": 4,
+      "giant-spider": 5,
+      "wolf": 5,
+      "gloomcrawler": 8,
+      "goblin-wolf-rider": 9,
+      "goblin-spider-rider": 10,
+      "rat-king": 10,
+      "glass-ooze": 10,
+      "mimic": 10,
+      "bear": 15,
+      "troll": 20
+    },
+    "defaultMonster": 3,
+    "tierMult": {
+      "champion": 2,
+      "unique": 4,
+      "boss": 4
+    },
+    "_killNote": "Only kills you cause (any weapon, spell, trap or fire you set off). Kills by monsters give nothing.",
+    "events": {
+      "newFloor": 10,
+      "chest": 3,
+      "disarm": 3,
+      "chamberEscape": 10,
+      "homeCleared": 8
+    },
+    "_eventNote": "First time only: each floor once (stairs are two-way), each chest, each trap, each gas chamber, each home (all its members dead, at least one by you)."
+  },
+  "levels": {
+    "firstStep": 20,
+    "stepIncrease": 10,
+    "_curveNote": "XP to reach the next level: 20, then 10 more each level (level 2 at 20 total, 3 at 50, 4 at 90, 5 at 140, 6 at 200, 7 at 270, 8 at 350).",
+    "maxLevel": 20,
+    "hpPerLevel": 4,
+    "fullHealOnLevel": true
+  },
+  "perks": {
+    "offered": 3,
+    "_note": "Each level: pick one of 'offered' perks you haven't maxed. The offer is seeded (run seed + level), so on a daily everyone sees the same choices. Tags are for classes later.",
+    "list": {
+      "tough": {
+        "name": "Tough",
+        "description": "+6 max HP.",
+        "maxRank": 3,
+        "tags": [
+          "warrior"
+        ],
+        "maxHp": 6
+      },
+      "strong": {
+        "name": "Strong",
+        "description": "+1 damage.",
+        "maxRank": 3,
+        "tags": [
+          "warrior"
+        ],
+        "damage": 1
+      },
+      "hardy": {
+        "name": "Hardy",
+        "description": "+1 armor.",
+        "maxRank": 3,
+        "tags": [
+          "warrior"
+        ],
+        "armor": 1
+      },
+      "bloodthirsty": {
+        "name": "Bloodthirsty",
+        "description": "Heal 2 HP each time you kill something.",
+        "maxRank": 3,
+        "tags": [
+          "warrior",
+          "rogue"
+        ],
+        "healOnKill": 2
+      },
+      "alchemist": {
+        "name": "Alchemist",
+        "description": "Potions work 30% better on you: healing heals more, good effects last longer, bad ones end sooner. Thrown potions hit 30% harder.",
+        "maxRank": 3,
+        "tags": [
+          "mage",
+          "rogue"
+        ],
+        "potionBonus": 0.3
+      },
+      "keen-eyes": {
+        "name": "Keen Eyes",
+        "description": "See 1 tile further into the dark (in grey), without making light.",
+        "maxRank": 3,
+        "tags": [
+          "rogue"
+        ],
+        "darkVision": 1
+      },
+      "light-footed": {
+        "name": "Light-Footed",
+        "description": "Make less noise: sleepers wake 1 tile later.",
+        "maxRank": 3,
+        "tags": [
+          "rogue"
+        ],
+        "noise": -1
+      },
+      "pack-mule": {
+        "name": "Pack Mule",
+        "description": "+2 pack slots.",
+        "maxRank": 3,
+        "tags": [
+          "any"
+        ],
+        "pack": 2
+      },
+      "fire-hardened": {
+        "name": "Fire-Hardened",
+        "description": "Fire hurts you 25% less.",
+        "maxRank": 3,
+        "tags": [
+          "warrior",
+          "mage"
+        ],
+        "fireTaken": -0.25
+      }
+    }
+  }
+}

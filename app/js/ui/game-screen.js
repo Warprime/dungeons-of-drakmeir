@@ -1,12 +1,12 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.11.0';
-import { format } from '../util/format.js?v=0.11.0';
-import { getCell, key } from '../game/grid.js?v=0.11.0';
-import { itemName } from '../game/items.js?v=0.11.0';
-import { monsterAt } from '../game/creatures.js?v=0.11.0';
-import { gasLevel } from '../game/gas.js?v=0.11.0';
-import { fullName } from '../game/promotion.js?v=0.11.0';
+import { EventBus } from '../core/event-bus.js?v=0.12.0';
+import { format } from '../util/format.js?v=0.12.0';
+import { getCell, key } from '../game/grid.js?v=0.12.0';
+import { itemName } from '../game/items.js?v=0.12.0';
+import { monsterAt } from '../game/creatures.js?v=0.12.0';
+import { gasLevel } from '../game/gas.js?v=0.12.0';
+import { fullName } from '../game/promotion.js?v=0.12.0';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -189,10 +189,11 @@ export function buildGameScreen(root, data) {
     const r = player.stats.ranged;
     const ammo = !r ? null : r.ammo === 'unlimited' ? '∞'
       : `${player.quiver[r.ammo] ?? 0}${player.stats.rangedItem?.unloaded ? '*' : ''}`;
-    hudText.textContent = [
-      `${h.health} ${Math.max(0, player.hp)}/${player.maxHp}`, `${h.damage} ${lo}–${hi}`, `${h.armor} ${player.stats.armor}`,
+    // Each stat in its own span with a small gap: fits the phone's top bar (Lv added in v0.12).
+    hudText.replaceChildren(...[
+      `${h.level} ${player.level ?? 1}`, `${h.health} ${Math.max(0, player.hp)}/${player.maxHp}`, `${h.damage} ${lo}–${hi}`, `${h.armor} ${player.stats.armor}`,
       `${h.glow} ${player.glow}`, ammo !== null ? `${h.ammo} ${ammo}` : null, `${h.gold} ${player.gold}`, format(h.floorOf, { floor: run.floor, total: run.totalFloors }),
-    ].filter(Boolean).join('  ');
+    ].filter(Boolean).map((t) => { const s = document.createElement('span'); s.className = 'hud-stat'; s.textContent = t; return s; }));
     hud.classList.toggle('low', player.hp <= player.maxHp / 3);
   }
 

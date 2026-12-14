@@ -2,7 +2,7 @@
 // Sources: the player's light, monsters carrying light, dropped torches, light-emitting terrain.
 // brightness at distance d from a source of glow r = (1 - d / (r + 1)) ^ config.light.falloffExponent
 
-import { key, getCell } from './grid.js?v=0.11.0';
+import { key, getCell } from './grid.js?v=0.12.0';
 
 function hexToRgb(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -93,7 +93,7 @@ export function computeLightMap(sources, vision, config) {
 // Dark Vision adds unlit tiles within its radius; those are recorded in state.darkSeen (drawn grey).
 export function computeVisible(state, vision, lightMap, config) {
   const { player } = state;
-  const dv = player.conditions?.darkVision?.radius ?? 0;
+  const dv = Math.max(player.conditions?.darkVision?.radius ?? 0, player.perkDarkVision ?? 0); // potion or Keen Eyes
   const sight = vision.visibleFrom(player.x, player.y, Math.max(config.light.viewDistance, dv));
   const visible = new Map();
   state.darkSeen = new Set();

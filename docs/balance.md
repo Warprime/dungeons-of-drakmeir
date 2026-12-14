@@ -328,3 +328,26 @@ Values live in the dungeon's `chests` block and `app/data/traps.json` (origin "c
 | Flame burst | 2 | Fire on the chest (1.0) and around it (0.5) for 2 turns; scrolls inside burn |
 | Alarm | 2 | Alerts everything within 10 to come to the chest |
 
+
+## 12. Levels, XP and perks (v0.12.0)
+
+Eric (2026-12-13): the game had got very hard, and the player never got stronger. Rather than weakening monsters, the player now levels up. Data: `app/data/progression.json`; code: `app/js/game/progression.js`, UI `app/js/ui/level-ui.js`.
+
+**XP** comes from kills you cause (weapon, spell, trap or fire you set off; kills by monsters give nothing) and from first-time things, so sneaking still earns progress:
+| Source | XP |
+|---|---|
+| Rat, Bat / Giant Rat / Goblins / Spider, Wolf / Gloomcrawler / Wolf Rider / Spider Rider, Rat King, Ooze, Mimic / Bear / Troll | 1 / 2 / 4 / 5 / 8 / 9 / 10 / 15 / 20 |
+| Champion / unique | ×2 / ×4 |
+| New floor (first visit) / chest / disarmed trap / escaping the gas chamber / clearing a home | 10 / 3 / 3 / 10 / 8 |
+
+**Levels:** level 2 at 20 XP, then each step costs 10 more (50, 90, 140, 200, 270, 350…). Each level: +4 max HP and a full heal, then pick one of three perks. Estimated pacing (from 60 seeds per floor): a short run ends around level 4, a standard run level 5–6.
+
+**Perks** (each up to rank 3; tags are for classes later): Tough +6 max HP · Strong +1 damage · Hardy +1 armor · Bloodthirsty heal 2 per kill · Alchemist potions 30% better on you (healing heals more, good effects last longer, harmful ones like drinking Flame end sooner; thrown potions 30% harder) · Keen Eyes see 1 tile further into the dark in grey (not more light: light is what lets monsters spot you) · Light-Footed −1 noise · Pack Mule +2 pack slots · Fire-Hardened −25% fire damage.
+
+**Daily runs and classes (Eric's concern: one class topping every daily list).** The perk offer is seeded from the run seed and level, so on a daily everyone sees the same three choices. Plan for classes: the daily keeps one shared character (or a "class of the day"); Free Play lets you pick a class. Then class balance never decides a leaderboard.
+
+**UI:** "Lv" in the top bar with a thin XP bar under it; "+XP" drops down from the bar (Eric: draw the eye up there), off with the popups setting; the level-up card has three big buttons and the game waits until you pick.
+
+**Also in v0.12.0:** healing potions weight 8 → 16 (about 0.7–0.8 per floor); the lair warns "Only fire seems to stop that" about the boss regenerating; save codes are now version 2 (they carry XP and perks; old codes no longer load). Rings and amulets are still not built (concept.md §11 lists them).
+
+**Items sheet:** "Drakmeir — Items" in Eric's Drive folder "Dungeon Game", built by `tools/export_items.py`. Loot shares there are formulas over the weights.

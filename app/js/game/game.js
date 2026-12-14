@@ -2,32 +2,33 @@
 // emits 'state:changed', 'log', 'travel:interrupt', 'player:died'.
 // Every accepted player command is recorded in state.run.commands (replays / leaderboard checks later).
 
-import { EventBus } from '../core/event-bus.js?v=0.11.0';
-import { createRng, hashString } from '../core/rng.js?v=0.11.0';
-import { format } from '../util/format.js?v=0.11.0';
-import { generateFloor } from './floor-gen.js?v=0.11.0';
-import { createVision } from './vision.js?v=0.11.0';
-import { rollDamage, applyArmor } from './combat.js?v=0.11.0';
-import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.11.0';
-import { tilesOf, isVisible, distanceTo, removeDead } from './creatures.js?v=0.11.0';
-import { getCell, key } from './grid.js?v=0.11.0';
-import { line } from './projectiles.js?v=0.11.0';
-import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.11.0';
-import { createEnvironment } from './environment.js?v=0.11.0';
-import { chebyshev } from './grid.js?v=0.11.0';
-import { buildCatalog, createItemFactory, newItem } from './items.js?v=0.11.0';
-import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.11.0';
-import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.11.0';
-import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.11.0';
-import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.11.0';
-import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js?v=0.11.0';
-import { moveIntoChest, burnChests } from './chests.js?v=0.11.0';
-import { snapshot, encode } from './save-code.js?v=0.11.0';
-import { createBeats } from './turn-beats.js?v=0.11.0';
-import { initRules } from './behaviour.js?v=0.11.0';
-import { promoteFloor, fullName } from './promotion.js?v=0.11.0';
-import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js?v=0.11.0';
-import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js?v=0.11.0';
+import { EventBus } from '../core/event-bus.js?v=0.12.0';
+import { createRng, hashString } from '../core/rng.js?v=0.12.0';
+import { format } from '../util/format.js?v=0.12.0';
+import { generateFloor } from './floor-gen.js?v=0.12.0';
+import { createVision } from './vision.js?v=0.12.0';
+import { rollDamage, applyArmor } from './combat.js?v=0.12.0';
+import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.12.0';
+import { tilesOf, isVisible, distanceTo, removeDead } from './creatures.js?v=0.12.0';
+import { getCell, key } from './grid.js?v=0.12.0';
+import { line } from './projectiles.js?v=0.12.0';
+import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.12.0';
+import { createEnvironment } from './environment.js?v=0.12.0';
+import { chebyshev } from './grid.js?v=0.12.0';
+import { buildCatalog, createItemFactory, newItem } from './items.js?v=0.12.0';
+import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.12.0';
+import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.12.0';
+import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.12.0';
+import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.12.0';
+import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js?v=0.12.0';
+import { moveIntoChest, burnChests } from './chests.js?v=0.12.0';
+import { snapshot, encode } from './save-code.js?v=0.12.0';
+import { createBeats } from './turn-beats.js?v=0.12.0';
+import { initRules } from './behaviour.js?v=0.12.0';
+import { promoteFloor, fullName } from './promotion.js?v=0.12.0';
+import { applyPerks, grantXp, firstTime, killXp, takePerk, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.12.0';
+import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js?v=0.12.0';
+import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js?v=0.12.0';
 
 export function createGame(data) {
   let runSeed = 0;
@@ -37,7 +38,8 @@ export function createGame(data) {
   // Bosses are monsters too (same lookup everywhere).
   const catalog = buildCatalog(data);
   const factory = createItemFactory();
-  const eqConfig = { offHandAllowed: data.weapons.offHandAllowed, backpackSize: config.inventory.backpackSize };
+  // Pack size grows with the Pack Mule perk.
+  const eqConfig = { offHandAllowed: data.weapons.offHandAllowed, get backpackSize() { return config.inventory.backpackSize + (state?.player?.packBonus ?? 0); } };
 
   const env = createEnvironment(data);
   let state;
@@ -55,6 +57,7 @@ export function createGame(data) {
   function refreshStats() {
     const p = state.player;
     deriveStats(p, catalog, data);
+    applyPerks(p, prog);
     if (p.conditions?.glow) { // Glow potion
       p.glow = Math.max(p.glow, p.conditions.glow.value);
       p.lightRadius = Math.min(config.light.maxRadius, p.glow);
@@ -63,8 +66,14 @@ export function createGame(data) {
     }
   }
 
+  // Levelling (progression.js): XP, levels, perks.
+  const prog = data.progression;
+  const progCtx = () => ({ state, prog, baseHealth: config.player.health, log, show, text, format });
+  const award = (event, id, values) => firstTime(progCtx(), event, `${event}:${state.run.floor}:${id}`, values);
+
   // Context handed to combat and inventory helpers.
   const ctx = () => ({
+    award,
     state, data, catalog, eqConfig, text, log, refreshStats, killMonster, markBurned, rng: state.combatRng,
     env, applyElement, damagePlayer, monsterDef,
     fx: (effect) => { sound('shoot'); show('fx:shot', effect); }, // cosmetic projectile effects
@@ -124,6 +133,7 @@ export function createGame(data) {
         log(text.log.bossRoom);
         const boss = state.monsters.find((m) => m.boss && m.hp > 0 && m.promo?.name);
         if (boss) log(text.log.bossNamed, { name: fullName(boss, monsterDef(boss)) });
+        if (boss && monsterDef(boss).regeneration) log(text.log.bossFireHint); // fire is the way to win (braziers, oil)
       }
     }
     updateKnockbackPreview();
@@ -147,9 +157,13 @@ export function createGame(data) {
     if (floor.wandering) state.run.wanderingSpawned = floor.wandering;
     state.lair = floor.lair;
     state.lairAnnounced = false;
+    state.run.floor = number;
+    if (number > 1) award('newFloor', 'arrived'); // first visit only (stairs are two-way)
     state.grid = floor.grid;
     state.monsters = floor.monsters;
     promoteFloor(promoCtx, dungeon, state.monsters, createRng(hashString(`${runSeed}:promote:${number}`)), number);
+    state.homeNames = new Map(state.monsters.filter((m) => m.home).map((m) => [m.side, m.home.name]));
+    state.sideKills = new Set();
     for (const m of state.monsters) m.knowsTraps = knowsTraps(data, monsterDef(m));
     state.traps = floor.traps ?? [];
     state.gasVents = floor.gasVents ?? [];
@@ -186,6 +200,7 @@ export function createGame(data) {
       player: {
         hp: config.player.health,
         maxHp: config.player.health,
+        xp: 0, level: 1, perks: {}, pendingPerks: 0,
         equip: emptyEquipment(),
         pack: [],
         gold: 0,
@@ -203,6 +218,7 @@ export function createGame(data) {
     assignAppearances(state, data, catalog, createRng(hashString(`${runSeed}:appearances`)), text, format);
     if (restore) {
       applySnapshot(restore);
+      refreshStats();
       log(text.log.continued, { floor: restore.f });
     } else {
       giveStartingKit(state.player);
@@ -217,6 +233,13 @@ export function createGame(data) {
     const p = state.player;
     const item = (it) => ({ ...it, uid: factory.make(it.id).uid });
     Object.assign(p, { hp: snap.hp, maxHp: snap.mh, gold: snap.g, facing: snap.fc, conditions: snap.c ?? {}, quiver: snap.q ?? {} });
+    // Level from XP; perks not yet picked are offered again.
+    p.xp = snap.x ?? 0;
+    p.perks = snap.pk ?? {};
+    p.level = levelFor(prog, p.xp);
+    p.pendingPerks = Math.max(0, p.level - 1 - Object.values(p.perks).reduce((a, b) => a + b, 0));
+    p.maxHp = maxHpFor(p, prog, config.player.health);
+    state.firstTimes = new Set(Array.from({ length: snap.f }, (_, i) => `newFloor:${i + 1}:arrived`));
     for (const [slot, it] of Object.entries(snap.e ?? {})) p.equip[slot] = item(it);
     p.pack = (snap.k ?? []).map(item);
     state.identified = new Set(snap.id ?? []);
@@ -234,10 +257,40 @@ export function createGame(data) {
     EventBus.emit('run:saved', { code, dungeonId: dungeon.id, floor: snap.f });
   }
 
+  // First-time XP that isn't tied to one action: escaping the gas chamber, clearing a home.
+  function checkFirstTimes() {
+    const c = state.chamber;
+    const p = state.player;
+    if (c?.triggered && !(p.x >= c.room.x0 && p.x <= c.room.x1 && p.y >= c.room.y0 && p.y <= c.room.y1)) award('chamberEscape', 'out');
+    for (const side of state.sideKills ?? []) {
+      if (state.monsters.some((m) => m.hp > 0 && m.side === side)) continue;
+      const home = state.homeNames?.get(side);
+      award('homeCleared', side, { home: home ?? '' });
+    }
+  }
+
+  // The player picks a perk on the level-up card.
+  EventBus.on('perk:choose', (id) => {
+    if (!state || !takePerk(progCtx(), id)) return;
+    refreshStats();
+    const next = pendingOffer(state, prog);
+    if (next) EventBus.emit('levelup:offer', next);
+    EventBus.emit('state:changed', state);
+  });
+
   function killMonster(monster, template) {
     const def = monsterDef(monster);
     monster.hp = 0;
     log(template, { target: def.name, monster: def.name });
+    // Kills you cause: XP, Bloodthirsty, and credit toward clearing its home.
+    grantXp(progCtx(), killXp(prog, monster), def.name);
+    const p = state.player;
+    if (p.healOnKill && p.hp > 0 && p.hp < p.maxHp) {
+      const amount = Math.min(p.healOnKill, p.maxHp - p.hp);
+      p.hp += amount;
+      log(text.log.bloodthirsty, { amount });
+    }
+    if (monster.side) (state.sideKills ??= new Set()).add(monster.side);
     dropCarriedLight(monster, def);
     if (monster.boss) { state.won = true; state.bossName = fullName(monster, def); }
   }
@@ -252,7 +305,9 @@ export function createGame(data) {
 
   const player0 = () => state.player;
 
-  function damagePlayer(amount, killerName) {
+  function damagePlayer(amount, killerName, element = null) {
+    if (element === 'fire') amount = Math.round(amount * (state.player.fireTaken ?? 1)); // Fire-Hardened
+    if (amount <= 0) return;
     state.player.hp -= amount;
     sound('hurt');
     EventBus.emit('travel:interrupt');
@@ -269,7 +324,7 @@ export function createGame(data) {
     const fireHere = env.fireDamageAt(state, player.x, player.y);
     if (fireHere) {
       log(text.log.fireHitsYou, { damage: fireHere });
-      damagePlayer(fireHere, text.death.fire);
+      damagePlayer(fireHere, text.death.fire, 'fire');
     }
     const toxic = toxicDamageAt(state, data, player.x, player.y);
     if (toxic) {
@@ -637,6 +692,9 @@ export function createGame(data) {
 
   EventBus.on('command', (cmd) => {
     if (!state || state.dead || state.won) return;
+    // A level-up choice waits for you: nothing happens until you pick a perk.
+    const offer = pendingOffer(state, prog);
+    if (offer) { EventBus.emit('levelup:offer', offer); return; }
     const before = new Map(state.monsters.map((m) => [m, key(m.x, m.y)])); // to spot monsters stepping on traps
     beats.beginTurn();
     beats.open(state); // your action
@@ -670,6 +728,7 @@ export function createGame(data) {
       beats.close(state, null);
       updateVisibility();
     }
+    checkFirstTimes();
     // A rider fell from its mount this turn.
     for (const sp of state.splits ?? []) {
       if (state.visible?.has(key(sp.x, sp.y))) log(text.log.riderFalls, { rider: monsterDef({ type: sp.fell }).name, mount: monsterDef({ type: sp.survivor }).name });
@@ -680,6 +739,8 @@ export function createGame(data) {
     state.routs = [];
     beats.announceMoves();
     EventBus.emit('state:changed', state);
+    const levelUp = pendingOffer(state, prog);
+    if (levelUp) EventBus.emit('levelup:offer', levelUp);
     const finish = [];
     if (state.dead) finish.push(['player:died', { floor: state.run.floor, killer: state.killer, ...shareInfo() }]);
     else if (state.won && !state.wonAnnounced) {

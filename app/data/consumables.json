@@ -49,7 +49,9 @@
       "ringIntensity": 0.5,
       "turns": 2
     },
-    "_note": "Drinking sets you alight. Thrown: full flame on the target tile, half flame on the 8 around it, for 2 turns; flammable tiles there catch fire normally."
+    "_note": "Drinking sets you alight. Thrown: full flame on the target tile, half flame on the 8 around it, for 2 turns; flammable tiles there catch fire normally.",
+    "drinkHarmful": true,
+    "_alchemyNote": "drinkHarmful: Alchemist makes drinking it end sooner instead of last longer."
   },
   {
     "id": "potion-dark-vision",

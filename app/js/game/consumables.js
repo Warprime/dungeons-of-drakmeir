@@ -2,10 +2,10 @@
 // ctx: { state, data, catalog, text, log, refreshStats, applyElement, killMonster, damagePlayer,
 //        monsterDef, eqConfig }
 
-import { itemName, isUnknown } from './items.js?v=0.11.0';
-import { trace } from './projectiles.js?v=0.11.0';
-import { monsterAt } from './creatures.js?v=0.11.0';
-import { getCell, key, DIRS_8 } from './grid.js?v=0.11.0';
+import { itemName, isUnknown } from './items.js?v=0.12.0';
+import { trace } from './projectiles.js?v=0.12.0';
+import { monsterAt } from './creatures.js?v=0.12.0';
+import { getCell, key, DIRS_8 } from './grid.js?v=0.12.0';
 
 const isUndead = (def) => def.family === 'undead';
 
@@ -22,6 +22,20 @@ function identify(ctx, item) {
   log(text.log.identified, { item: catalog.get(item.id).name });
 }
 
+// Alchemist perk: potions work better on you. Helpful drinks heal more and last longer;
+// a harmful one (drinking Flame) ends sooner; thrown potions hurt more and last longer.
+function alchemy(p, effect, mode) {
+  const b = p.potionBonus ?? 0;
+  if (!b) return effect;
+  const up = (n) => Math.round(n * (1 + b));
+  const out = { ...effect };
+  if (mode === 'harmful') { if (out.turns) out.turns = Math.max(1, Math.round(out.turns * (1 - b))); return out; }
+  if (mode === 'drink' && out.heal) out.heal = up(out.heal);
+  if (mode === 'throw' && out.undeadDamage) out.undeadDamage = up(out.undeadDamage);
+  if (out.turns) out.turns = up(out.turns);
+  return out;
+}
+
 export function drink(ctx, uid) {
   const { state, catalog, log, text } = ctx;
   const item = state.player.pack.find((i) => i.uid === uid);
@@ -32,7 +46,7 @@ export function drink(ctx, uid) {
   identify(ctx, item);
 
   const p = state.player;
-  const d = def.drink;
+  const d = alchemy(p, def.drink, def.drinkHarmful ? 'harmful' : 'drink');
   if (d.heal) {
     const before = p.hp;
     p.hp = Math.min(p.maxHp, p.hp + d.heal);
@@ -64,7 +78,7 @@ export function throwItem(ctx, uid, x, y) {
   log(text.log.shatter);
 
   const [ix, iy] = shot.impact;
-  const t = def.throw;
+  const t = alchemy(state.player, def.throw, 'throw');
   const target = monsterAt(state, ix, iy);
   if (target) target.aware = true;
 
@@ -161,7 +175,7 @@ export function tickPlayerConditions(ctx) {
       delete c.burning; // water puts you out
     } else {
       log(text.log.youBurn, { damage: c.burning.perTurn });
-      ctx.damagePlayer(c.burning.perTurn, text.death.fire);
+      ctx.damagePlayer(c.burning.perTurn, text.death.fire, 'fire');
       if (--c.burning.turns <= 0) delete c.burning;
     }
   }
