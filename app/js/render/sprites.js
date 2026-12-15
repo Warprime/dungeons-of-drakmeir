@@ -98,12 +98,12 @@ export function createSprites(spriteData, onLoad) {
       return type;
     },
     // Per-look placement (sprites.json actorFit, set in tools/sprite-picker.html): size and shadow
-    // multiply, lift and shift are in tiles. Each value is the look's own, else its base monster's.
+    // multiply; lift (the creature only), shadowLift and shift are in tiles. Each value is the look's own, else its base monster's.
     fitOf(look) {
       const f = spriteData?.actorFit ?? {};
       const own = f[look] ?? {}; const base = f[look.split('.')[0]] ?? {};
       const pick = (k, d) => own[k] ?? base[k] ?? d;
-      return { size: pick('size', 1), lift: pick('lift', 0), shadow: pick('shadow', 1), shift: pick('shift', 0) };
+      return { size: pick('size', 1), lift: pick('lift', 0), shadow: pick('shadow', 1), shadowLift: pick('shadowLift', 0), shift: pick('shift', 0) };
     },
     terrain(cell, x, y) { const ref = pickVariant(spriteData?.terrain?.[cell], x, y); return ref ? source(ref) : null; },
     at: source, // { sheet, col, row } -> source rectangle, or null until that sheet has loaded

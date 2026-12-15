@@ -490,14 +490,16 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       // shadow placed relative to the feet. Each image's own feet line and body middle
       // (actors[id].feet / .mid, measured by tools/pack_sprites.py) land there, so empty space under
       // the feet doesn't float and art leaning to one side still stands over its square. Each look's
-      // own size, lift, shadow and shift come from sprites.json actorFit (tools/sprite-picker.html).
+      // own size, lift (the creature only), shadow, shadowLift and shift come from sprites.json actorFit
+      // (tools/sprite-picker.html).
       const look2 = spriteData.actorLook ?? {};
       const fit = sprites.fitOf(spriteId);
       const grow = fit.size;
       const size = tile * (look2.scale ?? 1) * grow;
       const left = camera.originX + dx * tile;
       const top = camera.originY + dy * tile;
-      const feetY = top + tile * ((look2.feetAt ?? 1) - fit.lift);
+      const groundY = top + tile * (look2.feetAt ?? 1); // where the feet stand
+      const feetY = groundY - tile * fit.lift; // lift raises only the creature (a bat flies over its shadow)
       const midX = left + tile * (0.5 + fit.shift);
       const sh = look2.shadow;
       if (sh) {
@@ -506,7 +508,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
         ctx.fillStyle = '#000';
         ctx.beginPath();
         const shGrow = grow * fit.shadow;
-        ctx.ellipse(midX, feetY - tile * (sh.aboveFeet ?? 0) * grow, tile * sh.width * shGrow / 2, tile * sh.height * shGrow / 2, 0, 0, Math.PI * 2);
+        ctx.ellipse(midX, groundY - tile * ((sh.aboveFeet ?? 0) * grow + fit.shadowLift), tile * sh.width * shGrow / 2, tile * sh.height * shGrow / 2, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }

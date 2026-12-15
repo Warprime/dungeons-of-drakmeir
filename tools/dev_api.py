@@ -2,7 +2,7 @@
 
 GET  /dev/library.json  every image the picker can assign: art/library/** and art/sprites/{monsters,heroes}
                         (each marked hidden if it's in art/library/hidden.txt)
-POST /dev/save          {"assign": {look: image}, "fits": {look: {size, lift, shadow, shift}}} -> writes
+POST /dev/save          {"assign": {look: image}, "fits": {look: {size, lift, shadow, shadowLift, shift}}} -> writes
                         art/sprites/assign.txt and sprites.json actorFit, then runs tools/pack_sprites.py.
 POST /dev/hide          {"image": name, "hidden": bool} -> adds it to / takes it off art/library/hidden.txt.
 POST /dev/import        runs tools/import_library.py --sync (Eric's Sprites folder -> art/library).
@@ -29,9 +29,10 @@ HEADER = """# Which image a game thing uses, when its file name isn't the game's
 
 
 # Each fit setting: (lowest, highest, default). size and shadow multiply; lift and shift are in tiles.
-FIT = {"size": (0.2, 4, 1), "lift": (-1, 1, 0), "shadow": (0, 3, 1), "shift": (-1, 1, 0)}
-FIT_NOTE = ("Per-look placement, set in tools/sprite-picker.html: size (x actorLook.scale), lift (tiles the feet are raised; "
-            "negative lowers), shadow (x the shadow's size), shift (tiles to the right; negative left). A special look uses "
+FIT = {"size": (0.2, 4, 1), "lift": (-1, 1, 0), "shadow": (0, 3, 1), "shadowLift": (-1, 1, 0), "shift": (-1, 1, 0)}
+FIT_NOTE = ("Per-look placement, set in tools/sprite-picker.html: size (x actorLook.scale), lift (tiles the creature is raised, "
+            "its shadow staying on the ground: a bat flies; negative lowers), shadow (x the shadow's size), shadowLift (tiles "
+            "the shadow is raised), shift (tiles to the right; negative left). A special look uses "
             "its monster's value for anything it doesn't set.")
 
 

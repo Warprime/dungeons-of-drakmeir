@@ -5,7 +5,7 @@
 <title>Drakmeir — Sprite Picker</title>
 <!-- Dev tool (never shipped). Open through tools/serve.py: http://localhost:8000/tools/sprite-picker.html
      Pick which image each creature (and its special looks) uses, and how it stands on its square
-     (size, height, shadow, left/right). Save writes art/sprites/assign.txt and sprites.json actorFit,
+     (size, height, shadow, shadow height, left/right). Save writes art/sprites/assign.txt and sprites.json actorFit,
      then repacks the sheets. Update library re-reads Eric's Sprites folder; Hide tucks a picture away
      (tools/dev_api.py). -->
 <style>
@@ -97,8 +97,9 @@ const imgCache = new Map(); // image name -> { img, feet, mid }
 // The placement settings (sprites.json actorFit): [label, lowest, highest, step, default, hint].
 const FIT = {
   size: ['Size', 0.3, 3, 0.05, 1, 'How big it is drawn.'],
-  lift: ['Height', -0.5, 0.5, 0.01, 0, 'Raise (or lower) it so its feet touch the ground.'],
+  lift: ['Height', -0.5, 1, 0.01, 0, 'Raise (or lower) the creature. Its shadow stays on the ground, so a bat can fly above it.'],
   shadow: ['Shadow', 0, 2, 0.05, 1, 'Shadow size (it also grows with Size).'],
+  shadowLift: ['Shadow height', -0.5, 0.5, 0.01, 0, 'Move just the shadow up or down.'],
   shift: ['Left/right', -0.5, 0.5, 0.01, 0, 'Nudge it sideways (it is already centred on its body).'],
 };
 
@@ -181,7 +182,7 @@ function shownImage(look) { return ownImage(look) ?? (look.includes('.') ? ownIm
 // A look's setting: its own, else its monster's, else the default.
 const fitOf = (look, k) => fits[look]?.[k] ?? fits[baseOf(look)]?.[k] ?? FIT[k][4];
 const sizeOf = (look) => fitOf(look, 'size');
-const tweaked = (look) => ['lift', 'shadow', 'shift'].some((k) => fits[look]?.[k] != null && fits[look][k] !== FIT[k][4]);
+const tweaked = (look) => ['lift', 'shadow', 'shadowLift', 'shift'].some((k) => fits[look]?.[k] != null && fits[look][k] !== FIT[k][4]);
 const greyed = (look) => look.endsWith('.risen') && !ownImage(look);
 
 function lookRow(look) {
@@ -283,13 +284,14 @@ async function drawPreview(canvas) {
     const im = await loadImg(entry); const { feet, mid } = imgCache.get(entry.image);
     // The same placement as the game (renderer.js drawLit).
     const grow = fitOf(lk, 'size'); const size = T * (look.scale ?? 1) * grow;
-    const feetY = top + T * ((look.feetAt ?? 1) - fitOf(lk, 'lift'));
+    const groundY = top + T * (look.feetAt ?? 1);
+    const feetY = groundY - T * fitOf(lk, 'lift'); // Height moves only the creature
     const midX = left + T * (0.5 + fitOf(lk, 'shift'));
     const sh = look.shadow;
     if (sh) {
       const shGrow = grow * fitOf(lk, 'shadow');
       g.save(); g.globalAlpha = sh.alpha; g.fillStyle = '#000'; g.beginPath();
-      g.ellipse(midX, feetY - T * (sh.aboveFeet ?? 0) * grow, T * sh.width * shGrow / 2, T * sh.height * shGrow / 2, 0, 0, Math.PI * 2);
+      g.ellipse(midX, groundY - T * ((sh.aboveFeet ?? 0) * grow + fitOf(lk, 'shadowLift')), T * sh.width * shGrow / 2, T * sh.height * shGrow / 2, 0, 0, Math.PI * 2);
       g.fill(); g.restore();
     }
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
