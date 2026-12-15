@@ -3,8 +3,8 @@
 // so every log line, attack and behaviour check picks up the boosted stats and the new name.
 // All rolls use the seeded promotion stream: same seed, same champions, same boss name.
 
-import { generateName, titleFor } from './names.js?v=0.18.21';
-import { format, markProper } from '../util/format.js?v=0.18.21';
+import { generateName, titleFor } from './names.js?v=0.18.22';
+import { format, markProper } from '../util/format.js?v=0.18.22';
 
 const scale = (n, mult) => Math.max(1, Math.round(n * mult));
 
@@ -63,11 +63,22 @@ function derive(ctx, base, tier, traits) {
   return d;
 }
 
+// Depth bonus (promotions.json depth): deeper champions, uniques and bosses are stronger. It is added
+// to the tier's health and damage multipliers (x1.8 -> x2.8 at +1.0), not multiplied on top of them, and
+// it never adds traits, so it can't stack into something unbeatable.
+export function depthBonus(promotions, tierId, floor) {
+  const d = promotions.depth;
+  if (!d || !(d.tiers ?? []).includes(tierId)) return 0;
+  return Math.min(d.maxBonus ?? Infinity, Math.max(0, (floor ?? 1) - d.fromFloor) * d.perFloor);
+}
+
 // ctx: { monsters, names, promotions, factions }
-// fixedTrait: a role's trait (camp Shaman) instead of rolled ones.
-export function promote(ctx, m, base, tierId, rng, fixedTrait = null) {
-  const tier = ctx.promotions.tiers[tierId];
-  if (!tier) return;
+// fixedTrait: a role's trait (camp Shaman) instead of rolled ones. floor: for the depth bonus.
+export function promote(ctx, m, base, tierId, rng, fixedTrait = null, floor = 1) {
+  const bonus = depthBonus(ctx.promotions, tierId, floor);
+  const tierData = ctx.promotions.tiers[tierId];
+  if (!tierData) return;
+  const tier = bonus ? { ...tierData, hpMult: (tierData.hpMult ?? 1) + bonus, damageMult: (tierData.damageMult ?? 1) + bonus } : tierData;
   const fixed = fixedTrait && ctx.promotions.traits[fixedTrait];
   const traits = fixed ? [pickVariant(rng, [fixedTrait, fixed])] : rollTraits(ctx, rng, base, tier, tierId);
   const d = derive(ctx, base, tier, traits);
@@ -89,7 +100,7 @@ export function promote(ctx, m, base, tierId, rng, fixedTrait = null) {
 export function promoteFloor(ctx, dungeon, monsters, rng, floor) {
   const defOf = (m) => ctx.monsters.find((d) => d.id === m.type);
   // Bosses with boss-only stats (bosses.json bossBase) promote from those; lore.js does the same.
-  for (const m of monsters) if (m.boss) promote(ctx, m, m.bossBase ? { ...defOf(m), ...m.bossBase } : defOf(m), m.promoteTo ?? 'boss', rng, m.bossTrait ?? null);
+  for (const m of monsters) if (m.boss) promote(ctx, m, m.bossBase ? { ...defOf(m), ...m.bossBase } : defOf(m), m.promoteTo ?? 'boss', rng, m.bossTrait ?? null, floor);
   for (const m of monsters) if (m.roleTrait) promote(ctx, m, defOf(m), 'role', rng, m.roleTrait); // camp Shamans
   // Depth variants (monsters.json depthMods): deeper Mimics are Armored, Spider, Venomous or Hungry.
   for (const m of monsters) {
@@ -111,12 +122,12 @@ export function promoteFloor(ctx, dungeon, monsters, rng, floor) {
     for (let i = 0; i < (u.maxPerFloor ?? 1) && eligible.length; i++) {
       if (!rng.chance(u.chancePerFloor)) continue;
       const m = eligible.splice(Math.floor(rng.next() * eligible.length), 1)[0];
-      promote(ctx, m, defOf(m), 'unique', rng);
+      promote(ctx, m, defOf(m), 'unique', rng, null, floor);
     }
   }
   const c = rules.champion;
   if (c && floor >= (c.minFloor ?? 1)) {
-    for (const m of eligible) if (rng.chance(c.chance)) promote(ctx, m, defOf(m), 'champion', rng);
+    for (const m of eligible) if (rng.chance(c.chance)) promote(ctx, m, defOf(m), 'champion', rng, null, floor);
   }
 }
 

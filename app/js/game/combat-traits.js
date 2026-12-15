@@ -3,13 +3,13 @@
 //   dagger: sneak attack ×3 on unaware targets · blunt: tactical knockback + ×2 vs bone
 // An off-hand weapon adds its family's trait, but damage and material bonus come from the main hand.
 
-import { getCell, key } from './grid.js?v=0.18.21';
-import { rollDamage, applyArmor } from './combat.js?v=0.18.21';
-import { canEnter } from './movement.js?v=0.18.21';
-import { monsterAt, distanceTo } from './creatures.js?v=0.18.21';
-import { sneakMultiplier } from './stealth.js?v=0.18.21';
-import { breakLoot } from './camp-loot.js?v=0.18.21';
-import { alert } from './traps.js?v=0.18.21';
+import { getCell, key } from './grid.js?v=0.18.22';
+import { rollDamage, applyArmor } from './combat.js?v=0.18.22';
+import { canEnter } from './movement.js?v=0.18.22';
+import { monsterAt, distanceTo } from './creatures.js?v=0.18.22';
+import { sneakMultiplier } from './stealth.js?v=0.18.22';
+import { breakLoot } from './camp-loot.js?v=0.18.22';
+import { alert } from './traps.js?v=0.18.22';
 
 const sign = (n) => Math.sign(n);
 

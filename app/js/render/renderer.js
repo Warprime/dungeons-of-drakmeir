@@ -1,12 +1,12 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.21';
-import { getSettings } from '../core/settings.js?v=0.18.21';
-import { getCell, key } from '../game/grid.js?v=0.18.21';
-import { createSprites } from './sprites.js?v=0.18.21';
-import { createWalls } from './walls.js?v=0.18.21';
-import { createHeard } from './heard.js?v=0.18.21';
+import { EventBus } from '../core/event-bus.js?v=0.18.22';
+import { getSettings } from '../core/settings.js?v=0.18.22';
+import { getCell, key } from '../game/grid.js?v=0.18.22';
+import { createSprites } from './sprites.js?v=0.18.22';
+import { createWalls } from './walls.js?v=0.18.22';
+import { createHeard } from './heard.js?v=0.18.22';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0) {
@@ -607,16 +607,14 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
 
   // A flat picture on a square (gold, a Mimic's chest), shaded like terrain: dark when remembered,
   // brightening with the light. Returns false without a picture (draw the glyph instead).
+  // Only the picture's own pixels are darkened (a scratch canvas), not the floor around it: a plain
+  // black square over the tile showed as a dark box round the gold.
   function drawFlat(spr, x, y, visible) {
     if (!spr) return false;
     const px = camera.originX + x * tile;
     const py = camera.originY + y * tile;
-    sprites.drawTile(ctx, spr, px, py, tile, dpr);
     const light = visible ? Math.max(brightness(x, y), darkSightAt(x, y)) : 0;
-    ctx.globalAlpha = sprites.memoryDarkness * (visible ? 1 - light : 1);
-    ctx.fillStyle = '#000';
-    ctx.fillRect(px, py, tile, tile);
-    ctx.globalAlpha = 1;
+    sprites.drawShaded(ctx, spr, px, py, tile, tile, 1 - sprites.memoryDarkness * (1 - light), null, 0, dpr);
     return true;
   }
   const goldSprite = (g) => (spritesOn() && g.gold ? sprites.item(`gold-${g.look ?? 'pile'}`) : null);

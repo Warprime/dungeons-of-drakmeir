@@ -1,5 +1,16 @@
 {
   "_note": "Promoted monsters (docs/creatures.md §3d): any monster can become a champion, unique or boss. A tier multiplies its stats and gives it random traits; uniques and bosses get a generated name (names.json). All rolls use the seeded promotion stream, so a daily seed gives everyone the same ones. Values are Claude's starting point (Eric delegated numbers). Trait fields: requires / excludesIf (monster data fields), factions (only these factions), notMonsters (never these monsters), tiers (only these promotion tiers), roleOnly (never rolled; given by a home role, e.g. camp Shamans), variants (one picked per monster, each with its own adjective and set), nameFormat ('{monster} {adjective}' for 'Goblin Firecaller').",
+  "depth": {
+    "tiers": [
+      "champion",
+      "unique",
+      "boss"
+    ],
+    "fromFloor": 3,
+    "perFloor": 0.2,
+    "maxBonus": 1.0,
+    "_note": "Deeper promoted monsters are stronger (Eric 2026-12-15): +perFloor for each floor below fromFloor, added to the tier's hpMult and damageMult (boss x1.8 health -> x2.8 on floor 8), up to maxBonus. Added, not multiplied, and never more traits, so it can't stack out of hand (promotion.js depthBonus)."
+  },
   "tiers": {
     "champion": {
       "label": "Champion",
@@ -121,9 +132,11 @@
     "life-drain": {
       "name": "Draining",
       "adjective": "Draining",
-      "description": "Draining: heals half the damage it deals.",
+      "description": "Draining: heals 2 HP with each hit that draws blood.",
       "set": {
-        "lifeDrain": 0.5
+        "lifeDrain": {
+          "heal": 2
+        }
       },
       "excludesIf": [
         "regeneration"
@@ -387,10 +400,12 @@
     "mimic-hungry": {
       "name": "Draining",
       "adjective": "Draining",
-      "description": "Draining: heals half the damage it deals.",
+      "description": "Draining: heals 2 HP with each hit that draws blood.",
       "roleOnly": true,
       "set": {
-        "lifeDrain": 0.5
+        "lifeDrain": {
+          "heal": 2
+        }
       }
     }
   },

@@ -4,9 +4,9 @@
 // instead, or lying somewhere on the floor. A carrier drops its key when it dies, however it dies
 // (creatures.js removeDead queues it in state.keyDrops). Settings: treasure.json keys, keyCarriers.
 
-import { chestType } from './treasure.js?v=0.18.21';
-import { promote } from './promotion.js?v=0.18.21';
-import { getCell, key } from './grid.js?v=0.18.21';
+import { chestType } from './treasure.js?v=0.18.22';
+import { promote } from './promotion.js?v=0.18.22';
+import { getCell, key } from './grid.js?v=0.18.22';
 
 // After the floor's monsters are promoted. ctx: { state, data, promoCtx, monsterDef }; rng: the floor's own.
 export function placeKeys(ctx, rng, floor) {
@@ -15,7 +15,7 @@ export function placeKeys(ctx, rng, floor) {
   for (const chest of state.chests ?? []) {
     const lock = chestType(data, chest.type)?.lock;
     if (!lock || lock.carriedBy === 'boss') continue; // the Gold Key: the boss carries it
-    const carrier = floor >= (rules.fromFloor ?? 2) ? pickCarrier(ctx, rng, rules) : null;
+    const carrier = floor >= (rules.fromFloor ?? 2) ? pickCarrier(ctx, rng, rules, floor) : null;
     if (carrier) { carrier.keyItem = lock.key; continue; }
     hideKey(state, data, rng, chest, lock.key);
   }
@@ -26,7 +26,7 @@ export function placeKeys(ctx, rng, floor) {
 }
 
 // A Unique or Champion without a key; else a monster made a Champion for it.
-function pickCarrier(ctx, rng, rules) {
+function pickCarrier(ctx, rng, rules, floor) {
   const { state, data, promoCtx, monsterDef } = ctx;
   const free = (m) => m.hp > 0 && !m.boss && !m.disguised && !m.keyItem && !m.risen;
   const promoted = state.monsters.filter((m) => free(m) && rules.tiers.includes(m.promo?.tier));
@@ -37,7 +37,7 @@ function pickCarrier(ctx, rng, rules) {
     && !exclude.includes(m.type) && !excludeSizes.includes(monsterDef(m).sizeClass));
   if (!plain.length) return null;
   const m = rng.pick(plain);
-  promote(promoCtx, m, monsterDef(m), rules.promoteTo, rng);
+  promote(promoCtx, m, monsterDef(m), rules.promoteTo, rng, null, floor);
   return m;
 }
 

@@ -144,7 +144,10 @@
       }
     },
     "monstrous-gloomcrawler": {
-      "size": [2, 2],
+      "size": [
+        2,
+        2
+      ],
       "_sizeNote": "Eric 2026-12-15: this boss is 2×2 (only the boss; its base monster stays 1 square). It can't follow you through 1-square gaps.",
       "monster": "gloomcrawler",
       "kind": "brute",
@@ -293,7 +296,8 @@
                 1
               ],
               "far": true,
-              "_note": "far: at the back of the camp, away from the fire."
+              "_note": "far: at the back of the camp, away from the fire.",
+              "always": true
             }
           ],
           "roles": [
@@ -338,6 +342,17 @@
               }
             ]
           },
+          "sizeByFloor": [
+            [
+              3,
+              0.5
+            ],
+            [
+              5,
+              1
+            ]
+          ],
+          "_sizeNote": "Eric 2026-12-15: half the court on floor 3, all of it from floor 5 (floor 4: three quarters). Each member's count is scaled (2.5 goblins: 2 or 3); 'always' members (the Drummer) always come.",
           "_note": "The Warlord's war camp (floor-court.js): a campfire in the middle, a banner, chests, and his court on his side. props: camp clutter (Eric's goblin camp items), placed by floor-props.js."
         },
         "_note": "A big goblin war camp around the Warlord."
@@ -378,7 +393,10 @@
       "deathText": "With the Warlord dead, his goblins scatter!"
     },
     "brood-mother": {
-      "size": [2, 2],
+      "size": [
+        2,
+        2
+      ],
       "_sizeNote": "Eric 2026-12-15: this boss is 2×2 (only the boss; its base monster stays 1 square). It can't follow you through 1-square gaps.",
       "monster": "giant-spider",
       "kind": "court",

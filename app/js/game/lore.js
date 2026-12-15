@@ -8,10 +8,10 @@
 //   {var}         a value fixed for the whole tale: {dungeon} {Dungeon} {town} {kingdom} {war} {boss} {bossTitle} {he} {him} {his}
 //   @name         a fresh villager's name (Eric's Human names);  @place  a fresh place name
 
-import { createRng, hashString } from '../core/rng.js?v=0.18.21';
-import { generateName } from './names.js?v=0.18.21';
-import { promote } from './promotion.js?v=0.18.21';
-import { waterStyle } from './water-plan.js?v=0.18.21';
+import { createRng, hashString } from '../core/rng.js?v=0.18.22';
+import { generateName } from './names.js?v=0.18.22';
+import { promote } from './promotion.js?v=0.18.22';
+import { waterStyle } from './water-plan.js?v=0.18.22';
 
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
@@ -44,7 +44,7 @@ function foretellBoss(ctx, dungeon, seed, totalFloors) {
   const own = ctx.monsters.find((m) => m.id === setup.monster);
   const def = setup.bossBase ? { ...own, ...setup.bossBase } : own; // boss-only stats (bosses.json)
   const dummy = { type: def.id, x: 0, y: 0, boss: true };
-  promote(ctx, dummy, def, setup.tier ?? 'boss', createRng(hashString(`${seed}:promote:${totalFloors}`)));
+  promote(ctx, dummy, def, setup.tier ?? 'boss', createRng(hashString(`${seed}:promote:${totalFloors}`)), setup.bossTrait ?? null, totalFloors);
   return { def, name: dummy.promo?.name ?? def.name, title: dummy.promo?.title ?? def.name };
 }
 

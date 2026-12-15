@@ -3,16 +3,16 @@
 // Split out of game.js (v0.16.0). game.js passes its helpers in; state and vision change every
 // floor, so they are fetched fresh each turn.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.21';
-import { getCell, setCell, key, chebyshev } from './grid.js?v=0.18.21';
-import { line } from './projectiles.js?v=0.18.21';
-import { isVisible, removeDead, monsterAt } from './creatures.js?v=0.18.21';
-import { makeMonster } from './floor-monsters.js?v=0.18.21';
-import { knowsTraps } from './traps.js?v=0.18.21';
-import { runMonsterTurn } from './monster-ai.js?v=0.18.21';
-import { rollDamage, applyArmor } from './combat.js?v=0.18.21';
-import { canEnter, depthAt } from './movement.js?v=0.18.21';
-import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.18.21';
+import { EventBus } from '../core/event-bus.js?v=0.18.22';
+import { getCell, setCell, key, chebyshev } from './grid.js?v=0.18.22';
+import { line } from './projectiles.js?v=0.18.22';
+import { isVisible, removeDead, monsterAt } from './creatures.js?v=0.18.22';
+import { makeMonster } from './floor-monsters.js?v=0.18.22';
+import { knowsTraps } from './traps.js?v=0.18.22';
+import { runMonsterTurn } from './monster-ai.js?v=0.18.22';
+import { rollDamage, applyArmor } from './combat.js?v=0.18.22';
+import { canEnter, depthAt } from './movement.js?v=0.18.22';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.18.22';
 
 export function createMonsterTurns(deps) {
   const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer } = deps;
@@ -20,10 +20,12 @@ export function createMonsterTurns(deps) {
   let state;
   let vision;
 
-  // Life Drain trait: heals part of the damage it deals.
+  // Draining trait (lifeDrain: { heal }): heals a set amount for each hit that hurts you,
+  // never more than the hit did.
   function drainLife(monster, def, dealt) {
     if (!def.lifeDrain || dealt <= 0 || monster.hp >= monster.maxHp) return;
-    const amount = Math.min(monster.maxHp - monster.hp, Math.max(1, Math.round(dealt * def.lifeDrain)));
+    const amount = Math.min(monster.maxHp - monster.hp, dealt, def.lifeDrain.heal ?? 0);
+    if (amount <= 0) return;
     monster.hp += amount;
     if (isVisible(state, monster)) log(text.log.lifeDrain, { monster: def.name, amount });
   }

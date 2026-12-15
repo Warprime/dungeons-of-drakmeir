@@ -3,19 +3,19 @@
 // calls these, so players never see them. They change the run freely (a run touched by them
 // can't be replayed from its commands).
 
-import { EventBus } from '../core/event-bus.js?v=0.18.21';
-import { createRng, hashString } from '../core/rng.js?v=0.18.21';
-import { getCell, key } from './grid.js?v=0.18.21';
-import { makeMonster } from './floor-monsters.js?v=0.18.21';
-import { promote } from './promotion.js?v=0.18.21';
-import { pickBoss } from './boss-plan.js?v=0.18.21';
-import { newItem } from './items.js?v=0.18.21';
-import { slotsFor } from './equipment.js?v=0.18.21';
-import { equipItem } from './player-actions.js?v=0.18.21';
-import { xpToReach, maxHpFor } from './progression.js?v=0.18.21';
-import { knowsTraps } from './traps.js?v=0.18.21';
-import { monsterAt } from './creatures.js?v=0.18.21';
-import { disguiseAsChest } from './treasure.js?v=0.18.21';
+import { EventBus } from '../core/event-bus.js?v=0.18.22';
+import { createRng, hashString } from '../core/rng.js?v=0.18.22';
+import { getCell, key } from './grid.js?v=0.18.22';
+import { makeMonster } from './floor-monsters.js?v=0.18.22';
+import { promote } from './promotion.js?v=0.18.22';
+import { pickBoss } from './boss-plan.js?v=0.18.22';
+import { newItem } from './items.js?v=0.18.22';
+import { slotsFor } from './equipment.js?v=0.18.22';
+import { equipItem } from './player-actions.js?v=0.18.22';
+import { xpToReach, maxHpFor } from './progression.js?v=0.18.22';
+import { knowsTraps } from './traps.js?v=0.18.22';
+import { monsterAt } from './creatures.js?v=0.18.22';
+import { disguiseAsChest } from './treasure.js?v=0.18.22';
 
 // g: { data, baseDungeon, catalog, factory, eqConfig, promoCtx, getState, enterFloor, refreshStats,
 //      updateVisibility, monsterDef, fillQuiver, ctx }
@@ -102,7 +102,7 @@ export function createDevTools(g) {
       if (!spot) return null;
       const m = makeMonster(def, `dev-${++spawned}`, spot[0], spot[1], data.config.monsterHabitats.default);
       const tier = opts.tier || (opts.trait ? 'champion' : null);
-      if (tier) promote(g.promoCtx, m, def, tier, createRng(hashString(`dev:${spawned}:${type}`)), opts.trait || null);
+      if (tier) promote(g.promoCtx, m, def, tier, createRng(hashString(`dev:${spawned}:${type}`)), opts.trait || null, state.run.floor);
       if (opts.asleep) m.asleep = true;
       if (def.disguise) disguiseAsChest(createRng(hashString(`dev:${spawned}:chest`)), data, m, g.getState().run.floor); // as in the game: a chest from this floor
       m.knowsTraps = knowsTraps(data, g.monsterDef(m));

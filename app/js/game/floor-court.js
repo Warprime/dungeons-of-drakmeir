@@ -5,12 +5,26 @@
 // there). The boss leads them: his 'group' (bosses.json bossBase) recruits them on his first turn.
 // Settings: bosses.json lair.court.
 
-import { getCell, setCell, chebyshev } from './grid.js?v=0.18.21';
-import { makeMonster } from './floor-monsters.js?v=0.18.21';
-import { makeChest } from './floor-chests.js?v=0.18.21';
-import { placeProps } from './floor-props.js?v=0.18.21';
+import { getCell, setCell, chebyshev } from './grid.js?v=0.18.22';
+import { makeMonster } from './floor-monsters.js?v=0.18.22';
+import { makeChest } from './floor-chests.js?v=0.18.22';
+import { placeProps } from './floor-props.js?v=0.18.22';
 
 // lair: { room, boss } from buildLair. Returns { monsters, chests }.
+// How much of a court turns up on this floor (bosses.json court.sizeByFloor: [[floor, share], ...],
+// straight lines between the points; before the first and after the last, their share).
+// No list: the whole court.
+function courtShare(points, floor) {
+  if (!points?.length) return 1;
+  if (floor <= points[0][0]) return points[0][1];
+  for (let i = 1; i < points.length; i++) {
+    const [f1, s1] = points[i];
+    const [f0, s0] = points[i - 1];
+    if (floor <= f1) return s0 + ((s1 - s0) * (floor - f0)) / (f1 - f0);
+  }
+  return points[points.length - 1][1];
+}
+
 export function placeCourt(data, rng, grid, lair) {
   const court = data.dungeon.boss?.lair?.court;
   const out = { monsters: [], chests: [] };
@@ -55,11 +69,14 @@ export function placeCourt(data, rng, grid, lair) {
   const home = { id: 'court', name: court.name, x: cx, y: cy, radius: court.radius, regroupTurns: court.regroupTurns };
   boss.side = court.side;
   let n = 0;
+  const share = courtShare(court.sizeByFloor, floor);
   for (const member of court.members) {
     if ((member.minFloor ?? 1) > floor || (member.chance != null && !rng.chance(member.chance))) continue;
     const def = data.monsters.find((d) => d.id === member.id);
     if (!def) continue;
-    for (let k = rng.range(member.count); k > 0; k--) {
+    const rolled = rng.range(member.count);
+    const count = member.always || share >= 1 ? rolled : Math.floor(rolled * share + rng.next()); // 2.5 -> 2 or 3
+    for (let k = count; k > 0; k--) {
       // far: at the back of the camp (the Drummer), else near the fire.
       const tiles = member.far ? free().filter(([x, y]) => chebyshev(x, y, cx, cy) >= 3).reverse() : free();
       if (!tiles.length) break;

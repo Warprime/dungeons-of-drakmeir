@@ -1,8 +1,8 @@
 """Builds the monster behaviour workbook (dist/drakmeir-monster-behaviour.xlsx) from the game data,
 so the design sheet always matches what the game actually does.
 
-Tabs: Read me · Stances · Factions · Monsters · Food · Rules
-Source: app/data/factions.json, monsters.json, visuals.json, config.json, the dungeon file.
+Tabs: Read me · Stances · Factions · Monsters · Upgrades · Food · Rules
+Source: app/data/factions.json, monsters.json, promotions.json, bosses.json, visuals.json, config.json, the dungeon file.
 
 Usage:  python3 tools/export_behaviour.py
 """
@@ -18,12 +18,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "app", "data")
 OUT = os.path.join(ROOT, "dist", "drakmeir-monster-behaviour.xlsx")
 
-load = lambda name: json.load(open(os.path.join(DATA, name)))
+load = lambda name: json.load(open(os.path.join(DATA, name), encoding="utf-8"))
 monsters = load("monsters.json")
 factions = load("factions.json")
 visuals = load("visuals.json")
 config = load("config.json")
 dungeon = load("dungeons/black-warren.json")
+promotions = load("promotions.json")
+bosses = load("bosses.json")
 everyone = monsters
 names = {m["id"]: m["name"] for m in everyone}
 
@@ -173,6 +175,57 @@ def factions_tab(ws):
                                         for k in rows_keys)])
 
 
+def upgrades_tab(ws):
+    """Champions, uniques and bosses: the tiers (promotions.json) and the traits they roll."""
+    tiers = [(k, t) for k, t in promotions["tiers"].items() if k not in ("role", "mod")]
+    rows = [[t["label"], f"x{t.get('hpMult', 1)}", f"x{t.get('damageMult', 1)}", f"+{t.get('armorBonus', 0)}", t.get("traits", 0),
+             "yes" if t.get("named") else "",
+             ", ".join(promotions["traits"].get(x, {}).get("name", x) for x in t.get("excludeTraits", []))] for k, t in tiers]
+    table(ws, ["Tier", "Health", "Damage", "Armor", "Random traits", "Named", "Never rolls"], rows, [14, 10, 10, 10, 14, 10, 24])
+    pr = dungeon.get("promotions", {})
+    ch, un = pr.get("champion", {}), pr.get("unique", {})
+    ws.append([])
+    ws.append([f"How often ({dungeon.get('name', 'Black Warren')}): each monster {round(ch.get('chance', 0) * 100)}% to be a Champion "
+               f"(floor {ch.get('minFloor', 1)}+); each floor {round(un.get('chancePerFloor', 0) * 100)}% for one Unique "
+               f"(floor {un.get('minFloor', 1)}+). Never: " + ", ".join(pr.get("exclude", []) + [f"{s} monsters" for s in pr.get("excludeSizes", [])]) + "."])
+    ws.append(["Every boss is its monster at the Boss tier, plus one random trait (some bosses have a fixed one: see below)."])
+    d = promotions.get("depth")
+    if d:
+        ws.append([f"Depth bonus ({', '.join(d['tiers'])}): +{d['perFloor']} for each floor below floor {d['fromFloor']}, up to +{d['maxBonus']}, "
+                   f"added to the tier's Health and Damage multipliers (a Boss's x1.8 health is x{round(1.8 + d['maxBonus'], 2)} at the cap). "
+                   "It adds no traits."])
+    ws.append([])
+    start = ws.max_row + 1
+    ws.append(["Trait", "Adjective", "What it does", "Only on", "Never on"])
+    for c in ws[start]:
+        c.font, c.fill, c.alignment = HEAD, HEAD_FILL, WRAP
+    for tid, t in promotions["traits"].items():
+        if tid.startswith("_"):
+            continue
+        only = []
+        if t.get("roleOnly"):
+            only.append("given by a role or depth variant, never rolled")
+        if t.get("factions"):
+            only.append("factions: " + ", ".join(t["factions"]))
+        if t.get("tiers"):
+            only.append("tiers: " + ", ".join(t["tiers"]))
+        if t.get("requires"):
+            only.append("monsters with: " + ", ".join(t["requires"]))
+        never = []
+        if t.get("excludesIf"):
+            never.append("monsters that already have: " + ", ".join(t["excludesIf"]))
+        if t.get("notMonsters"):
+            never.append(id_list(t["notMonsters"]))
+        ws.append([t.get("name", tid), t.get("adjective", ""), t.get("description", ""), "; ".join(only), "; ".join(never)])
+        for c in ws[ws.max_row]:
+            c.alignment = WRAP
+    for i, w in enumerate([18, 16, 70, 34, 34], 1):
+        ws.column_dimensions[get_column_letter(i)].width = max(ws.column_dimensions[get_column_letter(i)].width or 0, w)
+    ws.append([])
+    ws.append(["Bosses with a fixed trait: " + (", ".join(f"{bid.replace('-', ' ').title()}: {promotions['traits'][b['bossTrait']].get('name', b['bossTrait'])}"
+               for bid, b in bosses["bosses"].items() if isinstance(b, dict) and b.get("bossTrait")) or "none")])
+
+
 def food_tab(ws):
     order = [m for m in everyone if m.get("corpse") is not False]
     rows = []
@@ -232,13 +285,14 @@ def main():
         "To change a behaviour: edit it here (or add a comment), then ask Claude to sync the sheet into the game.",
         "Claude regenerates the sheet after changing monsters, so it stays current.",
         "",
-        "Tabs: Stances (the fixed list) · Factions (who treats whom how) · Monsters (one row each, with exceptions) · Food · Rules.",
+        "Tabs: Stances (the fixed list) · Factions (who treats whom how) · Monsters (one row each, with exceptions) · Upgrades (champions, uniques, bosses and their traits) · Food · Rules.",
     ]:
         ws.append([line])
     ws["A1"].font = Font(bold=True, size=14)
     stances_tab(wb.create_sheet("Stances"))
     factions_tab(wb.create_sheet("Factions"))
     monsters_tab(wb.create_sheet("Monsters"))
+    upgrades_tab(wb.create_sheet("Upgrades"))
     food_tab(wb.create_sheet("Food"))
     rules_tab(wb.create_sheet("Rules"))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
