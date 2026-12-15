@@ -1,6 +1,6 @@
 // A* pathfinding (rot.js), 8-directional.
 
-import AStar from '../../vendor/rot/path/astar.js?v=0.18.11';
+import AStar from '../../vendor/rot/path/astar.js?v=0.18.12';
 
 // Returns [[x,y], ...] excluding the start, or [] if unreachable.
 export function findPath(fromX, fromY, toX, toY, passable) {

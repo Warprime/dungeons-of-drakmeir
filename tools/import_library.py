@@ -26,7 +26,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from figures import figures, ALPHA, _grid
+from figures import figures, settle, ALPHA, _grid
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIB = os.path.join(ROOT, "art", "library")
@@ -94,6 +94,16 @@ def pictures(sheets):
                 if q in quarters: whole.alpha_composite(quarters[q], (n % 2 * w, n // 2 * h))
             yield folder, sheet, whole
             continue
+        # Overhangs across the quarter lines (a sword tip poking into the next quarter) go first.
+        # Not on loot sheets: long spears lie across the cells on purpose.
+        if folder != "loot" and len(quarters) > 1 and not set(quarters) - set(QUARTERS) and len({im.size for im in quarters.values()}) == 1:
+            w, h = next(iter(quarters.values())).size
+            whole = Image.new("RGBA", (w * 2, h * 2))
+            for n, q in enumerate(QUARTERS):
+                if q in quarters: whole.alpha_composite(quarters[q], (n % 2 * w, n // 2 * h))
+            whole = settle(whole, w)
+            quarters = {q: whole.crop((n % 2 * w, n // 2 * h, n % 2 * w + w, n // 2 * h + h))
+                        for n, q in enumerate(QUARTERS) if q in quarters}
         for q, im in sorted(quarters.items()):
             if im.getchannel("A").getbbox() is None: continue  # empty quarter
             yield folder, f"{sheet}_{q}" if q else sheet, im
@@ -109,7 +119,7 @@ def build(src, dest):
     """Writes every figure from the Sprites folder into dest; returns how many copies were skipped."""
     seen, same = set(), 0
     for folder, name, im in pictures(read_sources(src)):
-        figs = figures(im)
+        figs = figures(im, overhangs=folder != "loot")
         names = [name] if len(figs) == 1 else [f"{name}_{i}" for i in range(1, len(figs) + 1)]
         for n, fig in zip(names, figs):
             key = (fig.size, fig.tobytes())
