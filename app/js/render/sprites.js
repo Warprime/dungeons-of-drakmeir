@@ -95,8 +95,10 @@ export function createSprites(spriteData, onLoad) {
     // The most specific look with a sprite: 'goblin.risen' (raised by a Necromancer), 'goblin.shaman'
     // (a trait; 'goblin.spellcaster:fire' for a variant, then 'goblin.spellcaster'), 'troll.boss'
     // (a promotion tier), else the plain 'goblin'.
-    lookFor(type, promo, risen = false) {
+    // as: a look the creature wears above all (a Mimic: the chest it pretended to be, mimic.iron).
+    lookFor(type, promo, risen = false, as = null) {
       const has = (k) => !!spriteData?.actors?.[k];
+      if (as && has(`${type}.${as}`)) return `${type}.${as}`;
       if (risen && has(`${type}.risen`)) return `${type}.risen`;
       for (const t of promo?.traits ?? []) {
         if (has(`${type}.${t}`)) return `${type}.${t}`;
@@ -128,6 +130,7 @@ export function createSprites(spriteData, onLoad) {
       const pick = (k, d) => own[k] ?? base[k] ?? d;
       return { size: pick('size', 1), lift: pick('lift', 0), shadow: pick('shadow', 1), shadowLift: pick('shadowLift', 0), shift: pick('shift', 0) };
     },
+    item(id) { const ref = spriteData?.items?.[id]; return ref ? source(Array.isArray(ref) ? ref[0] : ref) : null; },
     terrain(cell, x, y) { const ref = pickVariant(spriteData?.terrain?.[cell], x, y); return ref ? source(ref) : null; },
     at: source, // { sheet, col, row } -> source rectangle, or null until that sheet has loaded
     drawShaded,

@@ -1,7 +1,8 @@
 // Places items and gold on a floor at generation time (seeded), so a daily seed gives
 // every player the same loot in the same places.
 
-import { key } from './grid.js?v=0.18.19';
+import { key } from './grid.js?v=0.18.20';
+import { rollGold } from './treasure.js?v=0.18.20';
 
 // Found gear is sometimes secretly enchanted (config.identification.enchant). Returns the bonus (0 if none).
 const GEAR = (data) => new Set([...data.weapons.melee, ...data.weapons.ranged, ...data.armor.body, ...(data.armor.helmet ?? []), ...(data.armor.boots ?? []), data.armor.shield].map((d) => d.id));
@@ -49,12 +50,11 @@ export function placeLoot(data, rng, open, floor, reserved) {
     loot.push({ x, y, itemId, upgrade: rollEnchant(data, enchantRng, itemId), curse: rollCurse(data, curseRng, itemId) });
   }
 
-  const g = config.gold;
-  const piles = rng.range(g.pilesPerFloor);
+  // Gold piles: each rolls its look and amount from treasure.json (coins ... hoard).
+  const piles = rng.range(config.gold.pilesPerFloor);
   for (let i = 0; i < piles && spots.length; i++) {
     const [x, y] = take();
-    const amount = Math.round(rng.range(g.amount) * (1 + g.bonusPerFloor * (floor - 1)));
-    loot.push({ x, y, gold: amount });
+    loot.push({ x, y, ...rollGold(rng, data, floor) });
   }
   return loot;
 }

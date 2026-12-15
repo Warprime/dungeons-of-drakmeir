@@ -1,0 +1,31 @@
+{
+  "_note": "Eric's treasure sheet (2026-12-15). Gold piles and chest types each roll down their list from rarest to most common; the first roll that succeeds wins, so the rarest always keeps its own chance however long the list gets (js/game/treasure.js). Pictures: art/sprites/items/gold-<id>.png and art/sprites/terrain/chest-<id>.png.",
+  "gold": {
+    "_note": "Every gold pile (on the floor, in chests) rolls its look; the look sets the amount, times (1 + bonusPerFloor x (floor - 1)). Real odds per pile: coins 40%, pile 22%, sack 21%, sacks 8%, large sack 6%, open chest 3%, hoard 1%; about 13 gold a pile on floor 1.",
+    "bonusPerFloor": 0.5,
+    "piles": [
+      { "id": "hoard", "name": "Hoard", "chance": 0.01, "amount": [80, 150] },
+      { "id": "open-chest", "name": "Open chest of gold", "chance": 0.03, "amount": [45, 80] },
+      { "id": "large-sack", "name": "Large sack of gold", "chance": 0.06, "amount": [28, 45] },
+      { "id": "sacks", "name": "Sacks of gold", "chance": 0.09, "amount": [18, 28] },
+      { "id": "sack", "name": "Sack of gold", "chance": 0.25, "amount": [10, 18] },
+      { "id": "pile", "name": "Pile of gold", "chance": 0.35, "amount": [5, 10] },
+      { "id": "coins", "name": "Gold coins", "chance": 1, "amount": [2, 5] }
+    ]
+  },
+  "chests": {
+    "_note": "Only the types allowed on the floor roll (floors: [first, last], null = no last); the most common one allowed always succeeds. contents: items inside; lootFloorBonus: their loot rolls as if this many floors deeper. Goblin camps and boss lairs roll the type as if campFloorBonus floors deeper. mimic: the look a Mimic disguised as this chest takes when it wakes (sprites: mimic.<mimic>). Real odds: floor 1 crate 60% small 20% rusted 20%; floor 2 crate 43% small 13% rusted 14% wooden 15% copper 15%; floor 3 small 49% rusted 12% wooden 14% copper 13% iron 12%; floor 4 rusted 61% wooden 14% copper 13% iron 12%; floor 5+ wooden 65% copper 11% iron 10% silver 9% gold 5%.",
+    "campFloorBonus": 1,
+    "types": [
+      { "id": "dragon", "name": "Dragon Chest", "chance": 0, "bossOnly": true, "contents": [3, 5], "lootFloorBonus": 4, "mimic": null },
+      { "id": "gold", "name": "Gold Chest", "chance": 0.05, "floors": [5, null], "contents": [3, 4], "lootFloorBonus": 3, "mimic": "gold" },
+      { "id": "silver", "name": "Silver Chest", "chance": 0.09, "floors": [4, null], "contents": [2, 4], "lootFloorBonus": 2, "mimic": "silver" },
+      { "id": "iron", "name": "Iron Chest", "chance": 0.12, "floors": [3, null], "contents": [2, 3], "lootFloorBonus": 2, "mimic": "iron" },
+      { "id": "copper", "name": "Copper Chest", "chance": 0.15, "floors": [2, null], "contents": [2, 3], "lootFloorBonus": 1, "mimic": "copper" },
+      { "id": "wooden", "name": "Locked Wooden Chest", "chance": 0.18, "floors": [2, null], "contents": [1, 3], "lootFloorBonus": 1, "mimic": "wooden", "_lockNote": "Eric: needs a Key, or smash it (noisy). Not built yet: opens like any chest for now." },
+      { "id": "rusted", "name": "Rusted Chest", "chance": 0.2, "floors": [1, 4], "contents": [1, 2], "lootFloorBonus": 1, "mimic": "rusted" },
+      { "id": "small", "name": "Small Chest", "chance": 0.25, "floors": [1, 3], "contents": [1, 2], "lootFloorBonus": 0, "mimic": "small" },
+      { "id": "crate", "name": "Crate", "chance": 1, "floors": [1, 2], "contents": [1, 1], "lootFloorBonus": 0, "mimic": "crate" }
+    ]
+  }
+}

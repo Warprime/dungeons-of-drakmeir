@@ -1,26 +1,35 @@
-// Places chests on a generated floor: tucked into nooks when possible, holding better loot than
-// the floor (rolled as if deeper), and goblin-trapped about half the time.
-// Settings: dungeon.chests; chest trap types: data/traps.json (origin "chest"). Deterministic.
+// Places chests on a generated floor: tucked into nooks when possible, and goblin-trapped about half
+// the time. Each chest's type (crate ... gold chest) rolls from treasure.json by floor; the type sets
+// how much is inside and how much better than the floor it is.
+// Settings: dungeon.chests, treasure.json chests; chest trap types: data/traps.json (origin "chest"). Deterministic.
 
-import { getCell, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.18.19';
-import { rollEnchant, rollCurse, lootTable } from './loot.js?v=0.18.19';
+import { getCell, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.18.20';
+import { rollEnchant, rollCurse, lootTable } from './loot.js?v=0.18.20';
+import { rollGold, rollChest } from './treasure.js?v=0.18.20';
 
 const isNook = (grid, x, y) => DIRS_8.filter(([dx, dy]) => getCell(grid, x + dx, y + dy) === 'wall').length >= 5;
 
-// What's inside one chest (also used by goblin camps).
-export function rollContents(rng, c, table, data = null) {
+// What's inside one chest: count items, each gold (dungeon chests goldChance; a rolled pile) or loot from table.
+export function rollContents(rng, data, count, table, floor) {
   const contents = [];
   const enchantRng = rng.fork('enchant');
   const curseRng = rng.fork('curse');
-  const n = rng.range(c.contents);
+  const n = rng.range(count);
   for (let k = 0; k < n; k++) {
-    if (rng.chance(c.goldChance) || !table.length) contents.push({ gold: rng.range(c.gold) });
+    if (rng.chance(data.dungeon.chests?.goldChance ?? 0) || !table.length) contents.push(rollGold(rng, data, floor));
     else {
       const itemId = rng.weighted(table).id;
-      contents.push({ itemId, upgrade: data ? rollEnchant(data, enchantRng, itemId) : 0, curse: data ? rollCurse(data, curseRng, itemId) : null });
+      contents.push({ itemId, upgrade: rollEnchant(data, enchantRng, itemId), curse: rollCurse(data, curseRng, itemId) });
     }
   }
   return contents;
+}
+
+// One chest at (x, y): its type for this floor, and what's inside. bonus: goblin camps and boss lairs
+// roll the type as if deeper (treasure.json campFloorBonus). Returns { x, y, type, contents }.
+export function makeChest(rng, data, floor, x, y, bonus = 0) {
+  const type = rollChest(rng, data, floor, bonus);
+  return { x, y, type: type.id, contents: rollContents(rng, data, type.contents, lootTable(data, floor + type.lootFloorBonus), floor) };
 }
 
 // candidates: [[x, y], ...] free floor tiles. Returns { chests, traps }.
@@ -29,8 +38,6 @@ export function placeChests(data, rng, grid, candidates, start) {
   if (!c) return { chests: [], traps: [] };
   const open = candidates.filter(([x, y]) => getCell(grid, x, y) === 'floor' && chebyshev(x, y, start[0], start[1]) >= c.minDistanceFromStart);
   const nooks = open.filter(([x, y]) => isNook(grid, x, y));
-  const lootFloor = data.floorNumber + c.lootFloorBonus;
-  const table = lootTable(data, lootFloor);
   const trapTypes = data.traps?.types.filter((t) => t.origin === 'chest') ?? [];
 
   const chests = [];
@@ -41,9 +48,8 @@ export function placeChests(data, rng, grid, candidates, start) {
       .filter(([x, y]) => chests.every((ch) => chebyshev(ch.x, ch.y, x, y) > 3));
     if (!pool.length) break;
     const [x, y] = rng.pick(pool);
-    const contents = rollContents(rng, c, table, data);
     setCell(grid, x, y, 'chest');
-    chests.push({ x, y, contents });
+    chests.push(makeChest(rng, data, data.floorNumber, x, y));
     if (trapTypes.length && rng.chance(c.trappedChance)) {
       traps.push({ id: rng.weighted(trapTypes).id, x, y, known: false, disarm: 0 });
     }

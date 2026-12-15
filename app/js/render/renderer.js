@@ -1,12 +1,12 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.19';
-import { getSettings } from '../core/settings.js?v=0.18.19';
-import { getCell, key } from '../game/grid.js?v=0.18.19';
-import { createSprites } from './sprites.js?v=0.18.19';
-import { createWalls } from './walls.js?v=0.18.19';
-import { createHeard } from './heard.js?v=0.18.19';
+import { EventBus } from '../core/event-bus.js?v=0.18.20';
+import { getSettings } from '../core/settings.js?v=0.18.20';
+import { getCell, key } from '../game/grid.js?v=0.18.20';
+import { createSprites } from './sprites.js?v=0.18.20';
+import { createWalls } from './walls.js?v=0.18.20';
+import { createHeard } from './heard.js?v=0.18.20';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0) {
@@ -283,13 +283,19 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   // Things standing on the floor (chests, stairs, campfires, banners...) are drawn in front of the
   // wall rims, which reach half a square into the floor around rock: drawTerrain draws only the
   // floor under them, and drawStanding draws them after the walls.
+  // A chest's picture is its type's (treasure.json: chest-iron ...), else the plain chest look.
+  const chestLookAt = (x, y) => state.chests?.find((c) => c.x === x && c.y === y)?.type;
+  const terrainSprite = (cell, x, y) => {
+    const type = cell === 'chest' ? chestLookAt(x, y) : null;
+    return (type && sprites.terrain(`chest-${type}`, x, y)) || sprites.terrain(cell, x, y);
+  };
   const stands = (cell) => (spriteData.dualWalls?.inFront ?? []).includes(cell); // a sprite with floor showing round it
   const standsInFront = (cell) => wallsOn() && stands(cell);
   const glyphOnFloorFor = (cell, spr) => !spr && spritesOn() && spriteData.glyphTerrainOnFloor && !visuals.terrain[cell]?.fill;
 
   function drawTerrain(cell, px, py, visible, light, x, y, grey = false) {
     if (wallsOn() && walls.isRock(cell)) cell = 'floor'; // the rock itself is drawn by walls.js, over this
-    let spr = spritesOn() ? sprites.terrain(cell, x, y) : null;
+    let spr = spritesOn() ? terrainSprite(cell, x, y) : null;
     // Glyph-only terrain (webs, stairs) sits on a floor sprite instead of a black square.
     let glyphOnFloor = glyphOnFloorFor(cell, spr);
     if (wallsOn() && (glyphOnFloor || (spr && standsInFront(cell)))) { spr = null; glyphOnFloor = true; cell = 'floor'; }
@@ -334,7 +340,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   // After the walls (Sprites mode with dual-grid walls): what stands on the floor, over the rims.
   function drawStanding(cell, px, py, visible, light, x, y) {
     if (walls.isRock(cell) || cell === 'floor') return;
-    const spr = sprites.terrain(cell, x, y);
+    const spr = terrainSprite(cell, x, y);
     if (spr && standsInFront(cell)) {
       sprites.drawTile(ctx, spr, px, py, tile, dpr);
       ctx.globalAlpha = sprites.memoryDarkness * (visible ? 1 - light : 1);
@@ -599,6 +605,23 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     if (targeting.target) box(targeting.target, t.target, false);
   }
 
+  // A flat picture on a square (gold, a Mimic's chest), shaded like terrain: dark when remembered,
+  // brightening with the light. Returns false without a picture (draw the glyph instead).
+  function drawFlat(spr, x, y, visible) {
+    if (!spr) return false;
+    const px = camera.originX + x * tile;
+    const py = camera.originY + y * tile;
+    sprites.drawTile(ctx, spr, px, py, tile, dpr);
+    const light = visible ? Math.max(brightness(x, y), darkSightAt(x, y)) : 0;
+    ctx.globalAlpha = sprites.memoryDarkness * (visible ? 1 - light : 1);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(px, py, tile, tile);
+    ctx.globalAlpha = 1;
+    return true;
+  }
+  const goldSprite = (g) => (spritesOn() && g.gold ? sprites.item(`gold-${g.look ?? 'pile'}`) : null);
+  const mimicChestSprite = (m) => (spritesOn() && m.chestLook ? sprites.terrain(`chest-${m.chestLook}`, m.x, m.y) : null);
+
   function drawItems() {
     const look = visuals.corpse;
     for (const c of state.corpses ?? []) {
@@ -620,6 +643,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       let look = g.gold ? visuals.items.gold : g.ammo ? visuals.items.ammo : visuals.items[itemKind(g.item)] ?? visuals.items.weapon;
       // Magical items (wands, staffs, rings, amulets, enchanted gear) are blue on the floor.
       if (g.item && isMagic(g.item)) look = { ...look, color: visuals.items.magicColor };
+      if ((state.visible.has(k) || state.memory.has(k)) && drawFlat(goldSprite(g), g.x, g.y, state.visible.has(k))) continue;
       if (state.visible.has(k)) drawLit(look, g.x, g.y);
       else if (state.memory.has(k)) drawGlyph(look.glyph, look.color, camera.originX + g.x * tile, camera.originY + g.y * tile, visuals.items.memoryAlpha);
     }
@@ -630,7 +654,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   // dark. Looks: visuals.corpse. Returns false when there is no picture (the glyph is drawn instead).
   function drawBody(c, seen) {
     if (!spritesOn()) return false;
-    const spriteId = sprites.lookFor(c.type, { tier: c.tier, traits: c.traits ?? [] });
+    const spriteId = sprites.lookFor(c.type, { tier: c.tier, traits: c.traits ?? [] }, false, c.as);
     const spr = sprites.actor(spriteId);
     if (!spr) return false;
     const look = visuals.corpse;
@@ -747,17 +771,18 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
         : state.visible.has(key(m.x, m.y));
       // A disguised Mimic out of sight is remembered like a real chest: faint, where you saw it.
       if (!seen && m.disguised && m.disguiseSeen && state.memory.has(key(m.x, m.y))) {
+        if (drawFlat(mimicChestSprite(m), m.x, m.y, false)) continue;
         const look = visuals.terrain.chest;
         drawGlyph(look.glyph, look.color, camera.originX + m.x * tile, camera.originY + m.y * tile, visuals.items.memoryAlpha);
         continue;
       }
       if (!seen) continue;
       const [dx, dy] = displayPos(m.id, m.x, m.y);
-      if (m.disguised) { // A Mimic looks like a chest
-        drawLit(visuals.terrain.chest, m.x, m.y);
+      if (m.disguised) { // A Mimic looks like a chest (its floor's: m.chestLook)
+        if (!drawFlat(mimicChestSprite(m), m.x, m.y, true)) drawLit(visuals.terrain.chest, m.x, m.y);
         continue;
       }
-      const spriteId = sprites.lookFor(m.type, m.promo, m.risen);
+      const spriteId = sprites.lookFor(m.type, m.promo, m.risen, m.mimicLook);
       if (size > 1) {
         if (!(spritesOn() && sprites.actor(spriteId))) { drawBig(visuals.actors[m.type], m, dx, dy, size); drawAwareness(m, dx, dy); continue; }
         // A sprite over the whole footprint, lit by its brightest square.

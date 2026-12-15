@@ -4,12 +4,17 @@
   "memoryDarkness": 0.78,
   "sheets": {
     "actors": {
-      "file": "assets/sprites/actors.png?h=348156ae40",
+      "file": "assets/sprites/actors.png?h=0531417929",
       "cell": 96,
       "spacing": 0
     },
+    "items": {
+      "file": "assets/sprites/items.png?h=db33c2ce2f",
+      "cell": 64,
+      "spacing": 0
+    },
     "terrain": {
-      "file": "assets/sprites/terrain.png?h=b6083b93f9",
+      "file": "assets/sprites/terrain.png?h=0594874306",
       "cell": 64,
       "spacing": 0
     },
@@ -433,304 +438,360 @@
       "feet": 0.948,
       "mid": 0.495
     },
-    "mimic.hulking": {
+    "mimic.copper": {
       "sheet": "actors",
       "col": 3,
-      "row": 7,
-      "feet": 0.938,
-      "mid": 0.484
-    },
-    "mimic.keen": {
-      "sheet": "actors",
-      "col": 4,
       "row": 7,
       "feet": 0.906,
       "mid": 0.526
     },
-    "mimic.unique": {
+    "mimic.crate": {
+      "sheet": "actors",
+      "col": 4,
+      "row": 7,
+      "feet": 0.896,
+      "mid": 0.505
+    },
+    "mimic.gold": {
       "sheet": "actors",
       "col": 5,
       "row": 7,
+      "feet": 0.938,
+      "mid": 0.536
+    },
+    "mimic.hulking": {
+      "sheet": "actors",
+      "col": 6,
+      "row": 7,
+      "feet": 0.938,
+      "mid": 0.484
+    },
+    "mimic.iron": {
+      "sheet": "actors",
+      "col": 7,
+      "row": 7,
+      "feet": 0.896,
+      "mid": 0.516
+    },
+    "mimic.keen": {
+      "sheet": "actors",
+      "col": 0,
+      "row": 8,
+      "feet": 0.906,
+      "mid": 0.526
+    },
+    "mimic.rusted": {
+      "sheet": "actors",
+      "col": 1,
+      "row": 8,
+      "feet": 0.927,
+      "mid": 0.526
+    },
+    "mimic.silver": {
+      "sheet": "actors",
+      "col": 2,
+      "row": 8,
+      "feet": 0.938,
+      "mid": 0.526
+    },
+    "mimic.small": {
+      "sheet": "actors",
+      "col": 3,
+      "row": 8,
+      "feet": 0.938,
+      "mid": 0.495
+    },
+    "mimic.unique": {
+      "sheet": "actors",
+      "col": 4,
+      "row": 8,
       "feet": 0.927,
       "mid": 0.516
+    },
+    "mimic.wooden": {
+      "sheet": "actors",
+      "col": 5,
+      "row": 8,
+      "feet": 0.896,
+      "mid": 0.505
     },
     "ogre": {
       "sheet": "actors",
       "col": 6,
-      "row": 7,
+      "row": 8,
       "feet": 0.958,
       "mid": 0.505
     },
     "ogre.boss": {
       "sheet": "actors",
       "col": 7,
-      "row": 7,
+      "row": 8,
       "feet": 0.958,
       "mid": 0.516
     },
     "ogre.champion": {
       "sheet": "actors",
       "col": 0,
-      "row": 8,
+      "row": 9,
       "feet": 0.958,
       "mid": 0.505
     },
     "ogre.risen": {
       "sheet": "actors",
       "col": 1,
-      "row": 8,
+      "row": 9,
       "feet": 0.958,
       "mid": 0.547
     },
     "ogre.swift": {
       "sheet": "actors",
       "col": 2,
-      "row": 8,
+      "row": 9,
       "feet": 0.896,
       "mid": 0.495
     },
     "player": {
       "sheet": "actors",
       "col": 3,
-      "row": 8,
+      "row": 9,
       "feet": 0.99,
       "mid": 0.516
     },
     "player.heavy": {
       "sheet": "actors",
       "col": 4,
-      "row": 8,
+      "row": 9,
       "feet": 0.99,
       "mid": 0.557
     },
     "player.heavy-axe": {
       "sheet": "actors",
       "col": 5,
-      "row": 8,
+      "row": 9,
       "feet": 0.99,
       "mid": 0.464
     },
     "player.heavy-bow": {
       "sheet": "actors",
       "col": 6,
-      "row": 8,
+      "row": 9,
       "feet": 0.99,
       "mid": 0.547
     },
     "player.heavy-dagger": {
       "sheet": "actors",
       "col": 7,
-      "row": 8,
+      "row": 9,
       "feet": 0.99,
       "mid": 0.453
     },
     "player.heavy-mace": {
       "sheet": "actors",
       "col": 0,
-      "row": 9,
+      "row": 10,
       "feet": 0.99,
       "mid": 0.464
     },
     "player.heavy-spear": {
       "sheet": "actors",
       "col": 1,
-      "row": 9,
+      "row": 10,
       "feet": 0.99,
       "mid": 0.432
     },
     "player.heavy-sword": {
       "sheet": "actors",
       "col": 2,
-      "row": 9,
+      "row": 10,
       "feet": 0.99,
       "mid": 0.578
     },
     "player.light": {
       "sheet": "actors",
       "col": 3,
-      "row": 9,
+      "row": 10,
       "feet": 0.99,
       "mid": 0.568
     },
     "player.light-axe": {
       "sheet": "actors",
       "col": 4,
-      "row": 9,
+      "row": 10,
       "feet": 0.99,
       "mid": 0.547
     },
     "player.light-bow": {
       "sheet": "actors",
       "col": 5,
-      "row": 9,
+      "row": 10,
       "feet": 0.99,
       "mid": 0.536
     },
     "player.light-dagger": {
       "sheet": "actors",
       "col": 6,
-      "row": 9,
+      "row": 10,
       "feet": 0.99,
       "mid": 0.536
     },
     "player.light-mace": {
       "sheet": "actors",
       "col": 7,
-      "row": 9,
+      "row": 10,
       "feet": 0.99,
       "mid": 0.557
     },
     "player.light-spear": {
       "sheet": "actors",
       "col": 0,
-      "row": 10,
+      "row": 11,
       "feet": 0.99,
       "mid": 0.526
     },
     "player.light-sword": {
       "sheet": "actors",
       "col": 1,
-      "row": 10,
+      "row": 11,
       "feet": 0.99,
       "mid": 0.557
     },
     "player.medium": {
       "sheet": "actors",
       "col": 2,
-      "row": 10,
+      "row": 11,
       "feet": 0.99,
       "mid": 0.505
     },
     "player.medium-axe": {
       "sheet": "actors",
       "col": 3,
-      "row": 10,
+      "row": 11,
       "feet": 0.99,
       "mid": 0.578
     },
     "player.medium-bow": {
       "sheet": "actors",
       "col": 4,
-      "row": 10,
+      "row": 11,
       "feet": 0.99,
       "mid": 0.526
     },
     "player.medium-dagger": {
       "sheet": "actors",
       "col": 5,
-      "row": 10,
+      "row": 11,
       "feet": 0.99,
       "mid": 0.516
     },
     "player.medium-mace": {
       "sheet": "actors",
       "col": 6,
-      "row": 10,
+      "row": 11,
       "feet": 0.99,
       "mid": 0.526
     },
     "player.medium-spear": {
       "sheet": "actors",
       "col": 7,
-      "row": 10,
+      "row": 11,
       "feet": 0.99,
       "mid": 0.557
     },
     "player.medium-sword": {
       "sheet": "actors",
       "col": 0,
-      "row": 11,
+      "row": 12,
       "feet": 0.99,
       "mid": 0.557
     },
     "rat": {
       "sheet": "actors",
       "col": 1,
-      "row": 11,
+      "row": 12,
       "feet": 0.844,
       "mid": 0.484
     },
     "rat-king": {
       "sheet": "actors",
       "col": 2,
-      "row": 11,
+      "row": 12,
       "feet": 0.99,
       "mid": 0.536
     },
     "rat-king.risen": {
       "sheet": "actors",
       "col": 3,
-      "row": 11,
+      "row": 12,
       "feet": 0.99,
       "mid": 0.536
     },
     "spiderling": {
       "sheet": "actors",
       "col": 4,
-      "row": 11,
+      "row": 12,
       "feet": 0.938,
       "mid": 0.505
     },
     "troll": {
       "sheet": "actors",
       "col": 5,
-      "row": 11,
+      "row": 12,
       "feet": 0.854,
       "mid": 0.495
     },
     "troll.boss": {
       "sheet": "actors",
       "col": 6,
-      "row": 11,
+      "row": 12,
       "feet": 0.969,
       "mid": 0.526
     },
     "troll.brutal": {
       "sheet": "actors",
       "col": 7,
-      "row": 11,
+      "row": 12,
       "feet": 0.885,
       "mid": 0.526
     },
     "troll.hulking": {
       "sheet": "actors",
       "col": 0,
-      "row": 12,
+      "row": 13,
       "feet": 0.99,
       "mid": 0.547
     },
     "troll.risen": {
       "sheet": "actors",
       "col": 1,
-      "row": 12,
+      "row": 13,
       "feet": 0.958,
       "mid": 0.547
     },
     "troll.shaman": {
       "sheet": "actors",
       "col": 2,
-      "row": 12,
+      "row": 13,
       "feet": 0.885,
       "mid": 0.526
     },
     "wolf": {
       "sheet": "actors",
       "col": 3,
-      "row": 12,
+      "row": 13,
       "feet": 0.99,
       "mid": 0.547
     },
     "wolf.boss": {
       "sheet": "actors",
       "col": 4,
-      "row": 12,
+      "row": 13,
       "feet": 0.99,
       "mid": 0.568
     },
     "wolf.champion": {
       "sheet": "actors",
       "col": 5,
-      "row": 12,
+      "row": 13,
       "feet": 0.99,
       "mid": 0.589
     }
@@ -818,154 +879,217 @@
         "row": 1
       }
     ],
-    "crate": [
+    "chest-copper": [
       {
         "sheet": "terrain",
         "col": 6,
         "row": 1
-      },
+      }
+    ],
+    "chest-crate": [
       {
         "sheet": "terrain",
         "col": 7,
         "row": 1
-      },
+      }
+    ],
+    "chest-dragon": [
       {
         "sheet": "terrain",
         "col": 0,
         "row": 2
-      },
+      }
+    ],
+    "chest-gold": [
       {
         "sheet": "terrain",
         "col": 1,
         "row": 2
+      }
+    ],
+    "chest-iron": [
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 2
+      }
+    ],
+    "chest-rusted": [
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 2
+      }
+    ],
+    "chest-silver": [
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 2
+      }
+    ],
+    "chest-small": [
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 2
+      }
+    ],
+    "chest-wooden": [
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 2
+      }
+    ],
+    "crate": [
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 2
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 3
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 3
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 3
       }
     ],
     "floor": [
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 2
-      },
-      {
-        "sheet": "terrain",
         "col": 3,
-        "row": 2
+        "row": 3
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 2
+        "row": 3
       },
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 2
+        "row": 3
       },
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 2
+        "row": 3
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 3
       }
     ],
     "glowing-fungus": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 2
+        "col": 0,
+        "row": 4
       }
     ],
     "junk-pile": [
       {
         "sheet": "terrain",
-        "col": 0,
-        "row": 3
+        "col": 1,
+        "row": 4
       }
     ],
     "lean-to": [
       {
         "sheet": "terrain",
-        "col": 1,
-        "row": 3
+        "col": 2,
+        "row": 4
       }
     ],
     "oil": [
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 3
+        "col": 3,
+        "row": 4
       }
     ],
     "plunder-pile": [
       {
         "sheet": "terrain",
-        "col": 3,
-        "row": 3
+        "col": 4,
+        "row": 4
       }
     ],
     "wall": [
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 3
-      },
-      {
-        "sheet": "terrain",
         "col": 5,
-        "row": 3
+        "row": 4
       },
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 3
+        "row": 4
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 3
+        "row": 4
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 4
+        "row": 5
       },
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 4
+        "row": 5
       },
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 4
+        "row": 5
       },
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 4
+        "row": 5
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 4
+        "row": 5
       },
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 4
+        "row": 5
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 5
       }
     ],
     "water-foot": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 4
+        "col": 7,
+        "row": 5
       }
     ],
     "wet-floor": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 4
+        "col": 0,
+        "row": 6
       }
     ]
   },
@@ -977,7 +1101,43 @@
   "_glyphNote": "Terrain without its own sprite (webs, stairs, scorched floor) is drawn as its glyph on top of a floor sprite.",
   "_enabledNote": "true: the ☰ menu offers Display: ASCII / Sprites (default ASCII, config.settings), and the art ships but only downloads when a player picks Sprites. false: no option, art left out of the zip.",
   "_bannerNote": "Goblin camp banners from Eric's monster_camp_01/02 sheets (goblin face, crossed knives, crossed axes, skull and axe, red axe). Other tribes (gnolls: campA 3,0; ratmen: campA 0,1 / campB 3,2; lizardfolk: campA 3,2 / campB 3,3) get their own banner terrain when they arrive.",
-  "items": {},
+  "items": {
+    "gold-coins": {
+      "sheet": "items",
+      "col": 0,
+      "row": 0
+    },
+    "gold-hoard": {
+      "sheet": "items",
+      "col": 1,
+      "row": 0
+    },
+    "gold-large-sack": {
+      "sheet": "items",
+      "col": 2,
+      "row": 0
+    },
+    "gold-open-chest": {
+      "sheet": "items",
+      "col": 3,
+      "row": 0
+    },
+    "gold-pile": {
+      "sheet": "items",
+      "col": 4,
+      "row": 0
+    },
+    "gold-sack": {
+      "sheet": "items",
+      "col": 5,
+      "row": 0
+    },
+    "gold-sacks": {
+      "sheet": "items",
+      "col": 6,
+      "row": 0
+    }
+  },
   "actorLook": {
     "scale": 1.4,
     "feetAt": 0.7,
@@ -1041,7 +1201,8 @@
       "junk-pile",
       "plunder-pile",
       "lean-to",
-      "cage"
+      "cage",
+      "chest"
     ],
     "_inFrontNote": "Terrain with its own sprite that stands on the floor: a floor sprite is drawn under it, and with dual-grid walls it is drawn in front of the wall rims instead of under them. Terrain drawn as a glyph on the floor (chests, stairs, webs) always is.",
     "_note": "Dual-grid walls (Eric's cave_walls_03, 2026-12-14): in Sprites mode, squares whose terrain is in 'rock' are drawn with the pieces sheet art/sprites/walls/cave.png instead of one image per square; the map's edge counts as rock. tools/pack_sprites.py writes sheet/tops/bottoms/solid; 'rock' is set here by hand.",

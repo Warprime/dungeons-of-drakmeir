@@ -3,11 +3,12 @@
 //   dagger: sneak attack ×3 on unaware targets · blunt: tactical knockback + ×2 vs bone
 // An off-hand weapon adds its family's trait, but damage and material bonus come from the main hand.
 
-import { getCell, key } from './grid.js?v=0.18.19';
-import { rollDamage, applyArmor } from './combat.js?v=0.18.19';
-import { canEnter } from './movement.js?v=0.18.19';
-import { monsterAt, distanceTo } from './creatures.js?v=0.18.19';
-import { sneakMultiplier } from './stealth.js?v=0.18.19';
+import { getCell, key } from './grid.js?v=0.18.20';
+import { rollDamage, applyArmor } from './combat.js?v=0.18.20';
+import { canEnter } from './movement.js?v=0.18.20';
+import { monsterAt, distanceTo } from './creatures.js?v=0.18.20';
+import { sneakMultiplier } from './stealth.js?v=0.18.20';
+import { breakLoot } from './camp-loot.js?v=0.18.20';
 
 const sign = (n) => Math.sign(n);
 
@@ -164,6 +165,7 @@ export function hitTerrain(ctx, x, y) {
     state.tileHp.delete(k);
     state.grid.cells[y * state.grid.width + x] = t.brokenTo ?? 'floor';
     log(text.log[t.brokenLine] ?? text.log.barricadeBroken, { target: t.name.toLowerCase() });
+    breakLoot(ctx, t, x, y); // a smashed crate or barrel may hold something (camp-loot.js)
   } else {
     state.tileHp.set(k, hp);
     log(text.log.chop, { target: t.name.toLowerCase(), hp });

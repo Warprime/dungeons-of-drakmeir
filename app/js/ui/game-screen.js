@@ -1,14 +1,15 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.19';
-import { format } from '../util/format.js?v=0.18.19';
-import { copyText } from '../util/copy.js?v=0.18.19';
-import { getCell, key } from '../game/grid.js?v=0.18.19';
-import { itemName } from '../game/items.js?v=0.18.19';
-import { monsterAt } from '../game/creatures.js?v=0.18.19';
-import { gasLevel } from '../game/gas.js?v=0.18.19';
-import { fullName } from '../game/promotion.js?v=0.18.19';
-import { offGuard, sneakMultiplier } from '../game/stealth.js?v=0.18.19';
+import { EventBus } from '../core/event-bus.js?v=0.18.20';
+import { format } from '../util/format.js?v=0.18.20';
+import { copyText } from '../util/copy.js?v=0.18.20';
+import { getCell, key } from '../game/grid.js?v=0.18.20';
+import { itemName } from '../game/items.js?v=0.18.20';
+import { monsterAt } from '../game/creatures.js?v=0.18.20';
+import { gasLevel } from '../game/gas.js?v=0.18.20';
+import { fullName } from '../game/promotion.js?v=0.18.20';
+import { offGuard, sneakMultiplier } from '../game/stealth.js?v=0.18.20';
+import { chestType } from '../game/treasure.js?v=0.18.20';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -23,7 +24,8 @@ function inspectLines(state, data, x, y) {
   const k = key(x, y);
   if (!state.memory.has(k)) return [text.inspect.unknown];
   const cell = getCell(state.grid, x, y);
-  const lines = [state.terrain[cell].name];
+  const chestHere = cell === 'chest' ? state.chests?.find((c) => c.x === x && c.y === y) : null;
+  const lines = [(chestHere?.type && chestType(data, chestHere.type)?.name) || state.terrain[cell].name];
   const tileState = state.env.get(k);
   if (tileState) {
     const names = Object.keys(text.inspect.states).filter((s) => tileState[s]).map((s) => text.inspect.states[s]);
@@ -54,11 +56,12 @@ function inspectLines(state, data, x, y) {
   if (state.player.x === x && state.player.y === y) lines.unshift(text.inspect.you);
   const disguised = monsterAt(state, x, y);
   // A Mimic seen in disguise reads like a chest, even once its square is dark.
-  if (disguised?.disguised && !state.visible.has(k) && disguised.disguiseSeen) lines.splice(1, 0, text.inspect.mimicChest, text.inspect.chest);
+  const looksLike = (m) => (m.chestLook && chestType(data, m.chestLook)?.name) || text.inspect.mimicChest;
+  if (disguised?.disguised && !state.visible.has(k) && disguised.disguiseSeen) lines.splice(1, 0, looksLike(disguised), text.inspect.chest);
   if (state.visible.has(k)) {
     const monster = monsterAt(state, x, y);
     if (monster?.disguised) {
-      lines.splice(1, 0, text.inspect.mimicChest, text.inspect.chest);
+      lines.splice(1, 0, looksLike(monster), text.inspect.chest);
     } else if (monster && !monster.hidden) {
       const def = monster.def ?? data.monsters.find((d) => d.id === monster.type);
       lines.unshift(`${fullName(monster, def)} — ${format(text.inspect.hp, { hp: monster.hp, max: monster.maxHp })}`);

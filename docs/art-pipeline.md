@@ -36,3 +36,9 @@
 - ☰ menu → **Display: ASCII / Sprites** (key `V` on desktop). Default ASCII (`config.settings.defaults.display`). The art only downloads when a player picks Sprites.
 - Anything without a sprite falls back to its ASCII glyph (on a floor tile for terrain).
 - `data/sprites.json` `enabled: false` removes the option and leaves the art out of the zip.
+
+## Treasure (v0.18.20)
+- Gold piles: `art/sprites/items/gold-<look>.png` (coins, pile, sack, sacks, large-sack, open-chest, hoard), cut from Eric's `treasure.png`.
+- Chests: `art/sprites/terrain/chest-<type>.png` (crate, small, rusted, wooden, copper, iron, silver, gold, dragon). Types and odds: `app/data/treasure.json`.
+- A Mimic wakes as `mimic.<chest>` (assign.txt), e.g. `mimic.iron`; the packer knows these names from treasure.json.
+

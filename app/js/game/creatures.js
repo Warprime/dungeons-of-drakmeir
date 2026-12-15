@@ -1,8 +1,8 @@
 // Creature footprint helpers. Most creatures fill one tile; bosses can be size 2 (2×2).
 // Every "is there a monster here?" check goes through these so big creatures work everywhere.
 
-import { key } from './grid.js?v=0.18.19';
-import { makeMonster } from './floor-monsters.js?v=0.18.19';
+import { key } from './grid.js?v=0.18.20';
+import { makeMonster } from './floor-monsters.js?v=0.18.20';
 
 export const sizeOf = (m) => m.size ?? 1;
 
@@ -71,7 +71,7 @@ export function removeDead(state) {
     }
     if (m.fell || m.eaten || m.leavesCorpse === false) continue;
     // tier/traits/size/faceX: for the body's picture (the creature's own look, lying on its side).
-    state.corpses.push({ x: m.x, y: m.y, type: m.type, side: m.side ?? null, tier: m.promo?.tier ?? null, traits: m.promo?.traits ?? null, size: m.size ?? 1, faceX: m.faceX ?? null });
+    state.corpses.push({ x: m.x, y: m.y, type: m.type, side: m.side ?? null, tier: m.promo?.tier ?? null, traits: m.promo?.traits ?? null, size: m.size ?? 1, faceX: m.faceX ?? null, as: m.mimicLook ?? null });
   }
   state.monsters = state.monsters.filter((m) => m.hp > 0);
 }

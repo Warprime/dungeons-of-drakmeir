@@ -3,11 +3,11 @@
 // Uses its own forked RNG stream, so adding homes never changes the cave layout for a seed.
 // Each home's members share a side (behaviour.js): they defend each other, and flee home (monster-ai.js).
 
-import { getCell, setCell, key, chebyshev, floodDistances, DIRS_8 } from './grid.js?v=0.18.19';
-import { makeMonster } from './floor-monsters.js?v=0.18.19';
-import { rollContents } from './floor-chests.js?v=0.18.19';
-import { lootTable } from './loot.js?v=0.18.19';
-import { placeProps } from './floor-props.js?v=0.18.19';
+import { getCell, setCell, key, chebyshev, floodDistances, DIRS_8 } from './grid.js?v=0.18.20';
+import { makeMonster } from './floor-monsters.js?v=0.18.20';
+import { makeChest } from './floor-chests.js?v=0.18.20';
+import { goldLook } from './treasure.js?v=0.18.20';
+import { placeProps } from './floor-props.js?v=0.18.20';
 
 const isNook = (grid, x, y) => DIRS_8.filter(([dx, dy]) => getCell(grid, x + dx, y + dy) === 'wall').length >= 4;
 
@@ -110,16 +110,14 @@ export function placeHomes(data, rng, grid, plan, free, start) {
     }
     if (type.gold && rng.chance(type.gold.chance)) {
       const spot = near()[0];
-      if (spot) { out.loot.push({ x: spot[0], y: spot[1], gold: rng.range(type.gold.amount) }); take(...spot); }
+      if (spot) { const gold = rng.range(type.gold.amount); out.loot.push({ x: spot[0], y: spot[1], gold, look: goldLook(data, gold, floor) }); take(...spot); }
     }
     if (type.chest && data.dungeon.chests && rng.chance(type.chest.chance)) {
       const ring = near().filter(([x, y]) => chebyshev(x, y, cx, cy) >= 2);
       const spot = ring.length ? rng.pick(ring) : null;
       if (spot) {
-        const c = data.dungeon.chests;
-        const table = lootTable(data, floor + c.lootFloorBonus);
         setCell(grid, spot[0], spot[1], 'chest');
-        out.chests.push({ x: spot[0], y: spot[1], contents: rollContents(rng, c, table, data) });
+        out.chests.push(makeChest(rng, data, floor, spot[0], spot[1], data.treasure.chests.campFloorBonus));
         take(...spot);
       }
     }

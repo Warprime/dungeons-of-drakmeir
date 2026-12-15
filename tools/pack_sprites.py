@@ -74,6 +74,13 @@ def game_names():
     monsters = [m["id"] for m in load_json("monsters.json")]
     names = {"actors": set(monsters) | {"player"} | set(look_keys(monsters)) | set(hero_keys()),
              "terrain": set(load_json("terrain.json")), "items": set()}
+    # Treasure (treasure.json): gold piles by look (items gold-coins ... gold-hoard), chests by type
+    # (terrain chest-crate ... chest-dragon), and the Mimic that pretended to be each (mimic.<mimic>).
+    treasure = load_json("treasure.json")
+    names["items"] |= {f"gold-{p['id']}" for p in treasure["gold"]["piles"]}
+    names["terrain"] |= {f"chest-{t['id']}" for t in treasure["chests"]["types"]}
+    mimics = [m["id"] for m in load_json("monsters.json") if m.get("disguise")]
+    names["actors"] |= {f"{m}.{t['mimic']}" for m in mimics for t in treasure["chests"]["types"] if t.get("mimic")}
     for f in ("weapons.json", "armor.json", "consumables.json", "jewelry.json", "light-sources.json"):
         d = load_json(f)
         entries = d if isinstance(d, list) else [v for v in d.values() if isinstance(v, dict)]

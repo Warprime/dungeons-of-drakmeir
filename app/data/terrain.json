@@ -162,7 +162,8 @@
     "burnsTo": "scorched-floor",
     "origin": "made",
     "hp": 6,
-    "_note": "Goblin camp clutter (Eric's art). Blocks the way, not sight; smash it (6 HP, nothing inside) or burn it. Claude's starting numbers."
+    "breakLoot": { "goldChance": 0.2, "goldScale": 0.5, "itemChance": 0.05, "itemFloorBonus": 1 },
+    "_note": "Goblin camp clutter (Eric's art). Blocks the way, not sight; smash it (6 HP) or burn it. breakLoot (Eric): smashed, a 20% chance of gold (half a pile) and 5% of an item one floor better; burnt, nothing."
   },
   "barrel": {
     "name": "Barrel",
@@ -172,7 +173,8 @@
     "burnsTo": "scorched-floor",
     "origin": "made",
     "hp": 6,
-    "_note": "Goblin camp clutter. Blocks the way, not sight; smash it (6 HP, nothing inside) or burn it."
+    "breakLoot": { "goldChance": 0.2, "goldScale": 0.5, "itemChance": 0.05, "itemFloorBonus": 1 },
+    "_note": "Goblin camp clutter. Blocks the way, not sight; smash it (6 HP) or burn it. breakLoot as the crate."
   },
   "junk-pile": {
     "name": "Pile of junk and bones",
@@ -190,7 +192,8 @@
     "material": "wood",
     "burnsTo": "scorched-floor",
     "origin": "made",
-    "_note": "Goblin camp clutter you can walk over: smashed shields and rotten sacks, nothing worth taking. Burns."
+    "search": { "goldChance": 0.5, "goldScale": 1 },
+    "_note": "Goblin camp clutter you can walk over: smashed shields and rotten sacks. Search (Eric): Search while on it or next to it goes through it once, a 50% chance of a gold pile (camp-loot.js). Burns (and whatever is in it)."
   },
   "lean-to": {
     "name": "Hide lean-to",

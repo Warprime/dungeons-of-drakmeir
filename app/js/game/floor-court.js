@@ -5,11 +5,10 @@
 // there). The boss leads them: his 'group' (bosses.json bossBase) recruits them on his first turn.
 // Settings: bosses.json lair.court.
 
-import { getCell, setCell, chebyshev } from './grid.js?v=0.18.19';
-import { makeMonster } from './floor-monsters.js?v=0.18.19';
-import { rollContents } from './floor-chests.js?v=0.18.19';
-import { lootTable } from './loot.js?v=0.18.19';
-import { placeProps } from './floor-props.js?v=0.18.19';
+import { getCell, setCell, chebyshev } from './grid.js?v=0.18.20';
+import { makeMonster } from './floor-monsters.js?v=0.18.20';
+import { makeChest } from './floor-chests.js?v=0.18.20';
+import { placeProps } from './floor-props.js?v=0.18.20';
 
 // lair: { room, boss } from buildLair. Returns { monsters, chests }.
 export function placeCourt(data, rng, grid, lair) {
@@ -45,7 +44,7 @@ export function placeCourt(data, rng, grid, lair) {
     if (!ring.length) break;
     const [x, y] = rng.pick(ring);
     put(x, y, 'chest');
-    out.chests.push({ x, y, contents: rollContents(rng, chests, lootTable(data, floor + chests.lootFloorBonus), data) });
+    out.chests.push(makeChest(rng, data, floor, x, y, data.treasure.chests.campFloorBonus));
   }
   // Clutter (crates and barrels, egg sacs) away from the middle; never walls anything off.
   if (court.props) {

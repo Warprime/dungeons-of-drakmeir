@@ -1,12 +1,12 @@
 // Chest runtime: opening (setting off an unknown trap first), disarming a known trap, and burning.
 // A chest's trap lives in state.traps on the chest's tile (origin "chest"), so light, Search,
 // disarming and setting it off from a distance all work exactly like floor traps.
-// state.chests = [{ x, y, contents: [{ itemId } | { gold }] }]
+// state.chests = [{ x, y, type (treasure.json chest type), contents: [{ itemId } | { gold, look }] }]
 //
 // ctx is game.js's context (state, data, text, log, catalog, spawnLoot, ...).
 
-import { key, getCell, setCell } from './grid.js?v=0.18.19';
-import { trapAt, trigger, moveIntoKnownTrap } from './traps.js?v=0.18.19';
+import { key, getCell, setCell } from './grid.js?v=0.18.20';
+import { trapAt, trigger, moveIntoKnownTrap } from './traps.js?v=0.18.20';
 
 export const chestAt = (state, x, y) => state.chests?.find((c) => c.x === x && c.y === y) ?? null;
 
