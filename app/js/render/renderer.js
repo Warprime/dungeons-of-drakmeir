@@ -1,11 +1,11 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.8';
-import { getSettings } from '../core/settings.js?v=0.18.8';
-import { getCell, key } from '../game/grid.js?v=0.18.8';
-import { createSprites } from './sprites.js?v=0.18.8';
-import { createWalls } from './walls.js?v=0.18.8';
+import { EventBus } from '../core/event-bus.js?v=0.18.9';
+import { getSettings } from '../core/settings.js?v=0.18.9';
+import { getCell, key } from '../game/grid.js?v=0.18.9';
+import { createSprites } from './sprites.js?v=0.18.9';
+import { createWalls } from './walls.js?v=0.18.9';
 
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig) {
   const gasDots = (d) => (d >= gasConfig.toxicDensity ? 3 : d >= gasConfig.igniteDensity ? 2 : 1);
