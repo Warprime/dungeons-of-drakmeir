@@ -1,7 +1,7 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.18.18';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.18.19';
 
 export function makeMonster(def, id, x, y, habitats) {
   return {
@@ -163,6 +163,11 @@ export function buildLair(data, rng, grid, cx, cy) {
   if (setup.leash === 'room' || setup.roomBound) troll.room = room;
   troll.promoteTo = setup.tier ?? 'boss'; // promotion.js turns it into a named boss
   troll.boss = true;
+  // A big boss (bosses.json size: [2, 2]) stands on (px, py) and the squares right and below; keep them clear.
+  if (setup.size?.[0] > 1) {
+    troll.size = setup.size[0];
+    for (let y = py; y < py + troll.size; y++) for (let x = px; x < px + troll.size; x++) if (getCell(grid, x, y) !== 'floor' && !setup.lair.pool) setCell(grid, x, y, 'floor');
+  }
   troll.den = [px, py]; // where it goes back to when it loses you (monster-ai.js)
   if (setup.bossBase) troll.bossBase = setup.bossBase; // boss-only stats (promotion.js)
   if (setup.bossTrait) troll.bossTrait = setup.bossTrait; // a set trait instead of a rolled one (the Warlord: Unyielding)

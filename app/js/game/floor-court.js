@@ -5,11 +5,11 @@
 // there). The boss leads them: his 'group' (bosses.json bossBase) recruits them on his first turn.
 // Settings: bosses.json lair.court.
 
-import { getCell, setCell, chebyshev } from './grid.js?v=0.18.18';
-import { makeMonster } from './floor-monsters.js?v=0.18.18';
-import { rollContents } from './floor-chests.js?v=0.18.18';
-import { lootTable } from './loot.js?v=0.18.18';
-import { placeProps } from './floor-props.js?v=0.18.18';
+import { getCell, setCell, chebyshev } from './grid.js?v=0.18.19';
+import { makeMonster } from './floor-monsters.js?v=0.18.19';
+import { rollContents } from './floor-chests.js?v=0.18.19';
+import { lootTable } from './loot.js?v=0.18.19';
+import { placeProps } from './floor-props.js?v=0.18.19';
 
 // lair: { room, boss } from buildLair. Returns { monsters, chests }.
 export function placeCourt(data, rng, grid, lair) {
@@ -20,7 +20,8 @@ export function placeCourt(data, rng, grid, lair) {
   const floor = data.floorNumber ?? 1;
   const cx = Math.round((room.x0 + room.x1) / 2);
   const cy = Math.round((room.y0 + room.y1) / 2);
-  const used = new Set([`${boss.x},${boss.y}`]);
+  const used = new Set();
+  for (let y = boss.y; y < boss.y + (boss.size ?? 1); y++) for (let x = boss.x; x < boss.x + (boss.size ?? 1); x++) used.add(`${x},${y}`); // a 2×2 boss's squares
   const free = () => {
     const tiles = [];
     for (let y = room.y0; y <= room.y1; y++) {

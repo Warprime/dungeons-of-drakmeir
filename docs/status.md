@@ -4,6 +4,7 @@ Keep this file current at the end of each work session: it's how a new session (
 
 ## Where things are (2026-12-14)
 - **v0.18.18** on `main`. Live: https://warprime.github.io/dungeons-of-drakmeir/app/ (harness: `/tools/harness.html`, `?dungeon=test-mine` for the test mine). Save codes: version 6.
+- 2×2 bosses (unpushed, Eric 2026-12-15): the Brood Mother and the Monstrous Gloomcrawler are 2×2 (`bosses.json` `size: [2, 2]`; only the boss, its base monster stays 1 square; it can't follow you through 1-square gaps). Sprite Picker: a boss look (giant-spider.boss) previews at its boss's size by itself; "preview as 2×2" stays a preview only (size is game data). The picker preview now grows upward so a scaled-up creature isn't cut off.
 - Stealth and the dagger (v0.18.18, Eric's picks from Claude's plan; numbers may change after testing):
   - Everyone sees 2 squares into the dark, in grey (`config.light.baseDarkVision`). The Dark Vision perk adds +1 a rank (3 / 4 / 5 squares; it did nothing before), the Ring of Dark Vision and Starlight Amulet +2, the potion stays 5. Creatures seen in grey are their picture greyed in Sprites mode.
   - Heroes start with a Small Torch (was a Large Torch). Light still does what grey sight can't: colour, spotting traps (never on grey squares), a bigger Search, seeing lit rooms; its cost is that monsters notice you from further off. Lanterns: weight 5 from floor 1 (was 2 from floor 2), bullseye 2 (was 1), about 1.5 lanterns a run.

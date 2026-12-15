@@ -144,6 +144,8 @@
       }
     },
     "monstrous-gloomcrawler": {
+      "size": [2, 2],
+      "_sizeNote": "Eric 2026-12-15: this boss is 2×2 (only the boss; its base monster stays 1 square). It can't follow you through 1-square gaps.",
       "monster": "gloomcrawler",
       "kind": "brute",
       "tier": "boss",
@@ -376,6 +378,8 @@
       "deathText": "With the Warlord dead, his goblins scatter!"
     },
     "brood-mother": {
+      "size": [2, 2],
+      "_sizeNote": "Eric 2026-12-15: this boss is 2×2 (only the boss; its base monster stays 1 square). It can't follow you through 1-square gaps.",
       "monster": "giant-spider",
       "kind": "court",
       "tier": "boss",

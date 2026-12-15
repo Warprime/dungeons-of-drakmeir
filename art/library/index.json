@@ -3068,6 +3068,22 @@
 "sheet": "giants_ogres_01",
 "group": ""
 },
+"monsters/giants_troll_03_a": {
+"sheet": "giants_troll_03",
+"group": ""
+},
+"monsters/giants_troll_03_b": {
+"sheet": "giants_troll_03",
+"group": ""
+},
+"monsters/giants_troll_03_c": {
+"sheet": "giants_troll_03",
+"group": ""
+},
+"monsters/giants_troll_03_d": {
+"sheet": "giants_troll_03",
+"group": ""
+},
 "monsters/giants_trolls_01_a": {
 "sheet": "giants_trolls_01",
 "group": ""
@@ -3610,6 +3626,134 @@
 },
 "monsters/goblin_special_d_4": {
 "sheet": "goblin_special",
+"group": ""
+},
+"monsters/goblin_traps_01_a_1": {
+"sheet": "goblin_traps_01",
+"group": ""
+},
+"monsters/goblin_traps_01_a_2": {
+"sheet": "goblin_traps_01",
+"group": ""
+},
+"monsters/goblin_traps_01_a_3": {
+"sheet": "goblin_traps_01",
+"group": ""
+},
+"monsters/goblin_traps_01_a_4": {
+"sheet": "goblin_traps_01",
+"group": ""
+},
+"monsters/goblin_traps_01_b_1": {
+"sheet": "goblin_traps_01",
+"group": ""
+},
+"monsters/goblin_traps_01_b_2": {
+"sheet": "goblin_traps_01",
+"group": ""
+},
+"monsters/goblin_traps_01_b_3": {
+"sheet": "goblin_traps_01",
+"group": ""
+},
+"monsters/goblin_traps_01_b_4": {
+"sheet": "goblin_traps_01",
+"group": ""
+},
+"monsters/goblin_traps_01_c_1": {
+"sheet": "goblin_traps_01",
+"group": ""
+},
+"monsters/goblin_traps_01_c_2": {
+"sheet": "goblin_traps_01",
+"group": ""
+},
+"monsters/goblin_traps_01_c_3": {
+"sheet": "goblin_traps_01",
+"group": ""
+},
+"monsters/goblin_traps_01_c_4": {
+"sheet": "goblin_traps_01",
+"group": ""
+},
+"monsters/goblin_traps_01_d_1": {
+"sheet": "goblin_traps_01",
+"group": ""
+},
+"monsters/goblin_traps_01_d_2": {
+"sheet": "goblin_traps_01",
+"group": ""
+},
+"monsters/goblin_traps_01_d_3": {
+"sheet": "goblin_traps_01",
+"group": ""
+},
+"monsters/goblin_traps_01_d_4": {
+"sheet": "goblin_traps_01",
+"group": ""
+},
+"monsters/goblin_traps_02_a_1": {
+"sheet": "goblin_traps_02",
+"group": ""
+},
+"monsters/goblin_traps_02_a_2": {
+"sheet": "goblin_traps_02",
+"group": ""
+},
+"monsters/goblin_traps_02_a_3": {
+"sheet": "goblin_traps_02",
+"group": ""
+},
+"monsters/goblin_traps_02_a_4": {
+"sheet": "goblin_traps_02",
+"group": ""
+},
+"monsters/goblin_traps_02_b_1": {
+"sheet": "goblin_traps_02",
+"group": ""
+},
+"monsters/goblin_traps_02_b_2": {
+"sheet": "goblin_traps_02",
+"group": ""
+},
+"monsters/goblin_traps_02_b_3": {
+"sheet": "goblin_traps_02",
+"group": ""
+},
+"monsters/goblin_traps_02_b_4": {
+"sheet": "goblin_traps_02",
+"group": ""
+},
+"monsters/goblin_traps_02_c_1": {
+"sheet": "goblin_traps_02",
+"group": ""
+},
+"monsters/goblin_traps_02_c_2": {
+"sheet": "goblin_traps_02",
+"group": ""
+},
+"monsters/goblin_traps_02_c_3": {
+"sheet": "goblin_traps_02",
+"group": ""
+},
+"monsters/goblin_traps_02_c_4": {
+"sheet": "goblin_traps_02",
+"group": ""
+},
+"monsters/goblin_traps_02_d_1": {
+"sheet": "goblin_traps_02",
+"group": ""
+},
+"monsters/goblin_traps_02_d_2": {
+"sheet": "goblin_traps_02",
+"group": ""
+},
+"monsters/goblin_traps_02_d_3": {
+"sheet": "goblin_traps_02",
+"group": ""
+},
+"monsters/goblin_traps_02_d_4": {
+"sheet": "goblin_traps_02",
 "group": ""
 },
 "monsters/hivelings_01_a_1": {
@@ -5438,6 +5582,66 @@
 },
 "monsters/undead_necromancer_01": {
 "sheet": "undead_necromancer_01",
+"group": ""
+},
+"monsters/undead_races_a_1": {
+"sheet": "undead_races",
+"group": ""
+},
+"monsters/undead_races_a_2": {
+"sheet": "undead_races",
+"group": ""
+},
+"monsters/undead_races_a_3": {
+"sheet": "undead_races",
+"group": ""
+},
+"monsters/undead_races_a_4": {
+"sheet": "undead_races",
+"group": ""
+},
+"monsters/undead_races_b_1": {
+"sheet": "undead_races",
+"group": ""
+},
+"monsters/undead_races_b_2": {
+"sheet": "undead_races",
+"group": ""
+},
+"monsters/undead_races_b_3": {
+"sheet": "undead_races",
+"group": ""
+},
+"monsters/undead_races_c_1": {
+"sheet": "undead_races",
+"group": ""
+},
+"monsters/undead_races_c_2": {
+"sheet": "undead_races",
+"group": ""
+},
+"monsters/undead_races_c_3": {
+"sheet": "undead_races",
+"group": ""
+},
+"monsters/undead_races_c_4": {
+"sheet": "undead_races",
+"group": ""
+},
+"monsters/undead_races_d_1": {
+"sheet": "undead_races",
+"group": ""
+},
+"monsters/undead_races_d_2": {
+"sheet": "undead_races",
+"group": ""
+},
+"monsters/undead_races_d_3": {
+"sheet": "undead_races",
+"group": ""
+},
+"monsters/undead_races_d_4": {
+"sheet": "undead_races",
 "group": ""
 },
 "monsters/wolfkin_01_a_1": {

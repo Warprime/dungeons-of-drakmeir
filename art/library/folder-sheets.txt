@@ -51,6 +51,7 @@ monsters/flying_monsters_01
 monsters/frogmen_01
 monsters/giants_01
 monsters/giants_ogres_01
+monsters/giants_troll_03
 monsters/giants_trolls_01
 monsters/giants_trolls_02
 monsters/gloomcrawler
@@ -63,6 +64,8 @@ monsters/goblin_hobs_01
 monsters/goblin_riders
 monsters/goblin_riders_chieftain
 monsters/goblin_special
+monsters/goblin_traps_01
+monsters/goblin_traps_02
 monsters/hivelings_01
 monsters/hivelings_02
 monsters/horrors_01
@@ -100,5 +103,6 @@ monsters/undead_boss_02
 monsters/undead_boss_03
 monsters/undead_boss_04
 monsters/undead_necromancer_01
+monsters/undead_races
 monsters/wolfkin_01
 monsters/wolves
