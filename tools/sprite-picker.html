@@ -265,33 +265,41 @@ function loadImg(entry) {
 }
 
 let showGuides = false;
+// Squares a look covers: its monster's size in monsters.json (size: [2, 2] = a 2×2 boss), or 2 while
+// "Preview as 2×2" is ticked (try a big picture before any monster is that size; not saved).
+const tryBig = new Set();
+const spanOf = (look) => (tryBig.has(look) ? 2 : monsters.find((m) => m.id === baseOf(look))?.size?.[0] ?? 1);
+const previewSize = (look) => (spanOf(look) > 1 ? [5, 4] : [4, 3]); // squares across, down
 async function drawPreview(canvas) {
-  const T = 64; const cols = 4; const rows = 3;
+  const T = 64; const [cols, rows] = previewSize(selected);
   const g = canvas.getContext('2d'); g.imageSmoothingEnabled = false;
   g.fillStyle = '#0b0a0f'; g.fillRect(0, 0, canvas.width, canvas.height);
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) g.drawImage(floorImg, x * T, y * T, T, T);
   const look = spriteData.actorLook ?? {};
-  const actors = [['player', 1], [selected, 2]];
+  // The hero stands on the same row as the creature's feet (the bottom row of a 2×2).
+  const big = spanOf(selected);
+  const actors = [['player', 1, big], [selected, 2, 1]];
   if (selected === 'player') actors.pop();
-  for (const [lk, col] of actors) {
+  for (const [lk, col, row] of actors) {
+    const span = lk === 'player' ? 1 : big;
     const img = shownImage(lk); const entry = entryOf(img);
-    const left = col * T; const top = 1 * T;
+    const left = col * T; const top = row * T;
     if (!entry) {
       const gl = visuals.actors[baseOf(lk)] ?? { glyph: '?', color: '#888' };
       g.fillStyle = gl.color; g.font = `${T * 0.7}px monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(gl.glyph, left + T / 2, top + T / 2); continue;
+      g.font = `${T * 0.7 * span}px monospace`; g.fillText(gl.glyph, left + T * span / 2, top + T * span / 2); continue;
     }
     const im = await loadImg(entry); const { feet, mid } = imgCache.get(entry.image);
     // The same placement as the game (renderer.js drawLit).
-    const grow = fitOf(lk, 'size'); const size = T * (look.scale ?? 1) * grow;
-    const groundY = top + T * (look.feetAt ?? 1);
+    const grow = fitOf(lk, 'size'); const size = T * (look.scale ?? 1) * grow * span;
+    const groundY = top + T * (span - 1 + (look.feetAt ?? 1));
     const feetY = groundY - T * fitOf(lk, 'lift'); // Height moves only the creature
-    const midX = left + T * (0.5 + fitOf(lk, 'shift'));
+    const midX = left + T * (span / 2 + fitOf(lk, 'shift'));
     const sh = look.shadow;
     if (sh) {
-      const shGrow = grow * fitOf(lk, 'shadow');
+      const shGrow = grow * fitOf(lk, 'shadow') * span;
       g.save(); g.globalAlpha = sh.alpha; g.fillStyle = '#000'; g.beginPath();
-      g.ellipse(midX, groundY - T * ((sh.aboveFeet ?? 0) * grow + fitOf(lk, 'shadowLift')), T * sh.width * shGrow / 2, T * sh.height * shGrow / 2, 0, 0, Math.PI * 2);
+      g.ellipse(midX, groundY - T * ((sh.aboveFeet ?? 0) * grow * span + fitOf(lk, 'shadowLift')), T * sh.width * shGrow / 2, T * sh.height * shGrow / 2, 0, 0, Math.PI * 2);
       g.fill(); g.restore();
     }
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
@@ -300,7 +308,7 @@ async function drawPreview(canvas) {
     g.filter = 'none';
     g.imageSmoothingEnabled = false;
     if (showGuides) { // the square it stands on
-      g.strokeStyle = 'rgba(240,160,64,0.8)'; g.lineWidth = 1; g.strokeRect(left + 0.5, top + 0.5, T - 1, T - 1);
+      g.strokeStyle = 'rgba(240,160,64,0.8)'; g.lineWidth = 1; g.strokeRect(left + 0.5, top + 0.5, T * span - 1, T * span - 1);
     }
   }
 }
@@ -308,7 +316,9 @@ async function drawPreview(canvas) {
 function renderMid() {
   const box = $('#mid'); box.replaceChildren();
   box.append(el('h2', null, lookLabel(selected)), el('div', 'sub', selected));
-  const canvas = el('canvas'); canvas.width = 256; canvas.height = 192; canvas.style.width = '352px'; canvas.style.height = '264px';
+  const [pc, pr] = previewSize(selected);
+  const canvas = el('canvas'); canvas.width = pc * 64; canvas.height = pr * 64;
+  canvas.style.width = `${Math.min(352, pc * 88)}px`; canvas.style.height = `${Math.min(352, pc * 88) * pr / pc}px`;
   box.append(canvas);
   box.append(el('div', 'hint', selected === 'player' ? 'The hero at game size on a floor tile.' : 'Next to the hero, at game size (desktop tile, 64px).'));
   const redraw = () => { markDirty(); drawPreview(canvas); renderLooks(); };
@@ -334,6 +344,14 @@ function renderMid() {
   gbox.onchange = () => { showGuides = gbox.checked; drawPreview(canvas); };
   guides.append(gbox, ' show its square');
   box.append(guides);
+  const realSize = monsters.find((m) => m.id === baseOf(selected))?.size?.[0] ?? 1;
+  if (selected !== 'player' && realSize === 1) {
+    const tb = el('label', 'hint'); const tbox = el('input'); tbox.type = 'checkbox'; tbox.checked = tryBig.has(selected);
+    tbox.onchange = () => { if (tbox.checked) tryBig.add(selected); else tryBig.delete(selected); renderMid(); };
+    tb.append(' · ', tbox, ' preview as 2×2');
+    tb.title = 'See how a big picture (a dragon) fills a 2×2 creature\'s four squares. Only a preview: the monster stays 1 square (its size is game data).';
+    guides.append(tb);
+  } else if (realSize > 1) guides.append(el('span', null, ` · ${realSize}×${realSize} creature`));
   if (selected.includes('.')) box.append(el('div', 'hint', `A setting you don't change uses ${nameOf(baseOf(selected))}'s.`));
   const actions = el('div', 'row');
   const clear = el('button', null, 'Clear picture');

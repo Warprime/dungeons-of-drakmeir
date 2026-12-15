@@ -480,7 +480,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
 
   // Draws a glyph lit by the light on its tile, its color shifted toward that light's color.
   // (dx, dy) is where to draw (mid-slide); (x, y) is the real tile whose light it uses.
-  function drawLit(look, x, y, minBrightness = visuals.light.actorMinBrightness, dx = x, dy = y, spriteId = null, tier = null) {
+  // span: squares across (2 = a 2×2 creature: its sprite fills the footprint, feet on its bottom row).
+  function drawLit(look, x, y, minBrightness = visuals.light.actorMinBrightness, dx = x, dy = y, spriteId = null, tier = null, span = 1) {
     const cell = lightAt(x, y);
     const lit = Math.max(minBrightness, cell?.brightness ?? 0);
     if (state.darkSeen?.has(key(x, y))) { // seen only through Dark Vision
@@ -499,20 +500,20 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       const look2 = spriteData.actorLook ?? {};
       const fit = sprites.fitOf(spriteId);
       const grow = fit.size;
-      const size = tile * (look2.scale ?? 1) * grow;
+      const size = tile * (look2.scale ?? 1) * grow * span;
       const left = camera.originX + dx * tile;
       const top = camera.originY + dy * tile;
-      const groundY = top + tile * (look2.feetAt ?? 1); // where the feet stand
+      const groundY = top + tile * (span - 1 + (look2.feetAt ?? 1)); // where the feet stand (its bottom row)
       const feetY = groundY - tile * fit.lift; // lift raises only the creature (a bat flies over its shadow)
-      const midX = left + tile * (0.5 + fit.shift);
+      const midX = left + tile * (span / 2 + fit.shift);
       const sh = look2.shadow;
       if (sh) {
         ctx.save();
         ctx.globalAlpha = sh.alpha * lit;
         ctx.fillStyle = '#000';
         ctx.beginPath();
-        const shGrow = grow * fit.shadow;
-        ctx.ellipse(midX, groundY - tile * ((sh.aboveFeet ?? 0) * grow + fit.shadowLift), tile * sh.width * shGrow / 2, tile * sh.height * shGrow / 2, 0, 0, Math.PI * 2);
+        const shGrow = grow * fit.shadow * span;
+        ctx.ellipse(midX, groundY - tile * ((sh.aboveFeet ?? 0) * grow * span + fit.shadowLift), tile * sh.width * shGrow / 2, tile * sh.height * shGrow / 2, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
@@ -654,7 +655,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     }
     // Back to front (by row), so a taller sprite in front overlaps the one behind it; the hero
     // is drawn in its row too.
-    const order = [...state.monsters, null].sort((a, b) => (a ? a.y : state.player.y) - (b ? b.y : state.player.y));
+    const row = (a) => (a ? a.y + (a.size ?? 1) - 1 : state.player.y); // a 2×2 creature stands on its bottom row
+    const order = [...state.monsters, null].sort((a, b) => row(a) - row(b));
     for (const m of order) {
       if (m === null) { drawPlayer(); continue; }
       if (m.hidden) continue; // Glass Ooze in poor light
@@ -668,8 +670,17 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
         drawLit(m.disguisedAs ? visuals.terrain[m.disguisedAs] : visuals.items[itemKind({ id: m.disguiseItem })] ?? visuals.items.weapon, m.x, m.y);
         continue;
       }
-      if (size > 1) { drawBig(visuals.actors[m.type], m, dx, dy, size); continue; }
       const spriteId = sprites.lookFor(m.type, m.promo, m.risen);
+      if (size > 1) {
+        if (!(spritesOn() && sprites.actor(spriteId))) { drawBig(visuals.actors[m.type], m, dx, dy, size); continue; }
+        // A sprite over the whole footprint, lit by its brightest square.
+        let lx = m.x; let ly = m.y;
+        for (let oy = 0; oy < size; oy++) for (let ox = 0; ox < size; ox++) {
+          if (brightness(m.x + ox, m.y + oy) > brightness(lx, ly)) { lx = m.x + ox; ly = m.y + oy; }
+        }
+        drawLit(visuals.actors[m.type], lx, ly, undefined, dx, dy, spriteId, visuals.actorTiers?.[m.tier], size);
+        continue;
+      }
       // The risen are grey (a sprite too, unless it has a risen look of its own: goblin.risen).
       const look = m.risen ? { ...visuals.actors[m.type], color: visuals.risenColor, greyed: !spriteId.endsWith('.risen') } : visuals.actors[m.type];
       drawLit(look, m.x, m.y, undefined, dx, dy, spriteId, visuals.actorTiers?.[m.tier]);
