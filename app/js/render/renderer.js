@@ -1,11 +1,11 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.15';
-import { getSettings } from '../core/settings.js?v=0.18.15';
-import { getCell, key } from '../game/grid.js?v=0.18.15';
-import { createSprites } from './sprites.js?v=0.18.15';
-import { createWalls } from './walls.js?v=0.18.15';
+import { EventBus } from '../core/event-bus.js?v=0.18.16';
+import { getSettings } from '../core/settings.js?v=0.18.16';
+import { getCell, key } from '../game/grid.js?v=0.18.16';
+import { createSprites } from './sprites.js?v=0.18.16';
+import { createWalls } from './walls.js?v=0.18.16';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false) {
@@ -267,11 +267,18 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     return `rgb(${g},${g},${g})`;
   }
 
+  // Things standing on the floor (chests, stairs, campfires, banners...) are drawn in front of the
+  // wall rims, which reach half a square into the floor around rock: drawTerrain draws only the
+  // floor under them, and drawStanding draws them after the walls.
+  const standsInFront = (cell) => wallsOn() && (spriteData.dualWalls?.inFront ?? []).includes(cell);
+  const glyphOnFloorFor = (cell, spr) => !spr && spritesOn() && spriteData.glyphTerrainOnFloor && !visuals.terrain[cell]?.fill;
+
   function drawTerrain(cell, px, py, visible, light, x, y, grey = false) {
     if (wallsOn() && walls.isRock(cell)) cell = 'floor'; // the rock itself is drawn by walls.js, over this
     let spr = spritesOn() ? sprites.terrain(cell, x, y) : null;
     // Glyph-only terrain (webs, stairs) sits on a floor sprite instead of a black square.
-    const glyphOnFloor = !spr && spritesOn() && spriteData.glyphTerrainOnFloor && !visuals.terrain[cell]?.fill;
+    let glyphOnFloor = glyphOnFloorFor(cell, spr);
+    if (wallsOn() && (glyphOnFloor || (spr && standsInFront(cell)))) { spr = null; glyphOnFloor = true; cell = 'floor'; }
     if (glyphOnFloor) spr = sprites.terrain('floor', x, y);
     if (spr) {
       // Same fade as the glyph look: remembered tiles are dark, lit tiles brighten toward full.
@@ -282,7 +289,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       ctx.fillStyle = '#000';
       ctx.fillRect(px, py, tile, tile);
       ctx.globalAlpha = 1;
-      if (!glyphOnFloor) return;
+      if (!glyphOnFloor || cell === 'floor') return;
       const g = visuals.terrain[cell];
       drawGlyph(g.glyph, visible ? g.color : g.memoryColor, px, py, visible ? Math.max(0.35, light) : 1);
       return;
@@ -307,6 +314,23 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       drawGlyph(look.glyph, look.memoryColor, px, py);
       if (visible) drawGlyph(look.glyph, grey ? toGrey(look.color) : look.color, px, py, light);
     }
+  }
+
+  // After the walls (Sprites mode with dual-grid walls): what stands on the floor, over the rims.
+  function drawStanding(cell, px, py, visible, light, x, y) {
+    if (walls.isRock(cell) || cell === 'floor') return;
+    const spr = sprites.terrain(cell, x, y);
+    if (spr && standsInFront(cell)) {
+      sprites.drawTile(ctx, spr, px, py, tile, dpr);
+      ctx.globalAlpha = sprites.memoryDarkness * (visible ? 1 - light : 1);
+      ctx.fillStyle = '#000';
+      ctx.fillRect(px, py, tile, tile);
+      ctx.globalAlpha = 1;
+      return;
+    }
+    if (!glyphOnFloorFor(cell, spr)) return;
+    const g = visuals.terrain[cell];
+    if (g?.glyph) drawGlyph(g.glyph, visible ? g.color : g.memoryColor, px, py, visible ? Math.max(0.35, light) : 1);
   }
 
   // Water: the glyph stacked look.stack times (1 = ankle deep ... 5 = too deep to wade), so depth
@@ -445,6 +469,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
         return s && 1 - sprites.memoryDarkness * (s.visible ? 1 - s.light : 1);
       };
       walls.draw(ctx, { x0, y0, x1, y1 }, camera.originX, camera.originY, tile, dpr, (x, y) => getCell(grid, x, y), shadeAt);
+      each((x, y, px, py, s) => drawStanding(getCell(grid, x, y), px, py, s.visible, s.light, x, y));
     }
     each((x, y, px, py, s) => {
       if (s.visible && !s.grey) tintTile(x, y, px, py, s.light);

@@ -842,6 +842,10 @@
     "rock": [
       "wall"
     ],
+    "inFront": [
+      "banner"
+    ],
+    "_inFrontNote": "Terrain with its own sprite that stands on the floor, drawn in front of the wall rims instead of under them. Terrain drawn as a glyph on the floor (chests, stairs, webs, campfires) always is.",
     "_note": "Dual-grid walls (Eric's cave_walls_03, 2026-12-14): in Sprites mode, squares whose terrain is in 'rock' are drawn with the pieces sheet art/sprites/walls/cave.png instead of one image per square; the map's edge counts as rock. tools/pack_sprites.py writes sheet/tops/bottoms/solid; 'rock' is set here by hand.",
     "sheet": "walls",
     "tops": [

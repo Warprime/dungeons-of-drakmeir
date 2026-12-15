@@ -1,20 +1,20 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.18.15';
-import RotRNG from '../../vendor/rot/rng.js?v=0.18.15';
-import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.18.15';
-import { placeFeatures } from './floor-features.js?v=0.18.15';
-import { placeLoot } from './loot.js?v=0.18.15';
-import { placeMonsters, buildLair } from './floor-monsters.js?v=0.18.15';
-import { placeTraps } from './floor-traps.js?v=0.18.15';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.18.15';
-import { placeChests } from './floor-chests.js?v=0.18.15';
-import { buildMine } from './floor-mine.js?v=0.18.15';
-import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.18.15';
-import { styleConfig } from './water-plan.js?v=0.18.15';
-import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.18.15';
-import { placeCourt } from './floor-court.js?v=0.18.15';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.18.16';
+import RotRNG from '../../vendor/rot/rng.js?v=0.18.16';
+import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.18.16';
+import { placeFeatures } from './floor-features.js?v=0.18.16';
+import { placeLoot } from './loot.js?v=0.18.16';
+import { placeMonsters, buildLair } from './floor-monsters.js?v=0.18.16';
+import { placeTraps } from './floor-traps.js?v=0.18.16';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.18.16';
+import { placeChests } from './floor-chests.js?v=0.18.16';
+import { buildMine } from './floor-mine.js?v=0.18.16';
+import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.18.16';
+import { styleConfig } from './water-plan.js?v=0.18.16';
+import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.18.16';
+import { placeCourt } from './floor-court.js?v=0.18.16';
 
 const MAX_ATTEMPTS = 20;
 
