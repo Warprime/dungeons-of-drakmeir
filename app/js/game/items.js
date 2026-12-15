@@ -18,6 +18,7 @@ export function buildCatalog(data) {
   for (const m of data.magic.items) add(m, 'wand', null, { look: 'wand' });
   for (const r of data.jewelry?.rings ?? []) add(r, 'ring', 'ring', { look: 'ring' });
   for (const a of data.jewelry?.amulets ?? []) add(a, 'amulet', 'amulet', { look: 'amulet' });
+  for (const k of data.treasure?.keys ?? []) add(k, 'key', null, { look: k.id }); // keys to locked chests (treasure.json)
   return catalog;
 }
 

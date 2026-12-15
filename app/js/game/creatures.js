@@ -1,8 +1,8 @@
 // Creature footprint helpers. Most creatures fill one tile; bosses can be size 2 (2×2).
 // Every "is there a monster here?" check goes through these so big creatures work everywhere.
 
-import { key } from './grid.js?v=0.18.20';
-import { makeMonster } from './floor-monsters.js?v=0.18.20';
+import { key } from './grid.js?v=0.18.21';
+import { makeMonster } from './floor-monsters.js?v=0.18.21';
 
 export const sizeOf = (m) => m.size ?? 1;
 
@@ -64,6 +64,8 @@ export function removeDead(state) {
   for (const m of state.monsters) {
     if (m.def?.split || state.rules?.defs.get(m.type)?.split) splitRider(state, m);
     if (m.hp > 0) continue;
+    // A key carrier drops its key however it died (keys.js dropKeys puts it on the floor).
+    if (m.keyItem) { (state.keyDrops ??= []).push({ x: m.x, y: m.y, id: m.keyItem, monster: m.def?.name ?? state.rules?.defs.get(m.type)?.name }); m.keyItem = null; }
     if (m.group?.onDeath === 'rout') {
       const followers = state.monsters.filter((o) => o.hp > 0 && o.leader === m.id);
       for (const o of followers) { o.leader = null; o.status = { ...(o.status ?? {}), fear: m.group.routTurns }; }

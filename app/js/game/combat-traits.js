@@ -3,12 +3,13 @@
 //   dagger: sneak attack ×3 on unaware targets · blunt: tactical knockback + ×2 vs bone
 // An off-hand weapon adds its family's trait, but damage and material bonus come from the main hand.
 
-import { getCell, key } from './grid.js?v=0.18.20';
-import { rollDamage, applyArmor } from './combat.js?v=0.18.20';
-import { canEnter } from './movement.js?v=0.18.20';
-import { monsterAt, distanceTo } from './creatures.js?v=0.18.20';
-import { sneakMultiplier } from './stealth.js?v=0.18.20';
-import { breakLoot } from './camp-loot.js?v=0.18.20';
+import { getCell, key } from './grid.js?v=0.18.21';
+import { rollDamage, applyArmor } from './combat.js?v=0.18.21';
+import { canEnter } from './movement.js?v=0.18.21';
+import { monsterAt, distanceTo } from './creatures.js?v=0.18.21';
+import { sneakMultiplier } from './stealth.js?v=0.18.21';
+import { breakLoot } from './camp-loot.js?v=0.18.21';
+import { alert } from './traps.js?v=0.18.21';
 
 const sign = (n) => Math.sign(n);
 
@@ -160,6 +161,11 @@ export function hitTerrain(ctx, x, y) {
   const bonus = data.weapons.families[stats.mainFamily]?.materialBonus?.[t.material] ?? 1;
   const dmg = rollDamage(rng, stats.damage, stats.upgrade) * bonus;
   const k = key(x, y);
+  // Smashing is loud (terrain smashNoise): every blow wakes and draws monsters around.
+  if (t.smashNoise) {
+    alert(state, x, y, t.smashNoise);
+    if (!state.tileHp.has(k)) log(text.log.smashNoise);
+  }
   const hp = (state.tileHp.get(k) ?? t.hp) - dmg;
   if (hp <= 0) {
     state.tileHp.delete(k);

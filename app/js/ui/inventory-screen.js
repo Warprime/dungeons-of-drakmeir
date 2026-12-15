@@ -1,10 +1,10 @@
 // Pack screen: equipped slots + backpack, with Equip / Off hand / Unequip / Drop actions.
 // Opening it is free; each action is a normal turn-taking command.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.20';
-import { format } from '../util/format.js?v=0.18.20';
-import { SLOTS, slotsFor } from '../game/equipment.js?v=0.18.20';
-import { itemName, isUnknown, needsIdentify, isMagical } from '../game/items.js?v=0.18.20';
+import { EventBus } from '../core/event-bus.js?v=0.18.21';
+import { format } from '../util/format.js?v=0.18.21';
+import { SLOTS, slotsFor } from '../game/equipment.js?v=0.18.21';
+import { itemName, isUnknown, needsIdentify, isMagical } from '../game/items.js?v=0.18.21';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -60,6 +60,7 @@ export function createInventoryScreen(container, data, catalog) {
       if (item.curse && item.curseHidden) bits.push(t.unknownCurse);
       else if (item.curse) bits.push(format(t.curseDetail, { curse: state.curseNames.get(item.curse), description: state.curseText.get(item.curse) }));
     }
+    if (entry.kind === 'key') bits.push(def.description);
     if (entry.kind === 'consumable') {
       for (const use of ['drink', 'throw', 'read']) {
         if (def[use]) bits.push(format(t.effects[use], { effect: describeEffect(def[use]) }));

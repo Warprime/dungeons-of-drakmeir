@@ -17,6 +17,11 @@
       "color": "#8a7f6a",
       "memoryColor": "#2e2b26"
     },
+    "exit": {
+      "glyph": "<",
+      "color": "#fff4c0",
+      "memoryColor": "#5a5440"
+    },
     "stairs-down": {
       "glyph": ">",
       "color": "#f0e6c8",
@@ -376,6 +381,8 @@
     "_bumpNote": "Attacks and blocked moves lunge bumpDistance tiles toward the target and snap back."
   },
   "items": {
+    "key": { "glyph": "-", "color": "#d8b060", "_note": "A Key (treasure.json keys)." },
+    "gold-key": { "glyph": "-", "color": "#ffe060" },
     "weapon": {
       "glyph": "/",
       "color": "#d0d0dc",

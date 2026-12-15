@@ -1,15 +1,15 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.20';
-import { format } from '../util/format.js?v=0.18.20';
-import { copyText } from '../util/copy.js?v=0.18.20';
-import { getCell, key } from '../game/grid.js?v=0.18.20';
-import { itemName } from '../game/items.js?v=0.18.20';
-import { monsterAt } from '../game/creatures.js?v=0.18.20';
-import { gasLevel } from '../game/gas.js?v=0.18.20';
-import { fullName } from '../game/promotion.js?v=0.18.20';
-import { offGuard, sneakMultiplier } from '../game/stealth.js?v=0.18.20';
-import { chestType } from '../game/treasure.js?v=0.18.20';
+import { EventBus } from '../core/event-bus.js?v=0.18.21';
+import { format } from '../util/format.js?v=0.18.21';
+import { copyText } from '../util/copy.js?v=0.18.21';
+import { getCell, key } from '../game/grid.js?v=0.18.21';
+import { itemName } from '../game/items.js?v=0.18.21';
+import { monsterAt } from '../game/creatures.js?v=0.18.21';
+import { gasLevel } from '../game/gas.js?v=0.18.21';
+import { fullName } from '../game/promotion.js?v=0.18.21';
+import { offGuard, sneakMultiplier } from '../game/stealth.js?v=0.18.21';
+import { chestType } from '../game/treasure.js?v=0.18.21';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -52,7 +52,11 @@ function inspectLines(state, data, x, y) {
       lines.splice(1, 0, format(text.inspect.trap, { trap: def.name, description: def.description }));
       if (def.disarmable) lines.splice(2, 0, format(text.inspect.trapDisarm, { turns }));
     }
-  } else if (isChest) lines.splice(1, 0, text.inspect.chest);
+  } else if (isChest) {
+    const lock = chestHere?.unlocked ? null : chestType(data, chestHere?.type)?.lock;
+    const keyName = lock && (data.treasure.keys.find((k) => k.id === lock.key)?.name ?? lock.key);
+    lines.splice(1, 0, lock ? format(lock.hp ? text.inspect.lockedChest : text.inspect.lockedOnlyKey, { key: keyName }) : text.inspect.chest);
+  }
   if (state.player.x === x && state.player.y === y) lines.unshift(text.inspect.you);
   const disguised = monsterAt(state, x, y);
   // A Mimic seen in disguise reads like a chest, even once its square is dark.
@@ -66,6 +70,7 @@ function inspectLines(state, data, x, y) {
       const def = monster.def ?? data.monsters.find((d) => d.id === monster.type);
       lines.unshift(`${fullName(monster, def)} — ${format(text.inspect.hp, { hp: monster.hp, max: monster.maxHp })}`);
       if (monster.home) lines.splice(1, 0, format(text.inspect.home, { home: monster.home.name }));
+      if (monster.keyItem) lines.splice(1, 0, format(text.inspect.carriesKey, { key: data.treasure.keys.find((k) => k.id === monster.keyItem)?.name ?? monster.keyItem }));
       const guard = offGuard(state, monster, data.weapons.families.dagger.sneakAttack);
       if (guard) lines.splice(1, 0, text.inspect.offGuard[guard]);
       const sneak = sneakMultiplier(state, data.weapons, monster);
@@ -191,7 +196,7 @@ export function buildGameScreen(root, data) {
     const cell = getCell(state.grid, state.player.x, state.player.y);
     onStairs = state.terrain[cell].action === 'descend';
     canShoot = !!state.player.stats.ranged;
-    descendBtn.textContent = onStairs ? text.actions.descend : canShoot ? text.actions.fire : text.actions.rock;
+    descendBtn.textContent = onStairs ? (state.terrain[cell].win ? text.actions.leave : text.actions.descend) : canShoot ? text.actions.fire : text.actions.rock;
     descendBtn.dataset.key = onStairs ? '>' : canShoot ? 'F' : 'R';
     descendBtn.classList.toggle('stairs', onStairs);
     setTorchEnabled();

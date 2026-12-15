@@ -2,9 +2,9 @@
 // Recipes: data/sounds.json. Plays on 'sfx' { name }; silent when Sound is off in Settings
 // or before the first tap has unlocked audio.
 
-import { EventBus } from './event-bus.js?v=0.18.20';
-import { getAudioContext } from './audio.js?v=0.18.20';
-import { getSettings } from './settings.js?v=0.18.20';
+import { EventBus } from './event-bus.js?v=0.18.21';
+import { getAudioContext } from './audio.js?v=0.18.21';
+import { getSettings } from './settings.js?v=0.18.21';
 
 let noiseBuffer = null;
 

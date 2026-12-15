@@ -78,6 +78,7 @@ def game_names():
     # (terrain chest-crate ... chest-dragon), and the Mimic that pretended to be each (mimic.<mimic>).
     treasure = load_json("treasure.json")
     names["items"] |= {f"gold-{p['id']}" for p in treasure["gold"]["piles"]}
+    names["items"] |= {k["id"] for k in treasure.get("keys", [])}  # key, gold-key
     names["terrain"] |= {f"chest-{t['id']}" for t in treasure["chests"]["types"]}
     mimics = [m["id"] for m in load_json("monsters.json") if m.get("disguise")]
     names["actors"] |= {f"{m}.{t['mimic']}" for m in mimics for t in treasure["chests"]["types"] if t.get("mimic")}

@@ -3,9 +3,9 @@
 // how much is inside and how much better than the floor it is.
 // Settings: dungeon.chests, treasure.json chests; chest trap types: data/traps.json (origin "chest"). Deterministic.
 
-import { getCell, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.18.20';
-import { rollEnchant, rollCurse, lootTable } from './loot.js?v=0.18.20';
-import { rollGold, rollChest } from './treasure.js?v=0.18.20';
+import { getCell, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.18.21';
+import { rollEnchant, rollCurse, lootTable } from './loot.js?v=0.18.21';
+import { rollGold, rollChest } from './treasure.js?v=0.18.21';
 
 const isNook = (grid, x, y) => DIRS_8.filter(([dx, dy]) => getCell(grid, x + dx, y + dy) === 'wall').length >= 5;
 
@@ -28,8 +28,31 @@ export function rollContents(rng, data, count, table, floor) {
 // One chest at (x, y): its type for this floor, and what's inside. bonus: goblin camps and boss lairs
 // roll the type as if deeper (treasure.json campFloorBonus). Returns { x, y, type, contents }.
 export function makeChest(rng, data, floor, x, y, bonus = 0) {
-  const type = rollChest(rng, data, floor, bonus);
-  return { x, y, type: type.id, contents: rollContents(rng, data, type.contents, lootTable(data, floor + type.lootFloorBonus), floor) };
+  return chestOfType(rng, data, floor, x, y, rollChest(rng, data, floor, bonus));
+}
+const chestOfType = (rng, data, floor, x, y, type) => ({ x, y, type: type.id, contents: rollContents(rng, data, type.contents, lootTable(data, floor + type.lootFloorBonus), floor) });
+
+// The boss's own chest (treasure.json bossOnly: the Dragon Chest) at the back of its lair: the floor
+// square furthest from the middle, at least 2 from where the boss waits. Its own rng stream.
+export function placeBossChest(data, rng, grid, lair) {
+  const type = data.treasure.chests.types.find((t) => t.bossOnly);
+  if (!type || !lair) return null;
+  const { room, boss } = lair;
+  const mx = (room.x0 + room.x1) / 2;
+  const my = (room.y0 + room.y1) / 2;
+  const size = boss.size ?? 1;
+  const nearBoss = (x, y) => x >= boss.x - 2 && x <= boss.x + size + 1 && y >= boss.y - 2 && y <= boss.y + size + 1;
+  let best = null;
+  for (let y = room.y0 + 1; y <= room.y1 - 1; y++) {
+    for (let x = room.x0 + 1; x <= room.x1 - 1; x++) {
+      if (getCell(grid, x, y) !== 'floor' || nearBoss(x, y)) continue;
+      const d = Math.hypot(x - mx, y - my) + rng.next() * 0.1;
+      if (!best || d > best.d) best = { x, y, d };
+    }
+  }
+  if (!best) return null;
+  setCell(grid, best.x, best.y, 'chest');
+  return chestOfType(rng, data, data.floorNumber, best.x, best.y, type);
 }
 
 // candidates: [[x, y], ...] free floor tiles. Returns { chests, traps }.

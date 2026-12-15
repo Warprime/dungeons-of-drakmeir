@@ -94,6 +94,7 @@
     "_note": "Holds whoever walks into it for holdsTurns; the web tears when they break free (one catch per web). Spiders (ignoresWebs) walk through. Flyers pass over open webs, but a web strung against a wall reaches high enough to catch them (Eric).",
     "catchesFlyersNearWalls": true
   },
+  "_smashNoiseNote": "smashNoise (Eric): each blow at it wakes monsters within this many squares and they come to look (traps.js alert, like an alarm trap).",
   "barricade": {
     "name": "Goblin barricade",
     "blocksMove": true,
@@ -101,6 +102,7 @@
     "material": "wood",
     "burnsTo": "scorched-floor",
     "origin": "made",
+    "smashNoise": 8,
     "hp": 20,
     "blocksGas": true,
     "_campNote": "Also used for goblin camp walls in open caves (homes.json 'barricades')."
@@ -161,6 +163,7 @@
     "material": "wood",
     "burnsTo": "scorched-floor",
     "origin": "made",
+    "smashNoise": 8,
     "hp": 6,
     "breakLoot": { "goldChance": 0.2, "goldScale": 0.5, "itemChance": 0.05, "itemFloorBonus": 1 },
     "_note": "Goblin camp clutter (Eric's art). Blocks the way, not sight; smash it (6 HP) or burn it. breakLoot (Eric): smashed, a 20% chance of gold (half a pile) and 5% of an item one floor better; burnt, nothing."
@@ -172,6 +175,7 @@
     "material": "wood",
     "burnsTo": "scorched-floor",
     "origin": "made",
+    "smashNoise": 8,
     "hp": 6,
     "breakLoot": { "goldChance": 0.2, "goldScale": 0.5, "itemChance": 0.05, "itemFloorBonus": 1 },
     "_note": "Goblin camp clutter. Blocks the way, not sight; smash it (6 HP) or burn it. breakLoot as the crate."
@@ -246,6 +250,15 @@
     "blocksSight": false,
     "material": "stone",
     "_note": "Seals a 'lockIn' boss lair while you're inside; clears when the boss dies. Not breakable."
+  },
+  "exit": {
+    "name": "The way out",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "stone",
+    "action": "descend",
+    "win": true,
+    "_note": "Eric: appears where the boss fell; taking it (like stairs) wins the run, so you can loot the lair first."
   },
   "entrance": {
     "name": "The way you came in",
