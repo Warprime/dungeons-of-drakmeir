@@ -6,6 +6,7 @@
 # Library images: goblin.shaman = library/monsters/goblin_01_c_2
 # Written by tools/sprite-picker.html (lines can still be edited by hand).
 bat = library/monsters/flying_monsters_01_c_1
+bat.boss = library/monsters/flying_monsters_01_d_3
 giant-rat = library/monsters/rats_c_4
 giant-rat.hulking = library/monsters/rats_c_2
 giant-rat.mimic-hungry = library/monsters/rats_a_4
@@ -15,7 +16,7 @@ giant-rat.risen = library/monsters/rats_b_4
 giant-spider = library/monsters/pixellab-1797266629179_a
 glass-ooze = library/monsters/slime_01_a_2
 goblin = library/monsters/goblin_hobs_01_b_2
-goblin-slinger = library/monsters/goblin_hobs_01_a_3
+goblin-slinger = library/monsters/goblin_01_a_3
 goblin-spider-rider = library/monsters/goblin_riders_c
 goblin-torchbearer = library/monsters/goblin_hobs_01_c_2
 goblin-wolf-rider = library/monsters/goblin_riders_a
@@ -27,6 +28,6 @@ goblin.spellcaster = library/monsters/goblin_hobs_01_d_4
 mimic = library/monsters/mimics_02_a_1
 ogre.boss = library/monsters/giants_ogres_01_b
 ogre.champion = library/monsters/giants_ogres_01_c
-rat = library/monsters/animals_01_b_1
+rat = library/monsters/animals_a_12
 rat-king = library/monsters/rats_c_3
 rat-king.risen = library/monsters/rats_b_3

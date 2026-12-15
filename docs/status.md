@@ -20,7 +20,7 @@ Keep this file current at the end of each work session: it's how a new session (
 
 ## Next up
 1. Eric keeps picking sprites in the Sprite Picker and playtests v0.18.9.
-2. Hero looks by armor weight x weapon (light/medium/heavy x sword/spear/bow/axe/mace, Eric 2026-12-14): plan given, waiting on Eric's answers.
+2. Eric picks the 18 hero looks (Light/Medium/Heavy armor, alone or + Sword/Spear/Bow/Axe/Mace) in the picker; built (`sprites.json` `heroLooks`, see `docs/art-pipeline.md`). Later idea (Eric): shields pasted over the hero picture.
 3. Undead as a promotion trait (like Sneaky/Brutal; waiting on Eric): which abilities (healing hurts, no bleed, avoids light, never flees, regenerates unless burned, maybe rises again once unless burned: a new system), which monsters and tiers roll it. Its look then appears in the picker's "+ special look" by itself.
 4. Boss Plan phase 3, starting with the Goblin Warlord (Claude to research and bring a plan first).
 5. Walls: Eric repaints the yellow stand-in pieces on `environments\cave_walls_03_pieces.png` (keep the 9x4 layout, 64px, floor transparent), saves it as `game\walls\cave.png`, then "sprites updated". Most used stand-ins: the corners on diagonal steps (`Wo/o.` and `oW/.o`, ~10-20 a floor), then drips landing on rock. (Earlier sets: `cave_walls_01` Godot 3x3-minimal; `cave_walls_02` tall walls, would need a row-by-row drawing mode.)

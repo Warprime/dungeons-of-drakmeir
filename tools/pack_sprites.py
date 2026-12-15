@@ -13,7 +13,8 @@ of app/data/sprites.json (its other settings are kept), and reports what's missi
 
 Creatures can have special looks: 'goblin.shaman' (a trait, or 'goblin.spellcaster:fire' for a
 variant), 'troll.boss' (a promotion tier) or 'goblin.risen' (raised by a Necromancer); the game uses
-the most specific one that has a sprite.
+the most specific one that has a sprite. The hero has gear looks (sprites.json heroLooks):
+'player.heavy-mace', else 'player.heavy', else 'player'.
 assign.txt can name any image in art/library (e.g. 'goblin.shaman = library/monsters/goblin_01_c'),
 or one quarter of it ('...goblin_01_c@b': a top-left, b top-right, c bottom-left, d bottom-right).
 tools/sprite-picker.html writes assign.txt and sprites.json actorFit; --from no longer copies
@@ -63,9 +64,15 @@ def look_keys(monsters):
         suffixes += [f"{tid}:{v['id']}" for v in t.get("variants") or []]
     return [f"{m}.{x}" for m in monsters for x in suffixes]
 
+def hero_keys():
+    """The hero's gear looks (sprites.json heroLooks): player.light, player.light-sword, ..."""
+    hl = load_json("sprites.json").get("heroLooks") or {}
+    armors, weapons = list(hl.get("armorLabels", {})), list(hl.get("weaponLabels", {}))
+    return [f"player.{a}" for a in armors] + [f"player.{a}-{w}" for a in armors for w in weapons]
+
 def game_names():
     monsters = [m["id"] for m in load_json("monsters.json")]
-    names = {"actors": set(monsters) | {"player"} | set(look_keys(monsters)),
+    names = {"actors": set(monsters) | {"player"} | set(look_keys(monsters)) | set(hero_keys()),
              "terrain": set(load_json("terrain.json")), "items": set()}
     for f in ("weapons.json", "armor.json", "consumables.json", "jewelry.json", "light-sources.json"):
         d = load_json(f)

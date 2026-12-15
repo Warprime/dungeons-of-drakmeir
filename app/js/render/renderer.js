@@ -7,7 +7,8 @@ import { getCell, key } from '../game/grid.js?v=0.18.9';
 import { createSprites } from './sprites.js?v=0.18.9';
 import { createWalls } from './walls.js?v=0.18.9';
 
-export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig) {
+// heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
+export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null) {
   const gasDots = (d) => (d >= gasConfig.toxicDensity ? 3 : d >= gasConfig.igniteDensity ? 2 : 1);
   const ctx = canvas.getContext('2d');
   let dpr = 1;
@@ -691,7 +692,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
 
   function drawPlayer() {
     const [px, py] = displayPos('player', state.player.x, state.player.y);
-    drawLit(visuals.actors.player, state.player.x, state.player.y, 1, px, py, 'player');
+    drawLit(visuals.actors.player, state.player.x, state.player.y, 1, px, py, sprites.heroLook(heroGear(state.player)));
     if (state.player.held > 0) drawHeld(state.player.heldBy, px, py);
   }
 

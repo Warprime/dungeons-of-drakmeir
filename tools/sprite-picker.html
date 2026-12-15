@@ -139,7 +139,7 @@ async function boot() {
   }
   for (const [k, v] of Object.entries(spriteData.actorFit ?? {})) if (!k.startsWith('_')) fits[k] = { ...v };
   for (const [k, v] of Object.entries(spriteData.actorSize ?? {})) if (!k.startsWith('_')) fits[k] = { size: v, ...fits[k] }; // older data
-  for (const k of [...Object.keys(assign), ...Object.keys(fits)]) if (k.includes('.')) specials.add(k);
+  for (const k of [...Object.keys(assign), ...Object.keys(fits)]) if (k.includes('.') && baseOf(k) !== 'player') specials.add(k);
   floorImg = await loadImg({ image: 'floor', src: '/art/sprites/terrain/floor_01.png' });
   renderLooks(); renderMid(); renderLibrary();
 }
@@ -158,7 +158,27 @@ function suffixLabel(sfx) {
   const v = variant && (t.variants ?? []).find((x) => x.id === variant);
   return v ? `${t.name}: ${v.adjective ?? v.id}` : (t.adjective && t.adjective !== t.name ? `${t.name} (${t.adjective})` : t.name);
 }
+// The hero's gear looks (sprites.json heroLooks): player.light, player.light-sword, ...
+function heroKeys() {
+  const hl = spriteData.heroLooks ?? {};
+  const armors = Object.keys(hl.armorLabels ?? {}); const weapons = Object.keys(hl.weaponLabels ?? {});
+  return armors.flatMap((a) => [`player.${a}`, ...weapons.map((w) => `player.${a}-${w}`)]);
+}
+function heroLabel(look) {
+  const hl = spriteData.heroLooks ?? {};
+  const [a, w] = look.slice('player.'.length).split('-');
+  return `Hero · ${hl.armorLabels?.[a] ?? a}${w ? ' + ' + (hl.weaponLabels?.[w] ?? w) : ''}`;
+}
+// What a look falls back to when it has no picture of its own: player.heavy-mace -> player.heavy ->
+// player; goblin.shaman -> goblin.
+function fallbackOf(look) {
+  if (!look.includes('.')) return null;
+  const rest = look.slice(look.indexOf('.') + 1);
+  if (baseOf(look) === 'player' && rest.includes('-')) return `player.${rest.split('-')[0]}`;
+  return baseOf(look);
+}
 function lookLabel(look) {
+  if (baseOf(look) === 'player' && look.includes('.')) return heroLabel(look);
   if (!look.includes('.')) return nameOf(look);
   return `${nameOf(baseOf(look))} · ${suffixLabel(look.slice(look.indexOf('.') + 1))}`;
 }
@@ -178,7 +198,7 @@ function ownImage(look) {
   return null;
 }
 // What the game actually shows: a special look without a picture uses its monster's.
-function shownImage(look) { return ownImage(look) ?? (look.includes('.') ? ownImage(baseOf(look)) : null); }
+function shownImage(look) { return ownImage(look) ?? (fallbackOf(look) ? shownImage(fallbackOf(look)) : null); }
 // A look's setting: its own, else its monster's, else the default.
 const fitOf = (look, k) => fits[look]?.[k] ?? fits[baseOf(look)]?.[k] ?? FIT[k][4];
 const sizeOf = (look) => fitOf(look, 'size');
@@ -198,7 +218,7 @@ function lookRow(look) {
     const n = el('div', 'none', g.glyph); n.style.color = g.color; row.append(n);
   }
   const name = el('div', 'name');
-  name.append(el('div', null, lookLabel(look)), el('div', 'id', look + (ownImage(look) ? '' : greyed(look) ? ' · its monster\'s picture, greyed' : look.includes('.') ? ' · uses its monster\'s picture' : ' · no picture (ASCII)')));
+  name.append(el('div', null, lookLabel(look)), el('div', 'id', look + (ownImage(look) ? '' : greyed(look) ? ' · its monster\'s picture, greyed' : look.includes('.') ? ` · uses ${lookLabel(fallbackOf(look)).replace('Hero · ', '')}'s picture` : ' · no picture (ASCII)')));
   row.append(name, el('div', 'size', (sizeOf(look) !== 1 ? `×${sizeOf(look)}` : '') + (tweaked(look) ? ' •' : '')));
   row.onclick = () => { selected = look; renderLooks(); renderMid(); renderLibrary(); };
   return row;
@@ -208,8 +228,8 @@ function renderLooks() {
   const box = $('#looks'); const scroll = box.scrollTop; box.replaceChildren();
   for (const id of baseIds()) {
     box.append(lookRow(id));
+    if (id === 'player') { for (const h of heroKeys()) box.append(lookRow(h)); continue; } // always listed
     for (const s of [...specials].filter((k) => baseOf(k) === id).sort()) box.append(lookRow(s));
-    if (id === 'player') continue;
     if (addingFor !== id) {
       const add = el('button', 'add', '+ special look');
       add.onclick = () => { addingFor = id; renderLooks(); };
@@ -345,7 +365,7 @@ function renderMid() {
   guides.append(gbox, ' show its square');
   box.append(guides);
   const realSize = monsters.find((m) => m.id === baseOf(selected))?.size?.[0] ?? 1;
-  if (selected !== 'player' && realSize === 1) {
+  if (baseOf(selected) !== 'player' && realSize === 1) {
     const tb = el('label', 'hint'); const tbox = el('input'); tbox.type = 'checkbox'; tbox.checked = tryBig.has(selected);
     tbox.onchange = () => { if (tbox.checked) tryBig.add(selected); else tryBig.delete(selected); renderMid(); };
     tb.append(' · ', tbox, ' preview as 2×2');
@@ -358,14 +378,14 @@ function renderMid() {
   clear.disabled = !assign[selected];
   clear.onclick = () => { delete assign[selected]; markDirty(); renderLooks(); renderMid(); renderLibrary(); };
   actions.append(clear);
-  if (selected.includes('.')) {
+  if (selected.includes('.') && baseOf(selected) !== 'player') { // hero gear looks are always listed
     const rm = el('button', null, 'Remove special look');
     rm.onclick = () => { delete assign[selected]; delete fits[selected]; specials.delete(selected); selected = baseOf(selected); markDirty(); renderLooks(); renderMid(); renderLibrary(); };
     actions.append(rm);
   }
   box.append(actions);
   const img = ownImage(selected);
-  box.append(el('div', 'hint', img ? `Picture: ${img}` : greyed(selected) ? 'No picture of its own: the game greys out its monster\'s.' : selected.includes('.') ? 'No picture of its own: the game uses its monster\'s.' : 'No picture: the game draws its ASCII letter.'));
+  box.append(el('div', 'hint', img ? `Picture: ${img}` : greyed(selected) ? 'No picture of its own: the game greys out its monster\'s.' : selected.includes('.') ? `No picture of its own: the game uses ${lookLabel(fallbackOf(selected)).replace('Hero · ', '')}'s.` : 'No picture: the game draws its ASCII letter.'));
   box.append(el('div', 'hint', 'Click any image on the right to use it for this look.'));
   const out = el('pre'); out.id = 'output'; out.textContent = lastOutput; if (lastOutput) box.append(out);
   drawPreview(canvas);
@@ -390,7 +410,7 @@ function renderLibrary() {
   }
   // Which looks use each image (to spot one picture used twice).
   const users = new Map();
-  for (const lk of [...baseIds(), ...specials]) { const im = ownImage(lk); if (im) users.set(im, [...(users.get(im) ?? []), lk]); }
+  for (const lk of [...baseIds(), ...heroKeys(), ...specials]) { const im = ownImage(lk); if (im) users.set(im, [...(users.get(im) ?? []), lk]); }
   for (const [group, list] of [...groups].sort(([a], [b]) => (a.startsWith('game') ? -1 : b.startsWith('game') ? 1 : a.localeCompare(b)))) {
     const sec = el('div', 'group');
     sec.append(el('h3', null, `${group === 'game/monsters' || group === 'game/heroes' ? 'In the game now: ' : 'Library: '}${group.split('/')[1]} (${list.length})`));

@@ -73,7 +73,11 @@ async function boot({ data, files }) {
     if (state.game) return state.game;
     const game = createGame(data, dungeon);
     const { canvas, mapWrap } = buildGameScreen(root, { ...data, catalog: game.catalog });
-    createRenderer(canvas, data.visuals, data.config.viewport.maxDevicePixelRatio, (item) => { const e = game.catalog.get(item.id); return e.look ?? e.kind; }, data.sprites, data.elements.gas);
+    createRenderer(canvas, data.visuals, data.config.viewport.maxDevicePixelRatio, (item) => { const e = game.catalog.get(item.id); return e.look ?? e.kind; }, data.sprites, data.elements.gas,
+      (player) => { // the hero's gear, for its look: body armor id, and the right hand's weapon family or ranged weapon id
+        const hand = player.equip?.rightHand && game.catalog.get(player.equip.rightHand.id);
+        return { armor: player.equip?.body?.id ?? null, weapon: hand?.kind === 'weapon' ? hand.family : hand?.kind === 'ranged' ? hand.id : null };
+      });
     createInput(canvas, data.visuals);
     createInventoryScreen(mapWrap, data, game.catalog);
     createMenuScreen(mapWrap, data);

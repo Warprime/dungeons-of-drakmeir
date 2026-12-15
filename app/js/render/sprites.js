@@ -106,6 +106,18 @@ export function createSprites(spriteData, onLoad) {
       if (promo?.tier && has(`${type}.${promo.tier}`)) return `${type}.${promo.tier}`;
       return type;
     },
+    // The hero's look from its gear (sprites.json heroLooks): 'player.heavy-mace', else 'player.heavy',
+    // else 'player'. gear = { armor: body armor id or null, weapon: melee family or ranged id or null }.
+    heroLook(gear) {
+      const hl = spriteData?.heroLooks;
+      if (!hl) return 'player';
+      const has = (k) => !!spriteData?.actors?.[k];
+      const armor = hl.armor?.[gear?.armor ?? 'none'];
+      const weapon = gear?.weapon ? hl.weapons?.[gear.weapon] : null;
+      if (armor && weapon && has(`player.${armor}-${weapon}`)) return `player.${armor}-${weapon}`;
+      if (armor && has(`player.${armor}`)) return `player.${armor}`;
+      return 'player';
+    },
     // Per-look placement (sprites.json actorFit, set in tools/sprite-picker.html): size and shadow
     // multiply; lift (the creature only), shadowLift and shift are in tiles. Each value is the look's own, else its base monster's.
     fitOf(look) {
