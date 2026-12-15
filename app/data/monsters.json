@@ -180,6 +180,57 @@
     "_note": "Hunt rats and bats only when wounded, to eat (Eric). Each hit that leaves them at half health or less: 50% chance to break and run."
   },
   {
+    "id": "goblin-drummer",
+    "name": "Goblin Drummer",
+    "family": "beastkin",
+    "hp": 8,
+    "damage": [
+      1,
+      2
+    ],
+    "armor": 0,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "flesh",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "diet": [
+      "giant-rat",
+      "bat",
+      "giant-spider"
+    ],
+    "eatsCorpses": "wounded",
+    "faction": "beastkin",
+    "sizeClass": "small",
+    "morale": {
+      "breakAt": 0.5,
+      "breakChance": 0.5,
+      "_note": "Each hit that leaves it at or under breakAt of max HP: breakChance to break and run (seeded roll). Eric 2026-12-13."
+    },
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "_note": "Only in the Goblin Warlord's war camp (Boss Plan). Never fights you: keeps away (bites back if cornered at home). Once its camp knows you're there it drums every 'every' turns (the first beat at once), a free action: every goblin on the floor it 'calls' wakes and comes for you. Kill it to stop the reinforcements.",
+    "stances": {
+      "player": "flees"
+    },
+    "drum": {
+      "every": 3,
+      "calls": [
+        "goblin",
+        "goblin-torchbearer",
+        "goblin-slinger",
+        "goblin-wolf-rider",
+        "goblin-spider-rider"
+      ]
+    }
+  },
+  {
     "id": "goblin-torchbearer",
     "name": "Goblin Torchbearer",
     "family": "beastkin",

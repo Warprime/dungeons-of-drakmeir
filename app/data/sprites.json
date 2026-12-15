@@ -4,7 +4,7 @@
   "memoryDarkness": 0.78,
   "sheets": {
     "actors": {
-      "file": "assets/sprites/actors.png?h=4142c20e06",
+      "file": "assets/sprites/actors.png?h=39f0c103d9",
       "cell": 96,
       "spacing": 0
     },
@@ -410,70 +410,70 @@
       "col": 7,
       "row": 6,
       "feet": 0.99,
-      "mid": 0.557
+      "mid": 0.516
     },
     "player.heavy": {
       "sheet": "actors",
       "col": 0,
       "row": 7,
       "feet": 0.99,
-      "mid": 0.568
+      "mid": 0.557
     },
     "player.heavy-axe": {
       "sheet": "actors",
       "col": 1,
       "row": 7,
       "feet": 0.99,
-      "mid": 0.516
+      "mid": 0.464
     },
     "player.heavy-bow": {
       "sheet": "actors",
       "col": 2,
       "row": 7,
       "feet": 0.99,
-      "mid": 0.495
+      "mid": 0.547
     },
     "player.heavy-dagger": {
       "sheet": "actors",
       "col": 3,
       "row": 7,
       "feet": 0.99,
-      "mid": 0.516
+      "mid": 0.453
     },
     "player.heavy-mace": {
       "sheet": "actors",
       "col": 4,
       "row": 7,
       "feet": 0.99,
-      "mid": 0.453
+      "mid": 0.464
     },
     "player.heavy-spear": {
       "sheet": "actors",
       "col": 5,
       "row": 7,
       "feet": 0.99,
-      "mid": 0.505
+      "mid": 0.432
     },
     "player.heavy-sword": {
       "sheet": "actors",
       "col": 6,
       "row": 7,
       "feet": 0.99,
-      "mid": 0.557
+      "mid": 0.578
     },
     "player.light": {
       "sheet": "actors",
       "col": 7,
       "row": 7,
       "feet": 0.99,
-      "mid": 0.516
+      "mid": 0.568
     },
     "player.light-axe": {
       "sheet": "actors",
       "col": 0,
       "row": 8,
       "feet": 0.99,
-      "mid": 0.568
+      "mid": 0.547
     },
     "player.light-bow": {
       "sheet": "actors",
@@ -487,77 +487,77 @@
       "col": 2,
       "row": 8,
       "feet": 0.99,
-      "mid": 0.516
+      "mid": 0.536
     },
     "player.light-mace": {
       "sheet": "actors",
       "col": 3,
       "row": 8,
       "feet": 0.99,
-      "mid": 0.495
+      "mid": 0.557
     },
     "player.light-spear": {
       "sheet": "actors",
       "col": 4,
       "row": 8,
       "feet": 0.99,
-      "mid": 0.568
+      "mid": 0.526
     },
     "player.light-sword": {
       "sheet": "actors",
       "col": 5,
       "row": 8,
       "feet": 0.99,
-      "mid": 0.516
+      "mid": 0.557
     },
     "player.medium": {
       "sheet": "actors",
       "col": 6,
       "row": 8,
-      "feet": 0.958,
-      "mid": 0.484
+      "feet": 0.99,
+      "mid": 0.505
     },
     "player.medium-axe": {
       "sheet": "actors",
       "col": 7,
       "row": 8,
       "feet": 0.99,
-      "mid": 0.536
+      "mid": 0.578
     },
     "player.medium-bow": {
       "sheet": "actors",
       "col": 0,
       "row": 9,
-      "feet": 0.969,
-      "mid": 0.547
+      "feet": 0.99,
+      "mid": 0.526
     },
     "player.medium-dagger": {
       "sheet": "actors",
       "col": 1,
       "row": 9,
-      "feet": 0.958,
-      "mid": 0.484
+      "feet": 0.99,
+      "mid": 0.516
     },
     "player.medium-mace": {
       "sheet": "actors",
       "col": 2,
       "row": 9,
-      "feet": 0.969,
-      "mid": 0.495
+      "feet": 0.99,
+      "mid": 0.526
     },
     "player.medium-spear": {
       "sheet": "actors",
       "col": 3,
       "row": 9,
-      "feet": 1.0,
-      "mid": 0.484
+      "feet": 0.99,
+      "mid": 0.557
     },
     "player.medium-sword": {
       "sheet": "actors",
       "col": 4,
       "row": 9,
-      "feet": 1.0,
-      "mid": 0.464
+      "feet": 0.99,
+      "mid": 0.557
     },
     "rat": {
       "sheet": "actors",
@@ -1225,14 +1225,25 @@
     "ogre.swift": {
       "size": 1.35
     },
+    "player.heavy": {
+      "size": 1.15
+    },
     "player.heavy-axe": {
-      "size": 1.05
+      "size": 1.15
+    },
+    "player.heavy-dagger": {
+      "size": 1.15
     },
     "player.heavy-mace": {
       "size": 1.15
     },
+    "player.heavy-spear": {
+      "size": 1.15
+    },
+    "player.heavy-sword": {
+      "size": 1.15
+    },
     "player.light": {
-      "shift": 0.06,
       "shadowLift": -0.01,
       "shadow": 1.1
     },

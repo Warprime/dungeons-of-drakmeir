@@ -271,7 +271,7 @@ Two kinds: **brute** (one big monster and its lair; small monsters get boss-only
 
 | Run water style | Pool (weights) |
 |---|---|
-| Dry / pools / streams | Troll 4, Ogre 4, Bear 4\*, Goblin Warlord 4\*, Brood Mother 4\*, Goblin Necromancer 1\* |
+| Dry / pools / streams | Troll 4, Ogre 4, Bear 4, Goblin Warlord 4, Brood Mother 4\*, Goblin Necromancer 1\* |
 | Flooded | Crocodile 4, Monstrous Gloomcrawler 1\*, The Blob 1\* |
 
 \* weight 0 until built (phases 2–4). Full plan with numbers: the Project doc "Dungeons of Drakmeir: Boss Plan".
@@ -286,6 +286,14 @@ Two kinds: **brute** (one big monster and its lair; small monsters get boss-only
   - **Slow on land:** moves every other turn on dry ground.
   - Lair: 11×9, a pool deep in the middle and shallow at the edges, 4 braziers, no oil.
   - Counter: fight it on dry ground; don't wade in.
+
+**Built in v0.18.13 (phase 3): Goblin Warlord** (court boss, dry/pools/streams weight 4, about 19% of seeds):
+- Boss: a goblin with `bossBase` 13 HP, armor 4 → 23 HP, 3–5, armor 4; always **Unyielding** (`bossTrait`). Title Goblin Warlord. Leads every goblin near him (`group`, recruit radius 6), including any that answer the drum.
+- **Holds back** (`holdsBack`): sends his court and stays by his throne while 3+ followers stand, unless you come within 3 of the throne.
+- **War camp** (`lair.court`, `app/js/game/floor-court.js`): 11×9, campfire, banner, 2 braziers, 1–2 chests; court 4–6 Goblins (up to 2 Shamans), 1–2 Torchbearers, 1–2 Slingers, 1 Wolf Rider, 1 **Goblin Drummer**. `props` takes camp clutter (Eric's camp items).
+- **Goblin Drummer** (new, 8 HP, 1–2): keeps away from you (bites back if cornered at home). Once its camp knows you're there it drums at once and every 3 turns (`drum`): every goblin on the floor wakes and comes for you. Kill it to stop the reinforcements. The boss floor gets 2 extra goblin camps (`bossFloorHomes`).
+- Followers now tell their leader when they know where you are (they used to stand idle until the leader saw you; also changes the Rat King's pack).
+- His death: "With the Warlord dead, his goblins scatter!" (`deathText`). Dungeon above: goblin camps 3 → 5, no bear dens, Wolf Riders in floor-1 camps (30%, `homeMembersAdd`).
 
 **Built in v0.18.1 (phase 2):**
 - Boss-only stats: `bossBase` in bosses.json replaces fields of the monster's data for the boss only (promotion and the story card both use it).

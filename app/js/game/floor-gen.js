@@ -1,19 +1,20 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.18.12';
-import RotRNG from '../../vendor/rot/rng.js?v=0.18.12';
-import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.18.12';
-import { placeFeatures } from './floor-features.js?v=0.18.12';
-import { placeLoot } from './loot.js?v=0.18.12';
-import { placeMonsters, buildLair } from './floor-monsters.js?v=0.18.12';
-import { placeTraps } from './floor-traps.js?v=0.18.12';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.18.12';
-import { placeChests } from './floor-chests.js?v=0.18.12';
-import { buildMine } from './floor-mine.js?v=0.18.12';
-import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.18.12';
-import { styleConfig } from './water-plan.js?v=0.18.12';
-import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.18.12';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.18.13';
+import RotRNG from '../../vendor/rot/rng.js?v=0.18.13';
+import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.18.13';
+import { placeFeatures } from './floor-features.js?v=0.18.13';
+import { placeLoot } from './loot.js?v=0.18.13';
+import { placeMonsters, buildLair } from './floor-monsters.js?v=0.18.13';
+import { placeTraps } from './floor-traps.js?v=0.18.13';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.18.13';
+import { placeChests } from './floor-chests.js?v=0.18.13';
+import { buildMine } from './floor-mine.js?v=0.18.13';
+import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.18.13';
+import { styleConfig } from './water-plan.js?v=0.18.13';
+import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.18.13';
+import { placeCourt } from './floor-court.js?v=0.18.13';
 
 const MAX_ATTEMPTS = 20;
 
@@ -154,6 +155,8 @@ export function generateFloor(data, rng) {
 
     // The last floor ends in the boss lair (carved over whatever was there) instead of stairs.
     const lair = isFinal ? buildLair(data, rng, grid, stairs[0], stairs[1]) : null;
+    // A court boss (the Goblin Warlord) gets its camp and crowd, on its own stream.
+    const court = lair ? placeCourt(data, rng.fork('court'), grid, lair) : null;
     // Goblin bridges, then fords wherever deep water would cut ground off.
     if (water) Object.assign(water, finishWater(grid, data.terrain, rng.fork('bridges'), waterCfg, start, data.roster));
     const inLair = (x, y) => lair && x >= lair.room.x0 - 1 && x <= lair.room.x1 + 1 && y >= lair.room.y0 - 1 && y <= lair.room.y1 + 1;
@@ -167,7 +170,7 @@ export function generateFloor(data, rng) {
     const homeRng = rng.fork('homes');
     const homePlan = planHomes(data, homeRng);
     const placed = placeMonsters({ ...data, homeGroups: groupsReplaced(data, homePlan) }, rng, grid, spawnable, reach, new Set());
-    const monsters = lair ? [...placed.monsters, lair.boss] : placed.monsters;
+    const monsters = lair ? [...placed.monsters, lair.boss, ...court.monsters] : placed.monsters;
     const reserved = new Set([key(start[0], start[1]), key(stairs[0], stairs[1])]);
     const loot = placeLoot(data, rng, spawnable.filter(([x, y]) => getCell(grid, x, y) === 'floor'), data.floorNumber ?? 1, reserved);
     // Traps last, so adding them doesn't change the rest of the layout for a seed.
@@ -194,6 +197,7 @@ export function generateFloor(data, rng) {
     placedChests.chests.push(...homes.chests);
     corpses.push(...homes.corpses);
     if (lair) corpses.push(...lair.corpses);
+    if (court) placedChests.chests.push(...court.chests);
     if (chamber) {
       loot.push(...chamber.loot);
       traps.push({ id: 'drain-grate', x: chamber.grate[0], y: chamber.grate[1], known: false, disarm: 0 });

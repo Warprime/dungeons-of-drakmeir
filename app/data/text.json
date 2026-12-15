@@ -99,6 +99,8 @@
     "finalFloor": "The very bottom. There's no way further down.",
     "monsterBurns": "The {monster} burns.",
     "putDownTorch": "You set your torch down. It keeps burning.",
+    "drumFirst": "Drums! A deep beat booms through the caves, and goblins answer from the dark.",
+    "drumAgain": "The war drums boom again.",
     "setDownLight": "You set the {item} down to free both hands. It keeps burning.",
     "identifiedScroll": "The scroll reveals: {item}.",
     "torchIgnites": "Your torch sets the {target} alight!",

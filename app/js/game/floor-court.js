@@ -1,0 +1,84 @@
+// A court boss's camp (Boss Plan: the Goblin Warlord). Built inside the lair after buildLair():
+// a campfire in the middle, a banner, chests, camp clutter, and the court itself. Court members
+// share the boss's side (they defend each other) and call the lair home (broken ones run back
+// there). The boss leads them: his 'group' (bosses.json bossBase) recruits them on his first turn.
+// Settings: bosses.json lair.court.
+
+import { getCell, setCell, chebyshev } from './grid.js?v=0.18.13';
+import { makeMonster } from './floor-monsters.js?v=0.18.13';
+import { rollContents } from './floor-chests.js?v=0.18.13';
+import { lootTable } from './loot.js?v=0.18.13';
+
+// lair: { room, boss } from buildLair. Returns { monsters, chests }.
+export function placeCourt(data, rng, grid, lair) {
+  const court = data.dungeon.boss?.lair?.court;
+  const out = { monsters: [], chests: [] };
+  if (!court) return out;
+  const { room, boss } = lair;
+  const floor = data.floorNumber ?? 1;
+  const cx = Math.round((room.x0 + room.x1) / 2);
+  const cy = Math.round((room.y0 + room.y1) / 2);
+  const used = new Set([`${boss.x},${boss.y}`]);
+  const free = () => {
+    const tiles = [];
+    for (let y = room.y0; y <= room.y1; y++) {
+      for (let x = room.x0; x <= room.x1; x++) {
+        if (getCell(grid, x, y) === 'floor' && !used.has(`${x},${y}`)) tiles.push([x, y]);
+      }
+    }
+    return tiles.sort((a, b) => chebyshev(a[0], a[1], cx, cy) - chebyshev(b[0], b[1], cx, cy));
+  };
+  const put = (x, y, terrain) => { setCell(grid, x, y, terrain); used.add(`${x},${y}`); };
+
+  if (court.centre) put(cx, cy, court.centre);
+  if (court.banner) {
+    const spot = free().find(([x, y]) => chebyshev(x, y, cx, cy) === 1);
+    if (spot) put(...spot, 'banner');
+  }
+  // Chests at the edge of the camp, away from the fire.
+  const chests = data.dungeon.chests;
+  for (let n = chests ? rng.range(court.chests ?? [0, 0]) : 0; n > 0; n--) {
+    const ring = free().filter(([x, y]) => chebyshev(x, y, cx, cy) >= 3);
+    if (!ring.length) break;
+    const [x, y] = rng.pick(ring);
+    put(x, y, 'chest');
+    out.chests.push({ x, y, contents: rollContents(rng, chests, lootTable(data, floor + chests.lootFloorBonus), data) });
+  }
+  // Camp clutter (crates, junk): terrain ids, scattered away from the fire.
+  for (const prop of court.props ?? []) {
+    if (!data.terrain[prop.id]) continue;
+    for (let n = rng.range(prop.count); n > 0; n--) {
+      const tiles = free().filter(([x, y]) => chebyshev(x, y, cx, cy) >= 2);
+      if (!tiles.length) break;
+      put(...rng.pick(tiles), prop.id);
+    }
+  }
+
+  const home = { id: 'court', name: court.name, x: cx, y: cy, radius: court.radius, regroupTurns: court.regroupTurns };
+  boss.side = court.side;
+  let n = 0;
+  for (const member of court.members) {
+    if ((member.minFloor ?? 1) > floor || (member.chance != null && !rng.chance(member.chance))) continue;
+    const def = data.monsters.find((d) => d.id === member.id);
+    if (!def) continue;
+    for (let k = rng.range(member.count); k > 0; k--) {
+      // far: at the back of the camp (the Drummer), else near the fire.
+      const tiles = member.far ? free().filter(([x, y]) => chebyshev(x, y, cx, cy) >= 3).reverse() : free();
+      if (!tiles.length) break;
+      const [x, y] = tiles[rng.int(0, Math.min(tiles.length - 1, 8))];
+      used.add(`${x},${y}`);
+      const m = makeMonster(def, `court-${n++}`, x, y, data.config.monsterHabitats.default);
+      Object.assign(m, { home, side: court.side });
+      out.monsters.push(m);
+    }
+  }
+  // Roles (Shamans): some ordinary members get a role's trait, at most `max`.
+  for (const role of court.roles ?? []) {
+    let given = 0;
+    for (const m of out.monsters) {
+      if (given >= role.max || !role.monsters.includes(m.type) || m.roleTrait) continue;
+      if (rng.chance(role.chance)) { m.roleTrait = role.trait; given++; }
+    }
+  }
+  return out;
+}

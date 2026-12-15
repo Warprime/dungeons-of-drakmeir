@@ -5,14 +5,14 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.18.12';
-import { findPath } from './pathing.js?v=0.18.12';
-import { canEnter, isDangerous, depthAt } from './movement.js?v=0.18.12';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.18.12';
-import { trapAt } from './traps.js?v=0.18.12';
-import { feed, findFood } from './hunting.js?v=0.18.12';
-import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.18.12';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.18.12';
+import { key, DIRS_8, getCell } from './grid.js?v=0.18.13';
+import { findPath } from './pathing.js?v=0.18.13';
+import { canEnter, isDangerous, depthAt } from './movement.js?v=0.18.13';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.18.13';
+import { trapAt } from './traps.js?v=0.18.13';
+import { feed, findFood } from './hunting.js?v=0.18.13';
+import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.18.13';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.18.13';
 
 const isPassable = canEnter;
 
@@ -173,6 +173,17 @@ function retreat(state, m, fx, fy, threat, events) {
   return 'home';
 }
 
+// Court leaders (bosses.json bossBase holdsBack) wait by their throne while at least untilCourtBelow
+// followers stand, unless you come within radius + 1 of the throne.
+function holdsBack(state, m, def) {
+  const h = def.holdsBack;
+  if (!h || !m.den) return false;
+  const { player } = state;
+  if (Math.max(Math.abs(player.x - m.den[0]), Math.abs(player.y - m.den[1])) <= h.radius + 1) return false;
+  const court = state.monsters.filter((o) => o.leader === m.id && o.hp > 0).length;
+  return court >= h.untilCourtBelow;
+}
+
 // Regrouping at home: after a few turns it gets its nerve back.
 function regroup(m, events) {
   if (!m.regrouping || (m.home && !atHome(m))) return;
@@ -306,6 +317,13 @@ function monsterTurn(state, m, vision, def, rng) {
 
   if (def.group?.role === 'leader') recruit(state, m, def);
 
+  // Drummer (the Warlord's war camp): once its camp knows you're there, it drums every few turns
+  // (the first beat at once). A free action: it still keeps away from you.
+  if (def.drum && (m.aware || state.monsters.some((o) => o.side && o.side === m.side && o.hp > 0 && o.aware))) {
+    if (m.drumCooldown > 0) m.drumCooldown -= 1;
+    else { m.drumCooldown = def.drum.every - 1; events.push({ type: 'drum', monster: m }); }
+  }
+
   // Seeing you: your light, the lair (big bosses), or Dark Vision.
   const sees = vision.canSee(m.x, m.y, player.x, player.y, player.detection)
     || (m.room && inRoom(m.room, player.x, player.y))
@@ -342,6 +360,8 @@ function monsterTurn(state, m, vision, def, rng) {
   // 2. A leader's orders are absolute: fight what it fights, otherwise stay close.
   const leader = leaderOf(state, m);
   if (leader) {
+    // A follower that knows where you are (saw you, or was hit) tells its leader, who then gives the order.
+    if (m.aware && m.lastKnown && !leader.aware) { leader.aware = true; leader.lastKnown = m.lastKnown; }
     const order = leader.intent === PLAYER ? PLAYER : state.monsters.find((o) => o.id === leader.intent && o.hp > 0);
     if (order) {
       if (order === PLAYER) { m.aware = true; m.lastKnown = leader.lastKnown ?? [player.x, player.y]; }
@@ -421,6 +441,11 @@ function monsterTurn(state, m, vision, def, rng) {
   }
   if (best) {
     m.intent = best.t === PLAYER ? PLAYER : best.t.id;
+    // A court leader (the Goblin Warlord) sends his court in and keeps to his throne while enough of it stands.
+    if (best.t === PLAYER && dist > 1 && holdsBack(state, m, def)) {
+      if (m.den && distanceTo(m, m.den[0], m.den[1]) > 0) stepToward(state, m, m.den[0], m.den[1]);
+      return events;
+    }
     return engage(state, m, def, vision, rng, best.t, dist, sees, events);
   }
   m.intent = null;

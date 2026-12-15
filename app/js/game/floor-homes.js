@@ -3,10 +3,10 @@
 // Uses its own forked RNG stream, so adding homes never changes the cave layout for a seed.
 // Each home's members share a side (behaviour.js): they defend each other, and flee home (monster-ai.js).
 
-import { getCell, setCell, key, chebyshev, floodDistances, DIRS_8 } from './grid.js?v=0.18.12';
-import { makeMonster } from './floor-monsters.js?v=0.18.12';
-import { rollContents } from './floor-chests.js?v=0.18.12';
-import { lootTable } from './loot.js?v=0.18.12';
+import { getCell, setCell, key, chebyshev, floodDistances, DIRS_8 } from './grid.js?v=0.18.13';
+import { makeMonster } from './floor-monsters.js?v=0.18.13';
+import { rollContents } from './floor-chests.js?v=0.18.13';
+import { lootTable } from './loot.js?v=0.18.13';
 
 const isNook = (grid, x, y) => DIRS_8.filter(([dx, dy]) => getCell(grid, x + dx, y + dy) === 'wall').length >= 4;
 
@@ -47,6 +47,9 @@ export function planHomes(data, rng) {
   const pool = h.types.filter((t) => types[t.id] && (types[t.id].minFloor ?? 1) <= floor);
   const plan = [];
   for (let i = rng.range(h.perFloor); i > 0 && pool.length; i--) plan.push(rng.weighted(pool).id);
+  // Some bosses bring extra homes to their floor (the Warlord: camps for his drum to call).
+  // They go first, so a small floor fits them before the usual ones.
+  if (floor === data.totalFloors) plan.unshift(...(data.dungeon.boss?.bossFloorHomes ?? []).filter((id) => types[id]));
   return plan;
 }
 
@@ -126,8 +129,9 @@ export function placeHomes(data, rng, grid, plan, free, start) {
       }
     }
     let n = 0;
-    for (const member of type.members) {
-      if ((member.minFloor ?? 1) > floor || (member.chance != null && !rng.chance(member.chance))) continue;
+    // A boss can add members to a home type for its run (the Warlord: Wolf Riders on floor 1).
+    for (const member of [...type.members, ...(data.dungeon.homeMembersAdd?.[typeId] ?? [])]) {
+      if ((member.minFloor ?? 1) > floor || floor > (member.maxFloor ?? Infinity) || (member.chance != null && !rng.chance(member.chance))) continue;
       const def = data.monsters.find((d) => d.id === member.id);
       for (let k = rng.range(member.count); k > 0; k--) {
         const tiles = near().filter(([x, y]) => (def.habitats ?? data.config.monsterHabitats.default)

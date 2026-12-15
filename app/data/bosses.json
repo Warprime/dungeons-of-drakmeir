@@ -1,6 +1,6 @@
 {
   "_note": "Boss setups (docs/creatures.md §7, the Boss Plan approved by Eric 2026-12-13). A dungeon's 'bossPools' picks one of these per run from the seed, by the run's water style. Each boss: which monster, its promotion tier, its lair, how the fight is held (leash), and how it shapes the whole dungeon ('shape'). Numbers are Claude's starting points (Eric delegated numbers).",
-  "_shapeNote": "shape (all optional): rosterWeights {monsterId: weight} replaces that monster's weight in activeRoster (0 removes it); homeWeights {homeId: weight} the same for homes.types; corpsesPerFloor [min, max] replaces features.corpses.perFloor; wanderingChance replaces wanderingChancePerFloor; wanderingWeights {monsterId: weight} picks the wandering monstrosity by weight. omens: one line is logged on arriving at each middle floor (not floor 1, not the boss floor), so you can work out what waits at the bottom. lairText replaces the generic 'Something huge breathes' line.",
+  "_shapeNote": "shape (all optional): rosterWeights {monsterId: weight} replaces that monster's weight in activeRoster (0 removes it); homeWeights {homeId: weight} the same for homes.types; corpsesPerFloor [min, max] replaces features.corpses.perFloor; wanderingChance replaces wanderingChancePerFloor; wanderingWeights {monsterId: weight} picks the wandering monstrosity by weight. omens: one line is logged on arriving at each middle floor (not floor 1, not the boss floor), so you can work out what waits at the bottom. lairText replaces the generic 'Something huge breathes' line. homeMembersAdd {homeId: [members]} adds members to that home type for this run (same fields as homes.json members, plus maxFloor).",
   "bosses": {
     "troll": {
       "monster": "troll",
@@ -208,9 +208,145 @@
         },
         "_note": "More bodies, and Gloomcrawlers wander more (Boss Plan). Each body left lying is food for the boss."
       }
+    },
+    "goblin-warlord": {
+      "monster": "goblin",
+      "kind": "court",
+      "tier": "boss",
+      "leash": "chase",
+      "bossTrait": "unyielding",
+      "bossBase": {
+        "hp": 13,
+        "armor": 4,
+        "group": {
+          "role": "leader",
+          "recruits": [
+            "goblin",
+            "goblin-torchbearer",
+            "goblin-slinger",
+            "goblin-wolf-rider",
+            "goblin-spider-rider"
+          ],
+          "recruitRadius": 6,
+          "leash": 4,
+          "onDeath": "rout",
+          "routTurns": 20
+        },
+        "holdsBack": {
+          "radius": 2,
+          "untilCourtBelow": 3,
+          "_note": "Sends his court in and stays within radius of his throne while at least untilCourtBelow of his followers stand; then, or when you come within radius+1 of his throne, he fights."
+        },
+        "_note": "Boss Plan: a court boss, weaker than a brute. Base 13 HP, armor 4 -> as boss 23 HP, 3-5, armor 4, and Unyielding (bossTrait). He leads every goblin near him, his war camp and any that answer the drum."
+      },
+      "lair": {
+        "width": 11,
+        "height": 9,
+        "braziers": 2,
+        "oilPatches": 0,
+        "court": {
+          "name": "war camp",
+          "side": "warlord-court",
+          "radius": 5,
+          "regroupTurns": 5,
+          "centre": "campfire",
+          "banner": true,
+          "chests": [
+            1,
+            2
+          ],
+          "members": [
+            {
+              "id": "goblin",
+              "count": [
+                4,
+                6
+              ]
+            },
+            {
+              "id": "goblin-torchbearer",
+              "count": [
+                1,
+                2
+              ]
+            },
+            {
+              "id": "goblin-slinger",
+              "count": [
+                1,
+                2
+              ]
+            },
+            {
+              "id": "goblin-wolf-rider",
+              "count": [
+                1,
+                1
+              ]
+            },
+            {
+              "id": "goblin-drummer",
+              "count": [
+                1,
+                1
+              ],
+              "far": true,
+              "_note": "far: at the back of the camp, away from the fire."
+            }
+          ],
+          "roles": [
+            {
+              "trait": "shaman",
+              "monsters": [
+                "goblin"
+              ],
+              "chance": 0.35,
+              "max": 2
+            }
+          ],
+          "props": [],
+          "_note": "The Warlord's war camp (floor-court.js): a campfire in the middle, a banner, chests, and his court on his side. props: camp clutter (terrain ids with counts) for Eric's camp items, when they exist."
+        },
+        "_note": "A big goblin war camp around the Warlord."
+      },
+      "lairText": "Banners, cookfires, and a crowd of goblins. At the centre, on a throne of shields, the Warlord grins.",
+      "omens": [
+        "Torchlight flickers far below, and goblin voices chant a name.",
+        "A crude totem of skulls and spears, freshly painted.",
+        "On still nights there are drums."
+      ],
+      "shape": {
+        "homeWeights": {
+          "goblin-camp": 5,
+          "bear-den": 0
+        },
+        "homeMembersAdd": {
+          "goblin-camp": [
+            {
+              "id": "goblin-wolf-rider",
+              "count": [
+                1,
+                1
+              ],
+              "minFloor": 1,
+              "maxFloor": 1,
+              "chance": 0.3,
+              "_note": "Wolf Riders from floor 1 on Warlord days (normally floor 2+)."
+            }
+          ]
+        },
+        "_note": "More goblin camps (3 -> 5), no bear dens, and Wolf Riders already on floor 1 (Boss Plan)."
+      },
+      "bossFloorHomes": [
+        "goblin-camp",
+        "goblin-camp"
+      ],
+      "_bossFloorHomesNote": "Extra homes on the boss floor (floor-homes.js planHomes), on top of the usual roll: camps for the drum to call.",
+      "deathText": "With the Warlord dead, his goblins scatter!"
     }
   },
   "_leashNote": "How the boss fight is held (Eric 2026-12-13): 'chase' = the boss leaves its lair to hunt you (caves); 'lockIn' = the lair seals when you step in and opens when the boss dies (tombs, vaults); 'room' = it never leaves (old behaviour; lets you attack it from outside, so avoid).",
   "_bossBaseNote": "bossBase (optional): replaces fields of the monster's own data before promotion, for this boss only (Boss Plan: small monsters get boss-only stats; also a name or a stance). The regular monster is unchanged.",
-  "_preyNote": "lair.prey: bodies lying in the lair when you arrive: count [min, max], types by weight."
+  "_preyNote": "lair.prey: bodies lying in the lair when you arrive: count [min, max], types by weight.",
+  "_deathTextNote": "deathText (optional): the line logged when the boss dies and its followers rout, instead of the generic one."
 }
