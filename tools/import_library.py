@@ -1,30 +1,37 @@
 """Copy Eric's sprite library into the repo, one picture per figure (docs/art-pipeline.md).
 
-    python tools/import_library.py "C:\\Users\\Owner\\Desktop\\Sprites\\Dungeons of Drakmeir" [--fresh]
+    python tools/import_library.py ["<Sprites folder>"] [--sync]
 
-From the Sprites folder:
+The Sprites folder defaults to tools/local.json "spritesFolder", else Desktop/Sprites/Dungeons of Drakmeir.
+From it:
   - game/_library.zip: the quarters already cut from his sheets (<sheet>_a/b/c/d.png).
-  - monsters/, Heroes/, loot/: 2x2 sheets (e.g. 256x256). A sheet not in the zip is cut into the same
-    four quarters: _a top-left, _b top-right, _c bottom-left, _d bottom-right.
+  - monsters/, Heroes/, loot/: any picture. A 2x2 sheet (its middle lines empty) is cut into the same
+    four quarters as the zip: _a top-left, _b top-right, _c bottom-left, _d bottom-right. Anything
+    else (one creature, a big dragon) is kept whole, named after its file.
 Then:
   - Quarters that are really one big creature (their art runs across the cut, e.g. a dragon or a
     2x2 boss) are joined back into one picture named after the sheet (dragon_02).
   - The same art found twice (two sheet files with the same pictures) is kept once.
   - Each picture is cut into its figures (tools/figures.py): a quarter holding four goblins becomes
     goblin_01_c_1 .. goblin_01_c_4; a quarter with one figure keeps its name.
-Writes art/library/{monsters,heroes,loot}/. Existing pictures are kept; --fresh empties the library
-first (only do that before any are picked in the Sprite Picker: picks name these files).
-The Sprite Picker (tools/sprite-picker.html) shows this library.
+Names only depend on the files, so rebuilding gives the same names and picks stay connected.
+Default: adds pictures that are new. --sync: makes art/library match the Sprites folder exactly
+(pictures whose source is gone are removed) and lists picks whose picture no longer exists.
+art/library/hidden.txt (pictures hidden in the picker) is kept either way.
+The Sprite Picker's "Update library" button runs this with --sync.
 """
-import io, os, re, shutil, sys, zipfile
+import io, json, os, re, shutil, sys, tempfile, zipfile
 import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from figures import figures, ALPHA
+from figures import figures, ALPHA, _grid
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIB = os.path.join(ROOT, "art", "library")
+HIDDEN = "hidden.txt"  # in LIB: pictures hidden in the Sprite Picker
+ASSIGN = os.path.join(ROOT, "art", "sprites", "assign.txt")
+LOCAL = os.path.join(ROOT, "tools", "local.json")  # this machine's settings (not in git)
 SHEET_FOLDERS = {"monsters": "monsters", "heroes": "heroes", "loot": "loot"}  # lowercased source folder -> library folder
 JOINED = 50  # quarters whose art touches across the cuts along more pixels than this are one creature
 QUARTERS = "abcd"
@@ -55,11 +62,12 @@ def read_sources(src):
             if key in sheets: continue
             im = Image.open(os.path.join(src, folder, f)).convert("RGBA")
             w, h = im.size
-            if w != h or w % 2:
-                print(f"  skipped {folder}/{f}: {w}x{h} isn't a square 2x2 sheet"); continue
-            half = w // 2
-            sheets[key] = {q: im.crop((n % 2 * half, n // 2 * half, n % 2 * half + half, n // 2 * half + half))
-                           for n, q in enumerate(QUARTERS)}
+            if w == h and w % 2 == 0 and _grid(np.array(im.getchannel("A")) > ALPHA):
+                half = w // 2
+                sheets[key] = {q: im.crop((n % 2 * half, n // 2 * half, n % 2 * half + half, n // 2 * half + half))
+                               for n, q in enumerate(QUARTERS)}
+            else:
+                sheets[key] = {"": im}  # one picture: a single creature, a big dragon, a loose pile
     return sheets
 
 def touching(quarters):
@@ -85,27 +93,62 @@ def pictures(sheets):
             if im.getchannel("A").getbbox() is None: continue  # empty quarter
             yield folder, f"{sheet}_{q}" if q else sheet, im
 
-def main():
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    if not args:
-        print(__doc__); sys.exit(1)
-    if "--fresh" in sys.argv and os.path.isdir(LIB):
-        shutil.rmtree(LIB)
-    added, seen, same = 0, set(), 0
-    for folder, name, im in pictures(read_sources(args[0])):
+def source_folder(args):
+    if args: return args[0]
+    if os.path.exists(LOCAL):
+        folder = json.load(open(LOCAL, encoding="utf-8")).get("spritesFolder")
+        if folder: return folder
+    return os.path.join(os.path.expanduser("~"), "Desktop", "Sprites", "Dungeons of Drakmeir")
+
+def build(src, dest):
+    """Writes every figure from the Sprites folder into dest; returns how many copies were skipped."""
+    seen, same = set(), 0
+    for folder, name, im in pictures(read_sources(src)):
         figs = figures(im)
         names = [name] if len(figs) == 1 else [f"{name}_{i}" for i in range(1, len(figs) + 1)]
         for n, fig in zip(names, figs):
-            out = os.path.join(LIB, folder, n + ".png")
-            if os.path.exists(out): continue
             key = (fig.size, fig.tobytes())
             if key in seen: same += 1; continue  # the same art saved under another sheet name
             seen.add(key)
-            os.makedirs(os.path.dirname(out), exist_ok=True)
-            fig.save(out, optimize=True)
-            added += 1
-    total = sum(len(fs) for _, _, fs in os.walk(LIB))
-    print(f"Added {added} picture(s); art/library now has {total}." + (f" Skipped {same} copies." if same else ""))
+            os.makedirs(os.path.join(dest, folder), exist_ok=True)
+            fig.save(os.path.join(dest, folder, n + ".png"), optimize=True)
+    return same
+
+def files(base):
+    return {os.path.relpath(os.path.join(d, f), base).replace(os.sep, "/")
+            for d, _, fs in os.walk(base) for f in fs if f.endswith(".png")} if os.path.isdir(base) else set()
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    src = source_folder(args)
+    if not os.path.isdir(src):
+        print(f"Sprites folder not found: {src}\nPass it as the first argument, or set \"spritesFolder\" in tools/local.json.")
+        sys.exit(1)
+    sync = "--sync" in sys.argv
+    with tempfile.TemporaryDirectory() as tmp:
+        same = build(src, tmp)
+        new, old = files(tmp), files(LIB)
+        added, removed = sorted(new - old), sorted(old - new) if sync else []
+        for f in added:
+            os.makedirs(os.path.dirname(os.path.join(LIB, f)), exist_ok=True)
+            shutil.copyfile(os.path.join(tmp, f), os.path.join(LIB, f))
+        for f in removed: os.remove(os.path.join(LIB, f))
+        changed = [f for f in sorted(new & old) if sync and open(os.path.join(tmp, f), "rb").read() != open(os.path.join(LIB, f), "rb").read()]
+        for f in changed: shutil.copyfile(os.path.join(tmp, f), os.path.join(LIB, f))
+    print(f"Sprites folder: {src}")
+    print(f"{len(added)} new, {len(changed)} changed, {len(removed)} removed; art/library has {len(files(LIB))} pictures."
+          + (f" Skipped {same} copies." if same else ""))
+    for f in added[:40]: print("  new:", f)
+    for f in removed[:40]: print("  removed:", f)
+    if os.path.exists(ASSIGN):
+        gone = []
+        for line in open(ASSIGN, encoding="utf-8"):
+            body = line.split("#", 1)[0]
+            if "=" not in body: continue
+            look, image = (x.strip() for x in body.split("=", 1))
+            if image.startswith("library/") and not os.path.exists(os.path.join(ROOT, "art", image.split("@")[0] + ".png")):
+                gone.append(f"{look} = {image}")
+        if gone: print("Picks whose picture is gone (pick another in the Sprite Picker):\n  " + "\n  ".join(gone))
 
 if __name__ == "__main__":
     main()

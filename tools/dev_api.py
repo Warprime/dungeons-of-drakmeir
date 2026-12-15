@@ -1,8 +1,11 @@
 """Dev-only routes for tools/serve.py, used by tools/sprite-picker.html. Never shipped.
 
 GET  /dev/library.json  every image the picker can assign: art/library/** and art/sprites/{monsters,heroes}
-POST /dev/save          {"assign": {look: image}, "sizes": {look: number}} -> writes art/sprites/assign.txt
-                        and sprites.json actorSize, then runs tools/pack_sprites.py; answers its output.
+                        (each marked hidden if it's in art/library/hidden.txt)
+POST /dev/save          {"assign": {look: image}, "fits": {look: {size, lift, shadow, shift}}} -> writes
+                        art/sprites/assign.txt and sprites.json actorFit, then runs tools/pack_sprites.py.
+POST /dev/hide          {"image": name, "hidden": bool} -> adds it to / takes it off art/library/hidden.txt.
+POST /dev/import        runs tools/import_library.py --sync (Eric's Sprites folder -> art/library).
 
 Writes are only accepted from pages served by this same server (Origin check), so another site open
 in the browser can't use them even though the server allows any origin for the game's files.
@@ -11,6 +14,7 @@ import json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSIGN = os.path.join(ROOT, "art", "sprites", "assign.txt")
+HIDDEN = os.path.join(ROOT, "art", "library", "hidden.txt")
 SPRITES_JSON = os.path.join(ROOT, "app", "data", "sprites.json")
 LOOK = re.compile(r"^[a-z0-9-]+(\.[a-z0-9:-]+)?$")       # goblin, goblin.shaman, goblin.spellcaster:fire
 IMAGE = re.compile(r"^(library/[a-z0-9_-]+/)?[a-z0-9_-]+(@[a-d])?$")  # goblin, library/monsters/goblin_01_c, ...goblin_01_c@b (a quarter)
@@ -18,14 +22,41 @@ HEADER = """# Which image a game thing uses, when its file name isn't the game's
 # Format:   game-name = image-name     (no .png)
 # Example:  crocodile = white-croc
 # Special looks: goblin.shaman (a trait), goblin.spellcaster:fire (a variant), troll.boss (a tier).
-# Library images: goblin.shaman = library/monsters/goblin_01_c   (@a @b @c @d = one quarter of it:
-#   top-left, top-right, bottom-left, bottom-right; for images holding 4 small figures)
+# Raised by a Necromancer: goblin.risen (without one, risen goblins are the goblin greyed out).
+# Library images: goblin.shaman = library/monsters/goblin_01_c_2
 # Written by tools/sprite-picker.html (lines can still be edited by hand).
 """
 
 
+# Each fit setting: (lowest, highest, default). size and shadow multiply; lift and shift are in tiles.
+FIT = {"size": (0.2, 4, 1), "lift": (-1, 1, 0), "shadow": (0, 3, 1), "shift": (-1, 1, 0)}
+FIT_NOTE = ("Per-look placement, set in tools/sprite-picker.html: size (x actorLook.scale), lift (tiles the feet are raised; "
+            "negative lowers), shadow (x the shadow's size), shift (tiles to the right; negative left). A special look uses "
+            "its monster's value for anything it doesn't set.")
+
+
+def hidden():
+    return {l.strip() for l in open(HIDDEN, encoding="utf-8") if l.strip() and not l.startswith("#")} if os.path.exists(HIDDEN) else set()
+
+
+def hide(body):
+    image, on = body.get("image", ""), bool(body.get("hidden"))
+    if not IMAGE.match(image): return 400, {"ok": False, "output": "Refused: " + str(image)}
+    names = hidden() - {image} | ({image} if on else set())
+    with open(HIDDEN, "w", encoding="utf-8") as fh:
+        fh.write("# Library pictures hidden in the Sprite Picker (its Hide button). One per line.\n" + "".join(f"{n}\n" for n in sorted(names)))
+    return 200, {"ok": True, "output": ""}
+
+
+def run_import():
+    run = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "import_library.py"), "--sync"], cwd=ROOT,
+                         capture_output=True, text=True, timeout=600)
+    return (200 if run.returncode == 0 else 500), {"ok": run.returncode == 0, "output": run.stdout + run.stderr}
+
+
 def library():
     out = []
+    hide_set = hidden()
     for base, label in ((os.path.join(ROOT, "art", "library"), "library"), (os.path.join(ROOT, "art", "sprites"), "game")):
         for folder in sorted(os.listdir(base)) if os.path.isdir(base) else []:
             if label == "game" and folder not in ("monsters", "heroes"): continue
@@ -39,22 +70,30 @@ def library():
                     "src": f"/art/{'library' if label == 'library' else 'sprites'}/{folder}/{f}",
                     "group": f"{label}/{folder}",
                     "sheet": re.sub(r"_[a-d]$", "", name),
+                    "hidden": f"library/{folder}/{name}" in hide_set,
                 })
     return out
 
 
 def save(body):
-    assign, sizes = body.get("assign", {}), body.get("sizes", {})
-    bad = [k for k in [*assign, *sizes] if not LOOK.match(k)] + [v for v in assign.values() if not IMAGE.match(v)]
-    bad += [k for k, v in sizes.items() if not isinstance(v, (int, float)) or not 0.2 <= v <= 3]
+    assign, fits = body.get("assign", {}), body.get("fits", {})
+    bad = [k for k in [*assign, *fits] if not LOOK.match(k)] + [v for v in assign.values() if not IMAGE.match(v)]
+    bad += [f"{k}.{f}" for k, fit in fits.items() for f, v in (fit.items() if isinstance(fit, dict) else [("?", None)])
+            if f not in FIT or not isinstance(v, (int, float)) or not FIT[f][0] <= v <= FIT[f][1]]
     if bad:
         return 400, {"ok": False, "output": "Refused: " + ", ".join(map(str, bad))}
     lines = [f"{k} = {v}" for k, v in sorted(assign.items()) if k != v]
     with open(ASSIGN, "w", encoding="utf-8") as fh:
         fh.write(HEADER + "\n".join(lines) + ("\n" if lines else ""))
     data = json.load(open(SPRITES_JSON, encoding="utf-8"))
-    data["actorSize"] = {"_note": "Per-look size (1 = actorLook.scale), set in tools/sprite-picker.html. A special look without its own size uses its monster's.",
-                         **{k: round(v, 2) for k, v in sorted(sizes.items()) if round(v, 2) != 1}}
+    data.pop("actorSize", None)  # older name: size only
+    out = {}
+    for k, fit in sorted(fits.items()):
+        # Keep a value unless it is the default and there is no monster value it would override.
+        base = fits.get(k.split(".")[0], {}) if "." in k else {}
+        kept = {f: round(v, 3) for f, v in fit.items() if round(v, 3) != FIT[f][2] or f in base}
+        if kept: out[k] = kept
+    data["actorFit"] = {"_note": FIT_NOTE, **out}
     with open(SPRITES_JSON, "w", encoding="utf-8") as fh:
         json.dump(data, fh, indent=2, ensure_ascii=False); fh.write("\n")
     run = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "pack_sprites.py")], cwd=ROOT,
@@ -70,10 +109,10 @@ def handle(handler, method):
     same_site = handler.headers.get("Origin") in (f"http://localhost:{port}", f"http://127.0.0.1:{port}")
     if method == "GET" and path == "/dev/library.json":
         status, payload = 200, library()
-    elif method == "POST" and path == "/dev/save" and same_site:
+    elif method == "POST" and path in ("/dev/save", "/dev/hide", "/dev/import") and same_site:
         try:
             body = json.loads(handler.rfile.read(int(handler.headers.get("Content-Length", 0))) or b"{}")
-            status, payload = save(body)
+            status, payload = {"/dev/save": save, "/dev/hide": hide, "/dev/import": lambda _: run_import()}[path](body)
         except (ValueError, OSError, subprocess.SubprocessError) as e:
             status, payload = 500, {"ok": False, "output": str(e)}
     else:

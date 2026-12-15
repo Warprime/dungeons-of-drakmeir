@@ -472,6 +472,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     return `rgb(${out[0]},${out[1]},${out[2]})`;
   }
 
+  const hexRgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+
   // Draws a glyph lit by the light on its tile, its color shifted toward that light's color.
   // (dx, dy) is where to draw (mid-slide); (x, y) is the real tile whose light it uses.
   function drawLit(look, x, y, minBrightness = visuals.light.actorMinBrightness, dx = x, dy = y, spriteId = null, tier = null) {
@@ -485,27 +487,35 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     if (spr) {
       // Creatures stand up out of their square (sprites.json actorLook): bigger, their feet at
       // feetAt of the tile's height, the body rising out of it into the row above, with a soft
-      // shadow placed relative to the feet. Each image's own feet line (actors[id].feet, measured
-      // by tools/pack_sprites.py) is what lands there, so empty space under the feet doesn't float.
+      // shadow placed relative to the feet. Each image's own feet line and body middle
+      // (actors[id].feet / .mid, measured by tools/pack_sprites.py) land there, so empty space under
+      // the feet doesn't float and art leaning to one side still stands over its square. Each look's
+      // own size, lift, shadow and shift come from sprites.json actorFit (tools/sprite-picker.html).
       const look2 = spriteData.actorLook ?? {};
-      const grow = sprites.sizeOf(spriteId); // this creature's own size (sprites.json actorSize)
+      const fit = sprites.fitOf(spriteId);
+      const grow = fit.size;
       const size = tile * (look2.scale ?? 1) * grow;
       const left = camera.originX + dx * tile;
       const top = camera.originY + dy * tile;
-      const feetY = top + tile * (look2.feetAt ?? 1);
+      const feetY = top + tile * ((look2.feetAt ?? 1) - fit.lift);
+      const midX = left + tile * (0.5 + fit.shift);
       const sh = look2.shadow;
       if (sh) {
         ctx.save();
         ctx.globalAlpha = sh.alpha * lit;
         ctx.fillStyle = '#000';
         ctx.beginPath();
-        ctx.ellipse(left + tile / 2, feetY - tile * (sh.aboveFeet ?? 0) * grow, tile * sh.width * grow / 2, tile * sh.height * grow / 2, 0, 0, Math.PI * 2);
+        const shGrow = grow * fit.shadow;
+        ctx.ellipse(midX, feetY - tile * (sh.aboveFeet ?? 0) * grow, tile * sh.width * shGrow / 2, tile * sh.height * shGrow / 2, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
-      const imageFeet = spriteData.actors?.[spriteId]?.feet ?? 1;
-      sprites.drawShaded(ctx, spr, left + (tile - size) / 2, feetY - size * imageFeet, size, size,
-        lit, cell?.rgb, cell ? visuals.light.actorTintStrength * 0.5 : 0, dpr);
+      const ref = spriteData.actors?.[spriteId] ?? {};
+      // The risen without a look of their own are their monster greyed out (visuals.risenColor).
+      const wash = look.greyed ? hexRgb(visuals.risenColor) : cell?.rgb;
+      const washAmount = look.greyed ? visuals.risenSpriteTint ?? 0.6 : cell ? visuals.light.actorTintStrength * 0.5 : 0;
+      sprites.drawShaded(ctx, spr, midX - size * (ref.mid ?? 0.5), feetY - size * (ref.feet ?? 1), size, size,
+        lit, wash, washAmount, dpr);
       return;
     }
     const color = cell ? mixColor(look.color, cell.rgb, visuals.light.actorTintStrength) : look.color;
@@ -653,8 +663,10 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
         continue;
       }
       if (size > 1) { drawBig(visuals.actors[m.type], m, dx, dy, size); continue; }
-      const look = m.risen ? { ...visuals.actors[m.type], color: visuals.risenColor } : visuals.actors[m.type]; // the risen are grey
-      drawLit(look, m.x, m.y, undefined, dx, dy, sprites.lookFor(m.type, m.promo), visuals.actorTiers?.[m.tier]);
+      const spriteId = sprites.lookFor(m.type, m.promo, m.risen);
+      // The risen are grey (a sprite too, unless it has a risen look of its own: goblin.risen).
+      const look = m.risen ? { ...visuals.actors[m.type], color: visuals.risenColor, greyed: !spriteId.endsWith('.risen') } : visuals.actors[m.type];
+      drawLit(look, m.x, m.y, undefined, dx, dy, spriteId, visuals.actorTiers?.[m.tier]);
       if (m.held > 0 && isVisibleTile(m.x, m.y)) drawHeld(m.heldBy, dx, dy);
       if (m.groggy?.mark) drawMark(m.groggy.mark, dx, dy);
     }

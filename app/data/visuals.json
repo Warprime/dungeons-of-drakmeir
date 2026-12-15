@@ -535,7 +535,8 @@
     "memoryAlpha": 0.3
   },
   "risenColor": "#9a9a9a",
-  "_risenNote": "Monsters raised by a Necromancer are drawn grey.",
+  "risenSpriteTint": 0.6,
+  "_risenNote": "Monsters raised by a Necromancer are drawn grey. In Sprites mode their picture is washed toward risenColor by risenSpriteTint (0-1), unless they have a risen look of their own (sprites.json actors 'goblin.risen', set in tools/sprite-picker.html).",
   "groggy": {
     "color": "#c8d4ff",
     "size": 0.34,

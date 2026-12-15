@@ -83,10 +83,12 @@ export function createSprites(spriteData, onLoad) {
     get available() { return !!spriteData?.enabled; },
     load,
     actor(id) { const ref = spriteData?.actors?.[id]; return ref ? source(ref) : null; },
-    // The most specific look with a sprite: 'goblin.shaman' (a trait; 'goblin.spellcaster:fire' for a
-    // variant, then 'goblin.spellcaster'), 'troll.boss' (a promotion tier), else the plain 'goblin'.
-    lookFor(type, promo) {
+    // The most specific look with a sprite: 'goblin.risen' (raised by a Necromancer), 'goblin.shaman'
+    // (a trait; 'goblin.spellcaster:fire' for a variant, then 'goblin.spellcaster'), 'troll.boss'
+    // (a promotion tier), else the plain 'goblin'.
+    lookFor(type, promo, risen = false) {
       const has = (k) => !!spriteData?.actors?.[k];
+      if (risen && has(`${type}.risen`)) return `${type}.risen`;
       for (const t of promo?.traits ?? []) {
         if (has(`${type}.${t}`)) return `${type}.${t}`;
         const plain = t.split(':')[0];
@@ -95,8 +97,14 @@ export function createSprites(spriteData, onLoad) {
       if (promo?.tier && has(`${type}.${promo.tier}`)) return `${type}.${promo.tier}`;
       return type;
     },
-    // Per-look size (sprites.json actorSize, set in tools/sprite-picker.html): the look's own, else its base monster's.
-    sizeOf(look) { const s = spriteData?.actorSize ?? {}; return s[look] ?? s[look.split('.')[0]] ?? 1; },
+    // Per-look placement (sprites.json actorFit, set in tools/sprite-picker.html): size and shadow
+    // multiply, lift and shift are in tiles. Each value is the look's own, else its base monster's.
+    fitOf(look) {
+      const f = spriteData?.actorFit ?? {};
+      const own = f[look] ?? {}; const base = f[look.split('.')[0]] ?? {};
+      const pick = (k, d) => own[k] ?? base[k] ?? d;
+      return { size: pick('size', 1), lift: pick('lift', 0), shadow: pick('shadow', 1), shift: pick('shift', 0) };
+    },
     terrain(cell, x, y) { const ref = pickVariant(spriteData?.terrain?.[cell], x, y); return ref ? source(ref) : null; },
     at: source, // { sheet, col, row } -> source rectangle, or null until that sheet has loaded
     drawShaded,

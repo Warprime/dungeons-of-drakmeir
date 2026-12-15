@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <title>Drakmeir — Sprite Picker</title>
 <!-- Dev tool (never shipped). Open through tools/serve.py: http://localhost:8000/tools/sprite-picker.html
-     Pick which image each creature (and its special looks) uses, and how big it's drawn.
-     Save writes art/sprites/assign.txt and sprites.json actorSize, then repacks the sheets (tools/dev_api.py). -->
+     Pick which image each creature (and its special looks) uses, and how it stands on its square
+     (size, height, shadow, left/right). Save writes art/sprites/assign.txt and sprites.json actorFit,
+     then repacks the sheets. Update library re-reads Eric's Sprites folder; Hide tucks a picture away
+     (tools/dev_api.py). -->
 <style>
   :root { --bg: #17151b; --panel: #211e26; --line: #37323f; --text: #ddd6cc; --dim: #8d8592; --torch: #f0a040; --ok: #6fcf5a; --bad: #e06060; }
   * { box-sizing: border-box; }
@@ -50,10 +52,14 @@
   .cell { position: relative; }
   .cell .pic { width: 80px; height: 80px; margin: 0 auto; image-rendering: pixelated; object-fit: contain; background: repeating-conic-gradient(#2a2630 0 25%, #221f27 0 50%) 0 0/16px 16px; border-radius: 4px; display: block; }
   .cell .label { font-size: 10px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cell .split { position: absolute; top: 2px; right: 2px; padding: 0 5px; font-size: 13px; line-height: 18px; opacity: 0.75; }
-  .cell.quarter { background: #241f1a; }
+  .cell .hide { position: absolute; top: 2px; right: 2px; padding: 0 5px; font-size: 11px; line-height: 17px; opacity: 0; }
+  .cell:hover .hide { opacity: 0.85; }
+  .cell.hidden { opacity: 0.4; }
+  .cell.hidden .hide { opacity: 0.85; }
   .q { position: relative; overflow: hidden; }
   .q > div { position: absolute; inset: 0; background-size: 200% 200%; background-repeat: no-repeat; image-rendering: pixelated; }
+  .row .lbl { width: 70px; }
+  .row .reset { padding: 2px 7px; font-size: 11px; }
   .uses { font-size: 10px; color: var(--dim); }
   #status.ok { color: var(--ok); } #status.bad { color: var(--bad); }
 </style>
@@ -70,7 +76,7 @@
   <section id="looks"></section>
   <section class="mid" id="mid"></section>
   <section class="lib">
-    <div class="tools"><input type="search" id="search" placeholder="Search images (goblin, undead_02, spider…)"><label class="hint"><input type="checkbox" id="onlyMonsters" checked> creatures only</label></div>
+    <div class="tools"><input type="search" id="search" placeholder="Search images (goblin, undead_02, spider…)"><label class="hint"><input type="checkbox" id="onlyMonsters" checked> creatures only</label><label class="hint"><input type="checkbox" id="showHidden"> show hidden</label><button id="update" title="Re-read your Sprites folder: new sheets are cut into figures, removed ones go away. Your picks keep their pictures.">Update library</button></div>
     <div id="library"></div>
   </section>
 </main>
@@ -81,19 +87,24 @@ const getJson = (url) => fetch(url, { cache: 'no-store' }).then((r) => { if (!r.
 
 let monsters, promotions, spriteData, visuals, library, floorImg;
 let assign = {};   // look -> image (only what assign.txt says)
-let sizes = {};    // look -> size
+let fits = {};     // look -> { size, lift, shadow, shift } (only what's set)
 let specials = new Set(); // special looks shown in the list
 let selected = 'player';
 let addingFor = null; // the monster whose '+ special look' menu is open (survives re-renders)
 let dirty = false;
 const byImage = new Map(); // image name -> library entry
-const imgCache = new Map(); // image name -> { img, feet }
-// Library images shown as their 4 quarters (images holding 4 small figures); remembered between visits.
-const split = new Set(JSON.parse(localStorage.getItem('drakmeir.picker.split') || '[]'));
-const saveSplit = () => localStorage.setItem('drakmeir.picker.split', JSON.stringify([...split]));
+const imgCache = new Map(); // image name -> { img, feet, mid }
+// The placement settings (sprites.json actorFit): [label, lowest, highest, step, default, hint].
+const FIT = {
+  size: ['Size', 0.3, 3, 0.05, 1, 'How big it is drawn.'],
+  lift: ['Height', -0.5, 0.5, 0.01, 0, 'Raise (or lower) it so its feet touch the ground.'],
+  shadow: ['Shadow', 0, 2, 0.05, 1, 'Shadow size (it also grows with Size).'],
+  shift: ['Left/right', -0.5, 0.5, 0.01, 0, 'Nudge it sideways (it is already centred on its body).'],
+};
 
 // An image name -> its entry. 'name@b' is one quarter of a library image (a top-left, b top-right,
-// c bottom-left, d bottom-right), cut out by tools/pack_sprites.py.
+// c bottom-left, d bottom-right), cut out by tools/pack_sprites.py (older picks; the library is
+// one figure per picture now).
 function entryOf(image) {
   if (!image) return null;
   if (byImage.has(image)) return byImage.get(image);
@@ -123,8 +134,9 @@ async function boot() {
     const [k, v] = body.split('=').map((s) => s.trim().toLowerCase());
     assign[k] = v;
   }
-  for (const [k, v] of Object.entries(spriteData.actorSize ?? {})) if (!k.startsWith('_')) sizes[k] = v;
-  for (const k of [...Object.keys(assign), ...Object.keys(sizes)]) if (k.includes('.')) specials.add(k);
+  for (const [k, v] of Object.entries(spriteData.actorFit ?? {})) if (!k.startsWith('_')) fits[k] = { ...v };
+  for (const [k, v] of Object.entries(spriteData.actorSize ?? {})) if (!k.startsWith('_')) fits[k] = { size: v, ...fits[k] }; // older data
+  for (const k of [...Object.keys(assign), ...Object.keys(fits)]) if (k.includes('.')) specials.add(k);
   floorImg = await loadImg({ image: 'floor', src: '/art/sprites/terrain/floor_01.png' });
   renderLooks(); renderMid(); renderLibrary();
 }
@@ -134,6 +146,7 @@ const baseIds = () => ['player', ...monsters.map((m) => m.id)];
 const nameOf = (id) => (id === 'player' ? 'Hero' : monsters.find((m) => m.id === id)?.name ?? id);
 const baseOf = (look) => look.split('.')[0];
 function suffixLabel(sfx) {
+  if (sfx === 'risen') return 'Risen (raised by a Necromancer)';
   const [tid, variant] = sfx.split(':');
   const tier = promotions.tiers[tid];
   if (tier) return `${tier.label} (tier)`;
@@ -147,7 +160,7 @@ function lookLabel(look) {
   return `${nameOf(baseOf(look))} · ${suffixLabel(look.slice(look.indexOf('.') + 1))}`;
 }
 function suffixes() {
-  const out = ['champion', 'unique', 'boss'];
+  const out = ['risen', 'champion', 'unique', 'boss'];
   for (const [id, t] of Object.entries(promotions.traits)) {
     if (id.startsWith('_')) continue;
     out.push(id);
@@ -163,7 +176,11 @@ function ownImage(look) {
 }
 // What the game actually shows: a special look without a picture uses its monster's.
 function shownImage(look) { return ownImage(look) ?? (look.includes('.') ? ownImage(baseOf(look)) : null); }
-const sizeOf = (look) => sizes[look] ?? sizes[baseOf(look)] ?? 1;
+// A look's setting: its own, else its monster's, else the default.
+const fitOf = (look, k) => fits[look]?.[k] ?? fits[baseOf(look)]?.[k] ?? FIT[k][4];
+const sizeOf = (look) => fitOf(look, 'size');
+const tweaked = (look) => ['lift', 'shadow', 'shift'].some((k) => fits[look]?.[k] != null && fits[look][k] !== FIT[k][4]);
+const greyed = (look) => look.endsWith('.risen') && !ownImage(look);
 
 function lookRow(look) {
   const row = el('div', 'look' + (look.includes('.') ? ' special' : '') + (look === selected ? ' sel' : ''));
@@ -171,14 +188,15 @@ function lookRow(look) {
   if (img && entryOf(img)) {
     const t = thumbEl(entryOf(img), 'thumb');
     if (!ownImage(look)) t.style.opacity = 0.35;
+    if (greyed(look)) t.style.filter = 'grayscale(1)';
     row.append(t);
   } else {
     const g = visuals.actors[baseOf(look)] ?? { glyph: '?', color: '#888' };
     const n = el('div', 'none', g.glyph); n.style.color = g.color; row.append(n);
   }
   const name = el('div', 'name');
-  name.append(el('div', null, lookLabel(look)), el('div', 'id', look + (ownImage(look) ? '' : look.includes('.') ? ' · uses its monster\'s picture' : ' · no picture (ASCII)')));
-  row.append(name, el('div', 'size', sizeOf(look) !== 1 ? `×${sizeOf(look)}` : ''));
+  name.append(el('div', null, lookLabel(look)), el('div', 'id', look + (ownImage(look) ? '' : greyed(look) ? ' · its monster\'s picture, greyed' : look.includes('.') ? ' · uses its monster\'s picture' : ' · no picture (ASCII)')));
+  row.append(name, el('div', 'size', (sizeOf(look) !== 1 ? `×${sizeOf(look)}` : '') + (tweaked(look) ? ' •' : '')));
   row.onclick = () => { selected = look; renderLooks(); renderMid(); renderLibrary(); };
   return row;
 }
@@ -231,13 +249,19 @@ function loadImg(entry) {
       const a = g.getImageData(0, 0, w, h).data;
       let bottom = 0;
       for (let y = h - 1; y >= 0 && !bottom; y--) for (let x = 0; x < w; x++) if (a[(y * w + x) * 4 + 3] >= 64) { bottom = y + 1; break; }
-      imgCache.set(entry.image, { img: c, feet: bottom ? bottom / h : 1 });
+      // The body's middle: the column with half the visible pixels on each side (as pack_sprites.py).
+      const cols = new Array(w).fill(0); let total = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (a[(y * w + x) * 4 + 3] >= 64) { cols[x] += 1; total += 1; }
+      let mid = 0.5;
+      for (let x = 0, run = 0; x < w && total; x++) { run += cols[x]; if (run * 2 >= total) { mid = (x + 0.5) / w; break; } }
+      imgCache.set(entry.image, { img: c, feet: bottom ? bottom / h : 1, mid });
       ok(c);
     };
     img.onerror = fail; img.src = entry.src;
   });
 }
 
+let showGuides = false;
 async function drawPreview(canvas) {
   const T = 64; const cols = 4; const rows = 3;
   const g = canvas.getContext('2d'); g.imageSmoothingEnabled = false;
@@ -254,18 +278,26 @@ async function drawPreview(canvas) {
       g.fillStyle = gl.color; g.font = `${T * 0.7}px monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText(gl.glyph, left + T / 2, top + T / 2); continue;
     }
-    const im = await loadImg(entry); const feet = imgCache.get(entry.image).feet;
-    const grow = sizeOf(lk); const size = T * (look.scale ?? 1) * grow;
-    const feetY = top + T * (look.feetAt ?? 1);
+    const im = await loadImg(entry); const { feet, mid } = imgCache.get(entry.image);
+    // The same placement as the game (renderer.js drawLit).
+    const grow = fitOf(lk, 'size'); const size = T * (look.scale ?? 1) * grow;
+    const feetY = top + T * ((look.feetAt ?? 1) - fitOf(lk, 'lift'));
+    const midX = left + T * (0.5 + fitOf(lk, 'shift'));
     const sh = look.shadow;
     if (sh) {
+      const shGrow = grow * fitOf(lk, 'shadow');
       g.save(); g.globalAlpha = sh.alpha; g.fillStyle = '#000'; g.beginPath();
-      g.ellipse(left + T / 2, feetY - T * (sh.aboveFeet ?? 0) * grow, T * sh.width * grow / 2, T * sh.height * grow / 2, 0, 0, Math.PI * 2);
+      g.ellipse(midX, feetY - T * (sh.aboveFeet ?? 0) * grow, T * sh.width * shGrow / 2, T * sh.height * shGrow / 2, 0, 0, Math.PI * 2);
       g.fill(); g.restore();
     }
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-    g.drawImage(im, left + (T - size) / 2, feetY - size * feet, size, size);
+    if (greyed(lk)) g.filter = 'grayscale(1) brightness(0.85)';
+    g.drawImage(im, midX - size * mid, feetY - size * feet, size, size);
+    g.filter = 'none';
     g.imageSmoothingEnabled = false;
+    if (showGuides) { // the square it stands on
+      g.strokeStyle = 'rgba(240,160,64,0.8)'; g.lineWidth = 1; g.strokeRect(left + 0.5, top + 0.5, T - 1, T - 1);
+    }
   }
 }
 
@@ -275,19 +307,30 @@ function renderMid() {
   const canvas = el('canvas'); canvas.width = 256; canvas.height = 192; canvas.style.width = '352px'; canvas.style.height = '264px';
   box.append(canvas);
   box.append(el('div', 'hint', selected === 'player' ? 'The hero at game size on a floor tile.' : 'Next to the hero, at game size (desktop tile, 64px).'));
-  const row = el('div', 'row');
-  const range = el('input'); Object.assign(range, { type: 'range', min: 0.3, max: 2, step: 0.05, value: sizeOf(selected) });
-  const num = el('input'); Object.assign(num, { type: 'number', min: 0.3, max: 2, step: 0.05, value: sizeOf(selected) });
-  const setSize = (v) => {
-    v = Math.round(Math.min(2, Math.max(0.3, Number(v) || 1)) * 100) / 100;
-    if (sizes[selected] === v) return;
-    sizes[selected] = v; range.value = v; num.value = v; markDirty(); drawPreview(canvas); renderLooks();
-  };
-  range.oninput = () => setSize(range.value); num.onchange = () => setSize(num.value);
-  const reset = el('button', null, 'Reset'); reset.onclick = () => { delete sizes[selected]; range.value = num.value = sizeOf(selected); markDirty(); drawPreview(canvas); renderLooks(); };
-  row.append(el('span', null, 'Size'), range, num, reset);
-  box.append(row);
-  if (selected.includes('.') && sizes[selected] == null) box.append(el('div', 'hint', `Using ${nameOf(baseOf(selected))}'s size until you move the slider.`));
+  const redraw = () => { markDirty(); drawPreview(canvas); renderLooks(); };
+  for (const [k, [label, lo, hi, step, , hint]] of Object.entries(FIT)) {
+    const row = el('div', 'row'); row.title = hint;
+    const range = el('input'); Object.assign(range, { type: 'range', min: lo, max: hi, step, value: fitOf(selected, k) });
+    const num = el('input'); Object.assign(num, { type: 'number', min: lo, max: hi, step, value: fitOf(selected, k) });
+    const set = (v) => {
+      v = Math.round(Math.min(hi, Math.max(lo, Number(v))) * 100) / 100;
+      if (Number.isNaN(v) || fits[selected]?.[k] === v) return;
+      fits[selected] = { ...fits[selected], [k]: v }; range.value = v; num.value = v; redraw();
+    };
+    range.oninput = () => set(range.value); num.onchange = () => set(num.value);
+    const reset = el('button', 'reset', 'Reset'); reset.title = selected.includes('.') ? `Back to ${nameOf(baseOf(selected))}'s value` : 'Back to the default';
+    reset.onclick = () => {
+      if (fits[selected]) { delete fits[selected][k]; if (!Object.keys(fits[selected]).length) delete fits[selected]; }
+      range.value = num.value = fitOf(selected, k); redraw();
+    };
+    row.append(el('span', 'lbl', label), range, num, reset);
+    box.append(row);
+  }
+  const guides = el('label', 'hint'); const gbox = el('input'); gbox.type = 'checkbox'; gbox.checked = showGuides;
+  gbox.onchange = () => { showGuides = gbox.checked; drawPreview(canvas); };
+  guides.append(gbox, ' show its square');
+  box.append(guides);
+  if (selected.includes('.')) box.append(el('div', 'hint', `A setting you don't change uses ${nameOf(baseOf(selected))}'s.`));
   const actions = el('div', 'row');
   const clear = el('button', null, 'Clear picture');
   clear.disabled = !assign[selected];
@@ -295,12 +338,12 @@ function renderMid() {
   actions.append(clear);
   if (selected.includes('.')) {
     const rm = el('button', null, 'Remove special look');
-    rm.onclick = () => { delete assign[selected]; delete sizes[selected]; specials.delete(selected); selected = baseOf(selected); markDirty(); renderLooks(); renderMid(); renderLibrary(); };
+    rm.onclick = () => { delete assign[selected]; delete fits[selected]; specials.delete(selected); selected = baseOf(selected); markDirty(); renderLooks(); renderMid(); renderLibrary(); };
     actions.append(rm);
   }
   box.append(actions);
   const img = ownImage(selected);
-  box.append(el('div', 'hint', img ? `Picture: ${img}` : selected.includes('.') ? 'No picture of its own: the game uses its monster\'s.' : 'No picture: the game draws its ASCII letter.'));
+  box.append(el('div', 'hint', img ? `Picture: ${img}` : greyed(selected) ? 'No picture of its own: the game greys out its monster\'s.' : selected.includes('.') ? 'No picture of its own: the game uses its monster\'s.' : 'No picture: the game draws its ASCII letter.'));
   box.append(el('div', 'hint', 'Click any image on the right to use it for this look.'));
   const out = el('pre'); out.id = 'output'; out.textContent = lastOutput; if (lastOutput) box.append(out);
   drawPreview(canvas);
@@ -310,12 +353,15 @@ function renderMid() {
 function renderLibrary() {
   const q = $('#search').value.trim().toLowerCase();
   const only = $('#onlyMonsters').checked;
+  const showHidden = $('#showHidden').checked;
   const cur = ownImage(selected);
   const box = $('#library'); box.replaceChildren();
   const groups = new Map();
+  let hiddenCount = 0;
   for (const e of library) {
     if (only && /loot/.test(e.group)) continue;
     if (q && !e.image.includes(q)) continue;
+    if (e.hidden) { hiddenCount += 1; if (!showHidden) continue; }
     const key = e.group;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(e);
@@ -327,39 +373,54 @@ function renderLibrary() {
     const sec = el('div', 'group');
     sec.append(el('h3', null, `${group === 'game/monsters' || group === 'game/heroes' ? 'In the game now: ' : 'Library: '}${group.split('/')[1]} (${list.length})`));
     const grid = el('div', 'grid');
-    const cellFor = (e, quarter) => {
-      const c = el('div', 'cell' + (quarter ? ' quarter' : '') + (e.image === cur ? ' cur' : ''));
+    for (const e of list) {
+      const c = el('div', 'cell' + (e.image === cur ? ' cur' : '') + (e.hidden ? ' hidden' : ''));
       c.append(thumbEl(e, 'pic'), el('div', 'label', e.image.split('/').pop()));
       const u = users.get(e.image); if (u) c.append(el('div', 'label uses', '→ ' + u.join(', ')));
       c.onclick = () => { assign[selected] = e.image; markDirty(); renderLooks(); renderMid(); renderLibrary(); };
-      if (e.quarter == null || e.quarter === 0) {
-        const base = e.image.split('@')[0];
-        const b = el('button', 'split', split.has(base) ? '⊟' : '⊞');
-        b.title = split.has(base) ? 'Show as one image' : 'Split into 4 (for images holding 4 small figures)';
-        b.onclick = (ev) => { ev.stopPropagation(); if (split.has(base)) split.delete(base); else split.add(base); saveSplit(); renderLibrary(); };
+      if (e.group.startsWith('library')) {
+        const b = el('button', 'hide', e.hidden ? 'Unhide' : 'Hide');
+        b.title = e.hidden ? 'Show this picture again' : 'Hide this picture (broken or unwanted). "show hidden" brings it back.';
+        b.onclick = async (ev) => {
+          ev.stopPropagation();
+          const r = await post('/dev/hide', { image: e.image, hidden: !e.hidden });
+          if (r.ok) { e.hidden = !e.hidden; renderLibrary(); } else setStatus('Could not hide: ' + r.output, 'bad');
+        };
         c.append(b);
       }
-      return c;
-    };
-    for (const e of list) {
-      if (split.has(e.image)) for (const qn of 'abcd') grid.append(cellFor(entryOf(`${e.image}@${qn}`), true));
-      else grid.append(cellFor(e, false));
+      grid.append(c);
     }
     sec.append(grid); box.append(sec);
   }
+  if (hiddenCount && !showHidden) box.append(el('div', 'hint', `${hiddenCount} hidden picture(s) not shown.`));
 }
 $('#search').oninput = renderLibrary;
 $('#onlyMonsters').onchange = renderLibrary;
+$('#showHidden').onchange = renderLibrary;
+$('#update').onclick = async () => {
+  if (dirty && !confirm('Update library first, keeping your unsaved changes here? (They are only saved when you press Save & pack.)')) return;
+  $('#update').disabled = true; setStatus('Reading your Sprites folder…', '');
+  try {
+    const r = await post('/dev/import', {});
+    lastOutput = r.output;
+    if (r.ok) {
+      library = await getJson('/dev/library.json'); byImage.clear(); for (const e of library) byImage.set(e.image, e);
+      setStatus('Library updated', 'ok');
+    } else setStatus('Library not updated: see the message below', 'bad');
+  } catch (e) { lastOutput = String(e); setStatus('Library not updated', 'bad'); }
+  $('#update').disabled = false;
+  renderLooks(); renderMid(); renderLibrary();
+};
 
 // ---- save ----
 let lastOutput = '';
+const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json());
 function markDirty() { dirty = true; $('#save').disabled = false; setStatus('Unsaved changes', ''); }
 function setStatus(t, cls) { const s = $('#status'); s.textContent = t; s.className = cls; }
 $('#save').onclick = async () => {
   $('#save').disabled = true; setStatus('Saving and packing…', '');
   try {
-    const r = await fetch('/dev/save', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ assign, sizes }) });
-    const res = await r.json();
+    const res = await post('/dev/save', { assign, fits });
     lastOutput = res.output;
     if (res.ok) { dirty = false; setStatus('Saved. Reload the game to see it.', 'ok'); spriteData = await getJson('/app/data/sprites.json'); }
     else { $('#save').disabled = false; setStatus('Not saved: see the message below', 'bad'); }
