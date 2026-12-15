@@ -1,0 +1,154 @@
+// Developer tools for the Test Arena (tools/arena.html) and the headless checks
+// (tools/check_bosses.mjs). Reached only through window.__drakmeirGame.dev: nothing in the game
+// calls these, so players never see them. They change the run freely (a run touched by them
+// can't be replayed from its commands).
+
+import { EventBus } from '../core/event-bus.js?v=0.18.14';
+import { createRng, hashString } from '../core/rng.js?v=0.18.14';
+import { getCell, key } from './grid.js?v=0.18.14';
+import { makeMonster } from './floor-monsters.js?v=0.18.14';
+import { promote } from './promotion.js?v=0.18.14';
+import { pickBoss } from './boss-plan.js?v=0.18.14';
+import { newItem } from './items.js?v=0.18.14';
+import { slotsFor } from './equipment.js?v=0.18.14';
+import { equipItem } from './player-actions.js?v=0.18.14';
+import { xpToReach, maxHpFor } from './progression.js?v=0.18.14';
+import { knowsTraps } from './traps.js?v=0.18.14';
+import { monsterAt } from './creatures.js?v=0.18.14';
+
+// g: { data, baseDungeon, catalog, factory, eqConfig, promoCtx, getState, enterFloor, refreshStats,
+//      updateVisibility, monsterDef, fillQuiver, ctx }
+export function createDevTools(g) {
+  const { data, catalog } = g;
+  let spawned = 0;
+  const changed = () => { g.updateVisibility(); EventBus.emit('state:changed', g.getState()); };
+  const walkable = (state, x, y) => { const c = getCell(state.grid, x, y); return c !== null && !data.terrain[c].blocksMove; };
+
+  return {
+    // The first seed (from `from`) whose run ends with this boss. null if no pool has it.
+    seedFor(bossId, from = 1) {
+      for (let seed = from; seed < from + 200000; seed++) if (pickBoss(data, g.baseDungeon, seed) === bossId) return seed;
+      return null;
+    },
+    // Which boss a seed picks (null: the dungeon's own boss block).
+    bossFor: (seed) => pickBoss(data, g.baseDungeon, seed),
+    bossIds: () => [...new Set((g.baseDungeon.bossPools ?? []).flatMap((p) => p.bosses.filter((b) => b.weight > 0).map((b) => b.id)))],
+
+    // Straight to a floor (the last one: the boss lair). Pending level-up cards are dropped.
+    goToFloor(number) {
+      const state = g.getState();
+      const n = Math.max(1, Math.min(state.run.totalFloors, number ?? state.run.totalFloors));
+      g.enterFloor(n);
+      state.refilledFloors?.add(n);
+      state.player.pendingPerks = 0;
+      changed();
+      return n;
+    },
+
+    // Hero level (no perk cards), full health.
+    setLevel(level) {
+      const p = g.getState().player;
+      p.level = Math.max(1, Math.min(data.progression.levels.maxLevel, level));
+      p.xp = xpToReach(data.progression, p.level);
+      p.pendingPerks = 0;
+      p.maxHp = maxHpFor(p, data.progression, data.config.player.health);
+      p.hp = p.maxHp;
+      g.refreshStats();
+      changed();
+    },
+
+    // God mode: nothing can bring you down (health is topped up every time anything changes).
+    setGod(on) {
+      const state = g.getState();
+      state.player.devGod = !!on;
+      if (on) state.player.hp = state.player.maxHp;
+      changed();
+    },
+    healFull() { const p = g.getState().player; p.hp = p.maxHp; changed(); },
+
+    // Gives an item; equips it (the game's own way: a bow sets your torch down) when it can be
+    // worn or held. Returns its name, or null.
+    give(id, { upgrade = 0, wear = true } = {}) {
+      const state = g.getState();
+      if (!catalog.get(id)) return null;
+      const item = newItem(g.factory, catalog, id, upgrade);
+      state.player.pack.push(item);
+      const slots = slotsFor(catalog, g.eqConfig, item, state.player);
+      if (wear && slots.length) equipItem(g.ctx(), item.uid, slots[0]);
+      g.fillQuiver?.();
+      g.refreshStats();
+      changed();
+      return catalog.get(id).name;
+    },
+    // Every item the game knows, for pickers: [{ id, name, kind }].
+    items: () => [...catalog.entries()].map(([id, e]) => ({ id, name: e.name, kind: e.kind, slot: e.slot ?? null })),
+
+    // Puts a monster at (x, y), or on the nearest free square around you.
+    // opts: { tier: 'champion'|'unique'|'boss', trait, x, y, asleep }
+    spawn(type, opts = {}) {
+      const state = g.getState();
+      const def = data.monsters.find((d) => d.id === type);
+      if (!def) return null;
+      let spot = opts.x != null ? [opts.x, opts.y] : null;
+      if (!spot) {
+        const { x, y } = state.player;
+        for (let r = 2; r < 8 && !spot; r++) {
+          for (let dy = -r; dy <= r && !spot; dy++) for (let dx = -r; dx <= r && !spot; dx++) {
+            if (Math.max(Math.abs(dx), Math.abs(dy)) === r && walkable(state, x + dx, y + dy) && !monsterAt(state, x + dx, y + dy)) spot = [x + dx, y + dy];
+          }
+        }
+      }
+      if (!spot) return null;
+      const m = makeMonster(def, `dev-${++spawned}`, spot[0], spot[1], data.config.monsterHabitats.default);
+      const tier = opts.tier || (opts.trait ? 'champion' : null);
+      if (tier) promote(g.promoCtx, m, def, tier, createRng(hashString(`dev:${spawned}:${type}`)), opts.trait || null);
+      if (opts.asleep) m.asleep = true;
+      m.knowsTraps = knowsTraps(data, g.monsterDef(m));
+      state.monsters.push(m);
+      changed();
+      return { id: m.id, name: g.monsterDef(m).name, x: m.x, y: m.y };
+    },
+    monsters: () => data.monsters.map((d) => ({ id: d.id, name: d.name })),
+    tiers: () => Object.keys(data.promotions.tiers).filter((t) => !['role', 'mod'].includes(t)),
+    traits: () => Object.entries(data.promotions.traits).filter(([id]) => !id.startsWith('_')).map(([id, t]) => ({ id, name: t.name ?? id })),
+
+    // Removes every monster but the boss (or all of them).
+    clearMonsters(keepBoss = true) {
+      const state = g.getState();
+      state.monsters = state.monsters.filter((m) => keepBoss && m.boss);
+      changed();
+    },
+    // Puts every square on the map into memory (seen once).
+    revealMap() {
+      const state = g.getState();
+      for (let y = 0; y < state.grid.height; y++) for (let x = 0; x < state.grid.width; x++) state.memory.add(key(x, y));
+      changed();
+    },
+    teleport(x, y) {
+      const state = g.getState();
+      if (!walkable(state, x, y) || monsterAt(state, x, y)) return false;
+      state.player.x = x;
+      state.player.y = y;
+      changed();
+      return true;
+    },
+    // Just outside the boss's lair, facing its middle (or null).
+    lairDoor() {
+      const state = g.getState();
+      const L = state.lair;
+      if (!L) return null;
+      const cx = (L.x0 + L.x1) / 2;
+      const cy = (L.y0 + L.y1) / 2;
+      let best = null;
+      for (let y = L.y0 - 4; y <= L.y1 + 4; y++) {
+        for (let x = L.x0 - 4; x <= L.x1 + 4; x++) {
+          if (x >= L.x0 - 1 && x <= L.x1 + 1 && y >= L.y0 - 1 && y <= L.y1 + 1) continue;
+          if (!walkable(state, x, y) || monsterAt(state, x, y)) continue;
+          const d = Math.hypot(x - cx, y - cy); // straight-line: the middle of a side beats a corner
+          if (!best || d < best[2]) best = [x, y, d];
+        }
+      }
+      return best && [best[0], best[1]];
+    },
+  };
+}

@@ -39,3 +39,13 @@ Bump `config.save.version` when a change would break old save codes; installed c
 python3 tools/serve.py          # then open http://localhost:8000/tools/harness.html
 ```
 The harness loads `app/` in an iframe with `sandbox="allow-scripts"` (origin `null`), the same as Rool.
+
+**Test Arena** (`arena.bat`, or `http://localhost:8000/tools/arena.html`): jump straight to any boss's lair, spawn any
+monster at any tier with any trait, set the hero's level and gear, god mode. It drives the game through
+`window.__drakmeirGame.dev` (`app/js/game/dev-tools.js`); nothing in the game calls those.
+
+**Boss check** (run after any change to monsters, bosses, homes or floors; ~15 s):
+```
+node tools/check_bosses.mjs            # every boss, 5 seeds: floors build, lair reachable, court there, 80 turns without a crash
+node tools/check_bosses.mjs goblin-warlord --seeds 20
+```
