@@ -4,8 +4,9 @@
 
 The Sprites folder defaults to tools/local.json "spritesFolder", else Desktop/Sprites/Dungeons of Drakmeir.
 From it:
-  - game/_library.zip: the quarters already cut from his sheets (<sheet>_a/b/c/d.png).
-  - monsters/, Heroes/, loot/: any picture. A 2x2 sheet (its middle lines empty) is cut into the same
+  - game/_library.zip: the quarters already cut from his sheets (<sheet>_a/b/c/d.png): an older
+    snapshot, used for sheets that aren't in the folders below.
+  - monsters/, Heroes/, loot/: any picture; it replaces the zip's copy of the same sheet. A 2x2 sheet (its middle lines empty) is cut into the same
     four quarters as the zip: _a top-left, _b top-right, _c bottom-left, _d bottom-right. Anything
     else (one creature, a big dragon) is kept whole, named after its file.
 Then:
@@ -40,7 +41,8 @@ def clean(name):
     return re.sub(r"[^a-z0-9_-]+", "_", name.lower())
 
 def read_sources(src):
-    """{(folder, sheet): {quarter letter: RGBA image}} from the zip and the sheet folders."""
+    """{(folder, sheet): {quarter letter: RGBA image}} from the zip and the sheet folders. A sheet in
+    both comes from the folder: that's where Eric replaces art; the zip is an older snapshot."""
     sheets = {}
     zpath = os.path.join(src, "game", "_library.zip")
     if os.path.exists(zpath):
@@ -59,10 +61,13 @@ def read_sources(src):
         for f in sorted(os.listdir(os.path.join(src, folder))):
             if not f.lower().endswith(".png"): continue
             key = (lib_folder, clean(f[:-4]))
-            if key in sheets: continue
             im = Image.open(os.path.join(src, folder, f)).convert("RGBA")
             w, h = im.size
-            if w == h and w % 2 == 0 and _grid(np.array(im.getchannel("A")) > ALPHA):
+            # A sheet the zip had is cut the same way it was (keeps its pictures' names, and the picks
+            # that use them); a new one is cut into quarters if it is a 2x2 grid.
+            had = sheets.get(key)
+            quartered = set(had) <= set(QUARTERS) if had else _grid(np.array(im.getchannel("A")) > ALPHA)
+            if w == h and w % 2 == 0 and quartered:
                 half = w // 2
                 sheets[key] = {q: im.crop((n % 2 * half, n // 2 * half, n % 2 * half + half, n // 2 * half + half))
                                for n, q in enumerate(QUARTERS)}
