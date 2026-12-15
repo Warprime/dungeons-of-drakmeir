@@ -99,6 +99,7 @@
     "finalFloor": "The very bottom. There's no way further down.",
     "monsterBurns": "The {monster} burns.",
     "putDownTorch": "You set your torch down. It keeps burning.",
+    "setDownLight": "You set the {item} down to free both hands. It keeps burning.",
     "identifiedScroll": "The scroll reveals: {item}.",
     "torchIgnites": "Your torch sets the {target} alight!",
     "darkVisionOn": "Your eyes adjust. The dark turns to grey.",

@@ -1,6 +1,6 @@
 // Lines of flight for thrown potions, wand bolts and arrows.
 
-import { getCell, chebyshev } from './grid.js?v=0.18.10';
+import { getCell, chebyshev, key } from './grid.js?v=0.18.11';
 
 // Bresenham line from (x0,y0) to (x1,y1), excluding the start.
 export function line(x0, y0, x1, y1) {
@@ -21,12 +21,14 @@ export function line(x0, y0, x1, y1) {
   return points;
 }
 
-import { monsterAt } from './creatures.js?v=0.18.10';
+import { monsterAt } from './creatures.js?v=0.18.11';
 
 // Traces a projectile from the player toward (tx, ty).
-// opts: { range, pierce, intoWalls }
+// opts: { range, pierce, intoWalls, seenOnly }
 //   pierce: keep going through creatures (to max range), hitting each.
 //   intoWalls: the blocking tile itself is the impact (bolts can ignite a barricade).
+//   seenOnly: for the aim preview, only what the player knows stops the line: a creature they can
+//     see, a wall they've seen. Aiming into the dark mustn't reveal what's there.
 // Returns { path, impact: [x,y] | null, hits: [monster...], blocked }
 export function trace(state, tx, ty, opts) {
   const { player } = state;
@@ -44,13 +46,14 @@ export function trace(state, tx, ty, opts) {
     const cell = getCell(state.grid, x, y);
     if (cell === null) break;
     // Solid terrain (walls, barricades) stops projectiles; deep water does not.
-    if (state.terrain[cell].blocksSight) {
+    const k = key(x, y);
+    if (state.terrain[cell].blocksSight && (!opts.seenOnly || state.memory?.has(k))) {
       if (opts.intoWalls) { path.push([x, y]); impact = [x, y]; }
       return { path, impact: impact ?? path[path.length - 1] ?? null, hits, blocked: true };
     }
     path.push([x, y]);
     const m = monsterAt(state, x, y);
-    if (m) {
+    if (m && (!opts.seenOnly || (!m.hidden && !m.disguised && state.visible?.has(k)))) {
       hits.push(m);
       if (!opts.pierce) return { path, impact: [x, y], hits, blocked: false };
     }

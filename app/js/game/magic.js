@@ -1,14 +1,14 @@
 // Wands and staffs (bolts of fire, frost, lightning) and ranged weapons (sling, bow, crossbow).
 // ctx: same as consumables.js plus env.
 
-import { trace } from './projectiles.js?v=0.18.10';
-import { itemName } from './items.js?v=0.18.10';
-import { rollDamage, applyArmor } from './combat.js?v=0.18.10';
-import { getCell, key } from './grid.js?v=0.18.10';
+import { trace } from './projectiles.js?v=0.18.11';
+import { itemName } from './items.js?v=0.18.11';
+import { rollDamage, applyArmor } from './combat.js?v=0.18.11';
+import { getCell, key } from './grid.js?v=0.18.11';
 
-import { monsterAt, distanceTo } from './creatures.js?v=0.18.10';
-import { DIRS_8 } from './grid.js?v=0.18.10';
-import { canEnter } from './movement.js?v=0.18.10';
+import { monsterAt, distanceTo } from './creatures.js?v=0.18.11';
+import { DIRS_8 } from './grid.js?v=0.18.11';
+import { canEnter } from './movement.js?v=0.18.11';
 
 // Cosmetic: where a sling stone skips to after it hits (deterministic, no RNG use).
 function bounceTile(state, [x, y]) {
@@ -18,8 +18,8 @@ function bounceTile(state, [x, y]) {
 
 // ---------- wands & staffs ----------
 
-export function boltPath(state, data, x, y) {
-  return trace(state, x, y, { range: data.magic.range, pierce: false, intoWalls: true });
+export function boltPath(state, data, x, y, seenOnly = false) {
+  return trace(state, x, y, { range: data.magic.range, pierce: false, intoWalls: true, seenOnly });
 }
 
 // Tiles a bolt would affect beyond the impact tile (for the aim preview).
@@ -77,9 +77,10 @@ export function rechargeStaffs(state, catalog) {
 
 // ---------- ranged weapons ----------
 
-export function shotPath(state, x, y) {
+// seenOnly: the aim preview (see trace).
+export function shotPath(state, x, y, seenOnly = false) {
   const r = state.player.stats.ranged;
-  return trace(state, x, y, { range: r.range, pierce: !!r.piercing, intoWalls: false });
+  return trace(state, x, y, { range: r.range, pierce: !!r.piercing, intoWalls: false, seenOnly });
 }
 
 function ammoLost(state, x, y) {

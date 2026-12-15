@@ -3,14 +3,14 @@
 // Travel stops on 'travel:interrupt' (monster seen, damage taken, blocked).
 // Long-press (touch) or hover (mouse) inspects a tile. 'torch:start' enters torch targeting.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.10';
-import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.18.10';
-import { findPath } from '../game/pathing.js?v=0.18.10';
-import { canEnter, isDangerous } from '../game/movement.js?v=0.18.10';
-import { isKnownTrap } from '../game/traps.js?v=0.18.10';
-import { canReach } from '../game/combat-traits.js?v=0.18.10';
-import { monsterAt } from '../game/creatures.js?v=0.18.10';
-import { getSettings, setSetting } from '../core/settings.js?v=0.18.10';
+import { EventBus } from '../core/event-bus.js?v=0.18.11';
+import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.18.11';
+import { findPath } from '../game/pathing.js?v=0.18.11';
+import { canEnter, isDangerous } from '../game/movement.js?v=0.18.11';
+import { isKnownTrap } from '../game/traps.js?v=0.18.11';
+import { canReach } from '../game/combat-traits.js?v=0.18.11';
+import { monsterAt } from '../game/creatures.js?v=0.18.11';
+import { getSettings, setSetting } from '../core/settings.js?v=0.18.11';
 
 const KEYS = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
@@ -237,11 +237,12 @@ export function createInput(canvas, visuals) {
     if (event.key === 'i' || event.key === 'I') { stopTravel(); EventBus.emit('hotkey', 'pack'); }
     if (event.key === 'v') setSetting('display', getSettings().display === 'sprites' ? 'ascii' : 'sprites');
     if (event.key === 'f' && state.player.stats.ranged) {
-      // Fire at the nearest visible enemy.
-      const seen = state.monsters.filter((m) => state.visible.has(key(m.x, m.y)))
+      // Aim at the nearest visible enemy (or, with none in sight, at any square: shoot into the dark).
+      const seen = state.monsters.filter((m) => !m.disguised && !m.hidden && state.visible.has(key(m.x, m.y)))
         .sort((a, b) => chebyshev(x0(), y0(), a.x, a.y) - chebyshev(x0(), y0(), b.x, b.y));
       if (mode === 'aim' && aim.target) aimTap(aim.target[0], aim.target[1]);
-      else if (seen.length) startAim('shoot', null, [seen[0].x, seen[0].y]);
+      else if (mode === 'aim') endAim();
+      else startAim('shoot', null, seen.length ? [seen[0].x, seen[0].y] : null); // none in sight: pick any square
     }
     // T works like the Torch button (its quick menu, or Cancel while choosing a tile).
     if (event.key === 't' || event.key === 'T') { stopTravel(); EventBus.emit('hotkey', 'torch'); return; }

@@ -2,40 +2,40 @@
 // emits 'state:changed', 'log', 'travel:interrupt', 'player:died'.
 // Every accepted player command is recorded in state.run.commands (replays / leaderboard checks later).
 
-import { EventBus } from '../core/event-bus.js?v=0.18.10';
-import { createRng, hashString } from '../core/rng.js?v=0.18.10';
-import { format } from '../util/format.js?v=0.18.10';
-import { generateFloor } from './floor-gen.js?v=0.18.10';
-import { createVision } from './vision.js?v=0.18.10';
-import { rollDamage, applyArmor } from './combat.js?v=0.18.10';
-import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.18.10';
-import { tilesOf, isVisible, distanceTo, removeDead } from './creatures.js?v=0.18.10';
-import { getCell, setCell, key } from './grid.js?v=0.18.10';
-import { line } from './projectiles.js?v=0.18.10';
-import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.18.10';
-import { createEnvironment } from './environment.js?v=0.18.10';
-import { chebyshev, DIRS_8 } from './grid.js?v=0.18.10';
-import { buildCatalog, createItemFactory, newItem, itemName } from './items.js?v=0.18.10';
-import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.18.10';
-import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.18.10';
-import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.18.10';
-import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.18.10';
-import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js?v=0.18.10';
-import { moveIntoChest, burnChests } from './chests.js?v=0.18.10';
-import { snapshot, encode } from './save-code.js?v=0.18.10';
-import { createBeats } from './turn-beats.js?v=0.18.10';
-import { initRules } from './behaviour.js?v=0.18.10';
-import { promoteFloor, fullName } from './promotion.js?v=0.18.10';
-import { tellTale } from './lore.js?v=0.18.10';
-import { planWater } from './water-plan.js?v=0.18.10';
-import { runDungeon } from './boss-plan.js?v=0.18.10';
-import { jewelryEffects, jewelryTurn } from './jewelry.js?v=0.18.10';
-import { createMonsterTurns } from './monster-turns.js?v=0.18.10';
-import { packReplay } from './replay-code.js?v=0.18.10';
-import { BUILD, isStale } from '../core/build.js?v=0.18.10';
-import { applyPerks, grantXp, firstTime, killXp, takePerk, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.18.10';
-import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js?v=0.18.10';
-import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js?v=0.18.10';
+import { EventBus } from '../core/event-bus.js?v=0.18.11';
+import { createRng, hashString } from '../core/rng.js?v=0.18.11';
+import { format } from '../util/format.js?v=0.18.11';
+import { generateFloor } from './floor-gen.js?v=0.18.11';
+import { createVision } from './vision.js?v=0.18.11';
+import { rollDamage, applyArmor } from './combat.js?v=0.18.11';
+import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.18.11';
+import { tilesOf, isVisible, distanceTo, removeDead } from './creatures.js?v=0.18.11';
+import { getCell, setCell, key } from './grid.js?v=0.18.11';
+import { line } from './projectiles.js?v=0.18.11';
+import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.18.11';
+import { createEnvironment } from './environment.js?v=0.18.11';
+import { chebyshev, DIRS_8 } from './grid.js?v=0.18.11';
+import { buildCatalog, createItemFactory, newItem, itemName } from './items.js?v=0.18.11';
+import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.18.11';
+import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.18.11';
+import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.18.11';
+import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.18.11';
+import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js?v=0.18.11';
+import { moveIntoChest, burnChests } from './chests.js?v=0.18.11';
+import { snapshot, encode } from './save-code.js?v=0.18.11';
+import { createBeats } from './turn-beats.js?v=0.18.11';
+import { initRules } from './behaviour.js?v=0.18.11';
+import { promoteFloor, fullName } from './promotion.js?v=0.18.11';
+import { tellTale } from './lore.js?v=0.18.11';
+import { planWater } from './water-plan.js?v=0.18.11';
+import { runDungeon } from './boss-plan.js?v=0.18.11';
+import { jewelryEffects, jewelryTurn } from './jewelry.js?v=0.18.11';
+import { createMonsterTurns } from './monster-turns.js?v=0.18.11';
+import { packReplay } from './replay-code.js?v=0.18.11';
+import { BUILD, isStale } from '../core/build.js?v=0.18.11';
+import { applyPerks, grantXp, firstTime, killXp, takePerk, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.18.11';
+import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion } from './gas.js?v=0.18.11';
+import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js?v=0.18.11';
 
 export function createGame(data, baseDungeon) {
   let runSeed = 0;
@@ -816,32 +816,33 @@ export function createGame(data, baseDungeon) {
   });
 
   // Aim preview for throw / zap / shoot: the flight path, where it lands, and what else it affects.
+  // It traces only what the player knows (seenOnly), so aiming into the dark reveals nothing.
   EventBus.on('aim:preview', ({ mode, uid, x, y }) => {
     if (!state) return;
     let shot;
     let affected = [];
     if (mode === 'rock') {
       // Show who will hear it land.
-      shot = throwPath(state, data, x, y);
+      shot = throwPath(state, data, x, y, true);
       if (shot.impact && !monsterAt(state, shot.impact[0], shot.impact[1])) {
         affected = rockListeners(shot.impact[0], shot.impact[1]).filter((m) => isVisible(state, m)).map((m) => [m.x, m.y]);
       }
     } else if (mode === 'throw') {
-      shot = throwPath(state, data, x, y);
+      shot = throwPath(state, data, x, y, true);
       const item = state.player.pack.find((i) => i.uid === uid);
       if (shot.impact && item && catalog.get(item.id).def.throw?.fireBurst && state.identified.has(item.id)) {
         affected = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]
           .map(([dx, dy]) => [shot.impact[0] + dx, shot.impact[1] + dy]);
       }
     } else if (mode === 'zap') {
-      shot = boltPath(state, data, x, y);
+      shot = boltPath(state, data, x, y, true);
       const item = state.player.pack.find((i) => i.uid === uid);
       // Unknown wands only show the bolt's path, not what it will do.
       const known = item && !(state.appearances.has(item.id) && !state.identified.has(item.id));
       if (known) affected = boltArea({ state, env }, catalog.get(item.id).def.element, shot.impact);
     } else {
       if (!state.player.stats.ranged) return;
-      shot = shotPath(state, x, y);
+      shot = shotPath(state, x, y, true);
     }
     const p = state.player;
     const danger = affected.some(([ax, ay]) => ax === p.x && ay === p.y);

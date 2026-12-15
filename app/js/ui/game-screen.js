@@ -1,13 +1,13 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.10';
-import { format } from '../util/format.js?v=0.18.10';
-import { copyText } from '../util/copy.js?v=0.18.10';
-import { getCell, key } from '../game/grid.js?v=0.18.10';
-import { itemName } from '../game/items.js?v=0.18.10';
-import { monsterAt } from '../game/creatures.js?v=0.18.10';
-import { gasLevel } from '../game/gas.js?v=0.18.10';
-import { fullName } from '../game/promotion.js?v=0.18.10';
+import { EventBus } from '../core/event-bus.js?v=0.18.11';
+import { format } from '../util/format.js?v=0.18.11';
+import { copyText } from '../util/copy.js?v=0.18.11';
+import { getCell, key } from '../game/grid.js?v=0.18.11';
+import { itemName } from '../game/items.js?v=0.18.11';
+import { monsterAt } from '../game/creatures.js?v=0.18.11';
+import { gasLevel } from '../game/gas.js?v=0.18.11';
+import { fullName } from '../game/promotion.js?v=0.18.11';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -94,7 +94,7 @@ export function buildGameScreen(root, data) {
 
   mapWrap.append(canvas, tooltip, death);
   actions.append(waitBtn, torchBtn, packBtn, descendBtn);
-  // Hotkeys (shown on PC only, via CSS): T and I press the buttons; S and R are handled in input.js.
+  // Hotkeys (shown on PC only, via CSS): T and I press the buttons; S, R and F are handled in input.js.
   EventBus.on('hotkey', (k) => { if (k === 'torch' && !torchBtn.disabled) torchBtn.click(); if (k === 'pack') packBtn.click(); });
   const keyLabel = (btn, k) => { btn.dataset.key = k; };
   keyLabel(waitBtn, 'S'); keyLabel(torchBtn, 'T'); keyLabel(packBtn, 'I');
@@ -106,11 +106,15 @@ export function buildGameScreen(root, data) {
   const MAX_LINES = 2;
 
   waitBtn.addEventListener('click', () => EventBus.emit('command', { t: 'wait' }));
-  // Fourth button: Descend while you stand on the stairs down, otherwise Throw rock.
+  // Fourth button: Descend while you stand on the stairs down; otherwise, with a ranged weapon in
+  // hand, Fire (a menu: Throw rock or Fire), else Throw rock. While aiming, it cancels.
   let onStairs = false;
+  let canShoot = false;
   descendBtn.addEventListener('click', () => {
     if (onStairs) EventBus.emit('command', { t: 'descend' });
-    else EventBus.emit(targetingActive ? 'torch:start' : 'aim:start', { mode: 'rock' });
+    else if (targetingActive) EventBus.emit('torch:start');
+    else if (canShoot) EventBus.emit('quick:shoot', { anchor: descendBtn });
+    else EventBus.emit('aim:start', { mode: 'rock' });
   });
   // While aiming or choosing a tile, Torch is the Cancel button; otherwise both open quick menus.
   torchBtn.addEventListener('click', () => EventBus.emit(targetingActive ? 'torch:start' : 'quick:torch', { anchor: torchBtn }));
@@ -121,7 +125,16 @@ export function buildGameScreen(root, data) {
     torchBtn.textContent = t ? text.actions.cancel : text.actions.torch;
     if (t && !targetingActive) EventBus.emit('log', t.aim ? text.log.aimHint : text.log.torchTargeting);
     targetingActive = !!t;
+    setTorchEnabled();
   });
+  // Torch opens the light menu whenever you hold or carry any light; while aiming it is Cancel,
+  // which always works (with a bow in hand your torch may be on the floor).
+  function setTorchEnabled() {
+    if (!latestState) return;
+    const { player } = latestState;
+    torchBtn.disabled = !targetingActive && ![...Object.values(player.equip), ...player.pack]
+      .some((it) => it && data.catalog.get(it.id)?.kind === 'light');
+  }
 
   // Inspect panel sits along the top edge of the map, above the tile it describes and out of
   // the way of the center. If the tile itself is near the top, the panel drops to the bottom edge.
@@ -167,12 +180,11 @@ export function buildGameScreen(root, data) {
     if (!turnPlaying) renderHud(state);
     const cell = getCell(state.grid, state.player.x, state.player.y);
     onStairs = state.terrain[cell].action === 'descend';
-    descendBtn.textContent = onStairs ? text.actions.descend : text.actions.rock;
-    descendBtn.dataset.key = onStairs ? '>' : 'R';
+    canShoot = !!state.player.stats.ranged;
+    descendBtn.textContent = onStairs ? text.actions.descend : canShoot ? text.actions.fire : text.actions.rock;
+    descendBtn.dataset.key = onStairs ? '>' : canShoot ? 'F' : 'R';
     descendBtn.classList.toggle('stairs', onStairs);
-    // Torch opens the light menu whenever you hold or carry any light.
-    torchBtn.disabled = !targetingActive && ![...Object.values(state.player.equip), ...state.player.pack]
-      .some((it) => it && data.catalog.get(it.id)?.kind === 'light');
+    setTorchEnabled();
     if (!state.dead && !state.won) death.classList.add('hidden'); // the end screen stays up once the run is over (won or lost)
   });
 

@@ -1,9 +1,9 @@
 // Inventory actions: pick up, drop, equip, unequip. Each returns true if it used a turn.
 // ctx: { state, data, catalog, eqConfig, log, text, refreshStats }
 
-import { equip, unequip, planEquip } from './equipment.js?v=0.18.10';
-import { itemName } from './items.js?v=0.18.10';
-import { onPutOn } from './jewelry.js?v=0.18.10';
+import { equip, unequip, planEquip } from './equipment.js?v=0.18.11';
+import { itemName } from './items.js?v=0.18.11';
+import { onPutOn } from './jewelry.js?v=0.18.11';
 
 export function itemsAt(state, x, y) {
   return state.items.filter((i) => i.x === x && i.y === y);
@@ -44,7 +44,7 @@ export function pickUp(ctx, auto) {
 
 // Drop from the pack (uid) or straight from an equipped slot (slot).
 // An equipped torch is set down still burning: a light you can leave behind (and it can light oil).
-export function drop(ctx, uid, slot = null) {
+export function drop(ctx, uid, slot = null, litLine = null) {
   const { state, catalog, log, text } = ctx;
   const { player } = state;
   let item;
@@ -62,7 +62,7 @@ export function drop(ctx, uid, slot = null) {
   state.items.push({ x: player.x, y: player.y, item, dropped: true, lit });
   if (slot) ctx.refreshStats();
   if (lit) {
-    log(text.log.putDownTorch);
+    log(litLine ?? text.log.putDownTorch, { item: itemName(catalog, item, state) });
     if (ctx.env.props(state, player.x, player.y).flammable) ctx.applyElement('fire', player.x, player.y);
   } else {
     log(text.log.drop, { item: itemName(catalog, item, state) });
@@ -74,7 +74,21 @@ export function equipItem(ctx, uid, slot) {
   const { state, catalog, eqConfig, log, text } = ctx;
   const item = state.player.pack.find((i) => i.uid === uid);
   if (!item) return false;
-  const plan = planEquip(state.player, catalog, eqConfig, item, slot);
+  let plan = planEquip(state.player, catalog, eqConfig, item, slot);
+  // A two-handed weapon (bow, greataxe) pushes a held light out of the off hand: a light that
+  // keeps burning is set down at your feet, so its glow stays with you instead of going in the pack.
+  const light = plan.displaced?.find((s) => s !== slot && state.player.equip[s]
+    && catalog.get(state.player.equip[s].id).def.staysLitWhenDropped);
+  if (plan.ok && light) {
+    const held = state.player.equip[light];
+    drop(ctx, null, light, text.log.setDownLight);
+    plan = planEquip(state.player, catalog, eqConfig, item, slot);
+    if (!plan.ok) { // can't happen (one fewer item to place), but never lose the light
+      state.items = state.items.filter((i) => i.item !== held);
+      state.player.equip[light] = held;
+      ctx.refreshStats();
+    }
+  }
   if (!plan.ok) {
     log(text.inventory[plan.reason] ?? text.inventory.full);
     return false;

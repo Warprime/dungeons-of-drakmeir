@@ -1,7 +1,7 @@
 // The dungeon's story (lore.js): shown before floor 1 of a new run, and from the menu ("The story").
 // Blocks the game's keys while open; Enter, Escape or the button closes it.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.10';
+import { EventBus } from '../core/event-bus.js?v=0.18.11';
 
 function el(tag, className, text) {
   const e = document.createElement(tag);

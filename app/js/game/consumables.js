@@ -2,10 +2,10 @@
 // ctx: { state, data, catalog, text, log, refreshStats, applyElement, killMonster, damagePlayer,
 //        monsterDef, eqConfig }
 
-import { itemName, isUnknown, needsIdentify } from './items.js?v=0.18.10';
-import { trace } from './projectiles.js?v=0.18.10';
-import { monsterAt } from './creatures.js?v=0.18.10';
-import { getCell, key, DIRS_8 } from './grid.js?v=0.18.10';
+import { itemName, isUnknown, needsIdentify } from './items.js?v=0.18.11';
+import { trace } from './projectiles.js?v=0.18.11';
+import { monsterAt } from './creatures.js?v=0.18.11';
+import { getCell, key, DIRS_8 } from './grid.js?v=0.18.11';
 
 const isUndead = (def) => def.family === 'undead';
 
@@ -61,8 +61,8 @@ export function drink(ctx, uid) {
 }
 
 // Where a thrown flask lands: the first creature in the way, else the target, else just before a wall.
-export function throwPath(state, data, x, y) {
-  return trace(state, x, y, { range: data.config.throwRange, pierce: false, intoWalls: false });
+export function throwPath(state, data, x, y, seenOnly = false) {
+  return trace(state, x, y, { range: data.config.throwRange, pierce: false, intoWalls: false, seenOnly });
 }
 
 export function throwItem(ctx, uid, x, y) {
