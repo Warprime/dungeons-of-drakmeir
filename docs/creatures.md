@@ -295,6 +295,8 @@ Two kinds: **brute** (one big monster and its lair; small monsters get boss-only
 - Followers now tell their leader when they know where you are (they used to stand idle until the leader saw you; also changes the Rat King's pack).
 - His death: "With the Warlord dead, his goblins scatter!" (`deathText`). Dungeon above: goblin camps 3 → 5, no bear dens, Wolf Riders in floor-1 camps (30%, `homeMembersAdd`).
 
+**Goblin camp items (v0.18.18):** camps and the Warlord's camp get clutter from Eric's art (`props`, placed by `floor-props.js`): crates and barrels (block movement not sight, 6 HP to smash, nothing inside, burn), junk piles, plunder heaps, hide lean-tos (walkable, burn), a wooden cage (blocks movement, see-through, empty). 2–4 per goblin camp, 5–8 in the war camp. A blocking prop is only kept if it cuts nothing off. Barricades, campfires and braziers got pictures too.
+
 **Built in v0.18.17 (phase 3): Brood Mother** (court boss, dry/pools/streams weight 4; with five bosses at weight 4, about 20% of those seeds). Numbers are Claude's starting values (Eric: "use your suggestions"):
 - Boss: a Giant Spider with `bossBase` 20 HP, 3–5, armor 1 → 36 HP, 4–6 (plus her rolled boss trait). Keeps the web shot. Title Brood Mother. Leads the Giant Spiders and Spiderlings near her; **holds back** like the Warlord (while 3+ of her brood stand).
 - **Brood cavern** (`lair.court`): 11×9, dark (no braziers), 2–3 prey bodies, 14–20 webs, 4–6 **egg sacs**, 2–3 Giant Spiders.

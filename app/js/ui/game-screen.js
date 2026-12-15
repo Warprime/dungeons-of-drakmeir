@@ -1,13 +1,14 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.17';
-import { format } from '../util/format.js?v=0.18.17';
-import { copyText } from '../util/copy.js?v=0.18.17';
-import { getCell, key } from '../game/grid.js?v=0.18.17';
-import { itemName } from '../game/items.js?v=0.18.17';
-import { monsterAt } from '../game/creatures.js?v=0.18.17';
-import { gasLevel } from '../game/gas.js?v=0.18.17';
-import { fullName } from '../game/promotion.js?v=0.18.17';
+import { EventBus } from '../core/event-bus.js?v=0.18.18';
+import { format } from '../util/format.js?v=0.18.18';
+import { copyText } from '../util/copy.js?v=0.18.18';
+import { getCell, key } from '../game/grid.js?v=0.18.18';
+import { itemName } from '../game/items.js?v=0.18.18';
+import { monsterAt } from '../game/creatures.js?v=0.18.18';
+import { gasLevel } from '../game/gas.js?v=0.18.18';
+import { fullName } from '../game/promotion.js?v=0.18.18';
+import { offGuard, sneakMultiplier } from '../game/stealth.js?v=0.18.18';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -62,6 +63,10 @@ function inspectLines(state, data, x, y) {
       const def = monster.def ?? data.monsters.find((d) => d.id === monster.type);
       lines.unshift(`${fullName(monster, def)} — ${format(text.inspect.hp, { hp: monster.hp, max: monster.maxHp })}`);
       if (monster.home) lines.splice(1, 0, format(text.inspect.home, { home: monster.home.name }));
+      const guard = offGuard(state, monster, data.weapons.families.dagger.sneakAttack);
+      if (guard) lines.splice(1, 0, text.inspect.offGuard[guard]);
+      const sneak = sneakMultiplier(state, data.weapons, monster);
+      if (sneak) lines.splice(guard ? 2 : 1, 0, format(text.inspect.sneakChance, { multiplier: sneak }));
       if (monster.promo?.traits.length) {
         const traits = monster.promo.traits.map((id) => { const [t, v] = id.split(':'); const def = data.promotions.traits[t]; return def.variants?.find((x) => x.id === v)?.adjective ?? def.name; }).join(', ');
         lines.splice(1, 0, format(text.inspect.promoted, { tier: monster.promo.label, traits }));

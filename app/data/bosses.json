@@ -304,8 +304,39 @@
               "max": 2
             }
           ],
-          "props": [],
-          "_note": "The Warlord's war camp (floor-court.js): a campfire in the middle, a banner, chests, and his court on his side. props: camp clutter (terrain ids with counts) for Eric's camp items, when they exist."
+          "props": {
+            "count": [
+              5,
+              8
+            ],
+            "types": [
+              {
+                "id": "crate",
+                "weight": 3
+              },
+              {
+                "id": "barrel",
+                "weight": 3
+              },
+              {
+                "id": "junk-pile",
+                "weight": 2
+              },
+              {
+                "id": "plunder-pile",
+                "weight": 1
+              },
+              {
+                "id": "lean-to",
+                "weight": 1
+              },
+              {
+                "id": "cage",
+                "weight": 1
+              }
+            ]
+          },
+          "_note": "The Warlord's war camp (floor-court.js): a campfire in the middle, a banner, chests, and his court on his side. props: camp clutter (Eric's goblin camp items), placed by floor-props.js."
         },
         "_note": "A big goblin war camp around the Warlord."
       },
@@ -423,15 +454,18 @@
             ],
             "_note": "Webs over much of the floor (the sacs and the boss's square stay clear)."
           },
-          "props": [
-            {
-              "id": "egg-sac",
-              "count": [
-                4,
-                6
-              ]
-            }
-          ],
+          "props": {
+            "count": [
+              4,
+              6
+            ],
+            "types": [
+              {
+                "id": "egg-sac",
+                "weight": 1
+              }
+            ]
+          },
           "members": [
             {
               "id": "giant-spider",

@@ -644,12 +644,12 @@
     },
     {
       "id": "lantern",
-      "weight": 2,
-      "minFloor": 2
+      "weight": 5,
+      "minFloor": 1
     },
     {
       "id": "bullseye-lantern",
-      "weight": 1,
+      "weight": 2,
       "minFloor": 2
     },
     {

@@ -3,14 +3,14 @@
 // Travel stops on 'travel:interrupt' (monster seen, damage taken, blocked).
 // Long-press (touch) or hover (mouse) inspects a tile. 'torch:start' enters torch targeting.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.17';
-import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.18.17';
-import { findPath } from '../game/pathing.js?v=0.18.17';
-import { canEnter, isDangerous } from '../game/movement.js?v=0.18.17';
-import { isKnownTrap } from '../game/traps.js?v=0.18.17';
-import { canReach } from '../game/combat-traits.js?v=0.18.17';
-import { monsterAt } from '../game/creatures.js?v=0.18.17';
-import { getSettings, setSetting } from '../core/settings.js?v=0.18.17';
+import { EventBus } from '../core/event-bus.js?v=0.18.18';
+import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.18.18';
+import { findPath } from '../game/pathing.js?v=0.18.18';
+import { canEnter, isDangerous } from '../game/movement.js?v=0.18.18';
+import { isKnownTrap } from '../game/traps.js?v=0.18.18';
+import { canReach } from '../game/combat-traits.js?v=0.18.18';
+import { monsterAt } from '../game/creatures.js?v=0.18.18';
+import { getSettings, setSetting } from '../core/settings.js?v=0.18.18';
 
 const KEYS = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
@@ -215,6 +215,8 @@ export function createInput(canvas, visuals) {
     setPreview(path.length ? path : null);
   }
 
+  let packOpen = false; // I closes the Pack when it's open (else it opens the Pack's quick menu)
+  EventBus.on('pack:shown', (open) => { packOpen = open; });
   let modal = false; // title or menu open over the map: keys belong to it
   EventBus.on('modal:changed', (open) => { modal = open; if (open) stopTravel(); });
 
@@ -234,7 +236,7 @@ export function createInput(canvas, visuals) {
     if (event.key === '>' || event.key === 'Enter') { stopTravel(); EventBus.emit('command', { t: 'descend' }); }
     if (event.key === 'g') { stopTravel(); EventBus.emit('command', { t: 'pickup' }); }
     if (event.key === 'r' || event.key === 'R') { stopTravel(); startAim('rock', null); return; }
-    if (event.key === 'i' || event.key === 'I') { stopTravel(); EventBus.emit('hotkey', 'pack'); }
+    if (event.key === 'i' || event.key === 'I') { stopTravel(); if (packOpen) EventBus.emit('ui:back'); else EventBus.emit('hotkey', 'pack'); return; }
     if (event.key === 'v') setSetting('display', getSettings().display === 'sprites' ? 'ascii' : 'sprites');
     if (event.key === 'f' && state.player.stats.ranged) {
       // Aim at the nearest visible enemy (or, with none in sight, at any square: shoot into the dark).

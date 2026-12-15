@@ -137,6 +137,12 @@
       "memoryColor": "#4a3220",
       "_note": "Ж: crossed logs. Not & (chests use it) or ¤ (traps)."
     },
+    "crate": { "glyph": "■", "color": "#a87a4a", "memoryColor": "#3a2c1e" },
+    "barrel": { "glyph": "●", "color": "#9a6a3a", "memoryColor": "#36281a" },
+    "junk-pile": { "glyph": "∴", "color": "#b0a080", "memoryColor": "#38332a" },
+    "plunder-pile": { "glyph": "∵", "color": "#b89860", "memoryColor": "#3a3222" },
+    "lean-to": { "glyph": "Λ", "color": "#a88a5a", "memoryColor": "#38301e" },
+    "cage": { "glyph": "╫", "color": "#a07a4a", "memoryColor": "#36281a" },
     "egg-sac": {
       "glyph": "0",
       "color": "#e8e0c0",
@@ -453,8 +459,9 @@
     "web": "#f0f0f0"
   },
   "darkVision": {
-    "brightness": 0.5,
-    "_note": "Tiles seen only through Dark Vision are drawn in grey at this brightness; lit tiles keep their color."
+    "near": 0.55,
+    "edge": 0.28,
+    "_note": "Your dark sight (everyone sees 2 squares; Dark Vision more) draws unlit squares in grey, at near brightness next to you fading to edge at the end of its range. A lit square in that range is never darker than this (it keeps its color), so holding a torch never looks darker than not."
   },
   "traps": {
     "_note": "Known traps. Made traps share one glyph; natural traps show their tell.",
@@ -551,7 +558,10 @@
     "_note": "A body is the creature's own letter lying on its side, in bone grey.",
     "color": "#9a8e80",
     "alpha": 0.85,
-    "memoryAlpha": 0.3
+    "memoryAlpha": 0.3,
+    "spriteBrightness": 0.45,
+    "spriteScale": 1,
+    "_spriteNote": "Sprites mode: a body is its creature's own picture lying on its side, drawn at spriteBrightness of the light there and spriteScale of the creature's size. A 2x2 creature's body lies unturned."
   },
   "risenColor": "#9a9a9a",
   "risenSpriteTint": 0.6,
@@ -560,5 +570,21 @@
     "color": "#c8d4ff",
     "size": 0.34,
     "_note": "The 'ZZZ' / 'zz' over a waking bear."
+  },
+  "heard": {
+    "fadeMs": 1100,
+    "trailAlpha": 0.45,
+    "feet": { "color": "#d8d0b8", "alpha": 0.8 },
+    "ripple": { "color": "#a8c8e8", "alpha": 0.8 },
+    "_note": "Something you hear moving out of sight: footprints pointing the way it went (a fainter pair where it came from), or rings for creatures with no feet and things in water. Fades over fadeMs."
+  },
+  "awareness": {
+    "size": 0.34,
+    "asleep": { "text": "z", "color": "#c8d4ff" },
+    "unaware": { "text": "?", "color": "#e8e0a0" },
+    "alerted": { "text": "!", "color": "#ffa040" },
+    "spotted": { "text": "!!!", "color": "#ff5040" },
+    "sneak": { "text": "×{multiplier}", "color": "#ffcc33" },
+    "_note": "Marks over a creature's head (Eric): z asleep, ? unaware, ! alerted (saw something, still off guard), !!! spotted (it knows where you are). With a dagger, a creature next to you that's off guard shows the sneak multiplier instead."
   }
 }

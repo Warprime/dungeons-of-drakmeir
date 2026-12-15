@@ -5,14 +5,14 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.18.17';
-import { findPath } from './pathing.js?v=0.18.17';
-import { canEnter, isDangerous, depthAt } from './movement.js?v=0.18.17';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.18.17';
-import { trapAt } from './traps.js?v=0.18.17';
-import { feed, findFood } from './hunting.js?v=0.18.17';
-import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.18.17';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.18.17';
+import { key, DIRS_8, getCell } from './grid.js?v=0.18.18';
+import { findPath } from './pathing.js?v=0.18.18';
+import { canEnter, isDangerous, depthAt } from './movement.js?v=0.18.18';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.18.18';
+import { trapAt } from './traps.js?v=0.18.18';
+import { feed, findFood } from './hunting.js?v=0.18.18';
+import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.18.18';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.18.18';
 
 const isPassable = canEnter;
 
@@ -55,6 +55,7 @@ function webHolds(state, m, x, y, cell) {
 
 function moveTo(state, m, x, y) {
   if (m.legsResting) return; // slow monsters move every other turn (they still bite)
+  if (x !== m.x) m.faceX = Math.sign(x - m.x); // which way it faces (left/right): the way it last stepped
   m.x = x;
   m.y = y;
   const cell = state.grid.cells[y * state.grid.width + x];
@@ -338,13 +339,24 @@ function monsterTurn(state, m, vision, def, rng) {
   // Safety in numbers (rats): brave in a pack, timid alone, whatever happened before.
   const brave = def.courage ? braveEnough(state, m, def.courage) : null;
   const towardYou = brave !== null ? (brave ? 'hunts' : 'flees') : m.foe === PLAYER ? 'hunts' : stanceToward(state, m, PLAYER);
+  // Noticing takes time in the dark (config.stealth.noticeTurns): first alerted ('!', still off
+  // guard), then spotted. In light it's at once. Out of sight, an alerted monster calms a step.
   if (sees && isHostile(towardYou)) {
-    if (!m.aware && towardYou !== 'attacksAdjacent') events.push({ type: 'notice', monster: m });
-    m.aware = true;
-    m.lastKnown = [player.x, player.y];
-  }
+    if (!m.aware) {
+      const need = brightnessAt(state, player.x, player.y) > 0 ? state.rules.noticeTurns.lit : state.rules.noticeTurns.dark;
+      m.alerted = (m.alerted ?? 0) + 1;
+      if (m.alerted < need) m.faceX = Math.sign(player.x - m.x) || m.faceX; // turns toward what it saw
+      else {
+        m.alerted = 0;
+        if (towardYou !== 'attacksAdjacent') events.push({ type: 'notice', monster: m });
+        m.aware = true;
+      }
+    }
+    if (m.aware) m.lastKnown = [player.x, player.y];
+  } else if (m.alerted > 0) m.alerted -= 1;
   const seen = perceive(state, m, def, vision);
-  if (sees) seen.push({ c: PLAYER, d: dist });
+  // An alerted monster hasn't made you out yet: it doesn't come for you (it still runs from you if it would).
+  if (sees && (m.aware || !isHostile(towardYou))) seen.push({ c: PLAYER, d: dist });
   events.push(...supportActions(state, m, def, vision)); // Shamans: Mend and War Chant (free actions)
 
   // Feeding: stays put and eats, but still bites you (or anything hostile) right next to it.

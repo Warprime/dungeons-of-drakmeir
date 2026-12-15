@@ -100,12 +100,13 @@
       },
       "keen-eyes": {
         "name": "Dark Vision",
-        "description": "Dark Vision +1: see 1 tile further into the dark (in grey), without making light.",
+        "description": "Dark Vision +1: see 1 tile further into the dark (3 instead of 2; 4, then 5 with more ranks), in grey, without making light.",
         "maxRank": 3,
         "tags": [
           "rogue"
         ],
-        "darkVision": 1
+        "darkVision": 1,
+        "_darkVisionNote": "Per rank, on top of everyone's 2 (config.light.baseDarkVision): 3 / 4 / 5 squares (Eric 2026-12-15)."
       },
       "light-footed": {
         "name": "Silent",

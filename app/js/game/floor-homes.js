@@ -3,10 +3,11 @@
 // Uses its own forked RNG stream, so adding homes never changes the cave layout for a seed.
 // Each home's members share a side (behaviour.js): they defend each other, and flee home (monster-ai.js).
 
-import { getCell, setCell, key, chebyshev, floodDistances, DIRS_8 } from './grid.js?v=0.18.17';
-import { makeMonster } from './floor-monsters.js?v=0.18.17';
-import { rollContents } from './floor-chests.js?v=0.18.17';
-import { lootTable } from './loot.js?v=0.18.17';
+import { getCell, setCell, key, chebyshev, floodDistances, DIRS_8 } from './grid.js?v=0.18.18';
+import { makeMonster } from './floor-monsters.js?v=0.18.18';
+import { rollContents } from './floor-chests.js?v=0.18.18';
+import { lootTable } from './loot.js?v=0.18.18';
+import { placeProps } from './floor-props.js?v=0.18.18';
 
 const isNook = (grid, x, y) => DIRS_8.filter(([dx, dy]) => getCell(grid, x + dx, y + dy) === 'wall').length >= 4;
 
@@ -121,6 +122,11 @@ export function placeHomes(data, rng, grid, plan, free, start) {
         out.chests.push({ x: spot[0], y: spot[1], contents: rollContents(rng, c, table, data) });
         take(...spot);
       }
+    }
+    // Camp clutter (crates, barrels, junk) away from the fire.
+    if (type.props) {
+      const tiles = near().filter(([x, y]) => chebyshev(x, y, cx, cy) >= 2);
+      for (const [x, y] of placeProps(data, rng, grid, type.props, tiles, start)) take(x, y);
     }
     if (type.bodies) {
       for (let n = rng.range(type.bodies.count); n > 0; n--) {

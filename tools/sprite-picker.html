@@ -62,6 +62,14 @@
   .row .reset { padding: 2px 7px; font-size: 11px; }
   .uses { font-size: 10px; color: var(--dim); }
   #status.ok { color: var(--ok); } #status.bad { color: var(--bad); }
+  .lookpane .tools { position: sticky; top: -8px; background: var(--bg); padding: 4px 0 8px; z-index: 1; display: flex; }
+  .lookpane input[type=search] { flex: 1; background: #2d2833; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+  .fam { font-size: 12px; color: var(--torch); margin: 10px 0 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; cursor: pointer; user-select: none; }
+  .fold { padding: 0 6px; font-size: 11px; line-height: 18px; color: var(--dim); flex: none; }
+  .group h3 { cursor: pointer; user-select: none; }
+  .sheetblock { flex-basis: 100%; border: 1px solid var(--line); border-radius: 6px; padding: 4px; }
+  .sheetblock .bar { font-size: 11px; color: var(--dim); cursor: pointer; margin: 0 2px 4px; }
+  .cell .count { position: absolute; top: 4px; left: 4px; background: #000a; color: var(--text); font-size: 10px; padding: 0 5px; border-radius: 8px; }
 </style>
 </head>
 <body>
@@ -73,7 +81,10 @@
   <button id="save" class="primary" disabled>Save &amp; pack</button>
 </header>
 <main>
-  <section id="looks"></section>
+  <section class="lookpane">
+    <div class="tools"><input type="search" id="lookSearch" placeholder="Search creatures (goblin, boss, risen…)"></div>
+    <div id="looks"></div>
+  </section>
   <section class="mid" id="mid"></section>
   <section class="lib">
     <div class="tools"><input type="search" id="search" placeholder="Search images (goblin, undead_02, spider…)"><label class="hint"><input type="checkbox" id="onlyMonsters" checked> creatures only</label><label class="hint"><input type="checkbox" id="showHidden"> show hidden</label><button id="update" title="Re-read your Sprites folder: new sheets are cut into figures, removed ones go away. Your picks keep their pictures.">Update library</button></div>
@@ -91,6 +102,13 @@ let fits = {};     // look -> { size, lift, shadow, shift } (only what's set)
 let specials = new Set(); // special looks shown in the list
 let selected = 'player';
 let addingFor = null; // the monster whose '+ special look' menu is open (survives re-renders)
+// What's unfolded (families, monsters' special looks, library sections, sheets); kept between visits.
+const OPEN_KEY = 'drakmeir.picker.open';
+const open = (() => { try { const o = JSON.parse(localStorage.getItem(OPEN_KEY)) ?? {}; return Object.fromEntries(['fam', 'mon', 'sec', 'sheet'].map((k) => [k, new Set(o[k] ?? [])])); } catch { return { fam: new Set(), mon: new Set(), sec: new Set(), sheet: new Set() }; } })();
+function toggleOpen(kind, id) {
+  if (open[kind].has(id)) open[kind].delete(id); else open[kind].add(id);
+  try { localStorage.setItem(OPEN_KEY, JSON.stringify(Object.fromEntries(Object.entries(open).map(([k, v]) => [k, [...v]])))); } catch { /* private mode */ }
+}
 let dirty = false;
 const byImage = new Map(); // image name -> library entry
 const imgCache = new Map(); // image name -> { img, feet, mid }
@@ -207,6 +225,10 @@ const fitOf = (look, k) => fits[look]?.[k] ?? fits[baseOf(look)]?.[k] ?? FIT[k][
 const sizeOf = (look) => fitOf(look, 'size');
 const tweaked = (look) => ['lift', 'shadow', 'shadowLift', 'shift'].some((k) => fits[look]?.[k] != null && fits[look][k] !== FIT[k][4]);
 const greyed = (look) => look.endsWith('.risen') && !ownImage(look);
+// The look whose picture is drawn (a special look without one draws its monster's), and whether that
+// picture faces left. In the game creatures turn to face the way they move (renderer.js flipFor).
+const pictureOwner = (look) => (ownImage(look) || !fallbackOf(look) ? look : pictureOwner(fallbackOf(look)));
+const facesLeft = (look) => !!fits[pictureOwner(look)]?.facesLeft;
 
 function lookRow(look) {
   const row = el('div', 'look' + (look.includes('.') ? ' special' : '') + (look === selected ? ' sel' : ''));
@@ -227,18 +249,53 @@ function lookRow(look) {
   return row;
 }
 
+// Families (monsters.json family) fold; each monster's special looks fold under it. Search shows
+// every match, unfolded.
+const familyOf = (id) => (id === 'player' ? 'hero' : monsters.find((m) => m.id === id)?.family ?? 'other');
+const famLabel = (f) => f.charAt(0).toUpperCase() + f.slice(1);
 function renderLooks() {
-  const box = $('#looks'); const scroll = box.scrollTop; box.replaceChildren();
+  const box = $('#looks'); const pane = box.parentElement; const scroll = pane.scrollTop; box.replaceChildren();
+  const q = $('#lookSearch').value.trim().toLowerCase();
+  const hit = (look) => !q || look.includes(q) || lookLabel(look).toLowerCase().includes(q);
+  const subsOf = (id) => (id === 'player' ? heroKeys() : [...specials].filter((k) => baseOf(k) === id).sort());
+  const fams = new Map();
   for (const id of baseIds()) {
-    box.append(lookRow(id));
-    if (id === 'player') { for (const h of heroKeys()) box.append(lookRow(h)); continue; } // always listed
-    for (const s of [...specials].filter((k) => baseOf(k) === id).sort()) box.append(lookRow(s));
-    if (addingFor !== id) {
-      const add = el('button', 'add', '+ special look');
-      add.onclick = () => { addingFor = id; renderLooks(); };
-      box.append(add);
-      continue;
-    }
+    const subs = subsOf(id).filter(hit);
+    if (!hit(id) && !subs.length) continue;
+    const f = familyOf(id);
+    if (!fams.has(f)) fams.set(f, []);
+    fams.get(f).push(id);
+  }
+  const order = [...fams.keys()].sort((a, b) => (a === 'hero' ? -1 : b === 'hero' ? 1 : a.localeCompare(b)));
+  for (const f of order) {
+    const ids = fams.get(f);
+    const isOpen = !!q || open.fam.has(f) || ids.includes(baseOf(selected));
+    const h = el('div', 'fam', `${isOpen ? '▾' : '▸'} ${famLabel(f)} (${ids.length})`);
+    h.onclick = () => { if (q) return; toggleOpen('fam', f); renderLooks(); };
+    box.append(h);
+    if (isOpen) for (const id of ids) lookStack(box, id, subsOf(id), q, hit);
+  }
+  pane.scrollTop = scroll;
+}
+function lookStack(box, id, allSubs, q, hit) {
+  const subs = q && !hit(id) ? allSubs.filter(hit) : allSubs;
+  const unfolded = (q && subs.length > 0 && !hit(id)) || open.mon.has(id) || (selected !== id && baseOf(selected) === id);
+  const row = lookRow(id);
+  const fold = el('button', 'fold', unfolded ? '▾' : `▸ ${subs.length || '+'}`);
+  fold.title = unfolded ? 'Fold its special looks' : 'Show its special looks';
+  fold.onclick = (ev) => { ev.stopPropagation(); toggleOpen('mon', id); renderLooks(); };
+  row.append(fold);
+  box.append(row);
+  if (!unfolded) return;
+  for (const s of subs) box.append(lookRow(s));
+  if (id === 'player') return; // the hero's looks are fixed
+  if (addingFor !== id) {
+    const add = el('button', 'add', '+ special look');
+    add.onclick = () => { addingFor = id; renderLooks(); };
+    box.append(add);
+    return;
+  }
+  {
     const row = el('div', 'addrow'); const sel = el('select');
     sel.append(el('option', null, 'Pick a trait or tier…'));
     for (const sfx of suffixes()) {
@@ -256,8 +313,8 @@ function renderLooks() {
     row.append(sel, ok, cancel);
     box.append(row);
   }
-  box.scrollTop = scroll;
 }
+$('#lookSearch').oninput = () => renderLooks();
 
 // ---- preview ----
 // Loads an entry's picture (just its quarter, if it is one) and measures where its feet end (lowest
@@ -327,7 +384,11 @@ async function drawPreview(canvas) {
     }
     g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     if (greyed(lk)) g.filter = 'grayscale(1) brightness(0.85)';
+    // Facing each other: the hero right, the creature left (as when it comes for you).
+    const flip = lk === 'player' ? facesLeft(lk) : !facesLeft(lk);
+    if (flip) { g.save(); g.translate(midX * 2, 0); g.scale(-1, 1); }
     g.drawImage(im, midX - size * mid, feetY - size * feet, size, size);
+    if (flip) g.restore();
     g.filter = 'none';
     g.imageSmoothingEnabled = false;
     if (showGuides) { // the square it stands on
@@ -363,6 +424,18 @@ function renderMid() {
     row.append(el('span', 'lbl', label), range, num, reset);
     box.append(row);
   }
+  // Which way the picture faces (the game mirrors it to face the way the creature moves).
+  const owner = pictureOwner(selected);
+  const face = el('label', 'hint'); const fbox = el('input'); fbox.type = 'checkbox'; fbox.checked = facesLeft(selected);
+  fbox.disabled = owner !== selected;
+  fbox.onchange = () => {
+    if (fbox.checked) fits[selected] = { ...fits[selected], facesLeft: 1 };
+    else if (fits[selected]) { delete fits[selected].facesLeft; if (!Object.keys(fits[selected]).length) delete fits[selected]; }
+    redraw();
+  };
+  face.append(fbox, owner === selected ? ' picture faces left' : ` picture faces left (set on ${lookLabel(owner)}, whose picture this uses)`);
+  face.title = 'Tick it if this picture looks to the left. In the game creatures turn to face the way they last moved; in the preview they face each other.';
+  box.append(face, el('br'));
   const guides = el('label', 'hint'); const gbox = el('input'); gbox.type = 'checkbox'; gbox.checked = showGuides;
   gbox.onchange = () => { showGuides = gbox.checked; drawPreview(canvas); };
   guides.append(gbox, ' show its square');
@@ -395,13 +468,30 @@ function renderMid() {
 }
 
 // ---- library ----
+// Sections: the game's own pictures, then the library by folder and by the subfolders of Eric's
+// Sprites folder (import_library.py index.json). Sections fold; a sheet folds into one thumbnail.
+// Searching unfolds everything and lists the matching pictures one by one.
+const sectionOf = (e) => e.group + (e.category ? '/' + e.category : '');
+function sectionTitle(key) {
+  const [label, folder, ...rest] = key.split('/');
+  if (label === 'game') return `In the game now: ${folder}`;
+  return `Library: ${folder}${rest.length ? ' › ' + rest.join(' › ') : ''}`;
+}
+function sectionOrder(a, b) {
+  const rank = (k) => (k.startsWith('game') ? 0 : 1);
+  if (rank(a) !== rank(b)) return rank(a) - rank(b);
+  const [, fa, ...ra] = a.split('/'); const [, fb, ...rb] = b.split('/');
+  if (fa !== fb) return fa.localeCompare(fb);
+  if (!ra.length !== !rb.length) return ra.length ? -1 : 1; // the unsorted pictures after the subfolders
+  return ra.join('/').localeCompare(rb.join('/'));
+}
 function renderLibrary() {
   const q = $('#search').value.trim().toLowerCase();
   const only = $('#onlyMonsters').checked;
   const showHidden = $('#showHidden').checked;
   const cur = ownImage(selected);
   const box = $('#library'); box.replaceChildren();
-  const groups = new Map();
+  const sections = new Map();
   let hiddenCount = 0;
   // Which looks use each image (to spot one picture used twice).
   const users = new Map();
@@ -411,32 +501,60 @@ function renderLibrary() {
     // The old pictures named by game id (art/sprites/monsters, heroes) only while a look still uses
     // one: once that creature has a picture picked from the library, its old one is out of the game.
     if (e.group.startsWith('game') && !users.has(e.image)) continue;
-    if (q && !e.image.includes(q)) continue;
+    if (q && !e.image.includes(q) && !(e.category ?? '').toLowerCase().includes(q)) continue;
     if (e.hidden) { hiddenCount += 1; if (!showHidden) continue; }
-    const key = e.group;
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(e);
+    const key = sectionOf(e);
+    if (!sections.has(key)) sections.set(key, []);
+    sections.get(key).push(e);
   }
-  for (const [group, list] of [...groups].sort(([a], [b]) => (a.startsWith('game') ? -1 : b.startsWith('game') ? 1 : a.localeCompare(b)))) {
+  const cellFor = (e) => {
+    const c = el('div', 'cell' + (e.image === cur ? ' cur' : '') + (e.hidden ? ' hidden' : ''));
+    c.append(thumbEl(e, 'pic'), el('div', 'label', e.image.split('/').pop()));
+    const u = users.get(e.image); if (u) c.append(el('div', 'label uses', '→ ' + u.join(', ')));
+    c.onclick = () => { assign[selected] = e.image; markDirty(); renderLooks(); renderMid(); renderLibrary(); };
+    if (e.group.startsWith('library')) {
+      const b = el('button', 'hide', e.hidden ? 'Unhide' : 'Hide');
+      b.title = e.hidden ? 'Show this picture again' : 'Hide this picture (broken or unwanted). "show hidden" brings it back.';
+      b.onclick = async (ev) => {
+        ev.stopPropagation();
+        const r = await post('/dev/hide', { image: e.image, hidden: !e.hidden });
+        if (r.ok) { e.hidden = !e.hidden; renderLibrary(); } else setStatus('Could not hide: ' + r.output, 'bad');
+      };
+      c.append(b);
+    }
+    return c;
+  };
+  for (const key of [...sections.keys()].sort(sectionOrder)) {
+    const list = sections.get(key);
+    const isOpen = !!q || key.startsWith('game') || open.sec.has(key) || list.some((e) => e.image === cur);
     const sec = el('div', 'group');
-    sec.append(el('h3', null, `${group === 'game/monsters' || group === 'game/heroes' ? 'In the game now: ' : 'Library: '}${group.split('/')[1]} (${list.length})`));
+    const h = el('h3', null, `${isOpen ? '▾' : '▸'} ${sectionTitle(key)} (${list.length})`);
+    h.onclick = () => { if (q || key.startsWith('game')) return; toggleOpen('sec', key); renderLibrary(); };
+    sec.append(h);
+    if (!isOpen) { box.append(sec); continue; }
     const grid = el('div', 'grid');
-    for (const e of list) {
-      const c = el('div', 'cell' + (e.image === cur ? ' cur' : '') + (e.hidden ? ' hidden' : ''));
-      c.append(thumbEl(e, 'pic'), el('div', 'label', e.image.split('/').pop()));
-      const u = users.get(e.image); if (u) c.append(el('div', 'label uses', '→ ' + u.join(', ')));
-      c.onclick = () => { assign[selected] = e.image; markDirty(); renderLooks(); renderMid(); renderLibrary(); };
-      if (e.group.startsWith('library')) {
-        const b = el('button', 'hide', e.hidden ? 'Unhide' : 'Hide');
-        b.title = e.hidden ? 'Show this picture again' : 'Hide this picture (broken or unwanted). "show hidden" brings it back.';
-        b.onclick = async (ev) => {
-          ev.stopPropagation();
-          const r = await post('/dev/hide', { image: e.image, hidden: !e.hidden });
-          if (r.ok) { e.hidden = !e.hidden; renderLibrary(); } else setStatus('Could not hide: ' + r.output, 'bad');
-        };
-        c.append(b);
+    if (q || key.startsWith('game')) list.forEach((e) => grid.append(cellFor(e)));
+    else {
+      const sheets = new Map();
+      for (const e of list) { if (!sheets.has(e.sheet)) sheets.set(e.sheet, []); sheets.get(e.sheet).push(e); }
+      for (const [sheet, pics] of sheets) {
+        const sid = `${key}|${sheet}`;
+        if (pics.length === 1) { grid.append(cellFor(pics[0])); continue; }
+        if (open.sheet.has(sid) || pics.some((e) => e.image === cur)) {
+          const blk = el('div', 'sheetblock');
+          const bar = el('div', 'bar', `▾ ${sheet} (${pics.length})`);
+          bar.onclick = () => { toggleOpen('sheet', sid); renderLibrary(); };
+          const inner = el('div', 'grid'); pics.forEach((e) => inner.append(cellFor(e)));
+          blk.append(bar, inner); grid.append(blk);
+        } else {
+          const c = el('div', 'cell');
+          c.title = `${sheet}: ${pics.length} pictures. Click to open.`;
+          c.append(thumbEl(pics[0], 'pic'), el('div', 'label', `▸ ${sheet}`), el('div', 'count', String(pics.length)));
+          const used = pics.flatMap((e) => users.get(e.image) ?? []); if (used.length) c.append(el('div', 'label uses', '→ ' + used.join(', ')));
+          c.onclick = () => { toggleOpen('sheet', sid); renderLibrary(); };
+          grid.append(c);
+        }
       }
-      grid.append(c);
     }
     sec.append(grid); box.append(sec);
   }

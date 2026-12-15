@@ -66,6 +66,18 @@
         "chance": 0.6
       },
       "banner": true,
+      "props": {
+        "count": [2, 4],
+        "types": [
+          { "id": "crate", "weight": 3 },
+          { "id": "barrel", "weight": 3 },
+          { "id": "junk-pile", "weight": 2 },
+          { "id": "plunder-pile", "weight": 1 },
+          { "id": "lean-to", "weight": 1 },
+          { "id": "cage", "weight": 1 }
+        ],
+        "_note": "Camp clutter (Eric's goblin camp items), 2 or more squares from the fire (floor-props.js). One that blocks the way is left out if it would cut anything off."
+      },
       "barricades": {
         "_note": "Only in open ground: if at least openRatio of the tiles around the camp are open, goblins wall it in with a ring of barricades, leaving a few gaps. Never cuts off the rest of the floor.",
         "openRatio": 0.8,

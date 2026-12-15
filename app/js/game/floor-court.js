@@ -5,10 +5,11 @@
 // there). The boss leads them: his 'group' (bosses.json bossBase) recruits them on his first turn.
 // Settings: bosses.json lair.court.
 
-import { getCell, setCell, chebyshev } from './grid.js?v=0.18.17';
-import { makeMonster } from './floor-monsters.js?v=0.18.17';
-import { rollContents } from './floor-chests.js?v=0.18.17';
-import { lootTable } from './loot.js?v=0.18.17';
+import { getCell, setCell, chebyshev } from './grid.js?v=0.18.18';
+import { makeMonster } from './floor-monsters.js?v=0.18.18';
+import { rollContents } from './floor-chests.js?v=0.18.18';
+import { lootTable } from './loot.js?v=0.18.18';
+import { placeProps } from './floor-props.js?v=0.18.18';
 
 // lair: { room, boss } from buildLair. Returns { monsters, chests }.
 export function placeCourt(data, rng, grid, lair) {
@@ -45,14 +46,10 @@ export function placeCourt(data, rng, grid, lair) {
     put(x, y, 'chest');
     out.chests.push({ x, y, contents: rollContents(rng, chests, lootTable(data, floor + chests.lootFloorBonus), data) });
   }
-  // Camp clutter (crates, junk): terrain ids, scattered away from the fire.
-  for (const prop of court.props ?? []) {
-    if (!data.terrain[prop.id]) continue;
-    for (let n = rng.range(prop.count); n > 0; n--) {
-      const tiles = free().filter(([x, y]) => chebyshev(x, y, cx, cy) >= 2);
-      if (!tiles.length) break;
-      put(...rng.pick(tiles), prop.id);
-    }
+  // Clutter (crates and barrels, egg sacs) away from the middle; never walls anything off.
+  if (court.props) {
+    const tiles = free().filter(([x, y]) => chebyshev(x, y, cx, cy) >= 2);
+    for (const [x, y] of placeProps(data, rng, grid, court.props, tiles, [boss.x, boss.y])) used.add(`${x},${y}`);
   }
 
   const home = { id: 'court', name: court.name, x: cx, y: cy, radius: court.radius, regroupTurns: court.regroupTurns };

@@ -1,14 +1,15 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.17';
-import { getSettings } from '../core/settings.js?v=0.18.17';
-import { getCell, key } from '../game/grid.js?v=0.18.17';
-import { createSprites } from './sprites.js?v=0.18.17';
-import { createWalls } from './walls.js?v=0.18.17';
+import { EventBus } from '../core/event-bus.js?v=0.18.18';
+import { getSettings } from '../core/settings.js?v=0.18.18';
+import { getCell, key } from '../game/grid.js?v=0.18.18';
+import { createSprites } from './sprites.js?v=0.18.18';
+import { createWalls } from './walls.js?v=0.18.18';
+import { createHeard } from './heard.js?v=0.18.18';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
-export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false) {
+export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0) {
   const gasDots = (d) => (d >= gasConfig.toxicDensity ? 3 : d >= gasConfig.igniteDensity ? 2 : 1);
   const ctx = canvas.getContext('2d');
   let dpr = 1;
@@ -36,6 +37,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   let lastFloor = null;
   let frame = null;
   const now = () => performance.now();
+  const heard = createHeard(visuals.heard, now); // creatures you hear moving out of sight
   const ease = (t) => 1 - (1 - t) ** 3;
 
   // Bumps: an attack or a blocked move lunges partway toward the target and snaps back.
@@ -76,7 +78,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
 
   // Floating damage numbers and effect words (Settings: Damage numbers).
   const popups = []; // { x, y, text, kind, start, stack }
-  EventBus.on('run:starting', () => { popups.length = 0; bumps.clear(); waitingMoves.clear(); });
+  EventBus.on('run:starting', () => { popups.length = 0; bumps.clear(); waitingMoves.clear(); heard.clear(); });
   EventBus.on('fx:popup', (p) => {
     if (getSettings()?.popups === false) return;
     const stack = popups.filter((q) => q.x === p.x && q.y === p.y && now() - q.start < visuals.popups.ms / 2).length;
@@ -172,7 +174,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
 
   function animating() {
     const t = now();
-    if (effects.length || bumps.size || popups.length) return true;
+    if (effects.length || bumps.size || popups.length || heard.active()) return true;
     for (const m of motion.values()) if (t - m.start < visuals.animation.moveMs) return true;
     for (const start of fireStart.values()) if (t - start < visuals.animation.fireFadeMs) return true;
     return false;
@@ -216,6 +218,17 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
 
   function brightness(x, y) {
     return lightAt(x, y)?.brightness ?? 0;
+  }
+
+  // How bright your own dark sight shows a square: visuals.darkVision near (next to you), fading to
+  // edge at the end of its range; 0 beyond. A lit square in that range is never drawn darker than this.
+  function darkSightAt(x, y) {
+    const r = state.darkSightRadius ?? 0;
+    const d = Math.hypot(x - state.player.x, y - state.player.y);
+    if (!r || d > r + 0.5) return 0;
+    const look = visuals.darkVision;
+    const t = r <= 1 ? 0 : Math.min(1, Math.max(0, (d - 1) / (r - 1)));
+    return look.near + (look.edge - look.near) * t;
   }
 
   function tint(x, y, strength, light) {
@@ -270,7 +283,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   // Things standing on the floor (chests, stairs, campfires, banners...) are drawn in front of the
   // wall rims, which reach half a square into the floor around rock: drawTerrain draws only the
   // floor under them, and drawStanding draws them after the walls.
-  const standsInFront = (cell) => wallsOn() && (spriteData.dualWalls?.inFront ?? []).includes(cell);
+  const stands = (cell) => (spriteData.dualWalls?.inFront ?? []).includes(cell); // a sprite with floor showing round it
+  const standsInFront = (cell) => wallsOn() && stands(cell);
   const glyphOnFloorFor = (cell, spr) => !spr && spritesOn() && spriteData.glyphTerrainOnFloor && !visuals.terrain[cell]?.fill;
 
   function drawTerrain(cell, px, py, visible, light, x, y, grey = false) {
@@ -280,6 +294,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     let glyphOnFloor = glyphOnFloorFor(cell, spr);
     if (wallsOn() && (glyphOnFloor || (spr && standsInFront(cell)))) { spr = null; glyphOnFloor = true; cell = 'floor'; }
     if (glyphOnFloor) spr = sprites.terrain('floor', x, y);
+    else if (spr && stands(cell)) { const under = sprites.terrain('floor', x, y); if (under) sprites.drawTile(ctx, under, px, py, tile, dpr); }
     if (spr) {
       // Same fade as the glyph look: remembered tiles are dark, lit tiles brighten toward full.
       const under = spriteData.terrainUnderlay?.[cell];
@@ -451,7 +466,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       const visible = state.visible.has(k);
       if (!visible && !state.memory.has(k)) return null;
       const grey = visible && state.darkSeen?.has(k);
-      return { visible, grey, light: grey ? visuals.darkVision.brightness : visible ? brightness(x, y) : 0 };
+      return { visible, grey, light: grey ? darkSightAt(x, y) : visible ? Math.max(brightness(x, y), darkSightAt(x, y)) : 0 };
     };
     const each = (fn) => {
       for (let y = y0; y <= y1; y++) {
@@ -507,14 +522,23 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   // Draws a glyph lit by the light on its tile, its color shifted toward that light's color.
   // (dx, dy) is where to draw (mid-slide); (x, y) is the real tile whose light it uses.
   // span: squares across (2 = a 2×2 creature: its sprite fills the footprint, feet on its bottom row).
-  function drawLit(look, x, y, minBrightness = visuals.light.actorMinBrightness, dx = x, dy = y, spriteId = null, tier = null, span = 1) {
+  // Creatures face the way they last stepped (faceX -1 left / 1 right). A picture faces right unless
+  // its look says facesLeft (sprites.json actorFit, set in the Sprite Picker); a look with its own
+  // picture never borrows its monster's setting.
+  function flipFor(spriteId, faceX) {
+    if (faceX == null) return false;
+    return faceX !== (spriteData.actorFit?.[spriteId]?.facesLeft ? -1 : 1);
+  }
+
+  function drawLit(look, x, y, minBrightness = visuals.light.actorMinBrightness, dx = x, dy = y, spriteId = null, tier = null, span = 1, flip = false) {
     const cell = lightAt(x, y);
-    const lit = Math.max(minBrightness, cell?.brightness ?? 0);
-    if (state.darkSeen?.has(key(x, y))) { // seen only through Dark Vision
-      drawGlyph(look.glyph, toGrey(look.color), camera.originX + dx * tile, camera.originY + dy * tile, visuals.darkVision.brightness + 0.2, tier);
+    const lit = Math.max(minBrightness, cell?.brightness ?? 0, darkSightAt(x, y));
+    const darkSeen = state.darkSeen?.has(key(x, y)); // seen only through Dark Vision: grey
+    const spr = spriteId && spritesOn() ? sprites.actor(spriteId) : null;
+    if (darkSeen && !spr) {
+      drawGlyph(look.glyph, toGrey(look.color), camera.originX + dx * tile, camera.originY + dy * tile, darkSightAt(x, y) + 0.2, tier);
       return;
     }
-    const spr = spriteId && spritesOn() ? sprites.actor(spriteId) : null;
     if (spr) {
       // Creatures stand up out of their square (sprites.json actorLook): bigger, their feet at
       // feetAt of the tile's height, the body rising out of it into the row above, with a soft
@@ -545,10 +569,13 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       }
       const ref = spriteData.actors?.[spriteId] ?? {};
       // The risen without a look of their own are their monster greyed out (visuals.risenColor).
-      const wash = look.greyed ? hexRgb(visuals.risenColor) : cell?.rgb;
-      const washAmount = look.greyed ? visuals.risenSpriteTint ?? 0.6 : cell ? visuals.light.actorTintStrength * 0.5 : 0;
+      const wash = darkSeen ? [128, 128, 128] : look.greyed ? hexRgb(visuals.risenColor) : cell?.rgb;
+      const washAmount = darkSeen ? 1 : look.greyed ? visuals.risenSpriteTint ?? 0.6 : cell ? visuals.light.actorTintStrength * 0.5 : 0;
+      const blend = darkSeen ? 'saturation' : look.greyed ? 'source-over' : visuals.light.spriteTintBlend;
+      if (flip) { ctx.save(); ctx.translate(midX * 2, 0); ctx.scale(-1, 1); } // mirrored about its middle
       sprites.drawShaded(ctx, spr, midX - size * (ref.mid ?? 0.5), feetY - size * (ref.feet ?? 1), size, size,
-        lit, wash, washAmount, dpr, look.greyed ? 'source-over' : visuals.light.spriteTintBlend);
+        darkSeen ? darkSightAt(x, y) + 0.2 : lit, wash, washAmount, dpr, blend);
+      if (flip) ctx.restore();
       return;
     }
     const color = cell ? mixColor(look.color, cell.rgb, visuals.light.actorTintStrength) : look.color;
@@ -578,6 +605,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       const k = key(c.x, c.y);
       const seen = state.visible.has(k);
       if (!seen && !state.memory.has(k)) continue;
+      if (drawBody(c, seen)) continue;
       const glyph = visuals.actors[c.type]?.glyph ?? '?';
       ctx.save();
       ctx.translate(camera.originX + (c.x + 0.5) * tile, camera.originY + (c.y + 0.5) * tile);
@@ -595,6 +623,33 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       if (state.visible.has(k)) drawLit(look, g.x, g.y);
       else if (state.memory.has(k)) drawGlyph(look.glyph, look.color, camera.originX + g.x * tile, camera.originY + g.y * tile, visuals.items.memoryAlpha);
     }
+  }
+
+  // Sprites mode: a body is the creature's own picture, darkened and lying on its side (the way it
+  // faced, so it falls forward). A big (2×2) creature's body is not turned: it lies where it stood,
+  // dark. Looks: visuals.corpse. Returns false when there is no picture (the glyph is drawn instead).
+  function drawBody(c, seen) {
+    if (!spritesOn()) return false;
+    const spriteId = sprites.lookFor(c.type, { tier: c.tier, traits: c.traits ?? [] });
+    const spr = sprites.actor(spriteId);
+    if (!spr) return false;
+    const look = visuals.corpse;
+    const span = c.size ?? 1;
+    const fit = sprites.fitOf(spriteId);
+    const ref = spriteData.actors?.[spriteId] ?? {};
+    const size = tile * span * fit.size * (look.spriteScale ?? 1);
+    const light = seen ? Math.max(0.35, brightness(c.x, c.y)) : 1 - sprites.memoryDarkness;
+    const lit = light * (look.spriteBrightness ?? 0.45);
+    const cx = camera.originX + (c.x + span / 2) * tile;
+    const cy = camera.originY + (c.y + span / 2) * tile;
+    const flip = flipFor(spriteId, c.faceX);
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (span === 1) ctx.rotate((flip ? -1 : 1) * Math.PI / 2); // falls forward, the way it faced
+    if (flip) ctx.scale(-1, 1);
+    sprites.drawShaded(ctx, spr, -size * (ref.mid ?? 0.5), -size / 2, size, size, lit, null, 0, dpr);
+    ctx.restore();
+    return true;
   }
 
   // The inspected tile's outline, drawn before the creatures so a sprite standing there covers it.
@@ -704,37 +759,54 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       }
       const spriteId = sprites.lookFor(m.type, m.promo, m.risen);
       if (size > 1) {
-        if (!(spritesOn() && sprites.actor(spriteId))) { drawBig(visuals.actors[m.type], m, dx, dy, size); continue; }
+        if (!(spritesOn() && sprites.actor(spriteId))) { drawBig(visuals.actors[m.type], m, dx, dy, size); drawAwareness(m, dx, dy); continue; }
         // A sprite over the whole footprint, lit by its brightest square.
         let lx = m.x; let ly = m.y;
         for (let oy = 0; oy < size; oy++) for (let ox = 0; ox < size; ox++) {
           if (brightness(m.x + ox, m.y + oy) > brightness(lx, ly)) { lx = m.x + ox; ly = m.y + oy; }
         }
-        drawLit(visuals.actors[m.type], lx, ly, undefined, dx, dy, spriteId, visuals.actorTiers?.[m.tier], size);
+        drawLit(visuals.actors[m.type], lx, ly, undefined, dx, dy, spriteId, visuals.actorTiers?.[m.tier], size, flipFor(spriteId, m.faceX));
+        drawAwareness(m, dx, dy);
         continue;
       }
       // The risen are grey (a sprite too, unless it has a risen look of its own: goblin.risen).
       const look = m.risen ? { ...visuals.actors[m.type], color: visuals.risenColor, greyed: !spriteId.endsWith('.risen') } : visuals.actors[m.type];
-      drawLit(look, m.x, m.y, undefined, dx, dy, spriteId, visuals.actorTiers?.[m.tier]);
+      drawLit(look, m.x, m.y, undefined, dx, dy, spriteId, visuals.actorTiers?.[m.tier], 1, flipFor(spriteId, m.faceX));
       if (m.held > 0 && isVisibleTile(m.x, m.y)) drawHeld(m.heldBy, dx, dy);
-      if (m.groggy?.mark) drawMark(m.groggy.mark, dx, dy);
+      drawAwareness(m, dx, dy);
     }
+  }
+
+  // Over its head: the sneak multiplier when you could stab it now (a dagger, next to you, off
+  // guard), else a groggy creature's mark, 'z' asleep, '!!!' spotted, '!' alerted, '?' unaware. Looks: visuals.awareness.
+  function drawAwareness(m, dx, dy) {
+    const look = visuals.awareness;
+    const size = m.size ?? 1;
+    const p = state.player;
+    const near = p.x >= m.x - 1 && p.x <= m.x + size && p.y >= m.y - 1 && p.y <= m.y + size;
+    const sneak = near ? sneakOn(state, m) : 0;
+    if (sneak) drawMark(look.sneak.text.replace('{multiplier}', sneak), dx + size - 1, dy, look.sneak.color, look.size);
+    else if (m.groggy?.mark) drawMark(m.groggy.mark, dx + size - 1, dy);
+    else if (m.asleep) drawMark(look.asleep.text, dx + size - 1, dy, look.asleep.color, look.size);
+    else if (m.aware) drawMark(look.spotted.text, dx + size - 1, dy, look.spotted.color, look.size);
+    else if (m.alerted > 0) drawMark(look.alerted.text, dx + size - 1, dy, look.alerted.color, look.size);
+    else drawMark(look.unaware.text, dx + size - 1, dy, look.unaware.color, look.size);
   }
 
   function drawPlayer() {
     const [px, py] = displayPos('player', state.player.x, state.player.y);
-    drawLit(visuals.actors.player, state.player.x, state.player.y, 1, px, py, sprites.heroLook(heroGear(state.player)));
+    const heroId = sprites.heroLook(heroGear(state.player));
+    drawLit(visuals.actors.player, state.player.x, state.player.y, 1, px, py, heroId, null, 1, flipFor(heroId, state.player.faceX));
     if (state.player.held > 0) drawHeld(state.player.heldBy, px, py);
   }
 
   // A word over a creature's head (a waking bear's 'ZZZ'). Look: visuals.groggy.
-  function drawMark(text, dx, dy) {
-    const look = visuals.groggy;
+  function drawMark(text, dx, dy, color = visuals.groggy.color, size = visuals.groggy.size) {
     ctx.save();
-    ctx.font = fontAt(tile * look.size);
+    ctx.font = fontAt(tile * size);
     ctx.textAlign = 'right';
     ctx.textBaseline = 'top';
-    ctx.fillStyle = look.color;
+    ctx.fillStyle = color;
     ctx.fillText(text, camera.originX + (dx + 1) * tile - 1, camera.originY + dy * tile + 1);
     ctx.restore();
   }
@@ -788,6 +860,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     drawAim();
     drawInspect();
     drawActors();
+    heard.draw(ctx, camera, tile, isVisibleTile);
     drawKnockback();
     drawEffects();
     drawPopups();
@@ -804,6 +877,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   EventBus.on('inspect:show', ({ x, y }) => { inspected = [x, y]; draw(); });
   EventBus.on('inspect:hide', () => { inspected = null; draw(); });
   EventBus.on('fx:shot', (e) => { effects.push({ ...e, start: now() }); if (!frame) loop(); });
+  EventBus.on('fx:heard', ({ steps }) => { heard.add(steps); if (!frame) loop(); });
   EventBus.on('fx:bump', ({ id, dx, dy }) => {
     const len = Math.hypot(dx, dy) || 1;
     bumps.set(id, { dx: dx / len, dy: dy / len, start: now() });

@@ -36,7 +36,9 @@
     "dagger": {
       "trait": "sneakAttack",
       "sneakAttack": {
-        "multiplier": 3
+        "multiplier": 3,
+        "offGuard": ["feeding", "fighting", "held", "fleeing", "groggy"],
+        "_offGuardNote": "Besides asleep and unaware: busy states that also count (Eric). Names are fixed in js/game/stealth.js; drop one to turn it off. Multiplier may go to 2 after testing."
       }
     }
   },

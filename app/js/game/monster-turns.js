@@ -3,16 +3,16 @@
 // Split out of game.js (v0.16.0). game.js passes its helpers in; state and vision change every
 // floor, so they are fetched fresh each turn.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.17';
-import { getCell, setCell, key, chebyshev } from './grid.js?v=0.18.17';
-import { line } from './projectiles.js?v=0.18.17';
-import { isVisible, removeDead, monsterAt } from './creatures.js?v=0.18.17';
-import { makeMonster } from './floor-monsters.js?v=0.18.17';
-import { knowsTraps } from './traps.js?v=0.18.17';
-import { runMonsterTurn } from './monster-ai.js?v=0.18.17';
-import { rollDamage, applyArmor } from './combat.js?v=0.18.17';
-import { canEnter, depthAt } from './movement.js?v=0.18.17';
-import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.18.17';
+import { EventBus } from '../core/event-bus.js?v=0.18.18';
+import { getCell, setCell, key, chebyshev } from './grid.js?v=0.18.18';
+import { line } from './projectiles.js?v=0.18.18';
+import { isVisible, removeDead, monsterAt } from './creatures.js?v=0.18.18';
+import { makeMonster } from './floor-monsters.js?v=0.18.18';
+import { knowsTraps } from './traps.js?v=0.18.18';
+import { runMonsterTurn } from './monster-ai.js?v=0.18.18';
+import { rollDamage, applyArmor } from './combat.js?v=0.18.18';
+import { canEnter, depthAt } from './movement.js?v=0.18.18';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.18.18';
 
 export function createMonsterTurns(deps) {
   const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer } = deps;
@@ -30,6 +30,7 @@ export function createMonsterTurns(deps) {
 
   function monsterAttacks(monster, ranged = false) {
     const def = monsterDef(monster);
+    if (state.player.x !== monster.x) monster.faceX = Math.sign(state.player.x - monster.x); // turns to strike
     if (def.submerge && !ranged) { // a Crocodile shows itself when it strikes
       if (monster.hidden) log(text.log.surfaces, { monster: def.name });
       monster.surfaced = def.submerge.surfacedTurns;
@@ -244,6 +245,7 @@ export function createMonsterTurns(deps) {
     target.attackedBy = attacker.id; // its friends may join in (stance: defends)
     target.attackedTurn = state.run.turn;
     target.asleep = false;
+    attacker.fightTurn = state.run.turn; // busy fighting: off guard for a sneak attack (stealth.js)
     drainLife(attacker, def, damage);
     const seen = isVisible(state, attacker) || isVisible(state, target);
     if (seen) { bump(attacker.id, attacker.x, attacker.y, target.x, target.y); sound('bite'); }

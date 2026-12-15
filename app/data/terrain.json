@@ -154,6 +154,62 @@
     "light": "campfire",
     "_note": "Centre of a goblin camp."
   },
+  "crate": {
+    "name": "Crate",
+    "blocksMove": true,
+    "blocksSight": false,
+    "material": "wood",
+    "burnsTo": "scorched-floor",
+    "origin": "made",
+    "hp": 6,
+    "_note": "Goblin camp clutter (Eric's art). Blocks the way, not sight; smash it (6 HP, nothing inside) or burn it. Claude's starting numbers."
+  },
+  "barrel": {
+    "name": "Barrel",
+    "blocksMove": true,
+    "blocksSight": false,
+    "material": "wood",
+    "burnsTo": "scorched-floor",
+    "origin": "made",
+    "hp": 6,
+    "_note": "Goblin camp clutter. Blocks the way, not sight; smash it (6 HP, nothing inside) or burn it."
+  },
+  "junk-pile": {
+    "name": "Pile of junk and bones",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "wood",
+    "burnsTo": "scorched-floor",
+    "origin": "made",
+    "_note": "Goblin camp clutter you can walk over. Burns."
+  },
+  "plunder-pile": {
+    "name": "Heap of broken plunder",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "wood",
+    "burnsTo": "scorched-floor",
+    "origin": "made",
+    "_note": "Goblin camp clutter you can walk over: smashed shields and rotten sacks, nothing worth taking. Burns."
+  },
+  "lean-to": {
+    "name": "Hide lean-to",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "wood",
+    "burnsTo": "scorched-floor",
+    "origin": "made",
+    "_note": "Goblin camp clutter you can walk under. Burns."
+  },
+  "cage": {
+    "name": "Wooden cage",
+    "blocksMove": true,
+    "blocksSight": false,
+    "material": "wood",
+    "burnsTo": "scorched-floor",
+    "origin": "made",
+    "_note": "Goblin camp clutter: blocks the way, you can see through it. Empty for now (a prisoner to free is a later idea). Burns."
+  },
   "egg-sac": {
     "name": "Egg sac",
     "blocksMove": true,

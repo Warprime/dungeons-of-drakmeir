@@ -1,10 +1,10 @@
 // Pack screen: equipped slots + backpack, with Equip / Off hand / Unequip / Drop actions.
 // Opening it is free; each action is a normal turn-taking command.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.17';
-import { format } from '../util/format.js?v=0.18.17';
-import { SLOTS, slotsFor } from '../game/equipment.js?v=0.18.17';
-import { itemName, isUnknown, needsIdentify, isMagical } from '../game/items.js?v=0.18.17';
+import { EventBus } from '../core/event-bus.js?v=0.18.18';
+import { format } from '../util/format.js?v=0.18.18';
+import { SLOTS, slotsFor } from '../game/equipment.js?v=0.18.18';
+import { itemName, isUnknown, needsIdentify, isMagical } from '../game/items.js?v=0.18.18';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -192,11 +192,12 @@ export function createInventoryScreen(container, data, catalog) {
     list.querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
   }
 
-  function open() { panel.classList.remove('hidden'); selected = null; upgrading = null; render(); EventBus.emit('overlay:opened'); }
+  function open() { panel.classList.remove('hidden'); selected = null; upgrading = null; render(); EventBus.emit('overlay:opened'); EventBus.emit('pack:shown', true); }
   // handOff: the pack closes because aiming takes over, so the Back-button entry stays.
   function close(handOff = false) {
     if (panel.classList.contains('hidden')) return;
     panel.classList.add('hidden');
+    EventBus.emit('pack:shown', false);
     if (handOff !== true) EventBus.emit('overlay:closed');
   }
 

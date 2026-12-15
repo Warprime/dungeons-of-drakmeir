@@ -2,7 +2,7 @@
 // Sources: the player's light, monsters carrying light, dropped torches, light-emitting terrain.
 // brightness at distance d from a source of glow r = (1 - d / (r + 1)) ^ config.light.falloffExponent
 
-import { key, getCell } from './grid.js?v=0.18.17';
+import { key, getCell } from './grid.js?v=0.18.18';
 
 function hexToRgb(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -97,12 +97,17 @@ export function computeLightMap(sources, vision, config) {
 // Dark Vision adds unlit tiles within its radius; those are recorded in state.darkSeen (drawn grey).
 export function computeVisible(state, vision, lightMap, config) {
   const { player } = state;
-  const dv = Math.max(player.conditions?.darkVision?.radius ?? 0, player.perkDarkVision ?? 0); // potion or Keen Eyes
+  // Everyone's own dark sight (config.light.baseDarkVision) plus perks and jewelry; a potion sets its own total.
+  const dv = Math.max(player.conditions?.darkVision?.radius ?? 0, (config.light.baseDarkVision ?? 0) + (player.perkDarkVision ?? 0));
   const sight = vision.visibleFrom(player.x, player.y, Math.max(config.light.viewDistance, dv));
   const visible = new Map();
   state.darkSeen = new Set();
+  state.darkSightRadius = dv; // the renderer fades grey sight toward this edge
   for (const [k, d] of sight) {
-    if (lightMap.has(k) || d < 1.5) visible.set(k, d);
+    if (lightMap.has(k)) visible.set(k, d);
+    // The unlit squares next to you are always known; with Dark Vision they look like the rest of
+    // what it shows (grey), instead of a black ring around you.
+    else if (d < 1.5) { visible.set(k, d); if (dv && d > 0) state.darkSeen.add(k); } // not your own square: you stay in colour
     else if (dv && d <= dv + 0.5) { visible.set(k, d); state.darkSeen.add(k); }
   }
   return visible;

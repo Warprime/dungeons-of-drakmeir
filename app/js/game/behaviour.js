@@ -8,9 +8,9 @@
 //   5. the faction grid (factions.json "grid")
 //   6. size defaults: hunters only hunt things their size or smaller, and things flee bigger
 //      hunters. Size rules never change how anything treats the player.
-// state.rules = { factions, defs, woundedBelow } is set by game.js at the start of a run.
+// state.rules = { factions, defs, woundedBelow, noticeTurns } is set by game.js at the start of a run.
 
-import { distanceTo } from './creatures.js?v=0.18.17';
+import { distanceTo } from './creatures.js?v=0.18.18';
 
 export const PLAYER = 'player';
 const HOSTILE = new Set(['hunts', 'huntsWounded', 'attacksAdjacent', 'ambush']);
@@ -21,6 +21,7 @@ export function initRules(state, data) {
     factions: data.factions,
     defs: new Map(data.monsters.map((d) => [d.id, d])),
     woundedBelow: data.config.hunting.woundedBelow,
+    noticeTurns: data.config.stealth.noticeTurns,
   };
 }
 

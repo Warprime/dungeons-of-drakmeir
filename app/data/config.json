@@ -5,7 +5,7 @@
     "startingKit": [
       "short-sword",
       "cloth-padding",
-      "large-torch",
+      "small-torch",
       "potion-healing"
     ],
     "unarmedDamage": [
@@ -36,10 +36,20 @@
       "slamBonus": 3
     }
   },
+  "stealth": {
+    "noticeTurns": { "dark": 3, "lit": 1 },
+    "_note": "Eric (option A): turns a monster must see you before it hunts you. Dark 3 = it sees you at 2 squares (alerted), you step next to it (still alerted), you strike: one window for a sneak attack. Until then it's alerted ('!': it faces you but doesn't come for you, and is still off guard for a sneak attack); then spotted ('!!!'). 'lit' when your square has any light (your torch or another), else 'dark'. Seeing nothing for a turn drops it back a step."
+  },
+  "hearing": {
+    "range": { "tiny": 2, "small": 3, "medium": 4, "large": 5 },
+    "_note": "Eric: you hear a creature moving out of sight within this many squares, by its sizeClass. Sleepers and 'silent' monsters make no sound (js/game/hearing.js)."
+  },
   "light": {
     "maxRadius": 8,
     "detectionPerGlow": 2,
     "minDetection": 2,
+    "baseDarkVision": 2,
+    "_baseDarkVisionNote": "Everyone sees this many squares into the dark, in grey, with no light (Eric 2026-12-15: 1 square isn't fun). Dark Vision from perks and jewelry adds to it; the potion sets its own total.",
     "viewDistance": 12,
     "falloffExponent": 1.8,
     "detectionUsesBrightestLightOnTile": true
@@ -216,7 +226,7 @@
     "defaultMode": "daily",
     "_versionNote": "v6 (game 0.18.1): Bear and Gloomcrawler bosses joined the pools, so seeds pick different bosses. v5 (game 0.18.0): the seed now picks the boss, which reshapes the roster and lairs. v4 (game 0.14.1): water styles and narrower mine shafts changed layouts again, so older codes would rebuild different floors."
   },
-  "version": "0.18.17",
+  "version": "0.18.18",
   "activeDungeon": "black-warren",
   "settings": {
     "_note": "Player options in the ☰ menu. Saved on the device when it can be.",

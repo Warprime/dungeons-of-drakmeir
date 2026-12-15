@@ -311,6 +311,7 @@
   },
   {
     "id": "giant-spider",
+    "silent": true,
     "name": "Giant Spider",
     "family": "insects",
     "hp": 8,
@@ -362,6 +363,7 @@
   },
   {
     "id": "spiderling",
+    "silent": true,
     "name": "Spiderling",
     "family": "insects",
     "hp": 3,
@@ -445,6 +447,7 @@
   },
   {
     "id": "glass-ooze",
+    "tracks": "ripple",
     "name": "Glass Ooze",
     "family": "slimes",
     "hp": 18,
@@ -533,6 +536,7 @@
   },
   {
     "id": "gloomcrawler",
+    "tracks": "ripple",
     "name": "Gloomcrawler",
     "family": "horrors",
     "hp": 14,

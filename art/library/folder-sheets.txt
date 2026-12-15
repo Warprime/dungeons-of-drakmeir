@@ -62,6 +62,7 @@ monsters/goblin_camp
 monsters/goblin_hobs_01
 monsters/goblin_riders
 monsters/goblin_riders_chieftain
+monsters/goblin_special
 monsters/hivelings_01
 monsters/hivelings_02
 monsters/horrors_01

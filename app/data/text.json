@@ -252,7 +252,18 @@
     "corpse": "{monster} body",
     "promoted": "{tier}: {traits}",
     "home": "Lives in a {home}",
-    "mimicChest": "Chest"
+    "mimicChest": "Chest",
+    "offGuard": {
+      "asleep": "Asleep",
+      "unaware": "Hasn't noticed you",
+      "alerted": "Alerted: it saw something",
+      "feeding": "Off guard: feeding",
+      "fighting": "Off guard: fighting",
+      "held": "Off guard: held fast",
+      "fleeing": "Off guard: fleeing",
+      "groggy": "Off guard: groggy"
+    },
+    "sneakChance": "Sneak attack: ×{multiplier}"
   },
   "inventory": {
     "title": "Pack",
@@ -279,7 +290,7 @@
       "reach": "Reach: attacks 2 tiles away",
       "knockback": "Knockback: pushes into hazards, or slams into walls",
       "cleave": "Cleave: also hits the tiles beside the target",
-      "sneakAttack": "Sneak attack: ×3 against unaware targets"
+      "sneakAttack": "Sneak attack: ×3 against targets that are asleep, unaware, or busy (feeding, fighting, held, fleeing, groggy)"
     },
     "stats": {
       "damage": "Damage {lo}–{hi}",

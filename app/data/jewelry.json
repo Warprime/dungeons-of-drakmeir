@@ -5,11 +5,11 @@
       "id": "ring-dark-vision",
       "name": "Ring of Dark Vision",
       "effects": {
-        "darkVision": 3
+        "darkVision": 2
       },
       "weight": 1,
       "minFloor": 1,
-      "description": "Dark Vision 3: see unlit ground within 3 tiles, in grey."
+      "description": "Dark Vision +2: see 4 tiles into the dark instead of 2, in grey."
     },
     {
       "id": "ring-light",
@@ -147,12 +147,12 @@
       "id": "amulet-starlight",
       "name": "Amulet of Starlight",
       "effects": {
-        "darkVision": 3,
+        "darkVision": 2,
         "glow": 1
       },
       "weight": 1,
       "minFloor": 2,
-      "description": "Dark Vision 3, Glowing +1."
+      "description": "Dark Vision +2, Glowing +1."
     },
     {
       "id": "amulet-veil",

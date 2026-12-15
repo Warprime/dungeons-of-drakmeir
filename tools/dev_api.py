@@ -29,11 +29,12 @@ HEADER = """# Which image a game thing uses, when its file name isn't the game's
 
 
 # Each fit setting: (lowest, highest, default). size and shadow multiply; lift and shift are in tiles.
-FIT = {"size": (0.2, 4, 1), "lift": (-1, 1, 0), "shadow": (0, 3, 1), "shadowLift": (-1, 1, 0), "shift": (-1, 1, 0)}
+FIT = {"size": (0.2, 4, 1), "lift": (-1, 1, 0), "shadow": (0, 3, 1), "shadowLift": (-1, 1, 0), "shift": (-1, 1, 0), "facesLeft": (0, 1, 0)}
 FIT_NOTE = ("Per-look placement, set in tools/sprite-picker.html: size (x actorLook.scale), lift (tiles the creature is raised, "
             "its shadow staying on the ground: a bat flies; negative lowers), shadow (x the shadow's size), shadowLift (tiles "
-            "the shadow is raised), shift (tiles to the right; negative left). A special look uses "
-            "its monster's value for anything it doesn't set.")
+            "the shadow is raised), shift (tiles to the right; negative left), facesLeft (1: the picture looks left; "
+            "the game mirrors creatures to face the way they move; a look with its own picture never borrows it). "
+            "A special look uses its monster's value for anything else it doesn't set.")
 
 
 def hidden():
@@ -58,6 +59,9 @@ def run_import():
 def library():
     out = []
     hide_set = hidden()
+    # Each library picture's sheet and the subfolder of Eric's Sprites folder it came from (import_library.py).
+    index_path = os.path.join(ROOT, "art", "library", "index.json")
+    index = json.load(open(index_path, encoding="utf-8")) if os.path.exists(index_path) else {}
     for base, label in ((os.path.join(ROOT, "art", "library"), "library"), (os.path.join(ROOT, "art", "sprites"), "game")):
         for folder in sorted(os.listdir(base)) if os.path.isdir(base) else []:
             if label == "game" and folder not in ("monsters", "heroes"): continue
@@ -70,7 +74,8 @@ def library():
                     "image": f"library/{folder}/{name}" if label == "library" else name,
                     "src": f"/art/{'library' if label == 'library' else 'sprites'}/{folder}/{f}",
                     "group": f"{label}/{folder}",
-                    "sheet": re.sub(r"_[a-d]$", "", name),
+                    "sheet": index.get(f"{folder}/{name}", {}).get("sheet") or re.sub(r"_[a-d]$", "", name),
+                    "category": index.get(f"{folder}/{name}", {}).get("group", "") if label == "library" else "",
                     "hidden": f"library/{folder}/{name}" in hide_set,
                 })
     return out
