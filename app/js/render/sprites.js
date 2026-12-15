@@ -43,9 +43,10 @@ export function createSprites(spriteData, onLoad) {
     return scratch;
   }
 
-  // Draws src into ctx at (px, py, w, h) in CSS pixels, darkened to `light` and washed with `rgb`.
+  // Draws src into ctx at (px, py, w, h) in CSS pixels, darkened to `light` and tinted with `rgb`:
+  // blend 'multiply' colors it like colored light; 'source-over' washes the color over it (the risen's grey).
   // Actors use a scratch canvas so only the sprite's own pixels are shaded, not the floor under it.
-  function drawShaded(ctx, src, px, py, w, h, light, rgb, tintAmount, dpr) {
+  function drawShaded(ctx, src, px, py, w, h, light, rgb, tintAmount, dpr, blend = 'source-over') {
     const devW = Math.max(1, Math.round(w * dpr));
     const c = scratchCanvas(devW);
     const g = c.getContext('2d');
@@ -58,7 +59,15 @@ export function createSprites(spriteData, onLoad) {
     if (rgb && tintAmount > 0) {
       g.globalAlpha = tintAmount;
       g.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
-      g.fillRect(0, 0, devW, devW);
+      if (blend === 'source-over') g.fillRect(0, 0, devW, devW);
+      else { // multiply paints the empty pixels too: tint, then cut back to the sprite's own shape
+        g.globalCompositeOperation = blend;
+        g.fillRect(0, 0, devW, devW);
+        g.globalAlpha = 1;
+        g.globalCompositeOperation = 'destination-in';
+        g.drawImage(src.img, src.sx, src.sy, src.size, src.size, 0, 0, devW, devW);
+        g.globalCompositeOperation = 'source-atop';
+      }
     }
     if (light < 1) {
       g.globalAlpha = 1 - light;

@@ -25,7 +25,7 @@ rows the bottom two (WALL_BOTTOMS): W = rock, . = floor, o = floor with rock rig
 drips hang into it). It's copied as app/assets/sprites/walls.png; sprites.json dualWalls gets the
 layout and which quarters of each piece are solid (the game shades those the cheap way).
 """
-import json, os, re, shutil, sys
+import hashlib, json, os, re, shutil, sys
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -224,12 +224,17 @@ def main():
         if f.endswith(".png"): os.remove(os.path.join(OUT, f))
     data = load_json("sprites.json")
     data["sheets"] = {}
+    # Each sheet's URL carries a tag of its contents (?h=...), so a browser can never pair a cached
+    # old sheet with a newer sprites.json whose cells have moved.
+    def tagged(name):
+        h = hashlib.sha1(open(os.path.join(OUT, f"{name}.png"), "rb").read()).hexdigest()[:10]
+        return f"assets/sprites/{name}.png?h={h}"
     for group, sheet in sheets.items():
         sheet.save(os.path.join(OUT, f"{group}.png"), optimize=True)
-        data["sheets"][group] = {"file": f"assets/sprites/{group}.png", "cell": CELLS[group], "spacing": 0}
+        data["sheets"][group] = {"file": tagged(group), "cell": CELLS[group], "spacing": 0}
     if walls:
         walls[0].save(os.path.join(OUT, f"{WALLS}.png"), optimize=True)
-        data["sheets"][WALLS] = {"file": f"assets/sprites/{WALLS}.png", "cell": CELL, "spacing": 0}
+        data["sheets"][WALLS] = {"file": tagged(WALLS), "cell": CELL, "spacing": 0}
         data["dualWalls"] = {**data.get("dualWalls", {}), **walls[1]}
     else:
         data.pop("dualWalls", None)

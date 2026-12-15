@@ -404,7 +404,11 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
 
   function tintTile(x, y, px, py, light) {
     if (tint(x, y, visuals.light.tintStrength, light)) {
+      // Sprites: color the tile like colored light (visuals.light.spriteTintBlend), not a flat wash
+      // that would lift its shadows into a fog. ASCII keeps the wash: it is what lights the black floor.
+      if (spritesOn()) ctx.globalCompositeOperation = visuals.light.spriteTintBlend ?? 'source-over';
       ctx.fillRect(px, py, tile, tile);
+      ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
     }
   }
@@ -517,7 +521,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       const wash = look.greyed ? hexRgb(visuals.risenColor) : cell?.rgb;
       const washAmount = look.greyed ? visuals.risenSpriteTint ?? 0.6 : cell ? visuals.light.actorTintStrength * 0.5 : 0;
       sprites.drawShaded(ctx, spr, midX - size * (ref.mid ?? 0.5), feetY - size * (ref.feet ?? 1), size, size,
-        lit, wash, washAmount, dpr);
+        lit, wash, washAmount, dpr, look.greyed ? 'source-over' : visuals.light.spriteTintBlend);
       return;
     }
     const color = cell ? mixColor(look.color, cell.rgb, visuals.light.actorTintStrength) : look.color;

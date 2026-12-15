@@ -85,7 +85,7 @@ def main():
     sprites = json.load(open(os.path.join(APP, "data", "sprites.json")))
     skip_files = set()
     if not sprites.get("enabled"):
-        skip_files = {os.path.normpath(os.path.join(APP, s["file"])) for s in sprites.get("sheets", {}).values()}
+        skip_files = {os.path.normpath(os.path.join(APP, s["file"].split("?")[0])) for s in sprites.get("sheets", {}).values()}
 
     files = []
     writes_put = False

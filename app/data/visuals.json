@@ -283,6 +283,8 @@
     "actorMinBrightness": 0.25,
     "tintStrength": 0.22,
     "actorTintStrength": 0.35,
+    "spriteTintBlend": "soft-light",
+    "_spriteTintNote": "Sprites mode only: how the light's color tints lit tiles and creatures. 'soft-light' (Eric's pick of 4, 2026-12-14) and 'multiply' color them like real colored light (shadows stay dark; soft-light also brightens what's lit). 'source-over' paints a flat wash of the light color over them (the ASCII look: it lights the black floor, but on sprites it lifts the shadows into a fog; used until 2026-12-14).",
     "hiddenNote": "Glass Ooze is only drawn when its tile is at least monsters.json visibleBrightness bright."
   },
   "pathPreview": {
