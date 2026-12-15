@@ -3,14 +3,14 @@
 // Split out of game.js (v0.16.0). game.js passes its helpers in; state and vision change every
 // floor, so they are fetched fresh each turn.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.14';
-import { getCell, key, chebyshev } from './grid.js?v=0.18.14';
-import { line } from './projectiles.js?v=0.18.14';
-import { isVisible, removeDead } from './creatures.js?v=0.18.14';
-import { runMonsterTurn } from './monster-ai.js?v=0.18.14';
-import { rollDamage, applyArmor } from './combat.js?v=0.18.14';
-import { canEnter, depthAt } from './movement.js?v=0.18.14';
-import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.18.14';
+import { EventBus } from '../core/event-bus.js?v=0.18.15';
+import { getCell, key, chebyshev } from './grid.js?v=0.18.15';
+import { line } from './projectiles.js?v=0.18.15';
+import { isVisible, removeDead } from './creatures.js?v=0.18.15';
+import { runMonsterTurn } from './monster-ai.js?v=0.18.15';
+import { rollDamage, applyArmor } from './combat.js?v=0.18.15';
+import { canEnter, depthAt } from './movement.js?v=0.18.15';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.18.15';
 
 export function createMonsterTurns(deps) {
   const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer } = deps;

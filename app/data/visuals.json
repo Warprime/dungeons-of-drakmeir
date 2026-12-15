@@ -405,6 +405,8 @@
     },
     "_armorNote": "Plain armor is grey-brown, so blue only ever means magic.",
     "magicColor": "#5aa2ff",
+    "memoryAlpha": 0.6,
+    "_memoryAlphaNote": "Items (and chests a Mimic pretends to be) you saw but can't see now: how strongly they are still drawn. Too faint and an item looks like it vanished when its light goes out.",
     "_magicNote": "Magical items (wands, staffs, enchanted gear) are blue on the floor and in menus, and glow a little on the ground (Eric).",
     "ring": {
       "glyph": "°",

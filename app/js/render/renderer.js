@@ -1,14 +1,14 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.14';
-import { getSettings } from '../core/settings.js?v=0.18.14';
-import { getCell, key } from '../game/grid.js?v=0.18.14';
-import { createSprites } from './sprites.js?v=0.18.14';
-import { createWalls } from './walls.js?v=0.18.14';
+import { EventBus } from '../core/event-bus.js?v=0.18.15';
+import { getSettings } from '../core/settings.js?v=0.18.15';
+import { getCell, key } from '../game/grid.js?v=0.18.15';
+import { createSprites } from './sprites.js?v=0.18.15';
+import { createWalls } from './walls.js?v=0.18.15';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
-export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null) {
+export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false) {
   const gasDots = (d) => (d >= gasConfig.toxicDensity ? 3 : d >= gasConfig.igniteDensity ? 2 : 1);
   const ctx = canvas.getContext('2d');
   let dpr = 1;
@@ -565,10 +565,10 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     for (const g of state.items) {
       const k = key(g.x, g.y);
       let look = g.gold ? visuals.items.gold : g.ammo ? visuals.items.ammo : visuals.items[itemKind(g.item)] ?? visuals.items.weapon;
-      // Magical items (wands, staffs, enchanted gear) are blue on the floor.
-      if (g.item && ((g.item.upgrade ?? 0) > 0 || g.item.charges != null)) look = { ...look, color: visuals.items.magicColor };
+      // Magical items (wands, staffs, rings, amulets, enchanted gear) are blue on the floor.
+      if (g.item && isMagic(g.item)) look = { ...look, color: visuals.items.magicColor };
       if (state.visible.has(k)) drawLit(look, g.x, g.y);
-      else if (state.memory.has(k)) drawGlyph(look.glyph, look.color, camera.originX + g.x * tile, camera.originY + g.y * tile, 0.3);
+      else if (state.memory.has(k)) drawGlyph(look.glyph, look.color, camera.originX + g.x * tile, camera.originY + g.y * tile, visuals.items.memoryAlpha);
     }
   }
 
@@ -665,10 +665,16 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       const seen = size > 1
         ? [0, 1].some((ox) => [0, 1].some((oy) => state.visible.has(key(m.x + ox, m.y + oy))))
         : state.visible.has(key(m.x, m.y));
+      // A disguised Mimic out of sight is remembered like a real chest: faint, where you saw it.
+      if (!seen && m.disguised && m.disguiseSeen && state.memory.has(key(m.x, m.y))) {
+        const look = visuals.terrain.chest;
+        drawGlyph(look.glyph, look.color, camera.originX + m.x * tile, camera.originY + m.y * tile, visuals.items.memoryAlpha);
+        continue;
+      }
       if (!seen) continue;
       const [dx, dy] = displayPos(m.id, m.x, m.y);
-      if (m.disguised) { // Mimic looks like the item it pretends to be
-        drawLit(m.disguisedAs ? visuals.terrain[m.disguisedAs] : visuals.items[itemKind({ id: m.disguiseItem })] ?? visuals.items.weapon, m.x, m.y);
+      if (m.disguised) { // A Mimic looks like a chest
+        drawLit(visuals.terrain.chest, m.x, m.y);
         continue;
       }
       const spriteId = sprites.lookFor(m.type, m.promo, m.risen);
