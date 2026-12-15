@@ -271,7 +271,7 @@ Two kinds: **brute** (one big monster and its lair; small monsters get boss-only
 
 | Run water style | Pool (weights) |
 |---|---|
-| Dry / pools / streams | Troll 4, Ogre 4, Bear 4, Goblin Warlord 4, Brood Mother 4\*, Goblin Necromancer 1\* |
+| Dry / pools / streams | Troll 4, Ogre 4, Bear 4, Goblin Warlord 4, Brood Mother 4, Goblin Necromancer 1\* |
 | Flooded | Crocodile 4, Monstrous Gloomcrawler 1\*, The Blob 1\* |
 
 \* weight 0 until built (phases 2–4). Full plan with numbers: the Project doc "Dungeons of Drakmeir: Boss Plan".
@@ -294,6 +294,15 @@ Two kinds: **brute** (one big monster and its lair; small monsters get boss-only
 - **Goblin Drummer** (new, 8 HP, 1–2): keeps away from you (bites back if cornered at home). Once its camp knows you're there it drums at once and every 3 turns (`drum`): every goblin on the floor wakes and comes for you. Kill it to stop the reinforcements. The boss floor gets 2 extra goblin camps (`bossFloorHomes`).
 - Followers now tell their leader when they know where you are (they used to stand idle until the leader saw you; also changes the Rat King's pack).
 - His death: "With the Warlord dead, his goblins scatter!" (`deathText`). Dungeon above: goblin camps 3 → 5, no bear dens, Wolf Riders in floor-1 camps (30%, `homeMembersAdd`).
+
+**Built in v0.18.17 (phase 3): Brood Mother** (court boss, dry/pools/streams weight 4; with five bosses at weight 4, about 20% of those seeds). Numbers are Claude's starting values (Eric: "use your suggestions"):
+- Boss: a Giant Spider with `bossBase` 20 HP, 3–5, armor 1 → 36 HP, 4–6 (plus her rolled boss trait). Keeps the web shot. Title Brood Mother. Leads the Giant Spiders and Spiderlings near her; **holds back** like the Warlord (while 3+ of her brood stand).
+- **Brood cavern** (`lair.court`): 11×9, dark (no braziers), 2–3 prey bodies, 14–20 webs, 4–6 **egg sacs**, 2–3 Giant Spiders.
+- **Egg sac** (new terrain, glyph `0`): blocks movement, 4 HP (hit it to break it; it leaves a web), burns (web material, so fire runs along the webs and takes sacs with it). A broken or burnt sac never hatches.
+- **Hatching** (`bossBase.hatch`): from the moment you reach her lair, the sac nearest you hatches at once and then one every 4 turns, into a **Spiderling** on her side that knows where you are. It happens on her turn, so it stops when she dies.
+- **Spiderling** (new, 3 HP, 1–2, 1 XP, small `s`): a Giant Spider without the web shot.
+- Her death: "With the Brood Mother dead, her spawn scatter!" Dungeon above: spider lairs weight 2 → 5, goblin camps 3 → 2, Spiderlings (2–3) in spider lairs on floors 2–3; her floor gets 2 extra spider lairs.
+- Breakable terrain can now set what it leaves (`brokenTo`) and its own log line (`brokenLine`).
 
 **Built in v0.18.1 (phase 2):**
 - Boss-only stats: `bossBase` in bosses.json replaces fields of the monster's data for the boss only (promotion and the story card both use it).

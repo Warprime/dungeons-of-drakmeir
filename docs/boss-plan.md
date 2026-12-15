@@ -37,5 +37,5 @@ Lizardmen / Frogmen and the Crocodile as a regular monster → swamp / jungle du
 ## Phases (test after each)
 1. ✅ Boss pools + daily pick, dungeon shaping, Troll/Ogre split, Crocodile (v0.18.0).
 2. ✅ Brute lairs: Bear, Gloomcrawler (v0.18.1–0.18.2).
-3. Court lairs: ✅ Goblin Warlord (v0.18.13), then Brood Mother (+ Spiderling), Necromancer.
+3. Court lairs: ✅ Goblin Warlord (v0.18.13), ✅ Brood Mother + Spiderling (v0.18.17), then Necromancer.
 4. Oil flasks, then the Blob.

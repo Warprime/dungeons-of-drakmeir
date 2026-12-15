@@ -3,14 +3,16 @@
 // Split out of game.js (v0.16.0). game.js passes its helpers in; state and vision change every
 // floor, so they are fetched fresh each turn.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.16';
-import { getCell, key, chebyshev } from './grid.js?v=0.18.16';
-import { line } from './projectiles.js?v=0.18.16';
-import { isVisible, removeDead } from './creatures.js?v=0.18.16';
-import { runMonsterTurn } from './monster-ai.js?v=0.18.16';
-import { rollDamage, applyArmor } from './combat.js?v=0.18.16';
-import { canEnter, depthAt } from './movement.js?v=0.18.16';
-import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.18.16';
+import { EventBus } from '../core/event-bus.js?v=0.18.17';
+import { getCell, setCell, key, chebyshev } from './grid.js?v=0.18.17';
+import { line } from './projectiles.js?v=0.18.17';
+import { isVisible, removeDead, monsterAt } from './creatures.js?v=0.18.17';
+import { makeMonster } from './floor-monsters.js?v=0.18.17';
+import { knowsTraps } from './traps.js?v=0.18.17';
+import { runMonsterTurn } from './monster-ai.js?v=0.18.17';
+import { rollDamage, applyArmor } from './combat.js?v=0.18.17';
+import { canEnter, depthAt } from './movement.js?v=0.18.17';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.18.17';
 
 export function createMonsterTurns(deps) {
   const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer } = deps;
@@ -160,6 +162,7 @@ export function createMonsterTurns(deps) {
         if (event.type === 'rally' && isVisible(state, monster)) log(text.log.homeRally, { monster: name, home: monster.home.name });
         if (event.type === 'regroup' && isVisible(state, monster)) log(text.log.homeRegroup, { monster: name });
         if (event.type === 'drum') answerDrum(def);
+        if (event.type === 'hatch') hatch(monster, def);
         if (event.type === 'reveal') sound('ambush');
         if (event.type === 'reveal') log(text.log.mimicReveal, { item: disguiseName(monster) ?? name });
         if (event.type === 'attack') monsterAttacks(monster);
@@ -188,6 +191,34 @@ export function createMonsterTurns(deps) {
         if (event.type !== 'attack') EventBus.emit('travel:interrupt');
       }
     }
+  }
+
+  // An egg sac in the lair hatches (the Brood Mother's hatch): the one nearest you, so the brood
+  // comes at you. The newborn is on her side, follows her, and knows where you are.
+  function hatch(mother, def) {
+    const h = def.hatch;
+    const r = state.lair;
+    const into = data.monsters.find((d) => d.id === h.into);
+    if (!r || !into) return;
+    const { player } = state;
+    let best = null;
+    for (let y = r.y0; y <= r.y1; y++) {
+      for (let x = r.x0; x <= r.x1; x++) {
+        if (getCell(state.grid, x, y) !== h.terrain || monsterAt(state, x, y)) continue;
+        const d = Math.max(Math.abs(x - player.x), Math.abs(y - player.y));
+        if (!best || d < best.d) best = { x, y, d };
+      }
+    }
+    if (!best) return;
+    setCell(state.grid, best.x, best.y, h.leaves ?? 'floor');
+    state.tileHp?.delete(key(best.x, best.y));
+    const m = makeMonster(into, `hatch-${state.hatched = (state.hatched ?? 0) + 1}`, best.x, best.y, config.monsterHabitats.default);
+    Object.assign(m, { side: mother.side, leader: mother.id, aware: true, lastKnown: [player.x, player.y] });
+    const home = state.monsters.find((o) => o.side === mother.side && o.home)?.home;
+    if (home) m.home = home;
+    m.knowsTraps = knowsTraps(data, into);
+    state.monsters.push(m);
+    log(state.visible.has(key(best.x, best.y)) ? text.log.hatchSeen : text.log.hatchHeard);
   }
 
   // A war drum (Goblin Drummer): heard anywhere on the floor. Every goblin it calls wakes and comes for you.

@@ -19,6 +19,8 @@ Names only depend on the files, so rebuilding gives the same names and picks sta
 Default: adds pictures that are new. --sync: makes art/library match the Sprites folder exactly
 (pictures whose source is gone are removed) and lists picks whose picture no longer exists.
 art/library/hidden.txt (pictures hidden in the picker) is kept either way.
+art/library/folder-sheets.txt lists every sheet ever seen in the folders. A sheet that was in a folder and
+is gone now was deleted by Eric: the zip's older copy of it is not used either, so it stays gone.
 The Sprite Picker's "Update library" button runs this with --sync.
 """
 import io, json, os, re, shutil, sys, tempfile, zipfile
@@ -31,6 +33,7 @@ from figures import figures, settle, ALPHA, _grid
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIB = os.path.join(ROOT, "art", "library")
 HIDDEN = "hidden.txt"  # in LIB: pictures hidden in the Sprite Picker
+SEEN = os.path.join(LIB, "folder-sheets.txt")  # every sheet ever seen in the folders: "<library folder>/<sheet>" a line
 ASSIGN = os.path.join(ROOT, "art", "sprites", "assign.txt")
 LOCAL = os.path.join(ROOT, "tools", "local.json")  # this machine's settings (not in git)
 SHEET_FOLDERS = {"monsters": "monsters", "heroes": "heroes", "loot": "loot"}  # lowercased source folder -> library folder
@@ -40,9 +43,33 @@ QUARTERS = "abcd"
 def clean(name):
     return re.sub(r"[^a-z0-9_-]+", "_", name.lower())
 
+def seen_sheets():
+    if not os.path.exists(SEEN): return set()
+    return {tuple(l.strip().split("/", 1)) for l in open(SEEN, encoding="utf-8") if "/" in l and not l.startswith("#")}
+
+def folder_sheets(src):
+    """{(library folder, sheet)} for every picture now in the sheet folders."""
+    out = set()
+    for folder in os.listdir(src):
+        lib_folder = SHEET_FOLDERS.get(folder.lower())
+        if not lib_folder or not os.path.isdir(os.path.join(src, folder)): continue
+        out |= {(lib_folder, clean(f[:-4])) for f in os.listdir(os.path.join(src, folder)) if f.lower().endswith(".png")}
+    return out
+
+def remember_sheets(src):
+    """Adds the folders' sheets to folder-sheets.txt."""
+    all_seen = seen_sheets() | folder_sheets(src)
+    os.makedirs(LIB, exist_ok=True)
+    with open(SEEN, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("# Sheets seen in the Sprites folders (tools/import_library.py). One deleted from its folder\n"
+                 "# stays deleted: the old _library.zip copy is not used. Remove a line to let the zip's copy back.\n")
+        fh.write("".join(f"{a}/{b}\n" for a, b in sorted(all_seen)))
+
 def read_sources(src):
     """{(folder, sheet): {quarter letter: RGBA image}} from the zip and the sheet folders. A sheet in
-    both comes from the folder: that's where Eric replaces art; the zip is an older snapshot."""
+    both comes from the folder: that's where Eric replaces art; the zip is an older snapshot. A sheet
+    that was once in a folder and is gone now was deleted, so the zip's copy is skipped too."""
+    deleted = seen_sheets() - folder_sheets(src)
     sheets = {}
     zpath = os.path.join(src, "game", "_library.zip")
     if os.path.exists(zpath):
@@ -53,6 +80,7 @@ def read_sources(src):
                 base = clean(parts[-1][:-4])
                 m = re.match(r"(.+)_([abcd])$", base)
                 sheet, q = (m.group(1), m.group(2)) if m else (base, "")
+                if (parts[1].lower(), sheet) in deleted: continue
                 im = Image.open(io.BytesIO(z.read(name))).convert("RGBA")
                 sheets.setdefault((parts[1].lower(), sheet), {})[q] = im
     for folder in os.listdir(src):
@@ -140,6 +168,7 @@ def main():
         print(f"Sprites folder not found: {src}\nPass it as the first argument, or set \"spritesFolder\" in tools/local.json.")
         sys.exit(1)
     sync = "--sync" in sys.argv
+    remember_sheets(src)
     with tempfile.TemporaryDirectory() as tmp:
         same = build(src, tmp)
         new, old = files(tmp), files(LIB)

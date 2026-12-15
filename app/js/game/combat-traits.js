@@ -3,10 +3,10 @@
 //   dagger: sneak attack ×3 on unaware targets · blunt: tactical knockback + ×2 vs bone
 // An off-hand weapon adds its family's trait, but damage and material bonus come from the main hand.
 
-import { getCell, key } from './grid.js?v=0.18.16';
-import { rollDamage, applyArmor } from './combat.js?v=0.18.16';
-import { canEnter } from './movement.js?v=0.18.16';
-import { monsterAt, distanceTo } from './creatures.js?v=0.18.16';
+import { getCell, key } from './grid.js?v=0.18.17';
+import { rollDamage, applyArmor } from './combat.js?v=0.18.17';
+import { canEnter } from './movement.js?v=0.18.17';
+import { monsterAt, distanceTo } from './creatures.js?v=0.18.17';
 
 const sign = (n) => Math.sign(n);
 
@@ -160,8 +160,8 @@ export function hitTerrain(ctx, x, y) {
   const hp = (state.tileHp.get(k) ?? t.hp) - dmg;
   if (hp <= 0) {
     state.tileHp.delete(k);
-    state.grid.cells[y * state.grid.width + x] = 'floor';
-    log(text.log.barricadeBroken, { target: t.name.toLowerCase() });
+    state.grid.cells[y * state.grid.width + x] = t.brokenTo ?? 'floor';
+    log(text.log[t.brokenLine] ?? text.log.barricadeBroken, { target: t.name.toLowerCase() });
   } else {
     state.tileHp.set(k, hp);
     log(text.log.chop, { target: t.name.toLowerCase(), hp });

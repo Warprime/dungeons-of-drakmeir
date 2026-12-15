@@ -343,6 +343,140 @@
       ],
       "_bossFloorHomesNote": "Extra homes on the boss floor (floor-homes.js planHomes), on top of the usual roll: camps for the drum to call.",
       "deathText": "With the Warlord dead, his goblins scatter!"
+    },
+    "brood-mother": {
+      "monster": "giant-spider",
+      "kind": "court",
+      "tier": "boss",
+      "leash": "chase",
+      "bossBase": {
+        "hp": 20,
+        "damage": [
+          3,
+          5
+        ],
+        "armor": 1,
+        "group": {
+          "role": "leader",
+          "recruits": [
+            "giant-spider",
+            "spiderling"
+          ],
+          "recruitRadius": 6,
+          "leash": 4,
+          "onDeath": "rout",
+          "routTurns": 20
+        },
+        "holdsBack": {
+          "radius": 2,
+          "untilCourtBelow": 3,
+          "_note": "Like the Warlord: she stays on her web while at least 3 of her brood stand, or until you come close."
+        },
+        "hatch": {
+          "every": 4,
+          "terrain": "egg-sac",
+          "into": "spiderling",
+          "leaves": "web",
+          "_note": "From the moment you enter her lair (the first at once), one egg sac hatches every 'every' turns into a Spiderling on her side; the sac's square becomes 'leaves'. Hatching happens on her turn, so it stops when she dies. Burning or breaking a sac stops it."
+        },
+        "_note": "Boss Plan: base 20 HP, 3-5, armor 1 -> as boss about 36 HP, 4-6. Keeps the Giant Spider's web shot."
+      },
+      "lair": {
+        "width": 11,
+        "height": 9,
+        "braziers": 0,
+        "oilPatches": 0,
+        "prey": {
+          "count": [
+            2,
+            3
+          ],
+          "types": [
+            {
+              "id": "goblin",
+              "weight": 2
+            },
+            {
+              "id": "giant-rat",
+              "weight": 2
+            },
+            {
+              "id": "bat",
+              "weight": 1
+            }
+          ]
+        },
+        "court": {
+          "name": "brood cavern",
+          "side": "brood-court",
+          "radius": 5,
+          "regroupTurns": 4,
+          "chests": [
+            0,
+            0
+          ],
+          "spread": {
+            "terrain": "web",
+            "tiles": [
+              14,
+              20
+            ],
+            "_note": "Webs over much of the floor (the sacs and the boss's square stay clear)."
+          },
+          "props": [
+            {
+              "id": "egg-sac",
+              "count": [
+                4,
+                6
+              ]
+            }
+          ],
+          "members": [
+            {
+              "id": "giant-spider",
+              "count": [
+                2,
+                3
+              ]
+            }
+          ],
+          "_note": "The Brood Mother's webbed cavern (floor-court.js): webs, egg sacs, and her Giant Spiders. Claude's starting numbers (Eric: 'use your suggestions')."
+        },
+        "_note": "Dark (no braziers): spiders shun light, and your fire is the counter."
+      },
+      "lairText": "Webs hang thick as curtains, and egg sacs pulse in the dark. Something huge shifts at the heart of it.",
+      "omens": [
+        "Old webs, thick as rope, stretch across the tunnel.",
+        "A goblin wrapped in silk, sucked dry.",
+        "Tiny spiders pour from a crack in the wall and are gone."
+      ],
+      "shape": {
+        "homeWeights": {
+          "spider-lair": 5,
+          "goblin-camp": 2
+        },
+        "homeMembersAdd": {
+          "spider-lair": [
+            {
+              "id": "spiderling",
+              "count": [
+                2,
+                3
+              ],
+              "minFloor": 2,
+              "maxFloor": 3,
+              "_note": "Spiderlings on floors 2-3 on Brood Mother days (Boss Plan)."
+            }
+          ]
+        },
+        "_note": "More spider lairs (weight 2 -> 5), fewer goblin camps, spiderlings in the lairs on floors 2-3. Claude's starting numbers."
+      },
+      "bossFloorHomes": [
+        "spider-lair",
+        "spider-lair"
+      ],
+      "deathText": "With the Brood Mother dead, her spawn scatter!"
     }
   },
   "_leashNote": "How the boss fight is held (Eric 2026-12-13): 'chase' = the boss leaves its lair to hunt you (caves); 'lockIn' = the lair seals when you step in and opens when the boss dies (tombs, vaults); 'room' = it never leaves (old behaviour; lets you attack it from outside, so avoid).",

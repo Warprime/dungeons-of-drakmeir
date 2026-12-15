@@ -137,6 +137,12 @@
       "memoryColor": "#4a3220",
       "_note": "Ж: crossed logs. Not & (chests use it) or ¤ (traps)."
     },
+    "egg-sac": {
+      "glyph": "0",
+      "color": "#e8e0c0",
+      "memoryColor": "#3c3a30",
+      "_note": "Brood Mother egg sac (until Eric picks a sprite)."
+    },
     "nest": {
       "glyph": ";",
       "color": "#c8b898",
@@ -214,6 +220,11 @@
     "goblin-slinger": {
       "glyph": "g",
       "color": "#a0d070"
+    },
+    "spiderling": {
+      "glyph": "s",
+      "color": "#d08888",
+      "scale": 0.7
     },
     "goblin-drummer": {
       "glyph": "g",

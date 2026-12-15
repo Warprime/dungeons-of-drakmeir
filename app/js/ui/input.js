@@ -3,14 +3,14 @@
 // Travel stops on 'travel:interrupt' (monster seen, damage taken, blocked).
 // Long-press (touch) or hover (mouse) inspects a tile. 'torch:start' enters torch targeting.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.16';
-import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.18.16';
-import { findPath } from '../game/pathing.js?v=0.18.16';
-import { canEnter, isDangerous } from '../game/movement.js?v=0.18.16';
-import { isKnownTrap } from '../game/traps.js?v=0.18.16';
-import { canReach } from '../game/combat-traits.js?v=0.18.16';
-import { monsterAt } from '../game/creatures.js?v=0.18.16';
-import { getSettings, setSetting } from '../core/settings.js?v=0.18.16';
+import { EventBus } from '../core/event-bus.js?v=0.18.17';
+import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.18.17';
+import { findPath } from '../game/pathing.js?v=0.18.17';
+import { canEnter, isDangerous } from '../game/movement.js?v=0.18.17';
+import { isKnownTrap } from '../game/traps.js?v=0.18.17';
+import { canReach } from '../game/combat-traits.js?v=0.18.17';
+import { monsterAt } from '../game/creatures.js?v=0.18.17';
+import { getSettings, setSetting } from '../core/settings.js?v=0.18.17';
 
 const KEYS = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],

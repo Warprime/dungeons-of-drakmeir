@@ -5,14 +5,14 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.18.16';
-import { findPath } from './pathing.js?v=0.18.16';
-import { canEnter, isDangerous, depthAt } from './movement.js?v=0.18.16';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.18.16';
-import { trapAt } from './traps.js?v=0.18.16';
-import { feed, findFood } from './hunting.js?v=0.18.16';
-import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.18.16';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.18.16';
+import { key, DIRS_8, getCell } from './grid.js?v=0.18.17';
+import { findPath } from './pathing.js?v=0.18.17';
+import { canEnter, isDangerous, depthAt } from './movement.js?v=0.18.17';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.18.17';
+import { trapAt } from './traps.js?v=0.18.17';
+import { feed, findFood } from './hunting.js?v=0.18.17';
+import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.18.17';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.18.17';
 
 const isPassable = canEnter;
 
@@ -322,6 +322,13 @@ function monsterTurn(state, m, vision, def, rng) {
   if (def.drum && (m.aware || state.monsters.some((o) => o.side && o.side === m.side && o.hp > 0 && o.aware))) {
     if (m.drumCooldown > 0) m.drumCooldown -= 1;
     else { m.drumCooldown = def.drum.every - 1; events.push({ type: 'drum', monster: m }); }
+  }
+
+  // Hatching (the Brood Mother): from the moment you enter her lair, an egg sac hatches every few
+  // turns (the first at once). On her turn, so it stops when she dies.
+  if (def.hatch && state.lairAnnounced) {
+    if (m.hatchCooldown > 0) m.hatchCooldown -= 1;
+    else { m.hatchCooldown = def.hatch.every - 1; events.push({ type: 'hatch', monster: m }); }
   }
 
   // Seeing you: your light, the lair (big bosses), or Dark Vision.

@@ -1,13 +1,14 @@
-// A court boss's camp (Boss Plan: the Goblin Warlord). Built inside the lair after buildLair():
-// a campfire in the middle, a banner, chests, camp clutter, and the court itself. Court members
+// A court boss's camp (Boss Plan: the Goblin Warlord, the Brood Mother). Built inside the lair after
+// buildLair(): a campfire in the middle, a banner, chests, clutter (egg sacs), the court itself, and
+// a spread of terrain over what floor is left (the Brood Mother's webs). Court members
 // share the boss's side (they defend each other) and call the lair home (broken ones run back
 // there). The boss leads them: his 'group' (bosses.json bossBase) recruits them on his first turn.
 // Settings: bosses.json lair.court.
 
-import { getCell, setCell, chebyshev } from './grid.js?v=0.18.16';
-import { makeMonster } from './floor-monsters.js?v=0.18.16';
-import { rollContents } from './floor-chests.js?v=0.18.16';
-import { lootTable } from './loot.js?v=0.18.16';
+import { getCell, setCell, chebyshev } from './grid.js?v=0.18.17';
+import { makeMonster } from './floor-monsters.js?v=0.18.17';
+import { rollContents } from './floor-chests.js?v=0.18.17';
+import { lootTable } from './loot.js?v=0.18.17';
 
 // lair: { room, boss } from buildLair. Returns { monsters, chests }.
 export function placeCourt(data, rng, grid, lair) {
@@ -78,6 +79,15 @@ export function placeCourt(data, rng, grid, lair) {
     for (const m of out.monsters) {
       if (given >= role.max || !role.monsters.includes(m.type) || m.roleTrait) continue;
       if (rng.chance(role.chance)) { m.roleTrait = role.trait; given++; }
+    }
+  }
+  // Spread (webs): on open floor nobody stands on.
+  if (court.spread && data.terrain[court.spread.terrain]) {
+    for (const m of out.monsters) used.add(`${m.x},${m.y}`);
+    const tiles = free();
+    for (let k = rng.range(court.spread.tiles); k > 0 && tiles.length; k--) {
+      const [x, y] = tiles.splice(rng.int(0, tiles.length - 1), 1)[0];
+      setCell(grid, x, y, court.spread.terrain);
     }
   }
   return out;

@@ -361,6 +361,35 @@
     ]
   },
   {
+    "id": "spiderling",
+    "name": "Spiderling",
+    "family": "insects",
+    "hp": 3,
+    "damage": [
+      1,
+      2
+    ],
+    "armor": 0,
+    "light": "averse",
+    "behavior": "melee",
+    "material": "flesh",
+    "ignoresWebs": true,
+    "staysInHabitat": true,
+    "faction": "insects",
+    "sizeClass": "tiny",
+    "stances": {
+      "mimic": "ignores"
+    },
+    "senses": {
+      "sight": 4,
+      "vibration": 8
+    },
+    "movement": [
+      "walk"
+    ],
+    "_note": "Boss Plan (Brood Mother): hatches from her egg sacs, 1 every 4 turns once you enter her lair; also in spider lairs on floors 2-3 on her days. 3 HP, 1-2 from the plan; the rest copies the Giant Spider without its web shot."
+  },
+  {
     "id": "bear",
     "name": "Bear",
     "family": "animals",

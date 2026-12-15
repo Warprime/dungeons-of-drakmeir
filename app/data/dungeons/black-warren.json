@@ -18,6 +18,7 @@
     "goblin-torchbearer",
     "goblin-slinger",
     "giant-spider",
+    "spiderling",
     "bear"
   ],
   "wanderingMonstrosities": [
@@ -52,8 +53,7 @@
         },
         {
           "id": "brood-mother",
-          "weight": 0,
-          "_note": "Phase 3: weight 4."
+          "weight": 4
         },
         {
           "id": "goblin-necromancer",

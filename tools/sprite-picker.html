@@ -403,17 +403,20 @@ function renderLibrary() {
   const box = $('#library'); box.replaceChildren();
   const groups = new Map();
   let hiddenCount = 0;
+  // Which looks use each image (to spot one picture used twice).
+  const users = new Map();
+  for (const lk of [...baseIds(), ...heroKeys(), ...specials]) { const im = ownImage(lk); if (im) users.set(im, [...(users.get(im) ?? []), lk]); }
   for (const e of library) {
     if (only && /loot/.test(e.group)) continue;
+    // The old pictures named by game id (art/sprites/monsters, heroes) only while a look still uses
+    // one: once that creature has a picture picked from the library, its old one is out of the game.
+    if (e.group.startsWith('game') && !users.has(e.image)) continue;
     if (q && !e.image.includes(q)) continue;
     if (e.hidden) { hiddenCount += 1; if (!showHidden) continue; }
     const key = e.group;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(e);
   }
-  // Which looks use each image (to spot one picture used twice).
-  const users = new Map();
-  for (const lk of [...baseIds(), ...heroKeys(), ...specials]) { const im = ownImage(lk); if (im) users.set(im, [...(users.get(im) ?? []), lk]); }
   for (const [group, list] of [...groups].sort(([a], [b]) => (a.startsWith('game') ? -1 : b.startsWith('game') ? 1 : a.localeCompare(b)))) {
     const sec = el('div', 'group');
     sec.append(el('h3', null, `${group === 'game/monsters' || group === 'game/heroes' ? 'In the game now: ' : 'Library: '}${group.split('/')[1]} (${list.length})`));

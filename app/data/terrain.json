@@ -154,6 +154,17 @@
     "light": "campfire",
     "_note": "Centre of a goblin camp."
   },
+  "egg-sac": {
+    "name": "Egg sac",
+    "blocksMove": true,
+    "blocksSight": false,
+    "material": "web",
+    "burnsTo": "scorched-floor",
+    "hp": 4,
+    "brokenTo": "web",
+    "brokenLine": "sacBroken",
+    "_note": "The Brood Mother's eggs (bosses.json hatch). Hit it to break it (hp), or burn it: either way nothing hatches from it. Starting numbers (Claude)."
+  },
   "nest": {
     "name": "Nest of bones and junk",
     "blocksMove": false,
