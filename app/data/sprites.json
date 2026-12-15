@@ -4,7 +4,7 @@
   "memoryDarkness": 0.78,
   "sheets": {
     "actors": {
-      "file": "assets/sprites/actors.png?h=79142a2a26",
+      "file": "assets/sprites/actors.png?h=0f3d97befe",
       "cell": 96,
       "spacing": 0
     },
@@ -115,8 +115,8 @@
       "sheet": "actors",
       "col": 5,
       "row": 1,
-      "feet": 0.99,
-      "mid": 0.547
+      "feet": 0.969,
+      "mid": 0.505
     },
     "goblin-slinger": {
       "sheet": "actors",
@@ -216,31 +216,150 @@
       "feet": 0.99,
       "mid": 0.557
     },
-    "rat": {
+    "player.heavy": {
       "sheet": "actors",
       "col": 4,
       "row": 3,
+      "feet": 0.99,
+      "mid": 0.568
+    },
+    "player.heavy-axe": {
+      "sheet": "actors",
+      "col": 5,
+      "row": 3,
+      "feet": 0.99,
+      "mid": 0.516
+    },
+    "player.heavy-bow": {
+      "sheet": "actors",
+      "col": 6,
+      "row": 3,
+      "feet": 0.99,
+      "mid": 0.505
+    },
+    "player.heavy-mace": {
+      "sheet": "actors",
+      "col": 7,
+      "row": 3,
+      "feet": 0.99,
+      "mid": 0.453
+    },
+    "player.heavy-spear": {
+      "sheet": "actors",
+      "col": 0,
+      "row": 4,
+      "feet": 0.99,
+      "mid": 0.505
+    },
+    "player.heavy-sword": {
+      "sheet": "actors",
+      "col": 1,
+      "row": 4,
+      "feet": 0.99,
+      "mid": 0.557
+    },
+    "player.light": {
+      "sheet": "actors",
+      "col": 2,
+      "row": 4,
+      "feet": 0.958,
+      "mid": 0.526
+    },
+    "player.light-axe": {
+      "sheet": "actors",
+      "col": 3,
+      "row": 4,
+      "feet": 0.969,
+      "mid": 0.474
+    },
+    "player.light-bow": {
+      "sheet": "actors",
+      "col": 4,
+      "row": 4,
+      "feet": 0.969,
+      "mid": 0.474
+    },
+    "player.light-mace": {
+      "sheet": "actors",
+      "col": 5,
+      "row": 4,
+      "feet": 0.969,
+      "mid": 0.516
+    },
+    "player.light-spear": {
+      "sheet": "actors",
+      "col": 6,
+      "row": 4,
+      "feet": 0.958,
+      "mid": 0.516
+    },
+    "player.light-sword": {
+      "sheet": "actors",
+      "col": 7,
+      "row": 4,
+      "feet": 0.969,
+      "mid": 0.526
+    },
+    "player.medium": {
+      "sheet": "actors",
+      "col": 0,
+      "row": 5,
+      "feet": 0.958,
+      "mid": 0.484
+    },
+    "player.medium-bow": {
+      "sheet": "actors",
+      "col": 1,
+      "row": 5,
+      "feet": 0.969,
+      "mid": 0.547
+    },
+    "player.medium-mace": {
+      "sheet": "actors",
+      "col": 2,
+      "row": 5,
+      "feet": 0.969,
+      "mid": 0.495
+    },
+    "player.medium-spear": {
+      "sheet": "actors",
+      "col": 3,
+      "row": 5,
+      "feet": 1.0,
+      "mid": 0.484
+    },
+    "player.medium-sword": {
+      "sheet": "actors",
+      "col": 4,
+      "row": 5,
+      "feet": 1.0,
+      "mid": 0.464
+    },
+    "rat": {
+      "sheet": "actors",
+      "col": 5,
+      "row": 5,
       "feet": 0.844,
       "mid": 0.484
     },
     "rat-king": {
       "sheet": "actors",
-      "col": 5,
-      "row": 3,
+      "col": 6,
+      "row": 5,
       "feet": 0.99,
       "mid": 0.536
     },
     "rat-king.risen": {
       "sheet": "actors",
-      "col": 6,
-      "row": 3,
+      "col": 7,
+      "row": 5,
       "feet": 0.99,
       "mid": 0.536
     },
     "troll": {
       "sheet": "actors",
-      "col": 7,
-      "row": 3,
+      "col": 0,
+      "row": 6,
       "feet": 0.99,
       "mid": 0.526
     }
@@ -402,7 +521,7 @@
     "_note": "Eric 2026-12-14 (mockup panel 3): creatures and the hero drawn 1.4x the tile, standing up out of their square with a soft shadow. A 1px outline was tried and left out. feetAt: where the bottom of the image (the feet) lands, as a fraction of the tile's height from its top (1 = bottom edge); the body rises into the row above. Shadow width/height in tiles; aboveFeet = how far the shadow's center sits above the feet, in tiles. Feet in the middle of the square: 2026-12-14 (v0.18.5)."
   },
   "heroLooks": {
-    "_note": "The hero's look follows its gear (Eric 2026-12-14): 'player.<armor>-<weapon>' (player.heavy-mace), else 'player.<armor>' (player.heavy), else 'player'. armor: body armor id -> weight ('none' = no body armor). weapons: a melee weapon's family or a ranged weapon's id -> look (dagger looks like a sword; crossbow and sling like a bow); empty hands use the armor-only look. Shields and helmets don't change the look. Pictures are picked in tools/sprite-picker.html.",
+    "_note": "The hero's look follows its gear (Eric 2026-12-14): 'player.<armor>-<weapon>' (player.heavy-mace), else the weapon's weaponFallback look (a dagger without its own picture uses the sword's: player.heavy-sword), else 'player.<armor>' (player.heavy), else 'player'. armor: body armor id -> weight ('none' = no body armor). weapons: a melee weapon's family or a ranged weapon's id -> look (crossbow and sling look like a bow); empty hands use the armor-only look. Shields and helmets don't change the look. Pictures are picked in tools/sprite-picker.html.",
     "armorLabels": {
       "light": "Light armor",
       "medium": "Medium armor",
@@ -410,6 +529,7 @@
     },
     "weaponLabels": {
       "sword": "Sword",
+      "dagger": "Dagger",
       "spear": "Spear",
       "bow": "Bow",
       "axe": "Axe",
@@ -426,13 +546,16 @@
     },
     "weapons": {
       "sword": "sword",
-      "dagger": "sword",
+      "dagger": "dagger",
       "spear": "spear",
       "axe": "axe",
       "blunt": "mace",
       "bow": "bow",
       "crossbow": "bow",
       "sling": "bow"
+    },
+    "weaponFallback": {
+      "dagger": "sword"
     }
   },
   "dualWalls": {
@@ -719,7 +842,7 @@
       "shift": 0.09
     },
     "goblin": {
-      "size": 0.8
+      "size": 0.55
     },
     "goblin-slinger": {
       "size": 0.8,
@@ -741,6 +864,17 @@
     },
     "ogre.boss": {
       "size": 1.35
+    },
+    "player.heavy-axe": {
+      "size": 1.05
+    },
+    "player.heavy-mace": {
+      "size": 1.15
+    },
+    "player.light": {
+      "shift": 0.06,
+      "shadowLift": -0.01,
+      "shadow": 1.1
     },
     "rat": {
       "size": 0.45

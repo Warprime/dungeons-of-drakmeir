@@ -170,11 +170,14 @@ function heroLabel(look) {
   return `Hero · ${hl.armorLabels?.[a] ?? a}${w ? ' + ' + (hl.weaponLabels?.[w] ?? w) : ''}`;
 }
 // What a look falls back to when it has no picture of its own: player.heavy-mace -> player.heavy ->
-// player; goblin.shaman -> goblin.
+// player (player.heavy-dagger -> player.heavy-sword first); goblin.shaman -> goblin.
 function fallbackOf(look) {
   if (!look.includes('.')) return null;
   const rest = look.slice(look.indexOf('.') + 1);
-  if (baseOf(look) === 'player' && rest.includes('-')) return `player.${rest.split('-')[0]}`;
+  if (baseOf(look) === 'player' && rest.includes('-')) {
+    const [a, w] = rest.split('-'); const stand = spriteData.heroLooks?.weaponFallback?.[w];
+    return stand ? `player.${a}-${stand}` : `player.${a}`; // a dagger look falls back to the sword's
+  }
   return baseOf(look);
 }
 function lookLabel(look) {

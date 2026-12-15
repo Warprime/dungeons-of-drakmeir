@@ -106,8 +106,8 @@ export function createSprites(spriteData, onLoad) {
       if (promo?.tier && has(`${type}.${promo.tier}`)) return `${type}.${promo.tier}`;
       return type;
     },
-    // The hero's look from its gear (sprites.json heroLooks): 'player.heavy-mace', else 'player.heavy',
-    // else 'player'. gear = { armor: body armor id or null, weapon: melee family or ranged id or null }.
+    // The hero's look from its gear (sprites.json heroLooks): 'player.heavy-mace' (or its weaponFallback,
+    // dagger -> 'player.heavy-sword'), else 'player.heavy', else 'player'. gear = { armor: body armor id or null, weapon: melee family or ranged id or null }.
     heroLook(gear) {
       const hl = spriteData?.heroLooks;
       if (!hl) return 'player';
@@ -115,6 +115,8 @@ export function createSprites(spriteData, onLoad) {
       const armor = hl.armor?.[gear?.armor ?? 'none'];
       const weapon = gear?.weapon ? hl.weapons?.[gear.weapon] : null;
       if (armor && weapon && has(`player.${armor}-${weapon}`)) return `player.${armor}-${weapon}`;
+      const stand = weapon && hl.weaponFallback?.[weapon]; // a dagger without its own picture: the sword's
+      if (armor && stand && has(`player.${armor}-${stand}`)) return `player.${armor}-${stand}`;
       if (armor && has(`player.${armor}`)) return `player.${armor}`;
       return 'player';
     },
