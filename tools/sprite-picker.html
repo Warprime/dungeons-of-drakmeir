@@ -126,6 +126,8 @@ async function boot() {
   [monsters, promotions, spriteData, visuals, library] = await Promise.all([
     getJson('/app/data/monsters.json'), getJson('/app/data/promotions.json'), getJson('/app/data/sprites.json'),
     getJson('/app/data/visuals.json'), getJson('/dev/library.json')]);
+  // A server started before this version of the picker would lose the new settings on Save.
+  if (library.length && !('hidden' in library[0])) throw new Error('the picker\'s server is an older version');
   for (const e of library) byImage.set(e.image, e);
   const text = await fetch('/art/sprites/assign.txt', { cache: 'no-store' }).then((r) => (r.ok ? r.text() : ''));
   for (const line of text.split('\n')) {
@@ -431,7 +433,7 @@ window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault()
 
 boot().catch((e) => {
   document.body.textContent = 'Sprite Picker could not start: ' + e.message + '. Open it with sprite-picker.bat (or tools/serve.py). '
-    + 'If the game\'s server was already running from before the picker existed, close that window and start it again.';
+    + 'If a game or picker window from earlier is still open, close it and run sprite-picker.bat again (it starts a fresh server).';
 });
 </script>
 </body>
