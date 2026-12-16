@@ -2,10 +2,10 @@
 // ctx: { state, data, catalog, text, log, refreshStats, applyElement, killMonster, damagePlayer,
 //        monsterDef, eqConfig }
 
-import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.1';
-import { trace } from './projectiles.js?v=0.19.1';
-import { monsterAt } from './creatures.js?v=0.19.1';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.1';
+import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.2';
+import { trace } from './projectiles.js?v=0.19.2';
+import { monsterAt } from './creatures.js?v=0.19.2';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.2';
 
 const isUndead = (def) => def.family === 'undead';
 
@@ -214,7 +214,7 @@ export function assignAppearances(state, data, catalog, rng, text, format) {
   const unknown = data.consumables.filter((c) => !c.alwaysIdentified && !c.read).map((c) => c.id);
   unknown.forEach((id, i) => {
     const look = looks[i % looks.length];
-    state.appearances.set(id, { label: format(text.unknownPotion, { appearance: look.name }), color: look.color });
+    state.appearances.set(id, { label: format(text.unknownPotion, { appearance: look.name }), color: look.color, sprite: `potion.${look.name.toLowerCase()}` });
   });
   // Wands get common woods, staffs rare materials.
   const woods = data.config.identification.wandLooks;
@@ -222,16 +222,17 @@ export function assignAppearances(state, data, catalog, rng, text, format) {
     const pool = [...woods[kind]];
     for (let i = pool.length - 1; i > 0; i--) { const j = rng.int(0, i); [pool[i], pool[j]] = [pool[j], pool[i]]; }
     data.magic.items.filter((m) => m.kind === kind).forEach((m, i) => {
-      state.appearances.set(m.id, { label: format(text.unknownWand, { material: pool[i % pool.length], kind: text.wandKinds[kind] }) });
+      const material = pool[i % pool.length];
+      state.appearances.set(m.id, { label: format(text.unknownWand, { material, kind: text.wandKinds[kind] }), sprite: `${kind}.${material.toLowerCase()}` });
     });
   }
   // Rings and amulets get metals and stones (after the wands, so their looks stay the same).
   const j = data.jewelry;
   if (!j) return;
-  for (const [list, looks, label] of [[j.rings, data.config.identification.ringLooks, text.unknownRing], [j.amulets, data.config.identification.amuletLooks, text.unknownAmulet]]) {
+  for (const [list, looks, label, kind] of [[j.rings, data.config.identification.ringLooks, text.unknownRing, 'ring'], [j.amulets, data.config.identification.amuletLooks, text.unknownAmulet, 'amulet']]) {
     const pool = [...looks];
     for (let i = pool.length - 1; i > 0; i--) { const k = rng.int(0, i); [pool[i], pool[k]] = [pool[k], pool[i]]; }
-    list.forEach((r, i) => state.appearances.set(r.id, { label: format(label, { material: pool[i % pool.length] }) }));
+    list.forEach((r, i) => state.appearances.set(r.id, { label: format(label, { material: pool[i % pool.length] }), sprite: `${kind}.${pool[i % pool.length].toLowerCase()}` }));
   }
   state.curseNames = new Map(j.curses.list.map((c) => [c.id, c.name]));
   state.curseText = new Map(j.curses.list.map((c) => [c.id, c.description]));

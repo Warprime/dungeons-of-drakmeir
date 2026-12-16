@@ -45,3 +45,9 @@
 - Chests: `art/sprites/terrain/chest-<type>.png` (crate, small, rusted, wooden, copper, iron, silver, gold, dragon). Types and odds: `app/data/treasure.json`.
 - A Mimic wakes as `mimic.<chest>` (assign.txt), e.g. `mimic.iron`; the packer knows these names from treasure.json.
 
+## Loot (v0.19.2)
+- Items: `art/sprites/items/<item id>.png`, cut from Eric's `loot` sheets (4×4 of 64px): every weapon and armor piece, healing potion, scrolls, Oil Flask, keys.
+- Unidentified magic items show their **appearance**, not their id: `potion.<color>` (murky, bubbling, amber, violet, silvery, crimson), `wand.<wood>` and `staff.<material>`, `ring.<material>`, `amulet.<material>` (the names in `config.json` `identification`). The renderer draws the appearance picture, else the item id's, else the glyph.
+- Still a glyph: bow, torches, lanterns, ammo.
+- Bones (from `bones_02.png`): `terrain/bone-pile_01..06` (new terrain `bone-pile`, walk over; 6–9 round the Necromancer's pit, `bosses.json` `lair.decor`) and `terrain/nest_01..03` for rat nests. Both are in `dualWalls.inFront`.
+

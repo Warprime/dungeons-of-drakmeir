@@ -1,12 +1,12 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.1';
-import { getSettings } from '../core/settings.js?v=0.19.1';
-import { getCell, key } from '../game/grid.js?v=0.19.1';
-import { createSprites } from './sprites.js?v=0.19.1';
-import { createWalls } from './walls.js?v=0.19.1';
-import { createHeard } from './heard.js?v=0.19.1';
+import { EventBus } from '../core/event-bus.js?v=0.19.2';
+import { getSettings } from '../core/settings.js?v=0.19.2';
+import { getCell, key } from '../game/grid.js?v=0.19.2';
+import { createSprites } from './sprites.js?v=0.19.2';
+import { createWalls } from './walls.js?v=0.19.2';
+import { createHeard } from './heard.js?v=0.19.2';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0) {
@@ -616,6 +616,16 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     return true;
   }
   const goldSprite = (g) => (spritesOn() && g.gold ? sprites.item(`gold-${g.look ?? 'pile'}`) : null);
+  // An item's picture: gold by its pile, potions, wands, staffs, rings and amulets by their look (the
+  // same all run, known or not, so a picture never tells you what it is: potion.crimson, wand.oak), the
+  // rest by id. null: draw the glyph.
+  const itemSprite = (g) => {
+    if (!spritesOn()) return null;
+    if (g.gold) return goldSprite(g);
+    if (!g.item) return null;
+    const look = state.appearances?.get(g.item.id)?.sprite;
+    return (look && sprites.item(look)) || sprites.item(g.item.id);
+  };
   const mimicChestSprite = (m) => (spritesOn() && m.chestLook ? sprites.terrain(`chest-${m.chestLook}`, m.x, m.y) : null);
 
   function drawItems() {
@@ -639,7 +649,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       let look = g.gold ? visuals.items.gold : g.ammo ? visuals.items.ammo : visuals.items[itemKind(g.item)] ?? visuals.items.weapon;
       // Magical items (wands, staffs, rings, amulets, enchanted gear) are blue on the floor.
       if (g.item && isMagic(g.item)) look = { ...look, color: visuals.items.magicColor };
-      if ((state.visible.has(k) || state.memory.has(k)) && drawFlat(goldSprite(g), g.x, g.y, state.visible.has(k))) continue;
+      if ((state.visible.has(k) || state.memory.has(k)) && drawFlat(itemSprite(g), g.x, g.y, state.visible.has(k))) continue;
       if (state.visible.has(k)) drawLit(look, g.x, g.y);
       else if (state.memory.has(k)) drawGlyph(look.glyph, look.color, camera.originX + g.x * tile, camera.originY + g.y * tile, visuals.items.memoryAlpha);
     }

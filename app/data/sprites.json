@@ -9,12 +9,12 @@
       "spacing": 0
     },
     "items": {
-      "file": "assets/sprites/items.png?h=db33c2ce2f",
+      "file": "assets/sprites/items.png?h=557427aa69",
       "cell": 64,
       "spacing": 0
     },
     "terrain": {
-      "file": "assets/sprites/terrain.png?h=0594874306",
+      "file": "assets/sprites/terrain.png?h=f964f06b78",
       "cell": 64,
       "spacing": 0
     },
@@ -853,21 +853,17 @@
         "row": 1
       }
     ],
-    "brazier": [
+    "bone-pile": [
       {
         "sheet": "terrain",
         "col": 2,
         "row": 1
-      }
-    ],
-    "cage": [
+      },
       {
         "sheet": "terrain",
         "col": 3,
         "row": 1
-      }
-    ],
-    "campfire": [
+      },
       {
         "sheet": "terrain",
         "col": 4,
@@ -877,104 +873,108 @@
         "sheet": "terrain",
         "col": 5,
         "row": 1
-      }
-    ],
-    "chest-copper": [
+      },
       {
         "sheet": "terrain",
         "col": 6,
         "row": 1
-      }
-    ],
-    "chest-crate": [
+      },
       {
         "sheet": "terrain",
         "col": 7,
         "row": 1
       }
     ],
-    "chest-dragon": [
+    "brazier": [
       {
         "sheet": "terrain",
         "col": 0,
+        "row": 2
+      }
+    ],
+    "cage": [
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 2
+      }
+    ],
+    "campfire": [
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 2
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 2
+      }
+    ],
+    "chest-copper": [
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 2
+      }
+    ],
+    "chest-crate": [
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 2
+      }
+    ],
+    "chest-dragon": [
+      {
+        "sheet": "terrain",
+        "col": 6,
         "row": 2
       }
     ],
     "chest-gold": [
       {
         "sheet": "terrain",
-        "col": 1,
+        "col": 7,
         "row": 2
       }
     ],
     "chest-iron": [
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 2
+        "col": 0,
+        "row": 3
       }
     ],
     "chest-rusted": [
       {
         "sheet": "terrain",
-        "col": 3,
-        "row": 2
+        "col": 1,
+        "row": 3
       }
     ],
     "chest-silver": [
-      {
-        "sheet": "terrain",
-        "col": 4,
-        "row": 2
-      }
-    ],
-    "chest-small": [
-      {
-        "sheet": "terrain",
-        "col": 5,
-        "row": 2
-      }
-    ],
-    "chest-wooden": [
-      {
-        "sheet": "terrain",
-        "col": 6,
-        "row": 2
-      }
-    ],
-    "crate": [
-      {
-        "sheet": "terrain",
-        "col": 7,
-        "row": 2
-      },
-      {
-        "sheet": "terrain",
-        "col": 0,
-        "row": 3
-      },
-      {
-        "sheet": "terrain",
-        "col": 1,
-        "row": 3
-      },
       {
         "sheet": "terrain",
         "col": 2,
         "row": 3
       }
     ],
-    "floor": [
+    "chest-small": [
       {
         "sheet": "terrain",
         "col": 3,
         "row": 3
-      },
+      }
+    ],
+    "chest-wooden": [
       {
         "sheet": "terrain",
         "col": 4,
         "row": 3
-      },
+      }
+    ],
+    "crate": [
       {
         "sheet": "terrain",
         "col": 5,
@@ -989,64 +989,62 @@
         "sheet": "terrain",
         "col": 7,
         "row": 3
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 4
+      }
+    ],
+    "floor": [
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 4
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 4
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 4
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 4
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 4
       }
     ],
     "glowing-fungus": [
       {
         "sheet": "terrain",
-        "col": 0,
+        "col": 6,
         "row": 4
       }
     ],
     "junk-pile": [
       {
         "sheet": "terrain",
-        "col": 1,
+        "col": 7,
         "row": 4
       }
     ],
     "lean-to": [
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 4
-      }
-    ],
-    "oil": [
-      {
-        "sheet": "terrain",
-        "col": 3,
-        "row": 4
-      }
-    ],
-    "plunder-pile": [
-      {
-        "sheet": "terrain",
-        "col": 4,
-        "row": 4
-      }
-    ],
-    "wall": [
-      {
-        "sheet": "terrain",
-        "col": 5,
-        "row": 4
-      },
-      {
-        "sheet": "terrain",
-        "col": 6,
-        "row": 4
-      },
-      {
-        "sheet": "terrain",
-        "col": 7,
-        "row": 4
-      },
-      {
-        "sheet": "terrain",
         "col": 0,
         "row": 5
-      },
+      }
+    ],
+    "nest": [
       {
         "sheet": "terrain",
         "col": 1,
@@ -1061,35 +1059,86 @@
         "sheet": "terrain",
         "col": 3,
         "row": 5
-      },
+      }
+    ],
+    "oil": [
       {
         "sheet": "terrain",
         "col": 4,
         "row": 5
-      },
+      }
+    ],
+    "plunder-pile": [
       {
         "sheet": "terrain",
         "col": 5,
         "row": 5
-      },
+      }
+    ],
+    "wall": [
       {
         "sheet": "terrain",
         "col": 6,
         "row": 5
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 5
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 6
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 6
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 6
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 6
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 6
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 6
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 6
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 6
       }
     ],
     "water-foot": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 5
+        "col": 0,
+        "row": 7
       }
     ],
     "wet-floor": [
       {
         "sheet": "terrain",
-        "col": 0,
-        "row": 6
+        "col": 1,
+        "row": 7
       }
     ]
   },
@@ -1102,40 +1151,360 @@
   "_enabledNote": "true: the ☰ menu offers Display: ASCII / Sprites (default ASCII, config.settings), and the art ships but only downloads when a player picks Sprites. false: no option, art left out of the zip.",
   "_bannerNote": "Goblin camp banners from Eric's monster_camp_01/02 sheets (goblin face, crossed knives, crossed axes, skull and axe, red axe). Other tribes (gnolls: campA 3,0; ratmen: campA 0,1 / campB 3,2; lizardfolk: campA 3,2 / campB 3,3) get their own banner terrain when they arrive.",
   "items": {
-    "gold-coins": {
+    "amulet.amber": {
       "sheet": "items",
       "col": 0,
       "row": 0
     },
-    "gold-hoard": {
+    "amulet.crystal": {
       "sheet": "items",
       "col": 1,
       "row": 0
     },
-    "gold-large-sack": {
+    "amulet.diamond": {
       "sheet": "items",
       "col": 2,
       "row": 0
     },
-    "gold-open-chest": {
+    "amulet.emerald": {
       "sheet": "items",
       "col": 3,
       "row": 0
     },
-    "gold-pile": {
+    "amulet.ruby": {
       "sheet": "items",
       "col": 4,
       "row": 0
     },
-    "gold-sack": {
+    "amulet.sapphire": {
       "sheet": "items",
       "col": 5,
       "row": 0
     },
-    "gold-sacks": {
+    "amulet.signet": {
       "sheet": "items",
       "col": 6,
       "row": 0
+    },
+    "amulet.skull": {
+      "sheet": "items",
+      "col": 7,
+      "row": 0
+    },
+    "battle-axe": {
+      "sheet": "items",
+      "col": 0,
+      "row": 1
+    },
+    "breastplate": {
+      "sheet": "items",
+      "col": 1,
+      "row": 1
+    },
+    "chain": {
+      "sheet": "items",
+      "col": 2,
+      "row": 1
+    },
+    "cloth-padding": {
+      "sheet": "items",
+      "col": 3,
+      "row": 1
+    },
+    "crossbow": {
+      "sheet": "items",
+      "col": 4,
+      "row": 1
+    },
+    "dagger": {
+      "sheet": "items",
+      "col": 5,
+      "row": 1
+    },
+    "full-plate": {
+      "sheet": "items",
+      "col": 6,
+      "row": 1
+    },
+    "gold-coins": {
+      "sheet": "items",
+      "col": 7,
+      "row": 1
+    },
+    "gold-hoard": {
+      "sheet": "items",
+      "col": 0,
+      "row": 2
+    },
+    "gold-key": {
+      "sheet": "items",
+      "col": 1,
+      "row": 2
+    },
+    "gold-large-sack": {
+      "sheet": "items",
+      "col": 2,
+      "row": 2
+    },
+    "gold-open-chest": {
+      "sheet": "items",
+      "col": 3,
+      "row": 2
+    },
+    "gold-pile": {
+      "sheet": "items",
+      "col": 4,
+      "row": 2
+    },
+    "gold-sack": {
+      "sheet": "items",
+      "col": 5,
+      "row": 2
+    },
+    "gold-sacks": {
+      "sheet": "items",
+      "col": 6,
+      "row": 2
+    },
+    "greatsword": {
+      "sheet": "items",
+      "col": 7,
+      "row": 2
+    },
+    "half-plate": {
+      "sheet": "items",
+      "col": 0,
+      "row": 3
+    },
+    "hand-axe": {
+      "sheet": "items",
+      "col": 1,
+      "row": 3
+    },
+    "iron-greaves": {
+      "sheet": "items",
+      "col": 2,
+      "row": 3
+    },
+    "iron-helm": {
+      "sheet": "items",
+      "col": 3,
+      "row": 3
+    },
+    "key": {
+      "sheet": "items",
+      "col": 4,
+      "row": 3
+    },
+    "leather": {
+      "sheet": "items",
+      "col": 5,
+      "row": 3
+    },
+    "leather-boots": {
+      "sheet": "items",
+      "col": 6,
+      "row": 3
+    },
+    "leather-cap": {
+      "sheet": "items",
+      "col": 7,
+      "row": 3
+    },
+    "longsword": {
+      "sheet": "items",
+      "col": 0,
+      "row": 4
+    },
+    "mace": {
+      "sheet": "items",
+      "col": 1,
+      "row": 4
+    },
+    "oil-flask": {
+      "sheet": "items",
+      "col": 2,
+      "row": 4
+    },
+    "pike": {
+      "sheet": "items",
+      "col": 3,
+      "row": 4
+    },
+    "potion-healing": {
+      "sheet": "items",
+      "col": 4,
+      "row": 4
+    },
+    "potion.amber": {
+      "sheet": "items",
+      "col": 5,
+      "row": 4
+    },
+    "potion.bubbling": {
+      "sheet": "items",
+      "col": 6,
+      "row": 4
+    },
+    "potion.crimson": {
+      "sheet": "items",
+      "col": 7,
+      "row": 4
+    },
+    "potion.murky": {
+      "sheet": "items",
+      "col": 0,
+      "row": 5
+    },
+    "potion.silvery": {
+      "sheet": "items",
+      "col": 1,
+      "row": 5
+    },
+    "potion.violet": {
+      "sheet": "items",
+      "col": 2,
+      "row": 5
+    },
+    "ring.bone": {
+      "sheet": "items",
+      "col": 3,
+      "row": 5
+    },
+    "ring.bronze": {
+      "sheet": "items",
+      "col": 4,
+      "row": 5
+    },
+    "ring.copper": {
+      "sheet": "items",
+      "col": 5,
+      "row": 5
+    },
+    "ring.gold": {
+      "sheet": "items",
+      "col": 6,
+      "row": 5
+    },
+    "ring.iron": {
+      "sheet": "items",
+      "col": 7,
+      "row": 5
+    },
+    "ring.ivory": {
+      "sheet": "items",
+      "col": 0,
+      "row": 6
+    },
+    "ring.jade": {
+      "sheet": "items",
+      "col": 1,
+      "row": 6
+    },
+    "ring.obsidian": {
+      "sheet": "items",
+      "col": 2,
+      "row": 6
+    },
+    "ring.platinum": {
+      "sheet": "items",
+      "col": 3,
+      "row": 6
+    },
+    "ring.silver": {
+      "sheet": "items",
+      "col": 4,
+      "row": 6
+    },
+    "ring.wood": {
+      "sheet": "items",
+      "col": 5,
+      "row": 6
+    },
+    "scroll-identify": {
+      "sheet": "items",
+      "col": 6,
+      "row": 6
+    },
+    "scroll-upgrade": {
+      "sheet": "items",
+      "col": 7,
+      "row": 6
+    },
+    "shield": {
+      "sheet": "items",
+      "col": 0,
+      "row": 7
+    },
+    "short-sword": {
+      "sheet": "items",
+      "col": 1,
+      "row": 7
+    },
+    "sling": {
+      "sheet": "items",
+      "col": 2,
+      "row": 7
+    },
+    "spear": {
+      "sheet": "items",
+      "col": 3,
+      "row": 7
+    },
+    "staff.bone": {
+      "sheet": "items",
+      "col": 4,
+      "row": 7
+    },
+    "staff.crystal": {
+      "sheet": "items",
+      "col": 5,
+      "row": 7
+    },
+    "staff.ironwood": {
+      "sheet": "items",
+      "col": 6,
+      "row": 7
+    },
+    "staff.obsidian": {
+      "sheet": "items",
+      "col": 7,
+      "row": 7
+    },
+    "staff.rosewood": {
+      "sheet": "items",
+      "col": 0,
+      "row": 8
+    },
+    "wand.ash": {
+      "sheet": "items",
+      "col": 1,
+      "row": 8
+    },
+    "wand.birch": {
+      "sheet": "items",
+      "col": 2,
+      "row": 8
+    },
+    "wand.oak": {
+      "sheet": "items",
+      "col": 3,
+      "row": 8
+    },
+    "wand.pine": {
+      "sheet": "items",
+      "col": 4,
+      "row": 8
+    },
+    "wand.willow": {
+      "sheet": "items",
+      "col": 5,
+      "row": 8
+    },
+    "warhammer": {
+      "sheet": "items",
+      "col": 6,
+      "row": 8
     }
   },
   "actorLook": {
@@ -1202,7 +1571,9 @@
       "plunder-pile",
       "lean-to",
       "cage",
-      "chest"
+      "chest",
+      "nest",
+      "bone-pile"
     ],
     "_inFrontNote": "Terrain with its own sprite that stands on the floor: a floor sprite is drawn under it, and with dual-grid walls it is drawn in front of the wall rims instead of under them. Terrain drawn as a glyph on the floor (chests, stairs, webs) always is.",
     "_note": "Dual-grid walls (Eric's cave_walls_03, 2026-12-14): in Sprites mode, squares whose terrain is in 'rock' are drawn with the pieces sheet art/sprites/walls/cave.png instead of one image per square; the map's edge counts as rock. tools/pack_sprites.py writes sheet/tops/bottoms/solid; 'rock' is set here by hand.",

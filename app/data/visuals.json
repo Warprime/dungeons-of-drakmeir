@@ -160,6 +160,12 @@
       "memoryColor": "#38332a",
       "_note": "Bone-and-junk pile (not %, which is oil)."
     },
+    "bone-pile": {
+      "glyph": "¸",
+      "color": "#d8ccb0",
+      "memoryColor": "#38332a",
+      "_note": "Pile of bones (the Necromancer's pit)."
+    },
     "banner": {
       "glyph": "¶",
       "color": "#d0503c",

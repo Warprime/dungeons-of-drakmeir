@@ -236,6 +236,13 @@
     "burnsTo": "scorched-floor",
     "_note": "Rat nest. Burns."
   },
+  "bone-pile": {
+    "name": "Pile of bones",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "bone",
+    "_note": "Floor clutter you can walk over (Eric's bones_02): the Necromancer's bone pit (bosses.json lair.decor)."
+  },
   "banner": {
     "name": "Camp banner",
     "blocksMove": false,

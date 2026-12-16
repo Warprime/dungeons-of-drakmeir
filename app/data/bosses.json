@@ -604,6 +604,16 @@
           ]
         ],
         "_startRisenNote": "Eric 2026-12-15: bodies nearest him rise as you enter, by the run's length [floors, risen]: 2 on a 3-floor run, 3 on 5, 4 on 8 (the last row the run reaches).",
+        "decor": [
+          {
+            "terrain": "bone-pile",
+            "count": [
+              6,
+              9
+            ]
+          }
+        ],
+        "_decorNote": "Eric 2026-12-15: bone piles from his bones_02 sheet (6 looks) scattered over the pit; walk over them. Count is Claude's.",
         "_note": "A bone pit: 6-8 bodies of common dungeon monsters (Eric: no trolls or ogres). Braziers and oil so the bodies can be burned (burned bodies can't be raised; Claude's starting setup)."
       },
       "lairText": "Bones crunch underfoot. The air is cold and smells of the grave, and somewhere ahead a voice is chanting.",

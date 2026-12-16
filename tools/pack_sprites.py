@@ -82,9 +82,16 @@ def game_names():
     names["terrain"] |= {f"chest-{t['id']}" for t in treasure["chests"]["types"]}
     mimics = [m["id"] for m in load_json("monsters.json") if m.get("disguise")]
     names["actors"] |= {f"{m}.{t['mimic']}" for m in mimics for t in treasure["chests"]["types"] if t.get("mimic")}
+    # Unknown potions, wands, staffs, rings and amulets are drawn by their look (config.identification), never
+    # by what they are: potion.crimson, wand.oak, staff.bone, ring.gold, amulet.skull (consumables.js appearances).
+    ident = load_json("config.json")["identification"]
+    names["items"] |= {f"potion.{a['name'].lower()}" for a in ident["appearances"]}
+    names["items"] |= {f"{kind}.{m.lower()}" for kind, mats in ident["wandLooks"].items() if isinstance(mats, list) for m in mats}
+    names["items"] |= {f"ring.{m.lower()}" for m in ident["ringLooks"]} | {f"amulet.{m.lower()}" for m in ident["amuletLooks"]}
+    names["items"] |= {m["id"] for m in load_json("magic.json")["items"]}
     for f in ("weapons.json", "armor.json", "consumables.json", "jewelry.json", "light-sources.json"):
         d = load_json(f)
-        entries = d if isinstance(d, list) else [v for v in d.values() if isinstance(v, dict)]
+        entries = d if isinstance(d, list) else [v for v in d.values() if isinstance(v, dict)] + [e for v in d.values() if isinstance(v, list) for e in v]
         for e in entries:
             if isinstance(e, dict) and "id" in e: names["items"].add(e["id"])
             elif isinstance(e, dict):
