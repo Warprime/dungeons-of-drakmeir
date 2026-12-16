@@ -115,6 +115,15 @@ export function createSprites(spriteData, onLoad) {
       if (promo?.tier && has(`${type}.${promo.tier}`)) return `${type}.${promo.tier}`;
       return type;
     },
+    // A plain look with several pictures (sprites.json actorVariants: the Blob's cells): the one this
+    // creature keeps, picked from its id so it never changes while you watch.
+    variantFor(look, id) {
+      const list = spriteData?.actorVariants?.[look]?.filter((k) => spriteData.actors?.[k]);
+      if (!list?.length) return look;
+      let h = 0;
+      for (const ch of String(id)) h = (Math.imul(h, 31) + ch.charCodeAt(0)) | 0;
+      return pickVariant(list, h, 0x5bd1e995);
+    },
     // The hero's look from its gear (sprites.json heroLooks): 'player.heavy-mace' (or its weaponFallback,
     // dagger -> 'player.heavy-sword'), else 'player.heavy', else 'player'. gear = { armor: body armor id or null, weapon: melee family or ranged id or null }.
     heroLook(gear) {

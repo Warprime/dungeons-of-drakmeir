@@ -147,12 +147,36 @@
       "memoryColor": "#4a3220",
       "_note": "Ж: crossed logs. Not & (chests use it) or ¤ (traps)."
     },
-    "crate": { "glyph": "■", "color": "#a87a4a", "memoryColor": "#3a2c1e" },
-    "barrel": { "glyph": "●", "color": "#9a6a3a", "memoryColor": "#36281a" },
-    "junk-pile": { "glyph": "∴", "color": "#b0a080", "memoryColor": "#38332a" },
-    "plunder-pile": { "glyph": "∵", "color": "#b89860", "memoryColor": "#3a3222" },
-    "lean-to": { "glyph": "Λ", "color": "#a88a5a", "memoryColor": "#38301e" },
-    "cage": { "glyph": "╫", "color": "#a07a4a", "memoryColor": "#36281a" },
+    "crate": {
+      "glyph": "■",
+      "color": "#a87a4a",
+      "memoryColor": "#3a2c1e"
+    },
+    "barrel": {
+      "glyph": "●",
+      "color": "#9a6a3a",
+      "memoryColor": "#36281a"
+    },
+    "junk-pile": {
+      "glyph": "∴",
+      "color": "#b0a080",
+      "memoryColor": "#38332a"
+    },
+    "plunder-pile": {
+      "glyph": "∵",
+      "color": "#b89860",
+      "memoryColor": "#3a3222"
+    },
+    "lean-to": {
+      "glyph": "Λ",
+      "color": "#a88a5a",
+      "memoryColor": "#38301e"
+    },
+    "cage": {
+      "glyph": "╫",
+      "color": "#a07a4a",
+      "memoryColor": "#36281a"
+    },
     "egg-sac": {
       "glyph": "0",
       "color": "#e8e0c0",
@@ -274,15 +298,20 @@
     },
     "blob": {
       "glyph": "O",
-      "color": "#8fe04a"
+      "color": "#e0b030"
     },
     "ooze-cell": {
       "glyph": "~",
-      "color": "#6fc03a",
-      "overlay": true,
-      "alpha": 0.55,
-      "inset": 0.02,
-      "_note": "The Blob's cells are drawn as a green wash over the square (no glyph), so the loot it swallowed shows through."
+      "color": "#b8901e",
+      "rimColor": "#f2d45a",
+      "mass": true,
+      "massWith": [
+        "blob"
+      ],
+      "alpha": 0.6,
+      "edge": 0.12,
+      "rim": 0.22,
+      "_note": "The Blob's cells. Sprites mode (Eric 2026-12-15): each cell is its own slime picture (sprites.json actorVariants). ASCII mode: one soft amber mass (render/mass.js), see-through (alpha) so the loot it swallowed shows. edge: how soft its outer edge is; rim: how wide the lighter rimColor band inside the edge is (both in squares from the edge of its squares). It never spills past its own squares. massWith: creatures the mass also covers (its core)."
     },
     "mimic": {
       "glyph": "m",
@@ -404,8 +433,15 @@
     "_bumpNote": "Attacks and blocked moves lunge bumpDistance tiles toward the target and snap back."
   },
   "items": {
-    "key": { "glyph": "-", "color": "#d8b060", "_note": "A Key (treasure.json keys)." },
-    "gold-key": { "glyph": "-", "color": "#ffe060" },
+    "key": {
+      "glyph": "-",
+      "color": "#d8b060",
+      "_note": "A Key (treasure.json keys)."
+    },
+    "gold-key": {
+      "glyph": "-",
+      "color": "#ffe060"
+    },
     "weapon": {
       "glyph": "/",
       "color": "#d0d0dc",
@@ -609,17 +645,38 @@
   "heard": {
     "fadeMs": 1100,
     "trailAlpha": 0.45,
-    "feet": { "color": "#d8d0b8", "alpha": 0.8 },
-    "ripple": { "color": "#a8c8e8", "alpha": 0.8 },
+    "feet": {
+      "color": "#d8d0b8",
+      "alpha": 0.8
+    },
+    "ripple": {
+      "color": "#a8c8e8",
+      "alpha": 0.8
+    },
     "_note": "Something you hear moving out of sight: footprints pointing the way it went (a fainter pair where it came from), or rings for creatures with no feet and things in water. Fades over fadeMs."
   },
   "awareness": {
     "size": 0.34,
-    "asleep": { "text": "z", "color": "#c8d4ff" },
-    "unaware": { "text": "?", "color": "#e8e0a0" },
-    "alerted": { "text": "!", "color": "#ffa040" },
-    "spotted": { "text": "!!!", "color": "#ff5040" },
-    "sneak": { "text": "×{multiplier}", "color": "#ffcc33" },
+    "asleep": {
+      "text": "z",
+      "color": "#c8d4ff"
+    },
+    "unaware": {
+      "text": "?",
+      "color": "#e8e0a0"
+    },
+    "alerted": {
+      "text": "!",
+      "color": "#ffa040"
+    },
+    "spotted": {
+      "text": "!!!",
+      "color": "#ff5040"
+    },
+    "sneak": {
+      "text": "×{multiplier}",
+      "color": "#ffcc33"
+    },
     "_note": "Marks over a creature's head (Eric): z asleep, ? unaware, ! alerted (saw something, still off guard), !!! spotted (it knows where you are). With a dagger, a creature next to you that's off guard shows the sneak multiplier instead."
   }
 }

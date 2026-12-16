@@ -1,13 +1,14 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.6';
-import { getSettings } from '../core/settings.js?v=0.19.6';
-import { getCell, key } from '../game/grid.js?v=0.19.6';
-import { createSprites } from './sprites.js?v=0.19.6';
-import { createWalls } from './walls.js?v=0.19.6';
-import { createWater } from './water.js?v=0.19.6';
-import { createHeard } from './heard.js?v=0.19.6';
+import { EventBus } from '../core/event-bus.js?v=0.19.7';
+import { getSettings } from '../core/settings.js?v=0.19.7';
+import { getCell, key } from '../game/grid.js?v=0.19.7';
+import { createSprites } from './sprites.js?v=0.19.7';
+import { createWalls } from './walls.js?v=0.19.7';
+import { createWater } from './water.js?v=0.19.7';
+import { createMass } from './mass.js?v=0.19.7';
+import { createHeard } from './heard.js?v=0.19.7';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -21,6 +22,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   const wallsOn = () => spritesOn() && walls.ready(); // dual-grid rock (walls.js) instead of per-square wall sprites
   const water = createWater(spriteData, sprites, (cell) => terrainDefs[cell]?.waterDepth);
   const waterOn = () => spritesOn() && water.ready(); // water squares: floor with a water picture over it (water.js)
+  const mass = createMass(); // the Blob's cells as one soft mass (mass.js)
   // Bigger tiles with a mouse (PC), smaller on touch screens.
   const touch = matchMedia('(pointer: coarse)').matches;
   const tile = touch ? visuals.tileSize.touch : visuals.tileSize.desktop;
@@ -811,6 +813,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     for (const g of state.groundLights) {
       if (state.visible.has(key(g.x, g.y))) drawLit(visuals.groundLights[g.source], g.x, g.y);
     }
+    drawMasses();
     // Back to front (by row), so a taller sprite in front overlaps the one behind it; the hero
     // is drawn in its row too.
     const row = (a) => (a ? a.y + (a.size ?? 1) - 1 : state.player.y); // a 2×2 creature stands on its bottom row
@@ -835,9 +838,10 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
         if (!drawFlat(mimicChestSprite(m), m.x, m.y, true)) drawLit(visuals.terrain.chest, m.x, m.y);
         continue;
       }
-      // The Blob's cells: a see-through wash over the square, so what it swallowed shows (visuals.actors overlay).
+      // The Blob's cells: in Sprites mode each is its own slime; otherwise one soft mass (drawMasses).
+      if (massDrawn(m.type)) continue;
       if (visuals.actors[m.type]?.overlay) { drawOverlay(visuals.actors[m.type], m.x, m.y, dx, dy); continue; }
-      const spriteId = sprites.lookFor(m.type, m.promo, m.risen, m.mimicLook);
+      const spriteId = sprites.variantFor(sprites.lookFor(m.type, m.promo, m.risen, m.mimicLook), m.id);
       if (size > 1) {
         if (!(spritesOn() && sprites.actor(spriteId))) { drawBig(visuals.actors[m.type], m, dx, dy, size); drawAwareness(m, dx, dy); continue; }
         // A sprite over the whole footprint, lit by its brightest square.
@@ -855,6 +859,29 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       if (m.held > 0 && isVisibleTile(m.x, m.y)) drawHeld(m.heldBy, dx, dy);
       drawAwareness(m, dx, dy);
     }
+  }
+
+  // Creatures drawn as one soft mass over their squares (visuals.actors[type].mass: the Blob's cells),
+  // see-through so what they swallowed shows, under the core and anything standing in them.
+  // A mass creature with a picture is drawn as its pictures in Sprites mode instead (Eric 2026-12-15).
+  function massDrawn(type) {
+    return !!visuals.actors[type]?.mass && !(spritesOn() && sprites.actor(type));
+  }
+  function drawMasses() {
+    const byType = new Map();
+    for (const m of state.monsters) if (massDrawn(m.type)) (byType.get(m.type) ?? byType.set(m.type, []).get(m.type)).push(m);
+    for (const [type, cells] of byType) {
+      const look = visuals.actors[type];
+      // massWith: other creatures the mass runs under (the Blob's core sits in its own slime).
+      const list = [...cells, ...state.monsters.filter((m) => look.massWith?.includes(m.type))];
+      mass.update(type, look, list.map((m) => [m.x, m.y]));
+      for (const m of list) {
+        if (m.hidden || !state.visible.has(key(m.x, m.y))) continue;
+        ctx.globalAlpha = look.alpha * Math.max(visuals.light.actorMinBrightness, brightness(m.x, m.y));
+        mass.drawAt(ctx, type, m.x, m.y, camera.originX + m.x * tile, camera.originY + m.y * tile, tile, !!state.darkSeen?.has(key(m.x, m.y)));
+      }
+    }
+    ctx.globalAlpha = 1;
   }
 
   function drawOverlay(look, x, y, dx, dy) {

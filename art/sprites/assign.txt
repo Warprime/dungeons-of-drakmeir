@@ -112,3 +112,7 @@ mimic.copper = library/monsters/mimics_02_a_4
 mimic.iron = library/monsters/mimics_02_a_2
 mimic.silver = library/monsters/mimics_02_b_4
 mimic.gold = library/monsters/mimics_02_c_1
+blob = library/monsters/slime_01_d_4
+ooze-cell = library/monsters/slime_01_c_3
+ooze-cell.2 = library/monsters/slime_01_c_4
+ooze-cell.3 = library/monsters/slime_01_d_3

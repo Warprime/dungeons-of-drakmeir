@@ -97,6 +97,8 @@ def game_names():
     # Looks named in sprites.json: wall-aware terrain (web.corner-nw), things in flight and held overlays (fx.web).
     sd = load_json("sprites.json")
     names["terrain"] |= {v for k, m in sd.get("terrainByWalls", {}).items() if isinstance(m, dict) for v in m.values()}
+    # Extra pictures of one creature, each keeping one (actorVariants: ooze-cell.2, ooze-cell.3).
+    names["actors"] |= {v for k, vs in sd.get("actorVariants", {}).items() if isinstance(vs, list) for v in vs}
     for group in ("fxLooks", "heldLooks"):
         for v in sd.get(group, {}).values():
             if isinstance(v, dict): names["items"] |= {v["look"], *v.get("otherLooks", [])} - {None}
