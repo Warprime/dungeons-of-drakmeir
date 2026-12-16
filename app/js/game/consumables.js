@@ -2,10 +2,10 @@
 // ctx: { state, data, catalog, text, log, refreshStats, applyElement, killMonster, damagePlayer,
 //        monsterDef, eqConfig }
 
-import { itemName, isUnknown, needsIdentify } from './items.js?v=0.18.22';
-import { trace } from './projectiles.js?v=0.18.22';
-import { monsterAt } from './creatures.js?v=0.18.22';
-import { getCell, key, DIRS_8 } from './grid.js?v=0.18.22';
+import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.0';
+import { trace } from './projectiles.js?v=0.19.0';
+import { monsterAt } from './creatures.js?v=0.19.0';
+import { getCell, key, DIRS_8 } from './grid.js?v=0.19.0';
 
 const isUndead = (def) => def.family === 'undead';
 
@@ -42,6 +42,7 @@ export function drink(ctx, uid) {
   const def = item && catalog.get(item.id).def;
   if (!def?.drink) return false;
   log(text.log.drink, { item: itemName(catalog, item, state) });
+  ctx.sound?.('drink');
   takeFromPack(state, uid);
   identify(ctx, item);
 
@@ -157,6 +158,7 @@ export function read(ctx, uid, targetUid) {
   target.upgrade += def.read.upgrade;
   ctx.refreshStats();
   log(text.log.read, { item: itemName(catalog, target, state) });
+  ctx.sound?.('read');
   return true;
 }
 

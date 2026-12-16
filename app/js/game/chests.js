@@ -5,10 +5,10 @@
 //
 // ctx is game.js's context (state, data, text, log, catalog, spawnLoot, ...).
 
-import { key, getCell, setCell } from './grid.js?v=0.18.22';
-import { trapAt, trigger, moveIntoKnownTrap, alert } from './traps.js?v=0.18.22';
-import { rollDamage } from './combat.js?v=0.18.22';
-import { chestType } from './treasure.js?v=0.18.22';
+import { key, getCell, setCell } from './grid.js?v=0.19.0';
+import { trapAt, trigger, moveIntoKnownTrap, alert } from './traps.js?v=0.19.0';
+import { rollDamage } from './combat.js?v=0.19.0';
+import { chestType } from './treasure.js?v=0.19.0';
 
 export const chestAt = (state, x, y) => state.chests?.find((c) => c.x === x && c.y === y) ?? null;
 
@@ -41,6 +41,7 @@ export function moveIntoChest(ctx, x, y) {
   const empty = !chest.contents.length;
   spill(ctx, chest, 'chest-open');
   if (!state.dead) log(empty ? text.log.chestEmpty : text.log.chestOpen);
+  ctx.sound?.('chest');
   ctx.award?.('chest', `${x},${y}`);
   return true;
 }
@@ -61,6 +62,7 @@ function unlock(ctx, chest) {
     pack.splice(k, 1);
     chest.unlocked = true;
     log(text.log.chestUnlocked, { chest: name, key: keyName });
+    ctx.sound?.('unlock');
     return true;
   }
   if (!lock.hp) { log(text.log.chestNeedsKey, { chest: name, key: keyName }); return false; }
@@ -68,7 +70,7 @@ function unlock(ctx, chest) {
   chest.lockHp = (chest.lockHp ?? lock.hp) - rollDamage(ctx.rng, stats.damage, stats.upgrade);
   chest.lockTried = true;
   if (lock.noise) alert(state, chest.x, chest.y, lock.noise);
-  ctx.sound?.('bump');
+  ctx.sound?.('hammer');
   if (chest.lockHp > 0) { log(text.log.chestLocked, { chest: name, hp: chest.lockHp }); return false; }
   chest.unlocked = true;
   log(text.log.chestSmashed, { chest: name });

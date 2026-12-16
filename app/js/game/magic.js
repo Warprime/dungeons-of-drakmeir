@@ -1,14 +1,14 @@
 // Wands and staffs (bolts of fire, frost, lightning) and ranged weapons (sling, bow, crossbow).
 // ctx: same as consumables.js plus env.
 
-import { trace } from './projectiles.js?v=0.18.22';
-import { itemName } from './items.js?v=0.18.22';
-import { rollDamage, applyArmor } from './combat.js?v=0.18.22';
-import { getCell, key } from './grid.js?v=0.18.22';
+import { trace } from './projectiles.js?v=0.19.0';
+import { itemName } from './items.js?v=0.19.0';
+import { rollDamage, applyArmor } from './combat.js?v=0.19.0';
+import { getCell, key } from './grid.js?v=0.19.0';
 
-import { monsterAt, distanceTo } from './creatures.js?v=0.18.22';
-import { DIRS_8 } from './grid.js?v=0.18.22';
-import { canEnter } from './movement.js?v=0.18.22';
+import { monsterAt, distanceTo } from './creatures.js?v=0.19.0';
+import { DIRS_8 } from './grid.js?v=0.19.0';
+import { canEnter } from './movement.js?v=0.19.0';
 
 // Cosmetic: where a sling stone skips to after it hits (deterministic, no RNG use).
 function bounceTile(state, [x, y]) {
@@ -42,6 +42,7 @@ export function zap(ctx, uid, x, y) {
   item.charges -= 1;
   const wasUnknown = state.appearances?.has(item.id) && !state.identified.has(item.id);
   log(text.log.zap, { item: wasUnknown ? state.appearances.get(item.id).label : entry.name });
+  ctx.sound?.('zap');
   if (wasUnknown) { state.identified.add(item.id); log(text.log.identified, { item: entry.name }); }
 
   const def = entry.def;

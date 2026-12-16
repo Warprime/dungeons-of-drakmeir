@@ -3,13 +3,13 @@
 //   dagger: sneak attack ×3 on unaware targets · blunt: tactical knockback + ×2 vs bone
 // An off-hand weapon adds its family's trait, but damage and material bonus come from the main hand.
 
-import { getCell, key } from './grid.js?v=0.18.22';
-import { rollDamage, applyArmor } from './combat.js?v=0.18.22';
-import { canEnter } from './movement.js?v=0.18.22';
-import { monsterAt, distanceTo } from './creatures.js?v=0.18.22';
-import { sneakMultiplier } from './stealth.js?v=0.18.22';
-import { breakLoot } from './camp-loot.js?v=0.18.22';
-import { alert } from './traps.js?v=0.18.22';
+import { getCell, key } from './grid.js?v=0.19.0';
+import { rollDamage, applyArmor } from './combat.js?v=0.19.0';
+import { canEnter } from './movement.js?v=0.19.0';
+import { monsterAt, distanceTo } from './creatures.js?v=0.19.0';
+import { sneakMultiplier } from './stealth.js?v=0.19.0';
+import { breakLoot } from './camp-loot.js?v=0.19.0';
+import { alert } from './traps.js?v=0.19.0';
 
 const sign = (n) => Math.sign(n);
 
@@ -81,6 +81,7 @@ function hitMonster(ctx, monster, raw, { primary, dx, dy }) {
   if (sneak) {
     amount *= sneak;
     log(text.log.sneak);
+    ctx.sound?.('sneak');
   }
   const bonus = families[stats.mainFamily]?.materialBonus?.[def.material];
   if (bonus) amount *= bonus;

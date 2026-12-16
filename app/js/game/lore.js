@@ -5,13 +5,14 @@
 // Text syntax in lore.json:
 //   #symbol#      a random entry from that list (lists can contain more #symbols#)
 //   #symbol.cap#  the same, with a capital first letter
-//   {var}         a value fixed for the whole tale: {dungeon} {Dungeon} {town} {kingdom} {war} {boss} {bossTitle} {he} {him} {his}
-//   @name         a fresh villager's name (Eric's Human names);  @place  a fresh place name
+//   {var}         a value fixed for the whole tale: {dungeon} {Dungeon} {camp} {Camp} {kingdom} {war} {boss} {bossTitle}
+//                 {he} {him} {his} {wyrm} {wyrmTitle}
+//   @name         a fresh fortune hunter's name (Eric's Human names);  @place  a fresh place name
 
-import { createRng, hashString } from '../core/rng.js?v=0.18.22';
-import { generateName } from './names.js?v=0.18.22';
-import { promote } from './promotion.js?v=0.18.22';
-import { waterStyle } from './water-plan.js?v=0.18.22';
+import { createRng, hashString } from '../core/rng.js?v=0.19.0';
+import { generateName } from './names.js?v=0.19.0';
+import { promote } from './promotion.js?v=0.19.0';
+import { waterStyle } from './water-plan.js?v=0.19.0';
 
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
@@ -84,7 +85,11 @@ export function tellTale(data, dungeon, seed, totalFloors) {
   const rng = createRng(hashString(`${seed}:lore`));
   const vars = { dungeon: midSentence(name), Dungeon: cap(name) };
   const ex = makeExpander(rng, { ...lore, symbols: d.symbols }, data.names, vars);
-  vars.town = ex.place();
+  // The rumours come from a fortune hunters' camp at one of the city's gates (docs/world.md).
+  vars.camp = ex.expand(rng.pick(lore.world.camps));
+  vars.Camp = cap(vars.camp);
+  vars.wyrm = lore.world.wyrm.name;
+  vars.wyrmTitle = lore.world.wyrm.title;
   vars.kingdom = ex.expand('#kingdomName#');
   vars.war = ex.expand('#war#');
 
@@ -106,6 +111,8 @@ export function tellTale(data, dungeon, seed, totalFloors) {
   }
   const bossLines = lore.bossLines[style];
   const hint = lore.bossHints[boss.def.id] ? ` ${ex.expand(rng.pick(lore.bossHints[boss.def.id]))}` : '';
-  const threat = [ex.expand(rng.pick(lore.threatOpen)), ...clues, ex.expand(rng.pick(bossLines)) + hint].join(' ');
+  // Now and then, a sighting of the Wyrm at the heart of the city.
+  const sighting = rng.chance(lore.world.sightingChance) ? [ex.expand(rng.pick(lore.world.sightings))] : [];
+  const threat = [ex.expand(rng.pick(lore.threatOpen)), ...clues, ...sighting, ex.expand(rng.pick(bossLines)) + hint].join(' ');
   return { name, history, threat };
 }

@@ -1,5 +1,5 @@
 {
-  "_note": "Dungeon stories (docs/concept.md: Story card). A seeded phrase grammar: #symbol# picks from a list, #symbol.cap# capitalises it, {var} is fixed for the whole tale: {dungeon} (the name as it reads mid-sentence, e.g. 'the Black Warren' or 'Garric's Delve'), {Dungeon} (the same at the start of a sentence), {town} {kingdom} {war} {boss} {bossTitle} {he} {him} {his}. @name is a fresh villager (Eric's Human names), @place a fresh place name. kinds.<kind> (cavern, mine) holds that kind's dungeon names, history and its own symbols, which replace the shared ones of the same name. dungeons.<id> can override a single dungeon. First draft by Claude for Eric to rewrite. Preview many at once: tools/lore-preview.html.",
+  "_note": "Dungeon stories (docs/concept.md: Story card; the world: docs/world.md). Every dungeon lies inside the walls of Drakmeir, the ruin that was once the wizard city Eldameir. A seeded phrase grammar: #symbol# picks from a list, #symbol.cap# capitalises it, {var} is fixed for the whole tale: {dungeon} (the name as it reads mid-sentence, e.g. 'the Black Warren'), {Dungeon} (the same at the start of a sentence), {camp} {Camp} (the fortune hunters' camp at a gate, where the rumours come from), {kingdom} (one of the fixed kingdoms that fought over the ruins), {war} {boss} {bossTitle} {he} {him} {his} {wyrm} {wyrmTitle}. @name is a fresh fortune hunter (Eric's Human names), @place a fresh place name. kinds.<kind> (cavern, mine) holds that kind's dungeon names, history and its own symbols, which replace the shared ones of the same name. dungeons.<id> can override a single dungeon. Claude's draft from Eric's world doc, for Eric to rewrite. Preview many at once: tools/lore-preview.html.",
   "clueCount": [
     2,
     2
@@ -47,51 +47,36 @@
   },
   "symbols": {
     "kingdomName": [
-      "the Kingdom of #realm#",
-      "old #realm#",
-      "the #realm# Marches",
-      "the Ashen Crown",
-      "the Free Holds of #realm#",
-      "the Last Kingdom of #realm#"
-    ],
-    "realm": [
       "Varn",
-      "Esk",
+      "the Free Holds of Esk",
       "Mordrel",
       "Caldmere",
-      "Thrane",
-      "Hollin",
-      "Vesk",
-      "Aldermark",
-      "Orrin",
-      "Kesh",
-      "Velmoor",
-      "Dray"
+      "the Thrane Marches",
+      "Aldermark"
     ],
     "war": [
-      "the Goblin Wars",
+      "the War for the Ruins",
       "the War of Three Crowns",
+      "the Siege of @place Gate",
+      "the Baron's War",
       "the Long Winter War",
-      "the Burning of {town}",
-      "the Siege of @place",
-      "the Rebellion of the Hill Lords",
-      "the War of Broken Oaths",
-      "the Night of Ash"
+      "the Night of Ash",
+      "the War of Broken Oaths"
     ],
     "age": [
-      "Three hundred years ago",
-      "Long before the old king's road was cut",
-      "In the days of {kingdom}",
-      "Before anyone in {town} can remember",
-      "Nine generations back",
-      "When {kingdom} still had a king"
+      "When Eldameir's lamps still burned",
+      "In the days of the Council",
+      "Before the Council scattered",
+      "Three hundred years ago, when Eldameir was still the brightest city in the world",
+      "Long before anyone called this place Drakmeir",
+      "Before the Wyrm came"
     ],
     "defenders": [
       "the last soldiers of {kingdom}",
-      "the Grey Company",
-      "the miners of {town} with nothing but their picks",
-      "a band of deserters",
-      "the Iron Wardens of {kingdom}"
+      "the Grey Company of #baron#",
+      "a band of deserters from the army of {kingdom}",
+      "the Iron Wardens of {kingdom}",
+      "the men of #baron#"
     ],
     "duration": [
       "forty days",
@@ -101,48 +86,60 @@
     ],
     "battleEnd": [
       "When the siege broke, nobody came out.",
-      "The victors sealed the entrance behind them and never spoke of what they saw.",
+      "The survivors sealed the entrance behind them and never spoke of what they saw.",
       "Their bones are still down there. Some say they're still standing guard.",
       "Only one came back, and he never spoke again.",
-      "The war ended. The killing in the tunnels didn't."
+      "Then {wyrm} came over the rooftops, and there was no one left to fight.",
+      "{kingdom} pulled its army out of the city that winter. The killing in the tunnels didn't stop."
     ],
     "rumor": [
-      "Children dare each other to touch the entrance stones.",
-      "@name the shepherd swears #mouth# breathes on cold mornings.",
-      "Nothing grows within a stone's throw of #mouth#.",
-      "Old @name keeps a lantern burning in her window, facing the hill, and won't say why.",
+      "Fortune hunters touch the gate stones for luck before they go in.",
+      "@name the scavenger swears #mouth# breathes on cold mornings.",
+      "Nothing grows within a stone's throw of #mouth#, not even the brambles.",
+      "The guards on the wall won't look toward #mouth# after dark.",
       "#rumorKind#"
     ],
     "person": [
-      "old @name",
-      "@name the shepherd",
-      "@name the woodcutter",
+      "old @name the gatekeeper",
+      "@name the scavenger",
+      "a fortune hunter called @name",
+      "@name the wall guard",
       "the widow @name",
-      "@name the tinker",
-      "a trapper called @name",
-      "@name, the miller's boy"
+      "@name the smuggler"
+    ],
+    "baron": [
+      "the Red Baron of Kesh",
+      "Orrin Blackhand",
+      "the Widow-Baroness of Velmoor",
+      "Dray the Hanged"
+    ],
+    "magicFall": [
+      "something a wizard had bred for sport got loose in the dark",
+      "the veil wore thin and something came through",
+      "the dead stopped staying where they were buried",
+      "the Council scattered and no one was left to hold back the dark"
     ]
   },
   "dungeons": {
     "_note": "Optional per-dungeon overrides (history, names, symbols), keyed by dungeon id. Empty for now: everything comes from the dungeon's kind."
   },
   "threatOpen": [
-    "Lately the stories have turned darker.",
-    "Nobody goes near {dungeon} anymore.",
+    "Lately the stories in {camp} have turned darker.",
+    "Nobody from {camp} goes near {dungeon} anymore.",
     "Things have been coming up out of the dark.",
     "This year the rumours are worse than ever.",
-    "In {town}, they've started bolting their doors at noon."
+    "At {camp}, they've started barring the gate at noon."
   ],
   "clues": {
     "rat": [
-      "#person.cap# keeps losing grain, and the cats won't go near the cellar.",
-      "There's scratching in the walls of every house nearest the hill.",
+      "#person.cap# keeps losing grain, and the camp cats won't go near the stores.",
+      "The rats come up out of the ruins at dusk, more every week.",
       "#spoil.cap# crawl with rats at dusk, more every week."
     ],
     "giant-rat": [
       "Rats the size of dogs have been seen around #spoil#.",
-      "#person.cap# lost a calf to something with long yellow teeth.",
-      "Something gnawed straight through the door of the chapel."
+      "#person.cap# lost a mule to something with long yellow teeth.",
+      "Something gnawed straight through the gate timbers in a single night."
     ],
     "rat-king": [
       "Some swear they've seen a knot of rats moving as one, with something at its heart."
@@ -152,16 +149,16 @@
       "The bats have stopped coming out at night. Something has made them afraid to leave."
     ],
     "goblin": [
-      "Shepherds see torchlight moving below the north crag.",
-      "#person.cap# found a snare in the woods, crude and cruel, baited with a dead crow.",
+      "The guards on the wall see torchlight moving in the ruins below.",
+      "#person.cap# found a snare in the rubble, crude and cruel, baited with a dead crow.",
       "On still nights there are drums."
     ],
     "goblin-torchbearer": [
-      "Lights move in the hills where no one should be.",
-      "Someone has been stealing lamp oil from {town}."
+      "Lights move in the ruins where no one should be.",
+      "Someone has been stealing lamp oil from {camp}."
     ],
     "goblin-slinger": [
-      "A woodcutter came home with a broken head from a stone out of nowhere.",
+      "A scavenger came back with a broken head from a stone out of nowhere.",
       "Every window in #ruin# has been put out with stones."
     ],
     "giant-spider": [
@@ -170,7 +167,7 @@
       "#deep# are hung with webs as thick as rope."
     ],
     "bear": [
-      "Hunters find claw marks on the trees higher than a man can reach.",
+      "Scavengers find claw marks on the old walls, higher than a man can reach.",
       "Something big sleeps in there. You can hear it breathing from the entrance."
     ]
   },
@@ -207,18 +204,23 @@
       "he": "he",
       "him": "him",
       "his": "his"
+    },
+    "goblin": {
+      "he": "he",
+      "him": "him",
+      "his": "his"
     }
   },
   "bossLines": {
     "known": [
       "After {war}, the {bossTitle}, {boss}, made this place {his} home. None dare get too close.",
-      "Everyone in {town} knows the name {boss}, {bossTitle}. Nobody who has met {his} gaze has come back to say it.",
-      "The deep belongs to {boss} now, the {bossTitle}, and {his} servants pay no taxes to {kingdom}."
+      "Everyone in {camp} knows the name {boss}, {bossTitle}. Nobody who has met {his} gaze has come back to say it.",
+      "The deep belongs to {boss} now, the {bossTitle}, and {his} servants answer to no king."
     ],
     "monstrous": [
-      "Something horrible shifts in the dark. None know its true name, but {town} has begun calling it {boss}, the {bossTitle}.",
-      "Whatever waits at the bottom has no name. The children of {town} call it {boss}, and won't say it after dark.",
-      "There is something down there that should not be. The few who glimpsed it call it {boss}."
+      "Something horrible shifts in the dark. None know its true name, but {camp} has begun calling it {boss}, the {bossTitle}.",
+      "Whatever waits at the bottom has no name. The fortune hunters call it {boss}, and won't say it after dark.",
+      "There is something down there that should not be, something the old university made, or let in. The few who glimpsed it call it {boss}."
     ]
   },
   "bossHints": {
@@ -250,7 +252,7 @@
   },
   "kinds": {
     "cavern": {
-      "_note": "Natural caves. History lines are neutral placeholders until Eric decides what these places are.",
+      "_note": "Natural caves in the outskirts, inside the walls: the goblin warrens.",
       "names": [
         "The #cavAdj# #cavNoun#",
         "The #cavAdj# #cavNoun#",
@@ -259,9 +261,9 @@
         "The #cavPlural# of @place"
       ],
       "history": [
-        "{Dungeon} was old when {kingdom} was young. #cavernUse.cap#, until #cavernFall#. #rumor#",
+        "{Dungeon} was old when Eldameir was young. #cavernUse.cap#, until #cavernFall#. #rumor#",
         "During {war}, #defenders# held these caves for #duration#. #battleEnd# #rumor#",
-        "Nobody made {dungeon}. It was simply there, black and wet, when the first settlers came to {town}. #cavernUse.cap#, until #cavernFall#. #cavernAfter#",
+        "Nobody made {dungeon}. It was simply there under the hill, black and wet, when the first stones of Eldameir were laid. #cavernUse.cap#, until #cavernFall#. #cavernAfter#",
         "#age#, #cavernUse#, until #cavernFall#. #cavernAfter#"
       ],
       "symbols": {
@@ -298,32 +300,32 @@
           "Grottoes"
         ],
         "cavernUse": [
-          "smugglers kept their goods in the dry upper caves",
+          "the wizards of Eldameir kept their wine and their secrets in the dry upper caves",
+          "the university kept its beasts in pens cut into the rock",
+          "smugglers ran goods under the city through the upper caves",
           "the hermits of @place prayed in the dark",
-          "{town} sheltered its herds there in hard winters",
-          "the people of {town} hid there whenever raiders came",
-          "pilgrims climbed down to drink from the black pool"
+          "the alchemists drew water from the black pool for their brews"
         ],
         "cavernFall": [
-          "the earth shook and the lower caves opened up",
-          "people began to go missing, one by one",
-          "something in the deep caves woke",
-          "the echoes started coming back wrong"
+          "the goblins came up from below and made the caves their warrens",
+          "something got loose from the university's pens",
+          "#magicFall#",
+          "people began to go missing, one by one"
         ],
         "cavernAfter": [
           "No one goes past the first bend now.",
           "The mouth was walled up, and the wall was found broken the next spring. From the inside.",
-          "{town} learned to bolt its doors at night.",
+          "The goblins have held them ever since.",
           "The survivors never went back, and never said why.",
-          "{town} still rings its bell for the lost every winter."
+          "{Camp} still rings a bell for the lost every winter."
         ],
         "mouth": [
           "the cave mouth",
           "the cave"
         ],
         "rumorKind": [
-          "Travellers say the caves sing when the wind drops.",
-          "Some say the caves go down forever."
+          "Scavengers say the caves sing when the wind drops.",
+          "Some say the caves go down forever, below even the city's oldest cellars."
         ],
         "spoil": [
           "the rocks below the cave mouth"
@@ -346,7 +348,7 @@
           ],
           "history": [
             "{Dungeon} was dry once. #cavernUse.cap#, until the water rose one spring and never fell. #wetAfter#",
-            "Nobody knows where the water in {dungeon} comes from. It runs in out of the hills and down, cave after cave, and every year it stands a little higher. #wetAfter#",
+            "Nobody knows where the water in {dungeon} comes from. Some say it's the old city's sewers, still draining after a hundred years. Every year it stands a little higher. #wetAfter#",
             "#age#, #cavernUse#, until #wetFall#. #wetAfter#"
           ],
           "historyChance": 0.7,
@@ -371,17 +373,18 @@
             "wetFall": [
               "the water rose one spring and never fell",
               "an underground river broke through the floor of the deepest cave",
+              "a drowned laboratory in the city above broke through the roof",
               "the rains came and the caves drank them, and kept drinking"
             ],
             "wetAfter": [
               "The lower caves are under water now, and something still moves down there.",
-              "{town} drew its water from the cave stream until the first child fell sick.",
+              "{Camp} drew its water from the cave stream until the first scavenger fell sick.",
               "Boats were sent in once. Only the boats came back."
             ],
             "rumorKind": [
-              "Fishermen won't cast below where the stream comes out of the hill.",
-              "The well in {town} has started to taste of stone and rot.",
-              "On still nights you can hear water falling, deep in the hill."
+              "Nobody at {camp} will drink the water that seeps out of the ruins.",
+              "The wells at {camp} have started to taste of stone and rot.",
+              "On still nights you can hear water falling, deep under the city."
             ]
           }
         },
@@ -402,8 +405,8 @@
               "Trickling"
             ],
             "rumorKind": [
-              "Travellers say the caves sing when the wind drops. It's only the streams, they say.",
-              "Children float bark boats into the cave mouth. None has ever come out the other side."
+              "Scavengers say the caves sing when the wind drops. It's only the streams, they say.",
+              "The camp children float bark boats into the cave mouth. None has ever come out the other side."
             ]
           }
         },
@@ -429,17 +432,17 @@
               "The dust in the cave mouth holds footprints for years. Some of them are new."
             ],
             "cavernUse": [
-              "smugglers kept their goods in the dry upper caves",
+              "the wizards of Eldameir kept their wine and their secrets in the dry upper caves",
+              "the university kept its beasts in pens cut into the rock",
+              "smugglers ran goods under the city through the upper caves",
               "the hermits of @place prayed in the dark",
-              "{town} sheltered its herds there in hard winters",
-              "the people of {town} hid there whenever raiders came",
               "bandits hid their loot in the dust of the upper caves"
             ]
           },
           "history": [
-            "{Dungeon} was old when {kingdom} was young. #cavernUse.cap#, until #cavernFall#. #rumor#",
+            "{Dungeon} was old when Eldameir was young. #cavernUse.cap#, until #cavernFall#. #rumor#",
             "During {war}, #defenders# held these caves for #duration#. #battleEnd# #rumor#",
-            "Nobody made {dungeon}. It was simply there, black and silent, when the first settlers came to {town}. #cavernUse.cap#, until #cavernFall#. #cavernAfter#",
+            "Nobody made {dungeon}. It was simply there under the hill, black and silent, when the first stones of Eldameir were laid. #cavernUse.cap#, until #cavernFall#. #cavernAfter#",
             "#age#, #cavernUse#, until #cavernFall#. #cavernAfter#"
           ],
           "historyChance": 1
@@ -447,7 +450,7 @@
       }
     },
     "mine": {
-      "_note": "Dug places: tunnels cut for ore.",
+      "_note": "Dug places inside the walls: the mines that gave Eldameir the stone and ore for its towers.",
       "names": [
         "@name's #mineNoun#",
         "The Old #mineOre# #mineNoun#",
@@ -456,24 +459,24 @@
         "@place #mineNoun#"
       ],
       "history": [
-        "#age#, #diggers# dug into these hills for #ore#, until #downfall#. #aftermath#",
+        "#age#, #diggers# dug into the rock beneath the city for #ore#, until #downfall#. #aftermath#",
         "During {war}, #defenders# held these tunnels for #duration#. #battleEnd# #rumor#",
-        "{Dungeon} was dug in the days of {kingdom}. #diggers.cap# worked it for #ore#, until #downfall#. #rumor#"
+        "{Dungeon} was dug to raise the towers of Eldameir. #diggers.cap# worked it for #ore#, until #downfall#. #rumor#"
       ],
       "symbols": {
         "diggers": [
-          "the miners of {town}",
-          "dwarven prospectors",
-          "convicts in the chains of {kingdom}",
-          "a company of silver-diggers out of {town}",
+          "the quarrymen of Eldameir",
+          "dwarven prospectors in the Council's pay",
+          "convicts in the Council's chains",
+          "a company of silver-diggers out of {kingdom}",
           "the monks of @place",
-          "fortune-hunters from every corner of the realm"
+          "fortune hunters from every corner of the world"
         ],
         "ore": [
+          "the white stone of the wizards' towers",
           "silver",
           "iron",
           "black salt",
-          "coal",
           "a seam of moonstone that was never found",
           "gold, or so the stories go",
           "bloodstone"
@@ -482,17 +485,17 @@
           "the tunnels began to answer back",
           "the lamps started going out one by one",
           "a whole shift went down and never came up",
-          "the rock began to bleed",
-          "the digging went one level too deep",
-          "the canaries stopped singing and the men didn't listen"
+          "the rock began to bleed where the university's runoff seeped in",
+          "the digging broke into a wizard's sealed cellar",
+          "the Council fell and nobody paid the miners anymore",
+          "the dead miners started coming back to work"
         ],
         "aftermath": [
-          "No one has worked the deep levels since, and the crew lists still hang in the chapel at {town}, every name crossed out.",
+          "No one has worked the deep levels since, and the crew lists still hang in {camp}, every name crossed out.",
           "The entrance was boarded up, and the boards were found torn out the next spring. From the inside.",
-          "{town} grew up around the old spoil heaps, and learned to bolt its doors at night.",
           "The company's ledgers simply stop.",
           "The survivors never went back, and never said why.",
-          "{town} still rings its bell for the lost every winter."
+          "{Camp} still rings a bell for the lost every winter."
         ],
         "mineNoun": [
           "Delve",
@@ -559,8 +562,8 @@
             "Shaft #mineNumber#"
           ],
           "history": [
-            "#age#, #diggers# dug into these hills for #ore#, until #wetDownfall#. #aftermath#",
-            "{Dungeon} was dug in the days of {kingdom}. #diggers.cap# worked it for #ore#, until #wetDownfall#. The pumps have been silent ever since."
+            "#age#, #diggers# dug into the rock beneath the city for #ore#, until #wetDownfall#. #aftermath#",
+            "{Dungeon} was dug to raise the towers of Eldameir. #diggers.cap# worked it for #ore#, until #wetDownfall#. The pumps have been silent ever since."
           ],
           "historyChance": 0.7,
           "symbols": {
@@ -613,5 +616,25 @@
         }
       }
     }
+  },
+  "world": {
+    "_note": "The fixed parts of the world (Eric's world doc). The Wyrm's name (Eric's pick, 2026-12-15) is used here, in the stories and in text.json world (the prologue).",
+    "wyrm": {
+      "name": "Drakossiax",
+      "title": "Wyrmlord of Drakmeir"
+    },
+    "sightingChance": 0.3,
+    "sightings": [
+      "Last week {wyrm}'s shadow passed over {camp}, and nobody spoke until it was gone.",
+      "The guards on the wall saw fire over the heart of the city three nights running. {wyrm} is restless.",
+      "Smoke rises from the heart of the city again. {wyrm}, {wyrmTitle}, is awake.",
+      "@name swears they saw {wyrm} circling the old towers at dusk, low enough to count the scales.",
+      "When {wyrm} roars, even the things in the deep go quiet."
+    ],
+    "camps": [
+      "the camp at @place Gate",
+      "the camp at @place Gate",
+      "@place Outlook"
+    ]
   }
 }

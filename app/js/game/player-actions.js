@@ -1,9 +1,9 @@
 // Inventory actions: pick up, drop, equip, unequip. Each returns true if it used a turn.
 // ctx: { state, data, catalog, eqConfig, log, text, refreshStats }
 
-import { equip, unequip, planEquip } from './equipment.js?v=0.18.22';
-import { itemName } from './items.js?v=0.18.22';
-import { onPutOn } from './jewelry.js?v=0.18.22';
+import { equip, unequip, planEquip } from './equipment.js?v=0.19.0';
+import { itemName } from './items.js?v=0.19.0';
+import { onPutOn } from './jewelry.js?v=0.19.0';
 
 export function itemsAt(state, x, y) {
   return state.items.filter((i) => i.x === x && i.y === y);
@@ -19,6 +19,7 @@ export function pickUp(ctx, auto) {
     if (ground.gold) {
       player.gold += ground.gold;
       log(text.log.pickupGold, { amount: ground.gold });
+      ctx.sound?.('gold');
     } else if (ground.ammo) {
       const cap = ctx.data.config.quiver.capacity;
       const room = Math.max(0, cap - (player.quiver[ground.ammo] ?? 0));
@@ -26,11 +27,13 @@ export function pickUp(ctx, auto) {
       if (!take) continue;
       player.quiver[ground.ammo] = (player.quiver[ground.ammo] ?? 0) + take;
       log(text.log.pickupAmmo, { count: take, ammo: text.ammoNames[ground.ammo] ?? ground.ammo });
+      ctx.sound?.('pickup');
       ground.count -= take;
       if (ground.count > 0) { took = true; continue; }
     } else if (player.pack.length < eqConfig.backpackSize) {
       player.pack.push(ground.item);
       log(text.log.pickup, { item: itemName(catalog, ground.item, state) });
+      ctx.sound?.('pickup');
       ctx.onPickup?.(ground.item);
     } else {
       log(text.log.packFull, { item: itemName(catalog, ground.item, state) });
@@ -96,6 +99,7 @@ export function equipItem(ctx, uid, slot) {
   equip(state.player, catalog, eqConfig, uid, slot);
   ctx.refreshStats();
   log(text.log.equip, { item: itemName(catalog, item, state) });
+  ctx.sound?.('equip');
   // Equipping a magical item shows what it is.
   if (item.hidden) { item.hidden = false; log(text.log.enchantRevealed, { item: itemName(catalog, item, state) }); }
   onPutOn(ctx, item); // rings and amulets: what it is, any curse, duplicates cancelling

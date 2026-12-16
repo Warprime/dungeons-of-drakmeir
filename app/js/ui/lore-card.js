@@ -1,7 +1,10 @@
 // The dungeon's story (lore.js): shown before floor 1 of a new run, and from the menu ("The story").
-// Blocks the game's keys while open; Enter, Escape or the button closes it.
+// Also the world prologue (text.json world): once per device before the first story, and from the
+// menu ("The World"). Blocks the game's keys while open; Enter, Escape or the button closes it.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.22';
+import { EventBus } from '../core/event-bus.js?v=0.19.0';
+import { getSettings, setSetting } from '../core/settings.js?v=0.19.0';
+import { format } from '../util/format.js?v=0.19.0';
 
 function el(tag, className, text) {
   const e = document.createElement(tag);
@@ -12,6 +15,8 @@ function el(tag, className, text) {
 
 export function createLoreCard(parent, data) {
   const t = data.text.lore;
+  const w = data.text.world;
+  const wyrm = { wyrm: data.lore.world.wyrm.name, wyrmTitle: data.lore.world.wyrm.title };
   const card = el('div', 'lore hidden');
   parent.append(card);
   const isOpen = () => !card.classList.contains('hidden');
@@ -24,21 +29,46 @@ export function createLoreCard(parent, data) {
   }
 
   // Opens a moment later: the title screen closes (and frees the keys) right after a run starts.
-  EventBus.on('lore:show', (tale) => setTimeout(() => show(tale), 0));
+  // The first story on this device comes after the world prologue.
+  let next = null;
+  EventBus.on('lore:show', (tale) => setTimeout(() => {
+    if (getSettings()?.seenWorld) { show(tale); return; }
+    setSetting('seenWorld', true);
+    showWorld(() => show(tale));
+  }, 0));
+  EventBus.on('lore:world', () => setTimeout(() => showWorld(null), 0));
+
+  function open(...children) {
+    card.replaceChildren(...children);
+    card.scrollTop = 0;
+    if (isOpen()) return;
+    card.classList.remove('hidden');
+    EventBus.emit('overlay:opened');
+    EventBus.emit('modal:changed', true);
+  }
+  function showWorld(then) {
+    next = then;
+    const go = el('button', null, then ? w.continue : w.close);
+    go.addEventListener('click', advance);
+    open(el('h2', null, w.title), ...w.paragraphs.map((p) => el('p', null, format(p, wyrm))), go);
+  }
+  // Continue from the prologue to the story, or close.
+  function advance() {
+    const then = next;
+    next = null;
+    if (then) then(); else close();
+  }
   function show(tale) {
     const enter = el('button', null, t.enter);
     enter.addEventListener('click', close);
-    card.replaceChildren(
+    open(
       el('h2', null, tale.name),
       el('h3', null, t.history), el('p', null, tale.history),
       el('h3', null, t.threat), el('p', null, tale.threat),
       enter,
     );
-    card.classList.remove('hidden');
-    EventBus.emit('overlay:opened');
-    EventBus.emit('modal:changed', true);
   }
-  EventBus.on('ui:back', close);
+  EventBus.on('ui:back', () => { next = null; close(); });
   EventBus.on('run:starting', () => card.classList.add('hidden'));
-  window.addEventListener('keydown', (e) => { if (isOpen() && e.key === 'Enter') { e.preventDefault(); close(); } });
+  window.addEventListener('keydown', (e) => { if (isOpen() && e.key === 'Enter') { e.preventDefault(); advance(); } });
 }

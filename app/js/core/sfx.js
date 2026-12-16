@@ -1,10 +1,11 @@
-// Generated sound effects: short tones and noise bursts made with WebAudio, no files.
-// Recipes: data/sounds.json. Plays on 'sfx' { name }; silent when Sound is off in Settings
-// or before the first tap has unlocked audio.
+// Sound effects (data/sounds.json). A sound with 'files' plays recorded clips (CC0, docs/audio.md),
+// taking the next one in turn each time so repeats vary without touching game randomness; the clips
+// load once audio is unlocked. Without files (or until they load) the generated tone or noise burst
+// plays instead. Plays on 'sfx' { name }; silent when Sound is off in Settings or before the first tap.
 
-import { EventBus } from './event-bus.js?v=0.18.22';
-import { getAudioContext } from './audio.js?v=0.18.22';
-import { getSettings } from './settings.js?v=0.18.22';
+import { EventBus } from './event-bus.js?v=0.19.0';
+import { getAudioContext } from './audio.js?v=0.19.0';
+import { getSettings } from './settings.js?v=0.19.0';
 
 let noiseBuffer = null;
 
@@ -49,10 +50,48 @@ function play(recipe, master, offset = 0) {
   source.stop(t0 + dur + 0.02);
 }
 
+// Recorded clips: decoded buffers by sound name, and which one plays next.
+const clips = new Map();
+const nextClip = new Map();
+let loading = false;
+
+function loadClips(soundData) {
+  const ctx = getAudioContext();
+  if (loading || !ctx) return;
+  loading = true;
+  for (const [name, recipe] of Object.entries(soundData.sounds)) {
+    for (const file of recipe.files ?? []) {
+      fetch(file)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(file))))
+        .then((bytes) => new Promise((ok, fail) => ctx.decodeAudioData(bytes, ok, fail)))
+        .then((buffer) => { if (!clips.has(name)) clips.set(name, []); clips.get(name).push(buffer); })
+        .catch(() => { /* this clip stays silent; the generated sound covers it */ });
+    }
+  }
+}
+
+function playClip(name, recipe, master) {
+  const ctx = getAudioContext();
+  const list = clips.get(name);
+  if (!ctx || ctx.state !== 'running' || !list?.length) return false;
+  const i = (nextClip.get(name) ?? 0) % list.length;
+  nextClip.set(name, i + 1);
+  const source = ctx.createBufferSource();
+  source.buffer = list[i];
+  const gain = ctx.createGain();
+  gain.gain.value = (recipe.volume ?? 0.5) * master;
+  source.connect(gain).connect(ctx.destination);
+  source.start();
+  return true;
+}
+
 export function installSfx(soundData) {
+  EventBus.on('audio:state', ({ state }) => { if (state === 'running') loadClips(soundData); });
   EventBus.on('sfx', ({ name }) => {
     const recipe = soundData.sounds[name];
     if (!recipe || getSettings()?.sound === false) return;
+    if (recipe.files && playClip(name, recipe, soundData.master)) return;
+    if (!recipe.wave && !recipe.notes) return;
     // A recipe with 'notes' plays several tones, each starting 'at' ms in (a chime).
     if (recipe.notes) for (const n of recipe.notes) play(n, soundData.master, (n.at ?? 0) / 1000);
     else play(recipe, soundData.master);

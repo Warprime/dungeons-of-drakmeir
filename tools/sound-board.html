@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- Dev tool (never shipped): play every game sound and each of its clips, at the game's volume.
+     Run: python3 tools/serve.py, then open http://localhost:8000/tools/sound-board.html -->
+<meta charset="utf-8">
+<title>Drakmeir — sound board</title>
+<style>
+  body { background: #0b0a0f; color: #e8dcc0; font: 14px/1.5 ui-monospace, Menlo, Consolas, monospace; max-width: 820px; margin: 2em auto; padding: 0 1em; }
+  h1 { color: #f0a040; font-size: 18px; } .row { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid #1c1a22; }
+  .name { width: 7em; color: #f0a040; } .vol { width: 4em; color: #8a7f6a; } .note { color: #8a7f6a; font-size: 12px; }
+  button { font: inherit; padding: 4px 10px; background: #1c1a22; color: #e8dcc0; border: 1px solid #5a4220; border-radius: 3px; cursor: pointer; }
+</style>
+<h1>Sound board</h1>
+<p class="note">"Play" plays the sound the way the game does (the next clip in turn). Numbered buttons play one clip. "tone" plays the generated fallback. Volumes come from app/data/sounds.json (× master).</p>
+<div id="out"></div>
+<script type="module">
+  const data = await fetch('../app/data/sounds.json').then((r) => r.json());
+  const ctx = new AudioContext();
+  const buffers = {};
+  const load = (f) => (buffers[f] ??= fetch(`../app/${f}`).then((r) => r.arrayBuffer()).then((b) => ctx.decodeAudioData(b)));
+  const next = {};
+  async function playFile(f, volume) {
+    await ctx.resume();
+    const s = ctx.createBufferSource(); s.buffer = await load(f);
+    const g = ctx.createGain(); g.gain.value = volume * data.master;
+    s.connect(g).connect(ctx.destination); s.start();
+  }
+  async function tone(r) {
+    await ctx.resume();
+    const t0 = ctx.currentTime, dur = r.ms / 1000, g = ctx.createGain();
+    g.gain.setValueAtTime(r.gain * data.master, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    let src;
+    if (r.wave === 'noise') { const b = ctx.createBuffer(1, ctx.sampleRate / 2, ctx.sampleRate); const c = b.getChannelData(0); for (let i = 0; i < c.length; i++) c[i] = Math.random() * 2 - 1; src = ctx.createBufferSource(); src.buffer = b; }
+    else { src = ctx.createOscillator(); src.type = r.wave; src.frequency.setValueAtTime(r.from, t0); src.frequency.exponentialRampToValueAtTime(Math.max(1, r.to), t0 + dur); }
+    let n = src; if (r.filter) { const f = ctx.createBiquadFilter(); f.type = r.filter.type; f.frequency.value = r.filter.freq; n.connect(f); n = f; }
+    n.connect(g).connect(ctx.destination); src.start(t0); src.stop(t0 + dur + 0.02);
+  }
+  const out = document.getElementById('out');
+  for (const [name, r] of Object.entries(data.sounds)) {
+    const row = document.createElement('div'); row.className = 'row';
+    const btn = (label, fn) => { const b = document.createElement('button'); b.textContent = label; b.onclick = fn; row.append(b); };
+    row.insertAdjacentHTML('beforeend', `<span class="name">${name}</span><span class="vol">${r.files ? r.volume : '—'}</span>`);
+    if (r.files) {
+      btn('Play', () => { const i = (next[name] = ((next[name] ?? -1) + 1) % r.files.length); playFile(r.files[i], r.volume); });
+      r.files.forEach((f, i) => btn(String(i + 1), () => playFile(f, r.volume)));
+    }
+    if (r.wave || r.notes) btn('tone', () => (r.notes ? r.notes.forEach((n) => setTimeout(() => tone(n), n.at ?? 0)) : tone(r)));
+    out.append(row);
+  }
+  // Candidates (tools/sound-candidates, made while choosing replacements; never shipped).
+  const cands = await fetch('sound-candidates/candidates.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  if (cands) {
+    out.insertAdjacentHTML('beforeend', '<h1>Candidates</h1><p class="note">Played at the sound\'s current game volume. Tell Claude the number you want for each.</p>');
+    for (const [name, list] of Object.entries(cands)) {
+      const vol = data.sounds[name]?.volume ?? 0.5;
+      for (const [i, c] of list.entries()) {
+        const row = document.createElement('div'); row.className = 'row';
+        row.insertAdjacentHTML('beforeend', `<span class="name">${name} ${i + 1}</span>`);
+        const b = document.createElement('button'); b.textContent = 'Play';
+        b.onclick = async () => { await ctx.resume(); const s = ctx.createBufferSource(); s.buffer = await fetch(c.file).then((r) => r.arrayBuffer()).then((x) => ctx.decodeAudioData(x));
+          const g = ctx.createGain(); g.gain.value = vol * data.master; s.connect(g).connect(ctx.destination); s.start(); };
+        row.append(b); row.insertAdjacentHTML('beforeend', `<span class="note">${c.from}</span>`);
+        out.append(row);
+      }
+    }
+  }
+</script>

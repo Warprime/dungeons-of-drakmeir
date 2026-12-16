@@ -1,8 +1,14 @@
 {
-  "_note": "Generated sound effects (no audio files). Each sound is one short tone or noise burst: wave sine/square/triangle/noise, pitch sweeps from 'from' to 'to' Hz over 'ms', optional filter. Keep them subtle; 'master' scales everything.",
+  "_note": "Sound effects. A sound with 'files' plays a recorded clip (CC0 packs, see docs/audio.md), taking the next file in turn each time so repeats vary; 'volume' (0-1) sets its level. Without files, or before they have loaded, the generated recipe plays: one short tone or noise burst, wave sine/square/triangle/noise, pitch sweeps from 'from' to 'to' Hz over 'ms', optional filter. 'master' scales everything.",
   "master": 0.5,
   "sounds": {
     "click": {
+      "files": [
+        "assets/sounds/click-1.mp3",
+        "assets/sounds/click-2.mp3",
+        "assets/sounds/click-3.mp3"
+      ],
+      "volume": 0.35,
       "wave": "sine",
       "from": 880,
       "to": 880,
@@ -10,24 +16,29 @@
       "gain": 0.04
     },
     "step": {
+      "files": [
+        "assets/sounds/step-1.mp3",
+        "assets/sounds/step-2.mp3",
+        "assets/sounds/step-3.mp3",
+        "assets/sounds/step-4.mp3",
+        "assets/sounds/step-5.mp3"
+      ],
+      "volume": 0.22,
       "wave": "noise",
       "ms": 45,
-      "gain": 0.05,
+      "gain": 0.12,
       "filter": {
         "type": "lowpass",
         "freq": 700
       }
     },
-    "swing": {
-      "wave": "noise",
-      "ms": 90,
-      "gain": 0.06,
-      "filter": {
-        "type": "bandpass",
-        "freq": 1600
-      }
-    },
     "hit": {
+      "files": [
+        "assets/sounds/hit-1.mp3",
+        "assets/sounds/hit-2.mp3",
+        "assets/sounds/hit-3.mp3"
+      ],
+      "volume": 0.5,
       "wave": "sine",
       "from": 160,
       "to": 60,
@@ -35,6 +46,12 @@
       "gain": 0.14
     },
     "bite": {
+      "files": [
+        "assets/sounds/bite-1.mp3",
+        "assets/sounds/bite-2.mp3",
+        "assets/sounds/bite-3.mp3"
+      ],
+      "volume": 0.45,
       "wave": "noise",
       "ms": 70,
       "gain": 0.06,
@@ -55,7 +72,7 @@
       "from": 100,
       "to": 60,
       "ms": 60,
-      "gain": 0.09
+      "gain": 0.15
     },
     "stretch": {
       "wave": "triangle",
@@ -65,6 +82,12 @@
       "gain": 0.06
     },
     "shoot": {
+      "files": [
+        "assets/sounds/shoot-1.mp3",
+        "assets/sounds/shoot-2.mp3",
+        "assets/sounds/shoot-3.mp3"
+      ],
+      "volume": 0.3,
       "wave": "noise",
       "ms": 60,
       "gain": 0.04,
@@ -74,6 +97,10 @@
       }
     },
     "stairs": {
+      "files": [
+        "assets/sounds/stairs-1.mp3"
+      ],
+      "volume": 0.5,
       "wave": "triangle",
       "from": 330,
       "to": 220,
@@ -81,6 +108,13 @@
       "gain": 0.05
     },
     "shriek": {
+      "files": [
+        "assets/sounds/shriek-1.mp3",
+        "assets/sounds/shriek-2.mp3",
+        "assets/sounds/shriek-3.mp3",
+        "assets/sounds/shriek-4.mp3"
+      ],
+      "volume": 0.4,
       "wave": "square",
       "from": 1300,
       "to": 700,
@@ -125,6 +159,10 @@
       ]
     },
     "trap": {
+      "files": [
+        "assets/sounds/trap-1.mp3"
+      ],
+      "volume": 0.55,
       "_note": "Snap and thud when a trap goes off.",
       "notes": [
         {
@@ -148,7 +186,11 @@
       ]
     },
     "death": {
-      "_note": "Low falling tone.",
+      "files": [
+        "assets/sounds/death-1.mp3"
+      ],
+      "volume": 0.7,
+      "_note": "The player dies: Eric's stinger 'The Tower Falls' (Suno, made on his paid plan). The generated tone is the fallback.",
       "wave": "sawtooth",
       "from": 220,
       "to": 55,
@@ -189,6 +231,166 @@
           "at": 40
         }
       ]
+    },
+    "sneak": {
+      "files": [
+        "assets/sounds/sneak-1.mp3"
+      ],
+      "volume": 0.6,
+      "wave": "sine",
+      "from": 160,
+      "to": 60,
+      "ms": 110,
+      "gain": 0.14,
+      "_note": "Plays with the hit on a sneak attack, so it lands heavier."
+    },
+    "kill": {
+      "wave": "sine",
+      "from": 160,
+      "to": 60,
+      "ms": 110,
+      "gain": 0.14,
+      "files": [
+        "assets/sounds/kill-1.mp3",
+        "assets/sounds/kill-2.mp3"
+      ],
+      "volume": 0.45
+    },
+    "thud": {
+      "files": [
+        "assets/sounds/thud-1.mp3",
+        "assets/sounds/thud-2.mp3"
+      ],
+      "volume": 0.4,
+      "wave": "sine",
+      "from": 100,
+      "to": 60,
+      "ms": 60,
+      "gain": 0.09
+    },
+    "zap": {
+      "files": [
+        "assets/sounds/zap-1.mp3"
+      ],
+      "volume": 0.5,
+      "wave": "noise",
+      "ms": 60,
+      "gain": 0.04,
+      "filter": {
+        "type": "highpass",
+        "freq": 2500
+      }
+    },
+    "gold": {
+      "files": [
+        "assets/sounds/gold-1.mp3"
+      ],
+      "volume": 0.45,
+      "wave": "sine",
+      "from": 880,
+      "to": 880,
+      "ms": 25,
+      "gain": 0.04
+    },
+    "pickup": {
+      "files": [
+        "assets/sounds/pickup-1.mp3",
+        "assets/sounds/pickup-2.mp3"
+      ],
+      "volume": 0.6,
+      "wave": "sine",
+      "from": 880,
+      "to": 880,
+      "ms": 25,
+      "gain": 0.04
+    },
+    "drink": {
+      "files": [
+        "assets/sounds/drink-1.mp3",
+        "assets/sounds/drink-2.mp3",
+        "assets/sounds/drink-3.mp3"
+      ],
+      "volume": 0.45,
+      "wave": "sine",
+      "from": 880,
+      "to": 880,
+      "ms": 25,
+      "gain": 0.04
+    },
+    "read": {
+      "files": [
+        "assets/sounds/read-1.mp3",
+        "assets/sounds/read-2.mp3",
+        "assets/sounds/read-3.mp3"
+      ],
+      "volume": 0.45,
+      "wave": "sine",
+      "from": 880,
+      "to": 880,
+      "ms": 25,
+      "gain": 0.04
+    },
+    "equip": {
+      "files": [
+        "assets/sounds/equip-1.mp3",
+        "assets/sounds/equip-2.mp3",
+        "assets/sounds/equip-3.mp3"
+      ],
+      "volume": 0.4,
+      "wave": "sine",
+      "from": 880,
+      "to": 880,
+      "ms": 25,
+      "gain": 0.04
+    },
+    "chest": {
+      "files": [
+        "assets/sounds/chest-1.mp3"
+      ],
+      "volume": 0.5,
+      "wave": "sine",
+      "from": 100,
+      "to": 60,
+      "ms": 60,
+      "gain": 0.09
+    },
+    "unlock": {
+      "files": [
+        "assets/sounds/unlock-1.mp3",
+        "assets/sounds/unlock-2.mp3"
+      ],
+      "volume": 0.5,
+      "wave": "sine",
+      "from": 880,
+      "to": 880,
+      "ms": 25,
+      "gain": 0.04
+    },
+    "hammer": {
+      "files": [
+        "assets/sounds/hammer-1.mp3",
+        "assets/sounds/hammer-2.mp3",
+        "assets/sounds/hammer-3.mp3"
+      ],
+      "volume": 0.45,
+      "wave": "sine",
+      "from": 100,
+      "to": 60,
+      "ms": 60,
+      "gain": 0.09
+    },
+    "killPerson": {
+      "files": [
+        "assets/sounds/killPerson-1.mp3",
+        "assets/sounds/killPerson-2.mp3"
+      ],
+      "volume": 0.45,
+      "_note": "Kill sound for people-like creatures (killByFaction).",
+      "wave": "sine",
+      "from": 160,
+      "to": 60,
+      "ms": 110,
+      "gain": 0.14
     }
   },
   "ambient": {
@@ -202,5 +404,10 @@
       "radius": 9,
       "fadeSeconds": 0.4
     }
+  },
+  "killByFaction": {
+    "_note": "Which kill sound plays when a creature of this faction dies (default: kill).",
+    "beastkin": "killPerson",
+    "giants": "killPerson"
   }
 }

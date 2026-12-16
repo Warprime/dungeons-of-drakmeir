@@ -1,15 +1,15 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.22';
-import { format } from '../util/format.js?v=0.18.22';
-import { copyText } from '../util/copy.js?v=0.18.22';
-import { getCell, key } from '../game/grid.js?v=0.18.22';
-import { itemName } from '../game/items.js?v=0.18.22';
-import { monsterAt } from '../game/creatures.js?v=0.18.22';
-import { gasLevel } from '../game/gas.js?v=0.18.22';
-import { fullName } from '../game/promotion.js?v=0.18.22';
-import { offGuard, sneakMultiplier } from '../game/stealth.js?v=0.18.22';
-import { chestType } from '../game/treasure.js?v=0.18.22';
+import { EventBus } from '../core/event-bus.js?v=0.19.0';
+import { format } from '../util/format.js?v=0.19.0';
+import { copyText } from '../util/copy.js?v=0.19.0';
+import { getCell, key } from '../game/grid.js?v=0.19.0';
+import { itemName } from '../game/items.js?v=0.19.0';
+import { monsterAt } from '../game/creatures.js?v=0.19.0';
+import { gasLevel } from '../game/gas.js?v=0.19.0';
+import { fullName } from '../game/promotion.js?v=0.19.0';
+import { offGuard, sneakMultiplier } from '../game/stealth.js?v=0.19.0';
+import { chestType } from '../game/treasure.js?v=0.19.0';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -133,7 +133,10 @@ export function buildGameScreen(root, data) {
   });
   // While aiming or choosing a tile, Torch is the Cancel button; otherwise both open quick menus.
   torchBtn.addEventListener('click', () => EventBus.emit(targetingActive ? 'torch:start' : 'quick:torch', { anchor: torchBtn }));
-  packBtn.addEventListener('click', () => EventBus.emit('quick:pack', { anchor: packBtn }));
+  // With the Pack screen open, the Pack button closes it (like the I key); otherwise it opens the quick menu.
+  let packShown = false;
+  EventBus.on('pack:shown', (open) => { packShown = open; });
+  packBtn.addEventListener('click', () => (packShown ? EventBus.emit('pack:toggle') : EventBus.emit('quick:pack', { anchor: packBtn })));
 
   let targetingActive = false;
   EventBus.on('targeting:changed', (t) => {

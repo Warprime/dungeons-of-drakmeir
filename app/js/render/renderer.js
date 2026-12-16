@@ -1,12 +1,12 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.18.22';
-import { getSettings } from '../core/settings.js?v=0.18.22';
-import { getCell, key } from '../game/grid.js?v=0.18.22';
-import { createSprites } from './sprites.js?v=0.18.22';
-import { createWalls } from './walls.js?v=0.18.22';
-import { createHeard } from './heard.js?v=0.18.22';
+import { EventBus } from '../core/event-bus.js?v=0.19.0';
+import { getSettings } from '../core/settings.js?v=0.19.0';
+import { getCell, key } from '../game/grid.js?v=0.19.0';
+import { createSprites } from './sprites.js?v=0.19.0';
+import { createWalls } from './walls.js?v=0.19.0';
+import { createHeard } from './heard.js?v=0.19.0';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0) {

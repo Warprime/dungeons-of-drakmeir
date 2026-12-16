@@ -498,5 +498,18 @@
     "enter": "Enter",
     "menuButton": "The story"
   },
-  "risenName": "Risen {monster}"
+  "risenName": "Risen {monster}",
+  "world": {
+    "_note": "The prologue (docs/world.md, shortened): shown once before the first story on a device, and from the ☰ menu. {wyrm} and {wyrmTitle} come from lore.json world.wyrm.",
+    "title": "Drakmeir",
+    "paragraphs": [
+      "Long ago this city was called Eldameir, the brightest place in a dark world. The greatest wizards of every land studied in its towers, and its Council kept the roads safe from one horizon to the other.",
+      "Over the centuries its masters grew idle and vain. They bred monsters for sport, bound servants of clay and bronze, and tore holes in the veil between worlds. Their creations slipped loose, the Council scattered, and the city rotted.",
+      "For generations the kingdoms around it sent their armies in after its riches. Then a great wyrm settled at the heart of the city and burned every army alike. The kingdoms walled the ruin in, and the world forgot its old name. Now it is called Drakmeir, for the thing that waits at its heart: {wyrm}, {wyrmTitle}.",
+      "Gold and enchanted things still lie in the ruins, and the Archmages' vaults have never been found. Fortune hunters gather in the camps at the gates. All you have to do is go in, and come back out, alive."
+    ],
+    "continue": "Continue",
+    "close": "Close",
+    "menuButton": "The World"
+  }
 }

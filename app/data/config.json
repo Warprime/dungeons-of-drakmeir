@@ -222,7 +222,7 @@
     "defaultMode": "daily",
     "_versionNote": "v7 (game 0.18.20): chests roll their type and gold piles their look (treasure.json), and mimics roll a chest look, so floors build differently. v6 (game 0.18.1): Bear and Gloomcrawler bosses joined the pools, so seeds pick different bosses. v5 (game 0.18.0): the seed now picks the boss, which reshapes the roster and lairs. v4 (game 0.14.1): water styles and narrower mine shafts changed layouts again, so older codes would rebuild different floors."
   },
-  "version": "0.18.22",
+  "version": "0.19.0",
   "activeDungeon": "black-warren",
   "settings": {
     "_note": "Player options in the ☰ menu. Saved on the device when it can be.",
@@ -230,7 +230,8 @@
     "defaults": {
       "popups": true,
       "sound": true,
-      "display": "ascii"
+      "display": "ascii",
+      "seenWorld": false
     }
   },
   "turnPlayback": {
