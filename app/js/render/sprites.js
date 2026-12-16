@@ -29,11 +29,18 @@ export function createSprites(spriteData, onLoad) {
     return { img: images.get(ref.sheet), sx: ref.col * step, sy: ref.row * step, size: sheet.cell };
   }
 
-  // Deterministic variant per tile so the floor doesn't shimmer as you move.
-  function pickVariant(list, x, y) {
+  // Deterministic variant per tile so the floor doesn't shimmer as you move. weights (sprites.json
+  // variantWeights, by variant number _01, _02...): how often each is used; missing ones count 1.
+  function pickVariant(list, x, y, weights) {
     if (!list?.length) return null;
-    const h = Math.abs(((x * 73856093) ^ (y * 19349663)) | 0);
-    return list[h % list.length];
+    let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; // mixed, so the picks don't line up in rows
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    h ^= h >>> 16;
+    const u = (h >>> 0) / 4294967296;
+    const w = list.map((_, i) => weights?.[i] ?? 1);
+    let r = u * w.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < list.length; i++) { r -= w[i]; if (r < 0) return list[i]; }
+    return list[list.length - 1];
   }
 
   let scratch = null;
@@ -131,7 +138,12 @@ export function createSprites(spriteData, onLoad) {
       return { size: pick('size', 1), lift: pick('lift', 0), shadow: pick('shadow', 1), shadowLift: pick('shadowLift', 0), shift: pick('shift', 0) };
     },
     item(id) { const ref = spriteData?.items?.[id]; return ref ? source(Array.isArray(ref) ? ref[0] : ref) : null; },
-    terrain(cell, x, y) { const ref = pickVariant(spriteData?.terrain?.[cell], x, y); return ref ? source(ref) : null; },
+    // drawAs: terrain drawn with another's pictures (wet floor looks like floor until it has puddle pictures).
+    terrain(cell, x, y) {
+      const as = spriteData?.drawAs?.[cell] ?? cell;
+      const ref = pickVariant(spriteData?.terrain?.[as], x, y, spriteData?.variantWeights?.[as]);
+      return ref ? source(ref) : null;
+    },
     at: source, // { sheet, col, row } -> source rectangle, or null until that sheet has loaded
     drawShaded,
     drawTile,

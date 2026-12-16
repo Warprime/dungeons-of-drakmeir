@@ -458,7 +458,7 @@
             ]
           }
         ],
-        "_decorNote": "Cocooned bodies on the floor, away from her (count: Claude's pick, 2026-12-15).",
+        "_decorNote": "Cocooned bodies, away from her: they block the way and can be cut open (terrain.json cocoon). Count: Claude's pick, 2026-12-15.",
         "prey": {
           "count": [
             2,

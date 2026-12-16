@@ -126,6 +126,8 @@
     "hatchSeen": "An egg sac splits open, and a spiderling crawls out!",
     "hatchHeard": "Something wet tears open in the dark, and tiny legs skitter.",
     "sacBroken": "The egg sac bursts. Nothing will hatch from it now.",
+    "cocoonBroken": "You cut the cocoon open.",
+    "cocoonLoot": "Something the spiders' victim carried falls out.",
     "setDownLight": "You set the {item} down to free both hands. It keeps burning.",
     "identifiedScroll": "The scroll reveals: {item}.",
     "torchIgnites": "Your torch sets the {target} alight!",

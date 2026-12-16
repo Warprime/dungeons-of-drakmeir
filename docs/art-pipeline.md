@@ -59,7 +59,11 @@
 
 ## Webs (v0.19.5, from Eric's `webs_02.png`)
 - Web squares: `terrain/web_01..04` (round webs and a tangle, picked per square). A web with rock above and to one side is a corner web (`web.corner-nw`, `web.corner-ne`); with rock only above, the hanging drape (`web.drape`). The rule is `sprites.json` `terrainByWalls`.
-- `terrain/egg-sac` (the sack) and `terrain/cocoon_01..03`: new terrain `cocoon` (walk over, burns), 3–5 in the Brood Mother's lair (`bosses.json` `lair.decor`, Claude's count).
+- `terrain/egg-sac` (the sack) and `terrain/cocoon_01..03`: terrain `cocoon`, 3–5 in the Brood Mother's lair (`bosses.json` `lair.decor`, Claude's count) and 1–2 in spider lairs (`homes.json`). Since v0.19.6 they block the way and are cut open like barrels (see status.md).
 - The web shot in flight: `items/fx.web` (the long diagonal strand), turned to face the way it flies (`sprites.json` `fxLooks`: angle, size). `items/fx.web-ball` is packed too: put it in `fxLooks.web.look` for the ball.
 - Held in a web: `items/fx.webbed` (the thick splat) over the creature (`sprites.json` `heldLooks`: size, lift, alpha). ASCII keeps the drawn web.
-- Not used yet: the rest of webs_02 (webbed chest, cocoon sack) and all of `webs_01.png` (webbed props: chests, barrels, sarcophagus, cage, pillar, shelves, urns...).
+- Not used: the rest of webs_02 (webbed chest), and `webs_01.png` (Eric: wrong angle/perspective for the game).
+
+## Floor and wet floor (v0.19.6, Eric 2026-12-15)
+- Floor pictures are weighted: `sprites.json` `variantWeights.floor` [70, 7.5, 7.5, 7.5, 7.5] by variant number, so the plain tile (`floor_01`) is about 70% and the others turn up now and then (the even split of the other 30% is Claude's). Any thing with variants can get weights the same way.
+- Wet floor (the ring the game puts round water: fire stops there, lightning runs through it) is drawn as plain floor (`sprites.json` `drawAs`), not the puddle picture round every pool. For puddles later: add `terrain/wet-floor_01...` pictures, remove `wet-floor` from `drawAs`, and give them weights if some should be rarer.

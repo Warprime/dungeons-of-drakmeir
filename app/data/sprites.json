@@ -2261,5 +2261,19 @@
       "size": 1.15,
       "lift": 0.3
     }
+  },
+  "variantWeights": {
+    "_note": "How often each picture of a thing is used, by variant number (_01, _02, ...); missing ones count 1. Floor (Eric 2026-12-15): the plain tile (floor_01) about 70%, the others now and then (the 30% split evenly: Claude).",
+    "floor": [
+      70,
+      7.5,
+      7.5,
+      7.5,
+      7.5
+    ]
+  },
+  "drawAs": {
+    "_note": "Terrain drawn with another terrain's pictures. Wet floor (the ring round water) looks like floor (Eric 2026-12-15: no puddle ring); give it its own puddle pictures (terrain/wet-floor_01...) and remove it here.",
+    "wet-floor": "floor"
   }
 }

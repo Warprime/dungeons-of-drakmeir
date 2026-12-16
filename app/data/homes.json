@@ -190,6 +190,13 @@
           "minFloor": 3
         }
       ],
+      "props": {
+        "count": [1, 2],
+        "types": [
+          { "id": "cocoon", "weight": 1 }
+        ],
+        "_note": "Cocooned bodies (Eric 2026-12-15): block the way, cut open for the victim's belongings (terrain.json cocoon). Left out if one would cut anything off."
+      },
       "bodies": {
         "count": [
           1,

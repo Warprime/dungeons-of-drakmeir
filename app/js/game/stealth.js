@@ -2,7 +2,7 @@
 // you're there (asleep or unaware), or while it's busy with something else. The busy states that
 // count are listed in weapons.json (families.dagger.sneakAttack.offGuard); the multiplier is there too.
 
-import { PLAYER } from './behaviour.js?v=0.19.5';
+import { PLAYER } from './behaviour.js?v=0.19.6';
 
 // What each busy state looks like on a creature.
 const BUSY = {

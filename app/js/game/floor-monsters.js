@@ -1,9 +1,10 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.5';
-import { disguiseAsChest } from './treasure.js?v=0.19.5';
-import { PLAYER } from './behaviour.js?v=0.19.5';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.6';
+import { disguiseAsChest } from './treasure.js?v=0.19.6';
+import { PLAYER } from './behaviour.js?v=0.19.6';
+import { placeProps } from './floor-props.js?v=0.19.6';
 
 export function makeMonster(def, id, x, y, habitats) {
   return {
@@ -215,16 +216,14 @@ export function buildLair(data, rng, grid, cx, cy) {
       corpses.push({ x, y, type: rng.weighted(prey.types).id });
     }
   }
-  // Clutter on the lair floor (lair.decor: the Necromancer's bone piles), away from where the boss waits.
+  // Clutter on the lair floor (lair.decor: the Necromancer's bone piles, the Brood Mother's cocoons), away
+  // from where the boss waits. One that blocks the way is left out if it would cut anything off.
   for (const d of setup.lair.decor ?? []) {
     const spots = [];
     for (let y = room.y0; y <= room.y1; y++) {
       for (let x = room.x0; x <= room.x1; x++) if (getCell(grid, x, y) === 'floor' && Math.max(Math.abs(x - px), Math.abs(y - py)) > 1) spots.push([x, y]);
     }
-    for (let i = rng.range(d.count); i > 0 && spots.length; i--) {
-      const [x, y] = spots.splice(rng.int(0, spots.length - 1), 1)[0];
-      setCell(grid, x, y, d.terrain);
-    }
+    placeProps(data, rng, grid, { count: d.count, types: [{ id: d.terrain, weight: 1 }] }, spots, [px, py]);
   }
   return { room, boss: troll, corpses };
 }

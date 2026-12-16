@@ -230,11 +230,21 @@
   },
   "cocoon": {
     "name": "Cocooned body",
-    "blocksMove": false,
+    "blocksMove": true,
     "blocksSight": false,
     "material": "web",
     "burnsTo": "scorched-floor",
-    "_note": "Decoration: something the Brood Mother caught and wrapped (bosses.json lair.decor). Walk over it; it burns."
+    "hp": 4,
+    "brokenTo": "floor",
+    "brokenLine": "cocoonBroken",
+    "lootLine": "cocoonLoot",
+    "breakLoot": {
+      "goldChance": 0.4,
+      "goldScale": 1,
+      "itemChance": 0.15,
+      "itemFloorBonus": 1
+    },
+    "_note": "Something a spider caught and wrapped (Brood Mother lair.decor, spider lairs props). Blocks the way, not sight. Cut it open like a barrel (Eric): 4 HP, 1-2 hits with the starting sword, and quiet (no smashNoise). The victim's belongings (Eric): 40% a whole gold pile, 15% an item one floor better. Burnt, nothing."
   },
   "nest": {
     "name": "Nest of bones and junk",
