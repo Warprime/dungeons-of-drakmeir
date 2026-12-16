@@ -94,6 +94,11 @@
       "fillInset": 0,
       "_note": "Distinct glyph (not ~) so oil never relies on color alone"
     },
+    "cocoon": {
+      "glyph": "§",
+      "color": "#d8d0b8",
+      "memoryColor": "#3e3a32"
+    },
     "web": {
       "glyph": "*",
       "color": "#d8d8e0",

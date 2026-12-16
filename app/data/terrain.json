@@ -228,6 +228,14 @@
     "brokenLine": "sacBroken",
     "_note": "The Brood Mother's eggs (bosses.json hatch). Hit it to break it (hp), or burn it: either way nothing hatches from it. Starting numbers (Claude)."
   },
+  "cocoon": {
+    "name": "Cocooned body",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "web",
+    "burnsTo": "scorched-floor",
+    "_note": "Decoration: something the Brood Mother caught and wrapped (bosses.json lair.decor). Walk over it; it burns."
+  },
   "nest": {
     "name": "Nest of bones and junk",
     "blocksMove": false,

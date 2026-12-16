@@ -56,3 +56,10 @@
 - Each water square is the cave floor with water over it. `sprites.json` `water.stops`, by terrain `waterDepth`: foot pale 35%, knee blue 55%, waist blue 75%, chest half blue half dark 90%, deep dark 100% (the floor shows 100% minus that). Teal isn't used (its wave line and rock repeat as stripes).
 - Depth blends from square centre to square centre; deep squares (`solidFrom` 5) stay fully dark all over so you can see where you can't wade. `water.terrain` lists the squares drawn this way; a sinkhole or waterfall keeps its own look but counts as deep for the water beside it.
 - Code: `app/js/render/water.js` (builds the floor's water once, rebuilt only if the water changes). ASCII mode keeps the stacked ~.
+
+## Webs (v0.19.5, from Eric's `webs_02.png`)
+- Web squares: `terrain/web_01..04` (round webs and a tangle, picked per square). A web with rock above and to one side is a corner web (`web.corner-nw`, `web.corner-ne`); with rock only above, the hanging drape (`web.drape`). The rule is `sprites.json` `terrainByWalls`.
+- `terrain/egg-sac` (the sack) and `terrain/cocoon_01..03`: new terrain `cocoon` (walk over, burns), 3–5 in the Brood Mother's lair (`bosses.json` `lair.decor`, Claude's count).
+- The web shot in flight: `items/fx.web` (the long diagonal strand), turned to face the way it flies (`sprites.json` `fxLooks`: angle, size). `items/fx.web-ball` is packed too: put it in `fxLooks.web.look` for the ball.
+- Held in a web: `items/fx.webbed` (the thick splat) over the creature (`sprites.json` `heldLooks`: size, lift, alpha). ASCII keeps the drawn web.
+- Not used yet: the rest of webs_02 (webbed chest, cocoon sack) and all of `webs_01.png` (webbed props: chests, barrels, sarcophagus, cage, pillar, shelves, urns...).

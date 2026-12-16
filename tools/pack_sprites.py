@@ -94,6 +94,12 @@ def game_names():
     names["items"] |= {f"{kind}.{m.lower()}" for kind, mats in ident["wandLooks"].items() if isinstance(mats, list) for m in mats}
     names["items"] |= {f"ring.{m.lower()}" for m in ident["ringLooks"]} | {f"amulet.{m.lower()}" for m in ident["amuletLooks"]}
     names["items"] |= {m["id"] for m in load_json("magic.json")["items"]}
+    # Looks named in sprites.json: wall-aware terrain (web.corner-nw), things in flight and held overlays (fx.web).
+    sd = load_json("sprites.json")
+    names["terrain"] |= {v for k, m in sd.get("terrainByWalls", {}).items() if isinstance(m, dict) for v in m.values()}
+    for group in ("fxLooks", "heldLooks"):
+        for v in sd.get(group, {}).values():
+            if isinstance(v, dict): names["items"] |= {v["look"], *v.get("otherLooks", [])} - {None}
     for f in ("weapons.json", "armor.json", "consumables.json", "jewelry.json", "light-sources.json"):
         d = load_json(f)
         entries = d if isinstance(d, list) else [v for v in d.values() if isinstance(v, dict)] + [e for v in d.values() if isinstance(v, list) for e in v]

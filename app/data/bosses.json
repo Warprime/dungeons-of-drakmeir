@@ -449,6 +449,16 @@
         "height": 9,
         "braziers": 0,
         "oilPatches": 0,
+        "decor": [
+          {
+            "terrain": "cocoon",
+            "count": [
+              3,
+              5
+            ]
+          }
+        ],
+        "_decorNote": "Cocooned bodies on the floor, away from her (count: Claude's pick, 2026-12-15).",
         "prey": {
           "count": [
             2,

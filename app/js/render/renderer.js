@@ -1,13 +1,13 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.4';
-import { getSettings } from '../core/settings.js?v=0.19.4';
-import { getCell, key } from '../game/grid.js?v=0.19.4';
-import { createSprites } from './sprites.js?v=0.19.4';
-import { createWalls } from './walls.js?v=0.19.4';
-import { createWater } from './water.js?v=0.19.4';
-import { createHeard } from './heard.js?v=0.19.4';
+import { EventBus } from '../core/event-bus.js?v=0.19.5';
+import { getSettings } from '../core/settings.js?v=0.19.5';
+import { getCell, key } from '../game/grid.js?v=0.19.5';
+import { createSprites } from './sprites.js?v=0.19.5';
+import { createWalls } from './walls.js?v=0.19.5';
+import { createWater } from './water.js?v=0.19.5';
+import { createHeard } from './heard.js?v=0.19.5';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -145,6 +145,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       let px;
       let py;
       let alpha = 1;
+      let dir = null; // [dx, dy] while in flight, to turn its picture
       const pts = [e.from ?? [state.player.x, state.player.y], ...e.path];
       if (age <= shotMs) {
         const p = Math.min(pts.length - 1, (age / shotMs) * (pts.length - 1));
@@ -152,6 +153,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
         const b = pts[Math.min(pts.length - 1, Math.floor(p) + 1)];
         const k = p - Math.floor(p);
         [px, py] = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+        const [ox, oy] = pts[0]; const [ex, ey] = pts[pts.length - 1];
+        dir = [ex - ox, ey - oy];
       } else if (e.bounce) {
         // Skips off the target and lands next to it, then fades.
         const k = Math.min(1, (age - f.shotMs) / f.bounceMs);
@@ -171,6 +174,19 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
         continue;
       } else continue;
       ctx.globalAlpha = Math.max(0, alpha);
+      const fxLook = spritesOn() && dir && spriteData?.fxLooks?.[e.kind];
+      const fxSpr = fxLook && sprites.item(fxLook.look);
+      if (fxSpr) { // a picture turned to face the way it flies (sprites.json fxLooks)
+        const s = tile * (fxLook.size ?? 1);
+        ctx.save();
+        ctx.translate(camera.originX + (px + 0.5) * tile, camera.originY + (py + 0.5) * tile);
+        ctx.rotate(Math.atan2(dir[1], dir[0]) - ((fxLook.angle ?? 0) * Math.PI) / 180);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(fxSpr.img, fxSpr.sx, fxSpr.sy, fxSpr.size, fxSpr.size, -s / 2, -s / 2, s, s);
+        ctx.restore();
+        ctx.globalAlpha = 1;
+        continue;
+      }
       ctx.fillStyle = f[e.kind] ?? f.arrow;
       const r = tile * (e.enemy ? f.enemyDotSize : f.dotSize);
       ctx.beginPath();
@@ -293,9 +309,19 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   // floor under them, and drawStanding draws them after the walls.
   // A chest's picture is its type's (treasure.json: chest-iron ...), else the plain chest look.
   const chestLookAt = (x, y) => state.chests?.find((c) => c.x === x && c.y === y)?.type;
+  // A square's look by the rock next to it (sprites.json terrainByWalls): a web in a corner is a corner web.
+  function wallLook(cell, x, y) {
+    const byWalls = spriteData?.terrainByWalls?.[cell];
+    if (!byWalls) return null;
+    const rock = (dx, dy) => { const c = getCell(state.grid, x + dx, y + dy); return c == null || walls.isRock(c); };
+    if (!rock(0, -1)) return null;
+    const w = rock(-1, 0); const e = rock(1, 0);
+    return byWalls[w && !e ? 'nw' : e && !w ? 'ne' : 'n'] ?? null;
+  }
   const terrainSprite = (cell, x, y) => {
     const type = cell === 'chest' ? chestLookAt(x, y) : null;
-    return (type && sprites.terrain(`chest-${type}`, x, y)) || sprites.terrain(cell, x, y);
+    const byWalls = wallLook(cell, x, y);
+    return (type && sprites.terrain(`chest-${type}`, x, y)) || (byWalls && sprites.terrain(byWalls, x, y)) || sprites.terrain(cell, x, y);
   };
   const stands = (cell) => (spriteData.dualWalls?.inFront ?? []).includes(cell); // a sprite with floor showing round it
   const standsInFront = (cell) => wallsOn() && stands(cell);
@@ -879,6 +905,17 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   // Something is holding this creature: a web is drawn as a web over it; anything else
   // (snare, bite, paralysis) as a ring. Shapes, not just colors. Looks: visuals.held.
   function drawHeld(kind, dx, dy) {
+    const held = spritesOn() && spriteData?.heldLooks?.[kind];
+    const heldSpr = held && sprites.item(held.look);
+    if (heldSpr) { // a picture over the creature (sprites.json heldLooks), lit like its square
+      const [x, y] = [Math.round(dx), Math.round(dy)];
+      const s = tile * (held.size ?? 1);
+      ctx.globalAlpha = held.alpha ?? 1;
+      sprites.drawShaded(ctx, heldSpr, camera.originX + (dx + 0.5) * tile - s / 2, camera.originY + (dy + 0.5 - (held.lift ?? 0)) * tile - s / 2, s, s,
+        1 - sprites.memoryDarkness * (1 - Math.max(brightness(x, y), darkSightAt(x, y))), null, 0, dpr);
+      ctx.globalAlpha = 1;
+      return;
+    }
     const look = visuals.held[kind] ?? visuals.held.default;
     const cx = camera.originX + (dx + 0.5) * tile;
     const cy = camera.originY + (dy + 0.5) * tile;
