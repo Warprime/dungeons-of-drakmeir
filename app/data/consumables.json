@@ -79,5 +79,16 @@
     "read": {
       "identify": 1
     }
+  },
+  {
+    "id": "oil-flask",
+    "name": "Oil Flask",
+    "alwaysIdentified": true,
+    "look": "oil-flask",
+    "throw": {
+      "oilSplash": [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]],
+      "onto": ["floor", "scorched-floor"]
+    },
+    "_note": "Boss Plan (Eric): thrown like a potion (range config.throwRange, a turn). Soaks a plus of 5 squares in oil where it lands (only plain or scorched floor); it doesn't light itself: add fire (a brazier, a torch, a Fire wand or a Potion of Flame)."
   }
 ]

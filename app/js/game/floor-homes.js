@@ -3,11 +3,11 @@
 // Uses its own forked RNG stream, so adding homes never changes the cave layout for a seed.
 // Each home's members share a side (behaviour.js): they defend each other, and flee home (monster-ai.js).
 
-import { getCell, setCell, key, chebyshev, floodDistances, DIRS_8 } from './grid.js?v=0.19.0';
-import { makeMonster } from './floor-monsters.js?v=0.19.0';
-import { makeChest } from './floor-chests.js?v=0.19.0';
-import { goldLook } from './treasure.js?v=0.19.0';
-import { placeProps } from './floor-props.js?v=0.19.0';
+import { getCell, setCell, key, chebyshev, floodDistances, DIRS_8 } from './grid.js?v=0.19.1';
+import { makeMonster } from './floor-monsters.js?v=0.19.1';
+import { makeChest, addExtras } from './floor-chests.js?v=0.19.1';
+import { goldLook } from './treasure.js?v=0.19.1';
+import { placeProps } from './floor-props.js?v=0.19.1';
 
 const isNook = (grid, x, y) => DIRS_8.filter(([dx, dy]) => getCell(grid, x + dx, y + dy) === 'wall').length >= 4;
 
@@ -117,7 +117,7 @@ export function placeHomes(data, rng, grid, plan, free, start) {
       const spot = ring.length ? rng.pick(ring) : null;
       if (spot) {
         setCell(grid, spot[0], spot[1], 'chest');
-        out.chests.push(makeChest(rng, data, floor, spot[0], spot[1], data.treasure.chests.campFloorBonus));
+        out.chests.push(addExtras(rng, makeChest(rng, data, floor, spot[0], spot[1], data.treasure.chests.campFloorBonus), type.chest.extras));
         take(...spot);
       }
     }

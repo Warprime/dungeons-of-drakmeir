@@ -260,6 +260,16 @@
             1,
             2
           ],
+          "chestExtras": [
+            {
+              "itemId": "oil-flask",
+              "count": [
+                1,
+                2
+              ]
+            }
+          ],
+          "_chestExtrasNote": "Boss Plan: goblin camp chests hold 1-2 Oil Flasks (homes.json chest.extras).",
           "members": [
             {
               "id": "goblin",
@@ -533,6 +543,170 @@
         "spider-lair"
       ],
       "deathText": "With the Brood Mother dead, her spawn scatter!"
+    },
+    "goblin-necromancer": {
+      "monster": "goblin",
+      "kind": "court",
+      "tier": "boss",
+      "leash": "chase",
+      "bossTrait": "necromancer",
+      "bossBase": {
+        "hp": 12,
+        "armor": 0,
+        "title": "Goblin Necromancer",
+        "_note": "Boss Plan: base 12 HP, no armor -> about 22 HP as boss. The Necromancer trait (promotions.json) gives Death Bolt and Raise Dead and keeps him back from you; his risen are his court."
+      },
+      "lair": {
+        "width": 11,
+        "height": 9,
+        "braziers": 2,
+        "oilPatches": 2,
+        "prey": {
+          "count": [
+            6,
+            8
+          ],
+          "types": [
+            {
+              "id": "goblin",
+              "weight": 3
+            },
+            {
+              "id": "giant-rat",
+              "weight": 2
+            },
+            {
+              "id": "rat",
+              "weight": 2
+            },
+            {
+              "id": "wolf",
+              "weight": 1
+            },
+            {
+              "id": "giant-spider",
+              "weight": 1
+            }
+          ]
+        },
+        "startRisen": [
+          [
+            3,
+            2
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            8,
+            4
+          ]
+        ],
+        "_startRisenNote": "Eric 2026-12-15: bodies nearest him rise as you enter, by the run's length [floors, risen]: 2 on a 3-floor run, 3 on 5, 4 on 8 (the last row the run reaches).",
+        "_note": "A bone pit: 6-8 bodies of common dungeon monsters (Eric: no trolls or ogres). Braziers and oil so the bodies can be burned (burned bodies can't be raised; Claude's starting setup)."
+      },
+      "lairText": "Bones crunch underfoot. The air is cold and smells of the grave, and somewhere ahead a voice is chanting.",
+      "omens": [
+        "A goblin lies in the passage, dead a week. Its eyes are open, and they follow you.",
+        "Drag marks lead downward: many bodies, all going the same way.",
+        "Somewhere far below, a thin voice chants the same few words, over and over.",
+        "A grave has been dug up. Not robbed: emptied."
+      ],
+      "shape": {
+        "corpsesPerFloor": [
+          3,
+          5
+        ],
+        "shamblers": {
+          "count": [
+            1,
+            2
+          ],
+          "minFloor": 2,
+          "hpMult": 0.5,
+          "types": [
+            {
+              "id": "goblin",
+              "weight": 3
+            },
+            {
+              "id": "giant-rat",
+              "weight": 2
+            },
+            {
+              "id": "rat",
+              "weight": 2
+            },
+            {
+              "id": "wolf",
+              "weight": 1
+            },
+            {
+              "id": "giant-spider",
+              "weight": 1
+            }
+          ],
+          "_note": "Eric 2026-12-15: risen roam the floors above the lair. Risen with no master: they hunt only you, leave no body, never fall on their own. Count and floors are Claude's starting values."
+        },
+        "_note": "More bodies on every floor (2-4 -> 3-5), and shamblers wandering the floors above (Boss Plan)."
+      },
+      "deathText": "The Necromancer falls, and the dead fall with him."
+    },
+    "blob": {
+      "monster": "blob",
+      "kind": "court",
+      "tier": "boss",
+      "leash": "chase",
+      "bossBase": {
+        "blob": {
+          "cell": "ooze-cell",
+          "growEvery": 2,
+          "cap": 35,
+          "reach": 2,
+          "keepOff": 2,
+          "_note": "From the moment you enter the lair, a cell every growEvery turns (the first at once) on the free square next to the Blob nearest you, at most reach squares outside the lair, while it has fewer than cap cells (Eric 2026-12-15: a size cap instead of light-bound; 35 is Claude's number, Eric OK'd).",
+          "_keepOffNote": "Eric 2026-12-15: it never grows a cell within keepOff-1 squares of you (2 = not right next to you): it reaches toward you but can't wrap round you. Sim (3-floor runs, typical hero): 43-47% -> 73-87% wins, about the Crocodile."
+        },
+        "_note": "Boss Plan: the core, 32 HP, 4-6 as boss (base 18, 3-5); never moves."
+      },
+      "lair": {
+        "width": 9,
+        "height": 7,
+        "braziers": 4,
+        "oilPatches": 2,
+        "blob": {
+          "side": "blob",
+          "cell": "ooze-cell",
+          "cells": [
+            24,
+            26
+          ],
+          "loot": [
+            2,
+            3
+          ],
+          "_note": "About 25 cells grown out from the core over the lair floor (blob.js), and the loot it swallowed under them. Cells touch the core through straight-line neighbours; cut a channel and the far side shrivels."
+        },
+        "_note": "Braziers and oil: burn it (fire hurts the cells standing in it; fire doesn't spread through them). Oil Flasks help."
+      },
+      "lairText": "The floor ahead glistens and heaves. Something vast and green fills the cave, and things float inside it.",
+      "omens": [
+        "A boot lies in the passage, half dissolved, the bones inside picked clean.",
+        "The walls here are slick with something that isn't water.",
+        "A slow, wet sound drifts up from below, like something enormous swallowing.",
+        "A sword hilt with no blade, eaten away to a smooth stub."
+      ],
+      "shape": {
+        "wanderingChance": 0.4,
+        "wanderingWeights": {
+          "glass-ooze": 2,
+          "mimic": 1,
+          "gloomcrawler": 1
+        },
+        "_note": "Eric 2026-12-15: Glass Oozes more common on Blob runs (about twice as likely: more wanderers, and half of them Glass Oozes)."
+      },
+      "deathText": "The core bursts. All around you, the Blob slumps into stinking puddles."
     }
   },
   "_leashNote": "How the boss fight is held (Eric 2026-12-13): 'chase' = the boss leaves its lair to hunt you (caves); 'lockIn' = the lair seals when you step in and opens when the boss dies (tombs, vaults); 'room' = it never leaves (old behaviour; lets you attack it from outside, so avoid).",

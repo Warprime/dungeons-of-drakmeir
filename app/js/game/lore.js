@@ -9,10 +9,10 @@
 //                 {he} {him} {his} {wyrm} {wyrmTitle}
 //   @name         a fresh fortune hunter's name (Eric's Human names);  @place  a fresh place name
 
-import { createRng, hashString } from '../core/rng.js?v=0.19.0';
-import { generateName } from './names.js?v=0.19.0';
-import { promote } from './promotion.js?v=0.19.0';
-import { waterStyle } from './water-plan.js?v=0.19.0';
+import { createRng, hashString } from '../core/rng.js?v=0.19.1';
+import { generateName } from './names.js?v=0.19.1';
+import { promote } from './promotion.js?v=0.19.1';
+import { waterStyle } from './water-plan.js?v=0.19.1';
 
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
@@ -110,7 +110,8 @@ export function tellTale(data, dungeon, seed, totalFloors) {
     clues.push(ex.expand(rng.pick(lore.clues[pick.id])));
   }
   const bossLines = lore.bossLines[style];
-  const hint = lore.bossHints[boss.def.id] ? ` ${ex.expand(rng.pick(lore.bossHints[boss.def.id]))}` : '';
+  const hints = lore.bossHints[dungeon.boss?.id] ?? lore.bossHints[boss.def.id]; // by boss (goblin-necromancer), else by monster
+  const hint = hints ? ` ${ex.expand(rng.pick(hints))}` : '';
   // Now and then, a sighting of the Wyrm at the heart of the city.
   const sighting = rng.chance(lore.world.sightingChance) ? [ex.expand(rng.pick(lore.world.sightings))] : [];
   const threat = [ex.expand(rng.pick(lore.threatOpen)), ...clues, ...sighting, ex.expand(rng.pick(bossLines)) + hint].join(' ');

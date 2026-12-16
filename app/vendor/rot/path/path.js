@@ -1,4 +1,4 @@
-import { DIRS } from "../constants.js?v=0.19.0";
+import { DIRS } from "../constants.js?v=0.19.1";
 /**
  * @class Abstract pathfinder
  * @param {int} toX Target X coord

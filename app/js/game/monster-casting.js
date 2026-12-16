@@ -3,10 +3,10 @@
 // War Chant). Choosing happens in monster-ai.js (chooseCast, supportActions); this file also
 // resolves the events in game.js (resolveCast) and keeps the risen tied to their master (sweepRisen).
 
-import { key, chebyshev } from './grid.js?v=0.19.0';
-import { distanceTo } from './creatures.js?v=0.19.0';
-import { makeMonster } from './floor-monsters.js?v=0.19.0';
-import { PLAYER } from './behaviour.js?v=0.19.0';
+import { key, chebyshev } from './grid.js?v=0.19.1';
+import { distanceTo } from './creatures.js?v=0.19.1';
+import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.1';
+import { PLAYER } from './behaviour.js?v=0.19.1';
 
 // What a caster does this turn, or null to fall back to its normal behaviour (melee, moving).
 // stepAway(): tries to back off; returns true if it moved.
@@ -111,13 +111,7 @@ export function makeRisen(data, necro, corpse) {
   const base = data.monsters.find((d) => d.id === corpse.type);
   if (!base) return null;
   const r = necro.def?.raiseDead ?? { hpMult: 0.5 };
-  const d = structuredClone(base);
-  d.hp = Math.max(1, Math.round(base.hp * r.hpMult));
-  d.name = data.text.risenName.replace('{monster}', base.name);
-  d.baseName = base.name;
-  delete d.morale;
-  delete d.courage;
-  delete d.group;
+  const d = risenDef(base, r.hpMult, data.text.risenName);
   const m = makeMonster(d, `risen-${necro.id}-${corpse.x}-${corpse.y}`, corpse.x, corpse.y, data.config.monsterHabitats.default);
   necro.side ??= `risen:${necro.id}`; // master and risen are one side: they defend each other (behaviour.js)
   Object.assign(m, { carries: null, def: d, hp: d.hp, maxHp: d.hp, risenBy: necro.id, side: necro.side, foe: PLAYER, // the risen only ever hunt you

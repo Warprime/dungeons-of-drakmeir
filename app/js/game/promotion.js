@@ -3,8 +3,8 @@
 // so every log line, attack and behaviour check picks up the boosted stats and the new name.
 // All rolls use the seeded promotion stream: same seed, same champions, same boss name.
 
-import { generateName, titleFor } from './names.js?v=0.19.0';
-import { format, markProper } from '../util/format.js?v=0.19.0';
+import { generateName, titleFor } from './names.js?v=0.19.1';
+import { format, markProper } from '../util/format.js?v=0.19.1';
 
 const scale = (n, mult) => Math.max(1, Math.round(n * mult));
 
@@ -115,7 +115,7 @@ export function promoteFloor(ctx, dungeon, monsters, rng, floor) {
   if (!rules) return;
   const eligible = monsters.filter((m) => {
     const def = defOf(m);
-    return !m.boss && !m.roleTrait && !m.depthMod && !(rules.exclude ?? []).includes(m.type) && !(rules.excludeSizes ?? []).includes(def.sizeClass);
+    return !m.boss && !m.risen && !m.roleTrait && !m.depthMod && !(rules.exclude ?? []).includes(m.type) && !(rules.excludeSizes ?? []).includes(def.sizeClass);
   });
   const u = rules.unique;
   if (u && floor >= (u.minFloor ?? 1)) {

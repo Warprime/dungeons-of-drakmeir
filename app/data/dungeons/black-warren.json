@@ -57,8 +57,8 @@
         },
         {
           "id": "goblin-necromancer",
-          "weight": 0,
-          "_note": "Phase 3: weight 1 (rare)."
+          "weight": 1,
+          "_note": "Rare."
         }
       ]
     },
@@ -78,8 +78,8 @@
         },
         {
           "id": "blob",
-          "weight": 0,
-          "_note": "Phase 4: weight 1 (rare)."
+          "weight": 1,
+          "_note": "Rare."
         }
       ]
     }
@@ -656,6 +656,12 @@
       "id": "potion-dark-vision",
       "weight": 4,
       "minFloor": 1
+    },
+    {
+      "id": "oil-flask",
+      "weight": 22,
+      "minFloor": 1,
+      "_note": "Boss Plan: about 1 in 8 items (22 of 173)."
     },
     {
       "group": "jewelry",

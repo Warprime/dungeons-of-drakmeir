@@ -781,5 +781,44 @@
       "range": 4,
       "cooldown": 5
     }
+  },
+  {
+    "id": "blob",
+    "name": "Blob",
+    "family": "slimes",
+    "hp": 18,
+    "damage": [3, 5],
+    "armor": 0,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "ooze",
+    "knockback": "immune",
+    "rooted": true,
+    "tier": "tough",
+    "diet": [],
+    "faction": "slimes",
+    "sizeClass": "large",
+    "death": { "body": false },
+    "movement": ["walk"],
+    "_note": "Boss Plan (Eric): the Blob's core, only ever a boss (bosses.json blob). Never moves (rooted). Base 18 HP, 3-5 -> as boss 32 HP, 4-6."
+  },
+  {
+    "id": "ooze-cell",
+    "name": "Ooze",
+    "family": "slimes",
+    "hp": 4,
+    "damage": [1, 2],
+    "armor": 0,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "ooze",
+    "knockback": "immune",
+    "rooted": true,
+    "diet": [],
+    "faction": "slimes",
+    "sizeClass": "small",
+    "death": { "body": false },
+    "movement": ["walk"],
+    "_note": "Boss Plan (Eric): one cell of the Blob (blob.js). 4 HP, 1-2 (Eric 2026-12-15; was 1-3), never moves, bites what's next to it. Gives no XP (it regrows)."
   }
 ]

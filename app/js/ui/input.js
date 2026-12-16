@@ -3,14 +3,14 @@
 // Travel stops on 'travel:interrupt' (monster seen, damage taken, blocked).
 // Long-press (touch) or hover (mouse) inspects a tile. 'torch:start' enters torch targeting.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.0';
-import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.19.0';
-import { findPath } from '../game/pathing.js?v=0.19.0';
-import { canEnter, isDangerous } from '../game/movement.js?v=0.19.0';
-import { isKnownTrap } from '../game/traps.js?v=0.19.0';
-import { canReach } from '../game/combat-traits.js?v=0.19.0';
-import { monsterAt } from '../game/creatures.js?v=0.19.0';
-import { getSettings, setSetting } from '../core/settings.js?v=0.19.0';
+import { EventBus } from '../core/event-bus.js?v=0.19.1';
+import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.19.1';
+import { findPath } from '../game/pathing.js?v=0.19.1';
+import { canEnter, isDangerous } from '../game/movement.js?v=0.19.1';
+import { isKnownTrap } from '../game/traps.js?v=0.19.1';
+import { canReach } from '../game/combat-traits.js?v=0.19.1';
+import { monsterAt } from '../game/creatures.js?v=0.19.1';
+import { getSettings, setSetting } from '../core/settings.js?v=0.19.1';
 
 const KEYS = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
@@ -34,6 +34,7 @@ export function createInput(canvas, visuals) {
   function stopTravel() {
     if (travelTimer) clearTimeout(travelTimer);
     travelTimer = null;
+    travelTarget = null;
     setPreview(null);
   }
 
@@ -44,6 +45,23 @@ export function createInput(canvas, visuals) {
 
   function knownPassable(x, y) {
     return state.memory.has(key(x, y)) && canEnter(state, x, y);
+  }
+  // A square you've never seen: travel assumes you can walk it (Eric: a tap into the dark walks
+  // there), and finds out on the way (travelNext re-plans when it turns out to be a wall).
+  function unexplored(x, y) {
+    return x >= 0 && y >= 0 && x < state.grid.width && y < state.grid.height && !state.memory.has(key(x, y));
+  }
+  let travelTarget = null;
+
+  // The route to (tx, ty) over known ground and unexplored squares; [] if there is none.
+  function planPath(tx, ty) {
+    const { x, y } = state.player;
+    const isTarget = (px, py) => px === tx && py === ty;
+    // Travel never walks over a known trap (only onto one you tapped, which disarms or warns).
+    const ok = (px, py) => unexplored(px, py) || (knownPassable(px, py) && (isTarget(px, py) || (!visibleMonsterAt(px, py) && !isKnownTrap(state, px, py) && getCell(state.grid, px, py) !== 'chest')));
+    // Route around fire when possible.
+    const path = findPath(x, y, tx, ty, (px, py) => ok(px, py) && !isDangerous(state, px, py));
+    return path.length ? path : findPath(x, y, tx, ty, ok);
   }
 
   // ---- aiming: throw a potion, zap a wand, shoot a ranged weapon ----
@@ -132,6 +150,12 @@ export function createInput(canvas, visuals) {
 
   function travelNext() {
     if (!preview || !preview.length || !state || state.dead) { stopTravel(); return; }
+    // The dark ahead turned out to be rock: find another way, or stop.
+    if (preview.some(([px, py]) => state.memory.has(key(px, py)) && !canEnter(state, px, py)) && travelTarget) {
+      const again = planPath(...travelTarget);
+      if (!again.length) { stopTravel(); return; }
+      setPreview(again);
+    }
     const [nx, ny] = preview[0];
     const { x, y } = state.player;
     if (chebyshev(x, y, nx, ny) !== 1) { stopTravel(); return; }
@@ -205,13 +229,9 @@ export function createInput(canvas, visuals) {
       return;
     }
     showTapInfo(event, tx, ty);
-    if (!knownPassable(tx, ty)) { setPreview(null); return; }
-    const isTarget = (px, py) => px === tx && py === ty;
-    // Travel never walks over a known trap (only onto one you tapped, which disarms or warns).
-    const ok = (px, py) => knownPassable(px, py) && (isTarget(px, py) || (!visibleMonsterAt(px, py) && !isKnownTrap(state, px, py) && getCell(state.grid, px, py) !== 'chest'));
-    // Route around fire when possible.
-    let path = findPath(x, y, tx, ty, (px, py) => ok(px, py) && !isDangerous(state, px, py));
-    if (!path.length) path = findPath(x, y, tx, ty, ok);
+    if (!knownPassable(tx, ty) && !unexplored(tx, ty)) { setPreview(null); return; }
+    travelTarget = [tx, ty];
+    const path = planPath(tx, ty);
     setPreview(path.length ? path : null);
   }
 

@@ -21,7 +21,9 @@
       "bear": 15,
       "troll": 20,
       "ogre": 20,
-      "crocodile": 20
+      "crocodile": 20,
+      "blob": 20,
+      "ooze-cell": 0
     },
     "defaultMonster": 3,
     "tierMult": {

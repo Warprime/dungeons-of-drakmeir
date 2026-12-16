@@ -63,7 +63,9 @@
         }
       ],
       "chest": {
-        "chance": 0.6
+        "chance": 0.6,
+        "extras": [{ "itemId": "oil-flask", "count": [1, 2] }],
+        "_extrasNote": "Boss Plan: goblin camp chests also hold 1-2 Oil Flasks."
       },
       "banner": true,
       "props": {

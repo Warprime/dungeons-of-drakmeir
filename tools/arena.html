@@ -44,7 +44,7 @@
   <label><span>Seed</span><input id="seed" type="number" min="1" placeholder="auto"><button id="nextSeed" title="The next seed that picks this boss">Next</button></label>
   <label><span>Start</span><select id="startAt"><option value="door">At the lair</option><option value="floor">Floor start</option></select></label>
   <div class="row"><button id="go" class="primary" disabled>Go to the lair</button></div>
-  <div class="hint">Uses your hero settings below. Seed empty: the first seed that picks this boss.</div>
+  <div class="hint">Opens with the boss above; changing Boss, Run or Start goes there at once. Uses your hero settings below. Seed empty: the first seed that picks this boss.</div>
 
   <h2>Hero</h2>
   <label><span>Level</span><input id="level" type="number" min="1" max="20" value="4"><button id="applyLevel">Set</button></label>
@@ -114,7 +114,7 @@ async function boot() {
   if (!w.__drakmeirGame?.dev?.seedFor) throw new Error('No dev tools in this build (it is older than the Test Arena).');
   bus().on('camera:changed', (c) => { cam = c; });
   bus().emit('ui:back'); // close the story card
-  setup();
+  await setup();
 }
 
 function setup() {
@@ -130,7 +130,8 @@ function setup() {
   fill($('trait'), d.traits().map((t) => [t.id, t.name]), 'None (rolled by tier)');
   $('go').disabled = false;
   hookMapClicks();
-  status('Ready. Pick a boss and press "Go to the lair", or spawn monsters right here.');
+  // Booting clicks through the title into a daily run; go to the picked boss's lair instead.
+  return goToLair();
 }
 
 function applyHero() {
@@ -149,7 +150,7 @@ function describe() {
     + (boss ? `\n${boss.def?.name ?? boss.type}${boss.promo?.title ? `, ${boss.promo.title}` : ''}: ${boss.hp} HP, ${boss.def?.damage?.join('-')}, armor ${boss.def?.armor ?? 0}${court ? `, court of ${court}` : ''}` : '');
 }
 
-$('go').onclick = act(async () => {
+const goToLair = act(async () => {
   const d = dev();
   const boss = $('boss').value;
   const seed = Number($('seed').value) || d.seedFor(boss, 1);
@@ -164,12 +165,17 @@ $('go').onclick = act(async () => {
   $('floor').value = game().getState().run.floor;
   status(describe());
 });
+$('go').onclick = goToLair;
 $('nextSeed').onclick = act(() => {
   const seed = dev().seedFor($('boss').value, (Number($('seed').value) || 0) + 1);
   $('seed').value = seed ?? '';
   status(seed ? `Seed ${seed} picks ${$('boss').value}. Press Go.` : 'No seed picks that boss.', !seed);
 });
-$('boss').onchange = () => { $('seed').value = ''; };
+// Changing the boss, run length or start goes straight there (Eric: picking Brood Mother + Long and
+// then playing gave the daily run the arena boots through).
+$('boss').onchange = () => { $('seed').value = ''; goToLair(); };
+$('preset').onchange = () => goToLair();
+$('startAt').onchange = () => goToLair();
 $('applyLevel').onclick = act(() => { dev().setLevel(Number($('level').value) || 1); status(`Level ${game().getState().player.level}.`); });
 $('applyGear').onclick = act(() => {
   const names = [$('armor').value, $('weapon').value].filter(Boolean).map((id) => dev().give(id));

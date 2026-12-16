@@ -1,20 +1,21 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.19.0';
-import RotRNG from '../../vendor/rot/rng.js?v=0.19.0';
-import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.19.0';
-import { placeFeatures } from './floor-features.js?v=0.19.0';
-import { placeLoot } from './loot.js?v=0.19.0';
-import { placeMonsters, buildLair } from './floor-monsters.js?v=0.19.0';
-import { placeTraps } from './floor-traps.js?v=0.19.0';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.19.0';
-import { placeChests, placeBossChest } from './floor-chests.js?v=0.19.0';
-import { buildMine } from './floor-mine.js?v=0.19.0';
-import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.19.0';
-import { styleConfig } from './water-plan.js?v=0.19.0';
-import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.0';
-import { placeCourt } from './floor-court.js?v=0.19.0';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.19.1';
+import RotRNG from '../../vendor/rot/rng.js?v=0.19.1';
+import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.19.1';
+import { placeFeatures } from './floor-features.js?v=0.19.1';
+import { placeLoot } from './loot.js?v=0.19.1';
+import { placeMonsters, buildLair } from './floor-monsters.js?v=0.19.1';
+import { placeTraps } from './floor-traps.js?v=0.19.1';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.19.1';
+import { placeChests, placeBossChest } from './floor-chests.js?v=0.19.1';
+import { buildMine } from './floor-mine.js?v=0.19.1';
+import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.19.1';
+import { styleConfig } from './water-plan.js?v=0.19.1';
+import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.1';
+import { placeCourt } from './floor-court.js?v=0.19.1';
+import { placeBlob } from './blob.js?v=0.19.1';
 
 const MAX_ATTEMPTS = 20;
 
@@ -158,6 +159,7 @@ export function generateFloor(data, rng) {
     // A court boss (the Goblin Warlord) gets its camp and crowd, on its own stream.
     const bossChest = lair ? placeBossChest(data, rng.fork('boss-chest'), grid, lair) : null; // the Dragon Chest
     const court = lair ? placeCourt(data, rng.fork('court'), grid, lair) : null;
+    const blob = lair ? placeBlob(data, rng.fork('blob'), grid, lair) : null; // the Blob's cells and the loot inside it
     // Goblin bridges, then fords wherever deep water would cut ground off.
     if (water) Object.assign(water, finishWater(grid, data.terrain, rng.fork('bridges'), waterCfg, start, data.roster));
     const inLair = (x, y) => lair && x >= lair.room.x0 - 1 && x <= lair.room.x1 + 1 && y >= lair.room.y0 - 1 && y <= lair.room.y1 + 1;
@@ -171,9 +173,10 @@ export function generateFloor(data, rng) {
     const homeRng = rng.fork('homes');
     const homePlan = planHomes(data, homeRng);
     const placed = placeMonsters({ ...data, homeGroups: groupsReplaced(data, homePlan) }, rng, grid, spawnable, reach, new Set());
-    const monsters = lair ? [...placed.monsters, lair.boss, ...court.monsters] : placed.monsters;
+    const monsters = lair ? [...placed.monsters, lair.boss, ...court.monsters, ...blob.monsters] : placed.monsters;
     const reserved = new Set([key(start[0], start[1]), key(stairs[0], stairs[1])]);
     const loot = placeLoot(data, rng, spawnable.filter(([x, y]) => getCell(grid, x, y) === 'floor'), data.floorNumber ?? 1, reserved);
+    if (blob) loot.push(...blob.loot);
     // Traps last, so adding them doesn't change the rest of the layout for a seed.
     const taken = new Set([...monsters.map((m) => key(m.x, m.y)), ...loot.map((l) => key(l.x, l.y))]);
     const traps = data.traps ? placeTraps(data, rng, grid, spawnable.filter(([x, y]) => !taken.has(key(x, y))), start) : [];

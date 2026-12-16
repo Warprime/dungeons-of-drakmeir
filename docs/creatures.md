@@ -274,7 +274,7 @@ Two kinds: **brute** (one big monster and its lair; small monsters get boss-only
 | Dry / pools / streams | Troll 4, Ogre 4, Bear 4, Goblin Warlord 4, Brood Mother 4, Goblin Necromancer 1\* |
 | Flooded | Crocodile 4, Monstrous Gloomcrawler 1\*, The Blob 1\* |
 
-\* weight 0 until built (phases 2–4). Full plan with numbers: the Project doc "Dungeons of Drakmeir: Boss Plan".
+\* rare. Full plan with numbers: the Project doc "Dungeons of Drakmeir: Boss Plan".
 
 **Built in v0.18.0 (phase 1):**
 - **Troll Chieftain:** unchanged, but **no boulder throw** any more (Eric: the Troll heals, the Ogre throws).
@@ -314,6 +314,11 @@ Two kinds: **brute** (one big monster and its lair; small monsters get boss-only
 - **v0.18.2 (Eric 2026-12-14): bears are slow to wake** (all bears, `monsters.json` bear `groggy`). After waking: 4 turns of **'ZZZ'** (moves or attacks only every other turn), then 4 turns of **'zz'** (moves every turn, attacks every other), then full speed. The mark shows over its head. Tested: about 8 turns of grace before full-speed bites.
 - Sprites (v0.18.2): Bear `monsters-08.png`, Gloomcrawler `monsters-02.png`, Crocodile (white) `monsters-06.png`, Ogre `giants-ogres-01.png` (all 128px cells).
 - Measured odds (20,000 seeds): Troll, Ogre, Bear about 25% each; Crocodile about 20%; Monstrous Gloomcrawler about 5%.
+
+**Built in v0.19.1 (phases 3–4), Eric 2026-12-15:**
+- **Goblin Necromancer** (court, dry/pools/streams weight 1, rare): a goblin with `bossBase` 12 HP, armor 0 → 22 HP; always the Necromancer trait (Death Bolt 1–2 through armor, keeps 3–6 away, raises the nearest body every 4 turns); title Goblin Necromancer (`bossBase.title`, read by names.js before the title lists). Lair: an 11×9 bone pit, 2 braziers, 2 oil patches, 6–8 bodies of common monsters (goblins, rats, giant rats, wolves, giant spiders; no trolls or ogres). As you enter, the bodies nearest him rise at once: `lair.startRisen` [[3, 2], [5, 3], [8, 4]] (run length → risen). Above: 3–5 bodies a floor, and 1–2 **shamblers** a floor from floor 2 (`shape.shamblers`: risen with no master, half health, wander when they haven't found you, hunt only you, no body). Promotions never pick a risen.
+- **Oil Flask** (`consumables.json`): thrown (throwRange 6, a turn), always known; a plus of 5 squares of plain or scorched floor become oil (`throw.oilSplash`, `onto`). It doesn't light itself. Loot weight 22 (about 1 in 8 items); goblin camp chests (`homes.json` chest.extras) and the Warlord's war camp chests (`court.chestExtras`) hold 1–2.
+- **The Blob** (court, flooded weight 1, rare; `js/game/blob.js`): the core (`blob`, base 18 HP, 3–5 → boss 32 HP, 4–6, never moves: `rooted`; slimes title Hunger Below) inside 24–26 **Ooze** cells (`ooze-cell`: 4 HP, 1–2, never move, no XP) grown out from it over a 9×7 lair with 4 braziers and 2 oil patches; 2–3 swallowed items lie under the cells (drawn as a green wash so they show). From when you enter, it grows a cell every 2 turns on the free square next to it nearest you, but never right next to you (`keepOff` 2: it reaches toward you, it can't wrap round you; Eric) (not into fire, at most 2 squares outside the lair), up to 35 cells. Cells joined to the core only through straight-line neighbours count: cut a one-square channel and the far side shrivels; when the core dies every cell does. Fire hurts cells standing in it but doesn't spread through them. Above: wandering chance 0.4, Glass Ooze weight 2 (Mimic 1, Gloomcrawler 1).
 
 ### Undead bosses
 | Boss | Notes |

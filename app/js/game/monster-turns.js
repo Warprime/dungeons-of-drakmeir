@@ -3,16 +3,17 @@
 // Split out of game.js (v0.16.0). game.js passes its helpers in; state and vision change every
 // floor, so they are fetched fresh each turn.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.0';
-import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.0';
-import { line } from './projectiles.js?v=0.19.0';
-import { isVisible, removeDead, monsterAt } from './creatures.js?v=0.19.0';
-import { makeMonster } from './floor-monsters.js?v=0.19.0';
-import { knowsTraps } from './traps.js?v=0.19.0';
-import { runMonsterTurn } from './monster-ai.js?v=0.19.0';
-import { rollDamage, applyArmor } from './combat.js?v=0.19.0';
-import { canEnter, depthAt } from './movement.js?v=0.19.0';
-import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.0';
+import { EventBus } from '../core/event-bus.js?v=0.19.1';
+import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.1';
+import { line } from './projectiles.js?v=0.19.1';
+import { isVisible, removeDead, monsterAt } from './creatures.js?v=0.19.1';
+import { makeMonster } from './floor-monsters.js?v=0.19.1';
+import { knowsTraps } from './traps.js?v=0.19.1';
+import { runMonsterTurn } from './monster-ai.js?v=0.19.1';
+import { rollDamage, applyArmor } from './combat.js?v=0.19.1';
+import { canEnter, depthAt } from './movement.js?v=0.19.1';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.1';
+import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.1';
 
 export function createMonsterTurns(deps) {
   const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer } = deps;
@@ -142,6 +143,9 @@ export function createMonsterTurns(deps) {
   function monstersAct() {
     // A Necromancer's risen fall when it dies; bodies in fire burn (can't be raised).
     for (const o of sweepRisen(state, state.env)) if (isVisible(state, o)) log(text.log.risenFall, { monster: monsterDef(o).name });
+    // The Blob: cells cut off from the core, or whose core is dead, shrivel (blob.js).
+    const shrivelled = sweepBlob(state).filter((o) => isVisible(state, o)).length;
+    if (shrivelled) log(text.log.blobShrivels, { count: shrivelled });
     for (const monster of state.monsters) {
       if (monster.hp <= 0 || state.dead) continue;
       beats.open(state);
@@ -166,6 +170,7 @@ export function createMonsterTurns(deps) {
         if (event.type === 'regroup' && isVisible(state, monster)) log(text.log.homeRegroup, { monster: name });
         if (event.type === 'drum') answerDrum(def);
         if (event.type === 'hatch') hatch(monster, def);
+        if (event.type === 'grow') grow(monster, def);
         if (event.type === 'reveal') sound('ambush');
         if (event.type === 'reveal') log(text.log.mimicReveal, { item: disguiseName(monster) ?? name });
         if (event.type === 'attack') monsterAttacks(monster);
@@ -194,6 +199,22 @@ export function createMonsterTurns(deps) {
         if (event.type !== 'attack') EventBus.emit('travel:interrupt');
       }
     }
+  }
+
+  // The Blob grows a cell toward you (blob.js), on any free, unburning square it could stand on.
+  function grow(core, def) {
+    const g = def.blob;
+    const cellDef = data.monsters.find((d) => d.id === g.cell);
+    if (!cellDef) return;
+    const cell = growBlob(state, core, g, {
+      canGrow: (x, y) => canEnter(state, x, y) && !monsterAt(state, x, y) && !(state.player.x === x && state.player.y === y) && !state.env.get(key(x, y))?.burning,
+      makeCell: (x, y) => {
+        const m = makeCell(cellDef, `blob-grown-${state.blobGrown = (state.blobGrown ?? 0) + 1}`, x, y, core, config.monsterHabitats.default);
+        Object.assign(m, { aware: true, lastKnown: [state.player.x, state.player.y] });
+        return m;
+      },
+    });
+    if (cell && isVisible(state, cell)) log(text.log.blobGrows);
   }
 
   // An egg sac in the lair hatches (the Brood Mother's hatch): the one nearest you, so the brood
@@ -292,6 +313,15 @@ export function createMonsterTurns(deps) {
       state = deps.getState();
       vision = deps.getVision();
       monstersAct();
+    },
+    // The Necromancer's pit: up to 'count' bodies nearest him rise at once (game.js, on entering his lair).
+    raisePit(necro, count) {
+      state = deps.getState();
+      const ctx = castCtx();
+      const bodies = (state.corpses ?? []).filter((b) => !b.burned && !state.monsters.some((o) => o.hp > 0 && o.x === b.x && o.y === b.y))
+        .sort((a, b) => chebyshev(a.x, a.y, necro.x, necro.y) - chebyshev(b.x, b.y, necro.x, necro.y) || a.y - b.y || a.x - b.x)
+        .slice(0, count);
+      return bodies.map((b) => ctx.makeRisen(necro, b)).filter(Boolean);
     },
   };
 }

@@ -2,10 +2,10 @@
 // ctx: { state, data, catalog, text, log, refreshStats, applyElement, killMonster, damagePlayer,
 //        monsterDef, eqConfig }
 
-import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.0';
-import { trace } from './projectiles.js?v=0.19.0';
-import { monsterAt } from './creatures.js?v=0.19.0';
-import { getCell, key, DIRS_8 } from './grid.js?v=0.19.0';
+import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.1';
+import { trace } from './projectiles.js?v=0.19.1';
+import { monsterAt } from './creatures.js?v=0.19.1';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.1';
 
 const isUndead = (def) => def.family === 'undead';
 
@@ -115,6 +115,11 @@ export function throwItem(ctx, uid, x, y) {
     // Full flame where it lands, half flame around it. Flammable tiles catch fire properly.
     ctx.env.flame(state, ix, iy, { intensity: t.centerIntensity, turns: t.turns });
     for (const [dx, dy] of DIRS_8) ctx.env.flame(state, ix + dx, iy + dy, { intensity: t.ringIntensity, turns: t.turns });
+  }
+  if (t.oilSplash) {
+    // Oil Flask: oil-soaked floor where it lands. It doesn't light itself.
+    for (const [dx, dy] of t.oilSplash) if (t.onto.includes(getCell(state.grid, ix + dx, iy + dy))) setCell(state.grid, ix + dx, iy + dy, 'oil');
+    log(text.log.oilSplash);
   }
   ctx.landed?.(ix, iy); // a flask can set off a trap
   return true;

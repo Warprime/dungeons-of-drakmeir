@@ -3,9 +3,9 @@
 // how much is inside and how much better than the floor it is.
 // Settings: dungeon.chests, treasure.json chests; chest trap types: data/traps.json (origin "chest"). Deterministic.
 
-import { getCell, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.19.0';
-import { rollEnchant, rollCurse, lootTable } from './loot.js?v=0.19.0';
-import { rollGold, rollChest } from './treasure.js?v=0.19.0';
+import { getCell, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.19.1';
+import { rollEnchant, rollCurse, lootTable } from './loot.js?v=0.19.1';
+import { rollGold, rollChest } from './treasure.js?v=0.19.1';
 
 const isNook = (grid, x, y) => DIRS_8.filter(([dx, dy]) => getCell(grid, x + dx, y + dy) === 'wall').length >= 5;
 
@@ -29,6 +29,11 @@ export function rollContents(rng, data, count, table, floor) {
 // roll the type as if deeper (treasure.json campFloorBonus). Returns { x, y, type, contents }.
 export function makeChest(rng, data, floor, x, y, bonus = 0) {
   return chestOfType(rng, data, floor, x, y, rollChest(rng, data, floor, bonus));
+}
+// Extra items a home's chests always hold (homes.json chest.extras: goblin camps keep Oil Flasks).
+export function addExtras(rng, chest, extras) {
+  for (const e of extras ?? []) for (let n = rng.range(e.count); n > 0; n--) chest.contents.push({ itemId: e.itemId, upgrade: 0, curse: null });
+  return chest;
 }
 const chestOfType = (rng, data, floor, x, y, type) => ({ x, y, type: type.id, contents: rollContents(rng, data, type.contents, lootTable(data, floor + type.lootFloorBonus), floor) });
 

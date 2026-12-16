@@ -14,7 +14,18 @@
     "gold": "G",
     "ammo": "AMMO",
     "floorOf": "F{floor}/{total}",
-    "level": "Lv"
+    "level": "Lv",
+    "wide": {
+      "_note": "Wider screens (PC) show these instead (main.css .hud-long).",
+      "health": "Health",
+      "damage": "Damage",
+      "armor": "Armor",
+      "glow": "Glow",
+      "gold": "Gold",
+      "ammo": "Ammo",
+      "floorOf": "Floor {floor} of {total}",
+      "level": "Level"
+    }
   },
   "actions": {
     "wait": "Search",
@@ -73,6 +84,7 @@
     "drink": "You drink the {item}.",
     "throw": "You throw the {item}.",
     "shatter": "The flask shatters.",
+    "oilSplash": "Oil splashes across the ground.",
     "identified": "It was a {item}!",
     "heal": "You feel better (+{amount} HP).",
     "regen": "Warmth spreads through you.",
@@ -200,6 +212,9 @@
     "shamanChant": "The {monster} howls a War Chant. Its allies hit harder!",
     "itself": "itself",
     "risenFall": "The {monster} collapses, lifeless again.",
+    "blobGrows": "The Blob swells toward you.",
+    "blobShrivels": "Cut off from the core, the ooze shrivels.",
+    "pitRises": "The bodies in the pit twitch, then drag themselves upright.",
     "poisoned": "The {monster}'s bite poisons you.",
     "poisonHurts": "Poison: {damage} damage.",
     "poisonCured": "The poison is gone.",
@@ -340,7 +355,8 @@
       "centerIntensity": "full flame in the middle",
       "ringIntensity": "half flame around it",
       "darkVision": "see in the dark within {value} tiles",
-      "giveDarkVision": "lets creatures there see in the dark"
+      "giveDarkVision": "lets creatures there see in the dark",
+      "oilSplash": "soaks the ground in oil (it needs a flame to burn)"
     },
     "drink": "Drink",
     "throw": "Throw",
@@ -381,8 +397,8 @@
   },
   "victory": {
     "title": "Victory!",
-    "detail": "You slew the {boss} on floor {floor}.",
-    "gold": "{gold} gold",
+    "detail": "You slew {boss} on floor {floor}.",
+    "gold": "You escaped with {gold} gold.",
     "again": "Play again",
     "copy": "Copy result",
     "copied": "Copied!"

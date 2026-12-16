@@ -5,14 +5,14 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.19.0';
-import { findPath } from './pathing.js?v=0.19.0';
-import { canEnter, isDangerous, depthAt } from './movement.js?v=0.19.0';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.0';
-import { trapAt } from './traps.js?v=0.19.0';
-import { feed, findFood } from './hunting.js?v=0.19.0';
-import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.19.0';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.0';
+import { key, DIRS_8, getCell } from './grid.js?v=0.19.1';
+import { findPath } from './pathing.js?v=0.19.1';
+import { canEnter, isDangerous, depthAt } from './movement.js?v=0.19.1';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.1';
+import { trapAt } from './traps.js?v=0.19.1';
+import { feed, findFood } from './hunting.js?v=0.19.1';
+import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.19.1';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.1';
 
 const isPassable = canEnter;
 
@@ -278,6 +278,7 @@ function monsterTurn(state, m, vision, def, rng) {
   // Slow movers (Mimic: always; Crocodile: on dry ground, landMoveEvery) move every other turn.
   const every = def.landMoveEvery && depthAt(state, m.x, m.y) < 0 ? def.landMoveEvery : m.moveEvery ?? 1;
   if (every > 1) { m.moveTick = ((m.moveTick ?? 0) + 1) % every; m.legsResting = m.moveTick !== 0; } else m.legsResting = false;
+  if (def.rooted) m.legsResting = true; // the Blob and its cells never move (they still bite)
   if (m.surfaced > 0) m.surfaced -= 1;
   groggy(m, def);
   tickStatus(m);
@@ -330,6 +331,12 @@ function monsterTurn(state, m, vision, def, rng) {
   if (def.hatch && state.lairAnnounced) {
     if (m.hatchCooldown > 0) m.hatchCooldown -= 1;
     else { m.hatchCooldown = def.hatch.every - 1; events.push({ type: 'hatch', monster: m }); }
+  }
+
+  // The Blob grows (blob.js): from the moment you enter its lair, a cell every few turns (the first at once).
+  if (def.blob && state.lairAnnounced) {
+    if (m.growCooldown > 0) m.growCooldown -= 1;
+    else { m.growCooldown = def.blob.growEvery - 1; events.push({ type: 'grow', monster: m }); }
   }
 
   // Seeing you: your light, the lair (big bosses), or Dark Vision.
@@ -474,7 +481,7 @@ function monsterTurn(state, m, vision, def, rng) {
   // A boss that lost you goes back to its lair.
   if (m.den && distanceTo(m, m.den[0], m.den[1]) > 1) { stepToward(state, m, m.den[0], m.den[1]); return events; }
   if (def.light === 'averse' && brightnessAt(state, m.x, m.y) > 0.3) stepAwayFromLight(state, m, rng);
-  else if (def.eatsCorpses === 'always') randomStep(state, m, rng);
+  else if (def.eatsCorpses === 'always' || def.wanders) randomStep(state, m, rng); // shamblers drift too
   return events;
 }
 

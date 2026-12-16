@@ -1,12 +1,12 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.0';
-import { getSettings } from '../core/settings.js?v=0.19.0';
-import { getCell, key } from '../game/grid.js?v=0.19.0';
-import { createSprites } from './sprites.js?v=0.19.0';
-import { createWalls } from './walls.js?v=0.19.0';
-import { createHeard } from './heard.js?v=0.19.0';
+import { EventBus } from '../core/event-bus.js?v=0.19.1';
+import { getSettings } from '../core/settings.js?v=0.19.1';
+import { getCell, key } from '../game/grid.js?v=0.19.1';
+import { createSprites } from './sprites.js?v=0.19.1';
+import { createWalls } from './walls.js?v=0.19.1';
+import { createHeard } from './heard.js?v=0.19.1';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0) {
@@ -342,11 +342,9 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     if (walls.isRock(cell) || cell === 'floor') return;
     const spr = terrainSprite(cell, x, y);
     if (spr && standsInFront(cell)) {
-      sprites.drawTile(ctx, spr, px, py, tile, dpr);
-      ctx.globalAlpha = sprites.memoryDarkness * (visible ? 1 - light : 1);
-      ctx.fillStyle = '#000';
-      ctx.fillRect(px, py, tile, tile);
-      ctx.globalAlpha = 1;
+      // Only the picture's own pixels are shaded: the floor under it was shaded already (drawTerrain),
+      // and a black square over the whole tile darkened it twice (a dark box round barrels and chests).
+      sprites.drawShaded(ctx, spr, px, py, tile, tile, 1 - sprites.memoryDarkness * (visible ? 1 - light : 1), null, 0, dpr);
       return;
     }
     if (!glyphOnFloorFor(cell, spr)) return;
@@ -780,6 +778,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
         if (!drawFlat(mimicChestSprite(m), m.x, m.y, true)) drawLit(visuals.terrain.chest, m.x, m.y);
         continue;
       }
+      // The Blob's cells: a see-through wash over the square, so what it swallowed shows (visuals.actors overlay).
+      if (visuals.actors[m.type]?.overlay) { drawOverlay(visuals.actors[m.type], m.x, m.y, dx, dy); continue; }
       const spriteId = sprites.lookFor(m.type, m.promo, m.risen, m.mimicLook);
       if (size > 1) {
         if (!(spritesOn() && sprites.actor(spriteId))) { drawBig(visuals.actors[m.type], m, dx, dy, size); drawAwareness(m, dx, dy); continue; }
@@ -798,6 +798,15 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       if (m.held > 0 && isVisibleTile(m.x, m.y)) drawHeld(m.heldBy, dx, dy);
       drawAwareness(m, dx, dy);
     }
+  }
+
+  function drawOverlay(look, x, y, dx, dy) {
+    ctx.save();
+    ctx.globalAlpha = look.alpha * Math.max(visuals.light.actorMinBrightness, brightness(x, y));
+    ctx.fillStyle = state.darkSeen?.has(key(x, y)) ? toGrey(look.color) : look.color;
+    const inset = tile * (look.inset ?? 0);
+    ctx.fillRect(camera.originX + dx * tile + inset, camera.originY + dy * tile + inset, tile - 2 * inset, tile - 2 * inset);
+    ctx.restore();
   }
 
   // Over its head: the sneak multiplier when you could stab it now (a dagger, next to you, off

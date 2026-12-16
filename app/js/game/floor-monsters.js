@@ -1,8 +1,9 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.0';
-import { disguiseAsChest } from './treasure.js?v=0.19.0';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.1';
+import { disguiseAsChest } from './treasure.js?v=0.19.1';
+import { PLAYER } from './behaviour.js?v=0.19.1';
 
 export function makeMonster(def, id, x, y, habitats) {
   return {
@@ -24,7 +25,20 @@ export function makeMonster(def, id, x, y, habitats) {
   };
 }
 
-// data: { config, dungeon, monsters, roster, floorNumber, wanderingAllowed }
+// A risen body's monster: the same creature at reduced health, named "Risen …" (text.json risenName).
+// The Necromancer's risen (monster-casting.js makeRisen) and the shamblers on Necromancer runs.
+export function risenDef(base, hpMult, nameFormat) {
+  const d = structuredClone(base);
+  d.hp = Math.max(1, Math.round(base.hp * hpMult));
+  d.name = nameFormat.replace('{monster}', base.name);
+  d.baseName = base.name;
+  delete d.morale;
+  delete d.courage;
+  delete d.group;
+  return d;
+}
+
+// data: { config, dungeon, monsters, roster, floorNumber, wanderingAllowed, totalFloors, risenName }
 export function placeMonsters(data, rng, grid, open, distances, blocked) {
   const { config, monsters, dungeon } = data;
   const floor = data.floorNumber ?? 1;
@@ -108,6 +122,22 @@ export function placeMonsters(data, rng, grid, open, distances, blocked) {
       if (def.disguise) disguiseAsChest(rng, data, m, data.floorNumber ?? 1); // Mimics look like a chest from this floor (Eric)
       placed.push(m);
       wandering = def.id;
+    }
+  }
+  // Shamblers (Necromancer runs, bosses.json shape.shamblers): risen with no master, wandering the
+  // floors above the lair. They hunt only you and leave no body.
+  const sh = dungeon.boss?.shape?.shamblers;
+  if (sh && data.risenName && floor >= (sh.minFloor ?? 1) && floor < (data.totalFloors ?? Infinity)) {
+    for (let i = rng.range(sh.count); i > 0; i--) {
+      const def = risenDef(defOf(rng.weighted(sh.types).id), sh.hpMult, data.risenName);
+      def.wanders = true; // drifts about when it hasn't found you (monster-ai.js)
+      const spots = candidates.filter(([x, y]) => !used.has(key(x, y)) && fits(def, x, y));
+      if (!spots.length) break;
+      const [x, y] = spots[rng.int(0, spots.length - 1)];
+      take(x, y);
+      const m = make(def, `s${n++}`, x, y);
+      Object.assign(m, { def, side: 'shamblers', foe: PLAYER, leavesCorpse: false, carries: null, risen: true });
+      placed.push(m);
     }
   }
   return { monsters: placed, wandering };

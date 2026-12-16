@@ -25,7 +25,8 @@ export async function fightTools(data) {
 // If no square next to it can be reached (a Crocodile in deep water), heads for the reachable square
 // closest to it, wading as little as possible, and returns [0, 0] once there (wait for it).
 const WADE = { 'water-foot': 0, 'water-knee': 1, 'water-waist': 2, 'water-chest': 3 };
-function stepToward(state, ft, target, avoid, maxNodes = 3000) {
+// through(m): monsters the path may go through anywhere (the Blob's cells: cut a way in).
+function stepToward(state, ft, target, avoid, maxNodes = 3000, through = null) {
   const { x, y } = state.player;
   const W = state.grid.width;
   const seen = new Map([[y * W + x, null]]);
@@ -48,7 +49,7 @@ function stepToward(state, ft, target, avoid, maxNodes = 3000) {
       const k = ny * W + nx;
       if (seen.has(k) || avoid.has(k) || !ft.canEnter(state, nx, ny)) continue;
       const m = ft.monsterAt(state, nx, ny);
-      if (m && m !== target && head > 0) continue; // only the very first step may go through a monster (attack it)
+      if (m && m !== target && head > 0 && !through?.(m)) continue; // only the very first step may go through a monster (attack it)
       seen.set(k, cy * W + cx);
       queue.push([nx, ny]);
     }
@@ -98,6 +99,10 @@ export function fight(game, data, ft, tactic, maxTurns = 400) {
       if (flame) send({ t: 'throw', uid: flame.uid, x: boss.x, y: boss.y });
       else send({ t: 'zap', uid: wand.uid, x: boss.x, y: boss.y });
       threw++;
+    } else if (process.env.SIM_BLOB_CUT && boss.def?.blob && !near(state, ft, boss)) {
+      // The Blob: cut the shortest way in to the core (a player wouldn't trade blows with cells that regrow).
+      const step = stepToward(state, ft, boss, avoid, 3000, (m) => m.blobCore === boss.id);
+      send(step && (step[0] || step[1]) ? { t: 'move', dx: step[0], dy: step[1] } : { t: 'wait' });
     } else {
       const foes = state.monsters.filter((m) => m.hp > 0 && (m === boss || m.aware) && near(state, ft, m));
       const target = foes.includes(boss) ? boss : foes.sort((a, b) => a.hp - b.hp)[0];

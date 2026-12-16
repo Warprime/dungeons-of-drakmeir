@@ -117,3 +117,6 @@ lair. The profiles' shares are guesses: Eric's own runs (level and gear on reach
 
 A weak hero now wins 27–87% on floor 8 (it was 87–100%). Every run length is now about as hard as a Short run. The Bear
 is still the easiest boss, and the Brood Mother the hardest.
+
+## The Blob (v0.19.1)
+The sim hero fights whatever is next to it, so against the Blob it works from the edge. `SIM_BLOB_CUT=1 node tools/boss_fights.mjs blob` makes it cut straight in to the core instead (worse: typical 43-60% on 3-floor runs). Final numbers (cells 1-2, no new cell right next to you), 3-floor runs: weak 40-60%, typical 73-87%, strong 73-90%.

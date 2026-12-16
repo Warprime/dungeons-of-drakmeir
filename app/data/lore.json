@@ -248,6 +248,16 @@
       "{boss} eats the dead, and grows with every meal. Don't leave {him} any.",
       "Burn the bodies, the old miners say. It can smell them through solid rock.",
       "It hates the light. Bring plenty."
+    ],
+    "goblin-necromancer": [
+      "{boss} raises the dead to fight for {him}. Burn the bodies before {he} can use them.",
+      "Kill the master and the dead lie down again, the old soldiers say. Go for {him}, not them.",
+      "{his} curses go straight through armor. Don't trade spells with {him}: close the distance."
+    ],
+    "blob": [
+      "It doesn't chase you. It doesn't need to. Everything near it is already inside it.",
+      "Cut it apart, the old miners say. Whatever's cut off from the heart of it dies.",
+      "It fears fire. Soak it in oil and burn it, and stay out of its reach while it grows."
     ]
   },
   "kinds": {

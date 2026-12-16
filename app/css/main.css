@@ -188,11 +188,14 @@ html, body {
 .run-choice .run-name { color: var(--torch); }
 .run-choice .run-floors { font-size: 11px; color: var(--dim); }
 .death h2.won { color: var(--torch); }
-.share { display: flex; flex-direction: column; gap: 6px; width: min(300px, 90%); }
+.share { display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(520px, 92%); margin: 6px 0; }
 .share-line {
-  font: inherit; font-size: 12px; color: var(--ink); background: #0f0d13; border: 1px solid var(--etch-dim); border-radius: 3px; box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.8);
-  padding: 6px; resize: none; user-select: text; -webkit-user-select: text;
+  width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; line-height: 1.5; color: var(--ink); white-space: pre-wrap;
+  background: #0f0d13; border: 1px solid var(--etch-dim); border-radius: 3px; box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.8);
+  padding: 10px 14px; user-select: text; -webkit-user-select: text; cursor: text;
 }
+.death { gap: 12px; padding: 16px; overflow-y: auto; justify-content: safe center; }
+.death p { margin: 0; max-width: 560px; line-height: 1.5; }
 
 /* Phase 6: title modes, continue, save codes, in-game menu */
 #game { position: relative; }
@@ -271,6 +274,15 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
 .hud-stat { margin-right: 7px; }
 .hud-stat:last-child { margin-right: 0; }
 @media (max-width: 420px) { .hud { font-size: 11px; } .hud-stat { margin-right: 5px; } }
+.hud-floor { color: var(--torch); }
+.hud-long { display: none; }
+/* Wider screens (PC): full words, bigger, spread out (Eric). */
+@media (min-width: 760px) {
+  .hud { font-size: 14px; padding: 4px 6px 4px 12px; }
+  .hud-stat { margin-right: 22px; }
+  .hud-short { display: none; }
+  .hud-long { display: inline; }
+}
 
 /* PC hotkeys: each action button shows its key (never on touch screens) */
 @media (hover: hover) and (pointer: fine) {

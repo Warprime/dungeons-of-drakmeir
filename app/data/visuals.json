@@ -261,6 +261,18 @@
       "glyph": "o",
       "color": "#d8f0f8"
     },
+    "blob": {
+      "glyph": "O",
+      "color": "#8fe04a"
+    },
+    "ooze-cell": {
+      "glyph": "~",
+      "color": "#6fc03a",
+      "overlay": true,
+      "alpha": 0.55,
+      "inset": 0.02,
+      "_note": "The Blob's cells are drawn as a green wash over the square (no glyph), so the loot it swallowed shows through."
+    },
     "mimic": {
       "glyph": "m",
       "color": "#c0a060"
@@ -405,6 +417,11 @@
     "scroll": {
       "glyph": "~",
       "color": "#f0e8c8"
+    },
+    "oil-flask": {
+      "glyph": "!",
+      "color": "#c8963c",
+      "_note": "Oil Flask (amber), until Eric picks a picture."
     },
     "armor": {
       "glyph": "#",

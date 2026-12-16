@@ -13,7 +13,7 @@ export function buildCatalog(data) {
   for (const a of data.armor.boots ?? []) add(a, 'armor', 'boots');
   add(data.armor.shield, 'shield', 'hand', { hands: 1 });
   for (const l of data.lightSources) if (l.slot === 'hand') add(l, 'light', 'hand', { hands: 1 });
-  for (const c of data.consumables) add(c, 'consumable', null, { look: c.read ? 'scroll' : 'consumable' });
+  for (const c of data.consumables) add(c, 'consumable', null, { look: c.read ? 'scroll' : c.look ?? 'consumable' });
   for (const r of data.weapons.ranged) add(r, 'ranged', 'hand', { hands: r.hands });
   for (const m of data.magic.items) add(m, 'wand', null, { look: 'wand' });
   for (const r of data.jewelry?.rings ?? []) add(r, 'ring', 'ring', { look: 'ring' });

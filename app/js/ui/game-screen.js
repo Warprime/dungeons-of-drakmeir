@@ -1,15 +1,15 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.0';
-import { format } from '../util/format.js?v=0.19.0';
-import { copyText } from '../util/copy.js?v=0.19.0';
-import { getCell, key } from '../game/grid.js?v=0.19.0';
-import { itemName } from '../game/items.js?v=0.19.0';
-import { monsterAt } from '../game/creatures.js?v=0.19.0';
-import { gasLevel } from '../game/gas.js?v=0.19.0';
-import { fullName } from '../game/promotion.js?v=0.19.0';
-import { offGuard, sneakMultiplier } from '../game/stealth.js?v=0.19.0';
-import { chestType } from '../game/treasure.js?v=0.19.0';
+import { EventBus } from '../core/event-bus.js?v=0.19.1';
+import { format } from '../util/format.js?v=0.19.1';
+import { copyText } from '../util/copy.js?v=0.19.1';
+import { getCell, key } from '../game/grid.js?v=0.19.1';
+import { itemName } from '../game/items.js?v=0.19.1';
+import { monsterAt } from '../game/creatures.js?v=0.19.1';
+import { gasLevel } from '../game/gas.js?v=0.19.1';
+import { fullName } from '../game/promotion.js?v=0.19.1';
+import { offGuard, sneakMultiplier } from '../game/stealth.js?v=0.19.1';
+import { chestType } from '../game/treasure.js?v=0.19.1';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -213,29 +213,36 @@ export function buildGameScreen(root, data) {
     const r = player.stats.ranged;
     const ammo = !r ? null : r.ammo === 'unlimited' ? '∞'
       : `${player.quiver[r.ammo] ?? 0}${player.stats.rangedItem?.unloaded ? '*' : ''}`;
-    // Each stat in its own span with a small gap: fits the phone's top bar (Lv added in v0.12).
+    // Each stat in its own span: short words on a phone's top bar, full ones on wider screens
+    // (text.json hud.wide; main.css shows one or the other). The floor comes first (Eric).
+    const w = h.wide ?? h;
+    const stat = (id, value, cls = '') => {
+      const s = document.createElement('span');
+      s.className = `hud-stat ${cls}`.trim();
+      const short = document.createElement('span');
+      short.className = 'hud-short';
+      short.textContent = id === 'floorOf' ? format(h.floorOf, value) : `${h[id]} ${value}`;
+      const long = document.createElement('span');
+      long.className = 'hud-long';
+      long.textContent = id === 'floorOf' ? format(w.floorOf, value) : `${w[id] ?? h[id]} ${value}`;
+      s.append(short, long);
+      return s;
+    };
     hudText.replaceChildren(...[
-      `${h.level} ${player.level ?? 1}`, `${h.health} ${Math.max(0, player.hp)}/${player.maxHp}`, `${h.damage} ${lo}–${hi}`, `${h.armor} ${player.stats.armor}`,
-      `${h.glow} ${player.glow}`, ammo !== null ? `${h.ammo} ${ammo}` : null, `${h.gold} ${player.gold}`, format(h.floorOf, { floor: run.floor, total: run.totalFloors }),
-    ].filter(Boolean).map((t) => { const s = document.createElement('span'); s.className = 'hud-stat'; s.textContent = t; return s; }));
+      stat('floorOf', { floor: run.floor, total: run.totalFloors }, 'hud-floor'),
+      stat('level', player.level ?? 1), stat('health', `${Math.max(0, player.hp)}/${player.maxHp}`), stat('damage', `${lo}–${hi}`),
+      stat('armor', player.stats.armor), stat('glow', player.glow), ammo !== null ? stat('ammo', ammo) : null, stat('gold', player.gold),
+    ].filter(Boolean));
     hud.classList.toggle('low', player.hp <= player.maxHp / 3);
   }
 
-  // Result line with a Copy button (execCommand works in the Rool sandbox; the text is also selectable).
+  // The result, shown whole (Eric: no scrolling box), with a Copy button (copy.js works in the Rool
+  // sandbox; the text is also selectable).
   function shareBlock(share) {
     const box = el('div', 'share');
-    const line = el('textarea', 'share-line');
-    line.value = share;
-    line.readOnly = true;
-    line.rows = 2;
+    const line = el('div', 'share-line', share);
     const copy = el('button', null, text.victory.copy);
-    copy.addEventListener('click', () => {
-      line.focus();
-      line.select();
-      let ok = false;
-      try { ok = document.execCommand('copy'); } catch { ok = false; }
-      if (ok) copy.textContent = text.victory.copied;
-    });
+    copy.addEventListener('click', () => { if (copyText(share)) copy.textContent = text.victory.copied; });
     box.append(line, copy);
     return box;
   }
