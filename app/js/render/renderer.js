@@ -1,13 +1,13 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.3';
-import { getSettings } from '../core/settings.js?v=0.19.3';
-import { getCell, key } from '../game/grid.js?v=0.19.3';
-import { createSprites } from './sprites.js?v=0.19.3';
-import { createWalls } from './walls.js?v=0.19.3';
-import { createWater } from './water.js?v=0.19.3';
-import { createHeard } from './heard.js?v=0.19.3';
+import { EventBus } from '../core/event-bus.js?v=0.19.4';
+import { getSettings } from '../core/settings.js?v=0.19.4';
+import { getCell, key } from '../game/grid.js?v=0.19.4';
+import { createSprites } from './sprites.js?v=0.19.4';
+import { createWalls } from './walls.js?v=0.19.4';
+import { createWater } from './water.js?v=0.19.4';
+import { createHeard } from './heard.js?v=0.19.4';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -41,7 +41,6 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   let frame = null;
   const now = () => performance.now();
   const heard = createHeard(visuals.heard, now); // creatures you hear moving out of sight
-  const ease = (t) => 1 - (1 - t) ** 3;
 
   // Bumps: an attack or a blocked move lunges partway toward the target and snaps back.
   const bumps = new Map(); // id -> { dx, dy, start }
@@ -58,18 +57,24 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     const [ox, oy] = bumpOffset(id);
     const m = motion.get(id);
     if (!m) return [x + ox, y + oy];
-    const t = Math.max(0, Math.min(1, (now() - m.start) / visuals.animation.moveMs)); // waiting slides stay put
-    const e = ease(t);
+    const e = Math.max(0, Math.min(1, (now() - m.start) / m.ms)); // even speed; waiting slides stay put
     return [m.fx + (m.tx - m.fx) * e + ox, m.fy + (m.ty - m.fy) * e + oy];
   }
 
   function trackMotion(id, x, y, snap) {
     const m = motion.get(id);
-    if (snap || !m) { motion.set(id, { fx: x, fy: y, tx: x, ty: y, start: 0 }); return; }
+    const moveMs = visuals.animation.moveMs;
+    if (snap || !m) { motion.set(id, { fx: x, fy: y, tx: x, ty: y, start: 0, ms: moveMs }); return; }
     if (m.tx === x && m.ty === y) return;
     const [cx, cy] = displayPos(id, m.tx, m.ty); // retarget from where it is drawn right now
+    // Moves coming one after another (walking, travel, a held key): the slide goes one square per gap
+    // since the last move, so a run of steps keeps one steady speed and stays less than a square behind.
+    // (Restarting a full eased slide every step made the view surge and slow on every square.)
+    const since = m.start === Infinity ? Infinity : now() - m.start;
+    const dist = Math.max(Math.abs(x - cx), Math.abs(y - cy));
+    const ms = since < moveMs ? Math.max(1, since * dist) : moveMs;
     // A monster whose turn plays later waits in place until its beat ('fx:move').
-    motion.set(id, { fx: cx, fy: cy, tx: x, ty: y, start: waitingMoves.has(id) ? Infinity : now() });
+    motion.set(id, { fx: cx, fy: cy, tx: x, ty: y, start: waitingMoves.has(id) ? Infinity : now(), ms: waitingMoves.has(id) ? moveMs : ms });
   }
   const waitingMoves = new Set();
   EventBus.on('turn:moves', ({ ids }) => { waitingMoves.clear(); for (const id of ids) waitingMoves.add(id); });
@@ -178,7 +183,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   function animating() {
     const t = now();
     if (effects.length || bumps.size || popups.length || heard.active()) return true;
-    for (const m of motion.values()) if (t - m.start < visuals.animation.moveMs) return true;
+    for (const m of motion.values()) if (t - m.start < m.ms) return true;
     for (const start of fireStart.values()) if (t - start < visuals.animation.fireFadeMs) return true;
     return false;
   }

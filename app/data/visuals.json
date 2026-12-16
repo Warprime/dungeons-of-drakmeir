@@ -393,7 +393,7 @@
   "animation": {
     "moveMs": 200,
     "fireFadeMs": 200,
-    "_note": "Quick slides so movement and fire spread are readable without slowing the game.",
+    "_note": "Quick slides so movement and fire spread are readable without slowing the game. moveMs: a single step's slide, at an even speed; steps in a row (walking, travel, a held key) slide one square per gap between them, so a walk keeps one steady speed.",
     "bumpMs": 160,
     "bumpDistance": 0.3,
     "_bumpNote": "Attacks and blocked moves lunge bumpDistance tiles toward the target and snap back."
