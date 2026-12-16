@@ -1,15 +1,15 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.7';
-import { format } from '../util/format.js?v=0.19.7';
-import { copyText } from '../util/copy.js?v=0.19.7';
-import { getCell, key } from '../game/grid.js?v=0.19.7';
-import { itemName } from '../game/items.js?v=0.19.7';
-import { monsterAt } from '../game/creatures.js?v=0.19.7';
-import { gasLevel } from '../game/gas.js?v=0.19.7';
-import { fullName } from '../game/promotion.js?v=0.19.7';
-import { offGuard, sneakMultiplier } from '../game/stealth.js?v=0.19.7';
-import { chestType } from '../game/treasure.js?v=0.19.7';
+import { EventBus } from '../core/event-bus.js?v=0.19.8';
+import { format } from '../util/format.js?v=0.19.8';
+import { copyText } from '../util/copy.js?v=0.19.8';
+import { getCell, key } from '../game/grid.js?v=0.19.8';
+import { itemName } from '../game/items.js?v=0.19.8';
+import { monsterAt } from '../game/creatures.js?v=0.19.8';
+import { gasLevel } from '../game/gas.js?v=0.19.8';
+import { fullName } from '../game/promotion.js?v=0.19.8';
+import { offGuard, sneakPreview } from '../game/stealth.js?v=0.19.8';
+import { chestType } from '../game/treasure.js?v=0.19.8';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -71,10 +71,10 @@ function inspectLines(state, data, x, y) {
       lines.unshift(`${fullName(monster, def)} — ${format(text.inspect.hp, { hp: monster.hp, max: monster.maxHp })}`);
       if (monster.home) lines.splice(1, 0, format(text.inspect.home, { home: monster.home.name }));
       if (monster.keyItem) lines.splice(1, 0, format(text.inspect.carriesKey, { key: data.treasure.keys.find((k) => k.id === monster.keyItem)?.name ?? monster.keyItem }));
-      const guard = offGuard(state, monster, data.weapons.families.dagger.sneakAttack);
+      const guard = offGuard(state, monster, data.weapons.sneakAttack);
       if (guard) lines.splice(1, 0, text.inspect.offGuard[guard]);
-      const sneak = sneakMultiplier(state, data.weapons, monster);
-      if (sneak) lines.splice(guard ? 2 : 1, 0, format(text.inspect.sneakChance, { multiplier: sneak }));
+      const sneak = sneakPreview(state, data.weapons, monster);
+      if (sneak) lines.splice(guard ? 2 : 1, 0, format(text.inspect.sneakChance, { damage: sneak }));
       if (monster.promo?.traits.length) {
         const traits = monster.promo.traits.map((id) => { const [t, v] = id.split(':'); const def = data.promotions.traits[t]; return def.variants?.find((x) => x.id === v)?.adjective ?? def.name; }).join(', ');
         lines.splice(1, 0, format(text.inspect.promoted, { tier: monster.promo.label, traits }));

@@ -47,7 +47,7 @@ Weapon traits are **always on**. Special effects trigger from **situations the p
 | Spear | **Reach 2:** attacks 2 tiles away | Locked |
 | Blunt (mace, hammer) | **Knockback (tactical):** see below. Bonus: double damage to bone | Locked |
 | Axe | **Cleave:** hits the target plus the tiles on either side of it. Bonus: double damage to wood and plants (doors, barricades, Treants) | Locked |
-| Dagger | **Sneak attack:** triple damage against targets that are unaware (asleep, haven't noticed you, or can't see you in darkness) | Locked |
+| Dagger | **Sneak attack ×3:** a sneak hit with a dagger is tripled (§20) | Locked (reworked 2026-12-16) |
 
 ### Knockback rules (locked 2026-12-11)
 A blunt hit pushes the target **only when the push accomplishes something**:
@@ -69,7 +69,7 @@ Monsters follow the same rules: a goblin with a sword makes you bleed.
 ### Melee weapons
 | Weapon | Family | Hands | Damage |
 |---|---|---|---|
-| Dagger | Dagger | 1 | 2–4 |
+| Dagger | Dagger | 1 | 1–3 (Eric 2026-12-16; was 2–4: two sneak hits at x3 killed a bear) |
 | Short Sword | Sword | 1 | 3–5 |
 | Longsword | Sword | 1 | 4–6 |
 | Hand Axe | Axe | 1 | 3–6 |
@@ -524,3 +524,20 @@ Every ability has one keyword, used in every name and description ("Protection +
 | Venomous, Swift | unchanged (the Spider Mimic's description says Swift) | |
 
 The Items sheet's Jewelry and Levels & Perks tabs use the new names. The Glow stat in the HUD keeps its short name.
+
+## 20. Sneak attacks, Dual Wielding and attack noise (v0.19.8, Eric 2026-12-16)
+
+**Sneak attacks (anyone, any weapon).** A creature is off guard while it's asleep, unaware, or busy (feeding, fighting, held, fleeing, groggy; `weapons.json` `sneakAttack.offGuard`). Your first hit on an off-guard creature is a sneak hit: the weapon's **max damage** (its enchantment and Strong count) **+ the Sneak Attack perk**, and a **dagger triples** it (`families.dagger.sneakAttack.multiplier`). Only the first hit you ever land on a creature can be a sneak hit, so a groggy bear can't be sneak-stabbed twice. With a dagger in the off hand and another weapon in the main hand, the sneak hit is a stab with the dagger: the dagger's damage and ×3, and only its ability (no bleed from a sword). Eric: "you can only achieve the max effect of the off hand." Longsword + dagger: sneak hit 9 (not 18); after that the sword fights as usual. The mark over an off-guard creature next to you shows the sneak hit's damage (before armor).
+
+| Sneak hit | No perk | Sneak Attack 1 | 2 | 3 |
+|---|---|---|---|---|
+| Dagger (1–3) | 9 | 12 | 15 | 18 |
+| Short Sword (3–5) | 5 | 6 | 7 | 8 |
+| Longsword (4–6) | 6 | 7 | 8 | 9 |
+| Warhammer (7–9) | 9 | 10 | 11 | 12 |
+
+**Dual Wielding (perk, 3 ranks; a weapon in each hand).** Without it an off-hand weapon only adds its family's ability to your hits (unchanged). Rank 1: the off-hand weapon also strikes the same creature, at 50% of its damage. Rank 2: it strikes as a second attack you aim yourself: after your attack nothing moves until you attack again (any creature next to you), still at 50%. Rank 3: that strike does 100%. The off-hand hit uses its own damage, enchantment and ability; 50% rounds down, at least 1 (Claude's rounding). If you do anything other than attack while the off hand is ready, the world takes its turn first, then your action happens (the off-hand strike is lost, never a free step). Two creatures off guard: each can take a sneak hit (two daggers at rank 3: 9 and 9).
+
+**Attack noise.** Every swing is heard: creatures within that many squares (through walls) wake and come to look, like a thrown rock (`weapons.json` `melee[].attackNoise`). Claude's starting numbers: dagger 0, one-handed weapons 3, two-handed 4 (unarmed 0). Each rank of Silent takes 1 off. Anything asleep within 2 squares (+ armor noise) of you wakes anyway, so 3 is the first value that reaches further.
+
+Save codes are version 11 (the two new perks change the level-up offers).

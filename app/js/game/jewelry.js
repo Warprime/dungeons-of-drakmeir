@@ -2,8 +2,8 @@
 // put one on, and their per-turn effects (Regeneration, Vigilance). Effects use the same words as
 // perks, so progression.js adds them in alongside perk ranks.
 
-import { chebyshev } from './grid.js?v=0.19.7';
-import { itemName } from './items.js?v=0.19.7';
+import { chebyshev } from './grid.js?v=0.19.8';
+import { itemName } from './items.js?v=0.19.8';
 
 export const JEWELRY_SLOTS = ['amulet', 'ring1', 'ring2'];
 const isJewelry = (catalog, item) => ['ring', 'amulet'].includes(catalog.get(item?.id)?.kind);

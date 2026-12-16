@@ -674,9 +674,9 @@
       "color": "#ff5040"
     },
     "sneak": {
-      "text": "×{multiplier}",
+      "text": "{damage}!",
       "color": "#ffcc33"
     },
-    "_note": "Marks over a creature's head (Eric): z asleep, ? unaware, ! alerted (saw something, still off guard), !!! spotted (it knows where you are). With a dagger, a creature next to you that's off guard shows the sneak multiplier instead."
+    "_note": "Marks over a creature's head (Eric): z asleep, ? unaware, ! alerted (saw something, still off guard), !!! spotted (it knows where you are). A creature next to you that's off guard shows what your sneak hit would do instead (any weapon, Eric 2026-12-16)."
   }
 }

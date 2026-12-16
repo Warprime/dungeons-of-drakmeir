@@ -45,7 +45,7 @@ def trait_text(family):
         bonus = ", ".join(f"+{v} vs {k}" for k, v in f.get("materialBonus", {}).items())
         return "Cleave: also hits both sides" + (f"; {bonus}" if bonus else "")
     if t == "sneakAttack":
-        return f"Sneak attack ×{f['sneakAttack']['multiplier']} on unaware targets"
+        return f"Sneak attack ×{f['sneakAttack']['multiplier']}: sneak hits (max damage) tripled"
     return t
 
 

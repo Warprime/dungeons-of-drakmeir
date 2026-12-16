@@ -1,14 +1,14 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.7';
-import { getSettings } from '../core/settings.js?v=0.19.7';
-import { getCell, key } from '../game/grid.js?v=0.19.7';
-import { createSprites } from './sprites.js?v=0.19.7';
-import { createWalls } from './walls.js?v=0.19.7';
-import { createWater } from './water.js?v=0.19.7';
-import { createMass } from './mass.js?v=0.19.7';
-import { createHeard } from './heard.js?v=0.19.7';
+import { EventBus } from '../core/event-bus.js?v=0.19.8';
+import { getSettings } from '../core/settings.js?v=0.19.8';
+import { getCell, key } from '../game/grid.js?v=0.19.8';
+import { createSprites } from './sprites.js?v=0.19.8';
+import { createWalls } from './walls.js?v=0.19.8';
+import { createWater } from './water.js?v=0.19.8';
+import { createMass } from './mass.js?v=0.19.8';
+import { createHeard } from './heard.js?v=0.19.8';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -893,15 +893,14 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     ctx.restore();
   }
 
-  // Over its head: the sneak multiplier when you could stab it now (a dagger, next to you, off
-  // guard), else a groggy creature's mark, 'z' asleep, '!!!' spotted, '!' alerted, '?' unaware. Looks: visuals.awareness.
+  // Over its head: what your sneak hit would do if you struck it now (next to you, off guard), else a groggy creature's mark, 'z' asleep, '!!!' spotted, '!' alerted, '?' unaware. Looks: visuals.awareness.
   function drawAwareness(m, dx, dy) {
     const look = visuals.awareness;
     const size = m.size ?? 1;
     const p = state.player;
     const near = p.x >= m.x - 1 && p.x <= m.x + size && p.y >= m.y - 1 && p.y <= m.y + size;
     const sneak = near ? sneakOn(state, m) : 0;
-    if (sneak) drawMark(look.sneak.text.replace('{multiplier}', sneak), dx + size - 1, dy, look.sneak.color, look.size);
+    if (sneak) drawMark(look.sneak.text.replace('{damage}', sneak), dx + size - 1, dy, look.sneak.color, look.size);
     else if (m.groggy?.mark) drawMark(m.groggy.mark, dx + size - 1, dy);
     else if (m.asleep) drawMark(look.asleep.text, dx + size - 1, dy, look.asleep.color, look.size);
     else if (m.aware) drawMark(look.spotted.text, dx + size - 1, dy, look.spotted.color, look.size);

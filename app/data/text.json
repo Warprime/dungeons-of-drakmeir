@@ -223,7 +223,9 @@
     "casterChannelUnseen": "Somewhere in the dark, something begins to chant. Get out of its sight!",
     "dragged": "The {monster} drags you toward the water!",
     "surfaces": "The {monster} bursts out of the water!",
-    "monsterGrows": "The {monster} swells as it eats!"
+    "monsterGrows": "The {monster} swells as it eats!",
+    "offhandReady": "Your off hand is ready: attack again (any direction), or do anything else to let it go.",
+    "offhandHits": "Your off hand strikes {target} for {damage}."
   },
   "death": {
     "title": "You died",
@@ -294,7 +296,7 @@
       "fleeing": "Off guard: fleeing",
       "groggy": "Off guard: groggy"
     },
-    "sneakChance": "Sneak attack: ×{multiplier}"
+    "sneakChance": "Sneak attack: {damage} damage"
   },
   "inventory": {
     "title": "Pack",
@@ -321,12 +323,13 @@
       "reach": "Reach: attacks 2 tiles away",
       "knockback": "Knockback: pushes into hazards, or slams into walls",
       "cleave": "Cleave: also hits the tiles beside the target",
-      "sneakAttack": "Sneak attack: ×3 against targets that are asleep, unaware, or busy (feeding, fighting, held, fleeing, groggy)"
+      "sneakAttack": "Sneak attack ×3: sneak hits (max damage) are tripled; in the off hand it makes your sneak stab (you can only achieve the max effect of the off hand)"
     },
     "stats": {
       "damage": "Damage {lo}–{hi}",
       "armor": "Armor {armor}",
       "noise": "Noise {noise}",
+      "attackNoise": "Heard {noise} squares away",
       "glow": "Glow {glow}",
       "hands": "{hands}-handed",
       "offhandTrait": "Off-hand: adds its trait",

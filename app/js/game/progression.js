@@ -3,7 +3,7 @@
 // Each level: more max HP, a full heal, and one perk picked from a seeded offer of three,
 // so on a daily everyone sees the same choices at the same level.
 
-import { createRng, hashString } from '../core/rng.js?v=0.19.7';
+import { createRng, hashString } from '../core/rng.js?v=0.19.8';
 
 // Total XP needed to reach `level` (level 1 = 0).
 export function xpToReach(prog, level) {
@@ -43,6 +43,13 @@ export function applyPerks(player, prog, gear = {}) {
   const total = (k) => perkTotal(player, prog, k) + (gear[k] ?? 0);
   const dmg = total('damage');
   s.damage = s.damage.map((d) => d + dmg);
+  if (s.off) s.off.damage = s.off.damage.map((d) => d + dmg);
+  s.sneakBonus = total('sneakDamage'); // Sneak Attack perk: added to every sneak hit
+  s.offHandStrike = total('offHandStrike'); // Dual Wielding: the off-hand hit's share of its damage (0: no off-hand hit)
+  s.offHandSeparate = total('offHandSeparate') > 0; // ... aimed as a second attack of its own
+  const quiet = total('noise'); // Silent (negative): your swings are quieter too
+  s.attackNoise = Math.max(0, s.attackNoise + quiet);
+  if (s.off) s.off.attackNoise = Math.max(0, s.off.attackNoise + quiet);
   s.armor = Math.max(0, s.armor + total('armor'));
   s.noise += total('noise');
   player.packBonus = total('pack');

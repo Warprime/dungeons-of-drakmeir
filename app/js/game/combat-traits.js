@@ -2,14 +2,17 @@
 //   sword: bleed (living targets) · spear: reach 2 · axe: cleave + ×2 vs wood/plant
 //   dagger: sneak attack ×3 on unaware targets · blunt: tactical knockback + ×2 vs bone
 // An off-hand weapon adds its family's trait, but damage and material bonus come from the main hand.
+// Dual Wielding (perk) makes the off-hand weapon strike too: with its own damage, enchantment and
+// ability, at a share of its damage (stats.offHandStrike); from rank 2 as a second attack you aim
+// yourself (game.js). Every swing is a noise (weapons.json attackNoise).
 
-import { getCell, key } from './grid.js?v=0.19.7';
-import { rollDamage, applyArmor } from './combat.js?v=0.19.7';
-import { canEnter } from './movement.js?v=0.19.7';
-import { monsterAt, distanceTo } from './creatures.js?v=0.19.7';
-import { sneakMultiplier } from './stealth.js?v=0.19.7';
-import { breakLoot } from './camp-loot.js?v=0.19.7';
-import { alert } from './traps.js?v=0.19.7';
+import { getCell, key } from './grid.js?v=0.19.8';
+import { rollDamage, applyArmor } from './combat.js?v=0.19.8';
+import { canEnter } from './movement.js?v=0.19.8';
+import { monsterAt, distanceTo } from './creatures.js?v=0.19.8';
+import { sneakDamage, sneakHand } from './stealth.js?v=0.19.8';
+import { breakLoot } from './camp-loot.js?v=0.19.8';
+import { alert } from './traps.js?v=0.19.8';
 
 const sign = (n) => Math.sign(n);
 
@@ -69,26 +72,37 @@ export function knockbackOutcome(state, data, monster, dx, dy, distance) {
   return null; // only open, harmless floor behind: plain hit
 }
 
+// The abilities a swing carries: the main hand's carries every held weapon's; the off hand's its own.
+function swingTraits(data, stats, hand) {
+  return hand === 'off' ? new Set([data.weapons.families[stats.off.family]?.trait].filter(Boolean)) : stats.traits;
+}
+
 // ctx: { state, data, rng, log, text, killMonster }
-function hitMonster(ctx, monster, raw, { primary, dx, dy }) {
+// hand: which weapon swings ('main' or 'off'); share: the part of its damage it does (Dual Wielding).
+function hitMonster(ctx, monster, raw, { primary, dx, dy, hand = 'main', share = 1 }) {
   const { state, data, log, text } = ctx;
   const def = monster.def ?? data.monsters.find((d) => d.id === monster.type);
   const stats = state.player.stats;
   const families = data.weapons.families;
   let amount = raw;
+  const swung = hand; // the hand you attacked with (the log line), even when a dagger stabs for it
 
-  const sneak = primary ? sneakMultiplier(state, data.weapons, monster) : 0;
+  const sneak = primary ? sneakDamage(state, data.weapons, monster, hand) : 0;
   if (sneak) {
-    amount *= sneak;
+    amount = sneak;
+    hand = sneakHand(stats, data.weapons, hand); // an off-hand dagger makes the sneak stab
     log(text.log.sneak);
     ctx.sound?.('sneak');
   }
-  const bonus = families[stats.mainFamily]?.materialBonus?.[def.material];
+  const traits = swingTraits(data, stats, hand);
+  if (share < 1) amount = Math.max(1, Math.floor(amount * share));
+  const bonus = families[hand === 'off' ? stats.off.family : stats.mainFamily]?.materialBonus?.[def.material];
   if (bonus) amount *= bonus;
 
   let dealt = applyArmor(amount, def.armor, data.config.combat, ctx.rng);
+  monster.struck = true; // only the first hit can be a sneak hit
   let outcome = null;
-  if (primary && stats.traits.has('knockback')) {
+  if (primary && traits.has('knockback')) {
     outcome = knockbackOutcome(state, data, monster, dx, dy, stats.knockbackDistance);
     if (outcome?.type === 'slam') dealt += data.config.combat.knockback.slamBonus ?? 0;
   }
@@ -98,8 +112,8 @@ function hitMonster(ctx, monster, raw, { primary, dx, dy }) {
   monster.lastKnown = [state.player.x, state.player.y];
   if (monster.hp <= 0) { ctx.killMonster(monster, text.log.playerKills); return; }
 
-  log(text.log.playerHits, { target: def.name, damage: dealt });
-  if (stats.traits.has('bleed') && isLiving(def)) {
+  log(swung === 'off' ? text.log.offhandHits : text.log.playerHits, { target: def.name, damage: dealt });
+  if (traits.has('bleed') && isLiving(def)) {
     const b = families.sword.bleed;
     monster.bleeding = { damagePerTurn: b.damagePerTurn, turns: b.turns };
     log(text.log.bleed, { monster: def.name });
@@ -116,24 +130,47 @@ function hitMonster(ctx, monster, raw, { primary, dx, dy }) {
   }
 }
 
-// Player melee attack against the monster at (tx, ty).
-export function playerAttack(ctx, target) {
-  const { state, rng } = ctx;
+// Player melee attack against the monster at (tx, ty). hand 'off': Dual Wielding's second attack.
+// Returns true when the off hand is ready to strike on its own (Dual Wielding rank 2+).
+export function playerAttack(ctx, target, hand = 'main') {
+  const { state } = ctx;
+  const stats = state.player.stats;
+  if (hand === 'off') {
+    swing(ctx, target, 'off', stats.offHandStrike);
+    noise(ctx, stats.off.attackNoise);
+    return false;
+  }
+  swing(ctx, target, 'main', 1);
+  const off = stats.off && stats.offHandStrike > 0;
+  // Rank 1: the off hand follows up on the same creature.
+  if (off && !stats.offHandSeparate && target.hp > 0) swing(ctx, target, 'off', stats.offHandStrike);
+  noise(ctx, Math.max(stats.attackNoise ?? 0, off && !stats.offHandSeparate ? stats.off.attackNoise : 0));
+  return !!(off && stats.offHandSeparate);
+}
+
+// A swing is heard: creatures within that many squares wake and come to look (like a thrown rock).
+function noise(ctx, radius) {
+  if (radius > 0) alert(ctx.state, ctx.state.player.x, ctx.state.player.y, radius);
+}
+
+// One weapon's blow: the hit, then its cleave.
+function swing(ctx, target, hand, share) {
+  const { state, rng, data } = ctx;
   const { player } = state;
   const stats = player.stats;
   const dx = sign(target.x - player.x);
   const dy = sign(target.y - player.y);
-  const raw = rollDamage(rng, stats.damage, stats.upgrade);
+  const raw = hand === 'off' ? rollDamage(rng, stats.off.damage, stats.off.upgrade) : rollDamage(rng, stats.damage, stats.upgrade);
 
-  hitMonster(ctx, target, raw, { primary: true, dx, dy });
+  hitMonster(ctx, target, raw, { primary: true, dx, dy, hand, share });
 
-  if (stats.traits.has('cleave') && distanceTo(target, player.x, player.y) === 1) {
+  if (swingTraits(data, stats, hand).has('cleave') && distanceTo(target, player.x, player.y) === 1) {
     // The two tiles beside the target that are also next to the player.
     const sides = dx !== 0 && dy !== 0 ? [[dx, 0], [0, dy]] : [[dx - dy, dy + dx], [dx + dy, dy - dx]].map(([a, b]) => [sign(a), sign(b)]);
     let extra = 0;
     for (const [sx, sy] of sides) {
       const m = monsterAt(state, player.x + sx, player.y + sy);
-      if (m) { hitMonster(ctx, m, raw, { primary: false, dx: sx, dy: sy }); extra += 1; }
+      if (m) { hitMonster(ctx, m, raw, { primary: false, dx: sx, dy: sy, hand, share }); extra += 1; }
     }
     if (extra) ctx.log(ctx.text.log.cleave, { count: extra });
   }

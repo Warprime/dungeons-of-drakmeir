@@ -105,6 +105,10 @@ export function deriveStats(player, catalog, data) {
     noise,
     glow,
     shield: entry(eq.leftHand)?.kind === 'shield',
+    // The off-hand weapon (Dual Wielding strikes with it): its own damage, enchantment and family.
+    off: off ? { damage: [...entry(off).def.damage], upgrade: off.upgrade ?? 0, family: entry(off).family, attackNoise: entry(off).def.attackNoise ?? 0 } : null,
+    // How far each swing is heard (weapons.json attackNoise); Silent takes some off (progression.js).
+    attackNoise: mainEntry ? mainEntry.def.attackNoise ?? 0 : data.weapons.attackNoise?.unarmed ?? 0,
     knockbackDistance: mainEntry?.def.knockbackDistance ?? weaponFamilies.blunt?.knockback.distance ?? 1,
   };
   player.glow = glow;

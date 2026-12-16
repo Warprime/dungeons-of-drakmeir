@@ -37,10 +37,23 @@
       "trait": "sneakAttack",
       "sneakAttack": {
         "multiplier": 3,
-        "offGuard": ["feeding", "fighting", "held", "fleeing", "groggy"],
-        "_offGuardNote": "Besides asleep and unaware: busy states that also count (Eric). Names are fixed in js/game/stealth.js; drop one to turn it off. Multiplier may go to 2 after testing."
+        "_note": "Eric 2026-12-16: a dagger hit triples the sneak hit (its max damage + the Sneak Attack perk). Was x3 on the rolled damage, dagger only. An off-hand dagger with another main weapon makes the sneak stab itself (its damage, its x3, its ability only): you can only achieve the max effect of the off hand."
       }
     }
+  },
+  "sneakAttack": {
+    "offGuard": [
+      "feeding",
+      "fighting",
+      "held",
+      "fleeing",
+      "groggy"
+    ],
+    "_note": "Eric 2026-12-16: anyone can sneak attack, with any weapon. A sneak hit does the weapon's max damage (its enchantment and Strong count) + the Sneak Attack perk's rank; a dagger then triples it (families.dagger). Only the first hit you ever land on a creature can be a sneak hit. Off guard: asleep, unaware, and the busy states listed here (names fixed in js/game/stealth.js)."
+  },
+  "attackNoise": {
+    "unarmed": 0,
+    "_note": "Eric 2026-12-16: each swing is a noise: creatures within this many squares (through walls) wake and come to look, like a thrown rock. Set per weapon (melee[].attackNoise); each rank of Silent takes 1 off. Values are Claude's starting numbers: dagger 0, one-handed 3, two-handed 4."
   },
   "offHandAllowed": [
     "dagger",
@@ -54,9 +67,10 @@
       "family": "dagger",
       "hands": 1,
       "damage": [
-        2,
-        4
-      ]
+        1,
+        3
+      ],
+      "attackNoise": 0
     },
     {
       "id": "short-sword",
@@ -66,7 +80,8 @@
       "damage": [
         3,
         5
-      ]
+      ],
+      "attackNoise": 3
     },
     {
       "id": "longsword",
@@ -76,7 +91,8 @@
       "damage": [
         4,
         6
-      ]
+      ],
+      "attackNoise": 3
     },
     {
       "id": "hand-axe",
@@ -86,7 +102,8 @@
       "damage": [
         3,
         6
-      ]
+      ],
+      "attackNoise": 3
     },
     {
       "id": "battle-axe",
@@ -96,7 +113,8 @@
       "damage": [
         6,
         10
-      ]
+      ],
+      "attackNoise": 4
     },
     {
       "id": "spear",
@@ -106,7 +124,8 @@
       "damage": [
         2,
         4
-      ]
+      ],
+      "attackNoise": 3
     },
     {
       "id": "pike",
@@ -116,7 +135,8 @@
       "damage": [
         5,
         8
-      ]
+      ],
+      "attackNoise": 4
     },
     {
       "id": "mace",
@@ -126,7 +146,8 @@
       "damage": [
         4,
         6
-      ]
+      ],
+      "attackNoise": 3
     },
     {
       "id": "warhammer",
@@ -137,7 +158,8 @@
         7,
         9
       ],
-      "knockbackDistance": 2
+      "knockbackDistance": 2,
+      "attackNoise": 4
     },
     {
       "id": "greatsword",
@@ -147,7 +169,8 @@
       "damage": [
         6,
         10
-      ]
+      ],
+      "attackNoise": 4
     }
   ],
   "ranged": [

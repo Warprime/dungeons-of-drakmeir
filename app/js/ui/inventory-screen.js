@@ -1,10 +1,10 @@
 // Pack screen: equipped slots + backpack, with Equip / Off hand / Unequip / Drop actions.
 // Opening it is free; each action is a normal turn-taking command.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.7';
-import { format } from '../util/format.js?v=0.19.7';
-import { SLOTS, slotsFor } from '../game/equipment.js?v=0.19.7';
-import { itemName, isUnknown, needsIdentify, isMagical } from '../game/items.js?v=0.19.7';
+import { EventBus } from '../core/event-bus.js?v=0.19.8';
+import { format } from '../util/format.js?v=0.19.8';
+import { SLOTS, slotsFor } from '../game/equipment.js?v=0.19.8';
+import { itemName, isUnknown, needsIdentify, isMagical } from '../game/items.js?v=0.19.8';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -49,6 +49,7 @@ export function createInventoryScreen(container, data, catalog) {
       const trait = data.weapons.families[entry.family]?.trait;
       if (trait) bits.push(t.traits[trait]);
       if (eqConfig.offHandAllowed.includes(item.id)) bits.push(s.offhandTrait);
+      if (def.attackNoise) bits.push(format(s.attackNoise, { noise: def.attackNoise }));
     }
     if (def.armor !== undefined && (entry.kind === 'armor' || entry.kind === 'shield')) {
       bits.push(format(s.armor, { armor: def.armor + item.upgrade }));
