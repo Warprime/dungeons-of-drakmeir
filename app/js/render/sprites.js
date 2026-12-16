@@ -31,12 +31,16 @@ export function createSprites(spriteData, onLoad) {
 
   // Deterministic variant per tile so the floor doesn't shimmer as you move. weights (sprites.json
   // variantWeights, by variant number _01, _02...): how often each is used; missing ones count 1.
-  function pickVariant(list, x, y, weights) {
-    if (!list?.length) return null;
-    let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; // mixed, so the picks don't line up in rows
+  // A number in [0, 1) fixed by (x, y), mixed so the picks don't line up in rows.
+  function roll(x, y) {
+    let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0;
     h = Math.imul(h ^ (h >>> 13), 1274126177);
     h ^= h >>> 16;
-    const u = (h >>> 0) / 4294967296;
+    return (h >>> 0) / 4294967296;
+  }
+  function pickVariant(list, x, y, weights) {
+    if (!list?.length) return null;
+    const u = roll(x, y);
     const w = list.map((_, i) => weights?.[i] ?? 1);
     let r = u * w.reduce((a, b) => a + b, 0);
     for (let i = 0; i < list.length; i++) { r -= w[i]; if (r < 0) return list[i]; }
@@ -152,6 +156,20 @@ export function createSprites(spriteData, onLoad) {
       const as = spriteData?.drawAs?.[cell] ?? cell;
       const ref = pickVariant(spriteData?.terrain?.[as], x, y, spriteData?.variantWeights?.[as]);
       return ref ? source(ref) : null;
+    },
+    // Decoration (sprites.json decor: grass on the wet ring round water): the picture for this
+    // square, or null. Squares group into patch x patch blocks; patchChance of the blocks get any,
+    // and chance of the squares in those. Seeded by position, so it never shimmers. Looks only.
+    decor(cell, x, y) {
+      for (const [name, d] of Object.entries(spriteData?.decor ?? {})) {
+        if (name.startsWith('_') || !d.on?.includes(cell)) continue;
+        const p = d.patch ?? 1;
+        if (roll(Math.floor(x / p) + 7919, Math.floor(y / p) + 104729) >= (d.patchChance ?? 1)) continue;
+        if (roll(x, y + 31337) >= (d.chance ?? 1)) continue;
+        const ref = pickVariant(spriteData?.terrain?.[name], x, y, spriteData?.variantWeights?.[name]);
+        return ref ? source(ref) : null;
+      }
+      return null;
     },
     at: source, // { sheet, col, row } -> source rectangle, or null until that sheet has loaded
     drawShaded,

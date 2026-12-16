@@ -1,8 +1,10 @@
 // Light map: every source spreads colored light; overlapping light adds up.
 // Sources: the player's light, monsters carrying light, dropped torches, light-emitting terrain.
-// brightness at distance d from a source of glow r = (1 - d / (r + 1)) ^ config.light.falloffExponent
+// brightness at distance d from a source of glow r = intensity * (1 - d / (r + 1)) ^ falloff
+// (falloff: the source's own, else config.light.falloffExponent; higher drops off sooner).
+// tint: how strongly the source's colour shows (x visuals.light.tintStrength; default 1).
 
-import { key, getCell } from './grid.js?v=0.19.9';
+import { key, getCell } from './grid.js?v=0.19.10';
 
 function hexToRgb(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -48,11 +50,20 @@ export function collectSources(state, lightDefs, extra = [], isMagic = () => fal
     else if (g.item && isMagic(g.item)) sources.push({ owner: 'ground', x: g.x, y: g.y, def: byId('magic-glow') });
   }
   sources.push(...extra);
+  // Glowing terrain. glowPerNeighbor: a patch glows brighter the bigger it is, +glow for each
+  // square of the same terrain beside it (not diagonal) (Eric 2026-12-16: fungus 1 + 1 per neighbour).
   const { grid, terrain } = state;
   for (let y = 0; y < grid.height; y++) {
     for (let x = 0; x < grid.width; x++) {
-      const lightId = terrain[getCell(grid, x, y)].light;
-      if (lightId) sources.push({ owner: 'terrain', x, y, def: byId(lightId) });
+      const cell = getCell(grid, x, y);
+      const lightId = terrain[cell].light;
+      if (!lightId) continue;
+      let def = byId(lightId);
+      if (def.glowPerNeighbor) {
+        const n = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => getCell(grid, x + dx, y + dy) === cell).length;
+        def = { ...def, glow: def.glow + n * def.glowPerNeighbor };
+      }
+      sources.push({ owner: 'terrain', x, y, def });
     }
   }
   return sources;
@@ -67,18 +78,20 @@ export function computeLightMap(sources, vision, config) {
     const { def } = source;
     const radius = Math.min(config.light.maxRadius, def.glow);
     const rgb = hexToRgb(def.color);
+    const falloff = def.falloff ?? exp;
     const reach = vision.visibleFrom(source.x, source.y, radius);
 
     for (const [k, d] of reach) {
       const [tx, ty] = k.split(',').map(Number);
       if (def.shape === 'cone' && source.facing
           && !inCone(source.x, source.y, tx, ty, source.facing, def.coneDegrees)) continue;
-      const amount = (def.intensity ?? 1) * Math.max(0, 1 - d / (radius + 1)) ** exp;
+      const amount = (def.intensity ?? 1) * Math.max(0, 1 - d / (radius + 1)) ** falloff;
       if (amount <= 0) continue;
-      const cell = lightMap.get(k) ?? { intensity: 0, rgb: [0, 0, 0], otherGlow: 0, names: new Set() };
+      const cell = lightMap.get(k) ?? { intensity: 0, rgb: [0, 0, 0], tint: 0, otherGlow: 0, names: new Set() };
       cell.names.add(def.name ?? def.id);
       cell.intensity += amount;
       cell.rgb = cell.rgb.map((c, i) => c + rgb[i] * amount);
+      cell.tint += (def.tint ?? 1) * amount;
       if (source.owner !== 'player') cell.otherGlow = Math.max(cell.otherGlow, def.glow);
       lightMap.set(k, cell);
     }
@@ -88,6 +101,7 @@ export function computeLightMap(sources, vision, config) {
   for (const cell of lightMap.values()) {
     const total = cell.intensity;
     cell.rgb = cell.rgb.map((c) => Math.round(c / total));
+    cell.tint /= total; // the sources' tint, weighted like the colour
     cell.brightness = Math.min(1, total);
   }
   return lightMap;

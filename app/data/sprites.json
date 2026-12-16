@@ -1,7 +1,7 @@
 {
   "_note": "Built by tools/pack_sprites.py from art/sprites (one image per thing). Don't edit sheets/actors/terrain/items by hand; rename images or use art/sprites/assign.txt. actors[id].feet: where the creature's feet end, as a fraction of its cell's height (measured from the image), stood on actorLook.feetAt; actors[id].mid: the middle of its body across the cell (half its pixels each side), centred on the tile.",
   "enabled": true,
-  "memoryDarkness": 0.78,
+  "memoryDarkness": 0.85,
   "sheets": {
     "actors": {
       "file": "assets/sprites/actors.png?h=d660258d45",
@@ -14,7 +14,7 @@
       "spacing": 0
     },
     "terrain": {
-      "file": "assets/sprites/terrain.png?h=bb18c45f11",
+      "file": "assets/sprites/terrain.png?h=59082b2d49",
       "cell": 64,
       "spacing": 0
     },
@@ -1092,195 +1092,337 @@
         "sheet": "terrain",
         "col": 3,
         "row": 5
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 5
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 5
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 5
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 5
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 6
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 6
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 6
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 6
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 6
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 6
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 6
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 6
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 7
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 7
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 7
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 7
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 7
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 7
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 7
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 7
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 8
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 8
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 8
+      }
+    ],
+    "grass": [
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 8
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 8
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 8
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 8
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 8
       }
     ],
     "junk-pile": [
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 5
+        "col": 0,
+        "row": 9
       }
     ],
     "lean-to": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 5
+        "col": 1,
+        "row": 9
       }
     ],
     "nest": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 5
+        "col": 2,
+        "row": 9
       },
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 5
+        "col": 3,
+        "row": 9
       },
       {
         "sheet": "terrain",
-        "col": 0,
-        "row": 6
+        "col": 4,
+        "row": 9
       }
     ],
     "oil": [
       {
         "sheet": "terrain",
-        "col": 1,
-        "row": 6
+        "col": 5,
+        "row": 9
       }
     ],
     "plunder-pile": [
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 6
+        "col": 6,
+        "row": 9
       }
     ],
     "trap.drain-grate": [
       {
         "sheet": "terrain",
-        "col": 3,
-        "row": 6
+        "col": 7,
+        "row": 9
       }
     ],
     "trap.snare": [
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 6
+        "col": 0,
+        "row": 10
       }
     ],
     "trap.spiked-pit": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 6
+        "col": 1,
+        "row": 10
       }
     ],
     "trap.swinging-log": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 6
+        "col": 2,
+        "row": 10
       }
     ],
     "trap.tripwire": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 6
+        "col": 3,
+        "row": 10
       }
     ],
     "wall": [
       {
         "sheet": "terrain",
-        "col": 0,
-        "row": 7
-      },
-      {
-        "sheet": "terrain",
-        "col": 1,
-        "row": 7
-      },
-      {
-        "sheet": "terrain",
-        "col": 2,
-        "row": 7
-      },
-      {
-        "sheet": "terrain",
-        "col": 3,
-        "row": 7
-      },
-      {
-        "sheet": "terrain",
         "col": 4,
-        "row": 7
+        "row": 10
       },
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 7
+        "row": 10
       },
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 7
+        "row": 10
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 7
+        "row": 10
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 8
+        "row": 11
       },
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 8
+        "row": 11
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 11
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 11
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 11
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 11
       }
     ],
     "water-foot": [
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 8
+        "col": 6,
+        "row": 11
       }
     ],
     "web": [
       {
         "sheet": "terrain",
-        "col": 3,
-        "row": 8
+        "col": 7,
+        "row": 11
       },
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 8
+        "col": 0,
+        "row": 12
       },
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 8
+        "col": 1,
+        "row": 12
       },
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 8
+        "col": 2,
+        "row": 12
       }
     ],
     "web.corner-ne": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 8
+        "col": 3,
+        "row": 12
       }
     ],
     "web.corner-nw": [
       {
         "sheet": "terrain",
-        "col": 0,
-        "row": 9
+        "col": 4,
+        "row": 12
       }
     ],
     "web.drape": [
       {
         "sheet": "terrain",
-        "col": 1,
-        "row": 9
+        "col": 5,
+        "row": 12
       }
     ],
     "wet-floor": [
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 9
+        "col": 6,
+        "row": 12
       }
     ]
   },
@@ -1734,7 +1876,8 @@
       "web",
       "egg-sac",
       "cocoon",
-      "gas-vent"
+      "gas-vent",
+      "glowing-fungus"
     ],
     "_inFrontNote": "Terrain with its own sprite that stands on the floor: a floor sprite is drawn under it, and with dual-grid walls it is drawn in front of the wall rims instead of under them. Terrain drawn as a glyph on the floor (chests, stairs, webs) always is.",
     "_note": "Dual-grid walls (Eric's cave_walls_03, 2026-12-14): in Sprites mode, squares whose terrain is in 'rock' are drawn with the pieces sheet art/sprites/walls/cave.png instead of one image per square; the map's edge counts as rock. tools/pack_sprites.py writes sheet/tops/bottoms/solid; 'rock' is set here by hand.",
@@ -2345,6 +2488,17 @@
       7.5,
       7.5
     ]
+  },
+  "decor": {
+    "_note": "Pictures over some squares, for looks only (Sprites mode; nothing in play changes). on: the terrain it can grow on. Squares group into patch x patch blocks; patchChance of the blocks get some, and chance of the squares in those blocks (so it grows in clumps). Pictures: terrain/<name>_01... Grass on the wet ring round water: Eric 2026-12-16; the numbers are Claude's.",
+    "grass": {
+      "on": [
+        "wet-floor"
+      ],
+      "patch": 3,
+      "patchChance": 0.45,
+      "chance": 0.6
+    }
   },
   "drawAs": {
     "_note": "Terrain drawn with another terrain's pictures. Wet floor (the ring round water) looks like floor (Eric 2026-12-15: no puddle ring); give it its own puddle pictures (terrain/wet-floor_01...) and remove it here.",

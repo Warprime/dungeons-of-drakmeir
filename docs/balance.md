@@ -125,7 +125,7 @@ Bows and crossbows are two-handed, so **no torch**: ranged characters rely on ma
 | Magic item | +1 each | Radial | Any |
 | Glow potion (drink) | Set to 8 | Radial | — (20 turns) |
 | Glow potion (thrown) | 5 | Radial pool | — (30 turns) |
-| Glowing Fungus | 2 | Radial | Terrain |
+| Glowing Fungus | 1, +1 per fungus square beside it (not diagonal) | Radial | Terrain (Eric 2026-12-16; a 1–3 square patch glows 1–3) |
 | Goblin Torchbearer | 4 | Radial | Carried; dropped on death and keeps burning |
 
 ### Light in The Black Warren (Phase 2 starting values)
@@ -134,7 +134,9 @@ Bows and crossbows are two-handed, so **no torch**: ranged characters rely on ma
 | Glowing Fungus patches per floor | 2–4 (1–3 tiles each) |
 | Torchbearer share of goblins | 1 in 3 |
 | Dropped torch burns for | 50 turns |
-| Light falloff exponent | 1.8 |
+| Light falloff exponent | 1.8 (torches 2.6: brighter close by, sharper edge) |
+
+**Light looks (2026-12-16, Eric's direction, Claude's numbers; looks only, detection still uses the radius):** torches #ffb040 orange-yellow, intensity 1.5, falloff 2.6, tint ×1.8. Fungus #48dcd4 (the plants' cyan-teal), intensity 0.6, tint ×1.5. Entrance daylight #fff6e0 (white, a hint of sun). Remembered squares darker: sprites.json memoryDarkness 0.78 → 0.85.
 
 ### Fire, water and elements (Phase 3 starting values)
 | Material | Catches after (turns next to fire) | Then chance per turn | Burns for | Light |

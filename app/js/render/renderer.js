@@ -1,14 +1,14 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.9';
-import { getSettings } from '../core/settings.js?v=0.19.9';
-import { getCell, key } from '../game/grid.js?v=0.19.9';
-import { createSprites } from './sprites.js?v=0.19.9';
-import { createWalls } from './walls.js?v=0.19.9';
-import { createWater } from './water.js?v=0.19.9';
-import { createMass } from './mass.js?v=0.19.9';
-import { createHeard } from './heard.js?v=0.19.9';
+import { EventBus } from '../core/event-bus.js?v=0.19.10';
+import { getSettings } from '../core/settings.js?v=0.19.10';
+import { getCell, key } from '../game/grid.js?v=0.19.10';
+import { createSprites } from './sprites.js?v=0.19.10';
+import { createWalls } from './walls.js?v=0.19.10';
+import { createWater } from './water.js?v=0.19.10';
+import { createMass } from './mass.js?v=0.19.10';
+import { createHeard } from './heard.js?v=0.19.10';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -261,7 +261,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     const cell = lightAt(x, y);
     if (!cell || strength <= 0) return;
     const [r, g, b] = cell.rgb;
-    ctx.globalAlpha = strength * light;
+    ctx.globalAlpha = Math.min(1, strength * (cell.tint ?? 1) * light); // tint: light-sources.json, per source
     ctx.fillStyle = `rgb(${r},${g},${b})`;
     return true;
   }
@@ -460,7 +460,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   // floor so wall rims stay over it. Shaded like the floor: remembered ones dark.
   const trapSprite = (trap, x, y) => (trap && spritesOn() ? sprites.terrain(`trap.${trap.id}`, x, y) : null);
   function drawTrapSprite(x, y, px, py, visible, light, grey) {
-    const spr = trapSprite(knownTrapAt(x, y), x, y);
+    const spr = trapSprite(knownTrapAt(x, y), x, y) || (spritesOn() && sprites.decor(getCell(state.grid, x, y), x, y));
     if (spr) sprites.drawShaded(ctx, spr, px, py, tile, tile, 1 - sprites.memoryDarkness * (visible && !grey ? 1 - light : 1), null, 0, dpr);
   }
 

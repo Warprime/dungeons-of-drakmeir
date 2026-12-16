@@ -7,9 +7,13 @@
     "slot": "hand",
     "material": "wood",
     "element": "fire",
-    "color": "#f0a040",
+    "color": "#ffb040",
     "droppedBurnTurns": 50,
-    "staysLitWhenDropped": true
+    "staysLitWhenDropped": true,
+    "intensity": 1.5,
+    "falloff": 2.6,
+    "tint": 1.8,
+    "_lookNote": "Eric 2026-12-16: torches more orange-yellow, a little brighter close by, dropping off sharper. color/intensity/falloff/tint values are Claude's. falloff overrides config.light.falloffExponent (1.8); tint multiplies visuals.light.tintStrength. Looks only: glow (radius) still sets detection."
   },
   {
     "id": "large-torch",
@@ -19,9 +23,12 @@
     "slot": "hand",
     "material": "wood",
     "element": "fire",
-    "color": "#f0a040",
+    "color": "#ffb040",
     "droppedBurnTurns": 50,
-    "staysLitWhenDropped": true
+    "staysLitWhenDropped": true,
+    "intensity": 1.5,
+    "falloff": 2.6,
+    "tint": 1.8
   },
   {
     "id": "lantern",
@@ -46,10 +53,14 @@
   {
     "id": "glowing-fungus",
     "name": "Glowing Fungus",
-    "glow": 2,
+    "glow": 1,
     "shape": "radial",
     "terrain": true,
-    "color": "#40d0b0"
+    "color": "#48dcd4",
+    "glowPerNeighbor": 1,
+    "tint": 1.5,
+    "_note": "Eric 2026-12-16: radius 1, +1 for each fungus square beside it (not diagonal), so big patches glow further; the plants' cyan-teal (colour sampled from plants_glowing_01). tint is Claude's. intensity 0.6 (Claude): overlapping plants add up, so a dense patch still floods its area at full strength.",
+    "intensity": 0.6
   },
   {
     "_note": "Magic items add glow per item",
@@ -95,8 +106,9 @@
     "glow": 7,
     "shape": "cone",
     "coneDegrees": 80,
-    "color": "#f0f4ff",
+    "color": "#fff6e0",
     "_note": "Daylight falling in through the dungeon entrance, floor 1 only (Eric). Points down the most open direction.",
-    "intensity": 1.4
+    "intensity": 1.4,
+    "_colorNote": "Eric 2026-12-16: white with a hint of sunlight yellow."
   }
 ]
