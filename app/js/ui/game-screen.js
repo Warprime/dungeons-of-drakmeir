@@ -1,15 +1,15 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.8';
-import { format } from '../util/format.js?v=0.19.8';
-import { copyText } from '../util/copy.js?v=0.19.8';
-import { getCell, key } from '../game/grid.js?v=0.19.8';
-import { itemName } from '../game/items.js?v=0.19.8';
-import { monsterAt } from '../game/creatures.js?v=0.19.8';
-import { gasLevel } from '../game/gas.js?v=0.19.8';
-import { fullName } from '../game/promotion.js?v=0.19.8';
-import { offGuard, sneakPreview } from '../game/stealth.js?v=0.19.8';
-import { chestType } from '../game/treasure.js?v=0.19.8';
+import { EventBus } from '../core/event-bus.js?v=0.19.9';
+import { format } from '../util/format.js?v=0.19.9';
+import { copyText } from '../util/copy.js?v=0.19.9';
+import { getCell, key } from '../game/grid.js?v=0.19.9';
+import { itemName } from '../game/items.js?v=0.19.9';
+import { monsterAt } from '../game/creatures.js?v=0.19.9';
+import { gasLevel } from '../game/gas.js?v=0.19.9';
+import { fullName } from '../game/promotion.js?v=0.19.9';
+import { offGuard, sneakPreview } from '../game/stealth.js?v=0.19.9';
+import { chestType } from '../game/treasure.js?v=0.19.9';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);

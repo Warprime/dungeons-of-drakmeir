@@ -14,7 +14,7 @@
       "spacing": 0
     },
     "terrain": {
-      "file": "assets/sprites/terrain.png?h=66cf37f1c0",
+      "file": "assets/sprites/terrain.png?h=bb18c45f11",
       "cell": 64,
       "spacing": 0
     },
@@ -1080,35 +1080,37 @@
         "row": 5
       }
     ],
-    "glowing-fungus": [
+    "gas-vent": [
       {
         "sheet": "terrain",
         "col": 2,
+        "row": 5
+      }
+    ],
+    "glowing-fungus": [
+      {
+        "sheet": "terrain",
+        "col": 3,
         "row": 5
       }
     ],
     "junk-pile": [
       {
         "sheet": "terrain",
-        "col": 3,
+        "col": 4,
         "row": 5
       }
     ],
     "lean-to": [
       {
         "sheet": "terrain",
-        "col": 4,
+        "col": 5,
         "row": 5
       }
     ],
     "nest": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 5
-      },
-      {
-        "sheet": "terrain",
         "col": 6,
         "row": 5
       },
@@ -1116,55 +1118,65 @@
         "sheet": "terrain",
         "col": 7,
         "row": 5
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 6
       }
     ],
     "oil": [
       {
         "sheet": "terrain",
-        "col": 0,
+        "col": 1,
         "row": 6
       }
     ],
     "plunder-pile": [
       {
         "sheet": "terrain",
-        "col": 1,
+        "col": 2,
+        "row": 6
+      }
+    ],
+    "trap.drain-grate": [
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 6
+      }
+    ],
+    "trap.snare": [
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 6
+      }
+    ],
+    "trap.spiked-pit": [
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 6
+      }
+    ],
+    "trap.swinging-log": [
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 6
+      }
+    ],
+    "trap.tripwire": [
+      {
+        "sheet": "terrain",
+        "col": 7,
         "row": 6
       }
     ],
     "wall": [
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 6
-      },
-      {
-        "sheet": "terrain",
-        "col": 3,
-        "row": 6
-      },
-      {
-        "sheet": "terrain",
-        "col": 4,
-        "row": 6
-      },
-      {
-        "sheet": "terrain",
-        "col": 5,
-        "row": 6
-      },
-      {
-        "sheet": "terrain",
-        "col": 6,
-        "row": 6
-      },
-      {
-        "sheet": "terrain",
-        "col": 7,
-        "row": 6
-      },
-      {
-        "sheet": "terrain",
         "col": 0,
         "row": 7
       },
@@ -1182,16 +1194,12 @@
         "sheet": "terrain",
         "col": 3,
         "row": 7
-      }
-    ],
-    "water-foot": [
+      },
       {
         "sheet": "terrain",
         "col": 4,
         "row": 7
-      }
-    ],
-    "web": [
+      },
       {
         "sheet": "terrain",
         "col": 5,
@@ -1210,35 +1218,69 @@
       {
         "sheet": "terrain",
         "col": 0,
+        "row": 8
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 8
+      }
+    ],
+    "water-foot": [
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 8
+      }
+    ],
+    "web": [
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 8
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 8
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 8
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
         "row": 8
       }
     ],
     "web.corner-ne": [
       {
         "sheet": "terrain",
-        "col": 1,
+        "col": 7,
         "row": 8
       }
     ],
     "web.corner-nw": [
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 8
+        "col": 0,
+        "row": 9
       }
     ],
     "web.drape": [
       {
         "sheet": "terrain",
-        "col": 3,
-        "row": 8
+        "col": 1,
+        "row": 9
       }
     ],
     "wet-floor": [
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 8
+        "col": 2,
+        "row": 9
       }
     ]
   },
@@ -1691,7 +1733,8 @@
       "bone-pile",
       "web",
       "egg-sac",
-      "cocoon"
+      "cocoon",
+      "gas-vent"
     ],
     "_inFrontNote": "Terrain with its own sprite that stands on the floor: a floor sprite is drawn under it, and with dual-grid walls it is drawn in front of the wall rims instead of under them. Terrain drawn as a glyph on the floor (chests, stairs, webs) always is.",
     "_note": "Dual-grid walls (Eric's cave_walls_03, 2026-12-14): in Sprites mode, squares whose terrain is in 'rock' are drawn with the pieces sheet art/sprites/walls/cave.png instead of one image per square; the map's edge counts as rock. tools/pack_sprites.py writes sheet/tops/bottoms/solid; 'rock' is set here by hand.",

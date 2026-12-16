@@ -1,14 +1,14 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.8';
-import { getSettings } from '../core/settings.js?v=0.19.8';
-import { getCell, key } from '../game/grid.js?v=0.19.8';
-import { createSprites } from './sprites.js?v=0.19.8';
-import { createWalls } from './walls.js?v=0.19.8';
-import { createWater } from './water.js?v=0.19.8';
-import { createMass } from './mass.js?v=0.19.8';
-import { createHeard } from './heard.js?v=0.19.8';
+import { EventBus } from '../core/event-bus.js?v=0.19.9';
+import { getSettings } from '../core/settings.js?v=0.19.9';
+import { getCell, key } from '../game/grid.js?v=0.19.9';
+import { createSprites } from './sprites.js?v=0.19.9';
+import { createWalls } from './walls.js?v=0.19.9';
+import { createWater } from './water.js?v=0.19.9';
+import { createMass } from './mass.js?v=0.19.9';
+import { createHeard } from './heard.js?v=0.19.9';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -455,11 +455,20 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     if (s.gas) drawGas(s.gas, px, py);
   }
 
+  const knownTrapAt = (x, y) => state.traps?.find((t) => t.known && t.x === x && t.y === y);
+  // Sprites mode: a known trap with a picture (terrain trap.<id>) lies on the floor, drawn with the
+  // floor so wall rims stay over it. Shaded like the floor: remembered ones dark.
+  const trapSprite = (trap, x, y) => (trap && spritesOn() ? sprites.terrain(`trap.${trap.id}`, x, y) : null);
+  function drawTrapSprite(x, y, px, py, visible, light, grey) {
+    const spr = trapSprite(knownTrapAt(x, y), x, y);
+    if (spr) sprites.drawShaded(ctx, spr, px, py, tile, tile, 1 - sprites.memoryDarkness * (visible && !grey ? 1 - light : 1), null, 0, dpr);
+  }
+
   // Known traps replace the floor glyph. Remembered ones draw faint.
   function drawTrap(x, y, px, py, visible, light, grey) {
-    const trap = state.traps?.find((t) => t.known && t.x === x && t.y === y);
+    const trap = knownTrapAt(x, y);
     const look = trap && visuals.traps?.[trap.id];
-    if (!look) return;
+    if (!look || trapSprite(trap, x, y)) return; // drawn with the floor (drawTrapSprite)
     if (look.chestMark) { // a trapped chest keeps its own glyph and gets a warning corner
       if (grey) return;
       ctx.globalAlpha = visible ? 1 : visuals.traps.memoryAlpha;
@@ -529,7 +538,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       }
     };
     if (waterOn()) water.update(grid, getCell);
-    each((x, y, px, py, s) => drawTerrain(getCell(grid, x, y), px, py, s.visible, s.light, x, y, s.grey));
+    each((x, y, px, py, s) => { drawTerrain(getCell(grid, x, y), px, py, s.visible, s.light, x, y, s.grey); drawTrapSprite(x, y, px, py, s.visible, s.light, s.grey); });
     if (wallsOn()) {
       // Same darkening as terrain sprites: remembered squares dark, lit squares toward full.
       const shadeAt = (x, y) => {

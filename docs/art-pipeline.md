@@ -72,3 +72,15 @@
 - Core: `blob = library/monsters/slime_01_d_4` (assign.txt; the yellow maw), drawn bigger (`sprites.json` `actorFit.blob.size` 1.3, about 1.8x a square).
 - Ooze cells, Sprites mode: each cell is its own slime, one of three pictures (`ooze-cell` = slime_01_c_3, `ooze-cell.2` = slime_01_c_4, `ooze-cell.3` = slime_01_d_3 in assign.txt), the fourth of that set (d_4) kept for the core (Eric 2026-12-15, after a mockup). `sprites.json` `actorVariants` lists a creature's extra pictures (any creature can have them; the packer accepts the names and the picker shows them as "Look 2"...); each creature keeps the one picked from its id (`sprites.js` variantFor). Swallowed items are hidden under the cells in this mode.
 - Ooze cells, ASCII mode (and Sprites mode if the cell pictures are missing): one soft amber mass (`app/js/render/mass.js`; `visuals.json` `actors.ooze-cell`: color, rimColor, alpha, edge, rim, massWith): the slime blends from square to square with a soft rounded edge and a lighter rim, never spilling past its own squares, and runs under the core (massWith). See-through, so the items it swallowed show. Rebuilt whenever the Blob grows or loses cells.
+
+## Traps (v0.19.9, Eric 2026-12-16)
+
+From Eric's environments/traps_01.png (4×4, 64px). A known trap with a picture lies on the floor in Sprites mode (terrain `trap.<id>`, drawn with the floor so wall rims stay over it; renderer.js drawTrapSprite); without one it keeps its glyph. The packer accepts `trap.<id>` for every trap in traps.json.
+
+- `trap.snare` = the net (row 4, 4th; Eric: the Snare uses the net picture)
+- `trap.tripwire` = trip wire (row 1, 2nd)
+- `trap.spiked-pit` = the wooden pit (row 4, 1st; Eric: wooden everywhere)
+- `trap.swinging-log` = the log trap (row 4, 2nd)
+- `trap.drain-grate` and the `gas-vent` terrain = the round grate (row 3, 1st); gas-vent is in dualWalls.inFront so floor shows round it
+- Not used yet (new traps to design): bear trap, switches (ready/activated), floor buttons (ready/activated), dart launcher, arrow and dart, gas cloud, spike holes and spikes (activated), metal spike pit.
+- Chest traps keep their red corner mark. Loose ceiling and sinkhole keep their glyphs.
