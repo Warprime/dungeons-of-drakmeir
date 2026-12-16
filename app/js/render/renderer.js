@@ -1,15 +1,16 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.2';
-import { getSettings } from '../core/settings.js?v=0.19.2';
-import { getCell, key } from '../game/grid.js?v=0.19.2';
-import { createSprites } from './sprites.js?v=0.19.2';
-import { createWalls } from './walls.js?v=0.19.2';
-import { createHeard } from './heard.js?v=0.19.2';
+import { EventBus } from '../core/event-bus.js?v=0.19.3';
+import { getSettings } from '../core/settings.js?v=0.19.3';
+import { getCell, key } from '../game/grid.js?v=0.19.3';
+import { createSprites } from './sprites.js?v=0.19.3';
+import { createWalls } from './walls.js?v=0.19.3';
+import { createWater } from './water.js?v=0.19.3';
+import { createHeard } from './heard.js?v=0.19.3';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
-export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0) {
+export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
   const gasDots = (d) => (d >= gasConfig.toxicDensity ? 3 : d >= gasConfig.igniteDensity ? 2 : 1);
   const ctx = canvas.getContext('2d');
   let dpr = 1;
@@ -18,6 +19,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   const spritesOn = () => useSprites && sprites.enabled;
   const walls = createWalls(spriteData, sprites);
   const wallsOn = () => spritesOn() && walls.ready(); // dual-grid rock (walls.js) instead of per-square wall sprites
+  const water = createWater(spriteData, sprites, (cell) => terrainDefs[cell]?.waterDepth);
+  const waterOn = () => spritesOn() && water.ready(); // water squares: floor with a water picture over it (water.js)
   // Bigger tiles with a mouse (PC), smaller on touch screens.
   const touch = matchMedia('(pointer: coarse)').matches;
   const tile = touch ? visuals.tileSize.touch : visuals.tileSize.desktop;
@@ -295,6 +298,18 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
 
   function drawTerrain(cell, px, py, visible, light, x, y, grey = false) {
     if (wallsOn() && walls.isRock(cell)) cell = 'floor'; // the rock itself is drawn by walls.js, over this
+    if (waterOn() && water.isWater(cell)) {
+      const under = sprites.terrain('floor', x, y);
+      if (under) {
+        sprites.drawTile(ctx, under, px, py, tile, dpr);
+        water.drawAt(ctx, x, y, px, py, tile, dpr);
+        ctx.globalAlpha = sprites.memoryDarkness * (visible ? 1 - light : 1);
+        ctx.fillStyle = '#000';
+        ctx.fillRect(px, py, tile, tile);
+        ctx.globalAlpha = 1;
+        return;
+      }
+    }
     let spr = spritesOn() ? terrainSprite(cell, x, y) : null;
     // Glyph-only terrain (webs, stairs) sits on a floor sprite instead of a black square.
     let glyphOnFloor = glyphOnFloorFor(cell, spr);
@@ -480,6 +495,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
         }
       }
     };
+    if (waterOn()) water.update(grid, getCell);
     each((x, y, px, py, s) => drawTerrain(getCell(grid, x, y), px, py, s.visible, s.light, x, y, s.grey));
     if (wallsOn()) {
       // Same darkening as terrain sprites: remembered squares dark, lit squares toward full.

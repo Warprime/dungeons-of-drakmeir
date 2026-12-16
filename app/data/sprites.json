@@ -22,6 +22,11 @@
       "file": "assets/sprites/walls.png?h=0469a4f05f",
       "cell": 64,
       "spacing": 0
+    },
+    "water": {
+      "file": "assets/sprites/water.png?h=73ba63a02c",
+      "cell": 52,
+      "spacing": 0
     }
   },
   "actors": {
@@ -2085,5 +2090,63 @@
     "wolf.champion": {
       "size": 0.8
     }
+  },
+  "water": {
+    "_note": "Sprites mode: water squares are the cave floor with a water picture over it (art/sprites/water). terrain: the squares drawn this way (a sinkhole or waterfall keeps its own look, but counts as deep for the water beside it). stops: by terrain waterDepth (terrain.json), which pictures (mix, shares adding to 1) and how much water covers the floor (opacity 0-1; the floor shows 1 - opacity). Depths blend from square centre to square centre; squares at solidFrom or deeper are that depth all over (deep water stays clearly deep). artPerSquare: water picture pixels per square (the floor art is 32). Eric 2026-12-15: blended, teal not used.",
+    "terrain": [
+      "water-foot",
+      "water-knee",
+      "water-waist",
+      "water-chest",
+      "water-deep"
+    ],
+    "artPerSquare": 32,
+    "solidFrom": 5,
+    "stops": [
+      {
+        "depth": 1,
+        "mix": {
+          "pale": 1
+        },
+        "opacity": 0.35
+      },
+      {
+        "depth": 2,
+        "mix": {
+          "blue": 1
+        },
+        "opacity": 0.55
+      },
+      {
+        "depth": 3,
+        "mix": {
+          "blue": 1
+        },
+        "opacity": 0.75
+      },
+      {
+        "depth": 4,
+        "mix": {
+          "blue": 0.5,
+          "dark": 0.5
+        },
+        "opacity": 0.9
+      },
+      {
+        "depth": 5,
+        "mix": {
+          "dark": 1
+        },
+        "opacity": 1
+      }
+    ],
+    "sheet": "water",
+    "size": 52,
+    "pictures": [
+      "blue",
+      "dark",
+      "pale",
+      "teal"
+    ]
   }
 }

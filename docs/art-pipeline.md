@@ -51,3 +51,8 @@
 - Still a glyph: bow, torches, lanterns, ammo.
 - Bones (from `bones_02.png`): `terrain/bone-pile_01..06` (new terrain `bone-pile`, walk over; 6–9 round the Necromancer's pit, `bosses.json` `lair.decor`) and `terrain/nest_01..03` for rat nests. Both are in `dualWalls.inFront`.
 
+## Water (v0.19.3, Eric 2026-12-15)
+- Pictures: `art/sprites/water/<name>.png` (pale, teal, blue, dark), cut from Eric's `environments\water.png` with the 1-pixel frame trimmed (52x52). They stay at their own pixel size and are drawn at the floor's pixel density, running across squares rather than repeating per square. Packed into `app/assets/sprites/water.png`.
+- Each water square is the cave floor with water over it. `sprites.json` `water.stops`, by terrain `waterDepth`: foot pale 35%, knee blue 55%, waist blue 75%, chest half blue half dark 90%, deep dark 100% (the floor shows 100% minus that). Teal isn't used (its wave line and rock repeat as stripes).
+- Depth blends from square centre to square centre; deep squares (`solidFrom` 5) stay fully dark all over so you can see where you can't wade. `water.terrain` lists the squares drawn this way; a sinkhole or waterfall keeps its own look but counts as deep for the water beside it.
+- Code: `app/js/render/water.js` (builds the floor's water once, rebuilt only if the water changes). ASCII mode keeps the stacked ~.

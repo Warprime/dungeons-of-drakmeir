@@ -25,6 +25,10 @@ each covering the point where 4 map squares meet. Columns are the top two corner
 rows the bottom two (WALL_BOTTOMS): W = rock, . = floor, o = floor with rock right above it (cliff
 drips hang into it). It's copied as app/assets/sprites/walls.png; sprites.json dualWalls gets the
 layout and which quarters of each piece are solid (the game shades those the cheap way).
+
+Water: art/sprites/water/<name>.png, square pictures all the same size, kept at their own pixel size
+(drawn at the floor's pixel density). Packed side by side as app/assets/sprites/water.png; sprites.json
+water.pictures lists their order. Which picture and how see-through each depth is: water.stops (by hand).
 """
 import hashlib, json, os, re, shutil, sys
 from PIL import Image
@@ -42,6 +46,7 @@ GROUPS = {"heroes": "actors", "monsters": "actors", "items": "items", "terrain":
 SOLID_OK = {"terrain"}  # terrain tiles may fill their square
 WALLS = "walls"     # art/sprites/walls/<style>.png: dual-grid pieces sheets
 WALL_STYLE = "cave"
+WATER = "water"     # art/sprites/water/<name>.png: water pictures laid over the floor by depth
 WALL_TOPS = ["..", ".o", "o.", "oo", ".W", "oW", "W.", "Wo", "WW"]
 WALL_BOTTOMS = ["..", ".W", "W.", "WW"]
 VARIANT = re.compile(r"^(.*)_(\d+)$")
@@ -177,11 +182,26 @@ def pack_walls():
               for c in range(cols)] for r in range(rows)]
     return im, {"sheet": WALLS, "tops": WALL_TOPS, "bottoms": WALL_BOTTOMS, "solid": solid}
 
+def pack_water():
+    """The water pictures: (strip image, {sheet, size, pictures}) or None if there are none."""
+    d = os.path.join(ART, WATER)
+    names = sorted(f[:-4].lower() for f in os.listdir(d) if f.lower().endswith(".png")) if os.path.isdir(d) else []
+    if not names: return None
+    ims = [Image.open(os.path.join(d, n + ".png")).convert("RGBA") for n in names]
+    size = ims[0].size[0]
+    for n, im in zip(names, ims):
+        if im.size != (size, size):
+            errors.append(f"{WATER}/{n}.png is {im.size[0]}x{im.size[1]}; every water picture must be square and the same size ({size}x{size})")
+            return None
+    strip = Image.new("RGBA", (size * len(ims), size))
+    for i, im in enumerate(ims): strip.paste(im, (i * size, 0))
+    return strip, {"sheet": WATER, "size": size, "pictures": names}
+
 def main():
     args = sys.argv[1:]
     if args[:1] == ["--from"]:
         src = args[1]
-        for folder in [*GROUPS, WALLS]:
+        for folder in [*GROUPS, WALLS, WATER]:
             if os.path.isdir(os.path.join(src, folder)):
                 shutil.rmtree(os.path.join(ART, folder), ignore_errors=True)
                 shutil.copytree(os.path.join(src, folder), os.path.join(ART, folder))
@@ -237,6 +257,7 @@ def main():
         if not any(game in known[g] for g in known): errors.append(f"assign.txt: '{game}' isn't a game name")
 
     walls = pack_walls()
+    water = pack_water()
     if errors:
         print("Not built. Fix these first:"); [print("  -", e) for e in errors]
         sys.exit(1)
@@ -260,6 +281,14 @@ def main():
         data["dualWalls"] = {**data.get("dualWalls", {}), **walls[1]}
     else:
         data.pop("dualWalls", None)
+    if water:
+        water[0].save(os.path.join(OUT, f"{WATER}.png"), optimize=True)
+        data["sheets"][WATER] = {"file": tagged(WATER), "cell": water[1]["size"], "spacing": 0}
+        data["water"] = {**data.get("water", {}), **water[1]}
+        used = {p for s in data["water"].get("stops", []) for p in s.get("mix", {})}
+        for p in sorted(used - set(water[1]["pictures"])): errors.append(f"sprites.json water.stops uses '{p}', but there's no {WATER}/{p}.png")
+        for p in water[1]["pictures"]:
+            if p not in used: warnings.append(f"{WATER}/{p}.png: no water.stops entry uses it")
     ref = lambda group, i: {"sheet": group, "col": i % COLS, "row": i // COLS}
     data["actors"] = {g: {**ref("actors", r[0]), "feet": feet[r[0]], "mid": mids[r[0]]} for g, r in maps["actors"].items()}
     data["terrain"] = {g: [ref("terrain", i) for i in r] for g, r in maps["terrain"].items()}
@@ -270,12 +299,14 @@ def main():
 
     kb = sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT)) // 1024
     print(f"Built {len(sheets) + bool(walls)} sheet(s), {kb} KB: " + ", ".join(f"{g} {len(m)}" for g, m in maps.items() if m)
-          + (f", walls ({WALL_STYLE})" if walls else ""))
+          + (f", walls ({WALL_STYLE})" if walls else "") + (f", water {len(water[1]['pictures'])}" if water else ""))
+    for e in errors: print("  ERROR:", e)
     for w in warnings: print("  note:", w)
     missing = sorted(k for k in known["actors"] - set(maps["actors"]) if "." not in k)  # special looks are optional
     print(f"\nMonsters without a sprite ({len(missing)}): " + ", ".join(missing))
     used_terrain = load_json("visuals.json").get("terrain", {})
-    tmissing = sorted(t for t in known["terrain"] if t not in maps["terrain"] and t in used_terrain)
+    drawn_as_water = set(data.get("water", {}).get("terrain", [])) if water else set()  # drawn with the water pictures
+    tmissing = sorted(t for t in known["terrain"] if t not in maps["terrain"] and t in used_terrain and t not in drawn_as_water)
     print(f"Terrain without a sprite ({len(tmissing)}): " + ", ".join(tmissing))
 
 if __name__ == "__main__":

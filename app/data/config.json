@@ -222,7 +222,7 @@
     "defaultMode": "daily",
     "_versionNote": "v10 (game 0.19.1): the Goblin Necromancer and the Blob joined the pools (seeds pick different bosses) and Oil Flasks joined the loot, so floors build differently. v7 (game 0.18.20): chests roll their type and gold piles their look (treasure.json), and mimics roll a chest look, so floors build differently. v6 (game 0.18.1): Bear and Gloomcrawler bosses joined the pools, so seeds pick different bosses. v5 (game 0.18.0): the seed now picks the boss, which reshapes the roster and lairs. v4 (game 0.14.1): water styles and narrower mine shafts changed layouts again, so older codes would rebuild different floors."
   },
-  "version": "0.19.2",
+  "version": "0.19.3",
   "activeDungeon": "black-warren",
   "settings": {
     "_note": "Player options in the ☰ menu. Saved on the device when it can be.",
