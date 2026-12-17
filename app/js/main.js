@@ -1,30 +1,30 @@
 // Boot sequence: detect platform -> load data -> find any saved run -> show title.
 // The game screen is built once, on the first start; "Main menu" shows the title over it.
 
-import { EventBus } from './core/event-bus.js?v=0.19.17';
-import { loadGameData } from './core/data-loader.js?v=0.19.17';
-import { detectPlatform } from './core/platform.js?v=0.19.17';
-import { dailySeed } from './core/rng.js?v=0.19.17';
-import { createSaveStore } from './core/save-store.js?v=0.19.17';
-import { showTitleScreen, showLoadError } from './ui/title-screen.js?v=0.19.17';
-import { buildGameScreen } from './ui/game-screen.js?v=0.19.17';
-import { createRenderer } from './render/renderer.js?v=0.19.17';
-import { createInput } from './ui/input.js?v=0.19.17';
-import { createGame } from './game/game.js?v=0.19.17';
-import { decode } from './game/save-code.js?v=0.19.17';
-import { dungeonName } from './game/lore.js?v=0.19.17';
-import { buildCatalog, isMagical } from './game/items.js?v=0.19.17';
-import { sneakPreview } from './game/stealth.js?v=0.19.17';
-import { createInventoryScreen } from './ui/inventory-screen.js?v=0.19.17';
-import { createMenuScreen } from './ui/menu-screen.js?v=0.19.17';
-import { createQuickMenu } from './ui/quick-menu.js?v=0.19.17';
-import { createLevelUi } from './ui/level-ui.js?v=0.19.17';
-import { createLoreCard } from './ui/lore-card.js?v=0.19.17';
-import { installBackButton } from './ui/back-button.js?v=0.19.17';
-import { initSettings } from './core/settings.js?v=0.19.17';
-import { installSfx } from './core/sfx.js?v=0.19.17';
-import { installAmbience } from './core/ambience.js?v=0.19.17';
-import { installSequencer } from './ui/sequencer.js?v=0.19.17';
+import { EventBus } from './core/event-bus.js?v=0.19.18';
+import { loadGameData } from './core/data-loader.js?v=0.19.18';
+import { detectPlatform } from './core/platform.js?v=0.19.18';
+import { dailySeed } from './core/rng.js?v=0.19.18';
+import { createSaveStore } from './core/save-store.js?v=0.19.18';
+import { showTitleScreen, showLoadError } from './ui/title-screen.js?v=0.19.18';
+import { buildGameScreen } from './ui/game-screen.js?v=0.19.18';
+import { createRenderer } from './render/renderer.js?v=0.19.18';
+import { createInput } from './ui/input.js?v=0.19.18';
+import { createGame } from './game/game.js?v=0.19.18';
+import { decode } from './game/save-code.js?v=0.19.18';
+import { dungeonName } from './game/lore.js?v=0.19.18';
+import { buildCatalog, isMagical } from './game/items.js?v=0.19.18';
+import { sneakPreview } from './game/stealth.js?v=0.19.18';
+import { createInventoryScreen } from './ui/inventory-screen.js?v=0.19.18';
+import { createMenuScreen } from './ui/menu-screen.js?v=0.19.18';
+import { createQuickMenu } from './ui/quick-menu.js?v=0.19.18';
+import { createLevelUi } from './ui/level-ui.js?v=0.19.18';
+import { createLoreCard } from './ui/lore-card.js?v=0.19.18';
+import { installBackButton } from './ui/back-button.js?v=0.19.18';
+import { initSettings } from './core/settings.js?v=0.19.18';
+import { installSfx } from './core/sfx.js?v=0.19.18';
+import { installAmbience } from './core/ambience.js?v=0.19.18';
+import { installSequencer } from './ui/sequencer.js?v=0.19.18';
 
 const root = document.getElementById('game');
 const FALLBACK_ERROR = 'Data failed to load'; // shown only if text.json itself is missing

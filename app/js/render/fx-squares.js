@@ -1,5 +1,5 @@
 // Square states in Sprites mode (effects phase 5): frozen water as an ice sheet, electrified water
-// crackling, steam rising. Frozen is still (drawn with the map, drawFrozen); sparks and steam move
+// crackling, steam rising, gas clouds drifting (drawGas, over the creatures). Frozen is still (drawn with the map, drawFrozen); sparks and steam move
 // (drawSparks under the creatures, drawSteam over them) at fx.squares.fps, like the fire.
 // Pictures: sprites.json fxSquares (Eric's spells_small); steam's look: visuals.json fx.squares.
 // Looks only: the flicker comes from a hash of the square and the time, never the game's randomness.
@@ -13,21 +13,25 @@ function hash(a, b, c = 0, d = 0) {
 export function createFxSquares(spriteData, sprites, look, now) {
   let sparks = []; // [x, y] electrified squares
   let steam = []; // [x, y]
+  let gas = []; // [x, y, level 1-3] (renderer gasDots: thin / thick / toxic)
   const pics = () => spriteData?.fxSquares ?? {};
   const frameMs = () => 1000 / (look?.fps ?? 10);
 
   // Once a turn (renderer trackAnimations).
-  function update(state) {
-    sparks = []; steam = [];
+  function update(state, gasLevel) {
+    sparks = []; steam = []; gas = [];
     for (const [k, s] of state.env) {
-      if (!s.electrified && !s.steam) continue;
+      if (!s.electrified && !s.steam && !s.gas) continue;
       const [x, y] = k.split(',').map(Number);
       if (s.electrified) sparks.push([x, y]);
       if (s.steam) steam.push([x, y]);
+      if (s.gas) gas.push([x, y, gasLevel(s.gas)]);
     }
   }
 
-  const active = (visible) => sparks.some(([x, y]) => visible(x, y)) || steam.some(([x, y]) => visible(x, y));
+  const inSight = (list, visible) => list.some(([x, y]) => visible(x, y));
+  const active = (visible) => inSight(sparks, visible) || inSight(steam, visible) || (!!pics().gas && inSight(gas, visible));
+  const drawsGas = () => !!sprites.item(pics().gas?.look ?? '');
 
   // An ice sheet over a frozen square, turned and mirrored by the square so a frozen pool doesn't
   // look tiled. Drawn with the map (px, py: the square's corner), shade: how lit (0..1).
@@ -91,7 +95,54 @@ export function createFxSquares(spriteData, sprites, look, now) {
     ctx.globalAlpha = 1;
   }
 
-  function clear() { sparks = []; steam = []; }
+  // Gas: the green cloud picture, as many puffs as the gas level (1 thin, 2 thick, 3 toxic) so the
+  // level reads without relying on colour. Each drifts in a slow loop and swells and shrinks a little.
+  // The puffs go onto their own layer first, then the layer goes down at layerAlpha once, so
+  // overlapping puffs merge into one haze instead of stacking into a solid lump.
+  let layer = null;
+  function drawGas(ctx, camera, tile, visible) {
+    const g = pics().gas;
+    const spr = g && sprites.item(g.look);
+    if (!spr) return;
+    const shown = gas.filter(([x, y]) => visible(x, y));
+    if (!shown.length) return;
+    const W = ctx.canvas.width, H = ctx.canvas.height;
+    if (!layer) layer = document.createElement('canvas');
+    if (layer.width !== W || layer.height !== H) { layer.width = W; layer.height = H; }
+    const lc = layer.getContext('2d');
+    lc.setTransform(ctx.getTransform());
+    lc.save(); lc.setTransform(1, 0, 0, 1, 0, 0); lc.clearRect(0, 0, W, H); lc.restore();
+    lc.imageSmoothingEnabled = false;
+    const t = now();
+    const spots = g.spots ?? [[0.5, 0.5]];
+    for (let level = 1; level <= 3; level++) { // thicker gas over thinner, each at its own strength
+      lc.globalAlpha = (g.alpha ?? [0.5, 0.6, 0.7])[level - 1] ?? 0.6;
+      for (const [x, y, lv] of shown) {
+        if (lv !== level) continue;
+        const size = (g.size ?? [1, 1, 1])[level - 1] ?? 1;
+        for (let i = 0; i < level; i++) {
+          const [sx, sy] = level === 1 ? [0.5, 0.5] : spots[i % spots.length];
+          const period = (g.periodMs ?? 3000) * (0.8 + 0.4 * hash(x, y, i, 5));
+          const a = (t / period + hash(x, y, i, 6)) * Math.PI * 2;
+          const cx = camera.originX + (x + sx + Math.cos(a) * (g.drift ?? 0.1)) * tile;
+          const cy = camera.originY + (y + sy + Math.sin(a) * (g.drift ?? 0.1) * 0.6) * tile;
+          const s = tile * size * (1 + Math.sin(a * 2) * (g.swell ?? 0.06));
+          lc.save();
+          lc.translate(cx, cy);
+          if (hash(x, y, i, 8) < 0.5) lc.scale(-1, 1);
+          lc.drawImage(spr.img, spr.sx, spr.sy, spr.size, spr.size, -s / 2, -s / 2, s, s);
+          lc.restore();
+        }
+      }
+    }
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = g.layerAlpha ?? 0.5;
+    ctx.drawImage(layer, 0, 0);
+    ctx.restore();
+  }
 
-  return { update, active, frameMs, drawFrozen, drawSparks, drawSteam, clear };
+  function clear() { sparks = []; steam = []; gas = []; }
+
+  return { update, active, frameMs, drawFrozen, drawSparks, drawSteam, drawGas, drawsGas, clear };
 }

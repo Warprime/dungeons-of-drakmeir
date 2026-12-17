@@ -250,7 +250,7 @@ const EFFECTS = [
   ['Blood', [['Blood (flesh)', blood('flesh')], ['Blood (ooze)', blood('ooze')], ['Blood (risen: bone dust)', blood('risen')]]],
   ['Traps (just shown)', [...TRAPS, ...CHEST_TRAPS].map(([id, name]) => [`${name} going off`, trapShow(id)])],
   ['Real traps (you step on one next to you)', TRAPS.map(([id, name]) => [`${name} (real)`, trapReal(id)])],
-  ['Squares (really, 3x3; frozen stays)', [['Frozen', squares('frozen')], ['Electrified', squares('electrified')], ['Steam', squares('steam')]]],
+  ['Squares (really, 3x3; frozen stays)', [['Frozen', squares('frozen')], ['Electrified', squares('electrified')], ['Steam', squares('steam')], ['Thin gas', ([tx, ty]) => dev().setSquares(tx, ty, 1, 'gas', 2)], ['Thick gas', ([tx, ty]) => dev().setSquares(tx, ty, 1, 'gas', 5)], ['Toxic gas', ([tx, ty]) => dev().setSquares(tx, ty, 1, 'gas', 8)]]],
   ['Fire (really burns)', [['Fire, 3x3', fire({ turns: 8 })], ['Half fire (Potion of Flame ring)', fire({ turns: 8, intensity: 0.5 })], ['Dying fire (last turn)', fire({ turns: 1, radius: 0 })], ['Embers', fire({ embers: true, turns: 6 })]]],
 ];
 const fxList = EFFECTS.flatMap(([, rows]) => rows);

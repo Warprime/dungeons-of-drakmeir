@@ -2954,6 +2954,17 @@
       "size": 0.95,
       "alpha": 0.9,
       "gaps": 0.25
+    },
+    "gas": {
+      "_note": "Gas clouds drifting over the creatures: as many puffs as the gas level (1 thin, 2 thick, 3 toxic; elements.json gas igniteDensity / toxicDensity). the puffs are drawn on one layer (alpha and size in squares by level), laid over the map at layerAlpha so overlapping puffs merge; spots: where the puffs of a thick or toxic square sit; drift (squares) and periodMs: their slow loop; swell: how much they grow and shrink. Eric's green cloud from traps_01 (2026-12-16); the numbers are Claude's.",
+      "look": "fx.gas-puff",
+      "layerAlpha": 0.4,
+      "alpha": [0.6, 0.8, 1.0],
+      "size": [1.0, 0.95, 1.0],
+      "spots": [[0.3, 0.35], [0.7, 0.4], [0.5, 0.7]],
+      "drift": 0.08,
+      "periodMs": 3200,
+      "swell": 0.06
     }
   },
   "fxTraps": {

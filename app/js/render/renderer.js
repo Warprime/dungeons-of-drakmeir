@@ -1,19 +1,19 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.17';
-import { getSettings } from '../core/settings.js?v=0.19.17';
-import { getCell, key } from '../game/grid.js?v=0.19.17';
-import { createSprites } from './sprites.js?v=0.19.17';
-import { createWalls } from './walls.js?v=0.19.17';
-import { createWater } from './water.js?v=0.19.17';
-import { createMass } from './mass.js?v=0.19.17';
-import { createHeard } from './heard.js?v=0.19.17';
-import { createFxAnims } from './fx-anims.js?v=0.19.17';
-import { createFxFire } from './fx-fire.js?v=0.19.17';
-import { createFxMissiles } from './fx-missiles.js?v=0.19.17';
-import { createFxTraps } from './fx-traps.js?v=0.19.17';
-import { createFxSquares } from './fx-squares.js?v=0.19.17';
+import { EventBus } from '../core/event-bus.js?v=0.19.18';
+import { getSettings } from '../core/settings.js?v=0.19.18';
+import { getCell, key } from '../game/grid.js?v=0.19.18';
+import { createSprites } from './sprites.js?v=0.19.18';
+import { createWalls } from './walls.js?v=0.19.18';
+import { createWater } from './water.js?v=0.19.18';
+import { createMass } from './mass.js?v=0.19.18';
+import { createHeard } from './heard.js?v=0.19.18';
+import { createFxAnims } from './fx-anims.js?v=0.19.18';
+import { createFxFire } from './fx-fire.js?v=0.19.18';
+import { createFxMissiles } from './fx-missiles.js?v=0.19.18';
+import { createFxTraps } from './fx-traps.js?v=0.19.18';
+import { createFxSquares } from './fx-squares.js?v=0.19.18';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -188,7 +188,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     const g = state.grid; const found = [];
     for (let i = 0; i < g.cells.length; i++) if (smokers[g.cells[i]]) found.push({ id: g.cells[i], x: i % g.width, y: Math.floor(i / g.width) });
     fxFire.update(state, found);
-    fxSquares.update(state);
+    fxSquares.update(state, gasDots);
   }
 
   // Fire (flames, embers, smoke) keeps the screen drawing while in sight, at its own slower pace;
@@ -498,12 +498,15 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   }
 
   // Gas: a haze that thickens with density, plus 1-3 dots (thin / thick / toxic) so the level
-  // reads without relying on color.
+  // reads without relying on color. Sprites: a fainter haze (spriteFill), the clouds drift over it
+  // (fx-squares.js drawGas).
   function drawGas(density, px, py) {
     const look = visuals.states.gas;
-    ctx.globalAlpha = Math.min(look.maxAlpha, look.baseAlpha + look.alphaPerDensity * density);
+    const clouds = spritesOn() && fxSquares.drawsGas();
+    ctx.globalAlpha = Math.min(look.maxAlpha, look.baseAlpha + look.alphaPerDensity * density) * (clouds ? look.spriteFill ?? 1 : 1);
     ctx.fillStyle = look.fill;
     ctx.fillRect(px, py, tile, tile);
+    if (clouds) { ctx.globalAlpha = 1; return; }
     ctx.globalAlpha = 0.9;
     ctx.fillStyle = look.dot;
     const level = gasDots(density);
@@ -1082,6 +1085,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     drawActors();
     if (spritesOn()) fxFire.drawRising(ctx, camera, tile, isVisibleTile);
     if (spritesOn()) fxSquares.drawSteam(ctx, camera, tile, isVisibleTile);
+    if (spritesOn()) fxSquares.drawGas(ctx, camera, tile, isVisibleTile);
     if (spritesOn()) fxTraps.draw({ ctx, camera, tile, visible: isVisibleTile });
     fxAnims.draw(ctx, camera, tile, isVisibleTile);
     heard.draw(ctx, camera, tile, isVisibleTile);

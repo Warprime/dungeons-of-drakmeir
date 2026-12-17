@@ -413,7 +413,8 @@
       "alphaPerDensity": 0.05,
       "baseAlpha": 0.12,
       "maxAlpha": 0.55,
-      "dot": "#e4ec90"
+      "dot": "#e4ec90",
+      "spriteFill": 0.5
     }
   },
   "targeting": {
