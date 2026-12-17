@@ -1,0 +1,17 @@
+{
+  "_note": "Server limits for the leaderboards (docs/leaderboard-plan.md). Board size and the 12-character name are Eric's / the arcade's; the rest are sanity limits, not game balance.",
+  "boardSize": 100,
+  "name": {
+    "maxLength": 12,
+    "allowed": "A-Za-z0-9 !?._-",
+    "defaultName": "ADVENTURER"
+  },
+  "rateLimit": {
+    "_note": "Same as the arcade: at most 10 scores per 5 minutes from one device.",
+    "count": 10,
+    "minutes": 5
+  },
+  "maxGold": 999999999,
+  "maxBodyBytes": 262144,
+  "gameDataCacheSeconds": 300
+}

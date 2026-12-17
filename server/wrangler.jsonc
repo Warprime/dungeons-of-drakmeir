@@ -1,0 +1,21 @@
+// Leaderboard server for Dungeons of Drakmeir (docs/leaderboard-plan.md).
+// Local: npm run migrate:local, then npm run dev. Deploying needs Eric's OK (see the plan).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "drakmeir-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "vars": {
+    // The live game's data folder: the dungeon list and run lengths are read from here, so a new
+    // dungeon needs no server change.
+    "GAME_DATA_URL": "https://warprime.github.io/dungeons-of-drakmeir/app/data/"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "drakmeir-scores",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": { "enabled": true }
+}

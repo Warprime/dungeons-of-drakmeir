@@ -1,3 +1,8 @@
 dist/
 __pycache__/
 tools/local.json
+
+# Leaderboard server (server/)
+server/node_modules/
+server/.wrangler/
+server/.dev.vars

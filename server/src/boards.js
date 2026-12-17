@@ -1,0 +1,43 @@
+// Board reads and ranks. Order (concept.md §4): win first, then floor, then gold, then earliest.
+
+import rules from '../data/rules.json';
+
+const ORDER = 'won DESC, floor DESC, gold DESC, id ASC';
+const COLUMNS = 'name, won, floor, gold';
+
+// UTC days as YYYY-MM-DD: today and yesterday, the two days a run can be submitted for.
+export function utcDays(now = Date.now()) {
+  const day = (t) => new Date(t).toISOString().slice(0, 10);
+  return { today: day(now), yesterday: day(now - 86400000) };
+}
+
+const toRows = (results) => results.map((r, i) => ({ rank: i + 1, name: r.name, won: !!r.won, floor: r.floor, gold: r.gold }));
+
+export async function readBoards(db, dungeon, preset) {
+  const { today, yesterday } = utcDays();
+  const dayBoard = db.prepare(`SELECT ${COLUMNS} FROM scores WHERE dungeon = ?1 AND preset = ?2 AND day = ?3 ORDER BY ${ORDER} LIMIT ?4`);
+  const allBoard = db.prepare(`SELECT ${COLUMNS} FROM scores WHERE dungeon = ?1 AND preset = ?2 ORDER BY ${ORDER} LIMIT ?3`);
+  const [t, y, a] = await db.batch([
+    dayBoard.bind(dungeon, preset, today, rules.boardSize),
+    dayBoard.bind(dungeon, preset, yesterday, rules.boardSize),
+    allBoard.bind(dungeon, preset, rules.boardSize),
+  ]);
+  return {
+    dungeon, preset,
+    today: { day: today, rows: toRows(t.results) },
+    yesterday: { day: yesterday, rows: toRows(y.results) },
+    allTime: { rows: toRows(a.results) },
+  };
+}
+
+// Where a stored score places: on its own day's board and on the all-time board.
+export async function rankOf(db, row) {
+  const above = `(won > ?3 OR (won = ?3 AND floor > ?4) OR (won = ?3 AND floor = ?4 AND gold > ?5)
+    OR (won = ?3 AND floor = ?4 AND gold = ?5 AND id < ?6))`;
+  const args = [row.dungeon, row.preset, row.won, row.floor, row.gold, row.id];
+  const [day, all] = await db.batch([
+    db.prepare(`SELECT COUNT(*) AS n FROM scores WHERE dungeon = ?1 AND preset = ?2 AND day = ?7 AND ${above}`).bind(...args, row.day),
+    db.prepare(`SELECT COUNT(*) AS n FROM scores WHERE dungeon = ?1 AND preset = ?2 AND ${above}`).bind(...args),
+  ]);
+  return { day: day.results[0].n + 1, allTime: all.results[0].n + 1 };
+}
