@@ -26,7 +26,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   const spritesOn = () => useSprites && sprites.enabled;
   const walls = createWalls(spriteData, sprites);
   const wallsOn = () => spritesOn() && walls.ready(); // dual-grid rock (walls.js) instead of per-square wall sprites
-  const water = createWater(spriteData, sprites, (cell) => terrainDefs[cell]?.waterDepth);
+  // A bridge lies over water (sprites.json overWater): the water is drawn under it as that depth.
+  const water = createWater(spriteData, sprites, (cell) => terrainDefs[cell]?.waterDepth ?? spriteData?.overWater?.[cell]?.depth);
   const waterOn = () => spritesOn() && water.ready(); // water squares: floor with a water picture over it (water.js)
   const mass = createMass(); // the Blob's cells as one soft mass (mass.js)
   // Bigger tiles with a mouse (PC), smaller on touch screens.
@@ -189,6 +190,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     const smokers = visuals.fx.fire?.sources ?? {};
     const g = state.grid; const found = [];
     for (let i = 0; i < g.cells.length; i++) if (smokers[g.cells[i]]) found.push({ id: g.cells[i], x: i % g.width, y: Math.floor(i / g.width) });
+    for (const gl of state.groundLights ?? []) if (smokers[gl.source]) found.push({ id: gl.source, x: gl.x, y: gl.y }); // a dropped torch
     fxFire.update(state, found);
     fxSquares.update(state, gasDots);
   }
@@ -330,11 +332,35 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   };
   const terrainSprite = (cell, x, y) => {
     const type = cell === 'chest' ? chestLookAt(x, y) : null;
+    // An opened chest keeps its kind's look (state.openChests, game/chests.js), else the plain one.
+    const opened = cell === 'chest-open' ? state.openChests?.find((c) => c.x === x && c.y === y)?.type : null;
     const byWalls = wallLook(cell, x, y);
     const own = dungeonLook(cell);
-    return (type && sprites.terrain(`chest-${type}`, x, y)) || (byWalls && sprites.terrain(byWalls, x, y))
+    return (type && sprites.terrain(`chest-${type}`, x, y)) || (opened && sprites.terrain(`chest-open-${opened}`, x, y)) || (byWalls && sprites.terrain(byWalls, x, y))
       || (own && sprites.terrain(own, x, y)) || sprites.terrain(cell, x, y);
   };
+  // Sprites mode: a bridge over the water under it, its picture (steps running up the square) turned
+  // to cross the river: the way the bridge runs, or across the water beside it. sprites.json overWater.
+  function drawOverWater(cell, px, py, visible, light, x, y) {
+    const spr = sprites.terrain(cell, x, y);
+    const floor = sprites.terrain('floor', x, y);
+    if (!spr || !floor || !waterOn()) return false;
+    sprites.drawTile(ctx, floor, px, py, tile, dpr);
+    water.drawAt(ctx, x, y, px, py, tile, dpr);
+    const at = (dx, dy) => getCell(state.grid, x + dx, y + dy);
+    const wet = (dx, dy) => !!terrainDefs[at(dx, dy)]?.waterDepth;
+    const across = at(-1, 0) === cell || at(1, 0) === cell || ((wet(0, -1) || wet(0, 1)) && !(wet(-1, 0) || wet(1, 0)));
+    ctx.save();
+    ctx.translate(px + tile / 2, py + tile / 2);
+    if (across) ctx.rotate(Math.PI / 2);
+    sprites.drawTile(ctx, spr, -tile / 2, -tile / 2, tile, dpr);
+    ctx.restore();
+    ctx.globalAlpha = sprites.memoryDarkness * (visible ? 1 - light : 1);
+    ctx.fillStyle = '#000';
+    ctx.fillRect(px, py, tile, tile);
+    ctx.globalAlpha = 1;
+    return true;
+  }
   const stands = (cell) => (spriteData.dualWalls?.inFront ?? []).includes(cell); // a sprite with floor showing round it
   const standsInFront = (cell) => wallsOn() && stands(cell);
   const glyphOnFloorFor = (cell, spr) => !spr && spritesOn() && spriteData.glyphTerrainOnFloor && !visuals.terrain[cell]?.fill;
@@ -353,6 +379,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
         return;
       }
     }
+    if (spritesOn() && spriteData?.overWater?.[cell] && drawOverWater(cell, px, py, visible, light, x, y)) return;
     let spr = spritesOn() ? terrainSprite(cell, x, y) : null;
     // Glyph-only terrain (webs, stairs) sits on a floor sprite instead of a black square.
     let glyphOnFloor = glyphOnFloorFor(cell, spr);
@@ -461,7 +488,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       ctx.fillStyle = looks.embers.fill;
       ctx.fillRect(px, py, tile, tile);
       ctx.globalAlpha = 1;
-      drawGlyph(looks.embers.glyph, looks.embers.color, px, py);
+      if (!spritesOn()) drawGlyph(looks.embers.glyph, looks.embers.color, px, py); // Sprites: embers rising (fx-fire.js)
     }
     if (s.electrified && !spritesOn()) drawGlyph(looks.electrified.glyph, looks.electrified.color, px, py); // Sprites: sparks (fx-squares.js)
     if (s.gas) drawGas(s.gas, px, py);
@@ -893,7 +920,9 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   function drawActors() {
     drawItems();
     for (const g of state.groundLights) {
-      if (state.visible.has(key(g.x, g.y))) drawLit(visuals.groundLights[g.source], g.x, g.y);
+      if (!state.visible.has(key(g.x, g.y))) continue;
+      if (spritesOn() && drawGroundLight(g)) continue;
+      drawLit(visuals.groundLights[g.source], g.x, g.y);
     }
     drawMasses();
     // Back to front (by row), so a taller sprite in front overlaps the one behind it; the hero
@@ -941,6 +970,33 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       if (m.held > 0 && isVisibleTile(m.x, m.y)) drawHeld(m.heldBy, dx, dy);
       drawAwareness(m, dx, dy);
     }
+  }
+
+  // Sprites mode: a light lying on the floor. A dropped torch is its lit picture (embers rise from it:
+  // fx.fire.sources); a pool from a thrown Potion of Glow is a soft glow, pulsing, fading as it runs
+  // out. Looks: visuals.json groundLights[source] sprite / pool. false: draw the glyph.
+  function drawGroundLight(g) {
+    const look = visuals.groundLights[g.source] ?? {};
+    if (look.sprite) return drawFlat(sprites.item(look.sprite), g.x, g.y, true);
+    const p = look.pool;
+    if (!p) return false;
+    const cx = camera.originX + (g.x + 0.5) * tile, cy = camera.originY + (g.y + 0.6) * tile;
+    const left = g.total ? Math.max(0.3, g.turnsLeft / g.total) : 1;
+    const pulse = 0.85 + 0.15 * Math.sin((realNow() / (p.pulseMs ?? 1400)) * Math.PI * 2);
+    const r = tile * (p.size ?? 0.55);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(1, p.flat ?? 0.6);
+    const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+    grad.addColorStop(0, p.core ?? '#ffffe0');
+    grad.addColorStop(0.45, p.color ?? '#e6f2a0');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = (p.alpha ?? 0.8) * left * pulse;
+    ctx.fillStyle = grad;
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+    ctx.restore();
+    return true;
   }
 
   // Creatures drawn as one soft mass over their squares (visuals.actors[type].mass: the Blob's cells),
@@ -1080,6 +1136,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     drawMapLayer();
     if (spritesOn()) fxFire.drawFlames(ctx, camera, tile, isVisibleTile, fireAlpha);
     if (spritesOn()) fxSquares.drawSparks(ctx, camera, tile, isVisibleTile);
+    if (spritesOn()) fxSquares.drawFalls(ctx, camera, tile, isVisibleTile);
     drawPreview();
     drawTargeting();
     drawAim();

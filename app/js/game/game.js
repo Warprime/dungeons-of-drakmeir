@@ -248,6 +248,7 @@ export function createGame(data, baseDungeon) {
     state.searched = new Set(); // heaps of plunder already gone through (camp-loot.js)
     state.gasVents = floor.gasVents ?? [];
     state.chests = floor.chests ?? [];
+    state.openChests = [];
     state.corpses = floor.corpses ?? [];
     state.waterfalls = floor.water?.waterfalls ?? [];
     state.chamber = floor.chamber ? { ...floor.chamber, triggered: false, level: 0, turns: 0, drained: false } : null;

@@ -24,7 +24,10 @@ function burnScrolls(ctx, chest) {
 function spill(ctx, chest, openCell) {
   const { state } = ctx;
   burnScrolls(ctx, chest);
-  if (getCell(state.grid, chest.x, chest.y) === 'chest' && openCell) setCell(state.grid, chest.x, chest.y, openCell);
+  if (getCell(state.grid, chest.x, chest.y) === 'chest' && openCell) {
+    setCell(state.grid, chest.x, chest.y, openCell);
+    (state.openChests ??= []).push({ x: chest.x, y: chest.y, type: chest.type }); // its look, opened (renderer)
+  }
   for (const c of chest.contents) ctx.spawnLoot(chest.x, chest.y, c);
   state.chests = state.chests.filter((ch) => ch !== chest);
 }

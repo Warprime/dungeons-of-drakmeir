@@ -92,6 +92,7 @@ def game_names():
     # A hand light burning on the floor can have its own picture: small-torch.lit (the plain one is unlit).
     names["items"] |= {f"{l['id']}.lit" for l in load_json("light-sources.json") if l.get("slot") == "hand"}
     names["terrain"] |= {f"chest-{t['id']}" for t in treasure["chests"]["types"]}
+    names["terrain"] |= {f"chest-open-{t['id']}" for t in treasure["chests"]["types"]}  # each kind, opened
     mimics = [m["id"] for m in load_json("monsters.json") if m.get("disguise")]
     names["actors"] |= {f"{m}.{t['mimic']}" for m in mimics for t in treasure["chests"]["types"] if t.get("mimic")}
     # Unknown potions, wands, staffs, rings and amulets are drawn by their look (config.identification), never

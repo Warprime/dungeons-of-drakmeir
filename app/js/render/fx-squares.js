@@ -1,5 +1,6 @@
 // Square states in Sprites mode (effects phase 5): frozen water as an ice sheet, electrified water
-// crackling, steam rising, gas clouds drifting (drawGas, over the creatures). Frozen is still (drawn with the map, drawFrozen); sparks and steam move
+// crackling, steam rising, gas clouds drifting (drawGas, over the creatures), and waterfalls
+// churning where water drops from the floor above (drawFalls: a bright splash, ripples, spray). Frozen is still (drawn with the map, drawFrozen); sparks and steam move
 // (drawSparks under the creatures, drawSteam over them) at fx.squares.fps, like the fire.
 // Pictures: sprites.json fxSquares (Eric's spells_small); steam's look: visuals.json fx.squares.
 // Looks only: the flicker comes from a hash of the square and the time, never the game's randomness.
@@ -14,12 +15,14 @@ export function createFxSquares(spriteData, sprites, look, now) {
   let sparks = []; // [x, y] electrified squares
   let steam = []; // [x, y]
   let gas = []; // [x, y, level 1-3] (renderer gasDots: thin / thick / toxic)
+  let falls = []; // [x, y] (state.waterfalls)
   const pics = () => spriteData?.fxSquares ?? {};
   const frameMs = () => 1000 / (look?.fps ?? 10);
 
   // Once a turn (renderer trackAnimations).
   function update(state, gasLevel) {
     sparks = []; steam = []; gas = [];
+    falls = (state.waterfalls ?? []).map(([x, y]) => [x, y]);
     for (const [k, s] of state.env) {
       if (!s.electrified && !s.steam && !s.gas) continue;
       const [x, y] = k.split(',').map(Number);
@@ -30,7 +33,7 @@ export function createFxSquares(spriteData, sprites, look, now) {
   }
 
   const inSight = (list, visible) => list.some(([x, y]) => visible(x, y));
-  const active = (visible) => inSight(sparks, visible) || inSight(steam, visible) || (!!pics().gas && inSight(gas, visible));
+  const active = (visible) => (!!look?.falls && inSight(falls, visible)) || inSight(sparks, visible) || inSight(steam, visible) || (!!pics().gas && inSight(gas, visible));
   const drawsGas = () => !!sprites.item(pics().gas?.look ?? '');
 
   // An ice sheet over a frozen square, turned and mirrored by the square so a frozen pool doesn't
@@ -142,7 +145,55 @@ export function createFxSquares(spriteData, sprites, look, now) {
     ctx.restore();
   }
 
-  function clear() { sparks = []; steam = []; gas = []; }
+  // Water falling from the floor above into its pool, seen from above: a bright churning splash,
+  // ripples spreading out, and spray flying off. Looks: visuals.json fx.squares.falls.
+  function drawFalls(ctx, camera, tile, visible) {
+    const f = look?.falls;
+    if (!f) return;
+    const t = Math.floor(now() / frameMs()) * frameMs();
+    for (const [x, y] of falls) {
+      if (!visible(x, y)) continue;
+      const cx = camera.originX + (x + 0.5) * tile, cy = camera.originY + (y + 0.5) * tile;
+      ctx.save();
+      // Ripples spreading out over the pool.
+      ctx.strokeStyle = f.ripple ?? '#d8f0ff';
+      ctx.lineWidth = Math.max(1, tile * 0.04);
+      const n = f.ripples ?? 3;
+      for (let i = 0; i < n; i++) {
+        const k = ((t / (f.rippleMs ?? 1200)) + i / n) % 1;
+        ctx.globalAlpha = (f.rippleAlpha ?? 0.6) * (1 - k);
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, tile * (0.25 + k * (f.rippleReach ?? 0.9)), tile * (0.2 + k * (f.rippleReach ?? 0.9)) * 0.8, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      // The falling water: a bright churn that never sits still.
+      const step = Math.floor(t / frameMs());
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, tile * (f.size ?? 0.45));
+      g.addColorStop(0, f.core ?? '#ffffff');
+      g.addColorStop(0.55, f.color ?? '#a8d8f8');
+      g.addColorStop(1, 'rgba(120,180,230,0)');
+      ctx.globalAlpha = 0.85 + 0.15 * hash(x, y, step, 11);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, tile * (f.size ?? 0.45) * (0.92 + 0.12 * hash(x, y, step, 12)), 0, Math.PI * 2);
+      ctx.fill();
+      // Spray: drops flung out and falling back.
+      ctx.fillStyle = f.core ?? '#ffffff';
+      const d = Math.max(2, Math.round(tile * 0.06));
+      for (let i = 0; i < (f.spray ?? 8); i++) {
+        const period = (f.sprayMs ?? 700) * (0.7 + 0.6 * hash(x, y, i, 13));
+        const run = t / period + hash(x, y, i, 14);
+        const k = run % 1, cyc = Math.floor(run);
+        const a = hash(x, y, i, cyc) * Math.PI * 2;
+        const r = tile * (0.25 + k * (f.sprayReach ?? 0.5));
+        ctx.globalAlpha = 1 - k;
+        ctx.fillRect(Math.round(cx + Math.cos(a) * r - d / 2), Math.round(cy + Math.sin(a) * r * 0.8 - Math.sin(Math.PI * k) * tile * 0.2 - d / 2), d, d);
+      }
+      ctx.restore();
+    }
+  }
 
-  return { update, active, frameMs, drawFrozen, drawSparks, drawSteam, drawGas, drawsGas, clear };
+  function clear() { sparks = []; steam = []; gas = []; falls = []; }
+
+  return { update, active, frameMs, drawFrozen, drawSparks, drawSteam, drawGas, drawsGas, drawFalls, clear };
 }
