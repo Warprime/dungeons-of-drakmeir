@@ -34,9 +34,9 @@ The daily seed is `hashString(dungeonId + ':' + UTC date)` (`app/js/core/rng.js`
 - A device can send at most 10 scores per 5 minutes. The server identifies a device by a salted hash of its IP address and never stores the IP itself.
 - Floor, gold and the win are what the game reports. They are only checked against limits until full replay checking arrives.
 
-## Phases
+## Phases (1-4 done 2026-12-17: server v1, game v0.19.22, title screen v0.19.23, website page)
 1. **Server.** The Worker, the database tables, the checks and the board reads. It is tested locally with `wrangler dev` before deploying, and Eric approves the deploy.
 2. **Game: submit.** After a fresh daily run, the end screen shows a name box and a Submit button, then the run's place and today's top 100 for that dungeon and run length. The server address lives in `config.json` and all wording in `text.json`. If the server can't be reached, the end screen stays as it is today.
 3. **Game: view.** A Leaderboards screen on the title screen with three tabs: Yesterday, Today and All time.
-4. **Pixel Crown.** A leaderboard page on pixelcrowngames.com that reads the same server.
+4. **Pixel Crown.** A leaderboard page on pixelcrowngames.com that reads the same server: https://pixelcrowngames.com/drakmeir-leaderboards.html (pixel-crown-site repo).
 5. **Later.** Cloud saves with short codes, and full replay checking.
