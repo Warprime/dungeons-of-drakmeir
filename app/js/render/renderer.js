@@ -1,14 +1,14 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.11';
-import { getSettings } from '../core/settings.js?v=0.19.11';
-import { getCell, key } from '../game/grid.js?v=0.19.11';
-import { createSprites } from './sprites.js?v=0.19.11';
-import { createWalls } from './walls.js?v=0.19.11';
-import { createWater } from './water.js?v=0.19.11';
-import { createMass } from './mass.js?v=0.19.11';
-import { createHeard } from './heard.js?v=0.19.11';
+import { EventBus } from '../core/event-bus.js?v=0.19.12';
+import { getSettings } from '../core/settings.js?v=0.19.12';
+import { getCell, key } from '../game/grid.js?v=0.19.12';
+import { createSprites } from './sprites.js?v=0.19.12';
+import { createWalls } from './walls.js?v=0.19.12';
+import { createWater } from './water.js?v=0.19.12';
+import { createMass } from './mass.js?v=0.19.12';
+import { createHeard } from './heard.js?v=0.19.12';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -327,10 +327,18 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     const w = rock(-1, 0); const e = rock(1, 0);
     return byWalls[w && !e ? 'nw' : e && !w ? 'ne' : 'n'] ?? null;
   }
+  // A dungeon's own look for some terrain (sprites.json terrainByDungeon: cave stairs in the Black
+  // Warren, wooden ones in the mine), else 'default', else the terrain's own pictures.
+  const dungeonLook = (cell) => {
+    const by = spriteData.terrainByDungeon;
+    return by?.[state.run?.dungeon]?.[cell] ?? by?.default?.[cell] ?? null;
+  };
   const terrainSprite = (cell, x, y) => {
     const type = cell === 'chest' ? chestLookAt(x, y) : null;
     const byWalls = wallLook(cell, x, y);
-    return (type && sprites.terrain(`chest-${type}`, x, y)) || (byWalls && sprites.terrain(byWalls, x, y)) || sprites.terrain(cell, x, y);
+    const own = dungeonLook(cell);
+    return (type && sprites.terrain(`chest-${type}`, x, y)) || (byWalls && sprites.terrain(byWalls, x, y))
+      || (own && sprites.terrain(own, x, y)) || sprites.terrain(cell, x, y);
   };
   const stands = (cell) => (spriteData.dualWalls?.inFront ?? []).includes(cell); // a sprite with floor showing round it
   const standsInFront = (cell) => wallsOn() && stands(cell);
@@ -735,7 +743,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     if (g.gold) return goldSprite(g);
     if (!g.item) return null;
     const look = state.appearances?.get(g.item.id)?.sprite;
-    return (look && sprites.item(look)) || sprites.item(g.item.id);
+    // A torch or lantern left burning on the floor: its lit picture (small-torch.lit), if it has one.
+    return (look && sprites.item(look)) || (g.lit && sprites.item(`${g.item.id}.lit`)) || sprites.item(g.item.id);
   };
   const mimicChestSprite = (m) => (spritesOn() && m.chestLook ? sprites.terrain(`chest-${m.chestLook}`, m.x, m.y) : null);
 

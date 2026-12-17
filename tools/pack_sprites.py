@@ -84,6 +84,8 @@ def game_names():
     treasure = load_json("treasure.json")
     names["items"] |= {f"gold-{p['id']}" for p in treasure["gold"]["piles"]}
     names["items"] |= {k["id"] for k in treasure.get("keys", [])}  # key, gold-key
+    # A hand light burning on the floor can have its own picture: small-torch.lit (the plain one is unlit).
+    names["items"] |= {f"{l['id']}.lit" for l in load_json("light-sources.json") if l.get("slot") == "hand"}
     names["terrain"] |= {f"chest-{t['id']}" for t in treasure["chests"]["types"]}
     mimics = [m["id"] for m in load_json("monsters.json") if m.get("disguise")]
     names["actors"] |= {f"{m}.{t['mimic']}" for m in mimics for t in treasure["chests"]["types"] if t.get("mimic")}
@@ -99,6 +101,8 @@ def game_names():
     names["terrain"] |= {v for k, m in sd.get("terrainByWalls", {}).items() if isinstance(m, dict) for v in m.values()}
     # Known traps lie on the floor as terrain pictures: trap.snare, trap.spiked-pit ... (traps.json).
     names["terrain"] |= {f"trap.{t['id']}" for t in load_json("traps.json")["types"]}
+    # A dungeon's own look for some terrain (sprites.json terrainByDungeon: stairs.cave, stairs.wood).
+    names["terrain"] |= {v for d, m in sd.get("terrainByDungeon", {}).items() if isinstance(m, dict) for v in m.values()}
     # Decoration drawn over some squares, with no effect on play (sprites.json decor: grass by water).
     names["terrain"] |= {k for k in sd.get("decor", {}) if not k.startswith("_")}
     # Extra pictures of one creature, each keeping one (actorVariants: ooze-cell.2, ooze-cell.3).
@@ -318,7 +322,8 @@ def main():
     print(f"\nMonsters without a sprite ({len(missing)}): " + ", ".join(missing))
     used_terrain = load_json("visuals.json").get("terrain", {})
     drawn_as_water = set(data.get("water", {}).get("terrain", [])) if water else set()  # drawn with the water pictures
-    tmissing = sorted(t for t in known["terrain"] if t not in maps["terrain"] and t in used_terrain and t not in drawn_as_water)
+    by_dungeon = {t for m in data.get("terrainByDungeon", {}).values() if isinstance(m, dict) for t, look in m.items() if look in maps["terrain"]}
+    tmissing = sorted(t for t in known["terrain"] if t not in maps["terrain"] and t in used_terrain and t not in drawn_as_water and t not in by_dungeon)
     print(f"Terrain without a sprite ({len(tmissing)}): " + ", ".join(tmissing))
 
 if __name__ == "__main__":

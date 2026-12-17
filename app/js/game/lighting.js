@@ -4,7 +4,7 @@
 // (falloff: the source's own, else config.light.falloffExponent; higher drops off sooner).
 // tint: how strongly the source's colour shows (x visuals.light.tintStrength; default 1).
 
-import { key, getCell } from './grid.js?v=0.19.11';
+import { key, getCell } from './grid.js?v=0.19.12';
 
 function hexToRgb(hex) {
   const n = parseInt(hex.slice(1), 16);

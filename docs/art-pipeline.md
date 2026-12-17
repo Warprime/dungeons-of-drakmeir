@@ -84,3 +84,10 @@ From Eric's environments/traps_01.png (4×4, 64px). A known trap with a picture 
 - `trap.drain-grate` and the `gas-vent` terrain = the round grate (row 3, 1st); gas-vent is in dualWalls.inFront so floor shows round it
 - Not used yet (new traps to design): bear trap, switches (ready/activated), floor buttons (ready/activated), dart launcher, arrow and dart, gas cloud, spike holes and spikes (activated), metal spike pit.
 - Chest traps keep their red corner mark. Loose ceiling and sinkhole keep their glyphs.
+
+## Plants, stairs, rocks and the bow (v0.19.10–v0.19.12)
+- **plants_glowing_01** (Eric's environments folder): rows 1–3 are `glowing-fungus_01…24` (drawn over floor); row 4's grass is `grass_01…05`, drawn as decoration on the wet ring round water (`sprites.json` `decor`). The 3 crystals are cut but unused.
+- **stairs_01**: 4 rows of 4. Row 1 rough cave rock = `stairs.cave_01…04`, row 2 wooden = `stairs.wood_01…04`, each centred on a 64 px square. Which dungeon uses which: `sprites.json` `terrainByDungeon` (Black Warren cave; Test Mine wooden, also for its mine shaft; the way out uses the same stairs). Rows 3–4 (dark and pale stone) wait for built dungeons.
+- **rocks.png** (rocks, rubble, blast marks, sinkholes): row 1 rocks (the tall one = `pillar`; the others unused), row 2 rubble (1st = `trap.rockfall`, 2nd = `rubble_01`, 3rd–4th = `lair-seal_01…02`), row 3 blast marks = `scorched-floor_01…04`, row 4 holes (1st = `trap.sinkhole`, 4th = `sinkhole`; the 2nd and 3rd unused).
+- **weapons_bow**: row 2, 1st = `bow`. weapons_crossbow is unused (the crossbow already had a picture).
+- **oil.png** (oil pools, torches, lanterns): row 1 pools 2nd–4th = `oil_01…03` (drawn over floor; the smallest is unused), row 2 = `small-torch.lit`, `small-torch`, `large-torch.lit`, `large-torch` (the `.lit` picture is used for a torch left burning on the floor, renderer itemSprite), row 3 = `lantern`, `bullseye-lantern` (the two fancier lanterns are unused).
