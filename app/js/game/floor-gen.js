@@ -1,21 +1,21 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.19.10';
-import RotRNG from '../../vendor/rot/rng.js?v=0.19.10';
-import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.19.10';
-import { placeFeatures } from './floor-features.js?v=0.19.10';
-import { placeLoot } from './loot.js?v=0.19.10';
-import { placeMonsters, buildLair } from './floor-monsters.js?v=0.19.10';
-import { placeTraps } from './floor-traps.js?v=0.19.10';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.19.10';
-import { placeChests, placeBossChest } from './floor-chests.js?v=0.19.10';
-import { buildMine } from './floor-mine.js?v=0.19.10';
-import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.19.10';
-import { styleConfig } from './water-plan.js?v=0.19.10';
-import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.10';
-import { placeCourt } from './floor-court.js?v=0.19.10';
-import { placeBlob } from './blob.js?v=0.19.10';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.19.11';
+import RotRNG from '../../vendor/rot/rng.js?v=0.19.11';
+import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.19.11';
+import { placeFeatures } from './floor-features.js?v=0.19.11';
+import { placeLoot } from './loot.js?v=0.19.11';
+import { placeMonsters, buildLair } from './floor-monsters.js?v=0.19.11';
+import { placeTraps } from './floor-traps.js?v=0.19.11';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.19.11';
+import { placeChests, placeBossChest } from './floor-chests.js?v=0.19.11';
+import { buildMine } from './floor-mine.js?v=0.19.11';
+import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.19.11';
+import { styleConfig } from './water-plan.js?v=0.19.11';
+import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.11';
+import { placeCourt } from './floor-court.js?v=0.19.11';
+import { placeBlob } from './blob.js?v=0.19.11';
 
 const MAX_ATTEMPTS = 20;
 

@@ -1,22 +1,22 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.10';
-import { getSettings } from '../core/settings.js?v=0.19.10';
-import { getCell, key } from '../game/grid.js?v=0.19.10';
-import { createSprites } from './sprites.js?v=0.19.10';
-import { createWalls } from './walls.js?v=0.19.10';
-import { createWater } from './water.js?v=0.19.10';
-import { createMass } from './mass.js?v=0.19.10';
-import { createHeard } from './heard.js?v=0.19.10';
+import { EventBus } from '../core/event-bus.js?v=0.19.11';
+import { getSettings } from '../core/settings.js?v=0.19.11';
+import { getCell, key } from '../game/grid.js?v=0.19.11';
+import { createSprites } from './sprites.js?v=0.19.11';
+import { createWalls } from './walls.js?v=0.19.11';
+import { createWater } from './water.js?v=0.19.11';
+import { createMass } from './mass.js?v=0.19.11';
+import { createHeard } from './heard.js?v=0.19.11';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
   const gasDots = (d) => (d >= gasConfig.toxicDensity ? 3 : d >= gasConfig.igniteDensity ? 2 : 1);
-  const ctx = canvas.getContext('2d');
+  let ctx = canvas.getContext('2d'); // points at the map cache while it is being drawn (buildMapCache)
   let dpr = 1;
   let useSprites = false; // the Display setting (☰ menu, or 'V'): ASCII or Sprites
-  const sprites = createSprites(spriteData, () => draw());
+  const sprites = createSprites(spriteData, () => { invalidateMap(); draw(); });
   const spritesOn = () => useSprites && sprites.enabled;
   const walls = createWalls(spriteData, sprites);
   const wallsOn = () => spritesOn() && walls.ready(); // dual-grid rock (walls.js) instead of per-square wall sprites
@@ -41,7 +41,11 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   let lastRun = null;
   let lastFloor = null;
   let frame = null;
-  const now = () => performance.now();
+  // Animation time. Inside a frame it is the frame's own time (requestAnimationFrame's timestamp: when
+  // it will be shown), not the clock when drawing got round to it: the frame right after a step starts
+  // late by the time the turn took, and reading the clock there made the view jump ahead, then stall.
+  let frameTime = null;
+  const now = () => frameTime ?? performance.now();
   const heard = createHeard(visuals.heard, now); // creatures you hear moving out of sight
 
   // Bumps: an attack or a blocked move lunges partway toward the target and snaps back.
@@ -206,9 +210,12 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     return false;
   }
 
-  function loop() {
+  function loop(t) {
+    frameTime = t ?? null;
     draw();
-    frame = animating() ? requestAnimationFrame(loop) : null;
+    const more = animating(); // judged at the frame's time too, or the last frame of a slide could stop short
+    frameTime = null;
+    frame = more ? requestAnimationFrame(loop) : null;
   }
 
   function fireAlpha(k) {
@@ -553,6 +560,52 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       drawTrap(x, y, px, py, s.visible, s.light, s.grey);
       drawStates(x, y, px, py, s.visible);
     });
+  }
+
+  // The map layer (terrain, walls, traps, light, fire, gas) only changes when a turn happens, but a
+  // slide redraws the screen every frame, and redrawing every sprite each frame stuttered on phones
+  // (Sprites mode: several draws per square). So the map is drawn once per turn into a canvas a few
+  // squares bigger than the screen, and each frame copies it into place. Drawn directly while a new
+  // fire fades in (the only part of it that changes with time).
+  const MAP_MARGIN = 3; // squares past each edge of the screen, so a slide never runs off the cache
+  const mapCache = { canvas: null, valid: false, x0: 0, y0: 0, x1: -1, y1: -1, dpr: 0 };
+  function invalidateMap() { mapCache.valid = false; }
+  function fireFading() {
+    const t = now();
+    for (const start of fireStart.values()) if (t - start < visuals.animation.fireFadeMs) return true;
+    return false;
+  }
+  function drawMapLayer() {
+    if (fireFading()) { drawMap(); return; }
+    const c = mapCache;
+    const x0 = Math.floor(-camera.originX / tile); const y0 = Math.floor(-camera.originY / tile);
+    const x1 = Math.ceil((camera.cssWidth - camera.originX) / tile); const y1 = Math.ceil((camera.cssHeight - camera.originY) / tile);
+    if (!c.valid || c.dpr !== dpr || x0 < c.x0 || y0 < c.y0 || x1 > c.x1 || y1 > c.y1) {
+      buildMapCache(x0 - MAP_MARGIN, y0 - MAP_MARGIN, x1 + MAP_MARGIN, y1 + MAP_MARGIN);
+    }
+    const w = (c.x1 - c.x0 + 1) * tile; const h = (c.y1 - c.y0 + 1) * tile;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(c.canvas, camera.originX + c.x0 * tile, camera.originY + c.y0 * tile, w, h);
+  }
+  function buildMapCache(x0, y0, x1, y1) {
+    const c = mapCache;
+    const w = (x1 - x0 + 1) * tile; const h = (y1 - y0 + 1) * tile;
+    if (!c.canvas) c.canvas = document.createElement('canvas');
+    const pw = Math.round(w * dpr); const ph = Math.round(h * dpr);
+    if (c.canvas.width !== pw || c.canvas.height !== ph) { c.canvas.width = pw; c.canvas.height = ph; }
+    const cctx = c.canvas.getContext('2d');
+    cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cctx.clearRect(0, 0, w, h);
+    cctx.font = mainFont; cctx.textAlign = 'center'; cctx.textBaseline = 'middle';
+    // drawMap draws through ctx at the camera's origin: point both at the cache for the moment.
+    const saved = { ctx, originX: camera.originX, originY: camera.originY, cssWidth: camera.cssWidth, cssHeight: camera.cssHeight };
+    ctx = cctx;
+    Object.assign(camera, { originX: -x0 * tile, originY: -y0 * tile, cssWidth: w, cssHeight: h });
+    try { drawMap(); } finally {
+      ctx = saved.ctx;
+      Object.assign(camera, { originX: saved.originX, originY: saved.originY, cssWidth: saved.cssWidth, cssHeight: saved.cssHeight });
+    }
+    Object.assign(c, { valid: true, x0, y0, x1, y1, dpr });
   }
 
   function drawPreview() {
@@ -989,7 +1042,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     ctx.font = mainFont;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    drawMap();
+    drawMapLayer();
     drawPreview();
     drawTargeting();
     drawAim();
@@ -1003,6 +1056,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
 
   EventBus.on('state:changed', (s) => {
     state = s;
+    invalidateMap();
     trackAnimations();
     if (!frame) loop();
   });
@@ -1023,7 +1077,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     if (useSprites) sprites.load();
   };
   applyDisplay(getSettings());
-  EventBus.on('settings:changed', (s) => { applyDisplay(s); draw(); });
+  EventBus.on('settings:changed', (s) => { applyDisplay(s); invalidateMap(); draw(); });
   new ResizeObserver(resize).observe(canvas);
   resize();
 
