@@ -1,20 +1,20 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.23';
-import { getSettings } from '../core/settings.js?v=0.19.23';
-import { getCell, key } from '../game/grid.js?v=0.19.23';
-import { createSprites } from './sprites.js?v=0.19.23';
-import { createWalls } from './walls.js?v=0.19.23';
-import { createWater } from './water.js?v=0.19.23';
-import { createMass } from './mass.js?v=0.19.23';
-import { createHeard } from './heard.js?v=0.19.23';
-import { createFxAnims } from './fx-anims.js?v=0.19.23';
-import { createFxFire } from './fx-fire.js?v=0.19.23';
-import { createFxMissiles } from './fx-missiles.js?v=0.19.23';
-import { createFxTraps } from './fx-traps.js?v=0.19.23';
-import { createFxAuras } from './fx-auras.js?v=0.19.23';
-import { createFxSquares } from './fx-squares.js?v=0.19.23';
+import { EventBus } from '../core/event-bus.js?v=0.19.24';
+import { getSettings } from '../core/settings.js?v=0.19.24';
+import { getCell, key } from '../game/grid.js?v=0.19.24';
+import { createSprites } from './sprites.js?v=0.19.24';
+import { createWalls } from './walls.js?v=0.19.24';
+import { createWater } from './water.js?v=0.19.24';
+import { createMass } from './mass.js?v=0.19.24';
+import { createHeard } from './heard.js?v=0.19.24';
+import { createFxAnims } from './fx-anims.js?v=0.19.24';
+import { createFxFire } from './fx-fire.js?v=0.19.24';
+import { createFxMissiles } from './fx-missiles.js?v=0.19.24';
+import { createFxTraps } from './fx-traps.js?v=0.19.24';
+import { createFxAuras } from './fx-auras.js?v=0.19.24';
+import { createFxSquares } from './fx-squares.js?v=0.19.24';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -330,12 +330,21 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     const by = spriteData.terrainByDungeon;
     return by?.[state.run?.dungeon]?.[cell] ?? by?.default?.[cell] ?? null;
   };
+  // One style per floor for terrain whose styles don't mix (sprites.json lookPerFloor: the spiked or
+  // the caged brazier), picked from the floor's seed and number. Looks only.
+  const floorLook = (cell) => {
+    const looks = spriteData.lookPerFloor?.[cell];
+    if (!Array.isArray(looks) || !looks.length) return null;
+    let h = 0;
+    for (const ch of floorKey()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return looks[h % looks.length];
+  };
   const terrainSprite = (cell, x, y) => {
     const type = cell === 'chest' ? chestLookAt(x, y) : null;
     // An opened chest keeps its kind's look (state.openChests, game/chests.js), else the plain one.
     const opened = cell === 'chest-open' ? state.openChests?.find((c) => c.x === x && c.y === y)?.type : null;
     const byWalls = wallLook(cell, x, y);
-    const own = dungeonLook(cell);
+    const own = dungeonLook(cell) ?? floorLook(cell);
     return (type && sprites.terrain(`chest-${type}`, x, y)) || (opened && sprites.terrain(`chest-open-${opened}`, x, y)) || (byWalls && sprites.terrain(byWalls, x, y))
       || (own && sprites.terrain(own, x, y)) || sprites.terrain(cell, x, y);
   };

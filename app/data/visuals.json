@@ -121,6 +121,21 @@
       "color": "#ffb050",
       "memoryColor": "#4a3220"
     },
+    "brazier-toppled": {
+      "glyph": "ψ",
+      "color": "#c0603a",
+      "memoryColor": "#3e2a1e"
+    },
+    "wreckage": {
+      "glyph": "\u2237",
+      "color": "#8a6a48",
+      "memoryColor": "#30261c"
+    },
+    "wreckage-heap": {
+      "glyph": "\u2593",
+      "color": "#8a6a48",
+      "memoryColor": "#30261c"
+    },
     "rubble": {
       "glyph": ",",
       "color": "#a09480",
@@ -589,6 +604,7 @@
       "sources": {
         "campfire": { "embers": 3, "smoke": 1 },
         "brazier": { "embers": 2, "smoke": 1 },
+        "brazier-toppled": { "embers": 2, "smoke": 0 },
         "small-torch": { "embers": 1, "smoke": 0 }
       }
     },

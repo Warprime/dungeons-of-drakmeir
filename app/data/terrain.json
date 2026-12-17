@@ -118,7 +118,38 @@
     "blocksMove": true,
     "blocksSight": false,
     "material": "metal",
-    "light": "brazier"
+    "light": "brazier",
+    "lairToppled": { "chance": 0.33, "into": "brazier-toppled" },
+    "_lairToppledNote": "In a boss lair with braziers, this chance that one of them lies toppled (Eric 2026-12-17: a rare variant, 1 lair in 3; floor-monsters.js buildLair)."
+  },
+  "brazier-toppled": {
+    "name": "Toppled brazier",
+    "blocksMove": true,
+    "blocksSight": false,
+    "material": "metal",
+    "light": "brazier-embers",
+    "_note": "A boss-lair brazier knocked over: no fire, just embers (Eric 2026-12-17). Glows 1, dim red."
+  },
+  "wreckage": {
+    "name": "Broken planks",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "wood",
+    "burnsTo": "scorched-floor",
+    "origin": "made",
+    "_note": "Random detail you can walk over (Eric 2026-12-17; dungeon features.wreckage)."
+  },
+  "wreckage-heap": {
+    "name": "Heap of broken wood",
+    "blocksMove": true,
+    "blocksSight": false,
+    "material": "wood",
+    "burnsTo": "scorched-floor",
+    "brokenTo": "wreckage",
+    "origin": "made",
+    "smashNoise": 8,
+    "hp": 10,
+    "_note": "Random blockage (Eric 2026-12-17): smash it (10 HP, Eric) or burn it; nothing inside. Smashed, it leaves broken planks. Never placed where it would cut anything off."
   },
   "rubble": {
     "name": "Rubble",

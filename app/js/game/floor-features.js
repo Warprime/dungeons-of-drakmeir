@@ -1,7 +1,8 @@
 // Places environmental features on a generated cave: water pools (graded by depth),
-// oil slicks, web patches and goblin barricades. Settings: dungeon.features.
+// oil slicks, web patches, goblin barricades and broken wood. Settings: dungeon.features.
 
-import { getCell, setCell, key, DIRS_8, floodDistances } from './grid.js?v=0.19.23';
+import { getCell, setCell, key, DIRS_8, floodDistances } from './grid.js?v=0.19.24';
+import { placeProps } from './floor-props.js?v=0.19.24';
 
 const isFloor = (grid, x, y) => getCell(grid, x, y) === 'floor';
 
@@ -98,6 +99,15 @@ export function placeFeatures(grid, rng, features, start, stairs, terrain) {
   placeBlobs(grid, rng, features.oilSlicks, 'oil', reserved);
   placeBlobs(grid, rng, features.webPatches, 'web', reserved);
   placeBarricades(grid, rng, features.barricades, start, stairs, terrain);
+  // Broken wood (wreckage): small piles to walk over, then big heaps that never cut anything off.
+  // Its own stream, so the rest of the floor builds as before.
+  if (features.wreckage) {
+    const wr = rng.fork('wreckage');
+    for (const size of ['small', 'big']) {
+      const tiles = openFloor(grid).filter(([x, y]) => !reserved.has(key(x, y)));
+      placeProps({ terrain }, wr, grid, features.wreckage[size], tiles, start);
+    }
+  }
 
   // Safety: if deep water cut off the stairs, make it wadeable.
   const passable = (x, y) => {

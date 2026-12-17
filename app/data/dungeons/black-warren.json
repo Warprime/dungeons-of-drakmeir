@@ -438,6 +438,11 @@
       "minFloor": 2,
       "minDistanceFromStart": 6
     },
+    "wreckage": {
+      "_note": "Broken wood scattered as random detail (Eric 2026-12-17, counts his pick): small piles you walk over, big heaps that block the way until smashed or burnt (terrain wreckage, wreckage-heap). A heap never cuts anything off.",
+      "small": { "count": [2, 4], "types": [{ "id": "wreckage", "weight": 1 }] },
+      "big": { "count": [1, 2], "types": [{ "id": "wreckage-heap", "weight": 1 }] }
+    },
     "corpses": {
       "_note": "Bodies already on the floor when you arrive: things happened here before you. Types are picked by weight.",
       "perFloor": [

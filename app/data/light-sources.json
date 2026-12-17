@@ -84,6 +84,15 @@
     "element": "fire"
   },
   {
+    "id": "brazier-embers",
+    "name": "Toppled brazier",
+    "glow": 1,
+    "shape": "radial",
+    "color": "#c0401c",
+    "element": "fire",
+    "_note": "Embers spilled from a toppled brazier (Eric 2026-12-17: glow 1, dim red). Still hot: lights gas like any fire."
+  },
+  {
     "id": "campfire",
     "name": "Campfire",
     "glow": 3,

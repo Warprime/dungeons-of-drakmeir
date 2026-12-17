@@ -1,10 +1,10 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.23';
-import { disguiseAsChest } from './treasure.js?v=0.19.23';
-import { PLAYER } from './behaviour.js?v=0.19.23';
-import { placeProps } from './floor-props.js?v=0.19.23';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.24';
+import { disguiseAsChest } from './treasure.js?v=0.19.24';
+import { PLAYER } from './behaviour.js?v=0.19.24';
+import { placeProps } from './floor-props.js?v=0.19.24';
 
 export function makeMonster(def, id, x, y, habitats) {
   return {
@@ -156,6 +156,12 @@ export function buildLair(data, rng, grid, cx, cy) {
 
   const corners = [[room.x0 + 1, room.y0 + 1], [room.x1 - 1, room.y0 + 1], [room.x0 + 1, room.y1 - 1], [room.x1 - 1, room.y1 - 1]];
   corners.slice(0, braziers).forEach(([x, y]) => setCell(grid, x, y, 'brazier'));
+  // Now and then one lies toppled, just embers (terrain.json brazier.lairToppled). Its own stream.
+  const toppled = data.terrain?.brazier?.lairToppled;
+  if (braziers > 0 && toppled) {
+    const tr = rng.fork('toppled');
+    if (tr.chance(toppled.chance)) setCell(grid, ...corners[tr.int(0, Math.min(braziers, corners.length) - 1)], toppled.into);
+  }
 
   const bx = Math.floor((room.x0 + room.x1) / 2) - 1;
   const by = Math.floor((room.y0 + room.y1) / 2) - 1;
