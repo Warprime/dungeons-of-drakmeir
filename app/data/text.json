@@ -165,6 +165,7 @@
     "gasExplosionKills": "The blast kills the {monster}.",
     "gasBarricade": "The blast blows the barricade apart.",
     "gasToxicHurts": "The toxic gas burns you for {damage}.",
+    "gasCough": "You cough on the gas. It poisons you.",
     "gasEnter": "You smell gas.",
     "gasDrained": "You pry open the drain grate. The gas drains away.",
     "grateUnderfoot": "There's a drain grate under your feet. You pry it open, and the gas drains away.",
@@ -216,6 +217,7 @@
     "shamanMend": "The {monster} mends {target} (+{amount}).",
     "shamanChant": "The {monster} howls a War Chant. Its allies hit harder!",
     "itself": "itself",
+    "deadRise": "The dead rise! The {risen} gets up.",
     "risenFall": "The {monster} collapses, lifeless again.",
     "blobGrows": "The Blob swells toward you.",
     "blobShrivels": "Cut off from the core, the ooze shrivels.",
@@ -509,7 +511,8 @@
     "rallied": "Rallied",
     "trap": "*TRAP*",
     "channel": "!!",
-    "chant": "Chant"
+    "chant": "Chant",
+    "cough": "*cough*"
   },
   "levelUp": {
     "title": "Level {level}!",

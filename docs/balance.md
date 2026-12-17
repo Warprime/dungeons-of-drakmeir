@@ -279,7 +279,7 @@ All values live in `app/data/traps.json`.
 | Minimum spacing | 3 |
 | Made traps in a narrow passage | 70% when one exists |
 | Spotting (Eric 2026-12-17) | Only in light: each turn, every unknown trap you can see on a lit square is found with chance brightness × 30% (full light 30%, half light 15%); same odds for every trap. Low on purpose: a Detect Traps ability may come later |
-| Search (Wait) | Doubles that turn's chance; still needs light |
+| Search (Wait) | Doubles that turn's chance on the 8 squares next to you only (a faint ring shows it); still needs light. Later: Advanced Detection (farther, better odds, secret doors) |
 | Disarm | 3 turns; each turn alerts monsters within 3 |
 | Monsters that know the traps | Beastkin (goblins) |
 

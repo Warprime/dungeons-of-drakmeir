@@ -5,11 +5,11 @@
 // ctx is game.js's context: { state, data, text, log, rng, damagePlayer, killMonster,
 //   monsterDef, dropToNextFloor, vision }
 
-import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.19.28';
-import { canEnter } from './movement.js?v=0.19.28';
-import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.19.28';
-import { rollDamage } from './combat.js?v=0.19.28';
-import { puffGas } from './gas.js?v=0.19.28';
+import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.19.29';
+import { canEnter } from './movement.js?v=0.19.29';
+import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.19.29';
+import { rollDamage } from './combat.js?v=0.19.29';
+import { puffGas } from './gas.js?v=0.19.29';
 
 export const trapAt = (state, x, y) => state.traps?.find((t) => t.x === x && t.y === y) ?? null;
 export const isKnownTrap = (state, x, y) => !!trapAt(state, x, y)?.known;
@@ -31,7 +31,8 @@ function reveal(ctx, trap, template) {
 
 // Spotting, at the end of every turn (Eric 2026-12-17): each unknown trap you can see on a lit square
 // is found with chance brightness x reveal.spotChance (full light 30%); dark squares and grey Dark Vision
-// squares never show one. The turn you Wait (search), the chance is x reveal.searchMultiplier.
+// squares never show one. The turn you Wait (search), traps on the squares round you (reveal.searchRadius)
+// get x reveal.searchMultiplier.
 // Rolls come from the floor's own stream (state.spotRng). Returns true if any were found.
 export function revealByLight(ctx) {
   const { state, data, text } = ctx;
@@ -45,13 +46,14 @@ export function revealByLight(ctx) {
     if (!state.visible?.has(k) || state.darkSeen?.has(k)) continue;
     const brightness = state.light?.get(k)?.brightness ?? 0;
     if (brightness <= 0) continue;
-    const chance = Math.min(1, brightness * r.spotChance * (searching ? r.searchMultiplier : 1));
-    if (state.spotRng.next() < chance) found = reveal(ctx, trap, searching ? text.log.searchFound : text.log.trapSpotted) || found;
+    const searched = searching && chebyshev(trap.x, trap.y, state.player.x, state.player.y) <= r.searchRadius;
+    const chance = Math.min(1, brightness * r.spotChance * (searched ? r.searchMultiplier : 1));
+    if (state.spotRng.next() < chance) found = reveal(ctx, trap, searched ? text.log.searchFound : text.log.trapSpotted) || found;
   }
   return found;
 }
 
-// Search (the Wait action): better odds on this turn's spotting roll (revealByLight).
+// Search (the Wait action): better odds on this turn's spotting roll next to you (revealByLight).
 export function search(ctx) {
   ctx.state.searching = true;
 }

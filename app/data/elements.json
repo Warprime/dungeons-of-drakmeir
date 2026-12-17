@@ -36,6 +36,11 @@
     "igniteDensity": 3,
     "toxicDensity": 7,
     "toxicDamage": 2,
+    "cough": {
+      "_note": "Eric 2026-12-17: each turn you stand in any gas, this chance to cough, which poisons you: perTurn damage for turns turns (later an antidote potion could make it last longer). On top of toxic gas's own damage.",
+      "chance": 0.25,
+      "poison": { "perTurn": 1, "turns": 5 }
+    },
     "dissipateChance": 0.15,
     "_dissipateNote": "Each turn, each gas tile outside a sealed chamber loses 1 density with this chance.",
     "explosion": {

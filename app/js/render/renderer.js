@@ -1,21 +1,21 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.28';
-import { getSettings } from '../core/settings.js?v=0.19.28';
-import { getCell, key } from '../game/grid.js?v=0.19.28';
-import { createSprites } from './sprites.js?v=0.19.28';
-import { createWalls } from './walls.js?v=0.19.28';
-import { createWater } from './water.js?v=0.19.28';
-import { createMass } from './mass.js?v=0.19.28';
-import { createHeard } from './heard.js?v=0.19.28';
-import { createFxAnims } from './fx-anims.js?v=0.19.28';
-import { createFxFire } from './fx-fire.js?v=0.19.28';
-import { createFxMissiles } from './fx-missiles.js?v=0.19.28';
-import { createFxTraps } from './fx-traps.js?v=0.19.28';
-import { createFxAuras } from './fx-auras.js?v=0.19.28';
-import { createFxSquares } from './fx-squares.js?v=0.19.28';
-import { createMapLayer } from './map-layer.js?v=0.19.28';
+import { EventBus } from '../core/event-bus.js?v=0.19.29';
+import { getSettings } from '../core/settings.js?v=0.19.29';
+import { getCell, key } from '../game/grid.js?v=0.19.29';
+import { createSprites } from './sprites.js?v=0.19.29';
+import { createWalls } from './walls.js?v=0.19.29';
+import { createWater } from './water.js?v=0.19.29';
+import { createMass } from './mass.js?v=0.19.29';
+import { createHeard } from './heard.js?v=0.19.29';
+import { createFxAnims } from './fx-anims.js?v=0.19.29';
+import { createFxFire } from './fx-fire.js?v=0.19.29';
+import { createFxMissiles } from './fx-missiles.js?v=0.19.29';
+import { createFxTraps } from './fx-traps.js?v=0.19.29';
+import { createFxAuras } from './fx-auras.js?v=0.19.29';
+import { createFxSquares } from './fx-squares.js?v=0.19.29';
+import { createMapLayer } from './map-layer.js?v=0.19.29';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -122,7 +122,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   // Floating damage numbers and effect words (Settings: Damage numbers).
   const popups = []; // { x, y, text, kind, start, stack }
   const impacts = []; // ASCII: a quick red X where a blow lands on a thing that breaks { x, y, start }
-  EventBus.on('run:starting', () => { popups.length = 0; impacts.length = 0; bumps.clear(); waitingMoves.clear(); heard.clear(); fxAnims.clear(); fxFire.clear(); fxMissiles.clear(); fxTraps.clear(); trapHits.clear(); fxSquares.clear(); fxAuras.clear(); });
+  const searches = []; // Wait = Search: a faint ring spreading out from you { x, y, start }
+  EventBus.on('run:starting', () => { popups.length = 0; impacts.length = 0; searches.length = 0; bumps.clear(); waitingMoves.clear(); heard.clear(); fxAnims.clear(); fxFire.clear(); fxMissiles.clear(); fxTraps.clear(); trapHits.clear(); fxSquares.clear(); fxAuras.clear(); });
   // Which way the blow that hit (x, y) travelled: the attacker's lunge just now, else a shot that just
   // landed there; null if neither (the spray then goes any way).
   const floorKey = () => `${state.run.seed}:${state.run.floor}`;
@@ -173,6 +174,45 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     ctx.font = mainFont;
   }
 
+  // A body that will rise (undead.js): faint dark motes drifting up off it until it gets up (visuals.json risingMotes).
+  function drawRisingMotes() {
+    const look = visuals.risingMotes;
+    if (!look || !state.corpses) return;
+    const t = now();
+    for (const b of state.corpses) {
+      if (b.riseAt == null || !isVisibleTile(b.x, b.y)) continue;
+      for (let j = 0; j < look.count; j++) {
+        const k = ((t / look.cycleMs) + j / look.count + ((b.x * 7 + b.y * 13) % 10) / 10) % 1; // each mote's own phase
+        const wob = Math.sin((t / 400) + j * 2.1) * 0.12;
+        const x = camera.originX + (b.x + 0.5 + ((j * 0.37) % 0.6) - 0.3 + wob) * tile;
+        const y = camera.originY + (b.y + 0.75 - k * look.rise) * tile;
+        ctx.globalAlpha = look.alpha * Math.sin(Math.PI * k);
+        ctx.fillStyle = look.colors[j % look.colors.length];
+        const s = Math.max(2, tile * look.size);
+        ctx.fillRect(x - s / 2, y - s / 2, s, s);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Search: a thin ring growing from the hero's square out over the squares round them, fading.
+  function drawSearches() {
+    const look = visuals.searchRing;
+    if (!look) { searches.length = 0; return; }
+    for (const p of [...searches]) {
+      const t = (now() - p.start) / look.ms;
+      if (t >= 1) { searches.splice(searches.indexOf(p), 1); continue; }
+      const k = 1 - (1 - t) * (1 - t); // fast, then slowing
+      ctx.globalAlpha = look.alpha * (1 - t);
+      ctx.strokeStyle = look.color;
+      ctx.lineWidth = Math.max(1, tile * 0.04);
+      ctx.beginPath();
+      ctx.arc(camera.originX + (p.x + 0.5) * tile, camera.originY + (p.y + 0.5) * tile, tile * (0.3 + k * (look.radius - 0.3)), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
   // A quick red X over a struck thing (ASCII; visuals.json impactMark): full, then fading out.
   function drawImpacts() {
     const look = visuals.impactMark;
@@ -217,10 +257,12 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   // Fire (flames, embers, smoke) keeps the screen drawing while in sight, at its own slower pace;
   // anything else that moves redraws every frame.
   const fireInSight = () => !!state && ((spritesOn() && (fxFire.active(isVisibleTile) || fxSquares.active(isVisibleTile))) || fxAuras.active(state, isVisibleTile, spritesOn()));
-  function animating() { return busy() || fireInSight(); }
+  // A body about to rise (undead.js riseAt) in sight: its dark motes keep drifting.
+  const risingInSight = () => !!state?.corpses?.some((b) => b.riseAt != null && isVisibleTile(b.x, b.y));
+  function animating() { return busy() || fireInSight() || risingInSight(); }
   function busy() {
     const t = now();
-    if (fxMissiles.active() || fxTraps.active() || bumps.size || popups.length || impacts.length || heard.active() || fxAnims.active()) return true;
+    if (fxMissiles.active() || fxTraps.active() || bumps.size || popups.length || impacts.length || searches.length || heard.active() || fxAnims.active()) return true;
     for (const m of motion.values()) if (t - m.start < m.ms) return true;
     for (const start of fireStart.values()) if (t - start < visuals.animation.fireFadeMs) return true;
     return false;
@@ -842,6 +884,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     heard.draw(ctx, camera, tile, isVisibleTile);
     drawKnockback();
     fxMissiles.draw({ ctx, camera, tile, sprites: spritesOn(), visible: isVisibleTile });
+    drawRisingMotes();
+    drawSearches();
     drawImpacts();
     drawPopups();
   }
@@ -864,6 +908,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     fxTraps.trap(e);
     if (!frame) loop();
   });
+  EventBus.on('fx:search', (e) => { searches.push({ x: e.x, y: e.y, start: now() }); if (!frame) loop(); });
   EventBus.on('fx:cast', (e) => {
     if (!spritesOn() && /^(hit|break)(:|$)/.test(e.id)) impacts.push({ x: e.x, y: e.y, start: now() }); // Sprites mode has its chips and spark
     fxTraps.cast(e);

@@ -726,6 +726,22 @@
       "lineWidth": 0.05
     }
   },
+  "risingMotes": {
+    "_note": "A body that will rise as undead (config.json undeadRising): faint dark motes drifting up off it until it gets up (Eric 2026-12-17: motes only, no text before). Both display modes. Claude's look.",
+    "colors": ["#a070e0", "#7a48b8", "#c8a0f0"],
+    "count": 7,
+    "cycleMs": 1600,
+    "rise": 0.9,
+    "size": 0.08,
+    "alpha": 0.85
+  },
+  "searchRing": {
+    "_note": "Wait = Search: a faint ring spreading out from you over the squares searched (Eric 2026-12-17), in both display modes. radius in squares; Claude's look.",
+    "color": "#e8e0c0",
+    "alpha": 0.35,
+    "radius": 1.5,
+    "ms": 550
+  },
   "impactMark": {
     "_note": "ASCII: a quick red X over a thing that breaks (a barrel, a barricade) when a blow lands on it (Eric 2026-12-17). Sprites mode shows chips and a spark instead (sprites.json fxCasts hit/break). ms and scale are Claude's.",
     "glyph": "X",

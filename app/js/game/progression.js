@@ -3,7 +3,7 @@
 // Each level: more max HP, a full heal, and one perk picked from a seeded offer of three,
 // so on a daily everyone sees the same choices at the same level.
 
-import { createRng, hashString } from '../core/rng.js?v=0.19.28';
+import { createRng, hashString } from '../core/rng.js?v=0.19.29';
 
 // Total XP needed to reach `level` (level 1 = 0).
 export function xpToReach(prog, level) {
@@ -62,7 +62,7 @@ export function applyPerks(player, prog, gear = {}) {
 }
 
 export function killXp(prog, m) {
-  if (m.risenBy) return 0; // a Necromancer's risen: the body already gave its XP
+  if (m.risenBy || m.raisedBody) return 0; // a risen body (a Necromancer's, or one that rose by itself): the body already gave its XP
   const base = prog.xp.monsters[m.type] ?? prog.xp.defaultMonster;
   return Math.round(base * (prog.xp.tierMult[m.promo?.tier] ?? 1));
 }

@@ -447,6 +447,7 @@
   },
   {
     "id": "glass-ooze",
+    "neverRises": true,
     "tracks": "ripple",
     "name": "Glass Ooze",
     "family": "slimes",
@@ -477,6 +478,7 @@
   },
   {
     "id": "mimic",
+    "neverRises": true,
     "name": "Mimic",
     "family": "slimes",
     "hp": 16,
@@ -784,6 +786,7 @@
   },
   {
     "id": "blob",
+    "neverRises": true,
     "name": "Blob",
     "family": "slimes",
     "hp": 18,
@@ -804,6 +807,7 @@
   },
   {
     "id": "ooze-cell",
+    "neverRises": true,
     "name": "Ooze",
     "family": "slimes",
     "hp": 4,

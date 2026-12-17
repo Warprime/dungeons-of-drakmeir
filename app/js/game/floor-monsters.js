@@ -1,10 +1,10 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.28';
-import { disguiseAsChest } from './treasure.js?v=0.19.28';
-import { PLAYER } from './behaviour.js?v=0.19.28';
-import { placeProps } from './floor-props.js?v=0.19.28';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.29';
+import { disguiseAsChest } from './treasure.js?v=0.19.29';
+import { PLAYER } from './behaviour.js?v=0.19.29';
+import { placeProps } from './floor-props.js?v=0.19.29';
 
 export function makeMonster(def, id, x, y, habitats) {
   return {
@@ -33,6 +33,7 @@ export function risenDef(base, hpMult, nameFormat) {
   d.hp = Math.max(1, Math.round(base.hp * hpMult));
   d.name = nameFormat.replace('{monster}', base.name);
   d.baseName = base.name;
+  d.undead = true; // never bleeds (combat-traits.js isLiving), never flees (no morale)
   delete d.morale;
   delete d.courage;
   delete d.group;

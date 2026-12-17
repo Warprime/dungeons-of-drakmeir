@@ -18,7 +18,8 @@
     "_note": "Spotting (Eric 2026-12-17): traps are only ever spotted in light. Each turn, every unknown trap you can see on a lit square is found with chance brightness x spotChance (full light 30%, half light 15%; Eric: low, since a Detect Traps ability may come later). Dark squares and grey Dark Vision squares never show one. Every trap uses the same odds.",
     "spotChance": 0.3,
     "searchMultiplier": 2,
-    "_searchNote": "Wait = Search: that turn's chance is doubled (Eric). It still needs light."
+    "searchRadius": 1,
+    "_searchNote": "Wait = Search (Eric): that turn's chance is doubled on the squares next to you (searchRadius 1), shown by a faint ring spreading from you (visuals.json searchRing). It still needs light. Later: an Advanced Detection ability that searches farther and spots better, and finds secret doors."
   },
   "knownByFamilies": [
     "beastkin"
