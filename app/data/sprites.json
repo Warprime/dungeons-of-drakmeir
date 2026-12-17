@@ -9,7 +9,7 @@
       "spacing": 0
     },
     "items": {
-      "file": "assets/sprites/items.png?h=551a8aa1dc",
+      "file": "assets/sprites/items.png?h=1d7f77fa9e",
       "cell": 64,
       "spacing": 0
     },
@@ -1787,404 +1787,419 @@
       "col": 1,
       "row": 2
     },
-    "fx.dart": {
+    "fx.dark-flame": {
       "sheet": "items",
       "col": 2,
+      "row": 2
+    },
+    "fx.dart": {
+      "sheet": "items",
+      "col": 3,
       "row": 2
     },
     "fx.death-bolt": {
       "sheet": "items",
-      "col": 3,
+      "col": 4,
       "row": 2
     },
     "fx.death-burst": {
       "sheet": "items",
-      "col": 4,
+      "col": 5,
       "row": 2
     },
     "fx.fire-bolt": {
       "sheet": "items",
-      "col": 5,
+      "col": 6,
       "row": 2
     },
     "fx.frost-bolt": {
       "sheet": "items",
-      "col": 6,
+      "col": 7,
       "row": 2
     },
     "fx.gas-puff": {
       "sheet": "items",
-      "col": 7,
-      "row": 2
+      "col": 0,
+      "row": 3
+    },
+    "fx.heal-leaf": {
+      "sheet": "items",
+      "col": 1,
+      "row": 3
     },
     "fx.ice-burst": {
       "sheet": "items",
-      "col": 0,
+      "col": 2,
       "row": 3
     },
     "fx.ice-crystals": {
       "sheet": "items",
-      "col": 1,
+      "col": 3,
       "row": 3
     },
     "fx.ice-sheet": {
       "sheet": "items",
-      "col": 2,
+      "col": 4,
       "row": 3
     },
     "fx.lightning-burst": {
       "sheet": "items",
-      "col": 3,
+      "col": 5,
       "row": 3
     },
     "fx.log": {
       "sheet": "items",
-      "col": 4,
+      "col": 6,
       "row": 3
     },
     "fx.spark-1": {
       "sheet": "items",
-      "col": 5,
+      "col": 7,
       "row": 3
     },
     "fx.spark-2": {
       "sheet": "items",
-      "col": 6,
-      "row": 3
+      "col": 0,
+      "row": 4
     },
     "fx.spark-3": {
       "sheet": "items",
-      "col": 7,
-      "row": 3
+      "col": 1,
+      "row": 4
     },
     "fx.spikes": {
       "sheet": "items",
-      "col": 0,
+      "col": 2,
+      "row": 4
+    },
+    "fx.spirit": {
+      "sheet": "items",
+      "col": 3,
       "row": 4
     },
     "fx.stone": {
       "sheet": "items",
-      "col": 1,
+      "col": 4,
       "row": 4
     },
     "fx.web": {
       "sheet": "items",
-      "col": 2,
+      "col": 5,
       "row": 4
     },
     "fx.web-ball": {
       "sheet": "items",
-      "col": 3,
+      "col": 6,
       "row": 4
     },
     "fx.webbed": {
       "sheet": "items",
-      "col": 4,
+      "col": 7,
       "row": 4
     },
     "gold-coins": {
       "sheet": "items",
-      "col": 5,
-      "row": 4
+      "col": 0,
+      "row": 5
     },
     "gold-hoard": {
       "sheet": "items",
-      "col": 6,
-      "row": 4
+      "col": 1,
+      "row": 5
     },
     "gold-key": {
       "sheet": "items",
-      "col": 7,
-      "row": 4
+      "col": 2,
+      "row": 5
     },
     "gold-large-sack": {
       "sheet": "items",
-      "col": 0,
+      "col": 3,
       "row": 5
     },
     "gold-open-chest": {
       "sheet": "items",
-      "col": 1,
+      "col": 4,
       "row": 5
     },
     "gold-pile": {
       "sheet": "items",
-      "col": 2,
+      "col": 5,
       "row": 5
     },
     "gold-sack": {
       "sheet": "items",
-      "col": 3,
+      "col": 6,
       "row": 5
     },
     "gold-sacks": {
       "sheet": "items",
-      "col": 4,
+      "col": 7,
       "row": 5
     },
     "greatsword": {
       "sheet": "items",
-      "col": 5,
-      "row": 5
+      "col": 0,
+      "row": 6
     },
     "half-plate": {
       "sheet": "items",
-      "col": 6,
-      "row": 5
+      "col": 1,
+      "row": 6
     },
     "hand-axe": {
       "sheet": "items",
-      "col": 7,
-      "row": 5
+      "col": 2,
+      "row": 6
     },
     "iron-greaves": {
       "sheet": "items",
-      "col": 0,
+      "col": 3,
       "row": 6
     },
     "iron-helm": {
       "sheet": "items",
-      "col": 1,
+      "col": 4,
       "row": 6
     },
     "key": {
       "sheet": "items",
-      "col": 2,
+      "col": 5,
       "row": 6
     },
     "lantern": {
       "sheet": "items",
-      "col": 3,
+      "col": 6,
       "row": 6
     },
     "large-torch": {
       "sheet": "items",
-      "col": 4,
+      "col": 7,
       "row": 6
     },
     "large-torch.lit": {
       "sheet": "items",
-      "col": 5,
-      "row": 6
+      "col": 0,
+      "row": 7
     },
     "leather": {
       "sheet": "items",
-      "col": 6,
-      "row": 6
+      "col": 1,
+      "row": 7
     },
     "leather-boots": {
       "sheet": "items",
-      "col": 7,
-      "row": 6
+      "col": 2,
+      "row": 7
     },
     "leather-cap": {
       "sheet": "items",
-      "col": 0,
+      "col": 3,
       "row": 7
     },
     "longsword": {
       "sheet": "items",
-      "col": 1,
+      "col": 4,
       "row": 7
     },
     "mace": {
       "sheet": "items",
-      "col": 2,
+      "col": 5,
       "row": 7
     },
     "oil-flask": {
       "sheet": "items",
-      "col": 3,
+      "col": 6,
       "row": 7
     },
     "pike": {
       "sheet": "items",
-      "col": 4,
+      "col": 7,
       "row": 7
     },
     "potion-healing": {
       "sheet": "items",
-      "col": 5,
-      "row": 7
+      "col": 0,
+      "row": 8
     },
     "potion.amber": {
       "sheet": "items",
-      "col": 6,
-      "row": 7
+      "col": 1,
+      "row": 8
     },
     "potion.bubbling": {
       "sheet": "items",
-      "col": 7,
-      "row": 7
+      "col": 2,
+      "row": 8
     },
     "potion.crimson": {
       "sheet": "items",
-      "col": 0,
+      "col": 3,
       "row": 8
     },
     "potion.murky": {
       "sheet": "items",
-      "col": 1,
+      "col": 4,
       "row": 8
     },
     "potion.silvery": {
       "sheet": "items",
-      "col": 2,
+      "col": 5,
       "row": 8
     },
     "potion.violet": {
       "sheet": "items",
-      "col": 3,
+      "col": 6,
       "row": 8
     },
     "ring.bone": {
       "sheet": "items",
-      "col": 4,
+      "col": 7,
       "row": 8
     },
     "ring.bronze": {
       "sheet": "items",
-      "col": 5,
-      "row": 8
+      "col": 0,
+      "row": 9
     },
     "ring.copper": {
       "sheet": "items",
-      "col": 6,
-      "row": 8
+      "col": 1,
+      "row": 9
     },
     "ring.gold": {
       "sheet": "items",
-      "col": 7,
-      "row": 8
+      "col": 2,
+      "row": 9
     },
     "ring.iron": {
       "sheet": "items",
-      "col": 0,
+      "col": 3,
       "row": 9
     },
     "ring.ivory": {
       "sheet": "items",
-      "col": 1,
+      "col": 4,
       "row": 9
     },
     "ring.jade": {
       "sheet": "items",
-      "col": 2,
+      "col": 5,
       "row": 9
     },
     "ring.obsidian": {
       "sheet": "items",
-      "col": 3,
+      "col": 6,
       "row": 9
     },
     "ring.platinum": {
       "sheet": "items",
-      "col": 4,
+      "col": 7,
       "row": 9
     },
     "ring.silver": {
       "sheet": "items",
-      "col": 5,
-      "row": 9
+      "col": 0,
+      "row": 10
     },
     "ring.wood": {
       "sheet": "items",
-      "col": 6,
-      "row": 9
+      "col": 1,
+      "row": 10
     },
     "scroll-identify": {
       "sheet": "items",
-      "col": 7,
-      "row": 9
+      "col": 2,
+      "row": 10
     },
     "scroll-upgrade": {
       "sheet": "items",
-      "col": 0,
+      "col": 3,
       "row": 10
     },
     "shield": {
       "sheet": "items",
-      "col": 1,
+      "col": 4,
       "row": 10
     },
     "short-sword": {
       "sheet": "items",
-      "col": 2,
+      "col": 5,
       "row": 10
     },
     "sling": {
       "sheet": "items",
-      "col": 3,
+      "col": 6,
       "row": 10
     },
     "small-torch": {
       "sheet": "items",
-      "col": 4,
+      "col": 7,
       "row": 10
     },
     "small-torch.lit": {
       "sheet": "items",
-      "col": 5,
-      "row": 10
-    },
-    "spear": {
-      "sheet": "items",
-      "col": 6,
-      "row": 10
-    },
-    "staff.bone": {
-      "sheet": "items",
-      "col": 7,
-      "row": 10
-    },
-    "staff.crystal": {
-      "sheet": "items",
       "col": 0,
       "row": 11
     },
-    "staff.ironwood": {
+    "spear": {
       "sheet": "items",
       "col": 1,
       "row": 11
     },
-    "staff.obsidian": {
+    "staff.bone": {
       "sheet": "items",
       "col": 2,
       "row": 11
     },
-    "staff.rosewood": {
+    "staff.crystal": {
       "sheet": "items",
       "col": 3,
       "row": 11
     },
-    "wand.ash": {
+    "staff.ironwood": {
       "sheet": "items",
       "col": 4,
       "row": 11
     },
-    "wand.birch": {
+    "staff.obsidian": {
       "sheet": "items",
       "col": 5,
       "row": 11
     },
-    "wand.oak": {
+    "staff.rosewood": {
       "sheet": "items",
       "col": 6,
       "row": 11
     },
-    "wand.pine": {
+    "wand.ash": {
       "sheet": "items",
       "col": 7,
       "row": 11
     },
-    "wand.willow": {
+    "wand.birch": {
       "sheet": "items",
       "col": 0,
       "row": 12
     },
-    "warhammer": {
+    "wand.oak": {
       "sheet": "items",
       "col": 1,
+      "row": 12
+    },
+    "wand.pine": {
+      "sheet": "items",
+      "col": 2,
+      "row": 12
+    },
+    "wand.willow": {
+      "sheet": "items",
+      "col": 3,
+      "row": 12
+    },
+    "warhammer": {
+      "sheet": "items",
+      "col": 4,
       "row": 12
     }
   },
@@ -2959,13 +2974,133 @@
       "_note": "Gas clouds drifting over the creatures: as many puffs as the gas level (1 thin, 2 thick, 3 toxic; elements.json gas igniteDensity / toxicDensity). the puffs are drawn on one layer (alpha and size in squares by level), laid over the map at layerAlpha so overlapping puffs merge; spots: where the puffs of a thick or toxic square sit; drift (squares) and periodMs: their slow loop; swell: how much they grow and shrink. Eric's green cloud from traps_01 (2026-12-16); the numbers are Claude's.",
       "look": "fx.gas-puff",
       "layerAlpha": 0.4,
-      "alpha": [0.6, 0.8, 1.0],
-      "size": [1.0, 0.95, 1.0],
-      "spots": [[0.3, 0.35], [0.7, 0.4], [0.5, 0.7]],
+      "alpha": [
+        0.6,
+        0.8,
+        1.0
+      ],
+      "size": [
+        1.0,
+        0.95,
+        1.0
+      ],
+      "spots": [
+        [
+          0.3,
+          0.35
+        ],
+        [
+          0.7,
+          0.4
+        ],
+        [
+          0.5,
+          0.7
+        ]
+      ],
       "drift": 0.08,
       "periodMs": 3200,
       "swell": 0.06
     }
+  },
+  "fxCasts": {
+    "_note": "Sprites mode: a monster's spell (render/fx-traps.js, the same parts as fxTraps, plus glow: a soft light, color/size/alpha; motes: sparks rising, count/color/size/rise squares/spread/lifeMs; float: a still rising, rise squares; link: a line of light from the caster, color/glow/width/glowWidth). By event (game/monster-casting.js): mend on the monster healed (link from the Shaman unless it mends itself), chant on the Shaman, chanted on each monster it rouses, raise on the body getting up (also the boss's pit of bodies). Pictures: Eric's spells_small (fx.heal-leaf row 7 col 3, fx.dark-flame row 6 col 3, fx.spirit row 6 col 5). Eric asked for Shaman and Necromancer effects (2026-12-16); the picks, timings and colours are Claude's.",
+    "mend": [
+      {
+        "kind": "link",
+        "color": "#d8ffc8",
+        "glow": "#38b040",
+        "ms": 520
+      },
+      {
+        "kind": "glow",
+        "color": "#60e060",
+        "size": 0.9,
+        "alpha": 0.55,
+        "ms": 700,
+        "delay": 120
+      },
+      {
+        "kind": "pop",
+        "look": "fx.heal-leaf",
+        "size": 0.85,
+        "ms": 560,
+        "delay": 140
+      },
+      {
+        "kind": "motes",
+        "color": "#b8ff90",
+        "count": 9,
+        "size": 0.07,
+        "rise": 0.9,
+        "spread": 0.7,
+        "lifeMs": 520,
+        "ms": 820,
+        "delay": 160
+      }
+    ],
+    "chant": [
+      {
+        "kind": "glow",
+        "color": "#ff6030",
+        "size": 1.0,
+        "alpha": 0.5,
+        "ms": 700
+      },
+      {
+        "kind": "ring",
+        "color": "#ff7a3a",
+        "count": 3,
+        "radius": 3,
+        "stagger": 160,
+        "ms": 620
+      }
+    ],
+    "chanted": [
+      {
+        "kind": "glow",
+        "color": "#ff5020",
+        "size": 0.75,
+        "alpha": 0.5,
+        "ms": 650,
+        "delay": 220
+      },
+      {
+        "kind": "motes",
+        "color": "#ffb060",
+        "count": 5,
+        "size": 0.06,
+        "rise": 0.7,
+        "spread": 0.6,
+        "lifeMs": 420,
+        "ms": 640,
+        "delay": 220
+      }
+    ],
+    "raise": [
+      {
+        "kind": "glow",
+        "color": "#9040e0",
+        "size": 1.0,
+        "alpha": 0.6,
+        "ms": 900
+      },
+      {
+        "kind": "rise",
+        "look": "fx.dark-flame",
+        "size": 0.95,
+        "ms": 700
+      },
+      {
+        "kind": "float",
+        "look": "fx.spirit",
+        "size": 0.9,
+        "alpha": 0.85,
+        "rise": 0.7,
+        "ms": 800,
+        "delay": 260
+      }
+    ]
   },
   "fxTraps": {
     "_note": "Sprites mode: a trap going off (render/fx-traps.js), by trap id (traps.json): a list of parts, each with delay (ms) and size (squares). kind: strip (an animated strip, frameMs), pop (a still grows in and fades, ms), rise (a still thrusts up out of the floor), swing (a still sweeps through the square the way the trap pushes: reach squares, turn), fall (count stills drop from height squares, stagger ms apart), dust (grey puffs: count, spread, color, alpha), ring (rings spreading: count, radius squares, stagger, color). Pictures: Eric's traps_01 (fx.spikes, fx.log, fx.gas-puff), fx.stone; strips snap and big-hit from the CC0 Brackeys bundle (impact_white, big_hit). Claude's picks and numbers (2026-12-16).",

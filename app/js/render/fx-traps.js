@@ -1,10 +1,14 @@
 // A trap going off, in Sprites mode (effects phase 4). 'fx:trap' { id, x, y, dir, victim } comes
-// from game/traps.js when you set one off or see it go off. Each trap plays a list of parts
-// (sprites.json fxTraps[id]), each with its own delay (ms):
+// from game/traps.js when you set one off or see it go off. Monster spells use the same parts:
+// 'fx:cast' { id, x, y, from } (game/monster-casting.js: mend, chant, raise; sprites.json fxCasts).
+// Each plays a list of parts (sprites.json fxTraps[id] / fxCasts[id]), each with its own delay (ms):
 //   strip: an animated strip (art/sprites/fx) played once   pop: a still that grows in, then fades
 //   rise: a still that thrusts up out of the floor            swing: a still that sweeps through the
 //   square the way the trap pushes (dir)                     fall: count stills dropping from above
 //   dust: grey puffs spreading out                           ring: rings spreading out (an alarm)
+//   glow: a soft coloured light swelling and fading          motes: sparks drifting up
+//   float: a still rising up out of the square, fading in and out
+//   link: a line of light from the caster (from) to the square
 // Looks only: positions come from a hash, never the game's random numbers.
 
 function hash(a, b, c = 0) {
@@ -14,7 +18,7 @@ function hash(a, b, c = 0) {
 }
 
 export function createFxTraps(spriteData, sprites, now) {
-  const live = []; // { part, x, y, dir, start, ms, seed }
+  const live = []; // { part, x, y, dir, from, start, ms, seed }
 
   function partMs(p) {
     const info = p.strip && spriteData?.fxStrips?.[p.strip];
@@ -22,14 +26,17 @@ export function createFxTraps(spriteData, sprites, now) {
     return (p.ms ?? 400) + (p.kind === 'fall' ? 80 : 0); // a falling piece fades for 80 ms after it lands
   }
 
-  function trap({ id, x, y, dir }) {
-    const parts = spriteData?.fxTraps?.[id];
+  function play(parts, { x, y, dir, from }) {
     if (!Array.isArray(parts)) return;
     const t = now();
     for (const part of parts) {
-      live.push({ part, x, y, dir, start: t + (part.delay ?? 0), ms: partMs(part) + (part.count ? (part.count - 1) * (part.stagger ?? 0) : 0), seed: Math.floor(t) });
+      if (part.kind === 'link' && !from) continue;
+      const staggered = part.kind === 'motes' ? 0 : (part.count ? (part.count - 1) * (part.stagger ?? 0) : 0);
+      live.push({ part, x, y, dir, from, start: t + (part.delay ?? 0), ms: partMs(part) + staggered, seed: Math.floor(t) + x * 31 + y });
     }
   }
+  const trap = (e) => play(spriteData?.fxTraps?.[e.id], e);
+  const cast = (e) => play(spriteData?.fxCasts?.[e.id], e);
 
   const active = () => live.length > 0;
 
@@ -44,6 +51,7 @@ export function createFxTraps(spriteData, sprites, now) {
       const cx = camera.originX + (e.x + 0.5) * tile; const cy = camera.originY + (e.y + 0.5) * tile;
       ctx.save();
       ctx.imageSmoothingEnabled = false;
+      if (e.from) e.fromPx = [camera.originX + (e.from[0] + 0.5) * tile, camera.originY + (e.from[1] + 0.5) * tile];
       KINDS[e.part.kind ?? (e.part.strip ? 'strip' : 'pop')]?.(ctx, e, age, cx, cy, tile);
       ctx.restore();
     }
@@ -138,9 +146,57 @@ export function createFxTraps(spriteData, sprites, now) {
         ctx.stroke();
       }
     },
+    glow(ctx, e, age, cx, cy, tile) {
+      const k = age / e.ms;
+      const r = tile * (e.part.size ?? 0.8) * (0.7 + 0.3 * Math.min(1, k / 0.3));
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, e.part.color ?? '#80ff80');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = (e.part.alpha ?? 0.6) * Math.sin(Math.PI * Math.min(1, k));
+      ctx.fillStyle = g;
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    },
+    motes(ctx, e, age, cx, cy, tile) {
+      const n = e.part.count ?? 8;
+      ctx.fillStyle = e.part.color ?? '#c0ff90';
+      for (let j = 0; j < n; j++) {
+        const life = e.part.lifeMs ?? 500;
+        const a = age - j * ((e.ms - life) / Math.max(1, n - 1));
+        if (a < 0 || a > life) continue;
+        const k = a / life;
+        const x = cx + (hash(e.seed, j, 21) - 0.5) * (e.part.spread ?? 0.7) * tile + Math.sin(k * 6 + j) * tile * 0.04;
+        const y = cy + tile * 0.3 - k * (e.part.rise ?? 0.9) * tile;
+        const s = Math.max(2, tile * (e.part.size ?? 0.07));
+        ctx.globalAlpha = Math.sin(Math.PI * k);
+        ctx.fillRect(Math.round(x - s / 2), Math.round(y - s / 2), s, s);
+      }
+    },
+    float(ctx, e, age, cx, cy, tile) {
+      const k = age / e.ms;
+      const s = tile * (e.part.size ?? 1);
+      ctx.globalAlpha = (e.part.alpha ?? 1) * Math.sin(Math.PI * k);
+      still(ctx, e.part.look, cx - s / 2, cy - s / 2 - k * (e.part.rise ?? 0.6) * tile, s, s);
+    },
+    // A line of light from the caster, drawn out to the target, then fading.
+    link(ctx, e, age, cx, cy, tile) {
+      if (!e.fromPx) return;
+      const k = age / e.ms;
+      const [fx, fy] = e.fromPx;
+      const p = Math.min(1, k / 0.35);
+      const tx = fx + (cx - fx) * p, ty = fy + (cy - fy) * p;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = fadeOut(k, 0.4) * (e.part.alpha ?? 0.8);
+      ctx.lineCap = 'round';
+      for (const [w, c] of [[e.part.glowWidth ?? 0.14, e.part.glow ?? '#40c040'], [e.part.width ?? 0.05, e.part.color ?? '#d0ffc0']]) {
+        ctx.strokeStyle = c;
+        ctx.lineWidth = Math.max(1, tile * w);
+        ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(tx, ty); ctx.stroke();
+      }
+    },
   };
 
   function clear() { live.length = 0; }
 
-  return { trap, active, draw, clear };
+  return { trap, cast, active, draw, clear };
 }

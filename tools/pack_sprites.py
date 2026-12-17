@@ -112,7 +112,7 @@ def game_names():
     names["terrain"] |= {k for k in sd.get("decor", {}) if not k.startswith("_")}
     # Extra pictures of one creature, each keeping one (actorVariants: ooze-cell.2, ooze-cell.3).
     names["actors"] |= {v for k, vs in sd.get("actorVariants", {}).items() if isinstance(vs, list) for v in vs}
-    for group in ("fxLooks", "heldLooks", "fxHits", "fxAreas", "fxTraps", "fxSquares"):
+    for group in ("fxLooks", "heldLooks", "fxHits", "fxAreas", "fxTraps", "fxSquares", "fxCasts"):
         for v in sd.get(group, {}).values():
             for part in (v if isinstance(v, list) else [v]):  # fxTraps: a list of parts per trap
                 if isinstance(part, dict): names["items"] |= {part.get("look"), *part.get("otherLooks", []), *part.get("looks", [])} - {None}

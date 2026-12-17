@@ -2,7 +2,7 @@
 // Saved in browser storage when it works; on Rool that lasts until a reload, which is fine.
 // Emits 'settings:changed' with the full settings object.
 
-import { EventBus } from './event-bus.js?v=0.19.18';
+import { EventBus } from './event-bus.js?v=0.19.19';
 
 let current = null;
 let storageKey = null;

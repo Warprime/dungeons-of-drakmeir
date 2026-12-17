@@ -3,10 +3,10 @@
 // War Chant). Choosing happens in monster-ai.js (chooseCast, supportActions); this file also
 // resolves the events in game.js (resolveCast) and keeps the risen tied to their master (sweepRisen).
 
-import { key, chebyshev } from './grid.js?v=0.19.18';
-import { distanceTo } from './creatures.js?v=0.19.18';
-import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.18';
-import { PLAYER } from './behaviour.js?v=0.19.18';
+import { key, chebyshev } from './grid.js?v=0.19.19';
+import { distanceTo } from './creatures.js?v=0.19.19';
+import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.19';
+import { PLAYER } from './behaviour.js?v=0.19.19';
 
 // What a caster does this turn, or null to fall back to its normal behaviour (melee, moving).
 // stepAway(): tries to back off; returns true if it moved.
@@ -96,12 +96,16 @@ export function resolveCast(ctx, m, def, event) {
   } else if (event.type === 'raise') {
     const risen = ctx.makeRisen(m, event.corpse);
     if (risen && (seen || ctx.isVisible(risen))) log(text.log.necroRaise, { monster: def.name, risen: risen.def.name });
+    if (risen && ctx.isVisible(risen)) show('fx:cast', { id: 'raise', x: risen.x, y: risen.y, from: [m.x, m.y] });
   } else if (event.type === 'mend') {
     event.target.hp += event.amount;
+    if (ctx.isVisible(event.target)) show('fx:cast', { id: 'mend', x: event.target.x, y: event.target.y, from: event.target === m ? null : [m.x, m.y] });
     if (seen) log(text.log.shamanMend, { monster: def.name, target: event.target === m ? text.log.itself : ctx.nameOf(event.target), amount: event.amount });
   } else if (event.type === 'chant') {
     for (const o of event.targets) o.status = { ...(o.status ?? {}), chant: event.turns };
     if (seen) log(text.log.shamanChant, { monster: def.name });
+    if (seen) show('fx:cast', { id: 'chant', x: m.x, y: m.y });
+    for (const o of event.targets) if (o !== m && ctx.isVisible(o)) show('fx:cast', { id: 'chanted', x: o.x, y: o.y });
     for (const o of event.targets) if (ctx.isVisible(o)) show('fx:popup', { x: o.x, y: o.y, text: text.popups.chant, kind: 'status', id: o.id });
   }
 }
