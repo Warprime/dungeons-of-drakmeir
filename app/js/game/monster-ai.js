@@ -5,14 +5,14 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.19.19';
-import { findPath } from './pathing.js?v=0.19.19';
-import { canEnter, isDangerous, depthAt } from './movement.js?v=0.19.19';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.19';
-import { trapAt } from './traps.js?v=0.19.19';
-import { feed, findFood } from './hunting.js?v=0.19.19';
-import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.19.19';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.19';
+import { key, DIRS_8, getCell } from './grid.js?v=0.19.20';
+import { findPath } from './pathing.js?v=0.19.20';
+import { canEnter, isDangerous, depthAt } from './movement.js?v=0.19.20';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.20';
+import { trapAt } from './traps.js?v=0.19.20';
+import { feed, findFood } from './hunting.js?v=0.19.20';
+import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.19.20';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.20';
 
 const isPassable = canEnter;
 
@@ -29,14 +29,26 @@ function inRoom(room, x, y) {
   return x >= room.x0 && x <= room.x1 && y >= room.y0 && y <= room.y1;
 }
 
-// Can this creature stand with its top-left at (x, y)?
-function fits(state, m, x, y) {
+// The squares taken by you and every other living monster, for a path search: the same answer as
+// blockedFor, without going through every monster at every square the search looks at.
+function takenFor(state, self) {
+  const taken = new Set([key(state.player.x, state.player.y)]);
+  for (const m of state.monsters) {
+    if (m === self || m.hp <= 0) continue;
+    const s = sizeOf(m);
+    for (let dy = 0; dy < s; dy++) for (let dx = 0; dx < s; dx++) taken.add(key(m.x + dx, m.y + dy));
+  }
+  return taken;
+}
+
+// Can this creature stand with its top-left at (x, y)? taken: takenFor, while nothing moves.
+function fits(state, m, x, y, taken = null) {
   const s = sizeOf(m);
   for (let dy = 0; dy < s; dy++) {
     for (let dx = 0; dx < s; dx++) {
       const tx = x + dx;
       const ty = y + dy;
-      if (!canEnter(state, tx, ty, m) || blockedFor(state, m, tx, ty)) return false;
+      if (!canEnter(state, tx, ty, m) || (taken ? taken.has(key(tx, ty)) : blockedFor(state, m, tx, ty))) return false;
       if (m.room && !inRoom(m.room, tx, ty)) return false;
     }
   }
@@ -64,11 +76,13 @@ function moveTo(state, m, x, y) {
 }
 
 function stepToward(state, m, tx, ty) {
+  if (m.legsResting) return; // it couldn't take the step this turn anyway (moveTo): skip the path search
   if (sizeOf(m) > 1) { stepBig(state, m, tx, ty); return; }
   const isGoal = (x, y) => x === tx && y === ty;
   // Some creatures never leave their habitat, even on the hunt (spiders won't cross water).
   const home = (x, y) => !m.staysInHabitat || m.habitats.includes(state.terrain[getCell(state.grid, x, y)]?.habitat ?? 'land');
-  const open = (x, y) => canEnter(state, x, y, m) && (isGoal(x, y) || fits(state, m, x, y)) && home(x, y);
+  const taken = takenFor(state, m);
+  const open = (x, y) => canEnter(state, x, y, m) && (isGoal(x, y) || fits(state, m, x, y, taken)) && home(x, y);
   // Prefer a route around fire (and, for goblins, their own traps); walk through only if there is no other way.
   const avoid = (x, y) => isDangerous(state, x, y) || (m.knowsTraps && !!trapAt(state, x, y));
   let path = findPath(m.x, m.y, tx, ty, (x, y) => open(x, y) && !avoid(x, y));

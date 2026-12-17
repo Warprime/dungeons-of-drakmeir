@@ -2,17 +2,19 @@
 // The game still resolves the whole turn at once; this only decides *when the player sees*
 // each part. Your action is beat 0; each monster the player can see gets the next slot
 // (stepMs later); anything unseen plays at once. Damage numbers and effect words are worked
-// out per beat by comparing health and conditions before and after it.
+// out per beat by comparing health and conditions before and after it. Monsters that never move
+// (the Blob and its cells) all share one slot: the mass acts at once, instead of a cell at a time.
 //
 // emit(event, payload) is EventBus.emit. Settings: data/config.json "turnPlayback".
 
-import { key, chebyshev } from './grid.js?v=0.19.19';
+import { key, chebyshev } from './grid.js?v=0.19.20';
 
 export function createBeats(emit, settings, text) {
   let slot = 0;
   let buffer = null; // events held back while a beat is open
   let before = null;
   let moved = []; // monster ids whose slide waits for their beat
+  let rootedSlot = null; // the slot every rooted monster plays in this turn
 
   function snapshot(state) {
     const snap = new Map();
@@ -54,7 +56,7 @@ export function createBeats(emit, settings, text) {
   }
 
   return {
-    beginTurn() { slot = 0; moved = []; emit('turn:begin'); },
+    beginTurn() { slot = 0; moved = []; rootedSlot = null; emit('turn:begin'); },
 
     // Everything the game shows goes through here: held back during a beat, else sent now.
     present(event, payload) {
@@ -84,7 +86,10 @@ export function createBeats(emit, settings, text) {
       if (shown.length) visible = true;
       // Nothing to show: no slot used.
       if (!held.length && !shown.length && who !== 'player') return;
-      const delay = visible ? slot++ * settings.stepMs : 0;
+      const rooted = who && who !== 'player' && (who.def ?? state.rules?.defs?.get(who.type))?.rooted;
+      let delay = 0;
+      if (visible && rooted) delay = (rootedSlot ??= slot++) * settings.stepMs;
+      else if (visible) delay = slot++ * settings.stepMs;
       for (const [event, payload] of held) emit('seq', { event, payload, delay });
       for (const p of shown) emit('seq', { event: 'fx:popup', payload: p, delay });
     },

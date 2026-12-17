@@ -5,10 +5,10 @@
 // straight-line neighbours, so a one-square channel cuts) shrivel; when the core dies, they all do.
 // Loot the Blob swallowed lies under its cells. Settings: bosses.json blob (lair.blob, bossBase.blob).
 
-import { getCell, key, chebyshev } from './grid.js?v=0.19.19';
-import { makeMonster } from './floor-monsters.js?v=0.19.19';
-import { lootTable } from './loot.js?v=0.19.19';
-import { rollContents } from './floor-chests.js?v=0.19.19';
+import { getCell, key, chebyshev } from './grid.js?v=0.19.20';
+import { makeMonster } from './floor-monsters.js?v=0.19.20';
+import { lootTable } from './loot.js?v=0.19.20';
+import { rollContents } from './floor-chests.js?v=0.19.20';
 
 const DIRS_4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 

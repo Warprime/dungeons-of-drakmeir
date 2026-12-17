@@ -1,7 +1,7 @@
 // Field of view and line of sight, using rot.js precise shadowcasting.
 
-import PreciseShadowcasting from '../../vendor/rot/fov/precise-shadowcasting.js?v=0.19.19';
-import { key, getCell } from './grid.js?v=0.19.19';
+import PreciseShadowcasting from '../../vendor/rot/fov/precise-shadowcasting.js?v=0.19.20';
+import { key, getCell } from './grid.js?v=0.19.20';
 
 // env: the floor's tile-state map (steam blocks sight).
 export function createVision(grid, terrain, env) {
@@ -28,8 +28,16 @@ export function createVision(grid, terrain, env) {
       return seen;
     },
 
+    // The same answer as visibleFrom(...).has(target), much cheaper: shadowcasting goes out ring by
+    // ring (square rings) and a square's visibility depends only on the rings inside it, so it stops
+    // at the target's ring. Monsters ask this about every creature every turn.
     canSee(fromX, fromY, toX, toY, radius) {
-      return this.visibleFrom(fromX, fromY, radius).has(key(toX, toY));
+      if (fromX === toX && fromY === toY) return true;
+      if (radius <= 0 || Math.hypot(toX - fromX, toY - fromY) > radius + 0.5) return false;
+      const ring = Math.max(Math.abs(toX - fromX), Math.abs(toY - fromY));
+      let seen = false;
+      fov.compute(fromX, fromY, ring, (vx, vy) => { if (vx === toX && vy === toY) seen = true; });
+      return seen;
     },
   };
 }
