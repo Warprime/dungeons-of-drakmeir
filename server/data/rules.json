@@ -13,5 +13,14 @@
   },
   "maxGold": 999999999,
   "maxBodyBytes": 262144,
-  "gameDataCacheSeconds": 300
+  "gameDataCacheSeconds": 300,
+  "cloudSave": {
+    "_note": "Cloud saves (docs/cloud-save-plan.md). keepDays is Eric's (2026-12-17); the limits are Claude's sanity numbers.",
+    "keepDays": 7,
+    "shortLength": 8,
+    "alphabet": "23456789ABCDEFGHJKMNPQRSTUVWXYZ",
+    "maxCodeBytes": 20480,
+    "maxNewPerHour": 20,
+    "maxWritesPerHour": 120
+  }
 }

@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "test": "node test/check.mjs",
+    "test": "node test/check.mjs && node test/saves.mjs",
     "migrate:local": "wrangler d1 migrations apply drakmeir-scores --local",
     "migrate:remote": "wrangler d1 migrations apply drakmeir-scores --remote",
     "deploy": "wrangler deploy"

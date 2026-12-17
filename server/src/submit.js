@@ -8,25 +8,9 @@ import { unpackReplay } from '../../app/js/game/replay-code.js';
 import { loadGameData } from './game-data.js';
 import { cleanName, isBlocked } from './names.js';
 import { utcDays, rankOf } from './boards.js';
-
-class Reject extends Error {
-  constructor(code, status = 400) { super(code); this.code = code; this.status = status; }
-}
-
-async function sha256(text) {
-  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
+import { Reject, sha256, deviceOf, readJson } from './util.js';
 
 const isWhole = (n) => Number.isInteger(n) && n >= 0;
-
-async function readBody(request) {
-  const declared = Number(request.headers.get('content-length') || 0);
-  if (declared > rules.maxBodyBytes) throw new Reject('too-big', 413);
-  const text = await request.text();
-  if (text.length > rules.maxBodyBytes) throw new Reject('too-big', 413);
-  try { return JSON.parse(text); } catch { throw new Reject('bad-request'); }
-}
 
 // Which UTC day the run's seed belongs to (today or yesterday), or null.
 function seedDay(dungeon, seed) {
@@ -38,7 +22,7 @@ function seedDay(dungeon, seed) {
 }
 
 async function check(request, env) {
-  const body = await readBody(request);
+  const body = await readJson(request);
   if (!body || typeof body.replay !== 'string') throw new Reject('bad-request');
 
   let run;
@@ -77,8 +61,7 @@ export async function submitScore(request, env) {
     throw e;
   }
 
-  const ip = request.headers.get('cf-connecting-ip') || 'local';
-  const device = (await sha256(`${env.IP_SALT || 'dev-salt'}:${ip}`)).slice(0, 32);
+  const device = await deviceOf(request, env);
   const since = new Date(Date.now() - rules.rateLimit.minutes * 60000).toISOString();
   const recent = await env.DB.prepare('SELECT COUNT(*) AS n FROM scores WHERE device = ?1 AND created_at > ?2')
     .bind(device, since).first('n');

@@ -20,5 +20,7 @@
   ],
   // Served at api.pixelcrowngames.com (Cloudflare adds the DNS record; the main site on Netlify is untouched).
   "routes": [{ "pattern": "api.pixelcrowngames.com", "custom_domain": true }],
+  // Daily at 04:17 UTC: delete expired cloud saves (src/saves.js cleanUp).
+  "triggers": { "crons": ["17 4 * * *"] },
   "observability": { "enabled": true }
 }

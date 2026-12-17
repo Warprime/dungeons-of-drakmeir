@@ -22,6 +22,7 @@ export async function loadGameData(env) {
     dungeons: dungeons.filter((d) => !d.testOnly).map((d) => d.id),
     activeDungeon: config.activeDungeon,
     presets: config.runPresets, // { short: 3, standard: 5, long: 8 }
+    savePrefix: config.save.codePrefix, // save codes start with this (e.g. DRK)
   };
   cached = { at: Date.now(), value };
   return value;

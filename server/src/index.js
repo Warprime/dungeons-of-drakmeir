@@ -2,12 +2,16 @@
 //   POST /drakmeir/score                          submit a finished daily run (text/plain JSON body)
 //   GET  /drakmeir/boards?dungeon=..&preset=..    yesterday's, today's and all-time top 100
 //   GET  /drakmeir/info                           dungeons with boards, run lengths, today's UTC day
+//   POST /drakmeir/save, GET /drakmeir/save/<short>, POST /drakmeir/save/delete   cloud saves (saves.js)
+// A daily scheduled job deletes expired cloud saves (wrangler.jsonc triggers).
 // Every answer carries Access-Control-Allow-Origin: * so the game works from the Rool sandbox
 // (origin null), GitHub Pages and pixelcrowngames.com.
 
 import { submitScore } from './submit.js';
 import { readBoards, utcDays } from './boards.js';
 import { loadGameData } from './game-data.js';
+import { putSave, getSave, deleteSave, cleanUp } from './saves.js';
+import { Reject } from './util.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -45,6 +49,11 @@ async function route(request, env) {
     return json(200, { ok: true, ...game, ...utcDays() }, { 'Cache-Control': 'public, max-age=300' });
   }
 
+  if (path === '/drakmeir/save' && request.method === 'POST') return json(200, await putSave(request, env));
+  if (path === '/drakmeir/save/delete' && request.method === 'POST') return json(200, await deleteSave(request, env));
+  const load = /^\/drakmeir\/save\/([^/]+)$/.exec(path);
+  if (load && request.method === 'GET') return json(200, await getSave(decodeURIComponent(load[1]), env), { 'Cache-Control': 'no-store' });
+
   return json(404, { ok: false, error: 'not-found' });
 }
 
@@ -54,8 +63,13 @@ export default {
     try {
       return await route(request, env);
     } catch (e) {
+      if (e instanceof Reject) return json(e.status, { ok: false, error: e.code });
       console.error('drakmeir-api', e?.stack || e);
       return json(500, { ok: false, error: 'server' });
     }
+  },
+
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(cleanUp(env));
   },
 };
