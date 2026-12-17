@@ -3,6 +3,7 @@
 //   GET  /drakmeir/boards?dungeon=..&preset=..    yesterday's, today's and all-time top 100
 //   GET  /drakmeir/info                           dungeons with boards, run lengths, today's UTC day
 //   POST /drakmeir/save, GET /drakmeir/save/<short>, POST /drakmeir/save/delete   cloud saves (saves.js)
+//   GET /drakmeir/admin/pending, POST /drakmeir/admin/verdicts   the replay checker only (admin.js)
 // A daily scheduled job deletes expired cloud saves (wrangler.jsonc triggers).
 // Every answer carries Access-Control-Allow-Origin: * so the game works from the Rool sandbox
 // (origin null), GitHub Pages and pixelcrowngames.com.
@@ -11,6 +12,7 @@ import { submitScore } from './submit.js';
 import { readBoards, utcDays } from './boards.js';
 import { loadGameData } from './game-data.js';
 import { putSave, getSave, deleteSave, cleanUp } from './saves.js';
+import { isChecker, pendingScores, saveVerdicts } from './admin.js';
 import { Reject } from './util.js';
 
 const CORS = {
@@ -53,6 +55,12 @@ async function route(request, env) {
   if (path === '/drakmeir/save/delete' && request.method === 'POST') return json(200, await deleteSave(request, env));
   const load = /^\/drakmeir\/save\/([^/]+)$/.exec(path);
   if (load && request.method === 'GET') return json(200, await getSave(decodeURIComponent(load[1]), env), { 'Cache-Control': 'no-store' });
+
+  // The replay checker (docs/replay-check-plan.md). Without its token these look like unknown paths.
+  if (path.startsWith('/drakmeir/admin/') && await isChecker(request, env)) {
+    if (path === '/drakmeir/admin/pending' && request.method === 'GET') return json(200, await pendingScores(env), { 'Cache-Control': 'no-store' });
+    if (path === '/drakmeir/admin/verdicts' && request.method === 'POST') return json(200, await saveVerdicts(request, env));
+  }
 
   return json(404, { ok: false, error: 'not-found' });
 }

@@ -552,6 +552,11 @@
     "rowWin": "Victory",
     "rowFloor": "Floor {floor}",
     "rowGold": "{gold} gold",
+    "checkedMark": "✓",
+    "checkedLabel": "Replay checked",
+    "checkingMark": "⏳",
+    "checkingLabel": "Being checked",
+    "checkLegend": "✓ Replay checked: the run was played back and really ends here. ⏳ Still being checked (a few minutes).",
     "errors": {
       "name-blocked": "Please choose a different name.",
       "too-many": "Too many scores sent. Wait a few minutes and try again.",

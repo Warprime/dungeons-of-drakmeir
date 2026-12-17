@@ -15,18 +15,34 @@ function el(tag, className, textContent) {
 }
 
 // One board as a list. isMine(row) marks the player's own rows.
+// Replay check marks (docs/replay-check-plan.md): row.check is 'ok' (✓), 'pending' (⏳) or
+// 'unchecked' (no mark). A symbol, not just a colour; its label is read out by screen readers.
+function checkMark(row, t) {
+  const mark = { ok: ['checked', t.checkedMark, t.checkedLabel], pending: ['checking', t.checkingMark, t.checkingLabel] }[row.check];
+  if (!mark) return null;
+  const span = el('span', `board-check ${mark[0]}`, mark[1]);
+  span.title = mark[2];
+  span.setAttribute('aria-label', mark[2]);
+  return span;
+}
+
 export function boardList(rows, t, isMine = () => false) {
   const list = el('ol', 'board-rows');
   for (const row of rows) {
     const li = el('li', isMine(row) ? 'me' : null);
+    const name = el('span', 'board-name');
+    name.append(el('span', 'board-name-text', row.name));
+    const mark = checkMark(row, t);
+    if (mark) name.append(mark);
     li.append(
       el('span', 'board-rank', `#${row.rank}`),
-      el('span', 'board-name', row.name),
+      name,
       el('span', 'board-result', row.won ? t.rowWin : format(t.rowFloor, { floor: row.floor })),
       el('span', 'board-gold', format(t.rowGold, { gold: row.gold })),
     );
     list.append(li);
   }
+  if (rows.some((r) => r.check)) list.append(el('li', 'board-legend', t.checkLegend));
   return list;
 }
 

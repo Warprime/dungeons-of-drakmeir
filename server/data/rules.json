@@ -22,5 +22,10 @@
     "maxCodeBytes": 20480,
     "maxNewPerHour": 20,
     "maxWritesPerHour": 120
+  },
+  "replayCheck": {
+    "_note": "Replay checking (docs/replay-check-plan.md, Eric 2026-12-17). Claude's numbers: how many scores the checker gets per call, and how many failed attempts (code not found, replay crashed) before a score is left 'unchecked' for review.",
+    "batchSize": 50,
+    "maxTries": 5
   }
 }

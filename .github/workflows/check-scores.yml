@@ -1,0 +1,38 @@
+# Replays new leaderboard scores and reports whether each run really ends where its score says
+# (docs/replay-check-plan.md, tools/check-scores.mjs). Needs the repo secret CHECKER_TOKEN, which
+# must match the Worker's secret of the same name. Also runs on demand from the Actions tab.
+name: Check leaderboard scores
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+# One check at a time; a slow one isn't cut short by the next.
+concurrency:
+  group: check-scores
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CHECKER_TOKEN: ${{ secrets.CHECKER_TOKEN }}
+    steps:
+      - name: Get the code with its full history (older versions are replayed with their own code)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check scores
+        if: env.CHECKER_TOKEN != ''
+        run: node tools/check-scores.mjs
+      - name: Waiting for the CHECKER_TOKEN secret
+        if: env.CHECKER_TOKEN == ''
+        run: echo "CHECKER_TOKEN is not set in this repo's Actions secrets, so nothing was checked."

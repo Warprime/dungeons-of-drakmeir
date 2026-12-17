@@ -400,7 +400,13 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
 .board-rows li.me { background: rgba(240, 160, 64, 0.22); color: var(--torch); }
 .board-rank, .board-result { color: var(--dim); }
 .board-rows li.me .board-rank, .board-rows li.me .board-result { color: inherit; }
-.board-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-name { display: flex; gap: 4px; min-width: 0; white-space: nowrap; }
+.board-name-text { overflow: hidden; text-overflow: ellipsis; }
+/* Replay check marks (docs/replay-check-plan.md): ✓ checked, ⏳ being checked. */
+.board-check { flex: none; font-size: 11px; }
+.board-check.checked { color: #8fd18f; }
+.board-check.checking { color: var(--dim); }
+.board-rows li.board-legend { display: block; background: none; color: var(--dim); font-size: 11px; padding-top: 6px; }
 .board-gold { text-align: right; min-width: 5.5em; }
 
 /* Leaderboards screen from the title (js/ui/leaderboard-screen.js) */
