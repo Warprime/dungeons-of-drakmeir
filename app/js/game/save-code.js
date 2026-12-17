@@ -5,7 +5,7 @@
 //   check = 4-character hash of the body, so a code that was cut short or mistyped is caught.
 // Settings: data/config.json "save". Bump save.version when old codes would no longer load.
 
-import { hashString } from '../core/rng.js?v=0.19.24';
+import { hashString } from '../core/rng.js?v=0.19.25';
 
 // What a save holds. Items keep every field except their uid (uids are reissued on load).
 export function snapshot(state, meta) {
