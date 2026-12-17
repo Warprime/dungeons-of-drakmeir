@@ -14,8 +14,11 @@
     {
       "binding": "DB",
       "database_name": "drakmeir-scores",
+      "database_id": "e7d0e050-4bbd-437e-be19-cbc0022abdc5",
       "migrations_dir": "migrations"
     }
   ],
+  // Served at api.pixelcrowngames.com (Cloudflare adds the DNS record; the main site on Netlify is untouched).
+  "routes": [{ "pattern": "api.pixelcrowngames.com", "custom_domain": true }],
   "observability": { "enabled": true }
 }
