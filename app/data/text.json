@@ -508,6 +508,29 @@
     "chamberEscape": "escaped the chamber",
     "homeCleared": "{home} cleared"
   },
+  "leaderboard": {
+    "title": "Today's leaderboard",
+    "namePlaceholder": "Your name",
+    "submit": "Submit score",
+    "sending": "Sending...",
+    "placed": "You placed #{day} today · #{allTime} all time.",
+    "loading": "Loading the leaderboard...",
+    "empty": "No scores yet today. Be the first!",
+    "unavailable": "The leaderboard can't be reached right now.",
+    "freePlay": "Free play runs aren't ranked. Play the daily dungeon to get on the board.",
+    "continued": "Runs continued from a save code aren't ranked.",
+    "rowWin": "Victory",
+    "rowFloor": "Floor {floor}",
+    "rowGold": "{gold} gold",
+    "errors": {
+      "name-blocked": "Please choose a different name.",
+      "too-many": "Too many scores sent. Wait a few minutes and try again.",
+      "duplicate": "This run is already on the board.",
+      "old-seed": "This run's day has ended, so it can't be ranked any more.",
+      "network": "Couldn't reach the leaderboard. Try again.",
+      "other": "The leaderboard didn't accept this run ({code})."
+    }
+  },
   "report": {
     "copy": "Copy report",
     "copied": "Copied",

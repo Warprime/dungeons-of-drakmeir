@@ -370,3 +370,31 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
 }
 :is(.menu-button, .actions button, .death button, .pack-header button, .pack-actions button, .pack-backpack button,
     .run-choice, .mode-choice, .continue-run, .code-box button, .menu-panel button, button.quick-row, .levelup .perk, .lore button):active:not(:disabled)::before { border-color: var(--etch-dim) var(--etch-lit) var(--etch-lit) var(--etch-dim); }
+
+/* Leaderboard on the end screen (js/ui/leaderboard-panel.js) */
+.board-slot { width: min(520px, 92%); }
+.board-slot:empty { display: none; }
+.board-panel { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.board-panel h3 { margin: 0; font-size: 14px; color: var(--torch); letter-spacing: 1px; text-transform: uppercase; }
+.board-form { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.board-input {
+  flex: 1 1 140px; max-width: 220px; min-height: 40px; box-sizing: border-box; padding: 0 10px; font: inherit; font-size: 15px;
+  text-transform: uppercase; color: var(--ink); background: #141218; border: 1px solid var(--etch-dim); border-radius: 3px;
+  box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.8); user-select: text; -webkit-user-select: text;
+}
+.board-input:disabled { opacity: 0.6; }
+.board-status { margin: 0; min-height: 1.2em; font-size: 13px; color: var(--ink); }
+.board-status.bad { color: #ff6b5a; }
+.board-note { margin: 0; font-size: 13px; color: var(--dim); }
+.board-list {
+  max-height: 40vh; overflow-y: auto; background: #0f0d13; border: 1px solid var(--etch-dim); border-radius: 3px;
+  box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.8); padding: 6px 8px;
+}
+.board-rows { list-style: none; margin: 0; padding: 0; font-size: 13px; text-align: left; }
+.board-rows li { display: grid; grid-template-columns: 3.2em 1fr auto auto; gap: 10px; padding: 3px 4px; border-radius: 2px; }
+.board-rows li:nth-child(odd) { background: rgba(255, 255, 255, 0.03); }
+.board-rows li.me { background: rgba(240, 160, 64, 0.22); color: var(--torch); }
+.board-rank, .board-result { color: var(--dim); }
+.board-rows li.me .board-rank, .board-rows li.me .board-result { color: inherit; }
+.board-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-gold { text-align: right; min-width: 5.5em; }

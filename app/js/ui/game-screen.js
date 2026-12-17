@@ -1,15 +1,15 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.21';
-import { format } from '../util/format.js?v=0.19.21';
-import { copyText } from '../util/copy.js?v=0.19.21';
-import { getCell, key } from '../game/grid.js?v=0.19.21';
-import { itemName } from '../game/items.js?v=0.19.21';
-import { monsterAt } from '../game/creatures.js?v=0.19.21';
-import { gasLevel } from '../game/gas.js?v=0.19.21';
-import { fullName } from '../game/promotion.js?v=0.19.21';
-import { offGuard, sneakPreview } from '../game/stealth.js?v=0.19.21';
-import { chestType } from '../game/treasure.js?v=0.19.21';
+import { EventBus } from '../core/event-bus.js?v=0.19.22';
+import { format } from '../util/format.js?v=0.19.22';
+import { copyText } from '../util/copy.js?v=0.19.22';
+import { getCell, key } from '../game/grid.js?v=0.19.22';
+import { itemName } from '../game/items.js?v=0.19.22';
+import { monsterAt } from '../game/creatures.js?v=0.19.22';
+import { gasLevel } from '../game/gas.js?v=0.19.22';
+import { fullName } from '../game/promotion.js?v=0.19.22';
+import { offGuard, sneakPreview } from '../game/stealth.js?v=0.19.22';
+import { chestType } from '../game/treasure.js?v=0.19.22';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -247,7 +247,7 @@ export function buildGameScreen(root, data) {
     return box;
   }
 
-  function endScreen(title, detail, share, againLabel, won) {
+  function endScreen(title, detail, share, againLabel, won, run) {
     const again = el('button', null, againLabel);
     again.addEventListener('click', () => EventBus.emit('run:restart'));
     const menu = el('button', null, text.death.mainMenu);
@@ -256,18 +256,20 @@ export function buildGameScreen(root, data) {
     // Copy report: the run's seed, state and last log lines, for sending to Claude when something looks wrong.
     const report = el('button', 'report-button', text.report.copy);
     report.addEventListener('click', () => EventBus.emit('report:request', (r) => { if (copyText(r)) report.textContent = text.report.copied; }));
-    death.replaceChildren(heading, el('p', null, detail), shareBlock(share), again, menu, report);
+    const board = el('div', 'board-slot'); // filled by leaderboard-panel.js
+    death.replaceChildren(heading, el('p', null, detail), shareBlock(share), board, again, menu, report);
     death.classList.remove('hidden');
+    if (run) EventBus.emit('leaderboard:show', { slot: board, run });
   }
 
-  EventBus.on('player:died', ({ floor, killer, share }) => {
+  EventBus.on('player:died', ({ floor, killer, share, run }) => {
     EventBus.emit('sfx', { name: 'death' });
-    endScreen(text.death.title, format(text.death.detail, { floor, killer }), share, text.death.restart, false);
+    endScreen(text.death.title, format(text.death.detail, { floor, killer }), share, text.death.restart, false, run);
   });
 
-  EventBus.on('player:won', ({ floor, boss, gold, share }) => {
+  EventBus.on('player:won', ({ floor, boss, gold, share, run }) => {
     const detail = `${format(text.victory.detail, { boss, floor })} ${format(text.victory.gold, { gold })}`;
-    endScreen(text.victory.title, detail, share, text.victory.again, true);
+    endScreen(text.victory.title, detail, share, text.victory.again, true, run);
   });
 
   return { canvas, mapWrap };

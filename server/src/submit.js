@@ -84,7 +84,9 @@ export async function submitScore(request, env) {
     .bind(device, since).first('n');
   if (recent >= rules.rateLimit.count) return { status: 429, body: { ok: false, error: 'too-many' } };
 
-  const replayHash = await sha256(row.replay);
+  // Same run from the same device = a resend. Two players whose runs happen to match (short daily
+  // runs on the same seed can) both get on the board.
+  const replayHash = await sha256(`${device}:${row.replay}`);
   const inserted = await env.DB.prepare(
     `INSERT INTO scores (dungeon, preset, day, name, won, floor, gold, game_version, save_version, replay, replay_hash, device, created_at)
      VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)

@@ -30,7 +30,7 @@ The daily seed is `hashString(dungeonId + ':' + UTC date)` (`app/js/core/rng.js`
 - The seed must be today's or yesterday's daily seed for that dungeon.
 - The floor must be between 1 and the run length's floor count. A win must be on the last floor. Gold must be 0 or more.
 - The name is cleaned the way the arcade does it: up to 12 characters, letters, numbers and ` !?._-`, upper case. The server then checks it against the blocked list.
-- The same replay code cannot be sent twice.
+- The same run cannot be sent twice from the same device. Two players whose runs happen to match (it can happen on short daily runs) can both be on the board.
 - A device can send at most 10 scores per 5 minutes. The server identifies a device by a salted hash of its IP address and never stores the IP itself.
 - Floor, gold and the win are what the game reports. They are only checked against limits until full replay checking arrives.
 

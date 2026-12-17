@@ -11,7 +11,7 @@ CREATE TABLE scores (
     game_version  TEXT    NOT NULL,           -- from the replay code (e.g. 0.19.21)
     save_version  INTEGER,                    -- config.save.version as the game reported it
     replay        TEXT    NOT NULL,           -- kept for full replay checking later
-    replay_hash   TEXT    NOT NULL UNIQUE,    -- the same run can't be sent twice
+    replay_hash   TEXT    NOT NULL UNIQUE,    -- hash of device + replay: the same device can't send a run twice
     device        TEXT    NOT NULL,           -- salted hash of the IP, for rate limits; never the IP itself
     created_at    TEXT    NOT NULL            -- ISO time, UTC
 );
