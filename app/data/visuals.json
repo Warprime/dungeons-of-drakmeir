@@ -530,6 +530,11 @@
     "enemyHitMs": 220,
     "enemyDotSize": 0.24,
     "web": "#f0f0f0",
+    "squares": {
+      "_note": "Sprites mode, render/fx-squares.js: frozen, electrified and steaming squares (pictures: sprites.json fxSquares). fps: how often sparks change and steam moves (the screen redraws at this pace while one is in sight). steam: pale puffs rising (perSquare, rise squares, size squares, periodMs for one to rise). ASCII keeps the fills and the glyph. Claude's numbers (2026-12-16).",
+      "fps": 8,
+      "steam": { "perSquare": 3, "color": "#e8ecf0", "alpha": 0.4, "size": 0.24, "rise": 1.1, "periodMs": 1500 }
+    },
     "dotColors": { "fire": "#ff9a30", "cold": "#a8e0ff", "lightning": "#fff070", "death": "#b070f0", "flask": "#d0c8e0" },
     "_missilesNote": "render/fx-missiles.js. dotColors: the dot for a bolt or flask (ASCII, or no picture). popMs: how long a still burst plays (sprites.json fxHits); it grows from popFrom of its size over the first popGrow of that time. lightning (Sprites): a jagged bolt along the shot, a new shape every jumpMs, kinksPerSquare bends, jag: how far a bend strays (squares), a glow line under a core line (widths in squares), lingerMs after it lands, fading over fadeMs. arrowLine: an arrow in flight (Sprites; ASCII keeps the dot). Claude's numbers and colours (2026-12-16).",
     "popMs": 340,

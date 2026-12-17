@@ -1,18 +1,19 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.16';
-import { getSettings } from '../core/settings.js?v=0.19.16';
-import { getCell, key } from '../game/grid.js?v=0.19.16';
-import { createSprites } from './sprites.js?v=0.19.16';
-import { createWalls } from './walls.js?v=0.19.16';
-import { createWater } from './water.js?v=0.19.16';
-import { createMass } from './mass.js?v=0.19.16';
-import { createHeard } from './heard.js?v=0.19.16';
-import { createFxAnims } from './fx-anims.js?v=0.19.16';
-import { createFxFire } from './fx-fire.js?v=0.19.16';
-import { createFxMissiles } from './fx-missiles.js?v=0.19.16';
-import { createFxTraps } from './fx-traps.js?v=0.19.16';
+import { EventBus } from '../core/event-bus.js?v=0.19.17';
+import { getSettings } from '../core/settings.js?v=0.19.17';
+import { getCell, key } from '../game/grid.js?v=0.19.17';
+import { createSprites } from './sprites.js?v=0.19.17';
+import { createWalls } from './walls.js?v=0.19.17';
+import { createWater } from './water.js?v=0.19.17';
+import { createMass } from './mass.js?v=0.19.17';
+import { createHeard } from './heard.js?v=0.19.17';
+import { createFxAnims } from './fx-anims.js?v=0.19.17';
+import { createFxFire } from './fx-fire.js?v=0.19.17';
+import { createFxMissiles } from './fx-missiles.js?v=0.19.17';
+import { createFxTraps } from './fx-traps.js?v=0.19.17';
+import { createFxSquares } from './fx-squares.js?v=0.19.17';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -68,6 +69,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   const fxFire = createFxFire(spriteData, sprites, visuals.fx, realNow); // flames, embers and smoke (Sprites mode)
   const fxMissiles = createFxMissiles(spriteData, sprites, visuals.fx, now); // things in flight, bursts where they land
   const fxTraps = createFxTraps(spriteData, sprites, now); // traps going off
+  const fxSquares = createFxSquares(spriteData, sprites, visuals.fx.squares, realNow); // ice, sparks, steam
   const trapHits = new Map(); // who a trap just caught -> { dir, start }: its damage sprays blood
   let lastDrawn = -Infinity; // when the screen was last drawn (fire alone redraws at its own pace)
 
@@ -115,7 +117,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
 
   // Floating damage numbers and effect words (Settings: Damage numbers).
   const popups = []; // { x, y, text, kind, start, stack }
-  EventBus.on('run:starting', () => { popups.length = 0; bumps.clear(); waitingMoves.clear(); heard.clear(); fxAnims.clear(); fxFire.clear(); fxMissiles.clear(); fxTraps.clear(); trapHits.clear(); });
+  EventBus.on('run:starting', () => { popups.length = 0; bumps.clear(); waitingMoves.clear(); heard.clear(); fxAnims.clear(); fxFire.clear(); fxMissiles.clear(); fxTraps.clear(); trapHits.clear(); fxSquares.clear(); });
   // Which way the blow that hit (x, y) travelled: the attacker's lunge just now, else a shot that just
   // landed there; null if neither (the spray then goes any way).
   const floorKey = () => `${state.run.seed}:${state.run.floor}`;
@@ -186,11 +188,12 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     const g = state.grid; const found = [];
     for (let i = 0; i < g.cells.length; i++) if (smokers[g.cells[i]]) found.push({ id: g.cells[i], x: i % g.width, y: Math.floor(i / g.width) });
     fxFire.update(state, found);
+    fxSquares.update(state);
   }
 
   // Fire (flames, embers, smoke) keeps the screen drawing while in sight, at its own slower pace;
   // anything else that moves redraws every frame.
-  const fireInSight = () => spritesOn() && !!state && fxFire.active(isVisibleTile);
+  const fireInSight = () => spritesOn() && !!state && (fxFire.active(isVisibleTile) || fxSquares.active(isVisibleTile));
   function animating() { return busy() || fireInSight(); }
   function busy() {
     const t = now();
@@ -425,17 +428,17 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   }
 
   // Tile states (burning, frozen, electrified, steam) drawn over terrain.
-  function drawStates(x, y, px, py, visible) {
+  function drawStates(x, y, px, py, visible, light = 1) {
     const s = state.env.get(key(x, y));
     if (!s || !visible) return;
     const looks = visuals.states;
-    if (s.frozen) {
+    if (s.frozen && !(spritesOn() && fxSquares.drawFrozen(ctx, x, y, px, py, tile, light))) { // Sprites: an ice sheet (fx-squares.js)
       ctx.globalAlpha = looks.frozen.alpha;
       ctx.fillStyle = looks.frozen.fill;
       ctx.fillRect(px, py, tile, tile);
       ctx.globalAlpha = 1;
     }
-    if (s.steam) {
+    if (s.steam && !spritesOn()) { // Sprites: puffs rising (fx-squares.js)
       ctx.globalAlpha = looks.steam.alpha;
       ctx.fillStyle = looks.steam.fill;
       ctx.fillRect(px, py, tile, tile);
@@ -458,7 +461,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       ctx.globalAlpha = 1;
       drawGlyph(looks.embers.glyph, looks.embers.color, px, py);
     }
-    if (s.electrified) drawGlyph(looks.electrified.glyph, looks.electrified.color, px, py);
+    if (s.electrified && !spritesOn()) drawGlyph(looks.electrified.glyph, looks.electrified.color, px, py); // Sprites: sparks (fx-squares.js)
     if (s.gas) drawGas(s.gas, px, py);
   }
 
@@ -565,7 +568,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     each((x, y, px, py, s) => {
       if (s.visible && !s.grey) tintTile(x, y, px, py, s.light);
       drawTrap(x, y, px, py, s.visible, s.light, s.grey);
-      drawStates(x, y, px, py, s.visible);
+      drawStates(x, y, px, py, s.visible, s.light);
     });
   }
 
@@ -1071,12 +1074,14 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     ctx.textBaseline = 'middle';
     drawMapLayer();
     if (spritesOn()) fxFire.drawFlames(ctx, camera, tile, isVisibleTile, fireAlpha);
+    if (spritesOn()) fxSquares.drawSparks(ctx, camera, tile, isVisibleTile);
     drawPreview();
     drawTargeting();
     drawAim();
     drawInspect();
     drawActors();
     if (spritesOn()) fxFire.drawRising(ctx, camera, tile, isVisibleTile);
+    if (spritesOn()) fxSquares.drawSteam(ctx, camera, tile, isVisibleTile);
     if (spritesOn()) fxTraps.draw({ ctx, camera, tile, visible: isVisibleTile });
     fxAnims.draw(ctx, camera, tile, isVisibleTile);
     heard.draw(ctx, camera, tile, isVisibleTile);

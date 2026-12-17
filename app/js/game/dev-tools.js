@@ -3,19 +3,19 @@
 // calls these, so players never see them. They change the run freely (a run touched by them
 // can't be replayed from its commands).
 
-import { EventBus } from '../core/event-bus.js?v=0.19.16';
-import { createRng, hashString } from '../core/rng.js?v=0.19.16';
-import { getCell, key } from './grid.js?v=0.19.16';
-import { makeMonster } from './floor-monsters.js?v=0.19.16';
-import { promote } from './promotion.js?v=0.19.16';
-import { pickBoss } from './boss-plan.js?v=0.19.16';
-import { newItem } from './items.js?v=0.19.16';
-import { slotsFor } from './equipment.js?v=0.19.16';
-import { equipItem } from './player-actions.js?v=0.19.16';
-import { xpToReach, maxHpFor } from './progression.js?v=0.19.16';
-import { knowsTraps } from './traps.js?v=0.19.16';
-import { monsterAt } from './creatures.js?v=0.19.16';
-import { disguiseAsChest } from './treasure.js?v=0.19.16';
+import { EventBus } from '../core/event-bus.js?v=0.19.17';
+import { createRng, hashString } from '../core/rng.js?v=0.19.17';
+import { getCell, key } from './grid.js?v=0.19.17';
+import { makeMonster } from './floor-monsters.js?v=0.19.17';
+import { promote } from './promotion.js?v=0.19.17';
+import { pickBoss } from './boss-plan.js?v=0.19.17';
+import { newItem } from './items.js?v=0.19.17';
+import { slotsFor } from './equipment.js?v=0.19.17';
+import { equipItem } from './player-actions.js?v=0.19.17';
+import { xpToReach, maxHpFor } from './progression.js?v=0.19.17';
+import { knowsTraps } from './traps.js?v=0.19.17';
+import { monsterAt } from './creatures.js?v=0.19.17';
+import { disguiseAsChest } from './treasure.js?v=0.19.17';
 
 // g: { data, baseDungeon, catalog, factory, eqConfig, promoCtx, getState, enterFloor, refreshStats,
 //      updateVisibility, monsterDef, fillQuiver, ctx }
@@ -136,6 +136,20 @@ export function createDevTools(g) {
           if (!walkable(state, xx, yy)) continue;
           const s = state.env.get(key(xx, yy)) ?? {};
           if (opts.embers) { delete s.burning; s.embers = turns; } else s.burning = { turnsLeft: turns, total: turns, glow: 3, age: 1, intensity: opts.intensity ?? 1 };
+          state.env.set(key(xx, yy), s);
+        }
+      }
+      changed();
+    },
+    // Sets the squares within radius of (x, y) frozen, electrified or steaming (what: 'frozen' |
+    // 'electrified' | 'steam'), for the effects tester. turns: how long sparks and steam last.
+    setSquares(x, y, radius, what, turns = 4) {
+      const state = g.getState();
+      for (let yy = y - radius; yy <= y + radius; yy++) {
+        for (let xx = x - radius; xx <= x + radius; xx++) {
+          if (getCell(state.grid, xx, yy) === null) continue;
+          const s = state.env.get(key(xx, yy)) ?? {};
+          s[what] = what === 'frozen' ? true : turns;
           state.env.set(key(xx, yy), s);
         }
       }

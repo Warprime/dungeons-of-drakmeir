@@ -112,10 +112,10 @@ def game_names():
     names["terrain"] |= {k for k in sd.get("decor", {}) if not k.startswith("_")}
     # Extra pictures of one creature, each keeping one (actorVariants: ooze-cell.2, ooze-cell.3).
     names["actors"] |= {v for k, vs in sd.get("actorVariants", {}).items() if isinstance(vs, list) for v in vs}
-    for group in ("fxLooks", "heldLooks", "fxHits", "fxAreas", "fxTraps"):
+    for group in ("fxLooks", "heldLooks", "fxHits", "fxAreas", "fxTraps", "fxSquares"):
         for v in sd.get(group, {}).values():
             for part in (v if isinstance(v, list) else [v]):  # fxTraps: a list of parts per trap
-                if isinstance(part, dict): names["items"] |= {part.get("look"), *part.get("otherLooks", [])} - {None}
+                if isinstance(part, dict): names["items"] |= {part.get("look"), *part.get("otherLooks", []), *part.get("looks", [])} - {None}
     for f in ("weapons.json", "armor.json", "consumables.json", "jewelry.json", "light-sources.json"):
         d = load_json(f)
         entries = d if isinstance(d, list) else [v for v in d.values() if isinstance(v, dict)] + [e for v in d.values() if isinstance(v, list) for e in v]
