@@ -535,6 +535,14 @@
       "frameMs": 22,
       "size": 1.5,
       "lift": 0.2,
+      "stain": {
+        "_note": "What the spray leaves on the floor (Eric 2026-12-16: fading stains; numbers Claude's): frame of the strip used (its scattered drops, laid at the spray's angle), turns until it has faded away, alpha when fresh, darken (0-1: dried blood is darker than the spray), max stains on a floor (the oldest go first). A look with noStain: true leaves none.",
+        "frame": 12,
+        "turns": 40,
+        "alpha": 0.9,
+        "darken": 0.3,
+        "max": 60
+      },
       "looks": {
         "flesh": {},
         "ooze": { "color": "#7ad848", "blend": "color", "amount": 1 },
@@ -612,7 +620,7 @@
     "web": {
       "style": "web",
       "color": "#f2f2f2",
-      "alpha": 0.85,
+      "alpha": 0.9,
       "lineWidth": 0.03
     },
     "default": {
@@ -641,7 +649,7 @@
   "corpse": {
     "_note": "A body is the creature's own letter lying on its side, in bone grey.",
     "color": "#9a8e80",
-    "alpha": 0.85,
+    "alpha": 0.9,
     "memoryAlpha": 0.3,
     "spriteBrightness": 0.45,
     "spriteScale": 1,
@@ -670,6 +678,8 @@
   },
   "awareness": {
     "size": 0.34,
+    "gap": 0.04,
+    "_placeNote": "Sprites mode: centred just above the top of the creature's picture (sprites.json actors[id].head, measured by the packer), gap squares above it (Eric 2026-12-16: the marks covered faces). ASCII: the square's top-right corner.",
     "asleep": {
       "text": "z",
       "color": "#c8d4ff"

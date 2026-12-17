@@ -168,6 +168,12 @@ def feet_line(cell_im):
     box = cell_im.getchannel("A").point(lambda a: 255 if a >= FEET_ALPHA else 0).getbbox()
     return round(box[3] / cell_im.size[1], 3) if box else 1
 
+def head_line(cell_im):
+    """Where a creature's head is: the top of its visible pixels, as a fraction of the cell's height
+    (0 = the top edge). The game puts its awareness mark (z ? ! !!!) just above it."""
+    box = cell_im.getchannel("A").point(lambda a: 255 if a >= FEET_ALPHA else 0).getbbox()
+    return round(box[1] / cell_im.size[1], 3) if box else 0
+
 def body_mid(cell_im):
     """Where a creature's body is across its cell: the middle column of its visible pixels (half of
     them lie to each side), as a fraction of the cell's width. The game centres this on the tile, so
@@ -254,7 +260,7 @@ def main():
             images[group].setdefault(base, []).append((var, folder, f))
 
     sheets, maps, used_images = {}, {"actors": {}, "terrain": {}, "items": {}}, set()
-    feet, mids = {}, {}  # actor cell index -> feet line, body middle
+    feet, mids, heads = {}, {}, {}  # actor cell index -> feet line, body middle, top of the head
     for group, by_base in images.items():
         cells = []
         for game in sorted(known[group] | {g for g in assign if any(assign[g] in images[x] for x in images) and g in known[group]}):
@@ -274,7 +280,7 @@ def main():
                 if not check(folder, f[:-4], im, CELLS[group]): continue
                 refs.append(len(cells))
                 cells.append(to_cell(im, CELLS[group]))
-                if group == "actors": feet[refs[-1]], mids[refs[-1]] = feet_line(cells[-1]), body_mid(cells[-1])
+                if group == "actors": feet[refs[-1]], mids[refs[-1]], heads[refs[-1]] = feet_line(cells[-1]), body_mid(cells[-1]), head_line(cells[-1])
             used_images.add((group, image))
             if refs: maps[group][game] = refs
         for base in by_base:
@@ -330,7 +336,7 @@ def main():
         for p in water[1]["pictures"]:
             if p not in used: warnings.append(f"{WATER}/{p}.png: no water.stops entry uses it")
     ref = lambda group, i: {"sheet": group, "col": i % COLS, "row": i // COLS}
-    data["actors"] = {g: {**ref("actors", r[0]), "feet": feet[r[0]], "mid": mids[r[0]]} for g, r in maps["actors"].items()}
+    data["actors"] = {g: {**ref("actors", r[0]), "feet": feet[r[0]], "mid": mids[r[0]], "head": heads[r[0]]} for g, r in maps["actors"].items()}
     data["terrain"] = {g: [ref("terrain", i) for i in r] for g, r in maps["terrain"].items()}
     data["items"] = {g: ref("items", r[0]) for g, r in maps["items"].items()}
     data["_note"] = "Built by tools/pack_sprites.py from art/sprites (one image per thing). Don't edit sheets/actors/terrain/items by hand; rename images or use art/sprites/assign.txt. actors[id].feet: where the creature's feet end, as a fraction of its cell's height (measured from the image), stood on actorLook.feetAt; actors[id].mid: the middle of its body across the cell (half its pixels each side), centred on the tile."

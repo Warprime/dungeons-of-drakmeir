@@ -1,15 +1,15 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.13';
-import { getSettings } from '../core/settings.js?v=0.19.13';
-import { getCell, key } from '../game/grid.js?v=0.19.13';
-import { createSprites } from './sprites.js?v=0.19.13';
-import { createWalls } from './walls.js?v=0.19.13';
-import { createWater } from './water.js?v=0.19.13';
-import { createMass } from './mass.js?v=0.19.13';
-import { createHeard } from './heard.js?v=0.19.13';
-import { createFxAnims } from './fx-anims.js?v=0.19.13';
+import { EventBus } from '../core/event-bus.js?v=0.19.14';
+import { getSettings } from '../core/settings.js?v=0.19.14';
+import { getCell, key } from '../game/grid.js?v=0.19.14';
+import { createSprites } from './sprites.js?v=0.19.14';
+import { createWalls } from './walls.js?v=0.19.14';
+import { createWater } from './water.js?v=0.19.14';
+import { createMass } from './mass.js?v=0.19.14';
+import { createHeard } from './heard.js?v=0.19.14';
+import { createFxAnims } from './fx-anims.js?v=0.19.14';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -97,6 +97,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   EventBus.on('run:starting', () => { popups.length = 0; bumps.clear(); waitingMoves.clear(); heard.clear(); fxAnims.clear(); });
   // Which way the blow that hit (x, y) travelled: the attacker's lunge just now, else a shot that just
   // landed there; null if neither (the spray then goes any way).
+  const floorKey = () => `${state.run.seed}:${state.run.floor}`;
   function blowDir(x, y) {
     const t = now();
     let best = null;
@@ -114,7 +115,12 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     // Blood comes with the damage number, timed to the same beat (shown even with numbers turned off),
     // only for a blow (a lunge or a shot landing): burning, poison and bleeding ticks don't spray.
     const dir = p.kind === 'damage' && p.blood && spritesOn() ? blowDir(p.x, p.y) : null;
-    if (dir) { fxAnims.blood(p.x, p.y, p.blood, dir); if (!frame) loop(); }
+    if (dir) {
+      const stainAt = fxAnims.blood(p.x, p.y, p.blood, dir, state.run.turn, floorKey());
+      // The stain is drawn with the map: redraw it once the spray has landed.
+      if (stainAt != null) setTimeout(() => { invalidateMap(); if (!frame) loop(); }, Math.max(0, stainAt - performance.now()) + 5);
+      if (!frame) loop();
+    }
     if (getSettings()?.popups === false) return;
     const stack = popups.filter((q) => q.x === p.x && q.y === p.y && now() - q.start < visuals.popups.ms / 2).length;
     popups.push({ ...p, start: now(), stack });
@@ -575,6 +581,13 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     };
     if (waterOn()) water.update(grid, getCell);
     each((x, y, px, py, s) => { drawTerrain(getCell(grid, x, y), px, py, s.visible, s.light, x, y, s.grey); drawTrapSprite(x, y, px, py, s.visible, s.light, s.grey); });
+    // Blood stains (fx-anims.js): on the floor, under wall rims and creatures; remembered squares dim.
+    if (spritesOn()) {
+      fxAnims.drawStains(ctx, camera.originX, camera.originY, tile, state.run.turn, floorKey(), (x, y) => {
+        const s = seen(x, y);
+        return s && 1 - sprites.memoryDarkness * (s.visible ? 1 - s.light : 1);
+      });
+    }
     if (wallsOn()) {
       // Same darkening as terrain sprites: remembered squares dark, lit squares toward full.
       const shadeAt = (x, y) => {
@@ -674,7 +687,9 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     return faceX !== (spriteData.actorFit?.[spriteId]?.facesLeft ? -1 : 1);
   }
 
+  let lastHead = null; // { x, y } on screen: the top of the last creature picture drawLit drew, else null
   function drawLit(look, x, y, minBrightness = visuals.light.actorMinBrightness, dx = x, dy = y, spriteId = null, tier = null, span = 1, flip = false) {
+    lastHead = null;
     const cell = lightAt(x, y);
     const lit = Math.max(minBrightness, cell?.brightness ?? 0, darkSightAt(x, y));
     const darkSeen = state.darkSeen?.has(key(x, y)); // seen only through Dark Vision: grey
@@ -717,6 +732,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       const washAmount = darkSeen ? 1 : look.greyed ? visuals.risenSpriteTint ?? 0.6 : cell ? visuals.light.actorTintStrength * 0.5 : 0;
       const blend = darkSeen ? 'saturation' : look.greyed ? 'source-over' : visuals.light.spriteTintBlend;
       if (flip) { ctx.save(); ctx.translate(midX * 2, 0); ctx.scale(-1, 1); } // mirrored about its middle
+      // Where its head is drawn, for the awareness mark above it (actors[id].head, measured by the packer).
+      lastHead = { x: midX, y: feetY - size * ((ref.feet ?? 1) - (ref.head ?? 0)) };
       sprites.drawShaded(ctx, spr, midX - size * (ref.mid ?? 0.5), feetY - size * (ref.feet ?? 1), size, size,
         darkSeen ? darkSightAt(x, y) + 0.2 : lit, wash, washAmount, dpr, blend);
       if (flip) ctx.restore();
@@ -935,7 +952,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       if (visuals.actors[m.type]?.overlay) { drawOverlay(visuals.actors[m.type], m.x, m.y, dx, dy); continue; }
       const spriteId = sprites.variantFor(sprites.lookFor(m.type, m.promo, m.risen, m.mimicLook), m.id);
       if (size > 1) {
-        if (!(spritesOn() && sprites.actor(spriteId))) { drawBig(visuals.actors[m.type], m, dx, dy, size); drawAwareness(m, dx, dy); continue; }
+        if (!(spritesOn() && sprites.actor(spriteId))) { lastHead = null; drawBig(visuals.actors[m.type], m, dx, dy, size); drawAwareness(m, dx, dy); continue; }
         // A sprite over the whole footprint, lit by its brightest square.
         let lx = m.x; let ly = m.y;
         for (let oy = 0; oy < size; oy++) for (let ox = 0; ox < size; ox++) {
@@ -986,18 +1003,33 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   }
 
   // Over its head: what your sneak hit would do if you struck it now (next to you, off guard), else a groggy creature's mark, 'z' asleep, '!!!' spotted, '!' alerted, '?' unaware. Looks: visuals.awareness.
+  // In Sprites mode the mark sits centred just above the creature's head (its picture stands taller
+  // than its square, so the square's corner is its face); in ASCII, in the square's top-right corner.
   function drawAwareness(m, dx, dy) {
     const look = visuals.awareness;
     const size = m.size ?? 1;
     const p = state.player;
     const near = p.x >= m.x - 1 && p.x <= m.x + size && p.y >= m.y - 1 && p.y <= m.y + size;
     const sneak = near ? sneakOn(state, m) : 0;
-    if (sneak) drawMark(look.sneak.text.replace('{damage}', sneak), dx + size - 1, dy, look.sneak.color, look.size);
-    else if (m.groggy?.mark) drawMark(m.groggy.mark, dx + size - 1, dy);
-    else if (m.asleep) drawMark(look.asleep.text, dx + size - 1, dy, look.asleep.color, look.size);
-    else if (m.aware) drawMark(look.spotted.text, dx + size - 1, dy, look.spotted.color, look.size);
-    else if (m.alerted > 0) drawMark(look.alerted.text, dx + size - 1, dy, look.alerted.color, look.size);
-    else drawMark(look.unaware.text, dx + size - 1, dy, look.unaware.color, look.size);
+    const head = lastHead;
+    const mark = (text, color, sz) => (head ? drawMarkAt(text, head.x, head.y - tile * (look.gap ?? 0), color, sz) : drawMark(text, dx + size - 1, dy, color, sz));
+    if (sneak) mark(look.sneak.text.replace('{damage}', sneak), look.sneak.color, look.size);
+    else if (m.groggy?.mark) mark(m.groggy.mark, visuals.groggy.color, visuals.groggy.size);
+    else if (m.asleep) mark(look.asleep.text, look.asleep.color, look.size);
+    else if (m.aware) mark(look.spotted.text, look.spotted.color, look.size);
+    else if (m.alerted > 0) mark(look.alerted.text, look.alerted.color, look.size);
+    else mark(look.unaware.text, look.unaware.color, look.size);
+  }
+
+  // A mark centred on (cx, y), its bottom at y (over a creature picture's head).
+  function drawMarkAt(text, cx, y, color, size) {
+    ctx.save();
+    ctx.font = fontAt(tile * size);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = color;
+    ctx.fillText(text, cx, y);
+    ctx.restore();
   }
 
   function drawPlayer() {

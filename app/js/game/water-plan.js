@@ -4,7 +4,7 @@
 // Each run rolls a water style (dungeon.water.styles): dry, pools only, small streams, or flooded.
 // Settings: dungeon.water (docs/balance.md §15). Floors use it in floor-water.js.
 
-import { createRng, hashString } from '../core/rng.js?v=0.19.13';
+import { createRng, hashString } from '../core/rng.js?v=0.19.14';
 
 // The water settings for one style: the style's own values replace the shared ones.
 export function styleConfig(water, styleId) {
