@@ -25,6 +25,17 @@ RULES = [
     (r"href\s*=\s*[\"'][^\"'#]*\.html", "links to other HTML pages are blocked"),
 ]
 
+# Game logic (js/game, js/core) must give the same result in every browser, or daily dungeons
+# differ between players and the server's replay check fails (docs/replay-check-plan.md).
+LOGIC_DIRS = ("js/game/", "js/core/")
+LOGIC_RULES = [
+    (r"Math\.(sin|cos|tan|atan2?|asin|acos|exp|expm1|log|log2|log10|log1p|pow|hypot|cbrt|sinh|cosh|tanh)\b",
+     "game logic must use js/core/exact-math.js (browsers differ in the last digit)"),
+    (r"\*\*", "game logic must use pow() from js/core/exact-math.js, not **"),
+    (r"localeCompare|toLocale|\bIntl\.", "game logic must not depend on the player's language (replays must match everywhere)"),
+]
+LOGIC_SKIP = {"js/core/exact-math.js"}
+
 SKIP_SUFFIXES = {".png", ".jpg", ".webp", ".ogg", ".mp3", ".wav"}
 
 
@@ -36,7 +47,9 @@ def main():
         for lineno, line in enumerate(path.read_text(errors="ignore").splitlines(), 1):
             if line.strip().startswith(("//", "/*", "*")):
                 continue  # comments may mention forbidden APIs
-            for pattern, why in RULES:
+            rel = path.relative_to(APP).as_posix()
+            logic = rel.startswith(LOGIC_DIRS) and rel.endswith(".js") and rel not in LOGIC_SKIP
+            for pattern, why in RULES + (LOGIC_RULES if logic else []):
                 if re.search(pattern, line):
                     hits += 1
                     print(f"{path.relative_to(APP.parent)}:{lineno}: {why}\n    {line.strip()}")

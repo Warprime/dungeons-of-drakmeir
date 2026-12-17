@@ -1,5 +1,6 @@
 // Field of view and line of sight, using rot.js precise shadowcasting.
 
+import { hypot } from '../core/exact-math.js?v=0.19.29';
 import PreciseShadowcasting from '../../vendor/rot/fov/precise-shadowcasting.js?v=0.19.29';
 import { key, getCell } from './grid.js?v=0.19.29';
 
@@ -22,7 +23,7 @@ export function createVision(grid, terrain, env) {
       // rot.js computes square rings; trim to a circle so light looks round.
       const limit = radius + 0.5;
       fov.compute(x, y, radius, (vx, vy) => {
-        const d = Math.hypot(vx - x, vy - y);
+        const d = hypot(vx - x, vy - y);
         if (d <= limit) seen.set(key(vx, vy), d);
       });
       return seen;
@@ -33,7 +34,7 @@ export function createVision(grid, terrain, env) {
     // at the target's ring. Monsters ask this about every creature every turn.
     canSee(fromX, fromY, toX, toY, radius) {
       if (fromX === toX && fromY === toY) return true;
-      if (radius <= 0 || Math.hypot(toX - fromX, toY - fromY) > radius + 0.5) return false;
+      if (radius <= 0 || hypot(toX - fromX, toY - fromY) > radius + 0.5) return false;
       const ring = Math.max(Math.abs(toX - fromX), Math.abs(toY - fromY));
       let seen = false;
       fov.compute(fromX, fromY, ring, (vx, vy) => { if (vx === toX && vy === toY) seen = true; });

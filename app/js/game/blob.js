@@ -5,6 +5,7 @@
 // straight-line neighbours, so a one-square channel cuts) shrivel; when the core dies, they all do.
 // Loot the Blob swallowed lies under its cells. Settings: bosses.json blob (lair.blob, bossBase.blob).
 
+import { hypot } from '../core/exact-math.js?v=0.19.29';
 import { getCell, key, chebyshev } from './grid.js?v=0.19.29';
 import { makeMonster } from './floor-monsters.js?v=0.19.29';
 import { lootTable } from './loot.js?v=0.19.29';
@@ -69,7 +70,7 @@ export function growBlob(state, core, growth, ctx) {
       if (r && (x < r.x0 - reach || x > r.x1 + reach || y < r.y0 - reach || y > r.y1 + reach)) continue;
       if (!ctx.canGrow(x, y)) continue;
       if (chebyshev(x, y, player.x, player.y) < (growth.keepOff ?? 0)) continue; // it reaches toward you, not round you
-      const d = chebyshev(x, y, player.x, player.y) + Math.hypot(x - player.x, y - player.y) / 100;
+      const d = chebyshev(x, y, player.x, player.y) + hypot(x - player.x, y - player.y) / 100;
       if (!best || d < best.d || (d === best.d && (y < best.y || (y === best.y && x < best.x)))) best = { x, y, d };
     }
   }

@@ -4,6 +4,7 @@
 // Settings: dungeon.water (see docs/balance.md §15). The run-wide plan: water-plan.js.
 // Deterministic: everything comes from the rng passed in.
 
+import { hypot, sin, cos } from '../core/exact-math.js?v=0.19.29';
 import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.29';
 
 const DIRS_4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -19,7 +20,7 @@ export function makeElevation(width, height, rng, s) {
   const lh = Math.ceil(height / cell) + 2;
   const lattice = Array.from({ length: lw * lh }, () => rng.next());
   const angle = rng.next() * Math.PI * 2;
-  const [tx, ty] = [Math.cos(angle), Math.sin(angle)];
+  const [tx, ty] = [cos(angle), sin(angle)];
   const smooth = (t) => t * t * (3 - 2 * t);
   const out = new Float32Array(width * height);
   let lo = Infinity;
@@ -166,7 +167,7 @@ function edgePoint(grid, elev, rng, highest, avoid = null) {
   const pts = [];
   for (let x = 1; x < grid.width - 1; x++) pts.push([x, 1], [x, grid.height - 2]);
   for (let y = 2; y < grid.height - 2; y++) pts.push([1, y], [grid.width - 2, y]);
-  const far = avoid ? pts.filter(([x, y]) => Math.hypot(x - avoid[0], y - avoid[1]) > (grid.width + grid.height) / 3) : pts;
+  const far = avoid ? pts.filter(([x, y]) => hypot(x - avoid[0], y - avoid[1]) > (grid.width + grid.height) / 3) : pts;
   const ranked = (far.length ? far : pts).sort((a, b) => elev[a[1] * grid.width + a[0]] - elev[b[1] * grid.width + b[0]]);
   if (highest) ranked.reverse();
   return rng.pick(ranked.slice(0, 6));
@@ -188,7 +189,7 @@ function lowestGround(grid, elev, reserved) {
 function hollow(grid, x, y, radius) {
   for (let dy = -radius; dy <= radius; dy++) {
     for (let dx = -radius; dx <= radius; dx++) {
-      if (Math.hypot(dx, dy) <= radius + 0.5 && inside(grid, x + dx, y + dy) && getCell(grid, x + dx, y + dy) === 'wall') setCell(grid, x + dx, y + dy, 'floor');
+      if (hypot(dx, dy) <= radius + 0.5 && inside(grid, x + dx, y + dy) && getCell(grid, x + dx, y + dy) === 'wall') setCell(grid, x + dx, y + dy, 'floor');
     }
   }
 }
@@ -358,7 +359,7 @@ function placeBridges(grid, terrain, depths, rng, c, start) {
     const s = best.shift();
     if (!s) break;
     const mid = (p) => [p.x + p.dx * (p.length + 1) / 2, p.y + p.dy * (p.length + 1) / 2];
-    if (placed.some((p) => Math.hypot(mid(p)[0] - mid(s)[0], mid(p)[1] - mid(s)[1]) < c.spacing)) continue;
+    if (placed.some((p) => hypot(mid(p)[0] - mid(s)[0], mid(p)[1] - mid(s)[1]) < c.spacing)) continue;
     const cells = Array.from({ length: s.length }, (_, k) => [s.x + s.dx * (k + 1), s.y + s.dy * (k + 1)]);
     const gone = new Set(cells.map(([x, y]) => key(x, y)));
     const after = reach(gone);

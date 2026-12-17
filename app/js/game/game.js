@@ -457,7 +457,9 @@ export function createGame(data, baseDungeon) {
     const order = config.inventory.sortOrder;
     const group = (it) => { const e = catalog.get(it.id); const g = e.look === 'scroll' ? 'scroll' : e.kind === 'consumable' ? 'potion' : e.kind; return order.indexOf(g) === -1 ? order.length : order.indexOf(g); };
     const name = (it) => itemName(catalog, it, state);
-    state.player.pack.sort((a, b) => group(a) - group(b) || name(a).localeCompare(name(b)));
+    // Not localeCompare: its order depends on the player's language, and replays must sort the same everywhere.
+    const byName = (x, y) => { const [p, q] = [x.toLowerCase(), y.toLowerCase()]; return p < q ? -1 : p > q ? 1 : x < y ? -1 : x > y ? 1 : 0; };
+    state.player.pack.sort((a, b) => group(a) - group(b) || byName(name(a), name(b)));
     state.run.commands.push({ t: 'sort' }); // replays redo it (pack order)
     EventBus.emit('state:changed', state);
   });

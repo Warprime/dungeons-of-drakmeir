@@ -3,6 +3,7 @@
 // calls these, so players never see them. They change the run freely (a run touched by them
 // can't be replayed from its commands).
 
+import { hypot } from '../core/exact-math.js?v=0.19.29';
 import { EventBus } from '../core/event-bus.js?v=0.19.29';
 import { createRng, hashString } from '../core/rng.js?v=0.19.29';
 import { getCell, key } from './grid.js?v=0.19.29';
@@ -198,7 +199,7 @@ export function createDevTools(g) {
         for (let x = L.x0 - 4; x <= L.x1 + 4; x++) {
           if (x >= L.x0 - 1 && x <= L.x1 + 1 && y >= L.y0 - 1 && y <= L.y1 + 1) continue;
           if (!walkable(state, x, y) || monsterAt(state, x, y)) continue;
-          const d = Math.hypot(x - cx, y - cy); // straight-line: the middle of a side beats a corner
+          const d = hypot(x - cx, y - cy); // straight-line: the middle of a side beats a corner
           if (!best || d < best[2]) best = [x, y, d];
         }
       }

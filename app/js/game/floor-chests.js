@@ -3,6 +3,7 @@
 // how much is inside and how much better than the floor it is.
 // Settings: dungeon.chests, treasure.json chests; chest trap types: data/traps.json (origin "chest"). Deterministic.
 
+import { hypot } from '../core/exact-math.js?v=0.19.29';
 import { getCell, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.19.29';
 import { rollEnchant, rollCurse, lootTable } from './loot.js?v=0.19.29';
 import { rollGold, rollChest } from './treasure.js?v=0.19.29';
@@ -51,7 +52,7 @@ export function placeBossChest(data, rng, grid, lair) {
   for (let y = room.y0 + 1; y <= room.y1 - 1; y++) {
     for (let x = room.x0 + 1; x <= room.x1 - 1; x++) {
       if (getCell(grid, x, y) !== 'floor' || nearBoss(x, y)) continue;
-      const d = Math.hypot(x - mx, y - my) + rng.next() * 0.1;
+      const d = hypot(x - mx, y - my) + rng.next() * 0.1;
       if (!best || d > best.d) best = { x, y, d };
     }
   }

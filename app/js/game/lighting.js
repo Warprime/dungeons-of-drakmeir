@@ -4,6 +4,7 @@
 // (falloff: the source's own, else config.light.falloffExponent; higher drops off sooner).
 // tint: how strongly the source's colour shows (x visuals.light.tintStrength; default 1).
 
+import { atan2, pow } from '../core/exact-math.js?v=0.19.29';
 import { key, getCell } from './grid.js?v=0.19.29';
 
 function hexToRgb(hex) {
@@ -13,8 +14,8 @@ function hexToRgb(hex) {
 
 function inCone(sx, sy, tx, ty, facing, coneDegrees) {
   if (sx === tx && sy === ty) return true;
-  const angle = Math.atan2(ty - sy, tx - sx);
-  const facingAngle = Math.atan2(facing[1], facing[0]);
+  const angle = atan2(ty - sy, tx - sx);
+  const facingAngle = atan2(facing[1], facing[0]);
   let diff = Math.abs(angle - facingAngle);
   if (diff > Math.PI) diff = 2 * Math.PI - diff;
   return diff <= (coneDegrees / 2) * (Math.PI / 180);
@@ -85,7 +86,7 @@ export function computeLightMap(sources, vision, config) {
       const [tx, ty] = k.split(',').map(Number);
       if (def.shape === 'cone' && source.facing
           && !inCone(source.x, source.y, tx, ty, source.facing, def.coneDegrees)) continue;
-      const amount = (def.intensity ?? 1) * Math.max(0, 1 - d / (radius + 1)) ** falloff;
+      const amount = (def.intensity ?? 1) * pow(Math.max(0, 1 - d / (radius + 1)), falloff);
       if (amount <= 0) continue;
       const cell = lightMap.get(k) ?? { intensity: 0, rgb: [0, 0, 0], tint: 0, otherGlow: 0, names: new Set() };
       cell.names.add(def.name ?? def.id);

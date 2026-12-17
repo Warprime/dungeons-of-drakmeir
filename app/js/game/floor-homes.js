@@ -3,6 +3,7 @@
 // Uses its own forked RNG stream, so adding homes never changes the cave layout for a seed.
 // Each home's members share a side (behaviour.js): they defend each other, and flee home (monster-ai.js).
 
+import { atan2 } from '../core/exact-math.js?v=0.19.29';
 import { getCell, setCell, key, chebyshev, floodDistances, DIRS_8 } from './grid.js?v=0.19.29';
 import { makeMonster } from './floor-monsters.js?v=0.19.29';
 import { makeChest, addExtras } from './floor-chests.js?v=0.19.29';
@@ -23,7 +24,7 @@ function wallIn(data, rng, grid, b, cx, cy, isFree, take, start) {
   // Ring tiles in order around the camp, so the gaps can be spread out.
   const ring = [];
   for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) {
-    if (Math.max(Math.abs(dx), Math.abs(dy)) === d && isFree(cx + dx, cy + dy)) ring.push([cx + dx, cy + dy, Math.atan2(dy, dx)]);
+    if (Math.max(Math.abs(dx), Math.abs(dy)) === d && isFree(cx + dx, cy + dy)) ring.push([cx + dx, cy + dy, atan2(dy, dx)]);
   }
   ring.sort((p, q) => p[2] - q[2]);
   const gaps = Math.min(ring.length, rng.range(b.openings));

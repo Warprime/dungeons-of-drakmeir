@@ -1,6 +1,7 @@
 // Places environmental features on a generated cave: water pools (graded by depth),
 // oil slicks, web patches, goblin barricades and broken wood. Settings: dungeon.features.
 
+import { hypot } from '../core/exact-math.js?v=0.19.29';
 import { getCell, setCell, key, DIRS_8, floodDistances } from './grid.js?v=0.19.29';
 import { placeProps } from './floor-props.js?v=0.19.29';
 
@@ -39,7 +40,7 @@ function placePools(grid, rng, settings, reserved) {
     for (let y = cy - radius; y <= cy + radius; y++) {
       for (let x = cx - radius; x <= cx + radius; x++) {
         if (!isFloor(grid, x, y) || reserved.has(key(x, y))) continue;
-        const ring = Math.round(Math.hypot(x - cx, y - cy));
+        const ring = Math.round(hypot(x - cx, y - cy));
         if (ring <= radius) setCell(grid, x, y, used[Math.min(ring, used.length - 1)]);
       }
     }

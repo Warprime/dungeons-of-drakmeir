@@ -14,7 +14,7 @@ Read `docs/status.md` first (where things stand, Eric's decisions, what's next),
 - **Event-driven.** Systems talk through `EventBus` (`app/js/core/event-bus.js`), not direct references.
 - **Plan before building.** Large features: research, present a plan, wait for confirmation. Work in phases, with a test after each.
 - **Stop and ask** for any design data (stats, costs, formulas) that isn't in the docs. Never invent balance values.
-- **Determinism.** All randomness goes through the seeded RNG (`app/js/core/rng.js`), never `Math.random`. Every player action is a recorded command.
+- **Determinism.** All randomness goes through the seeded RNG (`app/js/core/rng.js`), never `Math.random`. Every player action is a recorded command. Game logic (`js/game`, `js/core`) must compute the same in every browser, because the server replays leaderboard runs (docs/replay-check-plan.md): use `js/core/exact-math.js` instead of `Math.hypot/atan2/sin/cos/pow` and `**`, and never `localeCompare` or other language-dependent calls. `check_sandbox.py` enforces this.
 
 ## Art
 See `docs/art-pipeline.md`. One image per thing in `art/sprites/` (named by game id); `python3 tools/pack_sprites.py` builds `app/assets/sprites/` and the mapping in `app/data/sprites.json`. Never hand-edit those.
@@ -29,6 +29,7 @@ python3 tools/check_sandbox.py
 Bump `version` in `app/data/config.json`, then run `python3 tools/stamp_version.py`. It adds `?v=<version>`
 to every module import and to the files in `index.html`, so browsers can't mix old and new files after an
 update (that hangs the game, and phones can't hard-refresh). New imports must use relative paths ending in `.js`.
+Never push a change to `app/` without a bump: the leaderboard replay checker finds a run's game code by its version number.
 
 ## Releasing
 `python3 tools/package.py` checks everything and builds `dist/<slug>.zip` (see README). Never hand over `app/` any other way.

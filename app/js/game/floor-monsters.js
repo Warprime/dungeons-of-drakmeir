@@ -1,6 +1,7 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
+import { hypot } from '../core/exact-math.js?v=0.19.29';
 import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.29';
 import { disguiseAsChest } from './treasure.js?v=0.19.29';
 import { PLAYER } from './behaviour.js?v=0.19.29';
@@ -173,7 +174,7 @@ export function buildLair(data, rng, grid, cx, cy) {
     const rings = setup.lair.pool.rings;
     for (let y = room.y0; y <= room.y1; y++) {
       for (let x = room.x0; x <= room.x1; x++) {
-        const ring = Math.round(Math.hypot((x - mx) / (width / 2), (y - my) / (height / 2)) * rings.length);
+        const ring = Math.round(hypot((x - mx) / (width / 2), (y - my) / (height / 2)) * rings.length);
         if (ring < rings.length && getCell(grid, x, y) === 'floor') setCell(grid, x, y, rings[ring]);
       }
     }

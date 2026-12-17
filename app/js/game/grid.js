@@ -1,4 +1,5 @@
 // Grid helpers shared by generation, FOV, pathing and AI.
+import { hypot } from '../core/exact-math.js?v=0.19.29';
 
 export const DIRS_8 = [
   [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1],
@@ -11,7 +12,7 @@ export function chebyshev(ax, ay, bx, by) {
 }
 
 export function distance(ax, ay, bx, by) {
-  return Math.hypot(ax - bx, ay - by);
+  return hypot(ax - bx, ay - by);
 }
 
 export function createGrid(width, height, fill) {
