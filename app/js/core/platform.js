@@ -20,6 +20,21 @@ function testLocalStorage() {
   }
 }
 
+// Did the player come here from pixelcrowngames.com? (config.json "pixelCrown"). True for the game's
+// own Pixel Crown host, a ?from=pixelcrown link, or a pixelcrowngames.com referrer; remembered for the
+// browser session so it survives reloads. Always false in Rool.
+export function cameFromPixelCrown(cfg, host = detectHost()) {
+  if (host === 'rool') return false;
+  if (host === 'pixelcrown') return true;
+  let came = new URLSearchParams(location.search).get(cfg.param) === cfg.value;
+  try { came ||= new URL(document.referrer).hostname.endsWith(cfg.referrerHost); } catch { /* no referrer */ }
+  try {
+    if (came) sessionStorage.setItem(cfg.sessionKey, '1');
+    else came = sessionStorage.getItem(cfg.sessionKey) === '1';
+  } catch { /* storage blocked */ }
+  return came;
+}
+
 export function detectPlatform() {
   const host = detectHost();
   return {

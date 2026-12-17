@@ -3,9 +3,9 @@
 // Free play and continued runs only see the board.
 // Listens: 'leaderboard:show' { slot, run } from game-screen.js. Wording: text.json "leaderboard".
 
-import { EventBus } from '../core/event-bus.js?v=0.19.22';
-import { format } from '../util/format.js?v=0.19.22';
-import { createLeaderboardApi } from '../core/leaderboard-api.js?v=0.19.22';
+import { EventBus } from '../core/event-bus.js?v=0.19.23';
+import { format } from '../util/format.js?v=0.19.23';
+import { createLeaderboardApi } from '../core/leaderboard-api.js?v=0.19.23';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -14,11 +14,11 @@ function el(tag, className, textContent) {
   return node;
 }
 
-// One board as a list. highlightRank marks the player's own row.
-export function boardList(rows, t, highlightRank = null) {
+// One board as a list. isMine(row) marks the player's own rows.
+export function boardList(rows, t, isMine = () => false) {
   const list = el('ol', 'board-rows');
   for (const row of rows) {
-    const li = el('li', row.rank === highlightRank ? 'me' : null);
+    const li = el('li', isMine(row) ? 'me' : null);
     li.append(
       el('span', 'board-rank', `#${row.rank}`),
       el('span', 'board-name', row.name),
@@ -50,7 +50,7 @@ export function createLeaderboardPanel(data, dungeonId) {
       const res = await api.boards(dungeonId, run.preset);
       if (!res.ok) { listWrap.replaceChildren(el('p', 'board-note', t.unavailable)); return; }
       const rows = res.today.rows;
-      listWrap.replaceChildren(rows.length ? boardList(rows, t, highlightRank) : el('p', 'board-note', t.empty));
+      listWrap.replaceChildren(rows.length ? boardList(rows, t, (row) => row.rank === highlightRank) : el('p', 'board-note', t.empty));
       listWrap.querySelector('.me')?.scrollIntoView({ block: 'nearest' });
     }
 
@@ -100,5 +100,5 @@ export function createLeaderboardPanel(data, dungeonId) {
   }
 
   EventBus.on('leaderboard:show', ({ slot, run }) => show(slot, run));
-  return { api };
+  return { api, savedName };
 }

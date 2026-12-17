@@ -1,31 +1,32 @@
 // Boot sequence: detect platform -> load data -> find any saved run -> show title.
 // The game screen is built once, on the first start; "Main menu" shows the title over it.
 
-import { EventBus } from './core/event-bus.js?v=0.19.22';
-import { loadGameData } from './core/data-loader.js?v=0.19.22';
-import { detectPlatform } from './core/platform.js?v=0.19.22';
-import { dailySeed } from './core/rng.js?v=0.19.22';
-import { createSaveStore } from './core/save-store.js?v=0.19.22';
-import { showTitleScreen, showLoadError } from './ui/title-screen.js?v=0.19.22';
-import { buildGameScreen } from './ui/game-screen.js?v=0.19.22';
-import { createRenderer } from './render/renderer.js?v=0.19.22';
-import { createInput } from './ui/input.js?v=0.19.22';
-import { createGame } from './game/game.js?v=0.19.22';
-import { decode } from './game/save-code.js?v=0.19.22';
-import { dungeonName } from './game/lore.js?v=0.19.22';
-import { buildCatalog, isMagical } from './game/items.js?v=0.19.22';
-import { sneakPreview } from './game/stealth.js?v=0.19.22';
-import { createInventoryScreen } from './ui/inventory-screen.js?v=0.19.22';
-import { createMenuScreen } from './ui/menu-screen.js?v=0.19.22';
-import { createQuickMenu } from './ui/quick-menu.js?v=0.19.22';
-import { createLevelUi } from './ui/level-ui.js?v=0.19.22';
-import { createLoreCard } from './ui/lore-card.js?v=0.19.22';
-import { installBackButton } from './ui/back-button.js?v=0.19.22';
-import { initSettings } from './core/settings.js?v=0.19.22';
-import { installSfx } from './core/sfx.js?v=0.19.22';
-import { installAmbience } from './core/ambience.js?v=0.19.22';
-import { installSequencer } from './ui/sequencer.js?v=0.19.22';
-import { createLeaderboardPanel } from './ui/leaderboard-panel.js?v=0.19.22';
+import { EventBus } from './core/event-bus.js?v=0.19.23';
+import { loadGameData } from './core/data-loader.js?v=0.19.23';
+import { detectPlatform, cameFromPixelCrown } from './core/platform.js?v=0.19.23';
+import { dailySeed } from './core/rng.js?v=0.19.23';
+import { createSaveStore } from './core/save-store.js?v=0.19.23';
+import { showTitleScreen, showLoadError } from './ui/title-screen.js?v=0.19.23';
+import { buildGameScreen } from './ui/game-screen.js?v=0.19.23';
+import { createRenderer } from './render/renderer.js?v=0.19.23';
+import { createInput } from './ui/input.js?v=0.19.23';
+import { createGame } from './game/game.js?v=0.19.23';
+import { decode } from './game/save-code.js?v=0.19.23';
+import { dungeonName } from './game/lore.js?v=0.19.23';
+import { buildCatalog, isMagical } from './game/items.js?v=0.19.23';
+import { sneakPreview } from './game/stealth.js?v=0.19.23';
+import { createInventoryScreen } from './ui/inventory-screen.js?v=0.19.23';
+import { createMenuScreen } from './ui/menu-screen.js?v=0.19.23';
+import { createQuickMenu } from './ui/quick-menu.js?v=0.19.23';
+import { createLevelUi } from './ui/level-ui.js?v=0.19.23';
+import { createLoreCard } from './ui/lore-card.js?v=0.19.23';
+import { installBackButton } from './ui/back-button.js?v=0.19.23';
+import { initSettings } from './core/settings.js?v=0.19.23';
+import { installSfx } from './core/sfx.js?v=0.19.23';
+import { installAmbience } from './core/ambience.js?v=0.19.23';
+import { installSequencer } from './ui/sequencer.js?v=0.19.23';
+import { createLeaderboardPanel } from './ui/leaderboard-panel.js?v=0.19.23';
+import { createLeaderboardScreen } from './ui/leaderboard-screen.js?v=0.19.23';
 
 const root = document.getElementById('game');
 const FALLBACK_ERROR = 'Data failed to load'; // shown only if text.json itself is missing
@@ -58,8 +59,10 @@ async function boot({ data, files }) {
   installAmbience(data.sounds);
   installSequencer();
   const dungeon = pickDungeon(data);
-  createLeaderboardPanel(data, dungeon.id); // end-screen leaderboard (docs/leaderboard-plan.md)
-  const state = { platform, data, files, dungeon, seed: dailySeed(dungeon.id), mode: null, game: null };
+  const boardPanel = createLeaderboardPanel(data, dungeon.id); // end-screen leaderboard (docs/leaderboard-plan.md)
+  createLeaderboardScreen(root, data, dungeon.id, boardPanel); // Leaderboards screen from the title
+  const state = { platform, data, files, dungeon, seed: dailySeed(dungeon.id), mode: null, game: null,
+    fromPixelCrown: cameFromPixelCrown(data.config.pixelCrown, platform.host) }; // shows the Pixel Crown link on the title
   const store = createSaveStore(platform, data.config.save);
   let latest = null; // { code, snap } of the newest save this session (or found at boot)
 

@@ -398,3 +398,24 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
 .board-rows li.me .board-rank, .board-rows li.me .board-result { color: inherit; }
 .board-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .board-gold { text-align: right; min-width: 5.5em; }
+
+/* Leaderboards screen from the title (js/ui/leaderboard-screen.js) */
+.boards-open { margin-top: 0.75rem; }
+.boards-screen {
+  position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: max(16px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)); overflow-y: auto;
+  background: rgba(11, 10, 15, 0.97); text-align: center;
+}
+.boards-screen .mode-choices { margin-top: 0; flex-wrap: wrap; justify-content: center; }
+.boards-screen .mode-choices .mode-choice { padding: 0 10px; }
+.boards-screen .board-list { width: min(520px, 100%); box-sizing: border-box; max-height: none; flex: 1 1 auto; min-height: 120px; }
+.boards-title { margin: 0; font-family: "Cinzel", serif; color: var(--torch); font-size: 1.4rem; }
+.board-back { min-width: 160px; }
+
+/* Back to Pixel Crown, top-left of the title (only for players who came from pixelcrowngames.com) */
+.title-screen:not(.overlay) { position: relative; }
+.title-screen > .home-link {
+  position: absolute; top: max(10px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); z-index: 1;
+  display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; font-size: 13px;
+  color: var(--ink); text-decoration: none;
+}

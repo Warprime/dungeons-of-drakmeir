@@ -1,16 +1,16 @@
 // Title screen: Daily / Free Play, run length, Continue, and loading a save code.
 // Shown at boot, and again over the game when the player picks "Main menu".
-// All text comes from data/text.json ("title_screen", "runLength").
+// All text comes from data/text.json ("title_screen", "runLength", "leaderboard").
 //
 // options: {
 //   continueInfo: { dungeon, length, floor } | null   -> shows a Continue button
 //   onStart({ preset, mode }), onContinue(), onCode(code) -> Promise<{ ok, error }>
 // }
 
-import { EventBus } from '../core/event-bus.js?v=0.19.22';
-import { format } from '../util/format.js?v=0.19.22';
-import { BUILD, isStale } from '../core/build.js?v=0.19.22';
-import { unlockAudio, playBlip } from '../core/audio.js?v=0.19.22';
+import { EventBus } from '../core/event-bus.js?v=0.19.23';
+import { format } from '../util/format.js?v=0.19.23';
+import { BUILD, isStale } from '../core/build.js?v=0.19.23';
+import { unlockAudio, playBlip } from '../core/audio.js?v=0.19.23';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -94,6 +94,11 @@ export function showTitleScreen(root, state, options) {
     screen.append(b);
   }
 
+  // Leaderboards (ui/leaderboard-screen.js opens over the title).
+  const boards = el('button', 'mode-choice boards-open', text.leaderboard.open);
+  boards.addEventListener('click', () => EventBus.emit('leaderboard:open'));
+  screen.append(boards);
+
   // Save code entry (folded away until asked for).
   const codeBox = el('details', 'code-box');
   const area = el('textarea', 'code-input');
@@ -118,6 +123,15 @@ export function showTitleScreen(root, state, options) {
     const box = el('details', 'report-box');
     box.append(el('summary', null, text.bootReport), report);
     screen.append(box);
+  }
+
+  // Back to pixelcrowngames.com, only for players who came from there (main.js state.fromPixelCrown).
+  if (state.fromPixelCrown) {
+    const home = el('a', 'mode-choice home-link', t.pixelCrown);
+    home.href = config.pixelCrown.url;
+    home.setAttribute('aria-label', t.pixelCrownLabel);
+    home.addEventListener('click', (e) => e.stopPropagation());
+    screen.prepend(home);
   }
 
   if (overlay) root.append(screen); else root.replaceChildren(screen);

@@ -420,6 +420,8 @@
     "staff": "Staff"
   },
   "title_screen": {
+    "pixelCrown": "← Pixel Crown",
+    "pixelCrownLabel": "Back to Pixel Crown Games",
     "modes": {
       "daily": "Daily",
       "free": "Free Play"
@@ -519,6 +521,17 @@
     "unavailable": "The leaderboard can't be reached right now.",
     "freePlay": "Free play runs aren't ranked. Play the daily dungeon to get on the board.",
     "continued": "Runs continued from a save code aren't ranked.",
+    "open": "Leaderboards",
+    "screenTitle": "Leaderboards",
+    "back": "Back",
+    "tabs": {
+      "yesterday": "Yesterday",
+      "today": "Today",
+      "allTime": "All time"
+    },
+    "emptyYesterday": "No scores yesterday.",
+    "emptyAllTime": "No scores yet.",
+    "dayNote": "Each day starts at midnight UTC ({time} where you are).",
     "rowWin": "Victory",
     "rowFloor": "Floor {floor}",
     "rowGold": "{gold} gold",
