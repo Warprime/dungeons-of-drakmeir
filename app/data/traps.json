@@ -32,17 +32,22 @@
   "types": [
     {
       "id": "snare",
-      "name": "Snare",
+      "name": "Net trap",
       "origin": "made",
-      "description": "A rope noose. Holds whoever steps in it.",
+      "description": "A weighted net hung overhead, strung with bells. Drops on whoever trips it, holds them like a web and rings an alarm.",
       "weight": 3,
       "revealBrightness": 0.65,
       "disarmable": true,
       "burnable": true,
       "consumed": true,
       "effect": {
-        "hold": 3
-      }
+        "hold": 3,
+        "drops": "net",
+        "alarmRadius": 10
+      },
+      "hidden": true,
+      "alarmLine": "netAlarm",
+      "_netNote": "Eric 2026-12-17: the goblin net is invisible (light and Search never find it; a trap-sense ring still can), drops from above, holds like a spider web (it leaves a net square that holds whoever walks in, torn when they break free; terrain.json net) and rings an alarm. hold 3 was the snare's; alarmRadius 10 is the tripwire's."
     },
     {
       "id": "spiked-pit",
@@ -63,6 +68,8 @@
     },
     {
       "id": "tripwire",
+      "leavesSpent": true,
+      "_leavesSpentNote": "Set off, the snapped wire stays on the floor where it was (looks only; Eric 2026-12-17: he set one off and saw no wire).",
       "name": "Tripwire",
       "origin": "made",
       "description": "A cord strung with bones and junk. Sets off an alarm.",

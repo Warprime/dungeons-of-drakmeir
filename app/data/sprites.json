@@ -9,12 +9,12 @@
       "spacing": 0
     },
     "items": {
-      "file": "assets/sprites/items.png?h=1d7f77fa9e",
+      "file": "assets/sprites/items.png?h=8807bd5eca",
       "cell": 64,
       "spacing": 0
     },
     "terrain": {
-      "file": "assets/sprites/terrain.png?h=f4d2d08c20",
+      "file": "assets/sprites/terrain.png?h=046c6f6c09",
       "cell": 64,
       "spacing": 0
     },
@@ -1616,12 +1616,14 @@
         "row": 13
       }
     ],
-    "oil": [
+    "net": [
       {
         "sheet": "terrain",
         "col": 7,
         "row": 13
-      },
+      }
+    ],
+    "oil": [
       {
         "sheet": "terrain",
         "col": 0,
@@ -1630,38 +1632,38 @@
       {
         "sheet": "terrain",
         "col": 1,
+        "row": 14
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
         "row": 14
       }
     ],
     "pillar": [
       {
         "sheet": "terrain",
-        "col": 2,
+        "col": 3,
         "row": 14
       }
     ],
     "plunder-pile": [
       {
         "sheet": "terrain",
-        "col": 3,
+        "col": 4,
         "row": 14
       }
     ],
     "rubble": [
       {
         "sheet": "terrain",
-        "col": 4,
+        "col": 5,
         "row": 14
       }
     ],
     "scorched-floor": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 14
-      },
-      {
-        "sheet": "terrain",
         "col": 6,
         "row": 14
       },
@@ -1673,87 +1675,87 @@
       {
         "sheet": "terrain",
         "col": 0,
+        "row": 15
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
         "row": 15
       }
     ],
     "sinkhole": [
       {
         "sheet": "terrain",
-        "col": 1,
+        "col": 2,
         "row": 15
       }
     ],
     "stairs.cave": [
       {
         "sheet": "terrain",
-        "col": 2,
+        "col": 3,
         "row": 15
       }
     ],
     "stairs.wood": [
       {
         "sheet": "terrain",
-        "col": 3,
+        "col": 4,
         "row": 15
       }
     ],
     "trap.drain-grate": [
       {
         "sheet": "terrain",
-        "col": 4,
+        "col": 5,
         "row": 15
       }
     ],
     "trap.rockfall": [
       {
         "sheet": "terrain",
-        "col": 5,
+        "col": 6,
         "row": 15
       }
     ],
     "trap.sinkhole": [
       {
         "sheet": "terrain",
-        "col": 6,
+        "col": 7,
         "row": 15
       }
     ],
     "trap.snare": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 15
+        "col": 0,
+        "row": 16
       }
     ],
     "trap.spiked-pit": [
       {
         "sheet": "terrain",
-        "col": 0,
+        "col": 1,
         "row": 16
       }
     ],
     "trap.swinging-log": [
       {
         "sheet": "terrain",
-        "col": 1,
+        "col": 2,
         "row": 16
       }
     ],
     "trap.tripwire": [
       {
         "sheet": "terrain",
-        "col": 2,
+        "col": 3,
         "row": 16
       }
     ],
     "wall": [
       {
         "sheet": "terrain",
-        "col": 3,
-        "row": 16
-      },
-      {
-        "sheet": "terrain",
         "col": 4,
         "row": 16
       },
@@ -1795,24 +1797,24 @@
       {
         "sheet": "terrain",
         "col": 4,
+        "row": 17
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
         "row": 17
       }
     ],
     "water-foot": [
       {
         "sheet": "terrain",
-        "col": 5,
+        "col": 6,
         "row": 17
       }
     ],
     "web": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 17
-      },
-      {
-        "sheet": "terrain",
         "col": 7,
         "row": 17
       },
@@ -1825,57 +1827,62 @@
         "sheet": "terrain",
         "col": 1,
         "row": 18
-      }
-    ],
-    "web.corner-ne": [
+      },
       {
         "sheet": "terrain",
         "col": 2,
         "row": 18
       }
     ],
-    "web.corner-nw": [
+    "web.corner-ne": [
       {
         "sheet": "terrain",
         "col": 3,
         "row": 18
       }
     ],
-    "web.drape": [
+    "web.corner-nw": [
       {
         "sheet": "terrain",
         "col": 4,
         "row": 18
       }
     ],
-    "wet-floor": [
+    "web.drape": [
       {
         "sheet": "terrain",
         "col": 5,
         "row": 18
       }
     ],
-    "wreckage": [
+    "wet-floor": [
       {
         "sheet": "terrain",
         "col": 6,
         "row": 18
-      },
+      }
+    ],
+    "wreckage": [
       {
         "sheet": "terrain",
         "col": 7,
         "row": 18
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 19
       }
     ],
     "wreckage-heap": [
       {
         "sheet": "terrain",
-        "col": 0,
+        "col": 1,
         "row": 19
       },
       {
         "sheet": "terrain",
-        "col": 1,
+        "col": 2,
         "row": 19
       }
     ]
@@ -1889,509 +1896,524 @@
   "_enabledNote": "true: the ☰ menu offers Display: ASCII / Sprites (default ASCII, config.settings), and the art ships but only downloads when a player picks Sprites. false: no option, art left out of the zip.",
   "_bannerNote": "Goblin camp banners: all 16 from Eric's monsters/monstercamp_goblin.png (2026-12-17; replaced the 5 from monster_camp_01/02), terrain/banner_01..16 in reading order; each camp's banner picked by its square. Other tribes (gnolls: campA 3,0; ratmen: campA 0,1 / campB 3,2; lizardfolk: campA 3,2 / campB 3,3) get their own banner terrain when they arrive.",
   "items": {
-    "amulet.amber": {
+    "ammo.bundle": {
       "sheet": "items",
       "col": 0,
+      "row": 0
+    },
+    "ammo.quiver": {
+      "sheet": "items",
+      "col": 1,
+      "row": 0
+    },
+    "amulet.amber": {
+      "sheet": "items",
+      "col": 2,
       "row": 0
     },
     "amulet.crystal": {
       "sheet": "items",
-      "col": 1,
+      "col": 3,
       "row": 0
     },
     "amulet.diamond": {
       "sheet": "items",
-      "col": 2,
+      "col": 4,
       "row": 0
     },
     "amulet.emerald": {
       "sheet": "items",
-      "col": 3,
+      "col": 5,
       "row": 0
     },
     "amulet.ruby": {
       "sheet": "items",
-      "col": 4,
+      "col": 6,
       "row": 0
     },
     "amulet.sapphire": {
       "sheet": "items",
-      "col": 5,
+      "col": 7,
       "row": 0
     },
     "amulet.signet": {
       "sheet": "items",
-      "col": 6,
-      "row": 0
+      "col": 0,
+      "row": 1
     },
     "amulet.skull": {
       "sheet": "items",
-      "col": 7,
-      "row": 0
+      "col": 1,
+      "row": 1
     },
     "battle-axe": {
       "sheet": "items",
-      "col": 0,
+      "col": 2,
       "row": 1
     },
     "bow": {
       "sheet": "items",
-      "col": 1,
+      "col": 3,
       "row": 1
     },
     "breastplate": {
       "sheet": "items",
-      "col": 2,
+      "col": 4,
       "row": 1
     },
     "bullseye-lantern": {
       "sheet": "items",
-      "col": 3,
+      "col": 5,
       "row": 1
     },
     "chain": {
       "sheet": "items",
-      "col": 4,
+      "col": 6,
       "row": 1
     },
     "cloth-padding": {
       "sheet": "items",
-      "col": 5,
+      "col": 7,
       "row": 1
     },
     "crossbow": {
       "sheet": "items",
-      "col": 6,
-      "row": 1
+      "col": 0,
+      "row": 2
     },
     "dagger": {
       "sheet": "items",
-      "col": 7,
-      "row": 1
+      "col": 1,
+      "row": 2
     },
     "full-plate": {
       "sheet": "items",
-      "col": 0,
+      "col": 2,
       "row": 2
     },
     "fx.arrow": {
       "sheet": "items",
-      "col": 1,
+      "col": 3,
       "row": 2
     },
     "fx.dark-flame": {
       "sheet": "items",
-      "col": 2,
+      "col": 4,
       "row": 2
     },
     "fx.dart": {
       "sheet": "items",
-      "col": 3,
+      "col": 5,
       "row": 2
     },
     "fx.death-bolt": {
       "sheet": "items",
-      "col": 4,
+      "col": 6,
       "row": 2
     },
     "fx.death-burst": {
       "sheet": "items",
-      "col": 5,
+      "col": 7,
       "row": 2
     },
     "fx.fire-bolt": {
       "sheet": "items",
-      "col": 6,
-      "row": 2
+      "col": 0,
+      "row": 3
     },
     "fx.frost-bolt": {
       "sheet": "items",
-      "col": 7,
-      "row": 2
+      "col": 1,
+      "row": 3
     },
     "fx.gas-puff": {
       "sheet": "items",
-      "col": 0,
+      "col": 2,
       "row": 3
     },
     "fx.heal-leaf": {
       "sheet": "items",
-      "col": 1,
+      "col": 3,
       "row": 3
     },
     "fx.ice-burst": {
       "sheet": "items",
-      "col": 2,
+      "col": 4,
       "row": 3
     },
     "fx.ice-crystals": {
       "sheet": "items",
-      "col": 3,
+      "col": 5,
       "row": 3
     },
     "fx.ice-sheet": {
       "sheet": "items",
-      "col": 4,
+      "col": 6,
       "row": 3
     },
     "fx.lightning-burst": {
       "sheet": "items",
-      "col": 5,
+      "col": 7,
       "row": 3
     },
     "fx.log": {
       "sheet": "items",
-      "col": 6,
-      "row": 3
+      "col": 0,
+      "row": 4
+    },
+    "fx.net": {
+      "sheet": "items",
+      "col": 1,
+      "row": 4
     },
     "fx.spark-1": {
       "sheet": "items",
-      "col": 7,
-      "row": 3
+      "col": 2,
+      "row": 4
     },
     "fx.spark-2": {
       "sheet": "items",
-      "col": 0,
+      "col": 3,
       "row": 4
     },
     "fx.spark-3": {
       "sheet": "items",
-      "col": 1,
+      "col": 4,
       "row": 4
     },
     "fx.spikes": {
       "sheet": "items",
-      "col": 2,
+      "col": 5,
       "row": 4
     },
     "fx.spirit": {
       "sheet": "items",
-      "col": 3,
+      "col": 6,
       "row": 4
     },
     "fx.stone": {
       "sheet": "items",
-      "col": 4,
+      "col": 7,
       "row": 4
     },
     "fx.web": {
       "sheet": "items",
-      "col": 5,
-      "row": 4
+      "col": 0,
+      "row": 5
     },
     "fx.web-ball": {
       "sheet": "items",
-      "col": 6,
-      "row": 4
+      "col": 1,
+      "row": 5
     },
     "fx.webbed": {
       "sheet": "items",
-      "col": 7,
-      "row": 4
+      "col": 2,
+      "row": 5
     },
     "gold-coins": {
       "sheet": "items",
-      "col": 0,
+      "col": 3,
       "row": 5
     },
     "gold-hoard": {
       "sheet": "items",
-      "col": 1,
+      "col": 4,
       "row": 5
     },
     "gold-key": {
       "sheet": "items",
-      "col": 2,
+      "col": 5,
       "row": 5
     },
     "gold-large-sack": {
       "sheet": "items",
-      "col": 3,
+      "col": 6,
       "row": 5
     },
     "gold-open-chest": {
       "sheet": "items",
-      "col": 4,
+      "col": 7,
       "row": 5
     },
     "gold-pile": {
       "sheet": "items",
-      "col": 5,
-      "row": 5
+      "col": 0,
+      "row": 6
     },
     "gold-sack": {
       "sheet": "items",
-      "col": 6,
-      "row": 5
+      "col": 1,
+      "row": 6
     },
     "gold-sacks": {
       "sheet": "items",
-      "col": 7,
-      "row": 5
+      "col": 2,
+      "row": 6
     },
     "greatsword": {
       "sheet": "items",
-      "col": 0,
+      "col": 3,
       "row": 6
     },
     "half-plate": {
       "sheet": "items",
-      "col": 1,
+      "col": 4,
       "row": 6
     },
     "hand-axe": {
       "sheet": "items",
-      "col": 2,
+      "col": 5,
       "row": 6
     },
     "iron-greaves": {
       "sheet": "items",
-      "col": 3,
+      "col": 6,
       "row": 6
     },
     "iron-helm": {
       "sheet": "items",
-      "col": 4,
+      "col": 7,
       "row": 6
     },
     "key": {
       "sheet": "items",
-      "col": 5,
-      "row": 6
+      "col": 0,
+      "row": 7
     },
     "lantern": {
       "sheet": "items",
-      "col": 6,
-      "row": 6
+      "col": 1,
+      "row": 7
     },
     "large-torch": {
       "sheet": "items",
-      "col": 7,
-      "row": 6
+      "col": 2,
+      "row": 7
     },
     "large-torch.lit": {
       "sheet": "items",
-      "col": 0,
+      "col": 3,
       "row": 7
     },
     "leather": {
       "sheet": "items",
-      "col": 1,
+      "col": 4,
       "row": 7
     },
     "leather-boots": {
       "sheet": "items",
-      "col": 2,
+      "col": 5,
       "row": 7
     },
     "leather-cap": {
       "sheet": "items",
-      "col": 3,
+      "col": 6,
       "row": 7
     },
     "longsword": {
       "sheet": "items",
-      "col": 4,
+      "col": 7,
       "row": 7
     },
     "mace": {
       "sheet": "items",
-      "col": 5,
-      "row": 7
+      "col": 0,
+      "row": 8
     },
     "oil-flask": {
       "sheet": "items",
-      "col": 6,
-      "row": 7
+      "col": 1,
+      "row": 8
     },
     "pike": {
       "sheet": "items",
-      "col": 7,
-      "row": 7
+      "col": 2,
+      "row": 8
     },
     "potion-healing": {
       "sheet": "items",
-      "col": 0,
+      "col": 3,
       "row": 8
     },
     "potion.amber": {
       "sheet": "items",
-      "col": 1,
+      "col": 4,
       "row": 8
     },
     "potion.bubbling": {
       "sheet": "items",
-      "col": 2,
+      "col": 5,
       "row": 8
     },
     "potion.crimson": {
       "sheet": "items",
-      "col": 3,
+      "col": 6,
       "row": 8
     },
     "potion.murky": {
       "sheet": "items",
-      "col": 4,
+      "col": 7,
       "row": 8
     },
     "potion.silvery": {
       "sheet": "items",
-      "col": 5,
-      "row": 8
+      "col": 0,
+      "row": 9
     },
     "potion.violet": {
       "sheet": "items",
-      "col": 6,
-      "row": 8
+      "col": 1,
+      "row": 9
     },
     "ring.bone": {
       "sheet": "items",
-      "col": 7,
-      "row": 8
+      "col": 2,
+      "row": 9
     },
     "ring.bronze": {
       "sheet": "items",
-      "col": 0,
+      "col": 3,
       "row": 9
     },
     "ring.copper": {
       "sheet": "items",
-      "col": 1,
+      "col": 4,
       "row": 9
     },
     "ring.gold": {
       "sheet": "items",
-      "col": 2,
+      "col": 5,
       "row": 9
     },
     "ring.iron": {
       "sheet": "items",
-      "col": 3,
+      "col": 6,
       "row": 9
     },
     "ring.ivory": {
       "sheet": "items",
-      "col": 4,
+      "col": 7,
       "row": 9
     },
     "ring.jade": {
       "sheet": "items",
-      "col": 5,
-      "row": 9
+      "col": 0,
+      "row": 10
     },
     "ring.obsidian": {
       "sheet": "items",
-      "col": 6,
-      "row": 9
+      "col": 1,
+      "row": 10
     },
     "ring.platinum": {
       "sheet": "items",
-      "col": 7,
-      "row": 9
+      "col": 2,
+      "row": 10
     },
     "ring.silver": {
       "sheet": "items",
-      "col": 0,
+      "col": 3,
       "row": 10
     },
     "ring.wood": {
       "sheet": "items",
-      "col": 1,
+      "col": 4,
       "row": 10
     },
     "scroll-identify": {
       "sheet": "items",
-      "col": 2,
+      "col": 5,
       "row": 10
     },
     "scroll-upgrade": {
       "sheet": "items",
-      "col": 3,
+      "col": 6,
       "row": 10
     },
     "shield": {
       "sheet": "items",
-      "col": 4,
+      "col": 7,
       "row": 10
     },
     "short-sword": {
       "sheet": "items",
-      "col": 5,
-      "row": 10
+      "col": 0,
+      "row": 11
     },
     "sling": {
       "sheet": "items",
-      "col": 6,
-      "row": 10
+      "col": 1,
+      "row": 11
     },
     "small-torch": {
       "sheet": "items",
-      "col": 7,
-      "row": 10
+      "col": 2,
+      "row": 11
     },
     "small-torch.lit": {
       "sheet": "items",
-      "col": 0,
+      "col": 3,
       "row": 11
     },
     "spear": {
       "sheet": "items",
-      "col": 1,
+      "col": 4,
       "row": 11
     },
     "staff.bone": {
       "sheet": "items",
-      "col": 2,
+      "col": 5,
       "row": 11
     },
     "staff.crystal": {
       "sheet": "items",
-      "col": 3,
+      "col": 6,
       "row": 11
     },
     "staff.ironwood": {
       "sheet": "items",
-      "col": 4,
+      "col": 7,
       "row": 11
     },
     "staff.obsidian": {
       "sheet": "items",
-      "col": 5,
-      "row": 11
-    },
-    "staff.rosewood": {
-      "sheet": "items",
-      "col": 6,
-      "row": 11
-    },
-    "wand.ash": {
-      "sheet": "items",
-      "col": 7,
-      "row": 11
-    },
-    "wand.birch": {
-      "sheet": "items",
       "col": 0,
       "row": 12
     },
-    "wand.oak": {
+    "staff.rosewood": {
       "sheet": "items",
       "col": 1,
       "row": 12
     },
-    "wand.pine": {
+    "wand.ash": {
       "sheet": "items",
       "col": 2,
       "row": 12
     },
-    "wand.willow": {
+    "wand.birch": {
       "sheet": "items",
       "col": 3,
       "row": 12
     },
-    "warhammer": {
+    "wand.oak": {
       "sheet": "items",
       "col": 4,
+      "row": 12
+    },
+    "wand.pine": {
+      "sheet": "items",
+      "col": 5,
+      "row": 12
+    },
+    "wand.willow": {
+      "sheet": "items",
+      "col": 6,
+      "row": 12
+    },
+    "warhammer": {
+      "sheet": "items",
+      "col": 7,
       "row": 12
     }
   },
@@ -2407,7 +2429,7 @@
     "_note": "Eric 2026-12-14 (mockup panel 3): creatures and the hero drawn 1.4x the tile, standing up out of their square with a soft shadow. A 1px outline was tried and left out. feetAt: where the bottom of the image (the feet) lands, as a fraction of the tile's height from its top (1 = bottom edge); the body rises into the row above. Shadow width/height in tiles; aboveFeet = how far the shadow's center sits above the feet, in tiles. Feet in the middle of the square: 2026-12-14 (v0.18.5)."
   },
   "heroLooks": {
-    "_note": "The hero's look follows its gear (Eric 2026-12-14): 'player.<armor>-<weapon>' (player.heavy-mace), else the weapon's weaponFallback look (a dagger without its own picture uses the sword's: player.heavy-sword), else 'player.<armor>' (player.heavy), else 'player'. armor: body armor id -> weight ('none' = no body armor). weapons: a melee weapon's family or a ranged weapon's id -> look (crossbow and sling look like a bow); empty hands use the armor-only look. Shields and helmets don't change the look. Pictures are picked in tools/sprite-picker.html.",
+    "_note": "The hero's look follows its gear (Eric 2026-12-14): 'player.<armor>-<weapon>' (player.heavy-mace), else the weapon's weaponFallback look (a dagger without its own picture uses the sword's: player.heavy-sword), else 'player.<armor>' (player.heavy), else 'player'. armor: body armor id -> weight; no body armor uses the plain 'player' look (Eric 2026-12-17: taking armor off goes back to the lowest look). weapons: a melee weapon's family or a ranged weapon's id -> look (crossbow and sling look like a bow); empty hands use the armor-only look. Shields and helmets don't change the look. Pictures are picked in tools/sprite-picker.html.",
     "armorLabels": {
       "light": "Light armor",
       "medium": "Medium armor",
@@ -2422,7 +2444,6 @@
       "mace": "Mace"
     },
     "armor": {
-      "none": "light",
       "cloth-padding": "light",
       "leather": "light",
       "chain": "medium",
@@ -2454,6 +2475,7 @@
       "campfire",
       "brazier",
       "brazier-toppled",
+      "net",
       "wreckage",
       "wreckage-heap",
       "crate",
@@ -2476,6 +2498,7 @@
       "pillar",
       "sinkhole",
       "stairs-down",
+      "stairs-up",
       "exit",
       "mine-shaft",
       "scorched-floor",
@@ -3201,6 +3224,155 @@
     }
   },
   "fxCasts": {
+    "_hitNote": "Hitting a thing that breaks (combat-traits.js hitTerrain): 'hit:<material>' each blow, 'break:<material>' when it breaks; a material with none plays 'hit' / 'break'. chips fly away from the striker. Claude's picks and numbers (Eric 2026-12-17: a simple generic impact).",
+    "hit": [
+      {
+        "strip": "big-hit",
+        "frameMs": 24,
+        "size": 0.75
+      },
+      {
+        "kind": "chips",
+        "count": 5,
+        "colors": [
+          "#9a9088",
+          "#6e665e"
+        ],
+        "spread": 0.9,
+        "ms": 420,
+        "size": 0.09
+      },
+      {
+        "kind": "dust",
+        "count": 3,
+        "spread": 0.45,
+        "size": 0.18,
+        "alpha": 0.45,
+        "ms": 450
+      }
+    ],
+    "break": [
+      {
+        "strip": "big-hit",
+        "frameMs": 24,
+        "size": 1.1
+      },
+      {
+        "kind": "chips",
+        "count": 12,
+        "colors": [
+          "#9a9088",
+          "#6e665e"
+        ],
+        "spread": 1.3,
+        "ms": 560,
+        "size": 0.09
+      },
+      {
+        "kind": "dust",
+        "count": 8,
+        "spread": 0.7,
+        "size": 0.26,
+        "alpha": 0.55,
+        "ms": 700
+      }
+    ],
+    "hit:wood": [
+      {
+        "strip": "big-hit",
+        "frameMs": 24,
+        "size": 0.75
+      },
+      {
+        "kind": "chips",
+        "count": 6,
+        "colors": [
+          "#8a6a42",
+          "#b08a58",
+          "#5c4428"
+        ],
+        "spread": 0.9,
+        "ms": 420,
+        "size": 0.09
+      },
+      {
+        "kind": "dust",
+        "count": 3,
+        "spread": 0.45,
+        "size": 0.18,
+        "alpha": 0.4,
+        "ms": 450
+      }
+    ],
+    "break:wood": [
+      {
+        "strip": "big-hit",
+        "frameMs": 24,
+        "size": 1.1
+      },
+      {
+        "kind": "chips",
+        "count": 14,
+        "colors": [
+          "#8a6a42",
+          "#b08a58",
+          "#5c4428"
+        ],
+        "spread": 1.3,
+        "ms": 560,
+        "size": 0.09
+      },
+      {
+        "kind": "dust",
+        "count": 8,
+        "spread": 0.7,
+        "size": 0.26,
+        "alpha": 0.5,
+        "ms": 700
+      }
+    ],
+    "hit:web": [
+      {
+        "kind": "chips",
+        "count": 5,
+        "colors": [
+          "#e8e4d8",
+          "#c8c2b0"
+        ],
+        "spread": 0.9,
+        "ms": 420,
+        "size": 0.09
+      },
+      {
+        "kind": "dust",
+        "count": 2,
+        "spread": 0.45,
+        "size": 0.18,
+        "alpha": 0.3,
+        "ms": 450
+      }
+    ],
+    "break:web": [
+      {
+        "kind": "chips",
+        "count": 12,
+        "colors": [
+          "#e8e4d8",
+          "#c8c2b0"
+        ],
+        "spread": 1.3,
+        "ms": 560,
+        "size": 0.09
+      },
+      {
+        "kind": "dust",
+        "count": 5,
+        "spread": 0.45,
+        "size": 0.18,
+        "alpha": 0.35,
+        "ms": 450
+      }
+    ],
     "_note": "Sprites mode: a monster's spell (render/fx-traps.js, the same parts as fxTraps, plus glow: a soft light, color/size/alpha; motes: sparks rising, count/color/size/rise squares/spread/lifeMs; float: a still rising, rise squares; link: a line of light from the caster, color/glow/width/glowWidth). By event (game/monster-casting.js): mend on the monster healed (link from the Shaman unless it mends itself), chant on the Shaman, chanted on each monster it rouses, raise on the body getting up (also the boss's pit of bodies); drink:<potion id> on you when you drink it (game/consumables.js). Pictures: Eric's spells_small (fx.heal-leaf row 7 col 3, fx.dark-flame row 6 col 3, fx.spirit row 6 col 5). Eric asked for Shaman and Necromancer effects (2026-12-16); the picks, timings and colours are Claude's.",
     "mend": [
       {
@@ -3396,9 +3568,31 @@
     "_note": "Sprites mode: a trap going off (render/fx-traps.js), by trap id (traps.json): a list of parts, each with delay (ms) and size (squares). kind: strip (an animated strip, frameMs), pop (a still grows in and fades, ms), rise (a still thrusts up out of the floor), swing (a still sweeps through the square the way the trap pushes: reach squares, turn), fall (count stills drop from height squares, stagger ms apart), dust (grey puffs: count, spread, color, alpha), ring (rings spreading: count, radius squares, stagger, color). Pictures: Eric's traps_01 (fx.spikes, fx.log, fx.gas-puff), fx.stone; strips snap and big-hit from the CC0 Brackeys bundle (impact_white, big_hit). Claude's picks and numbers (2026-12-16).",
     "snare": [
       {
+        "kind": "fall",
+        "look": "fx.net",
+        "count": 1,
+        "size": 1.15,
+        "lift": 0.15,
+        "alpha": 0.9,
+        "becomesHeld": true,
+        "_becomesHeldNote": "Lands where heldLooks.net draws the net over its victim (same size, lift and alpha) and hands over to it: the held picture waits until it lands, so the victim is never under two nets.",
+        "height": 1.8,
+        "ms": 300
+      },
+      {
         "strip": "snap",
         "frameMs": 28,
-        "size": 1.0
+        "size": 1.0,
+        "delay": 280
+      },
+      {
+        "kind": "ring",
+        "count": 3,
+        "radius": 2.2,
+        "stagger": 160,
+        "ms": 600,
+        "color": "#ffe080",
+        "delay": 300
       }
     ],
     "spiked-pit": [
@@ -3512,6 +3706,12 @@
       "alpha": 0.9,
       "size": 1.15,
       "lift": 0.3
+    },
+    "net": {
+      "look": "fx.net",
+      "alpha": 0.9,
+      "size": 1.15,
+      "lift": 0.15
     }
   },
   "variantWeights": {
@@ -3561,6 +3761,44 @@
       }
     }
   },
+  "ammoLooks": {
+    "_note": "Sprites mode: arrows and bolts lying on the floor (state.items with ammo and count), by how many: the first entry whose 'from' the count reaches, counting down. Eric's loot/items.png row 1: col 0 a quiver (ammo.quiver), col 1 arrows tied with twine (ammo.bundle); one arrow or bolt is its flight picture (Eric 2026-12-17: no arrow icon). The counts are Claude's.",
+    "arrow": [
+      {
+        "from": 5,
+        "look": "ammo.quiver"
+      },
+      {
+        "from": 2,
+        "look": "ammo.bundle"
+      },
+      {
+        "from": 1,
+        "look": "fx.arrow"
+      }
+    ],
+    "bolt": [
+      {
+        "from": 5,
+        "look": "ammo.quiver"
+      },
+      {
+        "from": 2,
+        "look": "ammo.bundle"
+      },
+      {
+        "from": 1,
+        "look": "fx.dart"
+      }
+    ]
+  },
+  "spentTraps": {
+    "_note": "Sprites mode: what a trap that went off leaves on the floor (traps.json leavesSpent; state.spentTraps), drawn with the floor at alpha. tripwire: its own picture, a little faded (Eric 2026-12-17; alpha is Claude's).",
+    "tripwire": {
+      "look": "trap.tripwire",
+      "alpha": 0.8
+    }
+  },
   "lookPerFloor": {
     "_note": "Terrain with more than one style that must not mix in one place: each floor uses one of these looks for it, picked from the floor (looks only). brazier: Eric 2026-12-17, the spiked and the caged braziers don't match, so one or the other (environments/bridges.png row 2 cols 1-2).",
     "brazier": [
@@ -3573,14 +3811,17 @@
     "default": {
       "chest": "chest-wooden",
       "stairs-down": "stairs.cave",
+      "stairs-up": "stairs.cave",
       "exit": "stairs.cave"
     },
     "black-warren": {
       "stairs-down": "stairs.cave",
+      "stairs-up": "stairs.cave",
       "exit": "stairs.cave"
     },
     "test-mine": {
       "stairs-down": "stairs.wood",
+      "stairs-up": "stairs.wood",
       "exit": "stairs.wood",
       "mine-shaft": "stairs.wood"
     }

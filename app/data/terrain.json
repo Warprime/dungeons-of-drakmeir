@@ -19,6 +19,13 @@
     "material": "stone",
     "action": "descend"
   },
+  "stairs-up": {
+    "name": "Stairs up",
+    "blocksMove": true,
+    "blocksSight": true,
+    "material": "stone",
+    "_note": "The way you came down (floors after the first; dungeon arrival): set into the rock beside where you arrive (Eric 2026-12-17: arriving in the middle of a room with no stairs looked bad). Looks only: there is no going back up."
+  },
   "glowing-fungus": {
     "name": "Glowing fungus",
     "blocksMove": false,
@@ -121,6 +128,16 @@
     "light": "brazier",
     "lairToppled": { "chance": 0.33, "into": "brazier-toppled" },
     "_lairToppledNote": "In a boss lair with braziers, this chance that one of them lies toppled (Eric 2026-12-17: a rare variant, 1 lair in 3; floor-monsters.js buildLair)."
+  },
+  "net": {
+    "name": "Fallen net",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "web",
+    "burnsTo": "floor",
+    "holdsTurns": 3,
+    "tearsWhenFree": true,
+    "_note": "A goblin net trap that has dropped (traps.json snare, effect.drops): holds like webs, whoever walks in for holdsTurns, and tears when they break free. Spiders are caught too."
   },
   "brazier-toppled": {
     "name": "Toppled brazier",

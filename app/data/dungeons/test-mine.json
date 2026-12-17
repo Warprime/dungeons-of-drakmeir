@@ -502,6 +502,12 @@
       "minFloor": 2,
       "minDistanceFromStart": 6
     },
+    "stairsLight": {
+      "_note": "A brazier beside the way down on every floor but the last, so it can be found from afar (Eric 2026-12-17). On a free square next to it that cuts nothing off; in the floor's brazier style.",
+      "terrain": "brazier",
+      "searchSteps": 6,
+      "_searchStepsNote": "No free square beside the stairs (a narrow passage's end): the nearest square within this many steps that cuts nothing off, against the rock first (Eric 2026-12-17; 6 is Claude's number). Only then a niche cut into the rock."
+    },
     "wreckage": {
       "_note": "Broken wood scattered as random detail (Eric 2026-12-17, counts his pick): small piles you walk over, big heaps that block the way until smashed or burnt (terrain wreckage, wreckage-heap). A heap never cuts anything off.",
       "small": { "count": [2, 4], "types": [{ "id": "wreckage", "weight": 1 }] },
@@ -823,6 +829,10 @@
         "weight": 1
       }
     ]
+  },
+  "arrival": {
+    "_note": "Floors after the first: you arrive on a square with flat rock behind it (to the north if there is one), and stairs up are set into that rock (Eric 2026-12-17). Looks only.",
+    "terrain": "stairs-up"
   },
   "entrance": {
     "light": "entrance-light",

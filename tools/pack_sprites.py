@@ -114,6 +114,8 @@ def game_names():
         if k.startswith("_") or not isinstance(ow, dict): continue
         names["terrain"] |= {ow["across"]} if ow.get("across") else set()
         names["terrain"] |= {e["look"] for e in ow.get("ends", {}).values() if isinstance(e, dict)}
+    # Ammo lying on the floor (sprites.json ammoLooks: ammo.bundle, ammo.quiver).
+    names["items"] |= {l["look"] for k, ls in sd.get("ammoLooks", {}).items() if isinstance(ls, list) for l in ls}
     # One style per floor (sprites.json lookPerFloor: brazier, brazier.cage).
     names["terrain"] |= {v for k, vs in sd.get("lookPerFloor", {}).items() if isinstance(vs, list) for v in vs}
     # Decoration drawn over some squares, with no effect on play (sprites.json decor: grass by water).

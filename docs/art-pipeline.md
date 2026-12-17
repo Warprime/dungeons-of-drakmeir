@@ -78,6 +78,7 @@
 From Eric's environments/traps_01.png (4×4, 64px). A known trap with a picture lies on the floor in Sprites mode (terrain `trap.<id>`, drawn with the floor so wall rims stay over it; renderer.js drawTrapSprite); without one it keeps its glyph. The packer accepts `trap.<id>` for every trap in traps.json.
 
 - `trap.snare` = the net (row 4, 4th; Eric: the Snare uses the net picture)
+- `terrain/net` (a dropped net on the floor) and `items/fx.net` (the net falling and held over its victim) are copies of `trap.snare`; replace them with their own pictures if wanted
 - `trap.tripwire` = trip wire (row 1, 2nd)
 - `trap.spiked-pit` = the wooden pit (row 4, 1st; Eric: wooden everywhere)
 - `trap.swinging-log` = the log trap (row 4, 2nd)

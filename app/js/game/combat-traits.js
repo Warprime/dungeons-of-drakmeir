@@ -6,13 +6,13 @@
 // ability, at a share of its damage (stats.offHandStrike); from rank 2 as a second attack you aim
 // yourself (game.js). Every swing is a noise (weapons.json attackNoise).
 
-import { getCell, key } from './grid.js?v=0.19.25';
-import { rollDamage, applyArmor } from './combat.js?v=0.19.25';
-import { canEnter } from './movement.js?v=0.19.25';
-import { monsterAt, distanceTo } from './creatures.js?v=0.19.25';
-import { sneakDamage, sneakHand } from './stealth.js?v=0.19.25';
-import { breakLoot } from './camp-loot.js?v=0.19.25';
-import { alert } from './traps.js?v=0.19.25';
+import { getCell, key } from './grid.js?v=0.19.26';
+import { rollDamage, applyArmor } from './combat.js?v=0.19.26';
+import { canEnter } from './movement.js?v=0.19.26';
+import { monsterAt, distanceTo } from './creatures.js?v=0.19.26';
+import { sneakDamage, sneakHand } from './stealth.js?v=0.19.26';
+import { breakLoot } from './camp-loot.js?v=0.19.26';
+import { alert } from './traps.js?v=0.19.26';
 
 const sign = (n) => Math.sign(n);
 
@@ -205,6 +205,9 @@ export function hitTerrain(ctx, x, y) {
     if (!state.tileHp.has(k)) log(text.log.smashNoise);
   }
   const hp = (state.tileHp.get(k) ?? t.hp) - dmg;
+  // Looks only (sprites.json fxCasts 'hit:<material>' / 'break:<material>', else 'hit' / 'break').
+  const kind = hp <= 0 ? 'break' : 'hit';
+  ctx.castFx?.({ id: `${kind}:${t.material}`, fallback: kind, x, y, from: [state.player.x, state.player.y] });
   if (hp <= 0) {
     state.tileHp.delete(k);
     state.grid.cells[y * state.grid.width + x] = t.brokenTo ?? 'floor';

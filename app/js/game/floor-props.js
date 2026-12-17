@@ -3,7 +3,7 @@
 // A prop that blocks movement is only kept if every square that could be reached from `origin`
 // before still can, so clutter never cuts off a passage or part of the floor.
 
-import { getCell, setCell, key, floodDistances } from './grid.js?v=0.19.25';
+import { getCell, setCell, key, floodDistances } from './grid.js?v=0.19.26';
 
 // tiles: [[x, y], ...] candidate squares (plain floor). Returns the squares used.
 export function placeProps(data, rng, grid, props, tiles, origin) {
@@ -18,10 +18,11 @@ export function placeProps(data, rng, grid, props, tiles, origin) {
     const id = rng.weighted(types).id;
     if (data.terrain[id].blocksMove && origin) {
       const before = floodDistances(grid, origin[0], origin[1], walkable);
+      const was = getCell(grid, x, y);
       setCell(grid, x, y, id);
       const after = floodDistances(grid, origin[0], origin[1], walkable);
       const cutOff = [...before.keys()].some((k) => k !== key(x, y) && !after.has(k));
-      if (cutOff) { setCell(grid, x, y, 'floor'); continue; }
+      if (cutOff) { setCell(grid, x, y, was); continue; }
     } else setCell(grid, x, y, id);
     used.push([x, y]);
   }

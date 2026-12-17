@@ -47,11 +47,18 @@ export function createSprites(spriteData, onLoad) {
     return list[list.length - 1];
   }
 
-  let scratch = null;
+  // One scratch canvas per size: resizing a single shared one right after it was drawn from (the hero,
+  // then a net over him at another size) could wipe the hero from the frame, and reallocated it every draw.
+  const scratch = new Map();
   function scratchCanvas(size) {
-    if (!scratch) scratch = document.createElement('canvas');
-    if (scratch.width !== size) { scratch.width = size; scratch.height = size; }
-    return scratch;
+    let c = scratch.get(size);
+    if (!c) {
+      if (scratch.size > 32) scratch.clear(); // zooming makes new sizes; don't keep them all
+      c = document.createElement('canvas');
+      c.width = size; c.height = size;
+      scratch.set(size, c);
+    }
+    return c;
   }
 
   // Draws src into ctx at (px, py, w, h) in CSS pixels, darkened to `light` and tinted with `rgb`:

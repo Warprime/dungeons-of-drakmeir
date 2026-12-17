@@ -5,10 +5,13 @@
 //   strip: an animated strip (art/sprites/fx) played once   pop: a still that grows in, then fades
 //   rise: a still that thrusts up out of the floor            swing: a still that sweeps through the
 //   square the way the trap pushes (dir)                     fall: count stills dropping from above
+//     (becomesHeld: one still that lands where the held picture goes, lift squares up, and hands over to it)
 //   dust: grey puffs spreading out                           ring: rings spreading out (an alarm)
 //   glow: a soft coloured light swelling and fading          motes: sparks drifting up
 //   float: a still rising up out of the square, fading in and out
 //   link: a line of light from the caster (from) to the square
+//   chips: bits flying off a struck thing, away from the striker (from), falling as they go
+// A cast whose id has no parts plays its fallback's (hitting things: 'hit:<material>', else 'hit').
 // Looks only: positions come from a hash, never the game's random numbers.
 
 function hash(a, b, c = 0) {
@@ -23,22 +26,24 @@ export function createFxTraps(spriteData, sprites, now) {
   function partMs(p) {
     const info = p.strip && spriteData?.fxStrips?.[p.strip];
     if (info) return info.frames * (p.frameMs ?? 30);
-    return (p.ms ?? 400) + (p.kind === 'fall' ? 80 : 0); // a falling piece fades for 80 ms after it lands
+    return (p.ms ?? 400) + (p.kind === 'fall' && !p.becomesHeld ? 80 : 0); // a falling piece fades for 80 ms after it lands
   }
 
-  function play(parts, { x, y, dir, from }) {
+  function play(parts, { x, y, dir, from, victim }) {
     if (!Array.isArray(parts)) return;
     const t = now();
     for (const part of parts) {
       if (part.kind === 'link' && !from) continue;
       const staggered = part.kind === 'motes' ? 0 : (part.count ? (part.count - 1) * (part.stagger ?? 0) : 0);
-      live.push({ part, x, y, dir, from, start: t + (part.delay ?? 0), ms: partMs(part) + staggered, seed: Math.floor(t) + x * 31 + y });
+      live.push({ part, x, y, dir, from, victim, start: t + (part.delay ?? 0), ms: partMs(part) + staggered, seed: Math.floor(t) + x * 31 + y });
     }
   }
   const trap = (e) => play(spriteData?.fxTraps?.[e.id], e);
-  const cast = (e) => play(spriteData?.fxCasts?.[e.id], e);
+  const cast = (e) => play(spriteData?.fxCasts?.[e.id] ?? spriteData?.fxCasts?.[e.fallback], e);
 
   const active = () => live.length > 0;
+  // A net still falling onto victim ('player' or a monster id): its held picture waits until it lands.
+  const covering = (victim) => live.some((e) => e.part.becomesHeld && e.victim === victim && now() < e.start + e.ms);
 
   // o: { ctx, camera, tile, visible(x, y) }
   function draw({ ctx, camera, tile, visible }) {
@@ -111,11 +116,12 @@ export function createFxTraps(spriteData, sprites, now) {
         const a = age - j * (e.part.stagger ?? 60);
         if (a < 0 || a > fallMs + 80) continue;
         const k = Math.min(1, a / fallMs);
-        const ox = (hash(e.seed, e.x * 7 + j, e.y) - 0.5) * 0.6 * tile;
-        const oy = (hash(e.seed, e.y * 5 + j, e.x + 3) - 0.5) * 0.4 * tile;
+        const spread = e.part.becomesHeld ? 0 : 1; // a net lands square on its victim
+        const ox = spread * (hash(e.seed, e.x * 7 + j, e.y) - 0.5) * 0.6 * tile;
+        const oy = spread * (hash(e.seed, e.y * 5 + j, e.x + 3) - 0.5) * 0.4 * tile - (e.part.lift ?? 0) * tile;
         const y = cy + oy - (1 - k * k) * (e.part.height ?? 1.6) * tile; // speeding up as it falls
-        const s = tile * (e.part.size ?? 0.4) * (0.8 + 0.4 * hash(e.seed, j, 11));
-        ctx.globalAlpha = a > fallMs ? 1 - (a - fallMs) / 80 : 1;
+        const s = tile * (e.part.size ?? 0.4) * (spread ? 0.8 + 0.4 * hash(e.seed, j, 11) : 1);
+        ctx.globalAlpha = (e.part.alpha ?? 1) * (a > fallMs ? 1 - (a - fallMs) / 80 : 1);
         still(ctx, e.part.look, cx + ox - s / 2, y - s / 2, s, s);
       }
     },
@@ -131,6 +137,24 @@ export function createFxTraps(spriteData, sprites, now) {
         ctx.beginPath();
         ctx.arc(cx + Math.cos(ang) * dist, cy + tile * 0.2 + Math.sin(ang) * dist * 0.6, r, 0, Math.PI * 2);
         ctx.fill();
+      }
+    },
+    chips(ctx, e, age, cx, cy, tile) {
+      const k = Math.min(1, age / e.ms);
+      const n = e.part.count ?? 6;
+      const colors = e.part.colors ?? ['#9a9088'];
+      // Away from whoever struck it (a blow from the west throws chips east); all round without one.
+      let away = null;
+      if (e.fromPx) { const dx = cx - e.fromPx[0], dy = cy - e.fromPx[1]; if (dx || dy) away = Math.atan2(dy, dx); }
+      for (let j = 0; j < n; j++) {
+        const ang = away === null ? (j / n) * Math.PI * 2 + hash(e.seed, j, 3) : away + (hash(e.seed, j, 3) - 0.5) * (e.part.cone ?? 2.2);
+        const speed = tile * (e.part.spread ?? 0.9) * (0.5 + hash(e.seed, j, 4));
+        const x = cx + Math.cos(ang) * speed * k;
+        const y = cy + Math.sin(ang) * speed * k * 0.7 - tile * 0.35 * Math.sin(Math.PI * k) + tile * (e.part.drop ?? 0.4) * k * k; // up a little, then down
+        const s = Math.max(1.5, tile * (e.part.size ?? 0.07) * (0.6 + 0.8 * hash(e.seed, j, 6)));
+        ctx.globalAlpha = 1 - Math.max(0, (k - 0.6) / 0.4);
+        ctx.fillStyle = colors[j % colors.length];
+        ctx.fillRect(x - s / 2, y - s / 2, s, s);
       }
     },
     ring(ctx, e, age, cx, cy, tile) {
@@ -198,5 +222,5 @@ export function createFxTraps(spriteData, sprites, now) {
 
   function clear() { live.length = 0; }
 
-  return { trap, cast, active, draw, clear };
+  return { trap, cast, active, covering, draw, clear };
 }

@@ -1,21 +1,21 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.19.25';
-import RotRNG from '../../vendor/rot/rng.js?v=0.19.25';
-import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.19.25';
-import { placeFeatures } from './floor-features.js?v=0.19.25';
-import { placeLoot } from './loot.js?v=0.19.25';
-import { placeMonsters, buildLair } from './floor-monsters.js?v=0.19.25';
-import { placeTraps } from './floor-traps.js?v=0.19.25';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.19.25';
-import { placeChests, placeBossChest } from './floor-chests.js?v=0.19.25';
-import { buildMine } from './floor-mine.js?v=0.19.25';
-import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.19.25';
-import { styleConfig } from './water-plan.js?v=0.19.25';
-import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.25';
-import { placeCourt } from './floor-court.js?v=0.19.25';
-import { placeBlob } from './blob.js?v=0.19.25';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.19.26';
+import RotRNG from '../../vendor/rot/rng.js?v=0.19.26';
+import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.19.26';
+import { placeFeatures, placeStairsLight, placeArrival, rockBehind } from './floor-features.js?v=0.19.26';
+import { placeLoot } from './loot.js?v=0.19.26';
+import { placeMonsters, buildLair } from './floor-monsters.js?v=0.19.26';
+import { placeTraps } from './floor-traps.js?v=0.19.26';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.19.26';
+import { placeChests, placeBossChest } from './floor-chests.js?v=0.19.26';
+import { buildMine } from './floor-mine.js?v=0.19.26';
+import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.19.26';
+import { styleConfig } from './water-plan.js?v=0.19.26';
+import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.26';
+import { placeCourt } from './floor-court.js?v=0.19.26';
+import { placeBlob } from './blob.js?v=0.19.26';
 
 const MAX_ATTEMPTS = 20;
 
@@ -123,7 +123,13 @@ export function generateFloor(data, rng) {
     }
     const open = floorCells(grid);
     if (open.length < gen.minFloorTiles) continue;
-    start ??= rng.pick(open);
+    // Floors after the first: arrive with rock behind you, for the stairs you came down (dungeon arrival).
+    const arrival = data.floorNumber > 1 ? data.dungeon.arrival : null;
+    if (!start) {
+      const backed = arrival ? open.filter(([x, y]) => rockBehind(grid, x, y)) : [];
+      start = rng.pick(backed.length ? backed : open);
+    }
+    if (arrival) placeArrival(grid, arrival, start);
     const passable = (x, y) => getCell(grid, x, y) !== 'wall' && getCell(grid, x, y) !== null;
     const distances = floodDistances(grid, start[0], start[1], passable);
 
@@ -162,6 +168,8 @@ export function generateFloor(data, rng) {
     const blob = lair ? placeBlob(data, rng.fork('blob'), grid, lair) : null; // the Blob's cells and the loot inside it
     // Goblin bridges, then fords wherever deep water would cut ground off.
     if (water) Object.assign(water, finishWater(grid, data.terrain, rng.fork('bridges'), waterCfg, start, data.roster));
+    // A light beside the way down, so it can be found from afar (dungeon features.stairsLight). Own stream.
+    if (!isFinal) placeStairsLight(grid, rng.fork('stairs-light'), data.dungeon.features?.stairsLight, start, stairs, data.terrain);
     const inLair = (x, y) => lair && x >= lair.room.x0 - 1 && x <= lair.room.x1 + 1 && y >= lair.room.y0 - 1 && y <= lair.room.y1 + 1;
 
     // Monsters go on walkable tiles, measured by walking distance after features are placed.

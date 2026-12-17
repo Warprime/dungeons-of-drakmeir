@@ -5,11 +5,11 @@
 // ctx is game.js's context: { state, data, text, log, rng, damagePlayer, killMonster,
 //   monsterDef, dropToNextFloor, vision }
 
-import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.19.25';
-import { canEnter } from './movement.js?v=0.19.25';
-import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.19.25';
-import { rollDamage } from './combat.js?v=0.19.25';
-import { puffGas } from './gas.js?v=0.19.25';
+import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.19.26';
+import { canEnter } from './movement.js?v=0.19.26';
+import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.19.26';
+import { rollDamage } from './combat.js?v=0.19.26';
+import { puffGas } from './gas.js?v=0.19.26';
 
 export const trapAt = (state, x, y) => state.traps?.find((t) => t.x === x && t.y === y) ?? null;
 export const isKnownTrap = (state, x, y) => !!trapAt(state, x, y)?.known;
@@ -34,7 +34,7 @@ export function revealByLight(ctx) {
   const { state, data, text } = ctx;
   let found = false;
   for (const trap of state.traps ?? []) {
-    if (trap.known) continue;
+    if (trap.known || defOf(data, trap).hidden) continue; // hidden (the goblin net): light never shows it
     const k = key(trap.x, trap.y);
     if (!state.visible?.has(k) || state.darkSeen?.has(k)) continue;
     const brightness = state.light?.get(k)?.brightness ?? 0;
@@ -51,7 +51,7 @@ export function search(ctx) {
   const radius = r.searchBaseRadius + Math.floor((player.glow ?? 0) / r.searchGlowPerRadius);
   let found = false;
   for (const trap of state.traps ?? []) {
-    if (trap.known || chebyshev(player.x, player.y, trap.x, trap.y) > radius) continue;
+    if (trap.known || defOf(data, trap).hidden || chebyshev(player.x, player.y, trap.x, trap.y) > radius) continue;
     if (!vision.canSee(player.x, player.y, trap.x, trap.y, radius + 1)) continue;
     found = reveal(ctx, trap, text.log.searchFound) || found;
   }
@@ -127,7 +127,7 @@ export function trigger(ctx, trap, victim) {
 
   if (e.alarmRadius) {
     alert(state, trap.x, trap.y, e.alarmRadius);
-    log(text.log.trapAlarm); // you hear it even out of sight
+    log(text.log[def.alarmLine] ?? text.log.trapAlarm); // you hear it even out of sight
   }
   if (e.gas) puffGas(state, data, trap.x, trap.y, e.gas.density, e.gas.radius);
   if (e.flame) {
@@ -138,7 +138,13 @@ export function trigger(ctx, trap, victim) {
     setCell(state.grid, trap.x, trap.y, def.becomes);
     if (seen || isPlayer) log(text.log.trapRubble);
   }
-  if (def.consumed) removeTrap(state, trap);
+  // A net drops (the goblin net): it lies there and holds like webs (terrain.json net).
+  if (e.drops) setCell(state.grid, trap.x, trap.y, e.drops);
+  if (def.consumed) {
+    removeTrap(state, trap);
+    // What's left of it lies there (looks only; traps.json leavesSpent, sprites.json spentTraps).
+    if (def.leavesSpent) (state.spentTraps ??= []).push({ x: trap.x, y: trap.y, id: trap.id });
+  }
   if (!victim) return null;
 
   // Sinkhole: the player drops a floor; a monster is gone.
@@ -160,9 +166,9 @@ export function trigger(ctx, trap, victim) {
   }
   if (isPlayer) {
     if (damage) { log(text.log.trapDamage, { damage }); ctx.damagePlayer(damage, name); }
-    if (e.hold) { state.player.held = Math.max(state.player.held, e.hold); state.player.heldBy = 'trap'; log(text.log.trapHeld); }
+    if (e.hold) { state.player.held = Math.max(state.player.held, e.hold); state.player.heldBy = e.drops ?? 'trap'; log(text.log.trapHeld); }
   } else {
-    if (e.hold) { victim.held = Math.max(victim.held ?? 0, e.hold); victim.heldBy = 'trap'; }
+    if (e.hold) { victim.held = Math.max(victim.held ?? 0, e.hold); victim.heldBy = e.drops ?? 'trap'; }
     if (damage) hurtMonster(ctx, victim, damage, def);
   }
   return null;

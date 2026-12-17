@@ -27,6 +27,11 @@
       "color": "#f0e6c8",
       "memoryColor": "#4a4538"
     },
+    "stairs-up": {
+      "glyph": "<",
+      "color": "#f0e6c8",
+      "memoryColor": "#4a4538"
+    },
     "glowing-fungus": {
       "glyph": "\"",
       "color": "#7af0d0",
@@ -120,6 +125,11 @@
       "glyph": "Ψ",
       "color": "#ffb050",
       "memoryColor": "#4a3220"
+    },
+    "net": {
+      "glyph": "%",
+      "color": "#b89868",
+      "memoryColor": "#3a3020"
     },
     "brazier-toppled": {
       "glyph": "ψ",
@@ -702,6 +712,12 @@
       "color": "#f2f2f2",
       "alpha": 0.9,
       "lineWidth": 0.03
+    },
+    "net": {
+      "style": "web",
+      "color": "#c8a878",
+      "alpha": 0.9,
+      "lineWidth": 0.035
     },
     "default": {
       "style": "ring",

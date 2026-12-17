@@ -1,8 +1,8 @@
 // Places environmental features on a generated cave: water pools (graded by depth),
 // oil slicks, web patches, goblin barricades and broken wood. Settings: dungeon.features.
 
-import { getCell, setCell, key, DIRS_8, floodDistances } from './grid.js?v=0.19.25';
-import { placeProps } from './floor-props.js?v=0.19.25';
+import { getCell, setCell, key, DIRS_8, floodDistances } from './grid.js?v=0.19.26';
+import { placeProps } from './floor-props.js?v=0.19.26';
 
 const isFloor = (grid, x, y) => getCell(grid, x, y) === 'floor';
 
@@ -88,6 +88,66 @@ function placeBarricades(grid, rng, settings, start, stairs, terrain) {
     }
     placed += 1;
   }
+}
+
+// Floors after the first: is there flat rock just north of (x, y) to set the stairs up into (inside the map edge)?
+export function rockBehind(grid, x, y) {
+  return y - 1 >= 1 && [-1, 0, 1].every((dx) => getCell(grid, x + dx, y - 1) === 'wall');
+}
+
+// The stairs you came down, set into the rock beside the start (settings: dungeon.arrival { terrain }):
+// north first, then west, east, south; a square inside the map edge first (a mine's shaft head can
+// only have the edge behind it). Blocks the way like the rock it replaces, so it cuts nothing off.
+export function placeArrival(grid, settings, start) {
+  if (!settings?.terrain) return null;
+  const inside = ([x, y]) => x > 0 && y > 0 && x < grid.width - 1 && y < grid.height - 1;
+  const rock = [[0, -1], [-1, 0], [1, 0], [0, 1]].map(([dx, dy]) => [start[0] + dx, start[1] + dy])
+    .filter(([x, y]) => getCell(grid, x, y) === 'wall');
+  const spot = rock.find(inside) ?? rock[0];
+  if (!spot) return null;
+  setCell(grid, spot[0], spot[1], settings.terrain);
+  return spot;
+}
+
+// A light (a brazier) on one square beside the way down, where it cuts nothing off. settings: { terrain, searchSteps }.
+export function placeStairsLight(grid, rng, settings, start, stairs, terrain) {
+  if (!settings?.terrain || !terrain[settings.terrain]) return null;
+  const ground = new Set(['floor', 'wet-floor', 'glowing-fungus', 'scorched-floor']);
+  const tiles = DIRS_8.map(([dx, dy]) => [stairs[0] + dx, stairs[1] + dy])
+    .filter(([x, y]) => ground.has(getCell(grid, x, y)) && !(x === start[0] && y === start[1]));
+  // Every square beside it in a random order, until one cuts nothing off.
+  while (tiles.length) {
+    const tile = tiles.splice(rng.int(0, tiles.length - 1), 1);
+    const used = placeProps({ terrain }, rng, grid, { count: [1, 1], types: [{ id: settings.terrain, weight: 1 }] }, tile, start);
+    if (used.length) return used[0];
+  }
+  // No room beside them (the stairs at the end of a narrow passage; Eric): the nearest square by walking
+  // that cuts nothing off, within searchSteps, squares against the rock first (out of the way).
+  const walk = (x, y) => { const c = getCell(grid, x, y); return c !== null && !terrain[c]?.blocksMove; };
+  const steps = floodDistances(grid, stairs[0], stairs[1], walk);
+  const againstRock = (x, y) => DIRS_8.some(([dx, dy]) => getCell(grid, x + dx, y + dy) === 'wall');
+  const near = [];
+  for (const [k, d] of steps) {
+    if (d < 2 || d > (settings.searchSteps ?? 0)) continue;
+    const [x, y] = k.split(',').map(Number);
+    if (!ground.has(getCell(grid, x, y)) || (x === start[0] && y === start[1])) continue;
+    near.push({ x, y, order: d * 2 + (againstRock(x, y) ? 0 : 1), tie: rng.next() });
+  }
+  near.sort((a, b) => a.order - b.order || a.tie - b.tie);
+  for (const { x, y } of near) {
+    const used = placeProps({ terrain }, rng, grid, { count: [1, 1], types: [{ id: settings.terrain, weight: 1 }] }, [[x, y]], start);
+    if (used.length) return used[0];
+  }
+  // Still none: a niche cut into the rock beside them, where
+  // the brazier only touches open ground next to the stairs, so it opens no view into anywhere else.
+  const open = (x, y) => { const c = getCell(grid, x, y); return c !== null && c !== 'wall' && !terrain[c]?.blocksSight; };
+  const niches = DIRS_8.map(([dx, dy]) => [stairs[0] + dx, stairs[1] + dy]).filter(([x, y]) =>
+    x > 0 && y > 0 && x < grid.width - 1 && y < grid.height - 1 && getCell(grid, x, y) === 'wall'
+    && DIRS_8.every(([ex, ey]) => !open(x + ex, y + ey) || Math.max(Math.abs(x + ex - stairs[0]), Math.abs(y + ey - stairs[1])) <= 1));
+  if (!niches.length) return null;
+  const [nx, ny] = niches[rng.int(0, niches.length - 1)];
+  setCell(grid, nx, ny, settings.terrain);
+  return [nx, ny];
 }
 
 export function placeFeatures(grid, rng, features, start, stairs, terrain) {
