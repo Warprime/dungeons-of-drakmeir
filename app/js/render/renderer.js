@@ -1,15 +1,17 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.14';
-import { getSettings } from '../core/settings.js?v=0.19.14';
-import { getCell, key } from '../game/grid.js?v=0.19.14';
-import { createSprites } from './sprites.js?v=0.19.14';
-import { createWalls } from './walls.js?v=0.19.14';
-import { createWater } from './water.js?v=0.19.14';
-import { createMass } from './mass.js?v=0.19.14';
-import { createHeard } from './heard.js?v=0.19.14';
-import { createFxAnims } from './fx-anims.js?v=0.19.14';
+import { EventBus } from '../core/event-bus.js?v=0.19.15';
+import { getSettings } from '../core/settings.js?v=0.19.15';
+import { getCell, key } from '../game/grid.js?v=0.19.15';
+import { createSprites } from './sprites.js?v=0.19.15';
+import { createWalls } from './walls.js?v=0.19.15';
+import { createWater } from './water.js?v=0.19.15';
+import { createMass } from './mass.js?v=0.19.15';
+import { createHeard } from './heard.js?v=0.19.15';
+import { createFxAnims } from './fx-anims.js?v=0.19.15';
+import { createFxFire } from './fx-fire.js?v=0.19.15';
+import { createFxMissiles } from './fx-missiles.js?v=0.19.15';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -46,9 +48,25 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   // it will be shown), not the clock when drawing got round to it: the frame right after a step starts
   // late by the time the turn took, and reading the clock there made the view jump ahead, then stall.
   let frameTime = null;
-  const now = () => frameTime ?? performance.now();
+  // Animation time runs at k times real time from the moment k is set: the Speed setting (☰ menu:
+  // turns play back faster) times the Test Arena's slow motion ('dev:timeScale', tools/arena.html).
+  // Fire, embers and smoke keep real time (realNow).
+  const pace = { k: 1, real0: 0, game0: 0, speed: 1, dev: 1 };
+  const clock = (t) => pace.game0 + (t - pace.real0) * pace.k;
+  const now = () => clock(frameTime ?? performance.now());
+  const realNow = () => frameTime ?? performance.now();
+  function setPace(change) {
+    const t = performance.now();
+    pace.game0 = clock(t); pace.real0 = t;
+    Object.assign(pace, change);
+    pace.k = Math.max(0.01, pace.speed * pace.dev);
+  }
+  EventBus.on('dev:timeScale', (k) => setPace({ dev: k || 1 }));
   const heard = createHeard(visuals.heard, now); // creatures you hear moving out of sight
   const fxAnims = createFxAnims(spriteData, sprites, visuals.fx, now); // blood and other animated effects (Sprites mode)
+  const fxFire = createFxFire(spriteData, sprites, visuals.fx, realNow); // flames, embers and smoke (Sprites mode)
+  const fxMissiles = createFxMissiles(spriteData, sprites, visuals.fx, now); // things in flight, bursts where they land
+  let lastDrawn = -Infinity; // when the screen was last drawn (fire alone redraws at its own pace)
 
   // Bumps: an attack or a blocked move lunges partway toward the target and snaps back.
   const bumps = new Map(); // id -> { dx, dy, start }
@@ -94,7 +112,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
 
   // Floating damage numbers and effect words (Settings: Damage numbers).
   const popups = []; // { x, y, text, kind, start, stack }
-  EventBus.on('run:starting', () => { popups.length = 0; bumps.clear(); waitingMoves.clear(); heard.clear(); fxAnims.clear(); });
+  EventBus.on('run:starting', () => { popups.length = 0; bumps.clear(); waitingMoves.clear(); heard.clear(); fxAnims.clear(); fxFire.clear(); fxMissiles.clear(); });
   // Which way the blow that hit (x, y) travelled: the attacker's lunge just now, else a shot that just
   // landed there; null if neither (the spray then goes any way).
   const floorKey = () => `${state.run.seed}:${state.run.floor}`;
@@ -103,13 +121,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     let best = null;
     for (const b of bumps.values()) if (t - b.start < 250 && (!best || b.start > best.start)) best = b;
     if (best) return [best.dx, best.dy];
-    for (const e of effects) {
-      const end = e.end ?? e.path?.[e.path.length - 1];
-      if (!end || end[0] !== x || end[1] !== y) continue;
-      const from = e.from ?? [state.player.x, state.player.y];
-      return [x - from[0], y - from[1]];
-    }
-    return null;
+    return fxMissiles.shotInto(x, y);
   }
   EventBus.on('fx:popup', (p) => {
     // Blood comes with the damage number, timed to the same beat (shown even with numbers turned off),
@@ -118,7 +130,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     if (dir) {
       const stainAt = fxAnims.blood(p.x, p.y, p.blood, dir, state.run.turn, floorKey());
       // The stain is drawn with the map: redraw it once the spray has landed.
-      if (stainAt != null) setTimeout(() => { invalidateMap(); if (!frame) loop(); }, Math.max(0, stainAt - performance.now()) + 5);
+      if (stainAt != null) setTimeout(() => { invalidateMap(); if (!frame) loop(); }, Math.max(0, (stainAt - now()) / pace.k) + 5);
       if (!frame) loop();
     }
     if (getSettings()?.popups === false) return;
@@ -162,76 +174,20 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     for (const k of burning) if (!lastBurning.has(k) && !snap) fireStart.set(k, now());
     for (const k of [...fireStart.keys()]) if (!burning.has(k)) fireStart.delete(k);
     lastBurning = burning;
+    // Embers and smoke also rise from campfires and braziers (visuals.json fx.fire.sources).
+    const smokers = visuals.fx.fire?.sources ?? {};
+    const g = state.grid; const found = [];
+    for (let i = 0; i < g.cells.length; i++) if (smokers[g.cells[i]]) found.push({ id: g.cells[i], x: i % g.width, y: Math.floor(i / g.width) });
+    fxFire.update(state, found);
   }
 
-  // ---- projectile effects (cosmetic) ----
-  const effects = []; // { start, path, end, bounce, kind }
-  function drawEffects() {
+  // Fire (flames, embers, smoke) keeps the screen drawing while in sight, at its own slower pace;
+  // anything else that moves redraws every frame.
+  const fireInSight = () => spritesOn() && !!state && fxFire.active(isVisibleTile);
+  function animating() { return busy() || fireInSight(); }
+  function busy() {
     const t = now();
-    const f = visuals.fx;
-    for (let i = effects.length - 1; i >= 0; i--) {
-      const e = effects[i];
-      const age = t - e.start;
-      const shotMs = e.enemy ? f.enemyShotMs : f.shotMs; // enemy shots fly slower, so you notice them
-      const total = shotMs + (e.bounce ? f.bounceMs + 400 : 0) + (e.enemy ? f.enemyHitMs : 0);
-      if (age > total) { effects.splice(i, 1); continue; }
-      let px;
-      let py;
-      let alpha = 1;
-      let dir = null; // [dx, dy] while in flight, to turn its picture
-      const pts = [e.from ?? [state.player.x, state.player.y], ...e.path];
-      if (age <= shotMs) {
-        const p = Math.min(pts.length - 1, (age / shotMs) * (pts.length - 1));
-        const a = pts[Math.floor(p)];
-        const b = pts[Math.min(pts.length - 1, Math.floor(p) + 1)];
-        const k = p - Math.floor(p);
-        [px, py] = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
-        const [ox, oy] = pts[0]; const [ex, ey] = pts[pts.length - 1];
-        dir = [ex - ox, ey - oy];
-      } else if (e.bounce) {
-        // Skips off the target and lands next to it, then fades.
-        const k = Math.min(1, (age - f.shotMs) / f.bounceMs);
-        const [ex, ey] = e.end;
-        px = ex + (e.bounce[0] - ex) * k;
-        py = ey + (e.bounce[1] - ey) * k - Math.sin(k * Math.PI) * 0.35;
-        if (k >= 1) alpha = 1 - (age - f.shotMs - f.bounceMs) / 400;
-      } else if (e.enemy) {
-        // A brief flash on you where it hit.
-        [px, py] = e.end;
-        alpha = 1 - (age - shotMs) / f.enemyHitMs;
-        ctx.globalAlpha = Math.max(0, alpha) * 0.8;
-        ctx.strokeStyle = f[e.kind] ?? f.stone;
-        ctx.lineWidth = Math.max(2, tile * 0.06);
-        ctx.strokeRect(camera.originX + px * tile + 3, camera.originY + py * tile + 3, tile - 6, tile - 6);
-        ctx.globalAlpha = 1;
-        continue;
-      } else continue;
-      ctx.globalAlpha = Math.max(0, alpha);
-      const fxLook = spritesOn() && dir && spriteData?.fxLooks?.[e.kind];
-      const fxSpr = fxLook && sprites.item(fxLook.look);
-      if (fxSpr) { // a picture turned to face the way it flies (sprites.json fxLooks)
-        const s = tile * (fxLook.size ?? 1);
-        ctx.save();
-        ctx.translate(camera.originX + (px + 0.5) * tile, camera.originY + (py + 0.5) * tile);
-        ctx.rotate(Math.atan2(dir[1], dir[0]) - ((fxLook.angle ?? 0) * Math.PI) / 180);
-        ctx.imageSmoothingEnabled = true;
-        ctx.drawImage(fxSpr.img, fxSpr.sx, fxSpr.sy, fxSpr.size, fxSpr.size, -s / 2, -s / 2, s, s);
-        ctx.restore();
-        ctx.globalAlpha = 1;
-        continue;
-      }
-      ctx.fillStyle = f[e.kind] ?? f.arrow;
-      const r = tile * (e.enemy ? f.enemyDotSize : f.dotSize);
-      ctx.beginPath();
-      ctx.arc(camera.originX + (px + 0.5) * tile, camera.originY + (py + 0.5) * tile, r / 2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-    }
-  }
-
-  function animating() {
-    const t = now();
-    if (effects.length || bumps.size || popups.length || heard.active() || fxAnims.active()) return true;
+    if (fxMissiles.active() || bumps.size || popups.length || heard.active() || fxAnims.active()) return true;
     for (const m of motion.values()) if (t - m.start < m.ms) return true;
     for (const start of fireStart.values()) if (t - start < visuals.animation.fireFadeMs) return true;
     return false;
@@ -239,7 +195,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
 
   function loop(t) {
     frameTime = t ?? null;
-    draw();
+    if (t == null || busy() || t - lastDrawn >= fxFire.frameMs() - 2) { draw(); lastDrawn = t ?? performance.now(); }
     const more = animating(); // judged at the frame's time too, or the last frame of a slide could stop short
     frameTime = null;
     frame = more ? requestAnimationFrame(loop) : null;
@@ -483,14 +439,16 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       // Half flames (e.g. a Potion of Flame's outer ring) draw fainter.
       const appear = fireAlpha(key(x, y)) * ((s.burning.intensity ?? 1) < 1 ? looks.burning.halfAlpha : 1);
       const strength = (0.5 + 0.5 * (s.burning.turnsLeft / s.burning.total)) * appear;
-      ctx.globalAlpha = appear;
+      ctx.globalAlpha = appear * (spritesOn() ? looks.burning.spriteFill ?? 1 : 1);
       ctx.fillStyle = looks.burning.fill;
       ctx.fillRect(px, py, tile, tile);
       ctx.globalAlpha = 1;
-      drawGlyph(looks.burning.glyph, looks.burning.color, px, py, strength);
+      if (!spritesOn()) drawGlyph(looks.burning.glyph, looks.burning.color, px, py, strength); // Sprites: flames (fx-fire.js)
     } else if (s.embers) {
+      ctx.globalAlpha = spritesOn() ? looks.embers.spriteFill ?? 1 : 1;
       ctx.fillStyle = looks.embers.fill;
       ctx.fillRect(px, py, tile, tile);
+      ctx.globalAlpha = 1;
       drawGlyph(looks.embers.glyph, looks.embers.color, px, py);
     }
     if (s.electrified) drawGlyph(looks.electrified.glyph, looks.electrified.color, px, py);
@@ -1105,15 +1063,17 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     drawMapLayer();
+    if (spritesOn()) fxFire.drawFlames(ctx, camera, tile, isVisibleTile, fireAlpha);
     drawPreview();
     drawTargeting();
     drawAim();
     drawInspect();
     drawActors();
+    if (spritesOn()) fxFire.drawRising(ctx, camera, tile, isVisibleTile);
     fxAnims.draw(ctx, camera, tile, isVisibleTile);
     heard.draw(ctx, camera, tile, isVisibleTile);
     drawKnockback();
-    drawEffects();
+    fxMissiles.draw({ ctx, camera, tile, sprites: spritesOn(), visible: isVisibleTile });
     drawPopups();
   }
 
@@ -1128,7 +1088,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   EventBus.on('aim:changed', (a) => { aimView = a; draw(); });
   EventBus.on('inspect:show', ({ x, y }) => { inspected = [x, y]; draw(); });
   EventBus.on('inspect:hide', () => { inspected = null; draw(); });
-  EventBus.on('fx:shot', (e) => { effects.push({ ...e, start: now() }); if (!frame) loop(); });
+  EventBus.on('fx:shot', (e) => { if (state) fxMissiles.shot(e, [state.player.x, state.player.y]); if (!frame) loop(); });
+  EventBus.on('fx:area', (e) => { fxMissiles.area(e); if (!frame) loop(); });
   EventBus.on('fx:heard', ({ steps }) => { heard.add(steps); if (!frame) loop(); });
   EventBus.on('fx:bump', ({ id, dx, dy }) => {
     const len = Math.hypot(dx, dy) || 1;
@@ -1140,7 +1101,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     if (useSprites) sprites.load();
   };
   applyDisplay(getSettings());
-  EventBus.on('settings:changed', (s) => { applyDisplay(s); invalidateMap(); draw(); });
+  setPace({ speed: getSettings()?.speed || 1 });
+  EventBus.on('settings:changed', (s) => { applyDisplay(s); if ((s?.speed || 1) !== pace.speed) setPace({ speed: s?.speed || 1 }); invalidateMap(); draw(); });
   new ResizeObserver(resize).observe(canvas);
   resize();
 

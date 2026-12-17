@@ -7,6 +7,8 @@
   Test Arena (dev only, never shipped): the real game in a frame, with a panel that drives it
   through window.__drakmeirGame.dev (app/js/game/dev-tools.js). Jump straight to any boss's lair,
   spawn any monster at any tier with any trait, set the hero's level and gear, god mode.
+  Effects: play any effect (bolts, big spells, thrown things, blood, fire) at a square, slowed down
+  if wanted ('dev:timeScale' to the renderer); only the fires change the game.
   Open with arena.bat (or python tools/serve.py, then http://localhost:8000/tools/arena.html).
   ?dungeon=test-mine is passed on to the game.
 -->
@@ -66,7 +68,14 @@
     <label><input type="radio" name="click" value="play" checked> Play normally</label>
     <label><input type="radio" name="click" value="spawn"> Place the monster above</label>
     <label><input type="radio" name="click" value="teleport"> Teleport there</label>
+    <label><input type="radio" name="click" value="fx"> Play the effect there</label>
   </div>
+
+  <h2>Effects</h2>
+  <label><span>Effect</span><select id="fx"></select></label>
+  <label><span>Speed</span><select id="fxSpeed"><option value="1">Normal</option><option value="0.5">Half</option><option value="0.25">Quarter</option><option value="0.1">Tenth</option></select></label>
+  <div class="row"><button id="fxPlay" class="primary">Play</button><button id="fxAll">Play all</button><label><input id="fxLoop" type="checkbox"> Repeat</label></div>
+  <p class="hint">Plays at the square you last clicked in "Play the effect there" mode, else the nearest monster you can see, else 3 squares to your right. Pictures need Sprites mode (V). Only the fires change the game (they really burn); the rest are just shown.</p>
 
   <h2>World</h2>
   <label><span>Floor</span><input id="floor" type="number" min="1" value="1"><button id="goFloor">Go</button></label>
@@ -196,6 +205,70 @@ $('goFloor').onclick = act(() => { const n = dev().goToFloor(Number($('floor').v
 $('reveal').onclick = act(() => { dev().revealMap(); status('Map revealed.'); });
 $('clear').onclick = act(() => { dev().clearMonsters(true); status('Monsters cleared (the boss stays).'); });
 
+// ---- Effects tester: each effect played at a target square, for the eye (render/fx-*.js) ----
+let fxTarget = null; // [x, y] last clicked in "Play the effect there" mode
+function line(x0, y0, x1, y1) { // the squares from (x0, y0) to (x1, y1), first one left out
+  const pts = []; const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+  for (let i = 1; i <= n; i++) pts.push([Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n)]);
+  return pts;
+}
+function fxAim() {
+  const s = game().getState(); const p = s.player;
+  if (fxTarget) return fxTarget;
+  const seen = s.monsters.filter((m) => m.hp > 0 && s.visible.has(`${m.x},${m.y}`))
+    .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y));
+  return seen.length ? [seen[0].x, seen[0].y] : [p.x + 3, p.y];
+}
+const emit = (event, payload) => bus().emit(event, payload);
+// You shoot at the target / the target shoots at you.
+const yours = (kind, extra = {}) => ([tx, ty], p) => emit('fx:shot', { kind, path: line(p.x, p.y, tx, ty), end: [tx, ty], ...extra });
+const theirs = (kind) => ([tx, ty], p) => emit('fx:shot', { kind, from: [tx, ty], path: line(tx, ty, p.x, p.y), end: [p.x, p.y], enemy: true });
+const area = (kind) => (at) => emit('fx:area', { kind, at, radius: 1 });
+const blood = (kind) => ([tx, ty], p) => {
+  emit('fx:bump', { id: 'player', dx: Math.sign(tx - p.x), dy: Math.sign(ty - p.y) });
+  emit('fx:popup', { x: tx, y: ty, text: '-5', kind: 'damage', blood: kind });
+};
+const fire = (opts) => ([tx, ty]) => dev().setFire(tx, ty, opts.radius ?? 1, opts);
+const EFFECTS = [
+  ['Your bolts', [['Fire bolt (wand)', yours('fire')], ['Frost bolt (wand)', yours('cold')], ['Lightning bolt (wand)', yours('lightning')]]],
+  ['Casters at you', [['Fire Bolt', theirs('fire')], ['Ice Shard', theirs('cold')], ['Spark', theirs('lightning')], ['Death Bolt (Necromancer)', theirs('death')], ['Web shot', theirs('web')], ['Hurled stone', theirs('stone')]]],
+  ['Big spells', [['Fireball', area('fire')], ['Chain Lightning', area('lightning')], ['Ice Storm', area('cold')]]],
+  ['Thrown and shot', [['Potion (amber)', yours('flask', { look: 'potion.amber' })], ['Oil flask', yours('flask', { look: 'oil-flask' })], ['Arrow', yours('arrow')], ['Sling stone', yours('stone')]]],
+  ['Blood', [['Blood (flesh)', blood('flesh')], ['Blood (ooze)', blood('ooze')], ['Blood (risen: bone dust)', blood('risen')]]],
+  ['Fire (really burns)', [['Fire, 3x3', fire({ turns: 8 })], ['Half fire (Potion of Flame ring)', fire({ turns: 8, intensity: 0.5 })], ['Dying fire (last turn)', fire({ turns: 1, radius: 0 })], ['Embers', fire({ embers: true, turns: 6 })]]],
+];
+const fxList = EFFECTS.flatMap(([, rows]) => rows);
+$('fx').replaceChildren(...EFFECTS.map(([group, rows]) => {
+  const g = document.createElement('optgroup'); g.label = group;
+  rows.forEach(([name]) => g.append(option(fxList.findIndex(([n]) => n === name), name)));
+  return g;
+}));
+const speed = () => Number($('fxSpeed').value) || 1;
+$('fxSpeed').onchange = () => emit('dev:timeScale', speed());
+let fxTimer = null;
+function playFx(i) {
+  const [name, run] = fxList[i];
+  emit('dev:timeScale', speed());
+  run(fxAim(), game().getState().player);
+  status(`${name} at ${fxAim().join(',')}${speed() < 1 ? ` (speed ${speed()})` : ''}.`);
+}
+const gap = () => 1400 / speed();
+const stopFx = () => { clearTimeout(fxTimer); fxTimer = null; };
+$('fxPlay').onclick = act(() => {
+  stopFx(); playFx(Number($('fx').value));
+  const again = () => { fxTimer = setTimeout(() => { if (!$('fxLoop').checked) return; playFx(Number($('fx').value)); again(); }, gap()); };
+  again();
+});
+$('fxAll').onclick = act(() => {
+  stopFx();
+  let i = 0;
+  const next = () => { // the fires last: they burn for turns
+    if (i >= fxList.length) { if (!$('fxLoop').checked) { status('Played every effect.'); return; } i = 0; }
+    $('fx').value = i; playFx(i++); fxTimer = setTimeout(next, gap());
+  };
+  next();
+});
+
 // Map clicks: in place / teleport mode the click is taken before the game sees it.
 function hookMapClicks() {
   const canvas = w.document.querySelector('canvas.map');
@@ -216,6 +289,7 @@ function hookMapClicks() {
     const [x, y] = tileOf(e);
     act(() => {
       if (mode() === 'spawn') spawnAt(x, y);
+      else if (mode() === 'fx') { fxTarget = [x, y]; playFx(Number($('fx').value)); }
       else { const ok = dev().teleport(x, y); status(ok ? `Teleported to ${x},${y}.` : 'Can\'t stand there.', !ok); }
     })();
   }, true);

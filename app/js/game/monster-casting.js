@@ -3,10 +3,10 @@
 // War Chant). Choosing happens in monster-ai.js (chooseCast, supportActions); this file also
 // resolves the events in game.js (resolveCast) and keeps the risen tied to their master (sweepRisen).
 
-import { key, chebyshev } from './grid.js?v=0.19.14';
-import { distanceTo } from './creatures.js?v=0.19.14';
-import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.14';
-import { PLAYER } from './behaviour.js?v=0.19.14';
+import { key, chebyshev } from './grid.js?v=0.19.15';
+import { distanceTo } from './creatures.js?v=0.19.15';
+import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.15';
+import { PLAYER } from './behaviour.js?v=0.19.15';
 
 // What a caster does this turn, or null to fall back to its normal behaviour (melee, moving).
 // stepAway(): tries to back off; returns true if it moved.
@@ -83,6 +83,7 @@ export function resolveCast(ctx, m, def, event) {
     const [cx, cy] = event.at;
     log(text.log.casterSpell, { monster: def.name, spell: big.name });
     sound('trap');
+    show('fx:area', { kind: big.element ?? 'death', at: [cx, cy], radius: big.radius });
     for (let y = cy - big.radius; y <= cy + big.radius; y++) {
       for (let x = cx - big.radius; x <= cx + big.radius; x++) {
         if (big.element) ctx.applyElement(big.element, x, y); // fire lights oil and webs, cold freezes water, lightning runs through it

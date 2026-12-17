@@ -464,6 +464,9 @@
       "daily": "daily",
       "free": "free play"
     },
+    "speedSetting": "Speed",
+    "speedNormal": "Normal",
+    "speedTimes": "{n}×",
     "displaySetting": "Display",
     "displayAscii": "ASCII",
     "displaySprites": "Sprites"

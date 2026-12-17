@@ -41,7 +41,8 @@ python3 tools/serve.py          # then open http://localhost:8000/tools/harness.
 The harness loads `app/` in an iframe with `sandbox="allow-scripts"` (origin `null`), the same as Rool.
 
 **Test Arena** (`arena.bat`, or `http://localhost:8000/tools/arena.html`): jump straight to any boss's lair, spawn any
-monster at any tier with any trait, set the hero's level and gear, god mode. It drives the game through
+monster at any tier with any trait, set the hero's level and gear, god mode, and play any visual effect
+(bolts, big spells, thrown things, blood, fire) at any square, in slow motion if wanted. It drives the game through
 `window.__drakmeirGame.dev` (`app/js/game/dev-tools.js`); nothing in the game calls those.
 
 **Boss check** (run after any change to monsters, bosses, homes or floors; ~15 s):

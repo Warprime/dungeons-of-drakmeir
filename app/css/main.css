@@ -228,6 +228,8 @@ html, body {
 }
 .menu-save, .menu-quit { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--etch-dim); padding-top: 10px; }
 .menu-help { margin: 0; color: var(--dim); font-size: 12px; }
+.setting-range { display: flex; flex-direction: column; gap: 4px; padding: 4px 2px; font-size: 13px; color: var(--ink); }
+.setting-range input[type=range] { width: 100%; min-height: 32px; accent-color: var(--torch); }
 
 /* Quick menus above the action bar (Torch, Pack) */
 .quick-menu {

@@ -3,10 +3,10 @@
 // Listens: 'menu:toggle', 'run:saved', 'run:starting', 'save:persisted', 'ui:back'.
 // Emits: 'ui:mainMenu', 'overlay:opened/closed', 'modal:changed'.
 
-import { format } from '../util/format.js?v=0.19.14';
-import { copyText } from '../util/copy.js?v=0.19.14';
-import { EventBus } from '../core/event-bus.js?v=0.19.14';
-import { getSettings, setSetting } from '../core/settings.js?v=0.19.14';
+import { format } from '../util/format.js?v=0.19.15';
+import { copyText } from '../util/copy.js?v=0.19.15';
+import { EventBus } from '../core/event-bus.js?v=0.19.15';
+import { getSettings, setSetting } from '../core/settings.js?v=0.19.15';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -70,6 +70,21 @@ export function createMenuScreen(parent, data) {
       b.dataset.setting = name;
       b.addEventListener('click', () => { setSetting(name, !on); render(); });
       settings.append(b);
+    }
+    // Speed: how fast a turn plays back (config.settings.speeds; ui/sequencer.js, renderer.js).
+    const speeds = data.config.settings.speeds ?? [1];
+    if (speeds.length > 1) {
+      const nowSpeed = getSettings()?.speed || 1;
+      const at = Math.max(0, speeds.findIndex((v) => v >= nowSpeed));
+      const say = (v) => `${t.speedSetting}: ${v === 1 ? t.speedNormal : format(t.speedTimes, { n: v })}`;
+      const label = el('label', 'setting-range');
+      const words = el('span', null, say(speeds[at]));
+      const slider = el('input');
+      Object.assign(slider, { type: 'range', min: 0, max: speeds.length - 1, step: 1, value: at });
+      slider.setAttribute('aria-label', t.speedSetting);
+      slider.addEventListener('input', () => { const v = speeds[Number(slider.value)]; words.textContent = say(v); setSetting('speed', v); });
+      label.append(words, slider);
+      settings.append(label);
     }
     // Display: ASCII letters or sprite art (only when the build has art: data/sprites.json enabled).
     if (data.sprites?.enabled) {

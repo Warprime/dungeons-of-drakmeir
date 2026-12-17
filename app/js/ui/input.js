@@ -2,15 +2,17 @@
 // Tap a tile: preview path. Tap it again: travel. Tap adjacent enemy: attack. Tap yourself: wait.
 // Travel stops on 'travel:interrupt' (monster seen, damage taken, blocked).
 // Long-press (touch) or hover (mouse) inspects a tile. 'torch:start' enters torch targeting.
+// While the last turn is still playing ('playback:busy', ui/sequencer.js) a command waits and is sent
+// once it has played: you always see what the monsters did. Only the latest one waits.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.14';
-import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.19.14';
-import { findPath } from '../game/pathing.js?v=0.19.14';
-import { canEnter, isDangerous } from '../game/movement.js?v=0.19.14';
-import { isKnownTrap } from '../game/traps.js?v=0.19.14';
-import { canReach } from '../game/combat-traits.js?v=0.19.14';
-import { monsterAt } from '../game/creatures.js?v=0.19.14';
-import { getSettings, setSetting } from '../core/settings.js?v=0.19.14';
+import { EventBus } from '../core/event-bus.js?v=0.19.15';
+import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.19.15';
+import { findPath } from '../game/pathing.js?v=0.19.15';
+import { canEnter, isDangerous } from '../game/movement.js?v=0.19.15';
+import { isKnownTrap } from '../game/traps.js?v=0.19.15';
+import { canReach } from '../game/combat-traits.js?v=0.19.15';
+import { monsterAt } from '../game/creatures.js?v=0.19.15';
+import { getSettings, setSetting } from '../core/settings.js?v=0.19.15';
 
 const KEYS = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
@@ -30,6 +32,19 @@ export function createInput(canvas, visuals) {
   let torchRegion = null;
 
   const setPreview = (path) => { preview = path; EventBus.emit('preview:changed', path); };
+
+  let playing = false; // the last turn is still playing back
+  let waiting = null; // the command that waits for it
+  function send(cmd) {
+    if (playing) { waiting = cmd; return; }
+    EventBus.emit('command', cmd);
+  }
+  EventBus.on('playback:busy', (busy) => {
+    playing = busy;
+    // Sent on its own, never from inside the turn that just finished playing.
+    if (!busy && waiting) setTimeout(() => { const c = waiting; waiting = null; if (c && !playing) send(c); else if (c) waiting = c; }, 0);
+  });
+  const speed = () => getSettings()?.speed || 1;
 
   function stopTravel() {
     if (travelTimer) clearTimeout(travelTimer);
@@ -101,7 +116,7 @@ export function createInput(canvas, visuals) {
     if (aim.target && aim.target[0] === tx && aim.target[1] === ty) {
       const { mode: m, uid } = aim;
       endAim();
-      EventBus.emit('command', { t: m, uid, x: tx, y: ty });
+      send({ t: m, uid, x: tx, y: ty });
       return;
     }
     selectAimTarget(tx, ty);
@@ -134,7 +149,7 @@ export function createInput(canvas, visuals) {
     if (!valid) { endTorch(); return; }
     if (torchTarget && torchTarget[0] === tx && torchTarget[1] === ty) {
       endTorch();
-      EventBus.emit('command', { t: 'ignite', x: tx, y: ty });
+      send({ t: 'ignite', x: tx, y: ty });
       return;
     }
     torchTarget = [tx, ty];
@@ -146,10 +161,11 @@ export function createInput(canvas, visuals) {
   const x0 = () => state.player.x;
   const y0 = () => state.player.y;
 
-  function step(dx, dy) { EventBus.emit('command', { t: 'move', dx, dy }); }
+  function step(dx, dy) { send({ t: 'move', dx, dy }); }
 
   function travelNext() {
     if (!preview || !preview.length || !state || state.dead) { stopTravel(); return; }
+    if (playing) { travelTimer = setTimeout(travelNext, 20); return; } // the last step's turn is still playing
     // The dark ahead turned out to be rock: find another way, or stop.
     if (preview.some(([px, py]) => state.memory.has(key(px, py)) && !canEnter(state, px, py)) && travelTarget) {
       const again = planPath(...travelTarget);
@@ -163,7 +179,7 @@ export function createInput(canvas, visuals) {
     if (!preview) return; // interrupted during the step
     if (state.player.x === nx && state.player.y === ny) {
       setPreview(preview.slice(1));
-      travelTimer = setTimeout(travelNext, visuals.travelStepMs);
+      travelTimer = setTimeout(travelNext, visuals.travelStepMs / speed());
     } else {
       stopTravel(); // attacked or blocked
     }
@@ -195,7 +211,7 @@ export function createInput(canvas, visuals) {
     if (tx === x && ty === y) {
       setPreview(null);
       const itemsHere = state.items.some((i) => i.x === x && i.y === y);
-      EventBus.emit('command', { t: itemsHere ? 'pickup' : 'wait' });
+      send({ t: itemsHere ? 'pickup' : 'wait' });
       return;
     }
     const found = monsterAt(state, tx, ty);
@@ -208,7 +224,7 @@ export function createInput(canvas, visuals) {
     }
     if (monster && canReach(state, monster)) {
       setPreview(null);
-      EventBus.emit('command', { t: 'attack', x: tx, y: ty });
+      send({ t: 'attack', x: tx, y: ty });
       return;
     }
     const cell = state.grid.cells[ty * state.grid.width + tx];
@@ -238,7 +254,7 @@ export function createInput(canvas, visuals) {
   let packOpen = false; // I closes the Pack when it's open (else it opens the Pack's quick menu)
   EventBus.on('pack:shown', (open) => { packOpen = open; });
   let modal = false; // title or menu open over the map: keys belong to it
-  EventBus.on('modal:changed', (open) => { modal = open; if (open) stopTravel(); });
+  EventBus.on('modal:changed', (open) => { modal = open; if (open) { stopTravel(); waiting = null; } });
 
   function onKey(event) {
     if (modal) {
@@ -252,9 +268,9 @@ export function createInput(canvas, visuals) {
     if (event.key === 'Escape' && mode === 'normal') { EventBus.emit('ui:back'); return; } // closes the Pack
     if (dir && mode === 'torch') { torchTap(state.player.x + dir[0], state.player.y + dir[1]); event.preventDefault(); return; }
     if (dir) { stopTravel(); step(dir[0], dir[1]); event.preventDefault(); return; }
-    if (event.key === ' ' || event.key === '.' || event.key === 's' || event.key === 'S') { stopTravel(); EventBus.emit('command', { t: 'wait' }); event.preventDefault(); }
-    if (event.key === '>' || event.key === 'Enter') { stopTravel(); EventBus.emit('command', { t: 'descend' }); }
-    if (event.key === 'g') { stopTravel(); EventBus.emit('command', { t: 'pickup' }); }
+    if (event.key === ' ' || event.key === '.' || event.key === 's' || event.key === 'S') { stopTravel(); send({ t: 'wait' }); event.preventDefault(); }
+    if (event.key === '>' || event.key === 'Enter') { stopTravel(); send({ t: 'descend' }); }
+    if (event.key === 'g') { stopTravel(); send({ t: 'pickup' }); }
     if (event.key === 'r' || event.key === 'R') { stopTravel(); startAim('rock', null); return; }
     if (event.key === 'i' || event.key === 'I') { stopTravel(); if (packOpen) EventBus.emit('ui:back'); else EventBus.emit('hotkey', 'pack'); return; }
     if (event.key === 'v') setSetting('display', getSettings().display === 'sprites' ? 'ascii' : 'sprites');
@@ -333,6 +349,6 @@ export function createInput(canvas, visuals) {
   EventBus.on('state:changed', (s) => { state = s; });
   EventBus.on('camera:changed', (c) => { camera = c; });
   EventBus.on('travel:interrupt', stopTravel);
-  EventBus.on('run:restart', () => { stopTravel(); endTorch(); endAim(); });
+  EventBus.on('run:restart', () => { stopTravel(); endTorch(); endAim(); waiting = null; });
   EventBus.on('ui:back', endTorch);
 }

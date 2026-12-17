@@ -1,14 +1,14 @@
 // Wands and staffs (bolts of fire, frost, lightning) and ranged weapons (sling, bow, crossbow).
 // ctx: same as consumables.js plus env.
 
-import { trace } from './projectiles.js?v=0.19.14';
-import { itemName } from './items.js?v=0.19.14';
-import { rollDamage, applyArmor } from './combat.js?v=0.19.14';
-import { getCell, key } from './grid.js?v=0.19.14';
+import { trace } from './projectiles.js?v=0.19.15';
+import { itemName } from './items.js?v=0.19.15';
+import { rollDamage, applyArmor } from './combat.js?v=0.19.15';
+import { getCell, key } from './grid.js?v=0.19.15';
 
-import { monsterAt, distanceTo } from './creatures.js?v=0.19.14';
-import { DIRS_8 } from './grid.js?v=0.19.14';
-import { canEnter } from './movement.js?v=0.19.14';
+import { monsterAt, distanceTo } from './creatures.js?v=0.19.15';
+import { DIRS_8 } from './grid.js?v=0.19.15';
+import { canEnter } from './movement.js?v=0.19.15';
 
 // Cosmetic: where a sling stone skips to after it hits (deterministic, no RNG use).
 function bounceTile(state, [x, y]) {
@@ -135,7 +135,7 @@ export function shoot(ctx, x, y) {
     ctx.landed?.(shot.impact[0], shot.impact[1]); // a stone or arrow can set off a trap
   }
   const end = shot.hits.length && !r.piercing ? [shot.hits[0].x, shot.hits[0].y] : shot.impact;
-  ctx.fx({ kind: r.ammo === 'unlimited' ? 'stone' : 'arrow', path: shot.path, end, bounce: r.bounces ? bounceTile(state, end) : null });
+  ctx.fx({ kind: r.ammo === 'unlimited' ? 'stone' : r.ammo === 'bolt' ? 'quarrel' : 'arrow', path: shot.path, end, bounce: r.bounces ? bounceTile(state, end) : null });
   if (r.ammo !== 'unlimited') {
     const [lx, ly] = shot.hits.length && !r.piercing ? [shot.hits[0].x, shot.hits[0].y] : shot.impact;
     dropAmmo(state, r.ammo, lx, ly);

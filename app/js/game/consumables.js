@@ -2,10 +2,10 @@
 // ctx: { state, data, catalog, text, log, refreshStats, applyElement, killMonster, damagePlayer,
 //        monsterDef, eqConfig }
 
-import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.14';
-import { trace } from './projectiles.js?v=0.19.14';
-import { monsterAt } from './creatures.js?v=0.19.14';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.14';
+import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.15';
+import { trace } from './projectiles.js?v=0.19.15';
+import { monsterAt } from './creatures.js?v=0.19.15';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.15';
 
 const isUndead = (def) => def.family === 'undead';
 
@@ -74,7 +74,8 @@ export function throwItem(ctx, uid, x, y) {
   const shot = throwPath(state, data, x, y);
   if (!shot.impact) return false;
   log(text.log.throw, { item: itemName(catalog, item, state) });
-  ctx.fx({ kind: 'flask', path: shot.path, end: shot.impact });
+  // look: its picture in flight (an unknown potion looks like its colour)
+  ctx.fx({ kind: 'flask', path: shot.path, end: shot.impact, look: state.appearances?.get(item.id)?.sprite ?? item.id });
   takeFromPack(state, uid);
   identify(ctx, item);
   log(text.log.shatter);

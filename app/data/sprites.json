@@ -9,7 +9,7 @@
       "spacing": 0
     },
     "items": {
-      "file": "assets/sprites/items.png?h=d6be2aa063",
+      "file": "assets/sprites/items.png?h=8677b09bbf",
       "cell": 64,
       "spacing": 0
     },
@@ -26,6 +26,16 @@
     "fx-blood": {
       "file": "assets/sprites/fx-blood.png?h=6ec94d3587",
       "cell": 69,
+      "spacing": 0
+    },
+    "fx-explosion": {
+      "file": "assets/sprites/fx-explosion.png?h=93732544a4",
+      "cell": 72,
+      "spacing": 0
+    },
+    "fx-fire": {
+      "file": "assets/sprites/fx-fire.png?h=f194fa768a",
+      "cell": 32,
       "spacing": 0
     },
     "water": {
@@ -1762,325 +1772,375 @@
       "col": 0,
       "row": 2
     },
-    "fx.web": {
+    "fx.arrow": {
       "sheet": "items",
       "col": 1,
       "row": 2
+    },
+    "fx.dart": {
+      "sheet": "items",
+      "col": 2,
+      "row": 2
+    },
+    "fx.death-bolt": {
+      "sheet": "items",
+      "col": 3,
+      "row": 2
+    },
+    "fx.death-burst": {
+      "sheet": "items",
+      "col": 4,
+      "row": 2
+    },
+    "fx.fire-bolt": {
+      "sheet": "items",
+      "col": 5,
+      "row": 2
+    },
+    "fx.frost-bolt": {
+      "sheet": "items",
+      "col": 6,
+      "row": 2
+    },
+    "fx.ice-burst": {
+      "sheet": "items",
+      "col": 7,
+      "row": 2
+    },
+    "fx.ice-crystals": {
+      "sheet": "items",
+      "col": 0,
+      "row": 3
+    },
+    "fx.lightning-burst": {
+      "sheet": "items",
+      "col": 1,
+      "row": 3
+    },
+    "fx.stone": {
+      "sheet": "items",
+      "col": 2,
+      "row": 3
+    },
+    "fx.web": {
+      "sheet": "items",
+      "col": 3,
+      "row": 3
     },
     "fx.web-ball": {
       "sheet": "items",
-      "col": 2,
-      "row": 2
+      "col": 4,
+      "row": 3
     },
     "fx.webbed": {
       "sheet": "items",
-      "col": 3,
-      "row": 2
+      "col": 5,
+      "row": 3
     },
     "gold-coins": {
       "sheet": "items",
-      "col": 4,
-      "row": 2
+      "col": 6,
+      "row": 3
     },
     "gold-hoard": {
       "sheet": "items",
-      "col": 5,
-      "row": 2
+      "col": 7,
+      "row": 3
     },
     "gold-key": {
       "sheet": "items",
-      "col": 6,
-      "row": 2
+      "col": 0,
+      "row": 4
     },
     "gold-large-sack": {
       "sheet": "items",
-      "col": 7,
-      "row": 2
+      "col": 1,
+      "row": 4
     },
     "gold-open-chest": {
       "sheet": "items",
-      "col": 0,
-      "row": 3
+      "col": 2,
+      "row": 4
     },
     "gold-pile": {
       "sheet": "items",
-      "col": 1,
-      "row": 3
+      "col": 3,
+      "row": 4
     },
     "gold-sack": {
       "sheet": "items",
-      "col": 2,
-      "row": 3
+      "col": 4,
+      "row": 4
     },
     "gold-sacks": {
       "sheet": "items",
-      "col": 3,
-      "row": 3
+      "col": 5,
+      "row": 4
     },
     "greatsword": {
       "sheet": "items",
-      "col": 4,
-      "row": 3
+      "col": 6,
+      "row": 4
     },
     "half-plate": {
       "sheet": "items",
-      "col": 5,
-      "row": 3
+      "col": 7,
+      "row": 4
     },
     "hand-axe": {
       "sheet": "items",
-      "col": 6,
-      "row": 3
+      "col": 0,
+      "row": 5
     },
     "iron-greaves": {
       "sheet": "items",
-      "col": 7,
-      "row": 3
+      "col": 1,
+      "row": 5
     },
     "iron-helm": {
       "sheet": "items",
-      "col": 0,
-      "row": 4
+      "col": 2,
+      "row": 5
     },
     "key": {
       "sheet": "items",
-      "col": 1,
-      "row": 4
+      "col": 3,
+      "row": 5
     },
     "lantern": {
       "sheet": "items",
-      "col": 2,
-      "row": 4
+      "col": 4,
+      "row": 5
     },
     "large-torch": {
       "sheet": "items",
-      "col": 3,
-      "row": 4
+      "col": 5,
+      "row": 5
     },
     "large-torch.lit": {
       "sheet": "items",
-      "col": 4,
-      "row": 4
+      "col": 6,
+      "row": 5
     },
     "leather": {
       "sheet": "items",
-      "col": 5,
-      "row": 4
+      "col": 7,
+      "row": 5
     },
     "leather-boots": {
       "sheet": "items",
-      "col": 6,
-      "row": 4
+      "col": 0,
+      "row": 6
     },
     "leather-cap": {
       "sheet": "items",
-      "col": 7,
-      "row": 4
+      "col": 1,
+      "row": 6
     },
     "longsword": {
       "sheet": "items",
-      "col": 0,
-      "row": 5
+      "col": 2,
+      "row": 6
     },
     "mace": {
       "sheet": "items",
-      "col": 1,
-      "row": 5
+      "col": 3,
+      "row": 6
     },
     "oil-flask": {
       "sheet": "items",
-      "col": 2,
-      "row": 5
+      "col": 4,
+      "row": 6
     },
     "pike": {
       "sheet": "items",
-      "col": 3,
-      "row": 5
+      "col": 5,
+      "row": 6
     },
     "potion-healing": {
       "sheet": "items",
-      "col": 4,
-      "row": 5
+      "col": 6,
+      "row": 6
     },
     "potion.amber": {
       "sheet": "items",
-      "col": 5,
-      "row": 5
+      "col": 7,
+      "row": 6
     },
     "potion.bubbling": {
       "sheet": "items",
-      "col": 6,
-      "row": 5
+      "col": 0,
+      "row": 7
     },
     "potion.crimson": {
       "sheet": "items",
-      "col": 7,
-      "row": 5
+      "col": 1,
+      "row": 7
     },
     "potion.murky": {
       "sheet": "items",
-      "col": 0,
-      "row": 6
+      "col": 2,
+      "row": 7
     },
     "potion.silvery": {
       "sheet": "items",
-      "col": 1,
-      "row": 6
+      "col": 3,
+      "row": 7
     },
     "potion.violet": {
       "sheet": "items",
-      "col": 2,
-      "row": 6
+      "col": 4,
+      "row": 7
     },
     "ring.bone": {
       "sheet": "items",
-      "col": 3,
-      "row": 6
+      "col": 5,
+      "row": 7
     },
     "ring.bronze": {
       "sheet": "items",
-      "col": 4,
-      "row": 6
+      "col": 6,
+      "row": 7
     },
     "ring.copper": {
       "sheet": "items",
-      "col": 5,
-      "row": 6
+      "col": 7,
+      "row": 7
     },
     "ring.gold": {
       "sheet": "items",
-      "col": 6,
-      "row": 6
+      "col": 0,
+      "row": 8
     },
     "ring.iron": {
       "sheet": "items",
-      "col": 7,
-      "row": 6
+      "col": 1,
+      "row": 8
     },
     "ring.ivory": {
       "sheet": "items",
-      "col": 0,
-      "row": 7
+      "col": 2,
+      "row": 8
     },
     "ring.jade": {
       "sheet": "items",
-      "col": 1,
-      "row": 7
+      "col": 3,
+      "row": 8
     },
     "ring.obsidian": {
       "sheet": "items",
-      "col": 2,
-      "row": 7
+      "col": 4,
+      "row": 8
     },
     "ring.platinum": {
       "sheet": "items",
-      "col": 3,
-      "row": 7
+      "col": 5,
+      "row": 8
     },
     "ring.silver": {
       "sheet": "items",
-      "col": 4,
-      "row": 7
+      "col": 6,
+      "row": 8
     },
     "ring.wood": {
       "sheet": "items",
-      "col": 5,
-      "row": 7
+      "col": 7,
+      "row": 8
     },
     "scroll-identify": {
       "sheet": "items",
-      "col": 6,
-      "row": 7
+      "col": 0,
+      "row": 9
     },
     "scroll-upgrade": {
       "sheet": "items",
-      "col": 7,
-      "row": 7
+      "col": 1,
+      "row": 9
     },
     "shield": {
       "sheet": "items",
-      "col": 0,
-      "row": 8
+      "col": 2,
+      "row": 9
     },
     "short-sword": {
       "sheet": "items",
-      "col": 1,
-      "row": 8
+      "col": 3,
+      "row": 9
     },
     "sling": {
       "sheet": "items",
-      "col": 2,
-      "row": 8
+      "col": 4,
+      "row": 9
     },
     "small-torch": {
       "sheet": "items",
-      "col": 3,
-      "row": 8
+      "col": 5,
+      "row": 9
     },
     "small-torch.lit": {
       "sheet": "items",
-      "col": 4,
-      "row": 8
+      "col": 6,
+      "row": 9
     },
     "spear": {
       "sheet": "items",
-      "col": 5,
-      "row": 8
+      "col": 7,
+      "row": 9
     },
     "staff.bone": {
       "sheet": "items",
-      "col": 6,
-      "row": 8
+      "col": 0,
+      "row": 10
     },
     "staff.crystal": {
       "sheet": "items",
-      "col": 7,
-      "row": 8
+      "col": 1,
+      "row": 10
     },
     "staff.ironwood": {
       "sheet": "items",
-      "col": 0,
-      "row": 9
+      "col": 2,
+      "row": 10
     },
     "staff.obsidian": {
       "sheet": "items",
-      "col": 1,
-      "row": 9
+      "col": 3,
+      "row": 10
     },
     "staff.rosewood": {
       "sheet": "items",
-      "col": 2,
-      "row": 9
+      "col": 4,
+      "row": 10
     },
     "wand.ash": {
       "sheet": "items",
-      "col": 3,
-      "row": 9
+      "col": 5,
+      "row": 10
     },
     "wand.birch": {
       "sheet": "items",
-      "col": 4,
-      "row": 9
+      "col": 6,
+      "row": 10
     },
     "wand.oak": {
       "sheet": "items",
-      "col": 5,
-      "row": 9
+      "col": 7,
+      "row": 10
     },
     "wand.pine": {
       "sheet": "items",
-      "col": 6,
-      "row": 9
+      "col": 0,
+      "row": 11
     },
     "wand.willow": {
       "sheet": "items",
-      "col": 7,
-      "row": 9
+      "col": 1,
+      "row": 11
     },
     "warhammer": {
       "sheet": "items",
-      "col": 0,
-      "row": 10
+      "col": 2,
+      "row": 11
     }
   },
   "actorLook": {
@@ -2746,7 +2806,41 @@
     }
   },
   "fxLooks": {
-    "_note": "Pictures for things in flight (Sprites mode; ASCII keeps the dot). angle: the way the picture points, in degrees (0 = right, -45 = up and to the right); it is turned to face the way it flies. size: in squares. otherLooks: pictures packed for it but not used (swap one into look, e.g. fx.web-ball for the web ball).",
+    "_note": "Pictures for things in flight (Sprites mode; ASCII keeps the dot), by kind: the bolt's element (fire, cold, lightning; death for the Necromancer's), stone (sling, thrown rock, hurled stone: Eric's loot/thrown_stone_01), arrow and quarrel (crossbow bolt; arrow and dart cut from Eric's traps_01 row 1 col 3), flask, web. angle: the way the picture points, in degrees (0 = right, -45 = up and to the right); it is turned to face the way it flies; spin: turns this many degrees a second instead. size: in squares. otherLooks: pictures packed for it but not used (swap one into look, e.g. fx.web-ball for the web ball). flask: a thrown flask is its own item picture (an unknown potion its colour), at this size and spin. Lightning has no picture: it is a jagged bolt (visuals.json fx.lightning). Pictures from Eric's FX sheets spells_large / spells_small (docs/art-pipeline.md).",
+    "fire": {
+      "look": "fx.fire-bolt",
+      "angle": 135,
+      "size": 0.9
+    },
+    "cold": {
+      "look": "fx.frost-bolt",
+      "angle": 0,
+      "size": 0.9
+    },
+    "death": {
+      "look": "fx.death-bolt",
+      "spin": 540,
+      "size": 0.7
+    },
+    "flask": {
+      "spin": 720,
+      "size": 0.6
+    },
+    "stone": {
+      "look": "fx.stone",
+      "spin": 600,
+      "size": 0.6
+    },
+    "arrow": {
+      "look": "fx.arrow",
+      "angle": 0,
+      "size": 1.5
+    },
+    "quarrel": {
+      "look": "fx.dart",
+      "angle": 0,
+      "size": 1.4
+    },
     "web": {
       "look": "fx.web",
       "angle": -45,
@@ -2754,6 +2848,50 @@
       "otherLooks": [
         "fx.web-ball"
       ]
+    }
+  },
+  "fxHits": {
+    "_note": "Sprites mode: a burst where a bolt lands, by kind (as fxLooks). strip: an animated strip (art/sprites/fx, frameMs a frame); look: a still that pops (grows in, then fades, over popMs or visuals.json fx.popMs); turn: a random turn each time. size in squares.",
+    "fire": {
+      "strip": "explosion",
+      "frameMs": 22,
+      "size": 1.3
+    },
+    "lightning": {
+      "look": "fx.lightning-burst",
+      "size": 1.2,
+      "turn": true
+    },
+    "cold": {
+      "look": "fx.ice-burst",
+      "size": 1.1,
+      "turn": true
+    },
+    "death": {
+      "look": "fx.death-burst",
+      "size": 1.1
+    }
+  },
+  "fxAreas": {
+    "_note": "Sprites mode: a caster's big spell over its square area (Fireball, Chain Lightning, Ice Storm), by element (death: none yet). whole: one burst over all of it (size: squares per square of the area across); else one on every square (size each), the further from the middle the later (stagger ms a square); chain: lightning from the middle to each square. As fxHits for strip/look/turn.",
+    "fire": {
+      "strip": "explosion",
+      "frameMs": 30,
+      "whole": true,
+      "size": 1.1
+    },
+    "lightning": {
+      "look": "fx.lightning-burst",
+      "size": 1.1,
+      "turn": true,
+      "stagger": 70,
+      "chain": true
+    },
+    "cold": {
+      "look": "fx.ice-crystals",
+      "size": 1.0,
+      "stagger": 60,
+      "popMs": 520
     }
   },
   "heldLooks": {
@@ -2819,6 +2957,16 @@
       "sheet": "fx-blood",
       "frames": 23,
       "size": 69
+    },
+    "explosion": {
+      "sheet": "fx-explosion",
+      "frames": 26,
+      "size": 72
+    },
+    "fire": {
+      "sheet": "fx-fire",
+      "frames": 5,
+      "size": 32
     }
   }
 }
