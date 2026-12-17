@@ -6,6 +6,7 @@ import { loadGameData } from './core/data-loader.js?v=0.19.26';
 import { detectPlatform, cameFromPixelCrown } from './core/platform.js?v=0.19.26';
 import { dailySeed } from './core/rng.js?v=0.19.26';
 import { createSaveStore } from './core/save-store.js?v=0.19.26';
+import { createCloudSave } from './core/cloud-save.js?v=0.19.26';
 import { showTitleScreen, showLoadError } from './ui/title-screen.js?v=0.19.26';
 import { buildGameScreen } from './ui/game-screen.js?v=0.19.26';
 import { createRenderer } from './render/renderer.js?v=0.19.26';
@@ -65,6 +66,7 @@ async function boot({ data, files }) {
     fromPixelCrown: cameFromPixelCrown(data.config.pixelCrown, platform.host) }; // shows the Pixel Crown link on the title
   const store = createSaveStore(platform, data.config.save);
   let latest = null; // { code, snap } of the newest save this session (or found at boot)
+  const cloud = createCloudSave(data.config.cloudSave, dungeon.id); // short codes (docs/cloud-save-plan.md)
 
   const catalog = buildCatalog(data); // item ids known to this build (old codes may name removed items)
   const decodeCode = (code) => decode(code, data.config.save, (id) => id === dungeon.id, (id) => !!catalog.get(id));
@@ -102,6 +104,7 @@ async function boot({ data, files }) {
   function continueRun(saved) {
     ensureGame().start({ restore: saved.snap });
     EventBus.emit('menu:setCode', saved.code);
+    cloud.announce();
   }
 
   function showTitle() {
@@ -112,13 +115,24 @@ async function boot({ data, files }) {
       onStart: ({ preset, mode }) => {
         // Free Play: a fresh random seed (crypto, not Math.random, which the game never uses).
         const seed = mode === 'free' ? crypto.getRandomValues(new Uint32Array(1))[0] : state.seed;
+        cloud.newRun();
         ensureGame().start({ preset, mode, seed });
       },
       onContinue: () => continueRun(latest),
-      onCode: async (code) => {
+      // A long save code, or a short cloud code (fetched from the server first).
+      onCode: async (text) => {
+        const short = cloud.normalize(text);
+        let code = text.replace(/\s+/g, '');
+        if (short) {
+          const got = await cloud.load(short);
+          if (!got.ok) return got;
+          code = got.code;
+        }
         const result = await decodeCode(code);
         if (result.ok) {
-          latest = { code: code.replace(/\s+/g, ''), snap: result.snap };
+          // A short code keeps updating (where this browser made it); another long code is a new run's.
+          if (short) cloud.resume(short); else if (code !== latest?.code) cloud.newRun();
+          latest = { code, snap: result.snap };
           continueRun(latest);
         }
         return result;
@@ -129,15 +143,17 @@ async function boot({ data, files }) {
   EventBus.on('run:saved', async ({ code, dungeonId }) => {
     const result = await decodeCode(code);
     latest = { code, snap: result.snap };
+    cloud.save(code);
     if (await store.save(dungeonId, code)) EventBus.emit('save:persisted');
   });
-  // A finished run can't be continued.
-  const finish = () => { latest = null; store.clear(dungeon.id); };
+  // A finished run can't be continued (its cloud save is deleted too).
+  const finish = () => { latest = null; store.clear(dungeon.id); cloud.finish(); };
   EventBus.on('player:died', finish);
   EventBus.on('player:won', finish);
   EventBus.on('ui:mainMenu', showTitle);
 
   showTitle();
+  window.__drakmeirCloud = cloud; // tests
   window.__drakmeirBoot = { ok: true, files: files.length, host: platform.host };
 }
 

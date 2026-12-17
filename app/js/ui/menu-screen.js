@@ -1,6 +1,7 @@
-// In-game menu (☰ in the HUD, or the M key): Resume, the current save code with a Copy
-// button, and Main menu (leave the run). Text: data/text.json "menu".
-// Listens: 'menu:toggle', 'run:saved', 'run:starting', 'save:persisted', 'ui:back'.
+// In-game menu (☰ in the HUD, or the M key): Resume, the run's short cloud code and its long
+// save code with Copy buttons, and Main menu (leave the run). Text: data/text.json "menu".
+// Listens: 'menu:toggle', 'run:saved', 'run:starting', 'save:persisted', 'ui:back',
+//   'cloud:pending', 'cloud:saved', 'cloud:failed' (core/cloud-save.js).
 // Emits: 'ui:mainMenu', 'overlay:opened/closed', 'modal:changed'.
 
 import { format } from '../util/format.js?v=0.19.26';
@@ -21,9 +22,28 @@ export function createMenuScreen(parent, data) {
   parent.append(panel);
   let code = null;
   let persisted = false;
+  let cloud = { status: 'none', shown: null, replaced: null, mine: true }; // the run's short code
   let confirming = false;
   let run = null; // { seed, mode, preset } of the current run
   EventBus.on('state:changed', (s) => { run = s?.run ?? null; });
+
+  // A read-only text box and its Copy button. execCommand works in the Rool sandbox
+  // (clipboard.writeText does not); the text stays selectable.
+  function copyBox(value, rows, extra) {
+    const area = el('textarea', `share-line${extra ? ` ${extra}` : ''}`);
+    area.value = value;
+    area.readOnly = true;
+    area.rows = rows;
+    const copy = el('button', null, t.copy);
+    copy.addEventListener('click', () => {
+      area.focus();
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+      if (ok) copy.textContent = t.copied;
+    });
+    return [area, copy];
+  }
 
   function render() {
     const resume = el('button', null, t.resume);
@@ -32,20 +52,15 @@ export function createMenuScreen(parent, data) {
     const save = el('div', 'menu-save');
     save.append(el('h3', null, t.saveTitle));
     if (code) {
-      const area = el('textarea', 'share-line');
-      area.value = code;
-      area.readOnly = true;
-      area.rows = 3;
-      const copy = el('button', null, t.copy);
-      // execCommand works in the Rool sandbox (clipboard.writeText does not); the text stays selectable.
-      copy.addEventListener('click', () => {
-        area.focus();
-        area.select();
-        let ok = false;
-        try { ok = document.execCommand('copy'); } catch { ok = false; }
-        if (ok) copy.textContent = t.copied;
-      });
-      save.append(el('p', 'menu-help', t.saveHelp), area, copy);
+      // The short code first (any device, while the server has it), then the long one (works offline).
+      if (cloud.shown) {
+        save.append(el('p', 'menu-help', format(t.cloudHelp, { days: data.config.cloudSave.keepDays })), ...copyBox(cloud.shown, 1, 'cloud-code'));
+        if (cloud.replaced) save.append(el('p', 'menu-help', format(t.cloudReplaced, { old: cloud.replaced })));
+        else if (!cloud.mine) save.append(el('p', 'menu-help', t.cloudNotMine));
+      }
+      if (cloud.status === 'pending' && !cloud.shown) save.append(el('p', 'menu-help', t.cloudPending));
+      if (cloud.status === 'failed') save.append(el('p', 'menu-help cloud-failed', cloud.shown ? t.cloudBehind : t.cloudFailed));
+      save.append(el('h4', null, t.longTitle), el('p', 'menu-help', t.saveHelp), ...copyBox(code, 3));
       if (persisted) save.append(el('p', 'menu-help', t.savedLocal));
     } else save.append(el('p', 'menu-help', t.saveNone));
 
@@ -98,19 +113,7 @@ export function createMenuScreen(parent, data) {
     const seedBox = el('div', 'menu-save');
     if (run) {
       seedBox.append(el('h3', null, t.seedTitle), el('p', 'menu-help', format(t.seedHelp, { mode: t.modes[run.mode] ?? run.mode, length: data.text.runLength[run.preset] ?? run.preset })));
-      const line = el('textarea', 'share-line');
-      line.value = String(run.seed);
-      line.readOnly = true;
-      line.rows = 1;
-      const copySeed = el('button', null, t.copy);
-      copySeed.addEventListener('click', () => {
-        line.focus();
-        line.select();
-        let ok = false;
-        try { ok = document.execCommand('copy'); } catch { ok = false; }
-        if (ok) copySeed.textContent = t.copied;
-      });
-      seedBox.append(line, copySeed);
+      seedBox.append(...copyBox(String(run.seed), 1));
     }
     if (run) {
       const report = el('button', null, data.text.report.copy);
@@ -142,7 +145,13 @@ export function createMenuScreen(parent, data) {
   EventBus.on('ui:back', close);
   EventBus.on('run:saved', (s) => { code = s.code; persisted = false; });
   EventBus.on('save:persisted', () => { persisted = true; });
-  EventBus.on('run:starting', () => { code = null; persisted = false; close(); });
+  EventBus.on('run:starting', () => { code = null; persisted = false; cloud = { status: 'none', shown: null, replaced: null, mine: true }; close(); });
+  // Redrawn when open, so the short code appears as soon as the server answers.
+  const redraw = () => { if (!panel.classList.contains('hidden') && !confirming) render(); };
+  EventBus.on('cloud:pending', () => { cloud = { ...cloud, status: 'pending' }; redraw(); });
+  EventBus.on('cloud:failed', () => { cloud = { ...cloud, status: 'failed' }; redraw(); });
+  // A new code made on this device stays marked as replacing the old one for the rest of the run.
+  EventBus.on('cloud:saved', (c) => { cloud = { status: 'ok', shown: c.shown, replaced: c.replaced ?? cloud.replaced, mine: c.mine }; redraw(); });
   // A continued run starts with the code it was loaded from.
   EventBus.on('menu:setCode', (c) => { code = c; });
 }

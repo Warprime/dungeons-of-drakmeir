@@ -230,6 +230,17 @@
     "referrerHost": "pixelcrowngames.com",
     "sessionKey": "drakmeir.fromPixelCrown"
   },
+  "cloudSave": {
+    "_note": "Cloud saves (docs/cloud-save-plan.md, Eric 2026-12-17): each floor's save code is also kept on the server under one short code per run, so the run can move to another device. keepDays, shortLength and alphabet must match server/data/rules.json cloudSave. currentKey and keysKey are browser storage: the run's short code, and the secret keys for the codes this browser made.",
+    "url": "https://api.pixelcrowngames.com/drakmeir/",
+    "timeoutMs": 10000,
+    "keepDays": 7,
+    "shortLength": 8,
+    "groupSize": 4,
+    "alphabet": "23456789ABCDEFGHJKMNPQRSTUVWXYZ",
+    "currentKey": "drakmeir.cloudSave",
+    "keysKey": "drakmeir.cloudKeys"
+  },
   "leaderboard": {
     "_note": "Daily leaderboards (docs/leaderboard-plan.md). The server is server/ in this repo; only fresh daily runs (not free play, not continued) can be submitted.",
     "url": "https://api.pixelcrowngames.com/drakmeir/",

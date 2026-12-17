@@ -3,7 +3,7 @@
 // Run from server/: npm test (runs check.mjs too). Needs internet (the live game's config for the code prefix).
 
 import { spawn, execSync } from 'node:child_process';
-import { rmSync } from 'node:fs';
+import { rmSync, readFileSync } from 'node:fs';
 import { encode } from '../../app/js/game/save-code.js';
 
 const PORT = 8797;
@@ -17,6 +17,11 @@ const ok = (cond, label, extra = '') => {
   console.log(`${cond ? 'PASS' : 'FAIL'}  ${label}${!cond && extra ? `  -> ${extra}` : ''}`);
   if (!cond) failures++;
 };
+
+// The game's short-code settings (app/data/config.json cloudSave) must match the server's.
+const rules = JSON.parse(readFileSync(new URL('../data/rules.json', import.meta.url))).cloudSave;
+const app = JSON.parse(readFileSync(new URL('../../app/data/config.json', import.meta.url))).cloudSave;
+for (const k of ['keepDays', 'shortLength', 'alphabet']) ok(app[k] === rules[k], `game and server agree on cloudSave.${k}`, `${app[k]} vs ${rules[k]}`);
 
 let floor = 1;
 const makeCode = () => encode({ d: 'black-warren', m: 'daily', s: 123, p: 'standard', f: ++floor, hp: 20, g: floor * 10, k: [] }, SAVE);

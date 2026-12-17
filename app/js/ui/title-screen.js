@@ -4,7 +4,7 @@
 //
 // options: {
 //   continueInfo: { dungeon, length, floor } | null   -> shows a Continue button
-//   onStart({ preset, mode }), onContinue(), onCode(code) -> Promise<{ ok, error }>
+//   onStart({ preset, mode }), onContinue(), onCode(long or short code) -> Promise<{ ok, error }>
 // }
 
 import { EventBus } from '../core/event-bus.js?v=0.19.26';
@@ -107,10 +107,19 @@ export function showTitleScreen(root, state, options) {
   area.spellcheck = false;
   const load = el('button', null, t.codeLoad);
   const error = el('p', 'code-error');
+  // A short code is fetched from the save server first (main.js onCode), so it can take a moment.
+  let loading = false;
   load.addEventListener('click', async () => {
-    if (busy) return;
-    const result = await options.onCode(area.value);
-    if (!result.ok) { error.textContent = t[`code${result.error[0].toUpperCase()}${result.error.slice(1)}`] ?? t.codeInvalid; return; }
+    if (busy || loading) return;
+    loading = true;
+    load.textContent = t.codeLoading;
+    error.textContent = '';
+    const result = await options.onCode(area.value).finally(() => { loading = false; load.textContent = t.codeLoad; });
+    if (!result.ok) {
+      const message = t[`code${result.error[0].toUpperCase()}${result.error.slice(1)}`] ?? t.codeInvalid;
+      error.textContent = format(message, { days: config.cloudSave.keepDays });
+      return;
+    }
     begin(() => {});
   });
   codeBox.append(el('summary', null, t.codeToggle), area, load, error);
