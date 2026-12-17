@@ -23,6 +23,11 @@
       "cell": 64,
       "spacing": 0
     },
+    "fx-blood": {
+      "file": "assets/sprites/fx-blood.png?h=6ec94d3587",
+      "cell": 69,
+      "spacing": 0
+    },
     "water": {
       "file": "assets/sprites/water.png?h=73ba63a02c",
       "cell": 52,
@@ -2694,5 +2699,12 @@
       "ooze-cell.2",
       "ooze-cell.3"
     ]
+  },
+  "fxStrips": {
+    "blood": {
+      "sheet": "fx-blood",
+      "frames": 23,
+      "size": 69
+    }
   }
 }

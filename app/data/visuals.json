@@ -527,7 +527,20 @@
     "enemyShotMs": 260,
     "enemyHitMs": 220,
     "enemyDotSize": 0.24,
-    "web": "#f0f0f0"
+    "web": "#f0f0f0",
+    "blood": {
+      "_note": "Sprites mode: a spray where a creature is hit, with the damage number (render/fx-anims.js; what it sprays comes from turn-beats.js: the risen, else monsters.json material). strip: art/sprites/fx/<strip>.png (from the CC0 Brackeys VFX bundle's blood_impact, by CodeManu). angle: which way the picture sprays (degrees, 0 = right, negative = up); it is turned to fly on past the blow. frameMs per frame, size in squares, lift: squares above the middle (bodies stand tall). looks: per material; color repaints it (blend 'color' keeps the light and dark and takes the hue, 'source-atop' paints over at amount), none: true sprays nothing. Eric 2026-12-16 (blood first); the numbers and colours are Claude's.",
+      "strip": "blood",
+      "angle": -35,
+      "frameMs": 22,
+      "size": 1.5,
+      "lift": 0.2,
+      "looks": {
+        "flesh": {},
+        "ooze": { "color": "#7ad848", "blend": "color", "amount": 1 },
+        "risen": { "color": "#d8d0b8", "blend": "source-atop", "amount": 0.85 }
+      }
+    }
   },
   "darkVision": {
     "near": 0.55,

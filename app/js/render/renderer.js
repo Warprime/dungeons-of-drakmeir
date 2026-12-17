@@ -1,14 +1,15 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.12';
-import { getSettings } from '../core/settings.js?v=0.19.12';
-import { getCell, key } from '../game/grid.js?v=0.19.12';
-import { createSprites } from './sprites.js?v=0.19.12';
-import { createWalls } from './walls.js?v=0.19.12';
-import { createWater } from './water.js?v=0.19.12';
-import { createMass } from './mass.js?v=0.19.12';
-import { createHeard } from './heard.js?v=0.19.12';
+import { EventBus } from '../core/event-bus.js?v=0.19.13';
+import { getSettings } from '../core/settings.js?v=0.19.13';
+import { getCell, key } from '../game/grid.js?v=0.19.13';
+import { createSprites } from './sprites.js?v=0.19.13';
+import { createWalls } from './walls.js?v=0.19.13';
+import { createWater } from './water.js?v=0.19.13';
+import { createMass } from './mass.js?v=0.19.13';
+import { createHeard } from './heard.js?v=0.19.13';
+import { createFxAnims } from './fx-anims.js?v=0.19.13';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -47,6 +48,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   let frameTime = null;
   const now = () => frameTime ?? performance.now();
   const heard = createHeard(visuals.heard, now); // creatures you hear moving out of sight
+  const fxAnims = createFxAnims(spriteData, sprites, visuals.fx, now); // blood and other animated effects (Sprites mode)
 
   // Bumps: an attack or a blocked move lunges partway toward the target and snaps back.
   const bumps = new Map(); // id -> { dx, dy, start }
@@ -92,8 +94,27 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
 
   // Floating damage numbers and effect words (Settings: Damage numbers).
   const popups = []; // { x, y, text, kind, start, stack }
-  EventBus.on('run:starting', () => { popups.length = 0; bumps.clear(); waitingMoves.clear(); heard.clear(); });
+  EventBus.on('run:starting', () => { popups.length = 0; bumps.clear(); waitingMoves.clear(); heard.clear(); fxAnims.clear(); });
+  // Which way the blow that hit (x, y) travelled: the attacker's lunge just now, else a shot that just
+  // landed there; null if neither (the spray then goes any way).
+  function blowDir(x, y) {
+    const t = now();
+    let best = null;
+    for (const b of bumps.values()) if (t - b.start < 250 && (!best || b.start > best.start)) best = b;
+    if (best) return [best.dx, best.dy];
+    for (const e of effects) {
+      const end = e.end ?? e.path?.[e.path.length - 1];
+      if (!end || end[0] !== x || end[1] !== y) continue;
+      const from = e.from ?? [state.player.x, state.player.y];
+      return [x - from[0], y - from[1]];
+    }
+    return null;
+  }
   EventBus.on('fx:popup', (p) => {
+    // Blood comes with the damage number, timed to the same beat (shown even with numbers turned off),
+    // only for a blow (a lunge or a shot landing): burning, poison and bleeding ticks don't spray.
+    const dir = p.kind === 'damage' && p.blood && spritesOn() ? blowDir(p.x, p.y) : null;
+    if (dir) { fxAnims.blood(p.x, p.y, p.blood, dir); if (!frame) loop(); }
     if (getSettings()?.popups === false) return;
     const stack = popups.filter((q) => q.x === p.x && q.y === p.y && now() - q.start < visuals.popups.ms / 2).length;
     popups.push({ ...p, start: now(), stack });
@@ -204,7 +225,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
 
   function animating() {
     const t = now();
-    if (effects.length || bumps.size || popups.length || heard.active()) return true;
+    if (effects.length || bumps.size || popups.length || heard.active() || fxAnims.active()) return true;
     for (const m of motion.values()) if (t - m.start < m.ms) return true;
     for (const start of fireStart.values()) if (t - start < visuals.animation.fireFadeMs) return true;
     return false;
@@ -1057,6 +1078,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     drawAim();
     drawInspect();
     drawActors();
+    fxAnims.draw(ctx, camera, tile, isVisibleTile);
     heard.draw(ctx, camera, tile, isVisibleTile);
     drawKnockback();
     drawEffects();

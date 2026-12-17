@@ -6,7 +6,7 @@
 //
 // emit(event, payload) is EventBus.emit. Settings: data/config.json "turnPlayback".
 
-import { key, chebyshev } from './grid.js?v=0.19.12';
+import { key, chebyshev } from './grid.js?v=0.19.13';
 
 export function createBeats(emit, settings, text) {
   let slot = 0;
@@ -16,10 +16,16 @@ export function createBeats(emit, settings, text) {
 
   function snapshot(state) {
     const snap = new Map();
-    const take = (id, c) => snap.set(id, { hp: c.hp, held: c.held ?? 0, heldBy: c.heldBy, burned: c.burned ?? 0, bleeding: c.bleeding ?? 0, x: c.x, y: c.y, feeding: c.feeding ?? 0 });
-    take('player', state.player);
-    for (const m of state.monsters) take(m.id, m);
+    const take = (id, c, blood) => snap.set(id, { hp: c.hp, held: c.held ?? 0, heldBy: c.heldBy, burned: c.burned ?? 0, bleeding: c.bleeding ?? 0, x: c.x, y: c.y, feeding: c.feeding ?? 0, blood });
+    take('player', state.player, 'flesh');
+    for (const m of state.monsters) take(m.id, m, bloodOf(state, m));
     return snap;
+  }
+
+  // What a creature sprays when hit (renderer: visuals.json fx.blood looks): the risen, else its material.
+  function bloodOf(state, m) {
+    if (m.risen) return 'risen';
+    return (m.def ?? state.rules?.defs?.get(m.type))?.material ?? 'flesh';
   }
 
   // Floating numbers and words for what changed during a beat (only on tiles you can see).
@@ -30,9 +36,9 @@ export function createBeats(emit, settings, text) {
     for (const [id, c] of creatures) {
       const was = start.get(id);
       if (!was || !seen(c.x, c.y)) continue;
-      const add = (label, kind) => out.push({ x: c.x, y: c.y, text: label, kind, id });
+      const add = (label, kind, extra) => out.push({ x: c.x, y: c.y, text: label, kind, id, ...extra });
       const dhp = Math.max(0, c.hp) - Math.max(0, was.hp);
-      if (dhp < 0) add(String(dhp), 'damage');
+      if (dhp < 0) add(String(dhp), 'damage', { blood: was.blood });
       if (dhp > 0) add(`+${dhp}`, 'heal');
       if ((c.held ?? 0) > 0 && !was.held) add(c.heldBy === 'web' ? text.popups.webbed : text.popups.stuck, 'status');
       if ((c.burned ?? 0) > 0 && !was.burned) add(text.popups.burning, 'status');
@@ -42,7 +48,7 @@ export function createBeats(emit, settings, text) {
     // Creatures that died this beat still show the final blow where they fell.
     for (const [id, was] of start) {
       if (id === 'player' || state.monsters.some((m) => m.id === id) || !seen(was.x, was.y)) continue;
-      if (was.hp > 0) out.push({ x: was.x, y: was.y, text: `-${was.hp}`, kind: 'damage', id });
+      if (was.hp > 0) out.push({ x: was.x, y: was.y, text: `-${was.hp}`, kind: 'damage', id, blood: was.blood });
     }
     return out;
   }

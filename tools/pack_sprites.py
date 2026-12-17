@@ -29,6 +29,10 @@ layout and which quarters of each piece are solid (the game shades those the che
 Water: art/sprites/water/<name>.png, square pictures all the same size, kept at their own pixel size
 (drawn at the floor's pixel density). Packed side by side as app/assets/sprites/water.png; sprites.json
 water.pictures lists their order. Which picture and how see-through each depth is: water.stops (by hand).
+
+Effects: art/sprites/fx/<name>.png, one animation each: a row of square frames, left to right (the
+frame size is the picture's height). Copied as app/assets/sprites/fx-<name>.png; sprites.json
+fxStrips[<name>] = { sheet, frames, size }. How each plays (speed, size, colour): visuals.json fx.
 """
 import hashlib, json, os, re, shutil, sys
 from PIL import Image
@@ -47,6 +51,7 @@ SOLID_OK = {"terrain"}  # terrain tiles may fill their square
 WALLS = "walls"     # art/sprites/walls/<style>.png: dual-grid pieces sheets
 WALL_STYLE = "cave"
 WATER = "water"     # art/sprites/water/<name>.png: water pictures laid over the floor by depth
+FX = "fx"           # art/sprites/fx/<name>.png: animation strips (hits, blood, fire...)
 WALL_TOPS = ["..", ".o", "o.", "oo", ".W", "oW", "W.", "Wo", "WW"]
 WALL_BOTTOMS = ["..", ".W", "W.", "WW"]
 VARIANT = re.compile(r"^(.*)_(\d+)$")
@@ -198,6 +203,18 @@ def pack_walls():
               for c in range(cols)] for r in range(rows)]
     return im, {"sheet": WALLS, "tops": WALL_TOPS, "bottoms": WALL_BOTTOMS, "solid": solid}
 
+def pack_fx():
+    """The effect strips: {name: image}. Each is a row of square frames as tall as the picture."""
+    d = os.path.join(ART, FX)
+    out = {}
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if not f.lower().endswith(".png"): continue
+        name, im = f[:-4].lower(), Image.open(os.path.join(d, f)).convert("RGBA")
+        w, h = im.size
+        if w % h: errors.append(f"{FX}/{f} is {w}x{h}; it must be a row of square {h}x{h} frames"); continue
+        out[name] = im
+    return out
+
 def pack_water():
     """The water pictures: (strip image, {sheet, size, pictures}) or None if there are none."""
     d = os.path.join(ART, WATER)
@@ -274,6 +291,7 @@ def main():
 
     walls = pack_walls()
     water = pack_water()
+    fx = pack_fx()
     if errors:
         print("Not built. Fix these first:"); [print("  -", e) for e in errors]
         sys.exit(1)
@@ -297,6 +315,12 @@ def main():
         data["dualWalls"] = {**data.get("dualWalls", {}), **walls[1]}
     else:
         data.pop("dualWalls", None)
+    data["fxStrips"] = {}
+    for name, im in fx.items():
+        sheet = f"{FX}-{name}"
+        im.save(os.path.join(OUT, f"{sheet}.png"), optimize=True)
+        data["sheets"][sheet] = {"file": tagged(sheet), "cell": im.size[1], "spacing": 0}
+        data["fxStrips"][name] = {"sheet": sheet, "frames": im.size[0] // im.size[1], "size": im.size[1]}
     if water:
         water[0].save(os.path.join(OUT, f"{WATER}.png"), optimize=True)
         data["sheets"][WATER] = {"file": tagged(WATER), "cell": water[1]["size"], "spacing": 0}
@@ -315,7 +339,7 @@ def main():
 
     kb = sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT)) // 1024
     print(f"Built {len(sheets) + bool(walls)} sheet(s), {kb} KB: " + ", ".join(f"{g} {len(m)}" for g, m in maps.items() if m)
-          + (f", walls ({WALL_STYLE})" if walls else "") + (f", water {len(water[1]['pictures'])}" if water else ""))
+          + (f", walls ({WALL_STYLE})" if walls else "") + (f", water {len(water[1]['pictures'])}" if water else "") + (f", fx {len(fx)}" if fx else ""))
     for e in errors: print("  ERROR:", e)
     for w in warnings: print("  note:", w)
     missing = sorted(k for k in known["actors"] - set(maps["actors"]) if "." not in k)  # special looks are optional
