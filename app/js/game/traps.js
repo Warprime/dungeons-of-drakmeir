@@ -5,11 +5,11 @@
 // ctx is game.js's context: { state, data, text, log, rng, damagePlayer, killMonster,
 //   monsterDef, dropToNextFloor, vision }
 
-import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.19.15';
-import { canEnter } from './movement.js?v=0.19.15';
-import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.19.15';
-import { rollDamage } from './combat.js?v=0.19.15';
-import { puffGas } from './gas.js?v=0.19.15';
+import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.19.16';
+import { canEnter } from './movement.js?v=0.19.16';
+import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.19.16';
+import { rollDamage } from './combat.js?v=0.19.16';
+import { puffGas } from './gas.js?v=0.19.16';
 
 export const trapAt = (state, x, y) => state.traps?.find((t) => t.x === x && t.y === y) ?? null;
 export const isKnownTrap = (state, x, y) => !!trapAt(state, x, y)?.known;
@@ -109,6 +109,8 @@ export function trigger(ctx, trap, victim) {
   if (!def.switch && (isPlayer || seen)) {
     ctx.sound?.('trap');
     ctx.popup?.({ x: trap.x, y: trap.y, text: text.popups.trap, kind: 'trap', id: isPlayer ? 'player' : victim?.id });
+    // What it looks like going off (Sprites mode); who it caught, for the blood its damage sprays.
+    ctx.trapFx?.({ id: trap.id, x: trap.x, y: trap.y, dir: trap.dir ?? null, victim: isPlayer ? 'player' : victim?.id ?? null });
   }
 
   if (def.switch) { // a drain grate: stepping on it finds it, and you open it

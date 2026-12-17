@@ -229,12 +229,26 @@ const blood = (kind) => ([tx, ty], p) => {
   emit('fx:popup', { x: tx, y: ty, text: '-5', kind: 'damage', blood: kind });
 };
 const fire = (opts) => ([tx, ty]) => dev().setFire(tx, ty, opts.radius ?? 1, opts);
+// A trap going off, just shown (dir: the way you'd be pushed: away from you), or a real hidden trap
+// put on the square for you (or a monster) to walk onto.
+const awayFrom = (tx, ty, p) => (Math.abs(tx - p.x) >= Math.abs(ty - p.y) ? [Math.sign(tx - p.x) || 1, 0] : [0, Math.sign(ty - p.y)]);
+const trapShow = (id) => ([tx, ty], p) => emit('fx:trap', { id, x: tx, y: ty, dir: awayFrom(tx, ty, p), victim: null });
+// Real: a hidden trap on the square next to you toward the target, and you step onto it.
+const trapReal = (id) => ([tx, ty], p) => {
+  const [dx, dy] = awayFrom(tx, ty, p);
+  if (!dev().placeTrap(id, p.x + dx, p.y + dy, [dx, dy])) throw new Error('No room for a trap next to you that way (pick a target across open floor).');
+  emit('command', { t: 'move', dx, dy });
+};
+const TRAPS = [['snare', 'Snare'], ['spiked-pit', 'Spiked pit'], ['tripwire', 'Tripwire'], ['swinging-log', 'Swinging log'], ['rockfall', 'Loose ceiling'], ['sinkhole', 'Sinkhole']];
+const CHEST_TRAPS = [['chest-needle', 'Needle (chest)'], ['chest-gas', 'Gas puff (chest)'], ['chest-flame', 'Flame burst (chest)'], ['chest-alarm', 'Alarm (chest)']];
 const EFFECTS = [
   ['Your bolts', [['Fire bolt (wand)', yours('fire')], ['Frost bolt (wand)', yours('cold')], ['Lightning bolt (wand)', yours('lightning')]]],
   ['Casters at you', [['Fire Bolt', theirs('fire')], ['Ice Shard', theirs('cold')], ['Spark', theirs('lightning')], ['Death Bolt (Necromancer)', theirs('death')], ['Web shot', theirs('web')], ['Hurled stone', theirs('stone')]]],
   ['Big spells', [['Fireball', area('fire')], ['Chain Lightning', area('lightning')], ['Ice Storm', area('cold')]]],
   ['Thrown and shot', [['Potion (amber)', yours('flask', { look: 'potion.amber' })], ['Oil flask', yours('flask', { look: 'oil-flask' })], ['Arrow', yours('arrow')], ['Sling stone', yours('stone')]]],
   ['Blood', [['Blood (flesh)', blood('flesh')], ['Blood (ooze)', blood('ooze')], ['Blood (risen: bone dust)', blood('risen')]]],
+  ['Traps (just shown)', [...TRAPS, ...CHEST_TRAPS].map(([id, name]) => [`${name} going off`, trapShow(id)])],
+  ['Real traps (you step on one next to you)', TRAPS.map(([id, name]) => [`${name} (real)`, trapReal(id)])],
   ['Fire (really burns)', [['Fire, 3x3', fire({ turns: 8 })], ['Half fire (Potion of Flame ring)', fire({ turns: 8, intensity: 0.5 })], ['Dying fire (last turn)', fire({ turns: 1, radius: 0 })], ['Embers', fire({ embers: true, turns: 6 })]]],
 ];
 const fxList = EFFECTS.flatMap(([, rows]) => rows);
