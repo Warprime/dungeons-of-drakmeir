@@ -3,19 +3,19 @@
 // calls these, so players never see them. They change the run freely (a run touched by them
 // can't be replayed from its commands).
 
-import { EventBus } from '../core/event-bus.js?v=0.19.20';
-import { createRng, hashString } from '../core/rng.js?v=0.19.20';
-import { getCell, key } from './grid.js?v=0.19.20';
-import { makeMonster } from './floor-monsters.js?v=0.19.20';
-import { promote } from './promotion.js?v=0.19.20';
-import { pickBoss } from './boss-plan.js?v=0.19.20';
-import { newItem } from './items.js?v=0.19.20';
-import { slotsFor } from './equipment.js?v=0.19.20';
-import { equipItem } from './player-actions.js?v=0.19.20';
-import { xpToReach, maxHpFor } from './progression.js?v=0.19.20';
-import { knowsTraps } from './traps.js?v=0.19.20';
-import { monsterAt } from './creatures.js?v=0.19.20';
-import { disguiseAsChest } from './treasure.js?v=0.19.20';
+import { EventBus } from '../core/event-bus.js?v=0.19.21';
+import { createRng, hashString } from '../core/rng.js?v=0.19.21';
+import { getCell, key } from './grid.js?v=0.19.21';
+import { makeMonster } from './floor-monsters.js?v=0.19.21';
+import { promote } from './promotion.js?v=0.19.21';
+import { pickBoss } from './boss-plan.js?v=0.19.21';
+import { newItem } from './items.js?v=0.19.21';
+import { slotsFor } from './equipment.js?v=0.19.21';
+import { equipItem } from './player-actions.js?v=0.19.21';
+import { xpToReach, maxHpFor } from './progression.js?v=0.19.21';
+import { knowsTraps } from './traps.js?v=0.19.21';
+import { monsterAt } from './creatures.js?v=0.19.21';
+import { disguiseAsChest } from './treasure.js?v=0.19.21';
 
 // g: { data, baseDungeon, catalog, factory, eqConfig, promoCtx, getState, enterFloor, refreshStats,
 //      updateVisibility, monsterDef, fillQuiver, ctx }
@@ -175,6 +175,16 @@ export function createDevTools(g) {
       state.player.y = y;
       changed();
       return true;
+    },
+    // The caster on (x, y) starts charging its big spell (it casts as soon as it sees you). Returns
+    // the spell's kind for its glow, or null if nothing there has a big spell (Spellcaster trait).
+    startChanneling(x, y) {
+      const m = g.getState().monsters.find((o) => o.hp > 0 && o.x === x && o.y === y);
+      const big = m && g.monsterDef(m).caster?.big;
+      if (!big) return null;
+      m.channeling = true;
+      changed();
+      return big.element ?? 'death';
     },
     // Just outside the boss's lair, facing its middle (or null).
     lairDoor() {

@@ -536,6 +536,12 @@
       "fps": 8,
       "steam": { "perSquare": 3, "color": "#e8ecf0", "alpha": 0.4, "size": 0.24, "rise": 1.1, "periodMs": 1500 }
     },
+    "auras": {
+      "_note": "render/fx-auras.js: effects that stay on a creature. channel: a caster charging its big spell (both display modes), a glow in the spell's colour (fx.dotColors) pulsing every pulseMs, sparks spiralling in from radius (squares) over spiralMs, turning turns times. burning: flames over you while a drunk Potion of Flame burns you (Sprites), frames of the fire strip (fx.fire), size in squares, standing sink up from the bottom. fps: how often they move. Eric 2026-12-16 (effects with no new art); the numbers and colours are Claude's.",
+      "fps": 8,
+      "channel": { "glowSize": 0.95, "glowAlpha": 0.85, "pulseMs": 700, "sparks": 12, "sparkSize": 0.09, "sparkCore": "#ffffff", "radius": 0.8, "spiralMs": 900, "turns": 1.2 },
+      "burning": { "frames": [3, 0], "size": 0.7, "alpha": 0.85, "flicker": 0.06, "sink": 0.02 }
+    },
     "dotColors": { "fire": "#ff9a30", "cold": "#a8e0ff", "lightning": "#fff070", "death": "#b070f0", "flask": "#d0c8e0" },
     "_missilesNote": "render/fx-missiles.js. dotColors: the dot for a bolt or flask (ASCII, or no picture). popMs: how long a still burst plays (sprites.json fxHits); it grows from popFrom of its size over the first popGrow of that time. lightning (Sprites): a jagged bolt along the shot, a new shape every jumpMs, kinksPerSquare bends, jag: how far a bend strays (squares), a glow line under a core line (widths in squares), lingerMs after it lands, fading over fadeMs. arrowLine: an arrow in flight (Sprites; ASCII keeps the dot). Claude's numbers and colours (2026-12-16).",
     "popMs": 340,

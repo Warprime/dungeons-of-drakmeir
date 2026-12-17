@@ -248,6 +248,17 @@ const EFFECTS = [
   ['Big spells', [['Fireball', area('fire')], ['Chain Lightning', area('lightning')], ['Ice Storm', area('cold')]]],
   ['Thrown and shot', [['Potion (amber)', yours('flask', { look: 'potion.amber' })], ['Oil flask', yours('flask', { look: 'oil-flask' })], ['Arrow', yours('arrow')], ['Sling stone', yours('stone')]]],
   ['Monster spells (at the target; the caster: you)', [['Mend (Shaman heals the target)', ([tx, ty], p) => emit('fx:cast', { id: 'mend', x: tx, y: ty, from: [p.x, p.y] })], ['Mend (itself)', ([tx, ty]) => emit('fx:cast', { id: 'mend', x: tx, y: ty })], ['War Chant (Shaman)', ([tx, ty]) => emit('fx:cast', { id: 'chant', x: tx, y: ty })], ['Roused by a War Chant', ([tx, ty]) => emit('fx:cast', { id: 'chanted', x: tx, y: ty })], ['Raise Dead (a body gets up)', ([tx, ty]) => emit('fx:cast', { id: 'raise', x: tx, y: ty })]]],
+  ['Drinking (really: you drink one)', [['potion-healing', 'Healing'], ['potion-regeneration', 'Regeneration'], ['potion-glow', 'Glow'], ['potion-flame', 'Flame (you burn)'], ['potion-dark-vision', 'Dark Vision']].map(([id, name]) => [`Drink ${name}`, () => {
+    dev().give(id);
+    const pack = game().getState().player.pack;
+    emit('command', { t: 'drink', uid: pack.filter((i) => i.id === id).pop().uid });
+  }])],
+  ['Charging (really: it casts when it sees you)', [['Caster charges its big spell', ([tx, ty]) => {
+    const kind = dev().startChanneling(tx, ty);
+    if (!kind) throw new Error('Needs a Spellcaster on the square: spawn a goblin with the Spellcaster trait.');
+    const m = game().getState().monsters.find((o) => o.hp > 0 && o.x === tx && o.y === ty);
+    emit('fx:channel', { id: m.id, kind });
+  }]]],
   ['Blood', [['Blood (flesh)', blood('flesh')], ['Blood (ooze)', blood('ooze')], ['Blood (risen: bone dust)', blood('risen')]]],
   ['Traps (just shown)', [...TRAPS, ...CHEST_TRAPS].map(([id, name]) => [`${name} going off`, trapShow(id)])],
   ['Real traps (you step on one next to you)', TRAPS.map(([id, name]) => [`${name} (real)`, trapReal(id)])],

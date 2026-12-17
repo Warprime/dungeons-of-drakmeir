@@ -2,10 +2,10 @@
 // ctx: { state, data, catalog, text, log, refreshStats, applyElement, killMonster, damagePlayer,
 //        monsterDef, eqConfig }
 
-import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.20';
-import { trace } from './projectiles.js?v=0.19.20';
-import { monsterAt } from './creatures.js?v=0.19.20';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.20';
+import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.21';
+import { trace } from './projectiles.js?v=0.19.21';
+import { monsterAt } from './creatures.js?v=0.19.21';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.21';
 
 const isUndead = (def) => def.family === 'undead';
 
@@ -58,6 +58,7 @@ export function drink(ctx, uid) {
   if (d.setGlow) { p.conditions.glow = { value: d.setGlow, turns: d.turns }; ctx.refreshStats(); log(text.log.glowUp); }
   if (d.burnSelf) { p.conditions.burning = { perTurn: d.burnSelf, turns: d.turns }; log(text.log.burnSelf); }
   if (d.darkVision) { p.conditions.darkVision = { radius: d.darkVision, turns: d.turns }; log(text.log.darkVisionOn); }
+  ctx.castFx?.({ id: `drink:${item.id}`, x: p.x, y: p.y }); // render/fx-traps.js: sprites.json fxCasts
   return true;
 }
 

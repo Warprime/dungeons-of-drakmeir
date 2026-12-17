@@ -3004,7 +3004,7 @@
     }
   },
   "fxCasts": {
-    "_note": "Sprites mode: a monster's spell (render/fx-traps.js, the same parts as fxTraps, plus glow: a soft light, color/size/alpha; motes: sparks rising, count/color/size/rise squares/spread/lifeMs; float: a still rising, rise squares; link: a line of light from the caster, color/glow/width/glowWidth). By event (game/monster-casting.js): mend on the monster healed (link from the Shaman unless it mends itself), chant on the Shaman, chanted on each monster it rouses, raise on the body getting up (also the boss's pit of bodies). Pictures: Eric's spells_small (fx.heal-leaf row 7 col 3, fx.dark-flame row 6 col 3, fx.spirit row 6 col 5). Eric asked for Shaman and Necromancer effects (2026-12-16); the picks, timings and colours are Claude's.",
+    "_note": "Sprites mode: a monster's spell (render/fx-traps.js, the same parts as fxTraps, plus glow: a soft light, color/size/alpha; motes: sparks rising, count/color/size/rise squares/spread/lifeMs; float: a still rising, rise squares; link: a line of light from the caster, color/glow/width/glowWidth). By event (game/monster-casting.js): mend on the monster healed (link from the Shaman unless it mends itself), chant on the Shaman, chanted on each monster it rouses, raise on the body getting up (also the boss's pit of bodies); drink:<potion id> on you when you drink it (game/consumables.js). Pictures: Eric's spells_small (fx.heal-leaf row 7 col 3, fx.dark-flame row 6 col 3, fx.spirit row 6 col 5). Eric asked for Shaman and Necromancer effects (2026-12-16); the picks, timings and colours are Claude's.",
     "mend": [
       {
         "kind": "link",
@@ -3075,6 +3075,99 @@
         "lifeMs": 420,
         "ms": 640,
         "delay": 220
+      }
+    ],
+    "drink:potion-healing": [
+      {
+        "kind": "glow",
+        "color": "#ff6080",
+        "size": 0.9,
+        "alpha": 0.5,
+        "ms": 700
+      },
+      {
+        "kind": "motes",
+        "color": "#ffb0c0",
+        "count": 10,
+        "size": 0.07,
+        "rise": 1.0,
+        "spread": 0.7,
+        "lifeMs": 520,
+        "ms": 850
+      }
+    ],
+    "drink:potion-regeneration": [
+      {
+        "kind": "glow",
+        "color": "#60e060",
+        "size": 0.85,
+        "alpha": 0.45,
+        "ms": 800
+      },
+      {
+        "kind": "pop",
+        "look": "fx.heal-leaf",
+        "size": 0.7,
+        "ms": 560,
+        "delay": 60
+      },
+      {
+        "kind": "motes",
+        "color": "#b8ff90",
+        "count": 8,
+        "size": 0.07,
+        "rise": 0.9,
+        "spread": 0.7,
+        "lifeMs": 520,
+        "ms": 850
+      }
+    ],
+    "drink:potion-glow": [
+      {
+        "kind": "glow",
+        "color": "#fff0a0",
+        "size": 1.4,
+        "alpha": 0.6,
+        "ms": 800
+      },
+      {
+        "kind": "ring",
+        "color": "#ffe890",
+        "count": 2,
+        "radius": 1.5,
+        "stagger": 160,
+        "ms": 600
+      }
+    ],
+    "drink:potion-flame": [
+      {
+        "kind": "glow",
+        "color": "#ff7020",
+        "size": 1.0,
+        "alpha": 0.6,
+        "ms": 600
+      },
+      {
+        "strip": "fire",
+        "frameMs": 140,
+        "size": 0.9
+      }
+    ],
+    "drink:potion-dark-vision": [
+      {
+        "kind": "glow",
+        "color": "#9060ff",
+        "size": 1.0,
+        "alpha": 0.5,
+        "ms": 800
+      },
+      {
+        "kind": "ring",
+        "color": "#b090ff",
+        "count": 2,
+        "radius": 2.5,
+        "stagger": 180,
+        "ms": 700
       }
     ],
     "raise": [

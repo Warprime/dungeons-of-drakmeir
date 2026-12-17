@@ -3,10 +3,10 @@
 // War Chant). Choosing happens in monster-ai.js (chooseCast, supportActions); this file also
 // resolves the events in game.js (resolveCast) and keeps the risen tied to their master (sweepRisen).
 
-import { key, chebyshev } from './grid.js?v=0.19.20';
-import { distanceTo } from './creatures.js?v=0.19.20';
-import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.20';
-import { PLAYER } from './behaviour.js?v=0.19.20';
+import { key, chebyshev } from './grid.js?v=0.19.21';
+import { distanceTo } from './creatures.js?v=0.19.21';
+import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.21';
+import { PLAYER } from './behaviour.js?v=0.19.21';
 
 // What a caster does this turn, or null to fall back to its normal behaviour (melee, moving).
 // stepAway(): tries to back off; returns true if it moved.
@@ -77,6 +77,7 @@ export function resolveCast(ctx, m, def, event) {
   } else if (event.type === 'channel') {
     log(seen ? text.log.casterChannel : text.log.casterChannelUnseen, { monster: def.name, spell: c.big.name });
     show('fx:popup', { x: m.x, y: m.y, text: text.popups.channel, kind: 'status', id: m.id });
+    show('fx:channel', { id: m.id, kind: c.big.element ?? 'death' }); // the charging glow (render/fx-auras.js)
     sound('ambush');
   } else if (event.type === 'spell') {
     const big = c.big;

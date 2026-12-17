@@ -1,19 +1,20 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.20';
-import { getSettings } from '../core/settings.js?v=0.19.20';
-import { getCell, key } from '../game/grid.js?v=0.19.20';
-import { createSprites } from './sprites.js?v=0.19.20';
-import { createWalls } from './walls.js?v=0.19.20';
-import { createWater } from './water.js?v=0.19.20';
-import { createMass } from './mass.js?v=0.19.20';
-import { createHeard } from './heard.js?v=0.19.20';
-import { createFxAnims } from './fx-anims.js?v=0.19.20';
-import { createFxFire } from './fx-fire.js?v=0.19.20';
-import { createFxMissiles } from './fx-missiles.js?v=0.19.20';
-import { createFxTraps } from './fx-traps.js?v=0.19.20';
-import { createFxSquares } from './fx-squares.js?v=0.19.20';
+import { EventBus } from '../core/event-bus.js?v=0.19.21';
+import { getSettings } from '../core/settings.js?v=0.19.21';
+import { getCell, key } from '../game/grid.js?v=0.19.21';
+import { createSprites } from './sprites.js?v=0.19.21';
+import { createWalls } from './walls.js?v=0.19.21';
+import { createWater } from './water.js?v=0.19.21';
+import { createMass } from './mass.js?v=0.19.21';
+import { createHeard } from './heard.js?v=0.19.21';
+import { createFxAnims } from './fx-anims.js?v=0.19.21';
+import { createFxFire } from './fx-fire.js?v=0.19.21';
+import { createFxMissiles } from './fx-missiles.js?v=0.19.21';
+import { createFxTraps } from './fx-traps.js?v=0.19.21';
+import { createFxAuras } from './fx-auras.js?v=0.19.21';
+import { createFxSquares } from './fx-squares.js?v=0.19.21';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -68,7 +69,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   const fxAnims = createFxAnims(spriteData, sprites, visuals.fx, now); // blood and other animated effects (Sprites mode)
   const fxFire = createFxFire(spriteData, sprites, visuals.fx, realNow); // flames, embers and smoke (Sprites mode)
   const fxMissiles = createFxMissiles(spriteData, sprites, visuals.fx, now); // things in flight, bursts where they land
-  const fxTraps = createFxTraps(spriteData, sprites, now); // traps going off
+  const fxTraps = createFxTraps(spriteData, sprites, now); // traps going off, monster spells
+  const fxAuras = createFxAuras(spriteData, sprites, visuals, realNow); // a caster charging, you on fire
   const fxSquares = createFxSquares(spriteData, sprites, visuals.fx.squares, realNow); // ice, sparks, steam
   const trapHits = new Map(); // who a trap just caught -> { dir, start }: its damage sprays blood
   let lastDrawn = -Infinity; // when the screen was last drawn (fire alone redraws at its own pace)
@@ -117,7 +119,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
 
   // Floating damage numbers and effect words (Settings: Damage numbers).
   const popups = []; // { x, y, text, kind, start, stack }
-  EventBus.on('run:starting', () => { popups.length = 0; bumps.clear(); waitingMoves.clear(); heard.clear(); fxAnims.clear(); fxFire.clear(); fxMissiles.clear(); fxTraps.clear(); trapHits.clear(); fxSquares.clear(); });
+  EventBus.on('run:starting', () => { popups.length = 0; bumps.clear(); waitingMoves.clear(); heard.clear(); fxAnims.clear(); fxFire.clear(); fxMissiles.clear(); fxTraps.clear(); trapHits.clear(); fxSquares.clear(); fxAuras.clear(); });
   // Which way the blow that hit (x, y) travelled: the attacker's lunge just now, else a shot that just
   // landed there; null if neither (the spray then goes any way).
   const floorKey = () => `${state.run.seed}:${state.run.floor}`;
@@ -193,7 +195,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
 
   // Fire (flames, embers, smoke) keeps the screen drawing while in sight, at its own slower pace;
   // anything else that moves redraws every frame.
-  const fireInSight = () => spritesOn() && !!state && (fxFire.active(isVisibleTile) || fxSquares.active(isVisibleTile));
+  const fireInSight = () => !!state && ((spritesOn() && (fxFire.active(isVisibleTile) || fxSquares.active(isVisibleTile))) || fxAuras.active(state, isVisibleTile, spritesOn()));
   function animating() { return busy() || fireInSight(); }
   function busy() {
     const t = now();
@@ -1086,6 +1088,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     if (spritesOn()) fxFire.drawRising(ctx, camera, tile, isVisibleTile);
     if (spritesOn()) fxSquares.drawSteam(ctx, camera, tile, isVisibleTile);
     if (spritesOn()) fxSquares.drawGas(ctx, camera, tile, isVisibleTile);
+    fxAuras.draw({ ctx, camera, tile, state, visible: isVisibleTile, spritesOn: spritesOn(), pos: displayPos });
     if (spritesOn()) fxTraps.draw({ ctx, camera, tile, visible: isVisibleTile });
     fxAnims.draw(ctx, camera, tile, isVisibleTile);
     heard.draw(ctx, camera, tile, isVisibleTile);
@@ -1113,6 +1116,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     if (!frame) loop();
   });
   EventBus.on('fx:cast', (e) => { fxTraps.cast(e); if (!frame) loop(); });
+  EventBus.on('fx:channel', (e) => { fxAuras.channel(e); if (!frame) loop(); });
   EventBus.on('fx:heard', ({ steps }) => { heard.add(steps); if (!frame) loop(); });
   EventBus.on('fx:bump', ({ id, dx, dy }) => {
     const len = Math.hypot(dx, dy) || 1;
