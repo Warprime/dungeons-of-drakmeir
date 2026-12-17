@@ -726,6 +726,13 @@
       "lineWidth": 0.05
     }
   },
+  "impactMark": {
+    "_note": "ASCII: a quick red X over a thing that breaks (a barrel, a barricade) when a blow lands on it (Eric 2026-12-17). Sprites mode shows chips and a spark instead (sprites.json fxCasts hit/break). ms and scale are Claude's.",
+    "glyph": "X",
+    "color": "#ff3030",
+    "ms": 300,
+    "scale": 1
+  },
   "popups": {
     "_note": "Floating damage numbers and effect words.",
     "ms": 800,

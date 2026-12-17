@@ -15,10 +15,10 @@
     "_chokepointNote": "Chance that a made trap goes in a narrow passage (walls on two opposite sides) when one is available."
   },
   "reveal": {
-    "_note": "Light reveals a hidden trap when the brightness on its tile reaches the trap's revealBrightness. Grey Dark Vision tiles never reveal traps.",
-    "searchBaseRadius": 1,
-    "searchGlowPerRadius": 2,
-    "_searchNote": "Wait = Search. Radius = searchBaseRadius + floor(your Glow / searchGlowPerRadius): dark 1, torches 2, lantern 3."
+    "_note": "Spotting (Eric 2026-12-17): traps are only ever spotted in light. Each turn, every unknown trap you can see on a lit square is found with chance brightness x spotChance (full light 30%, half light 15%; Eric: low, since a Detect Traps ability may come later). Dark squares and grey Dark Vision squares never show one. Every trap uses the same odds.",
+    "spotChance": 0.3,
+    "searchMultiplier": 2,
+    "_searchNote": "Wait = Search: that turn's chance is doubled (Eric). It still needs light."
   },
   "knownByFamilies": [
     "beastkin"
@@ -36,7 +36,6 @@
       "origin": "made",
       "description": "A weighted net hung overhead, strung with bells. Drops on whoever trips it, holds them like a web and rings an alarm.",
       "weight": 3,
-      "revealBrightness": 0.65,
       "disarmable": true,
       "burnable": true,
       "consumed": true,
@@ -45,9 +44,8 @@
         "drops": "net",
         "alarmRadius": 10
       },
-      "hidden": true,
       "alarmLine": "netAlarm",
-      "_netNote": "Eric 2026-12-17: the goblin net is invisible (light and Search never find it; a trap-sense ring still can), drops from above, holds like a spider web (it leaves a net square that holds whoever walks in, torn when they break free; terrain.json net) and rings an alarm. hold 3 was the snare's; alarmRadius 10 is the tripwire's."
+      "_netNote": "Eric 2026-12-17: the goblin net drops from above, holds like a spider web (it leaves a net square that holds whoever walks in, torn when they break free; terrain.json net) and rings an alarm that draws monsters. Spotted like any other trap (Eric, later the same day: all traps only in light, same odds)."
     },
     {
       "id": "spiked-pit",
@@ -55,7 +53,6 @@
       "origin": "made",
       "description": "A hidden pit lined with sharpened stakes.",
       "weight": 3,
-      "revealBrightness": 0.65,
       "disarmable": true,
       "consumed": false,
       "effect": {
@@ -74,7 +71,6 @@
       "origin": "made",
       "description": "A cord strung with bones and junk. Sets off an alarm.",
       "weight": 2,
-      "revealBrightness": 0.65,
       "disarmable": true,
       "burnable": true,
       "consumed": true,
@@ -88,7 +84,6 @@
       "origin": "made",
       "description": "A log hung from the ceiling. Knocks whoever trips it across the passage.",
       "weight": 2,
-      "revealBrightness": 0.65,
       "disarmable": true,
       "consumed": false,
       "effect": {
@@ -105,7 +100,6 @@
       "origin": "natural",
       "description": "Cracks overhead. Rocks fall on whoever passes beneath.",
       "weight": 2,
-      "revealBrightness": 0.05,
       "disarmable": false,
       "consumed": true,
       "becomes": "rubble",
@@ -122,7 +116,6 @@
       "origin": "natural",
       "description": "The floor sags here. It would drop you to the floor below.",
       "weight": 1,
-      "revealBrightness": 0.05,
       "disarmable": false,
       "consumed": false,
       "notBeforeBossFloor": true,
@@ -140,7 +133,6 @@
       "origin": "feature",
       "description": "An old grate in the floor. Opening it drains the gas away.",
       "weight": 0,
-      "revealBrightness": 0.65,
       "disarmable": false,
       "consumed": true,
       "switch": "drain",
@@ -152,7 +144,6 @@
       "description": "A needle hidden in the lock.",
       "weight": 3,
       "origin": "chest",
-      "revealBrightness": 0.65,
       "disarmable": true,
       "consumed": true,
       "onOpen": true,
@@ -169,7 +160,6 @@
       "description": "A bladder of toxic gas in the lid.",
       "weight": 2,
       "origin": "chest",
-      "revealBrightness": 0.65,
       "disarmable": true,
       "consumed": true,
       "onOpen": true,
@@ -186,7 +176,6 @@
       "description": "A flask of oil and a flint in the lid. Burns whatever is inside, too.",
       "weight": 2,
       "origin": "chest",
-      "revealBrightness": 0.65,
       "disarmable": true,
       "consumed": true,
       "onOpen": true,
@@ -204,7 +193,6 @@
       "description": "Bells and bones tied to the lid.",
       "weight": 2,
       "origin": "chest",
-      "revealBrightness": 0.65,
       "disarmable": true,
       "consumed": true,
       "onOpen": true,

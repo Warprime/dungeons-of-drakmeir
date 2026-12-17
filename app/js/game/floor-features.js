@@ -1,8 +1,8 @@
 // Places environmental features on a generated cave: water pools (graded by depth),
 // oil slicks, web patches, goblin barricades and broken wood. Settings: dungeon.features.
 
-import { getCell, setCell, key, DIRS_8, floodDistances } from './grid.js?v=0.19.27';
-import { placeProps } from './floor-props.js?v=0.19.27';
+import { getCell, setCell, key, DIRS_8, floodDistances } from './grid.js?v=0.19.28';
+import { placeProps } from './floor-props.js?v=0.19.28';
 
 const isFloor = (grid, x, y) => getCell(grid, x, y) === 'floor';
 

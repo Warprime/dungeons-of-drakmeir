@@ -278,9 +278,8 @@ All values live in `app/data/traps.json`.
 | Not within this distance of the start | 5 |
 | Minimum spacing | 3 |
 | Made traps in a narrow passage | 70% when one exists |
-| Light needed to reveal a made trap | brightness 0.65 (lantern next to it; a large torch next to it gives 0.60, so it doesn't) |
-| Light needed to see a natural tell | 0.05 (any light) |
-| Search radius | 1 + floor(Glow ÷ 2): dark 1, torches 2, lantern 3 |
+| Spotting (Eric 2026-12-17) | Only in light: each turn, every unknown trap you can see on a lit square is found with chance brightness × 30% (full light 30%, half light 15%); same odds for every trap. Low on purpose: a Detect Traps ability may come later |
+| Search (Wait) | Doubles that turn's chance; still needs light |
 | Disarm | 3 turns; each turn alerts monsters within 3 |
 | Monsters that know the traps | Beastkin (goblins) |
 
@@ -320,7 +319,7 @@ Values live in the dungeon's `chests` block and `app/data/traps.json` (origin "c
 | Chests per floor | 1–2 (floor 1: 0–1), at least 4 tiles from the start, 70% in a nook |
 | Contents | 1–3 things; each is gold (35%, 20–40) or an item rolled as if one floor deeper |
 | Trapped | 50% |
-| Revealed by | Same as goblin floor traps: brightness 0.65 or Search |
+| Revealed by | Same as floor traps: spotted in light (brightness × 30% a turn, doubled by Search) |
 | Disarm | 3 moves, noisy (same as floor traps) |
 
 | Chest trap | Weight | Effect |

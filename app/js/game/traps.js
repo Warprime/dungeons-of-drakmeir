@@ -5,11 +5,11 @@
 // ctx is game.js's context: { state, data, text, log, rng, damagePlayer, killMonster,
 //   monsterDef, dropToNextFloor, vision }
 
-import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.19.27';
-import { canEnter } from './movement.js?v=0.19.27';
-import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.19.27';
-import { rollDamage } from './combat.js?v=0.19.27';
-import { puffGas } from './gas.js?v=0.19.27';
+import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.19.28';
+import { canEnter } from './movement.js?v=0.19.28';
+import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.19.28';
+import { rollDamage } from './combat.js?v=0.19.28';
+import { puffGas } from './gas.js?v=0.19.28';
 
 export const trapAt = (state, x, y) => state.traps?.find((t) => t.x === x && t.y === y) ?? null;
 export const isKnownTrap = (state, x, y) => !!trapAt(state, x, y)?.known;
@@ -29,33 +29,31 @@ function reveal(ctx, trap, template) {
   return true;
 }
 
-// Light reveals traps on lit, visible tiles (never on grey Dark Vision tiles). Returns true if any were found.
+// Spotting, at the end of every turn (Eric 2026-12-17): each unknown trap you can see on a lit square
+// is found with chance brightness x reveal.spotChance (full light 30%); dark squares and grey Dark Vision
+// squares never show one. The turn you Wait (search), the chance is x reveal.searchMultiplier.
+// Rolls come from the floor's own stream (state.spotRng). Returns true if any were found.
 export function revealByLight(ctx) {
   const { state, data, text } = ctx;
+  const r = data.traps.reveal;
+  const searching = !!state.searching;
+  state.searching = false;
   let found = false;
   for (const trap of state.traps ?? []) {
-    if (trap.known || defOf(data, trap).hidden) continue; // hidden (the goblin net): light never shows it
+    if (trap.known) continue;
     const k = key(trap.x, trap.y);
     if (!state.visible?.has(k) || state.darkSeen?.has(k)) continue;
     const brightness = state.light?.get(k)?.brightness ?? 0;
-    if (brightness >= defOf(data, trap).revealBrightness) found = reveal(ctx, trap, text.log.trapSpotted) || found;
+    if (brightness <= 0) continue;
+    const chance = Math.min(1, brightness * r.spotChance * (searching ? r.searchMultiplier : 1));
+    if (state.spotRng.next() < chance) found = reveal(ctx, trap, searching ? text.log.searchFound : text.log.trapSpotted) || found;
   }
   return found;
 }
 
-// Search (the Wait action): reveals every trap within a radius set by your light.
+// Search (the Wait action): better odds on this turn's spotting roll (revealByLight).
 export function search(ctx) {
-  const { state, data, text, vision } = ctx;
-  const { player } = state;
-  const r = data.traps.reveal;
-  const radius = r.searchBaseRadius + Math.floor((player.glow ?? 0) / r.searchGlowPerRadius);
-  let found = false;
-  for (const trap of state.traps ?? []) {
-    if (trap.known || defOf(data, trap).hidden || chebyshev(player.x, player.y, trap.x, trap.y) > radius) continue;
-    if (!vision.canSee(player.x, player.y, trap.x, trap.y, radius + 1)) continue;
-    found = reveal(ctx, trap, text.log.searchFound) || found;
-  }
-  return found;
+  ctx.state.searching = true;
 }
 
 // Wakes and alerts monsters near a spot; they come to look at (x, y). Also noise (smashing things).

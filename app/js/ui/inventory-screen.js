@@ -1,10 +1,10 @@
 // Pack screen: equipped slots + backpack, with Equip / Off hand / Unequip / Drop actions.
 // Opening it is free; each action is a normal turn-taking command.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.27';
-import { format } from '../util/format.js?v=0.19.27';
-import { SLOTS, slotsFor } from '../game/equipment.js?v=0.19.27';
-import { itemName, isUnknown, needsIdentify, isMagical } from '../game/items.js?v=0.19.27';
+import { EventBus } from '../core/event-bus.js?v=0.19.28';
+import { format } from '../util/format.js?v=0.19.28';
+import { SLOTS, slotsFor } from '../game/equipment.js?v=0.19.28';
+import { itemName, isUnknown, needsIdentify, isMagical } from '../game/items.js?v=0.19.28';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
