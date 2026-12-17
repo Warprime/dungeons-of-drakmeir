@@ -14,7 +14,7 @@
       "spacing": 0
     },
     "terrain": {
-      "file": "assets/sprites/terrain.png?h=ff2fb1f09c",
+      "file": "assets/sprites/terrain.png?h=a4f6ad997f",
       "cell": 64,
       "spacing": 0
     },
@@ -1069,16 +1069,14 @@
         "sheet": "terrain",
         "col": 1,
         "row": 2
-      }
-    ],
-    "cage": [
+      },
       {
         "sheet": "terrain",
         "col": 2,
         "row": 2
       }
     ],
-    "campfire": [
+    "bridge.across": [
       {
         "sheet": "terrain",
         "col": 3,
@@ -1090,264 +1088,276 @@
         "row": 2
       }
     ],
-    "chest-copper": [
+    "bridge.end-e": [
       {
         "sheet": "terrain",
         "col": 5,
         "row": 2
       }
     ],
-    "chest-crate": [
+    "bridge.end-n": [
       {
         "sheet": "terrain",
         "col": 6,
         "row": 2
       }
     ],
-    "chest-dragon": [
+    "bridge.end-s": [
       {
         "sheet": "terrain",
         "col": 7,
         "row": 2
       }
     ],
-    "chest-gold": [
+    "bridge.end-w": [
       {
         "sheet": "terrain",
         "col": 0,
+        "row": 3
+      }
+    ],
+    "cage": [
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 3
+      }
+    ],
+    "campfire": [
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 3
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 3
+      }
+    ],
+    "chest-copper": [
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 3
+      }
+    ],
+    "chest-crate": [
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 3
+      }
+    ],
+    "chest-dragon": [
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 3
+      }
+    ],
+    "chest-gold": [
+      {
+        "sheet": "terrain",
+        "col": 7,
         "row": 3
       }
     ],
     "chest-iron": [
       {
         "sheet": "terrain",
-        "col": 1,
-        "row": 3
+        "col": 0,
+        "row": 4
       }
     ],
     "chest-open": [
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 3
+        "col": 1,
+        "row": 4
       }
     ],
     "chest-open-copper": [
       {
         "sheet": "terrain",
-        "col": 3,
-        "row": 3
+        "col": 2,
+        "row": 4
       }
     ],
     "chest-open-crate": [
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 3
+        "col": 3,
+        "row": 4
       }
     ],
     "chest-open-dragon": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 3
+        "col": 4,
+        "row": 4
       }
     ],
     "chest-open-gold": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 3
+        "col": 5,
+        "row": 4
       }
     ],
     "chest-open-iron": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 3
+        "col": 6,
+        "row": 4
       }
     ],
     "chest-open-rusted": [
       {
         "sheet": "terrain",
-        "col": 0,
+        "col": 7,
         "row": 4
       }
     ],
     "chest-open-silver": [
       {
         "sheet": "terrain",
-        "col": 1,
-        "row": 4
+        "col": 0,
+        "row": 5
       }
     ],
     "chest-open-small": [
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 4
+        "col": 1,
+        "row": 5
       }
     ],
     "chest-open-wooden": [
       {
         "sheet": "terrain",
-        "col": 3,
-        "row": 4
+        "col": 2,
+        "row": 5
       }
     ],
     "chest-rusted": [
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 4
+        "col": 3,
+        "row": 5
       }
     ],
     "chest-silver": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 4
+        "col": 4,
+        "row": 5
       }
     ],
     "chest-small": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 4
+        "col": 5,
+        "row": 5
       }
     ],
     "chest-wooden": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 4
+        "col": 6,
+        "row": 5
       }
     ],
     "cocoon": [
       {
         "sheet": "terrain",
-        "col": 0,
+        "col": 7,
         "row": 5
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 6
       },
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 5
-      },
-      {
-        "sheet": "terrain",
-        "col": 2,
-        "row": 5
+        "row": 6
       }
     ],
     "crate": [
       {
         "sheet": "terrain",
+        "col": 2,
+        "row": 6
+      },
+      {
+        "sheet": "terrain",
         "col": 3,
-        "row": 5
+        "row": 6
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 5
+        "row": 6
       },
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 5
-      },
-      {
-        "sheet": "terrain",
-        "col": 6,
-        "row": 5
+        "row": 6
       }
     ],
     "egg-sac": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 5
+        "col": 6,
+        "row": 6
       }
     ],
     "entrance": [
       {
         "sheet": "terrain",
-        "col": 0,
+        "col": 7,
         "row": 6
       }
     ],
     "floor": [
       {
         "sheet": "terrain",
+        "col": 0,
+        "row": 7
+      },
+      {
+        "sheet": "terrain",
         "col": 1,
-        "row": 6
+        "row": 7
       },
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 6
+        "row": 7
       },
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 6
+        "row": 7
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 6
-      },
-      {
-        "sheet": "terrain",
-        "col": 5,
-        "row": 6
+        "row": 7
       }
     ],
     "gas-vent": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 6
+        "col": 5,
+        "row": 7
       }
     ],
     "glowing-fungus": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 6
-      },
-      {
-        "sheet": "terrain",
-        "col": 0,
-        "row": 7
-      },
-      {
-        "sheet": "terrain",
-        "col": 1,
-        "row": 7
-      },
-      {
-        "sheet": "terrain",
-        "col": 2,
-        "row": 7
-      },
-      {
-        "sheet": "terrain",
-        "col": 3,
-        "row": 7
-      },
-      {
-        "sheet": "terrain",
-        "col": 4,
-        "row": 7
-      },
-      {
-        "sheet": "terrain",
-        "col": 5,
-        "row": 7
-      },
-      {
-        "sheet": "terrain",
         "col": 6,
         "row": 7
       },
@@ -1430,86 +1440,80 @@
         "sheet": "terrain",
         "col": 6,
         "row": 9
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 9
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 10
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 10
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 10
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 10
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 10
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 10
       }
     ],
     "grass": [
       {
         "sheet": "terrain",
+        "col": 6,
+        "row": 10
+      },
+      {
+        "sheet": "terrain",
         "col": 7,
-        "row": 9
+        "row": 10
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 10
+        "row": 11
       },
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 10
+        "row": 11
       },
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 10
-      },
-      {
-        "sheet": "terrain",
-        "col": 3,
-        "row": 10
+        "row": 11
       }
     ],
     "junk-pile": [
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 10
+        "col": 3,
+        "row": 11
       }
     ],
     "lair-seal": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 10
-      },
-      {
-        "sheet": "terrain",
-        "col": 6,
-        "row": 10
-      }
-    ],
-    "lean-to": [
-      {
-        "sheet": "terrain",
-        "col": 7,
-        "row": 10
-      }
-    ],
-    "nest": [
-      {
-        "sheet": "terrain",
-        "col": 0,
-        "row": 11
-      },
-      {
-        "sheet": "terrain",
-        "col": 1,
-        "row": 11
-      },
-      {
-        "sheet": "terrain",
-        "col": 2,
-        "row": 11
-      }
-    ],
-    "oil": [
-      {
-        "sheet": "terrain",
-        "col": 3,
-        "row": 11
-      },
-      {
-        "sheet": "terrain",
         "col": 4,
         "row": 11
       },
@@ -1519,187 +1523,193 @@
         "row": 11
       }
     ],
-    "pillar": [
+    "lean-to": [
       {
         "sheet": "terrain",
         "col": 6,
         "row": 11
       }
     ],
-    "plunder-pile": [
+    "nest": [
       {
         "sheet": "terrain",
         "col": 7,
         "row": 11
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 12
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 12
+      }
+    ],
+    "oil": [
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 12
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 12
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 12
+      }
+    ],
+    "pillar": [
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 12
+      }
+    ],
+    "plunder-pile": [
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 12
       }
     ],
     "rubble": [
       {
         "sheet": "terrain",
-        "col": 0,
+        "col": 7,
         "row": 12
       }
     ],
     "scorched-floor": [
       {
         "sheet": "terrain",
+        "col": 0,
+        "row": 13
+      },
+      {
+        "sheet": "terrain",
         "col": 1,
-        "row": 12
+        "row": 13
       },
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 12
+        "row": 13
       },
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 12
-      },
-      {
-        "sheet": "terrain",
-        "col": 4,
-        "row": 12
+        "row": 13
       }
     ],
     "sinkhole": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 12
+        "col": 4,
+        "row": 13
       }
     ],
     "stairs.cave": [
       {
         "sheet": "terrain",
+        "col": 5,
+        "row": 13
+      },
+      {
+        "sheet": "terrain",
         "col": 6,
-        "row": 12
+        "row": 13
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 12
+        "row": 13
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 13
-      },
-      {
-        "sheet": "terrain",
-        "col": 1,
-        "row": 13
+        "row": 14
       }
     ],
     "stairs.wood": [
       {
         "sheet": "terrain",
+        "col": 1,
+        "row": 14
+      },
+      {
+        "sheet": "terrain",
         "col": 2,
-        "row": 13
+        "row": 14
       },
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 13
+        "row": 14
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 13
-      },
-      {
-        "sheet": "terrain",
-        "col": 5,
-        "row": 13
+        "row": 14
       }
     ],
     "trap.drain-grate": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 13
+        "col": 5,
+        "row": 14
       }
     ],
     "trap.rockfall": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 13
+        "col": 6,
+        "row": 14
       }
     ],
     "trap.sinkhole": [
       {
         "sheet": "terrain",
-        "col": 0,
+        "col": 7,
         "row": 14
       }
     ],
     "trap.snare": [
       {
         "sheet": "terrain",
-        "col": 1,
-        "row": 14
+        "col": 0,
+        "row": 15
       }
     ],
     "trap.spiked-pit": [
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 14
+        "col": 1,
+        "row": 15
       }
     ],
     "trap.swinging-log": [
       {
         "sheet": "terrain",
-        "col": 3,
-        "row": 14
+        "col": 2,
+        "row": 15
       }
     ],
     "trap.tripwire": [
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 14
+        "col": 3,
+        "row": 15
       }
     ],
     "wall": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 14
-      },
-      {
-        "sheet": "terrain",
-        "col": 6,
-        "row": 14
-      },
-      {
-        "sheet": "terrain",
-        "col": 7,
-        "row": 14
-      },
-      {
-        "sheet": "terrain",
-        "col": 0,
-        "row": 15
-      },
-      {
-        "sheet": "terrain",
-        "col": 1,
-        "row": 15
-      },
-      {
-        "sheet": "terrain",
-        "col": 2,
-        "row": 15
-      },
-      {
-        "sheet": "terrain",
-        "col": 3,
-        "row": 15
-      },
-      {
-        "sheet": "terrain",
         "col": 4,
         "row": 15
       },
@@ -1712,63 +1722,98 @@
         "sheet": "terrain",
         "col": 6,
         "row": 15
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 15
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 16
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 16
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 16
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 16
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 16
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 16
       }
     ],
     "water-foot": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 15
+        "col": 6,
+        "row": 16
       }
     ],
     "web": [
       {
         "sheet": "terrain",
-        "col": 0,
+        "col": 7,
         "row": 16
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 17
       },
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 16
+        "row": 17
       },
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 16
-      },
-      {
-        "sheet": "terrain",
-        "col": 3,
-        "row": 16
+        "row": 17
       }
     ],
     "web.corner-ne": [
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 16
+        "col": 3,
+        "row": 17
       }
     ],
     "web.corner-nw": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 16
+        "col": 4,
+        "row": 17
       }
     ],
     "web.drape": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 16
+        "col": 5,
+        "row": 17
       }
     ],
     "wet-floor": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 16
+        "col": 6,
+        "row": 17
       }
     ]
   },
@@ -3414,9 +3459,40 @@
     ]
   },
   "overWater": {
-    "_note": "Sprites mode: terrain drawn over water (renderer drawOverWater): the water under it is drawn as depth (terrain.json waterDepth scale), then its picture, turned to cross the river. bridge: Eric's rope steps (environments/stairs.png row 0 col 3), the rock sides cut off and the steps coloured as wood (Eric 2026-12-17: use the stairs).",
+    "_note": "Sprites mode: terrain drawn over water (renderer drawOverWater): the water under it is drawn as depth (terrain.json waterDepth scale), then its picture. across: the picture when the span runs east-west (the cell's own pictures run north-south; with no across picture they are turned). ends: drawn on top after all the ground, where the next square along the span is not the same terrain (w/e for an east-west span, n/s for north-south); at: where the picture's centre goes, in squares from the end square's centre. bridge: Eric's environments/bridges.png (2026-12-17): row 0 cols 0-1 the planks east-west, cols 2-3 north-south; row 1 col 2 the posts for the west and east ends, col 3 for the north and south ends, each cut out and centred on the end's edge (his example: posts at the edge, ropes out over the land).",
     "bridge": {
-      "depth": 5
+      "depth": 5,
+      "across": "bridge.across",
+      "ends": {
+        "w": {
+          "look": "bridge.end-w",
+          "at": [
+            -0.5,
+            0
+          ]
+        },
+        "e": {
+          "look": "bridge.end-e",
+          "at": [
+            0.5,
+            0
+          ]
+        },
+        "n": {
+          "look": "bridge.end-n",
+          "at": [
+            0,
+            -0.5
+          ]
+        },
+        "s": {
+          "look": "bridge.end-s",
+          "at": [
+            0,
+            0.5
+          ]
+        }
+      }
     }
   },
   "terrainByDungeon": {

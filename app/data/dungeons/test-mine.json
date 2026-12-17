@@ -358,6 +358,8 @@
         2
       ],
       "maxLength": 4,
+      "minDetour": 15,
+      "_minDetourNote": "A bridge only goes where walking round to its far end takes at least this many steps; the longest walks get them first (Eric 2026-12-17: bridges in the middle of a long stretch of river, not at its tip). 15 is Claude's number.",
       "spacing": 8,
       "over": "water-deep",
       "needsRoster": [

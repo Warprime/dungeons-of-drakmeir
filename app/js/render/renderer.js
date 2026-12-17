@@ -341,18 +341,24 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   };
   // Sprites mode: a bridge over the water under it, its picture (steps running up the square) turned
   // to cross the river: the way the bridge runs, or across the water beside it. sprites.json overWater.
+  // Does this span (a bridge) run east-west? Its neighbours say: the same terrain beside it, or water only above/below.
+  function spansAcross(cell, x, y) {
+    const at = (dx, dy) => getCell(state.grid, x + dx, y + dy);
+    const wet = (dx, dy) => !!terrainDefs[at(dx, dy)]?.waterDepth;
+    return at(-1, 0) === cell || at(1, 0) === cell || ((wet(0, -1) || wet(0, 1)) && !(wet(-1, 0) || wet(1, 0)));
+  }
   function drawOverWater(cell, px, py, visible, light, x, y) {
-    const spr = sprites.terrain(cell, x, y);
+    const ow = spriteData.overWater[cell];
+    const across = spansAcross(cell, x, y);
+    const own = across && ow.across ? sprites.terrain(ow.across, x, y) : null; // its own east-west picture
+    const spr = own ?? sprites.terrain(cell, x, y);
     const floor = sprites.terrain('floor', x, y);
     if (!spr || !floor || !waterOn()) return false;
     sprites.drawTile(ctx, floor, px, py, tile, dpr);
     water.drawAt(ctx, x, y, px, py, tile, dpr);
-    const at = (dx, dy) => getCell(state.grid, x + dx, y + dy);
-    const wet = (dx, dy) => !!terrainDefs[at(dx, dy)]?.waterDepth;
-    const across = at(-1, 0) === cell || at(1, 0) === cell || ((wet(0, -1) || wet(0, 1)) && !(wet(-1, 0) || wet(1, 0)));
     ctx.save();
     ctx.translate(px + tile / 2, py + tile / 2);
-    if (across) ctx.rotate(Math.PI / 2);
+    if (across && !own) ctx.rotate(Math.PI / 2);
     sprites.drawTile(ctx, spr, -tile / 2, -tile / 2, tile, dpr);
     ctx.restore();
     ctx.globalAlpha = sprites.memoryDarkness * (visible ? 1 - light : 1);
@@ -360,6 +366,20 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     ctx.fillRect(px, py, tile, tile);
     ctx.globalAlpha = 1;
     return true;
+  }
+  // The posts at a span's ends (sprites.json overWater ends), drawn after all the ground: they reach over the land.
+  function drawSpanEnds(cell, px, py, visible, light, x, y) {
+    const ends = spriteData?.overWater?.[cell]?.ends;
+    if (!ends || !waterOn()) return;
+    const across = spansAcross(cell, x, y);
+    const sides = across ? [['w', -1, 0], ['e', 1, 0]] : [['n', 0, -1], ['s', 0, 1]];
+    const shade = 1 - sprites.memoryDarkness * (visible ? 1 - light : 1);
+    for (const [side, dx, dy] of sides) {
+      const end = ends[side];
+      if (!end || getCell(state.grid, x + dx, y + dy) === cell) continue;
+      const spr = sprites.terrain(end.look, x, y);
+      if (spr) sprites.drawShaded(ctx, spr, px + (end.at[0] ?? 0) * tile, py + (end.at[1] ?? 0) * tile, tile, tile, shade, null, 0, dpr);
+    }
   }
   const stands = (cell) => (spriteData.dualWalls?.inFront ?? []).includes(cell); // a sprite with floor showing round it
   const standsInFront = (cell) => wallsOn() && stands(cell);
@@ -597,6 +617,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       walls.draw(ctx, { x0, y0, x1, y1 }, camera.originX, camera.originY, tile, dpr, (x, y) => getCell(grid, x, y), shadeAt);
       each((x, y, px, py, s) => drawStanding(getCell(grid, x, y), px, py, s.visible, s.light, x, y));
     }
+    if (spritesOn()) each((x, y, px, py, s) => drawSpanEnds(getCell(grid, x, y), px, py, s.visible, s.light, x, y));
     each((x, y, px, py, s) => {
       if (s.visible && !s.grey) tintTile(x, y, px, py, s.light);
       drawTrap(x, y, px, py, s.visible, s.light, s.grey);

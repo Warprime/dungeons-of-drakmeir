@@ -282,28 +282,90 @@ function dropHidden(grid, terrain, depths, start) {
 
 // ---------- Bridges ----------
 
-// Goblin bridges: short straight spans across deep water, land on both ends. Burnable (terrain).
-function placeBridges(grid, depths, rng, c) {
+// Goblin bridges: short straight spans across a river (it carries on beside them on both sides), dry
+// ground at both ends, over its banks and at least one square you can't wade. They go where they save the longest walk round (the middle
+// of a long stretch of river, not its tip), at least c.minDetour steps. Burnable (terrain): a burnt
+// one leaves deep water, so a span that would then cut ground off is never built.
+function placeBridges(grid, terrain, depths, rng, c, start) {
   const deepFrom = depthOf(depths, c.over);
+  const water = (x, y) => depthOf(depths, getCell(grid, x, y)) >= 1; // wet floor is still ground
   const isDeep = (x, y) => depthOf(depths, getCell(grid, x, y)) >= deepFrom;
   const land = (x, y) => COVERABLE.has(getCell(grid, x, y));
+  const walk = (cl) => cl && cl !== c.terrain && (!terrain[cl].blocksMove || !!terrain[cl].hp);
   const spans = [];
   for (let y = 1; y < grid.height - 1; y++) {
     for (let x = 1; x < grid.width - 1; x++) {
+      if (!land(x, y)) continue;
       for (const [dx, dy] of [[1, 0], [0, 1]]) {
-        if (!land(x, y) || !isDeep(x + dx, y + dy)) continue;
         let n = 1;
-        while (n <= c.maxLength && isDeep(x + dx * n, y + dy * n)) n++;
-        if (n - 1 <= c.maxLength && land(x + dx * n, y + dy * n)) spans.push({ x, y, dx, dy, length: n - 1 });
+        let deep = false;
+        while (n <= c.maxLength && water(x + dx * n, y + dy * n)) {
+          if (isDeep(x + dx * n, y + dy * n)) deep = true;
+          n++;
+        }
+        // Across the river: it carries on beside every square of the span, on both sides.
+        const across = (k) => water(x + dx * k + dy, y + dy * k + dx) && water(x + dx * k - dy, y + dy * k - dx);
+        const length = n - 1;
+        if (deep && length <= c.maxLength && land(x + dx * n, y + dy * n) && Array.from({ length }, (_, k) => k + 1).every(across)) spans.push({ x, y, dx, dy, length });
       }
     }
   }
+  // Steps from one end to the other on foot (no swimming, no other bridges); Infinity if there's no way.
+  const detour = (s) => {
+    const goal = key(s.x + s.dx * (s.length + 1), s.y + s.dy * (s.length + 1));
+    const seen = new Map([[key(s.x, s.y), 0]]);
+    const queue = [[s.x, s.y]];
+    while (queue.length) {
+      const [x, y] = queue.shift();
+      const d = seen.get(key(x, y));
+      for (const [ddx, ddy] of DIRS_8) {
+        const k = key(x + ddx, y + ddy);
+        if (seen.has(k) || !walk(getCell(grid, x + ddx, y + ddy))) continue;
+        if (k === goal) return d + 1;
+        seen.set(k, d + 1);
+        queue.push([x + ddx, y + ddy]);
+      }
+    }
+    return Infinity;
+  };
+  // Ground reached from the start on foot, with these squares counted as deep water (the bridge burnt).
+  const reach = (gone) => {
+    const seen = new Set([key(...start)]);
+    const queue = [start];
+    while (queue.length) {
+      const [x, y] = queue.shift();
+      for (const [dx, dy] of DIRS_8) {
+        const k = key(x + dx, y + dy);
+        if (!seen.has(k) && !gone.has(k) && walk(getCell(grid, x + dx, y + dy))) { seen.add(k); queue.push([x + dx, y + dy]); }
+      }
+    }
+    return seen;
+  };
+  // How far the river runs on past the span on its shorter side (from its middle square): the middle of
+  // the river goes first, then the longest walk round.
+  const centred = (s) => {
+    const m = Math.ceil(s.length / 2);
+    const [mx, my] = [s.x + s.dx * m, s.y + s.dy * m];
+    const run = (sx, sy) => { let n = 0; while (n < 30 && water(mx + sx * (n + 1), my + sy * (n + 1))) n++; return n; };
+    return Math.min(run(s.dy, s.dx), run(-s.dy, -s.dx));
+  };
+  for (const s of spans) { s.detour = detour(s); s.centred = centred(s); }
+  const best = spans.filter((s) => s.detour >= c.minDetour && s.detour < Infinity)
+    .sort((a, b) => b.centred - a.centred || b.detour - a.detour || a.y - b.y || a.x - b.x);
+  const before = reach(new Set());
   const placed = [];
-  for (let i = rng.range(c.count); i > 0 && spans.length; i--) {
-    const s = spans.splice(rng.int(0, spans.length - 1), 1)[0];
-    if (placed.some((p) => Math.hypot(p.x - s.x, p.y - s.y) < c.spacing)) continue;
-    for (let k = 1; k <= s.length; k++) setCell(grid, s.x + s.dx * k, s.y + s.dy * k, c.terrain);
+  for (let i = rng.range(c.count); i > 0;) {
+    const s = best.shift();
+    if (!s) break;
+    const mid = (p) => [p.x + p.dx * (p.length + 1) / 2, p.y + p.dy * (p.length + 1) / 2];
+    if (placed.some((p) => Math.hypot(mid(p)[0] - mid(s)[0], mid(p)[1] - mid(s)[1]) < c.spacing)) continue;
+    const cells = Array.from({ length: s.length }, (_, k) => [s.x + s.dx * (k + 1), s.y + s.dy * (k + 1)]);
+    const gone = new Set(cells.map(([x, y]) => key(x, y)));
+    const after = reach(gone);
+    if ([...before].some((k) => !gone.has(k) && !after.has(k))) continue; // burnt, it would cut ground off
+    for (const [x, y] of cells) setCell(grid, x, y, c.terrain);
     placed.push(s);
+    i--;
   }
   return placed.length;
 }
@@ -431,6 +493,6 @@ export function finishWater(grid, terrain, rng, cfg, start, roster) {
   const fords = ensureReachable(grid, terrain, start, cfg.ford, deep, c?.terrain);
   // Bridges only after the fords, and only over water you can't wade: burnt, they leave the
   // floor exactly as it was, and it was already fully connected without them.
-  const bridges = c && builders ? placeBridges(grid, cfg.depths, rng, c) : 0;
+  const bridges = c && builders ? placeBridges(grid, terrain, cfg.depths, rng, c, start) : 0;
   return { bridges, fords };
 }

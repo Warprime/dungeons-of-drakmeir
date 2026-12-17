@@ -109,6 +109,11 @@ def game_names():
     names["terrain"] |= {f"trap.{t['id']}" for t in load_json("traps.json")["types"]}
     # A dungeon's own look for some terrain (sprites.json terrainByDungeon: stairs.cave, stairs.wood).
     names["terrain"] |= {v for d, m in sd.get("terrainByDungeon", {}).items() if isinstance(m, dict) for v in m.values()}
+    # Terrain over water (sprites.json overWater): its east-west picture and the posts at its ends (bridge.across, bridge.end-w).
+    for k, ow in sd.get("overWater", {}).items():
+        if k.startswith("_") or not isinstance(ow, dict): continue
+        names["terrain"] |= {ow["across"]} if ow.get("across") else set()
+        names["terrain"] |= {e["look"] for e in ow.get("ends", {}).values() if isinstance(e, dict)}
     # Decoration drawn over some squares, with no effect on play (sprites.json decor: grass by water).
     names["terrain"] |= {k for k in sd.get("decor", {}) if not k.startswith("_")}
     # Extra pictures of one creature, each keeping one (actorVariants: ooze-cell.2, ooze-cell.3).
