@@ -3,18 +3,19 @@
 // Split out of game.js (v0.16.0). game.js passes its helpers in; state and vision change every
 // floor, so they are fetched fresh each turn.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.33';
-import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.33';
-import { line } from './projectiles.js?v=0.19.33';
-import { isVisible, removeDead, monsterAt } from './creatures.js?v=0.19.33';
-import { makeMonster } from './floor-monsters.js?v=0.19.33';
-import { knowsTraps } from './traps.js?v=0.19.33';
-import { runMonsterTurn } from './monster-ai.js?v=0.19.33';
-import { rollDamage, applyArmor } from './combat.js?v=0.19.33';
-import { canEnter, depthAt } from './movement.js?v=0.19.33';
-import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.33';
-import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.33';
-import { rollNewBodies, riseBodies } from './undead.js?v=0.19.33';
+import { EventBus } from '../core/event-bus.js?v=0.19.34';
+import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.34';
+import { line } from './projectiles.js?v=0.19.34';
+import { isVisible, removeDead, monsterAt } from './creatures.js?v=0.19.34';
+import { makeMonster } from './floor-monsters.js?v=0.19.34';
+import { knowsTraps } from './traps.js?v=0.19.34';
+import { runMonsterTurn } from './monster-ai.js?v=0.19.34';
+import { rollDamage, applyArmor } from './combat.js?v=0.19.34';
+import { canEnter, depthAt } from './movement.js?v=0.19.34';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.34';
+import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.34';
+import { rollNewBodies, riseBodies } from './undead.js?v=0.19.34';
+import { poisonPlayer } from './poison.js?v=0.19.34';
 
 export function createMonsterTurns(deps) {
   const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer } = deps;
@@ -48,9 +49,10 @@ export function createMonsterTurns(deps) {
     drainLife(monster, def, taken);
     if (ranged) return;
     // On-hit effects.
-    if (def.venom && taken > 0) { // Venomous: a new bite restarts the poison
-      if (!state.player.conditions.poison) log(text.log.poisoned, { monster: def.name });
-      state.player.conditions.poison = { ...def.venom };
+    if (def.venom && taken > 0) { // Venomous: a new bite restarts the poison (poison.js; not while an Antidote lasts)
+      const got = poisonPlayer(state, def.venom);
+      if (got === 'new') log(text.log.poisoned, { monster: def.name });
+      else if (got === 'immune') log(text.log.poisonResisted, { monster: def.name });
     }
     if (def.paralyzeTurns && !monster.cooldown) {
       state.player.held = def.paralyzeTurns;

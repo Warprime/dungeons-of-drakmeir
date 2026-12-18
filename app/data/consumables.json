@@ -67,6 +67,15 @@
     "_note": "Drink: see unlit tiles within 5 (grey) for 30 turns without making light. Thrown: creatures in a 3x3 area gain dark vision and can spot you in the dark."
   },
   {
+    "id": "potion-antidote",
+    "name": "Antidote",
+    "drink": {
+      "curePoison": true,
+      "poisonImmune": 20
+    },
+    "_note": "Eric 2026-12-18 (numbers Claude's, Eric approved): cures poison and nothing can poison you for 20 turns (bites, slime trails, coughing). Healing Potions still cure poison too. Not thrown. Unidentified like the other potions."
+  },
+  {
     "id": "scroll-upgrade",
     "name": "Upgrade Scroll",
     "read": {

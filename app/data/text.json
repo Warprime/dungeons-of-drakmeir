@@ -225,6 +225,12 @@
     "poisoned": "The {monster}'s bite poisons you.",
     "poisonHurts": "Poison: {damage} damage.",
     "poisonCured": "The poison is gone.",
+    "antidoteOn": "Your blood runs clean. Poison can't touch you for a while.",
+    "antidoteOff": "The antidote wears off.",
+    "poisonResisted": "The {monster}'s venom does nothing to you.",
+    "trailPoisons": "You step in the slime's trail. It poisons you.",
+    "slimeSplits": "The {monster} splits in two!",
+    "slimeBursts": "The {monster} bursts into a cloud of gas!",
     "casterChannelUnseen": "Somewhere in the dark, something begins to chant. Get out of its sight!",
     "dragged": "The {monster} drags you toward the water!",
     "surfaces": "The {monster} bursts out of the water!",
@@ -371,7 +377,9 @@
       "ringIntensity": "half flame around it",
       "darkVision": "see in the dark within {value} tiles",
       "giveDarkVision": "lets creatures there see in the dark",
-      "oilSplash": "soaks the ground in oil (it needs a flame to burn)"
+      "oilSplash": "soaks the ground in oil (it needs a flame to burn)",
+      "curePoison": "cures poison",
+      "poisonImmune": "nothing can poison you for {value} turns"
     },
     "drink": "Drink",
     "throw": "Throw",

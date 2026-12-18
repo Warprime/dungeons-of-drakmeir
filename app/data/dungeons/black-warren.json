@@ -19,7 +19,8 @@
     "goblin-slinger",
     "giant-spider",
     "spiderling",
-    "bear"
+    "bear",
+    "poison-slime"
   ],
   "wanderingMonstrosities": [
     "glass-ooze",
@@ -358,6 +359,12 @@
       "minFloor": 2
     },
     {
+      "id": "poison-slime",
+      "weight": 1,
+      "minFloor": 2,
+      "_note": "Eric 2026-12-18: the Bear's weight, from floor 2 (Claude's numbers, Eric approved)."
+    },
+    {
       "id": "rat-king",
       "weight": 1,
       "minFloor": 2,
@@ -446,8 +453,30 @@
     },
     "wreckage": {
       "_note": "Broken wood scattered as random detail (Eric 2026-12-17, counts his pick): small piles you walk over, big heaps that block the way until smashed or burnt (terrain wreckage, wreckage-heap). A heap never cuts anything off.",
-      "small": { "count": [2, 4], "types": [{ "id": "wreckage", "weight": 1 }] },
-      "big": { "count": [1, 2], "types": [{ "id": "wreckage-heap", "weight": 1 }] }
+      "small": {
+        "count": [
+          2,
+          4
+        ],
+        "types": [
+          {
+            "id": "wreckage",
+            "weight": 1
+          }
+        ]
+      },
+      "big": {
+        "count": [
+          1,
+          2
+        ],
+        "types": [
+          {
+            "id": "wreckage-heap",
+            "weight": 1
+          }
+        ]
+      }
     },
     "corpses": {
       "_note": "Bodies already on the floor when you arrive: things happened here before you. Types are picked by weight.",
@@ -669,6 +698,12 @@
       "id": "potion-dark-vision",
       "weight": 4,
       "minFloor": 1
+    },
+    {
+      "id": "potion-antidote",
+      "weight": 6,
+      "minFloor": 1,
+      "_note": "Eric 2026-12-18: rarer than Healing (16), a bit more common than Regeneration (5)."
     },
     {
       "id": "oil-flask",

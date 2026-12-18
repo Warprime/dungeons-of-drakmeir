@@ -1,9 +1,9 @@
 // Creature footprint helpers. Most creatures fill one tile; bosses can be size 2 (2×2).
 // Every "is there a monster here?" check goes through these so big creatures work everywhere.
 
-import { key } from './grid.js?v=0.19.33';
-import { makeMonster } from './floor-monsters.js?v=0.19.33';
-import { isUndead } from './undead-profile.js?v=0.19.33';
+import { key } from './grid.js?v=0.19.34';
+import { makeMonster } from './floor-monsters.js?v=0.19.34';
+import { isUndead } from './undead-profile.js?v=0.19.34';
 
 export const sizeOf = (m) => m.size ?? 1;
 
@@ -72,6 +72,9 @@ export function removeDead(state) {
       for (const o of followers) { o.leader = null; if (!isUndead(o.def ?? state.rules?.defs.get(o.type))) o.status = { ...(o.status ?? {}), fear: m.group.routTurns }; } // the undead never flee
       if (followers.length) (state.routs ??= []).push({ type: m.type, name: m.def?.name, boss: !!m.boss });
     }
+    // Bursting (a slime trait): its gas puffs out at the end of the turn (slime-traits.js).
+    const bdef = m.def ?? state.rules?.defs.get(m.type);
+    if (bdef?.burstGas && !m.eaten) (state.bursts ??= []).push({ x: m.x, y: m.y, gas: bdef.burstGas, name: bdef.name });
     if (m.fell || m.eaten || m.leavesCorpse === false) continue;
     // tier/traits/size/faceX: for the body's picture (the creature's own look, lying on its side).
     // again: Rises Again (an undead power): the body gets back up once (undead.js).

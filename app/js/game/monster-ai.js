@@ -5,15 +5,16 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.19.33';
-import { findPath } from './pathing.js?v=0.19.33';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.33';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.33';
-import { trapAt } from './traps.js?v=0.19.33';
-import { isUndead } from './undead-profile.js?v=0.19.33';
-import { feed, findFood } from './hunting.js?v=0.19.33';
-import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.19.33';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.33';
+import { key, DIRS_8, getCell } from './grid.js?v=0.19.34';
+import { findPath } from './pathing.js?v=0.19.34';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.34';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.34';
+import { trapAt } from './traps.js?v=0.19.34';
+import { isUndead } from './undead-profile.js?v=0.19.34';
+import { leaveTrail } from './poison.js?v=0.19.34';
+import { feed, findFood } from './hunting.js?v=0.19.34';
+import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.19.34';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.34';
 
 const isPassable = canEnter;
 
@@ -69,6 +70,7 @@ function webHolds(state, m, x, y, cell) {
 function moveTo(state, m, x, y) {
   if (m.legsResting) return; // slow monsters move every other turn (they still bite)
   if (x !== m.x) m.faceX = Math.sign(x - m.x); // which way it faces (left/right): the way it last stepped
+  leaveTrail(state, m.def ?? state.rules.defs.get(m.type), m.x, m.y); // a slime's poison trail (poison.js)
   m.x = x;
   m.y = y;
   const cell = state.grid.cells[y * state.grid.width + x];

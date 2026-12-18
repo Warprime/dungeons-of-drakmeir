@@ -321,6 +321,10 @@
       "glyph": "o",
       "color": "#d8f0f8"
     },
+    "poison-slime": {
+      "glyph": "j",
+      "color": "#70d050"
+    },
     "blob": {
       "glyph": "O",
       "color": "#e0b030"
@@ -736,6 +740,12 @@
     "rise": 0.9,
     "size": 0.08,
     "alpha": 0.85
+  },
+  "slimeTrail": {
+    "_note": "A slime's poison trail (poison.js): a green sheen on the square, fading as it dries up. Both display modes. Claude's look.",
+    "color": "#60c040",
+    "alpha": 0.45,
+    "blobs": 3
   },
   "levelUpFx": {
     "_note": "Level up: a column of gold light on the hero, rings and sparks, and the words, before the perk card comes up (Eric 2026-12-17: the card came up so fast a click picked a perk by accident). Both display modes. ms: how long it plays; ringStagger: the second ring's start, as a share of ms; sizes in squares. Claude's look.",

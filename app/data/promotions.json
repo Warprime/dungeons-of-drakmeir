@@ -181,6 +181,36 @@
       "roleOnly": true,
       "set": { "fireTaken": 1.5 }
     },
+    "splitting": {
+      "name": "Splitting",
+      "adjective": "Splitting",
+      "description": "Splitting: the first time it drops below half health it splits in two, each with half of what's left.",
+      "_note": "Slime trait (Eric 2026-12-18; Claude's numbers, Eric approved). The split-off half gives no XP. game/slime-traits.js.",
+      "factions": ["slimes"],
+      "notMonsters": ["mimic", "ooze-cell"],
+      "excludesIf": ["rooted", "splits"],
+      "set": { "splits": { "below": 0.5 } }
+    },
+    "bursting": {
+      "name": "Bursting",
+      "adjective": "Bursting",
+      "description": "Bursting: when it dies it bursts into a cloud of gas over the squares round it (thick enough to catch fire).",
+      "_note": "Slime trait (Eric 2026-12-18; Claude's numbers, Eric approved): gas density 4 (thick: you cough and get poisoned in it, and a flame sets it off) over the 3x3 round it. game/slime-traits.js.",
+      "factions": ["slimes"],
+      "notMonsters": ["mimic", "ooze-cell"],
+      "excludesIf": ["burstGas"],
+      "set": { "burstGas": { "density": 4, "radius": 1 } }
+    },
+    "trailing": {
+      "name": "Trailing",
+      "adjective": "Trailing",
+      "description": "Trailing: every square it leaves stays poisonous for 4 turns.",
+      "_note": "Slime trait (Eric 2026-12-18), the Poison Slime's trail (poison.js) on another slime.",
+      "factions": ["slimes"],
+      "notMonsters": ["mimic", "ooze-cell"],
+      "excludesIf": ["rooted", "trail"],
+      "set": { "trail": { "turns": 4, "poison": { "perTurn": 1, "turns": 3 } } }
+    },
     "sneaky": {
       "name": "Sneaky",
       "adjective": "Sneaky",
@@ -211,16 +241,15 @@
     "venomous": {
       "name": "Venomous",
       "adjective": "Venomous",
-      "description": "Its bite poisons: 1 damage a turn for 4 turns (a new bite restarts it). A Healing Potion cures it.",
+      "description": "Its bite poisons: 1 damage a turn for 4 turns (a new bite restarts it); already venomous, its poison does twice the damage. A Healing Potion or an Antidote cures it.",
       "set": {
         "venom": {
           "perTurn": 1,
           "turns": 4
         }
       },
-      "excludesIf": [
-        "venom"
-      ]
+      "venomMultIfVenomous": 2,
+      "_venomNote": "Eric 2026-12-18: on a monster that is already venomous (a Giant Spider) it doubles the damage a turn of its own venom instead (promotion.js derive)."
     },
     "spellcaster": {
       "name": "Spellcaster",

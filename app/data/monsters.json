@@ -311,6 +311,11 @@
   },
   {
     "id": "giant-spider",
+    "venom": {
+      "perTurn": 1,
+      "turns": 3
+    },
+    "_venomNote": "Eric 2026-12-18: the Giant Spider's bite poisons (numbers Claude's, Eric approved). Spiderlings and spider riders don't.",
     "silent": true,
     "name": "Giant Spider",
     "family": "insects",
@@ -472,6 +477,43 @@
     "diet": [],
     "faction": "slimes",
     "sizeClass": "large",
+    "death": {
+      "body": false
+    },
+    "movement": [
+      "walk"
+    ]
+  },
+  {
+    "id": "poison-slime",
+    "name": "Poison Slime",
+    "family": "slimes",
+    "hp": 10,
+    "damage": [
+      2,
+      3
+    ],
+    "armor": 0,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "ooze",
+    "neverRises": true,
+    "venom": {
+      "perTurn": 1,
+      "turns": 3
+    },
+    "moveEvery": 2,
+    "trail": {
+      "turns": 4,
+      "poison": {
+        "perTurn": 1,
+        "turns": 3
+      }
+    },
+    "_note": "Eric 2026-12-18 (numbers Claude's, Eric approved): a slow green slime (moves every other turn). Its touch poisons (venom) and every square it leaves stays poisonous for 4 turns (trail, poison.js): anything living standing there is poisoned 1 a turn for 3 turns; slimes and the undead aren't. Leaves no body. Picture: Eric's blue drippy slime (slime_01_b_2) tinted green until he paints one.",
+    "diet": [],
+    "faction": "slimes",
+    "sizeClass": "medium",
     "death": {
       "body": false
     },
@@ -799,7 +841,10 @@
     "name": "Blob",
     "family": "slimes",
     "hp": 18,
-    "damage": [3, 5],
+    "damage": [
+      3,
+      5
+    ],
     "armor": 0,
     "light": "neutral",
     "behavior": "melee",
@@ -810,8 +855,12 @@
     "diet": [],
     "faction": "slimes",
     "sizeClass": "large",
-    "death": { "body": false },
-    "movement": ["walk"],
+    "death": {
+      "body": false
+    },
+    "movement": [
+      "walk"
+    ],
     "_note": "Boss Plan (Eric): the Blob's core, only ever a boss (bosses.json blob). Never moves (rooted). Base 18 HP, 3-5 -> as boss 32 HP, 4-6."
   },
   {
@@ -820,7 +869,10 @@
     "name": "Ooze",
     "family": "slimes",
     "hp": 4,
-    "damage": [1, 2],
+    "damage": [
+      1,
+      2
+    ],
     "armor": 0,
     "light": "neutral",
     "behavior": "melee",
@@ -830,8 +882,12 @@
     "diet": [],
     "faction": "slimes",
     "sizeClass": "small",
-    "death": { "body": false },
-    "movement": ["walk"],
+    "death": {
+      "body": false
+    },
+    "movement": [
+      "walk"
+    ],
     "_note": "Boss Plan (Eric): one cell of the Blob (blob.js). 4 HP, 1-2 (Eric 2026-12-15; was 1-3), never moves, bites what's next to it. Gives no XP (it regrows)."
   }
 ]

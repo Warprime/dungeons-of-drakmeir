@@ -419,6 +419,8 @@
           5
         ],
         "armor": 1,
+        "venom": { "perTurn": 2, "turns": 4 },
+        "_venomNote": "Eric 2026-12-18: her bite poisons, stronger than a Giant Spider's (numbers Claude's, Eric approved).",
         "group": {
           "role": "leader",
           "recruits": [

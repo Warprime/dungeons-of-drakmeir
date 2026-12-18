@@ -195,5 +195,27 @@ export function createFxSquares(spriteData, sprites, look, now) {
 
   function clear() { sparks = []; steam = []; gas = []; falls = []; }
 
-  return { update, active, frameMs, drawFrozen, drawSparks, drawSteam, drawGas, drawsGas, drawFalls, clear };
+  // A slime's poison trail (state.trails, poison.js; visuals.json slimeTrail): a few green blobs on the
+  // square, fading as it dries up. Both display modes; blob places come from the square, not the game's dice.
+  function drawTrails(ctx, camera, tile, visible, trails, t) {
+    if (!t || !trails?.size) return;
+    ctx.save();
+    ctx.fillStyle = t.color;
+    for (const tr of trails.values()) {
+      if (!visible(tr.x, tr.y)) continue;
+      ctx.globalAlpha = t.alpha * Math.min(1, tr.left / tr.total + 0.25);
+      for (let i = 0; i < t.blobs; i++) {
+        const h = ((tr.x * 73856093) ^ (tr.y * 19349663) ^ (i * 83492791)) >>> 0;
+        const ox = ((h % 100) / 100 - 0.5) * 0.5;
+        const oy = (((h >>> 8) % 100) / 100 - 0.5) * 0.4;
+        const r = 0.16 + ((h >>> 16) % 100) / 100 * 0.12;
+        ctx.beginPath();
+        ctx.ellipse(camera.originX + (tr.x + 0.5 + ox) * tile, camera.originY + (tr.y + 0.6 + oy) * tile, r * tile, r * tile * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  return { update, active, frameMs, drawFrozen, drawSparks, drawSteam, drawGas, drawsGas, drawFalls, drawTrails, clear };
 }

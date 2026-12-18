@@ -3,9 +3,9 @@
 // so every log line, attack and behaviour check picks up the boosted stats and the new name.
 // All rolls use the seeded promotion stream: same seed, same champions, same boss name.
 
-import { generateName, titleFor } from './names.js?v=0.19.33';
-import { format, markProper } from '../util/format.js?v=0.19.33';
-import { isUndead } from './undead-profile.js?v=0.19.33';
+import { generateName, titleFor } from './names.js?v=0.19.34';
+import { format, markProper } from '../util/format.js?v=0.19.34';
+import { isUndead } from './undead-profile.js?v=0.19.34';
 
 const scale = (n, mult) => Math.max(1, Math.round(n * mult));
 
@@ -78,6 +78,8 @@ function derive(ctx, base, tier, traits) {
       else d[field] = structuredClone(value);
     }
     if (t.leader) d.group = { role: 'leader', recruits: packOf(ctx, base), ...t.leader };
+    // Venomous on a monster that already has venom: its own venom, stronger (a Venomous Giant Spider).
+    if (t.venomMultIfVenomous && base.venom) d.venom = { ...base.venom, perTurn: base.venom.perTurn * t.venomMultIfVenomous };
   }
   d.hp = scale(base.hp, product('hpMult'));
   const dm = product('damageMult');

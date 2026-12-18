@@ -7,10 +7,10 @@
 //
 // ctx is game.js's context (state, data, text, log, rng, damagePlayer, killMonster, monsterDef, env).
 
-import { key, getCell, setCell, DIRS_8, inBounds } from './grid.js?v=0.19.33';
-import { rollDamage } from './combat.js?v=0.19.33';
-import { tilesOf, isVisible, removeDead } from './creatures.js?v=0.19.33';
-import { isUndead } from './undead-profile.js?v=0.19.33';
+import { key, getCell, setCell, DIRS_8, inBounds } from './grid.js?v=0.19.34';
+import { rollDamage } from './combat.js?v=0.19.34';
+import { tilesOf, isVisible, removeDead } from './creatures.js?v=0.19.34';
+import { poisonPlayer, poisonMonster, canBePoisoned } from './poison.js?v=0.19.34';
 
 const DIRS_4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
@@ -225,7 +225,6 @@ export const igniteNow = (ctx) => checkIgnition(ctx);
 // the venomous bite's poison (a Healing Potion cures it); a monster's ticks with its bleeding
 // (monster-turns.js). A fresh cough restarts the poison, never shortening one already running.
 // Rolls: state.envRng.
-const longer = (was, p) => ({ perTurn: Math.max(p.perTurn, was?.perTurn ?? 0), turns: Math.max(p.turns, was?.turns ?? 0) });
 export function coughInGas(ctx) {
   const { state, data, text, log, popup, monsterDef } = ctx;
   const c = data.elements.gas.cough;
@@ -234,13 +233,13 @@ export function coughInGas(ctx) {
   if (gasAt(state, p.x, p.y) > 0 && state.envRng.chance(c.chance)) {
     popup?.({ x: p.x, y: p.y, text: text.popups.cough, kind: 'status', id: 'player' });
     log(text.log.gasCough);
-    p.conditions.poison = longer(p.conditions.poison, c.poison);
+    poisonPlayer(state, c.poison, 'longer'); // nothing while an Antidote lasts
   }
   for (const m of state.monsters) {
     if (m.hp <= 0 || !tilesOf(m).some(([x, y]) => gasAt(state, x, y) > 0)) continue;
     const def = monsterDef(m);
-    if (def.material !== 'flesh' || isUndead(def) || !state.envRng.chance(c.chance)) continue; // living things breathe
-    m.poison = longer(m.poison, c.poison);
+    if (!canBePoisoned(def) || !state.envRng.chance(c.chance)) continue; // living things breathe
+    poisonMonster(m, def, c.poison);
     if (isVisible(state, m)) popup?.({ x: m.x, y: m.y, text: text.popups.cough, kind: 'status', id: m.id });
   }
 }
