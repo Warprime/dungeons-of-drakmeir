@@ -872,5 +872,49 @@
       "color": "#ff5040"
     },
     "_note": "Marks over a creature's head (Eric): z asleep, ? unaware, ! alerted (saw something, still off guard), !!! spotted (it knows where you are). A creature next to you that's off guard shows what your sneak hit would do instead (any weapon, Eric 2026-12-16)."
+  },
+  "mapView": {
+    "_note": "The floor map (Eric 2026-12-18; ui/map-screen.js): the whole floor, squares you've seen only. terrain: which colour a terrain draws as (anything not listed is floor). Colours and sizes are Claude's picks.",
+    "background": "#0b0a0f",
+    "colors": {
+      "rock": "#3e3a44",
+      "floor": "#7a705e",
+      "water": "#3d6f9e",
+      "deepWater": "#1c4482",
+      "door": "#e07848",
+      "stairsDown": "#ffd060",
+      "stairsUp": "#9cc8ff",
+      "exit": "#ffffff",
+      "you": "#ff5040"
+    },
+    "terrain": {
+      "wall": "rock",
+      "pillar": "rock",
+      "lair-seal": "rock",
+      "water-foot": "water",
+      "water-knee": "water",
+      "water-waist": "water",
+      "water-chest": "water",
+      "water-deep": "deepWater",
+      "sinkhole": "deepWater",
+      "waterfall": "deepWater",
+      "secret-doorway": "door",
+      "stairs-down": "stairsDown",
+      "mine-shaft": "stairsDown",
+      "stairs-up": "stairsUp",
+      "entrance": "stairsUp",
+      "exit": "exit"
+    },
+    "glyphs": {
+      "stairsDown": ">",
+      "stairsUp": "<",
+      "exit": ">"
+    },
+    "glyphColor": "#1a1408",
+    "glyphMinSquare": 12,
+    "maxSquare": 32,
+    "padding": 8,
+    "youScale": 1.6,
+    "youMin": 10
   }
 }

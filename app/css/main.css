@@ -319,6 +319,7 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
 
 /* PC hotkeys: each action button shows its key (never on touch screens) */
 @media (hover: hover) and (pointer: fine) {
+  .map-button[data-key]::after { content: attr(data-key); margin-left: 6px; font-size: 10px; color: #b08848; }
   .actions button[data-key]::after {
     content: attr(data-key); margin-left: 8px; padding: 0 5px; font-size: 11px; color: var(--dim);
     border: 1px solid var(--etch-dim); border-radius: 2px; color: #b08848;
@@ -365,7 +366,7 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
   --etch-lit: rgba(232, 176, 92, 0.8); --etch-dim: rgba(150, 108, 48, 0.32);
   --glow-lit: rgba(255, 200, 110, 0.95); --glow-dim: rgba(230, 150, 60, 0.6);
 }
-:is(.menu-button, .actions button, .death button, .pack-header button, .pack-actions button, .pack-backpack button,
+:is(.menu-button, .actions button, .death button, .pack-header button, .floor-map-header button, .pack-actions button, .pack-backpack button,
     .run-choice, .mode-choice, .continue-run, .code-box button, .menu-panel button, button.quick-row, .levelup .perk, .lore button) {
   position: relative;
   background: linear-gradient(160deg, var(--plate-hi), var(--plate-mid) 45%, var(--plate-lo));
@@ -374,7 +375,7 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
   box-shadow: inset 1px 1px 0 var(--plate-edge), inset -1px -2px 0 rgba(0, 0, 0, 0.55), 0 2px 0 #000, 1px 3px 6px rgba(0, 0, 0, 0.65);
   cursor: pointer;
 }
-:is(.menu-button, .actions button, .death button, .pack-header button, .pack-actions button, .pack-backpack button,
+:is(.menu-button, .actions button, .death button, .pack-header button, .floor-map-header button, .pack-actions button, .pack-backpack button,
     .run-choice, .mode-choice, .continue-run, .code-box button, .menu-panel button, button.quick-row, .levelup .perk, .lore button)::before {
   content: ""; position: absolute; inset: 3px; border-radius: 1px; pointer-events: none;
   border: 1px solid; border-color: var(--etch-lit) var(--etch-dim) var(--etch-dim) var(--etch-lit);
@@ -390,16 +391,16 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
 .levelup .perk { color: var(--ink); }
 .levelup .perk .perk-name { color: #ffd75a; }
 @media (hover: hover) and (pointer: fine) {
-  :is(.menu-button, .actions button, .death button, .pack-header button, .pack-actions button, .pack-backpack button,
+  :is(.menu-button, .actions button, .death button, .pack-header button, .floor-map-header button, .pack-actions button, .pack-backpack button,
     .run-choice, .mode-choice, .continue-run, .code-box button, .menu-panel button, button.quick-row, .levelup .perk, .lore button):hover:not(:disabled) { --plate-hi: #3d3746; --etch-lit: var(--glow-lit); }
 }
-:is(.menu-button, .actions button, .death button, .pack-header button, .pack-actions button, .pack-backpack button,
+:is(.menu-button, .actions button, .death button, .pack-header button, .floor-map-header button, .pack-actions button, .pack-backpack button,
     .run-choice, .mode-choice, .continue-run, .code-box button, .menu-panel button, button.quick-row, .levelup .perk, .lore button):active:not(:disabled) {
   background: linear-gradient(160deg, var(--plate-lo), #1d1a22);
   box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.8);
   transform: translate(1px, 2px);
 }
-:is(.menu-button, .actions button, .death button, .pack-header button, .pack-actions button, .pack-backpack button,
+:is(.menu-button, .actions button, .death button, .pack-header button, .floor-map-header button, .pack-actions button, .pack-backpack button,
     .run-choice, .mode-choice, .continue-run, .code-box button, .menu-panel button, button.quick-row, .levelup .perk, .lore button):active:not(:disabled)::before { border-color: var(--etch-dim) var(--etch-lit) var(--etch-lit) var(--etch-dim); }
 
 /* Leaderboard on the end screen (js/ui/leaderboard-panel.js) */
@@ -456,3 +457,25 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
   display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; font-size: 13px;
   color: var(--ink); text-decoration: none;
 }
+
+/* Floor map (ui/map-screen.js): the whole floor over the game */
+.map-button { font-size: 12px; padding: 0 8px; }
+.floor-map {
+  position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column;
+  background: rgba(11, 10, 15, 0.97);
+}
+.floor-map-header { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 6px 8px; border-bottom: 1px solid var(--etch-dim); }
+.floor-map-header h3 { margin: 0; font-size: 14px; color: var(--torch); }
+.floor-map-header button { min-height: 36px; padding: 0 14px; font: inherit; font-size: 13px; color: var(--ink); }
+.floor-map-body { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.floor-map-frame { position: relative; line-height: 0; }
+.floor-map-frame canvas { display: block; image-rendering: pixelated; }
+.floor-map-you {
+  position: absolute; box-sizing: border-box; border: 2px solid; border-radius: 50%; pointer-events: none;
+  box-shadow: 0 0 6px rgba(255, 80, 64, 0.8); animation: map-you 1.2s ease-in-out infinite;
+}
+@keyframes map-you { 0%, 100% { transform: scale(0.8); opacity: 1; } 50% { transform: scale(1.15); opacity: 0.6; } }
+.floor-map-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; padding: 6px 8px 8px; font-size: 12px; color: var(--dim); }
+.floor-map-key { display: inline-flex; align-items: center; gap: 5px; }
+.floor-map-key[hidden] { display: none; }
+.floor-map-swatch { width: 10px; height: 10px; display: inline-block; }

@@ -612,5 +612,17 @@
     "continue": "Continue",
     "close": "Close",
     "menuButton": "The World"
+  },
+  "map": {
+    "_note": "The floor map (Eric 2026-12-18; ui/map-screen.js). legend keys are visuals.json mapView colours.",
+    "button": "Map",
+    "title": "Floor {floor} of {total}",
+    "close": "Close",
+    "legend": {
+      "you": "You",
+      "stairsDown": "Stairs down",
+      "stairsUp": "Stairs up",
+      "door": "Secret door"
+    }
   }
 }

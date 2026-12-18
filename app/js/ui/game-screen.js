@@ -1,15 +1,15 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.40';
-import { format } from '../util/format.js?v=0.19.40';
-import { copyText } from '../util/copy.js?v=0.19.40';
-import { getCell, key } from '../game/grid.js?v=0.19.40';
-import { itemName } from '../game/items.js?v=0.19.40';
-import { monsterAt } from '../game/creatures.js?v=0.19.40';
-import { gasLevel } from '../game/gas.js?v=0.19.40';
-import { fullName } from '../game/promotion.js?v=0.19.40';
-import { offGuard, sneakPreview } from '../game/stealth.js?v=0.19.40';
-import { chestType } from '../game/treasure.js?v=0.19.40';
+import { EventBus } from '../core/event-bus.js?v=0.19.41';
+import { format } from '../util/format.js?v=0.19.41';
+import { copyText } from '../util/copy.js?v=0.19.41';
+import { getCell, key } from '../game/grid.js?v=0.19.41';
+import { itemName } from '../game/items.js?v=0.19.41';
+import { monsterAt } from '../game/creatures.js?v=0.19.41';
+import { gasLevel } from '../game/gas.js?v=0.19.41';
+import { fullName } from '../game/promotion.js?v=0.19.41';
+import { offGuard, sneakPreview } from '../game/stealth.js?v=0.19.41';
+import { chestType } from '../game/treasure.js?v=0.19.41';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -98,7 +98,11 @@ export function buildGameScreen(root, data) {
   const hudText = el('span', 'hud-text');
   const menuBtn = el('button', 'menu-button', text.menu.button);
   menuBtn.addEventListener('click', () => EventBus.emit('menu:toggle'));
-  hud.append(hudText, menuBtn);
+  // The floor map (ui/map-screen.js; Eric 2026-12-18: in the top bar). Tab on PC.
+  const mapBtn = el('button', 'menu-button map-button', text.map.button);
+  mapBtn.dataset.key = 'Tab';
+  mapBtn.addEventListener('click', () => EventBus.emit('map:toggle'));
+  hud.append(hudText, mapBtn, menuBtn);
   const mapWrap = el('div', 'map-wrap');
   const canvas = el('canvas', 'map');
   const death = el('div', 'death hidden');
