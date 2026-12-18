@@ -807,7 +807,7 @@
   },
   "risenColor": "#9a9a9a",
   "risenSpriteTint": 0.6,
-  "_risenNote": "Monsters raised by a Necromancer are drawn grey. In Sprites mode their picture is washed toward risenColor by risenSpriteTint (0-1), unless they have a risen look of their own (sprites.json actors 'goblin.risen', set in tools/sprite-picker.html).",
+  "_risenNote": "The undead (raised by a Necromancer, risen by themselves, the Undead trait) are drawn grey. In Sprites mode their picture is washed toward risenColor by risenSpriteTint (0-1), unless they have a risen look of their own (sprites.json actors 'goblin.risen', or 'goblin.undead' for the trait only; set in tools/sprite-picker.html).",
   "groggy": {
     "color": "#c8d4ff",
     "size": 0.34,

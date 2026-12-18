@@ -167,7 +167,7 @@ const baseIds = () => ['player', ...monsters.map((m) => m.id)];
 const nameOf = (id) => (id === 'player' ? 'Hero' : monsters.find((m) => m.id === id)?.name ?? id);
 const baseOf = (look) => look.split('.')[0];
 function suffixLabel(sfx) {
-  if (sfx === 'risen') return 'Risen (raised by a Necromancer)';
+  if (sfx === 'risen') return 'Risen / Undead (raised by a Necromancer, risen by itself, or the Undead trait)';
   if (/^\d+$/.test(sfx)) return `Look ${sfx} (each creature keeps one; sprites.json actorVariants)`;
   const [tid, variant] = sfx.split(':');
   const tier = promotions.tiers[tid];

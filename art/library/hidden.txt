@@ -1,0 +1,5 @@
+# Library pictures hidden in the Sprite Picker (its Hide button). One per line.
+library/monsters/wolfkin_01_a_1
+library/monsters/wolfkin_01_a_3
+library/monsters/wolfkin_01_b_1
+library/monsters/wolfkin_01_b_2

@@ -1,4 +1,4 @@
-import Path from "./path.js?v=0.19.34";
+import Path from "./path.js?v=0.19.35";
 /**
  * @class Simplified A* algorithm: all edges have a value of 1
  * @augments ROT.Path

@@ -896,67 +896,35 @@
 "sheet": "books",
 "group": ""
 },
-"loot/items_a_1": {
+"loot/items_1": {
 "sheet": "items",
 "group": ""
 },
-"loot/items_a_2": {
+"loot/items_2": {
 "sheet": "items",
 "group": ""
 },
-"loot/items_a_3": {
+"loot/items_3": {
 "sheet": "items",
 "group": ""
 },
-"loot/items_a_4": {
+"loot/items_4": {
 "sheet": "items",
 "group": ""
 },
-"loot/items_b_1": {
+"loot/items_5": {
 "sheet": "items",
 "group": ""
 },
-"loot/items_b_2": {
+"loot/items_6": {
 "sheet": "items",
 "group": ""
 },
-"loot/items_b_3": {
+"loot/items_7": {
 "sheet": "items",
 "group": ""
 },
-"loot/items_b_4": {
-"sheet": "items",
-"group": ""
-},
-"loot/items_c_1": {
-"sheet": "items",
-"group": ""
-},
-"loot/items_c_2": {
-"sheet": "items",
-"group": ""
-},
-"loot/items_c_3": {
-"sheet": "items",
-"group": ""
-},
-"loot/items_c_4": {
-"sheet": "items",
-"group": ""
-},
-"loot/items_d_1": {
-"sheet": "items",
-"group": ""
-},
-"loot/items_d_2": {
-"sheet": "items",
-"group": ""
-},
-"loot/items_d_3": {
-"sheet": "items",
-"group": ""
-},
-"loot/items_d_4": {
+"loot/items_8": {
 "sheet": "items",
 "group": ""
 },
@@ -1216,6 +1184,70 @@
 "sheet": "junk_pile_01",
 "group": ""
 },
+"loot/keys_a_1": {
+"sheet": "keys",
+"group": ""
+},
+"loot/keys_a_2": {
+"sheet": "keys",
+"group": ""
+},
+"loot/keys_a_3": {
+"sheet": "keys",
+"group": ""
+},
+"loot/keys_a_4": {
+"sheet": "keys",
+"group": ""
+},
+"loot/keys_b_1": {
+"sheet": "keys",
+"group": ""
+},
+"loot/keys_b_2": {
+"sheet": "keys",
+"group": ""
+},
+"loot/keys_b_3": {
+"sheet": "keys",
+"group": ""
+},
+"loot/keys_b_4": {
+"sheet": "keys",
+"group": ""
+},
+"loot/keys_c_1": {
+"sheet": "keys",
+"group": ""
+},
+"loot/keys_c_2": {
+"sheet": "keys",
+"group": ""
+},
+"loot/keys_c_3": {
+"sheet": "keys",
+"group": ""
+},
+"loot/keys_c_4": {
+"sheet": "keys",
+"group": ""
+},
+"loot/keys_d_1": {
+"sheet": "keys",
+"group": ""
+},
+"loot/keys_d_2": {
+"sheet": "keys",
+"group": ""
+},
+"loot/keys_d_3": {
+"sheet": "keys",
+"group": ""
+},
+"loot/keys_d_4": {
+"sheet": "keys",
+"group": ""
+},
 "loot/loot_amulet_a_1": {
 "sheet": "loot_amulet",
 "group": ""
@@ -1342,198 +1374,6 @@
 },
 "loot/loot_ring_d_4": {
 "sheet": "loot_ring",
-"group": ""
-},
-"loot/potions_01_a_1": {
-"sheet": "potions_01",
-"group": ""
-},
-"loot/potions_01_a_2": {
-"sheet": "potions_01",
-"group": ""
-},
-"loot/potions_01_a_3": {
-"sheet": "potions_01",
-"group": ""
-},
-"loot/potions_01_a_4": {
-"sheet": "potions_01",
-"group": ""
-},
-"loot/potions_01_b_1": {
-"sheet": "potions_01",
-"group": ""
-},
-"loot/potions_01_b_2": {
-"sheet": "potions_01",
-"group": ""
-},
-"loot/potions_01_b_3": {
-"sheet": "potions_01",
-"group": ""
-},
-"loot/potions_01_b_4": {
-"sheet": "potions_01",
-"group": ""
-},
-"loot/potions_01_c_1": {
-"sheet": "potions_01",
-"group": ""
-},
-"loot/potions_01_c_2": {
-"sheet": "potions_01",
-"group": ""
-},
-"loot/potions_01_c_3": {
-"sheet": "potions_01",
-"group": ""
-},
-"loot/potions_01_c_4": {
-"sheet": "potions_01",
-"group": ""
-},
-"loot/potions_01_d_1": {
-"sheet": "potions_01",
-"group": ""
-},
-"loot/potions_01_d_2": {
-"sheet": "potions_01",
-"group": ""
-},
-"loot/potions_01_d_3": {
-"sheet": "potions_01",
-"group": ""
-},
-"loot/potions_01_d_4": {
-"sheet": "potions_01",
-"group": ""
-},
-"loot/potions_02_a_1": {
-"sheet": "potions_02",
-"group": ""
-},
-"loot/potions_02_a_2": {
-"sheet": "potions_02",
-"group": ""
-},
-"loot/potions_02_a_3": {
-"sheet": "potions_02",
-"group": ""
-},
-"loot/potions_02_a_4": {
-"sheet": "potions_02",
-"group": ""
-},
-"loot/potions_02_b_1": {
-"sheet": "potions_02",
-"group": ""
-},
-"loot/potions_02_b_2": {
-"sheet": "potions_02",
-"group": ""
-},
-"loot/potions_02_b_3": {
-"sheet": "potions_02",
-"group": ""
-},
-"loot/potions_02_b_4": {
-"sheet": "potions_02",
-"group": ""
-},
-"loot/potions_02_c_1": {
-"sheet": "potions_02",
-"group": ""
-},
-"loot/potions_02_c_2": {
-"sheet": "potions_02",
-"group": ""
-},
-"loot/potions_02_c_3": {
-"sheet": "potions_02",
-"group": ""
-},
-"loot/potions_02_c_4": {
-"sheet": "potions_02",
-"group": ""
-},
-"loot/potions_02_d_1": {
-"sheet": "potions_02",
-"group": ""
-},
-"loot/potions_02_d_2": {
-"sheet": "potions_02",
-"group": ""
-},
-"loot/potions_02_d_3": {
-"sheet": "potions_02",
-"group": ""
-},
-"loot/potions_02_d_4": {
-"sheet": "potions_02",
-"group": ""
-},
-"loot/potions_03_a_1": {
-"sheet": "potions_03",
-"group": ""
-},
-"loot/potions_03_a_2": {
-"sheet": "potions_03",
-"group": ""
-},
-"loot/potions_03_a_3": {
-"sheet": "potions_03",
-"group": ""
-},
-"loot/potions_03_a_4": {
-"sheet": "potions_03",
-"group": ""
-},
-"loot/potions_03_b_1": {
-"sheet": "potions_03",
-"group": ""
-},
-"loot/potions_03_b_2": {
-"sheet": "potions_03",
-"group": ""
-},
-"loot/potions_03_b_3": {
-"sheet": "potions_03",
-"group": ""
-},
-"loot/potions_03_b_4": {
-"sheet": "potions_03",
-"group": ""
-},
-"loot/potions_03_c_1": {
-"sheet": "potions_03",
-"group": ""
-},
-"loot/potions_03_c_2": {
-"sheet": "potions_03",
-"group": ""
-},
-"loot/potions_03_c_3": {
-"sheet": "potions_03",
-"group": ""
-},
-"loot/potions_03_c_4": {
-"sheet": "potions_03",
-"group": ""
-},
-"loot/potions_03_d_1": {
-"sheet": "potions_03",
-"group": ""
-},
-"loot/potions_03_d_2": {
-"sheet": "potions_03",
-"group": ""
-},
-"loot/potions_03_d_3": {
-"sheet": "potions_03",
-"group": ""
-},
-"loot/potions_03_d_4": {
-"sheet": "potions_03",
 "group": ""
 },
 "loot/potions_a_1": {
@@ -1664,6 +1504,86 @@
 "sheet": "scrolls",
 "group": ""
 },
+"loot/slime_01_1": {
+"sheet": "slime_01",
+"group": ""
+},
+"loot/slime_01_10": {
+"sheet": "slime_01",
+"group": ""
+},
+"loot/slime_01_11": {
+"sheet": "slime_01",
+"group": ""
+},
+"loot/slime_01_12": {
+"sheet": "slime_01",
+"group": ""
+},
+"loot/slime_01_13": {
+"sheet": "slime_01",
+"group": ""
+},
+"loot/slime_01_14": {
+"sheet": "slime_01",
+"group": ""
+},
+"loot/slime_01_15": {
+"sheet": "slime_01",
+"group": ""
+},
+"loot/slime_01_16": {
+"sheet": "slime_01",
+"group": ""
+},
+"loot/slime_01_17": {
+"sheet": "slime_01",
+"group": ""
+},
+"loot/slime_01_18": {
+"sheet": "slime_01",
+"group": ""
+},
+"loot/slime_01_19": {
+"sheet": "slime_01",
+"group": ""
+},
+"loot/slime_01_2": {
+"sheet": "slime_01",
+"group": ""
+},
+"loot/slime_01_20": {
+"sheet": "slime_01",
+"group": ""
+},
+"loot/slime_01_3": {
+"sheet": "slime_01",
+"group": ""
+},
+"loot/slime_01_4": {
+"sheet": "slime_01",
+"group": ""
+},
+"loot/slime_01_5": {
+"sheet": "slime_01",
+"group": ""
+},
+"loot/slime_01_6": {
+"sheet": "slime_01",
+"group": ""
+},
+"loot/slime_01_7": {
+"sheet": "slime_01",
+"group": ""
+},
+"loot/slime_01_8": {
+"sheet": "slime_01",
+"group": ""
+},
+"loot/slime_01_9": {
+"sheet": "slime_01",
+"group": ""
+},
 "loot/staves_a_1": {
 "sheet": "staves",
 "group": ""
@@ -1726,6 +1646,138 @@
 },
 "loot/staves_d_4": {
 "sheet": "staves",
+"group": ""
+},
+"loot/thrown_stone_01": {
+"sheet": "thrown_stone_01",
+"group": ""
+},
+"loot/treasure_a_1": {
+"sheet": "treasure",
+"group": ""
+},
+"loot/treasure_a_2": {
+"sheet": "treasure",
+"group": ""
+},
+"loot/treasure_a_3": {
+"sheet": "treasure",
+"group": ""
+},
+"loot/treasure_a_4": {
+"sheet": "treasure",
+"group": ""
+},
+"loot/treasure_b_1": {
+"sheet": "treasure",
+"group": ""
+},
+"loot/treasure_b_2": {
+"sheet": "treasure",
+"group": ""
+},
+"loot/treasure_b_3": {
+"sheet": "treasure",
+"group": ""
+},
+"loot/treasure_b_4": {
+"sheet": "treasure",
+"group": ""
+},
+"loot/treasure_c_1": {
+"sheet": "treasure",
+"group": ""
+},
+"loot/treasure_c_2": {
+"sheet": "treasure",
+"group": ""
+},
+"loot/treasure_c_3": {
+"sheet": "treasure",
+"group": ""
+},
+"loot/treasure_c_4": {
+"sheet": "treasure",
+"group": ""
+},
+"loot/treasure_d_1": {
+"sheet": "treasure",
+"group": ""
+},
+"loot/treasure_d_2": {
+"sheet": "treasure",
+"group": ""
+},
+"loot/treasure_d_3": {
+"sheet": "treasure",
+"group": ""
+},
+"loot/treasure_d_4": {
+"sheet": "treasure",
+"group": ""
+},
+"loot/treasure_open_a_1": {
+"sheet": "treasure_open",
+"group": ""
+},
+"loot/treasure_open_a_2": {
+"sheet": "treasure_open",
+"group": ""
+},
+"loot/treasure_open_a_3": {
+"sheet": "treasure_open",
+"group": ""
+},
+"loot/treasure_open_a_4": {
+"sheet": "treasure_open",
+"group": ""
+},
+"loot/treasure_open_b_1": {
+"sheet": "treasure_open",
+"group": ""
+},
+"loot/treasure_open_b_2": {
+"sheet": "treasure_open",
+"group": ""
+},
+"loot/treasure_open_b_3": {
+"sheet": "treasure_open",
+"group": ""
+},
+"loot/treasure_open_b_4": {
+"sheet": "treasure_open",
+"group": ""
+},
+"loot/treasure_open_c_1": {
+"sheet": "treasure_open",
+"group": ""
+},
+"loot/treasure_open_c_2": {
+"sheet": "treasure_open",
+"group": ""
+},
+"loot/treasure_open_c_3": {
+"sheet": "treasure_open",
+"group": ""
+},
+"loot/treasure_open_c_4": {
+"sheet": "treasure_open",
+"group": ""
+},
+"loot/treasure_open_d_1": {
+"sheet": "treasure_open",
+"group": ""
+},
+"loot/treasure_open_d_2": {
+"sheet": "treasure_open",
+"group": ""
+},
+"loot/treasure_open_d_3": {
+"sheet": "treasure_open",
+"group": ""
+},
+"loot/treasure_open_d_4": {
+"sheet": "treasure_open",
 "group": ""
 },
 "loot/wands_a_1": {
@@ -1918,6 +1970,70 @@
 },
 "loot/weapons_axe_d_4": {
 "sheet": "weapons_axe",
+"group": ""
+},
+"loot/weapons_bow_a_1": {
+"sheet": "weapons_bow",
+"group": ""
+},
+"loot/weapons_bow_a_2": {
+"sheet": "weapons_bow",
+"group": ""
+},
+"loot/weapons_bow_a_3": {
+"sheet": "weapons_bow",
+"group": ""
+},
+"loot/weapons_bow_a_4": {
+"sheet": "weapons_bow",
+"group": ""
+},
+"loot/weapons_bow_b_1": {
+"sheet": "weapons_bow",
+"group": ""
+},
+"loot/weapons_bow_b_2": {
+"sheet": "weapons_bow",
+"group": ""
+},
+"loot/weapons_bow_b_3": {
+"sheet": "weapons_bow",
+"group": ""
+},
+"loot/weapons_bow_b_4": {
+"sheet": "weapons_bow",
+"group": ""
+},
+"loot/weapons_bow_c_1": {
+"sheet": "weapons_bow",
+"group": ""
+},
+"loot/weapons_bow_c_2": {
+"sheet": "weapons_bow",
+"group": ""
+},
+"loot/weapons_bow_c_3": {
+"sheet": "weapons_bow",
+"group": ""
+},
+"loot/weapons_bow_c_4": {
+"sheet": "weapons_bow",
+"group": ""
+},
+"loot/weapons_bow_d_1": {
+"sheet": "weapons_bow",
+"group": ""
+},
+"loot/weapons_bow_d_2": {
+"sheet": "weapons_bow",
+"group": ""
+},
+"loot/weapons_bow_d_3": {
+"sheet": "weapons_bow",
+"group": ""
+},
+"loot/weapons_bow_d_4": {
+"sheet": "weapons_bow",
 "group": ""
 },
 "loot/weapons_crossbow_a_1": {
@@ -3212,70 +3328,6 @@
 "sheet": "gnolls_01",
 "group": ""
 },
-"monsters/goatmen_01_a_1": {
-"sheet": "goatmen_01",
-"group": ""
-},
-"monsters/goatmen_01_a_2": {
-"sheet": "goatmen_01",
-"group": ""
-},
-"monsters/goatmen_01_a_3": {
-"sheet": "goatmen_01",
-"group": ""
-},
-"monsters/goatmen_01_a_4": {
-"sheet": "goatmen_01",
-"group": ""
-},
-"monsters/goatmen_01_b_1": {
-"sheet": "goatmen_01",
-"group": ""
-},
-"monsters/goatmen_01_b_2": {
-"sheet": "goatmen_01",
-"group": ""
-},
-"monsters/goatmen_01_b_3": {
-"sheet": "goatmen_01",
-"group": ""
-},
-"monsters/goatmen_01_b_4": {
-"sheet": "goatmen_01",
-"group": ""
-},
-"monsters/goatmen_01_c_1": {
-"sheet": "goatmen_01",
-"group": ""
-},
-"monsters/goatmen_01_c_2": {
-"sheet": "goatmen_01",
-"group": ""
-},
-"monsters/goatmen_01_c_3": {
-"sheet": "goatmen_01",
-"group": ""
-},
-"monsters/goatmen_01_c_4": {
-"sheet": "goatmen_01",
-"group": ""
-},
-"monsters/goatmen_01_d_1": {
-"sheet": "goatmen_01",
-"group": ""
-},
-"monsters/goatmen_01_d_2": {
-"sheet": "goatmen_01",
-"group": ""
-},
-"monsters/goatmen_01_d_3": {
-"sheet": "goatmen_01",
-"group": ""
-},
-"monsters/goatmen_01_d_4": {
-"sheet": "goatmen_01",
-"group": ""
-},
 "monsters/gobbos_a_1": {
 "sheet": "gobbos",
 "group": ""
@@ -4052,70 +4104,6 @@
 "sheet": "mimic_boss_02",
 "group": ""
 },
-"monsters/mimics_01_a_1": {
-"sheet": "mimics_01",
-"group": ""
-},
-"monsters/mimics_01_a_2": {
-"sheet": "mimics_01",
-"group": ""
-},
-"monsters/mimics_01_a_3": {
-"sheet": "mimics_01",
-"group": ""
-},
-"monsters/mimics_01_a_4": {
-"sheet": "mimics_01",
-"group": ""
-},
-"monsters/mimics_01_b_1": {
-"sheet": "mimics_01",
-"group": ""
-},
-"monsters/mimics_01_b_2": {
-"sheet": "mimics_01",
-"group": ""
-},
-"monsters/mimics_01_b_3": {
-"sheet": "mimics_01",
-"group": ""
-},
-"monsters/mimics_01_b_4": {
-"sheet": "mimics_01",
-"group": ""
-},
-"monsters/mimics_01_c_1": {
-"sheet": "mimics_01",
-"group": ""
-},
-"monsters/mimics_01_c_2": {
-"sheet": "mimics_01",
-"group": ""
-},
-"monsters/mimics_01_c_3": {
-"sheet": "mimics_01",
-"group": ""
-},
-"monsters/mimics_01_c_4": {
-"sheet": "mimics_01",
-"group": ""
-},
-"monsters/mimics_01_d_1": {
-"sheet": "mimics_01",
-"group": ""
-},
-"monsters/mimics_01_d_2": {
-"sheet": "mimics_01",
-"group": ""
-},
-"monsters/mimics_01_d_3": {
-"sheet": "mimics_01",
-"group": ""
-},
-"monsters/mimics_01_d_4": {
-"sheet": "mimics_01",
-"group": ""
-},
 "monsters/mimics_02_a_1": {
 "sheet": "mimics_02",
 "group": ""
@@ -4178,134 +4166,6 @@
 },
 "monsters/mimics_02_d_4": {
 "sheet": "mimics_02",
-"group": ""
-},
-"monsters/monster_camp_01_a_1": {
-"sheet": "monster_camp_01",
-"group": ""
-},
-"monsters/monster_camp_01_a_2": {
-"sheet": "monster_camp_01",
-"group": ""
-},
-"monsters/monster_camp_01_a_3": {
-"sheet": "monster_camp_01",
-"group": ""
-},
-"monsters/monster_camp_01_a_4": {
-"sheet": "monster_camp_01",
-"group": ""
-},
-"monsters/monster_camp_01_b_1": {
-"sheet": "monster_camp_01",
-"group": ""
-},
-"monsters/monster_camp_01_b_2": {
-"sheet": "monster_camp_01",
-"group": ""
-},
-"monsters/monster_camp_01_b_3": {
-"sheet": "monster_camp_01",
-"group": ""
-},
-"monsters/monster_camp_01_b_4": {
-"sheet": "monster_camp_01",
-"group": ""
-},
-"monsters/monster_camp_01_c_1": {
-"sheet": "monster_camp_01",
-"group": ""
-},
-"monsters/monster_camp_01_c_2": {
-"sheet": "monster_camp_01",
-"group": ""
-},
-"monsters/monster_camp_01_c_3": {
-"sheet": "monster_camp_01",
-"group": ""
-},
-"monsters/monster_camp_01_c_4": {
-"sheet": "monster_camp_01",
-"group": ""
-},
-"monsters/monster_camp_01_d_1": {
-"sheet": "monster_camp_01",
-"group": ""
-},
-"monsters/monster_camp_01_d_2": {
-"sheet": "monster_camp_01",
-"group": ""
-},
-"monsters/monster_camp_01_d_3": {
-"sheet": "monster_camp_01",
-"group": ""
-},
-"monsters/monster_camp_01_d_4": {
-"sheet": "monster_camp_01",
-"group": ""
-},
-"monsters/monster_camp_02_a_1": {
-"sheet": "monster_camp_02",
-"group": ""
-},
-"monsters/monster_camp_02_a_2": {
-"sheet": "monster_camp_02",
-"group": ""
-},
-"monsters/monster_camp_02_a_3": {
-"sheet": "monster_camp_02",
-"group": ""
-},
-"monsters/monster_camp_02_a_4": {
-"sheet": "monster_camp_02",
-"group": ""
-},
-"monsters/monster_camp_02_b_1": {
-"sheet": "monster_camp_02",
-"group": ""
-},
-"monsters/monster_camp_02_b_2": {
-"sheet": "monster_camp_02",
-"group": ""
-},
-"monsters/monster_camp_02_b_3": {
-"sheet": "monster_camp_02",
-"group": ""
-},
-"monsters/monster_camp_02_b_4": {
-"sheet": "monster_camp_02",
-"group": ""
-},
-"monsters/monster_camp_02_c_1": {
-"sheet": "monster_camp_02",
-"group": ""
-},
-"monsters/monster_camp_02_c_2": {
-"sheet": "monster_camp_02",
-"group": ""
-},
-"monsters/monster_camp_02_c_3": {
-"sheet": "monster_camp_02",
-"group": ""
-},
-"monsters/monster_camp_02_c_4": {
-"sheet": "monster_camp_02",
-"group": ""
-},
-"monsters/monster_camp_02_d_1": {
-"sheet": "monster_camp_02",
-"group": ""
-},
-"monsters/monster_camp_02_d_2": {
-"sheet": "monster_camp_02",
-"group": ""
-},
-"monsters/monster_camp_02_d_3": {
-"sheet": "monster_camp_02",
-"group": ""
-},
-"monsters/monster_camp_02_d_4": {
-"sheet": "monster_camp_02",
 "group": ""
 },
 "monsters/monstercamp_draken_a_1": {
@@ -4434,6 +4294,70 @@
 },
 "monsters/monstercamp_goatmen_d_4": {
 "sheet": "monstercamp_goatmen",
+"group": ""
+},
+"monsters/monstercamp_goblin_a_1": {
+"sheet": "monstercamp_goblin",
+"group": ""
+},
+"monsters/monstercamp_goblin_a_2": {
+"sheet": "monstercamp_goblin",
+"group": ""
+},
+"monsters/monstercamp_goblin_a_3": {
+"sheet": "monstercamp_goblin",
+"group": ""
+},
+"monsters/monstercamp_goblin_a_4": {
+"sheet": "monstercamp_goblin",
+"group": ""
+},
+"monsters/monstercamp_goblin_b_1": {
+"sheet": "monstercamp_goblin",
+"group": ""
+},
+"monsters/monstercamp_goblin_b_2": {
+"sheet": "monstercamp_goblin",
+"group": ""
+},
+"monsters/monstercamp_goblin_b_3": {
+"sheet": "monstercamp_goblin",
+"group": ""
+},
+"monsters/monstercamp_goblin_b_4": {
+"sheet": "monstercamp_goblin",
+"group": ""
+},
+"monsters/monstercamp_goblin_c_1": {
+"sheet": "monstercamp_goblin",
+"group": ""
+},
+"monsters/monstercamp_goblin_c_2": {
+"sheet": "monstercamp_goblin",
+"group": ""
+},
+"monsters/monstercamp_goblin_c_3": {
+"sheet": "monstercamp_goblin",
+"group": ""
+},
+"monsters/monstercamp_goblin_c_4": {
+"sheet": "monstercamp_goblin",
+"group": ""
+},
+"monsters/monstercamp_goblin_d_1": {
+"sheet": "monstercamp_goblin",
+"group": ""
+},
+"monsters/monstercamp_goblin_d_2": {
+"sheet": "monstercamp_goblin",
+"group": ""
+},
+"monsters/monstercamp_goblin_d_3": {
+"sheet": "monstercamp_goblin",
+"group": ""
+},
+"monsters/monstercamp_goblin_d_4": {
+"sheet": "monstercamp_goblin",
 "group": ""
 },
 "monsters/monstercamp_hivelings_a_1": {
@@ -4820,90 +4744,6 @@
 "sheet": "monsters_09",
 "group": ""
 },
-"monsters/orcs_01_a_1": {
-"sheet": "orcs_01",
-"group": ""
-},
-"monsters/orcs_01_a_2": {
-"sheet": "orcs_01",
-"group": ""
-},
-"monsters/orcs_01_a_3": {
-"sheet": "orcs_01",
-"group": ""
-},
-"monsters/orcs_01_a_4": {
-"sheet": "orcs_01",
-"group": ""
-},
-"monsters/orcs_01_b_1": {
-"sheet": "orcs_01",
-"group": ""
-},
-"monsters/orcs_01_b_2": {
-"sheet": "orcs_01",
-"group": ""
-},
-"monsters/orcs_01_b_3": {
-"sheet": "orcs_01",
-"group": ""
-},
-"monsters/orcs_01_b_4": {
-"sheet": "orcs_01",
-"group": ""
-},
-"monsters/orcs_01_c_1": {
-"sheet": "orcs_01",
-"group": ""
-},
-"monsters/orcs_01_c_2": {
-"sheet": "orcs_01",
-"group": ""
-},
-"monsters/orcs_01_c_3": {
-"sheet": "orcs_01",
-"group": ""
-},
-"monsters/orcs_01_c_4": {
-"sheet": "orcs_01",
-"group": ""
-},
-"monsters/orcs_01_d_1": {
-"sheet": "orcs_01",
-"group": ""
-},
-"monsters/orcs_01_d_2": {
-"sheet": "orcs_01",
-"group": ""
-},
-"monsters/orcs_01_d_3": {
-"sheet": "orcs_01",
-"group": ""
-},
-"monsters/orcs_01_d_4": {
-"sheet": "orcs_01",
-"group": ""
-},
-"monsters/pixellab-1797265768235_1": {
-"sheet": "pixellab-1797265768235",
-"group": ""
-},
-"monsters/pixellab-1797265768235_2": {
-"sheet": "pixellab-1797265768235",
-"group": ""
-},
-"monsters/pixellab-1797265768235_3": {
-"sheet": "pixellab-1797265768235",
-"group": ""
-},
-"monsters/pixellab-1797265768235_4": {
-"sheet": "pixellab-1797265768235",
-"group": ""
-},
-"monsters/pixellab-1797265768235_5": {
-"sheet": "pixellab-1797265768235",
-"group": ""
-},
 "monsters/pixellab-1797266629179_a": {
 "sheet": "pixellab-1797266629179",
 "group": ""
@@ -4934,70 +4774,6 @@
 },
 "monsters/pixellab-1797266703979_d": {
 "sheet": "pixellab-1797266703979",
-"group": ""
-},
-"monsters/ratlings_01_a_1": {
-"sheet": "ratlings_01",
-"group": ""
-},
-"monsters/ratlings_01_a_2": {
-"sheet": "ratlings_01",
-"group": ""
-},
-"monsters/ratlings_01_a_3": {
-"sheet": "ratlings_01",
-"group": ""
-},
-"monsters/ratlings_01_a_4": {
-"sheet": "ratlings_01",
-"group": ""
-},
-"monsters/ratlings_01_b_1": {
-"sheet": "ratlings_01",
-"group": ""
-},
-"monsters/ratlings_01_b_2": {
-"sheet": "ratlings_01",
-"group": ""
-},
-"monsters/ratlings_01_b_3": {
-"sheet": "ratlings_01",
-"group": ""
-},
-"monsters/ratlings_01_b_4": {
-"sheet": "ratlings_01",
-"group": ""
-},
-"monsters/ratlings_01_c_1": {
-"sheet": "ratlings_01",
-"group": ""
-},
-"monsters/ratlings_01_c_2": {
-"sheet": "ratlings_01",
-"group": ""
-},
-"monsters/ratlings_01_c_3": {
-"sheet": "ratlings_01",
-"group": ""
-},
-"monsters/ratlings_01_c_4": {
-"sheet": "ratlings_01",
-"group": ""
-},
-"monsters/ratlings_01_d_1": {
-"sheet": "ratlings_01",
-"group": ""
-},
-"monsters/ratlings_01_d_2": {
-"sheet": "ratlings_01",
-"group": ""
-},
-"monsters/ratlings_01_d_3": {
-"sheet": "ratlings_01",
-"group": ""
-},
-"monsters/ratlings_01_d_4": {
-"sheet": "ratlings_01",
 "group": ""
 },
 "monsters/ratmen_a_1": {
@@ -5192,134 +4968,6 @@
 "sheet": "slime_01",
 "group": ""
 },
-"monsters/small_monsters_02_a_1": {
-"sheet": "small_monsters_02",
-"group": ""
-},
-"monsters/small_monsters_02_a_2": {
-"sheet": "small_monsters_02",
-"group": ""
-},
-"monsters/small_monsters_02_a_3": {
-"sheet": "small_monsters_02",
-"group": ""
-},
-"monsters/small_monsters_02_a_4": {
-"sheet": "small_monsters_02",
-"group": ""
-},
-"monsters/small_monsters_02_b_1": {
-"sheet": "small_monsters_02",
-"group": ""
-},
-"monsters/small_monsters_02_b_2": {
-"sheet": "small_monsters_02",
-"group": ""
-},
-"monsters/small_monsters_02_b_3": {
-"sheet": "small_monsters_02",
-"group": ""
-},
-"monsters/small_monsters_02_b_4": {
-"sheet": "small_monsters_02",
-"group": ""
-},
-"monsters/small_monsters_02_c_1": {
-"sheet": "small_monsters_02",
-"group": ""
-},
-"monsters/small_monsters_02_c_2": {
-"sheet": "small_monsters_02",
-"group": ""
-},
-"monsters/small_monsters_02_c_3": {
-"sheet": "small_monsters_02",
-"group": ""
-},
-"monsters/small_monsters_02_c_4": {
-"sheet": "small_monsters_02",
-"group": ""
-},
-"monsters/small_monsters_02_d_1": {
-"sheet": "small_monsters_02",
-"group": ""
-},
-"monsters/small_monsters_02_d_2": {
-"sheet": "small_monsters_02",
-"group": ""
-},
-"monsters/small_monsters_02_d_3": {
-"sheet": "small_monsters_02",
-"group": ""
-},
-"monsters/small_monsters_02_d_4": {
-"sheet": "small_monsters_02",
-"group": ""
-},
-"monsters/small_monsters_0_a_1": {
-"sheet": "small_monsters_0",
-"group": ""
-},
-"monsters/small_monsters_0_a_2": {
-"sheet": "small_monsters_0",
-"group": ""
-},
-"monsters/small_monsters_0_a_3": {
-"sheet": "small_monsters_0",
-"group": ""
-},
-"monsters/small_monsters_0_a_4": {
-"sheet": "small_monsters_0",
-"group": ""
-},
-"monsters/small_monsters_0_b_1": {
-"sheet": "small_monsters_0",
-"group": ""
-},
-"monsters/small_monsters_0_b_2": {
-"sheet": "small_monsters_0",
-"group": ""
-},
-"monsters/small_monsters_0_b_3": {
-"sheet": "small_monsters_0",
-"group": ""
-},
-"monsters/small_monsters_0_b_4": {
-"sheet": "small_monsters_0",
-"group": ""
-},
-"monsters/small_monsters_0_c_1": {
-"sheet": "small_monsters_0",
-"group": ""
-},
-"monsters/small_monsters_0_c_2": {
-"sheet": "small_monsters_0",
-"group": ""
-},
-"monsters/small_monsters_0_c_3": {
-"sheet": "small_monsters_0",
-"group": ""
-},
-"monsters/small_monsters_0_c_4": {
-"sheet": "small_monsters_0",
-"group": ""
-},
-"monsters/small_monsters_0_d_1": {
-"sheet": "small_monsters_0",
-"group": ""
-},
-"monsters/small_monsters_0_d_2": {
-"sheet": "small_monsters_0",
-"group": ""
-},
-"monsters/small_monsters_0_d_3": {
-"sheet": "small_monsters_0",
-"group": ""
-},
-"monsters/small_monsters_0_d_4": {
-"sheet": "small_monsters_0",
-"group": ""
-},
 "monsters/spider_boss": {
 "sheet": "spider_boss",
 "group": ""
@@ -5450,70 +5098,6 @@
 },
 "monsters/undead_02_d_4": {
 "sheet": "undead_02",
-"group": ""
-},
-"monsters/undead_03_a_1": {
-"sheet": "undead_03",
-"group": ""
-},
-"monsters/undead_03_a_2": {
-"sheet": "undead_03",
-"group": ""
-},
-"monsters/undead_03_a_3": {
-"sheet": "undead_03",
-"group": ""
-},
-"monsters/undead_03_a_4": {
-"sheet": "undead_03",
-"group": ""
-},
-"monsters/undead_03_b_1": {
-"sheet": "undead_03",
-"group": ""
-},
-"monsters/undead_03_b_2": {
-"sheet": "undead_03",
-"group": ""
-},
-"monsters/undead_03_b_3": {
-"sheet": "undead_03",
-"group": ""
-},
-"monsters/undead_03_b_4": {
-"sheet": "undead_03",
-"group": ""
-},
-"monsters/undead_03_c_1": {
-"sheet": "undead_03",
-"group": ""
-},
-"monsters/undead_03_c_2": {
-"sheet": "undead_03",
-"group": ""
-},
-"monsters/undead_03_c_3": {
-"sheet": "undead_03",
-"group": ""
-},
-"monsters/undead_03_c_4": {
-"sheet": "undead_03",
-"group": ""
-},
-"monsters/undead_03_d_1": {
-"sheet": "undead_03",
-"group": ""
-},
-"monsters/undead_03_d_2": {
-"sheet": "undead_03",
-"group": ""
-},
-"monsters/undead_03_d_3": {
-"sheet": "undead_03",
-"group": ""
-},
-"monsters/undead_03_d_4": {
-"sheet": "undead_03",
 "group": ""
 },
 "monsters/undead_boss_01_a": {
@@ -5706,6 +5290,70 @@
 },
 "monsters/wolfkin_01_d_4": {
 "sheet": "wolfkin_01",
+"group": ""
+},
+"monsters/wolfkin_02_a_1": {
+"sheet": "wolfkin_02",
+"group": ""
+},
+"monsters/wolfkin_02_a_2": {
+"sheet": "wolfkin_02",
+"group": ""
+},
+"monsters/wolfkin_02_a_3": {
+"sheet": "wolfkin_02",
+"group": ""
+},
+"monsters/wolfkin_02_a_4": {
+"sheet": "wolfkin_02",
+"group": ""
+},
+"monsters/wolfkin_02_b_1": {
+"sheet": "wolfkin_02",
+"group": ""
+},
+"monsters/wolfkin_02_b_2": {
+"sheet": "wolfkin_02",
+"group": ""
+},
+"monsters/wolfkin_02_b_3": {
+"sheet": "wolfkin_02",
+"group": ""
+},
+"monsters/wolfkin_02_b_4": {
+"sheet": "wolfkin_02",
+"group": ""
+},
+"monsters/wolfkin_02_c_1": {
+"sheet": "wolfkin_02",
+"group": ""
+},
+"monsters/wolfkin_02_c_2": {
+"sheet": "wolfkin_02",
+"group": ""
+},
+"monsters/wolfkin_02_c_3": {
+"sheet": "wolfkin_02",
+"group": ""
+},
+"monsters/wolfkin_02_c_4": {
+"sheet": "wolfkin_02",
+"group": ""
+},
+"monsters/wolfkin_02_d_1": {
+"sheet": "wolfkin_02",
+"group": ""
+},
+"monsters/wolfkin_02_d_2": {
+"sheet": "wolfkin_02",
+"group": ""
+},
+"monsters/wolfkin_02_d_3": {
+"sheet": "wolfkin_02",
+"group": ""
+},
+"monsters/wolfkin_02_d_4": {
+"sheet": "wolfkin_02",
 "group": ""
 },
 "monsters/wolves_a_1": {

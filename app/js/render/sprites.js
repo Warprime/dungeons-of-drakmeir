@@ -114,9 +114,12 @@ export function createSprites(spriteData, onLoad) {
     // (a trait; 'goblin.spellcaster:fire' for a variant, then 'goblin.spellcaster'), 'troll.boss'
     // (a promotion tier), else the plain 'goblin'.
     // as: a look the creature wears above all (a Mimic: the chest it pretended to be, mimic.iron).
+    // risen: any undead (the risen, the Undead trait): its own 'goblin.undead' look for the trait if there
+    // is one, else the risen look 'goblin.risen'.
     lookFor(type, promo, risen = false, as = null) {
       const has = (k) => !!spriteData?.actors?.[k];
       if (as && has(`${type}.${as}`)) return `${type}.${as}`;
+      if (risen && promo?.traits?.includes('undead') && has(`${type}.undead`)) return `${type}.undead`;
       if (risen && has(`${type}.risen`)) return `${type}.risen`;
       for (const t of promo?.traits ?? []) {
         if (has(`${type}.${t}`)) return `${type}.${t}`;
