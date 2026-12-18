@@ -32,7 +32,9 @@
   .none { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 4px; background: #111; font: 20px monospace; }
   .add { margin: 2px 0 8px 22px; font-size: 11px; padding: 2px 8px; color: var(--dim); }
   .addrow { margin: 2px 0 8px 22px; display: flex; gap: 4px; }
-  .addrow select { flex: 1; background: #2d2833; color: var(--text); border: 1px solid var(--line); border-radius: 6px; }
+  .trybar { display: flex; align-items: center; gap: 8px; margin: 6px 0; padding: 6px 8px; border: 1px solid var(--torch); border-radius: 6px; font-size: 12px; }
+  .trybar div { flex: 1; color: var(--torch); }
+  .addrow select { flex: 1; min-width: 0; background: #2d2833; color: var(--text); border: 1px solid var(--line); border-radius: 6px; }
   .mid h2 { font-size: 15px; margin: 4px 0; }
   .mid .sub { color: var(--dim); margin-bottom: 8px; }
   canvas { display: block; margin: 8px 0; border-radius: 6px; background: #0b0a0f; image-rendering: pixelated; }
@@ -49,6 +51,7 @@
   .cell { width: 92px; text-align: center; cursor: pointer; border: 1px solid transparent; border-radius: 6px; padding: 3px; }
   .cell:hover { border-color: var(--torch); }
   .cell.cur { border-color: var(--ok); }
+  .cell.try { border-color: var(--torch); border-style: dashed; }
   .cell { position: relative; }
   .cell .pic { width: 80px; height: 80px; margin: 0 auto; image-rendering: pixelated; object-fit: contain; background: repeating-conic-gradient(#2a2630 0 25%, #221f27 0 50%) 0 0/16px 16px; border-radius: 4px; display: block; }
   .cell .label { font-size: 10px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -167,7 +170,7 @@ const baseIds = () => ['player', ...monsters.map((m) => m.id)];
 const nameOf = (id) => (id === 'player' ? 'Hero' : monsters.find((m) => m.id === id)?.name ?? id);
 const baseOf = (look) => look.split('.')[0];
 function suffixLabel(sfx) {
-  if (sfx === 'risen') return 'Risen / Undead (raised by a Necromancer, risen by itself, or the Undead trait)';
+  if (sfx === 'risen') return 'Risen / Undead'; // raised by a Necromancer, risen by itself, or the Undead trait
   if (/^\d+$/.test(sfx)) return `Look ${sfx} (each creature keeps one; sprites.json actorVariants)`;
   const [tid, variant] = sfx.split(':');
   const tier = promotions.tiers[tid];
@@ -270,7 +273,7 @@ function renderLooks() {
   const order = [...fams.keys()].sort((a, b) => (a === 'hero' ? -1 : b === 'hero' ? 1 : a.localeCompare(b)));
   for (const f of order) {
     const ids = fams.get(f);
-    const isOpen = !!q || open.fam.has(f) || ids.includes(baseOf(selected));
+    const isOpen = !!q || open.fam.has(f); // folds even with one of its creatures selected (Eric)
     const h = el('div', 'fam', `${isOpen ? '▾' : '▸'} ${famLabel(f)} (${ids.length})`);
     h.onclick = () => { if (q) return; toggleOpen('fam', f); renderLooks(); };
     box.append(h);
@@ -280,7 +283,7 @@ function renderLooks() {
 }
 function lookStack(box, id, allSubs, q, hit) {
   const subs = q && !hit(id) ? allSubs.filter(hit) : allSubs;
-  const unfolded = (q && subs.length > 0 && !hit(id)) || open.mon.has(id) || (selected !== id && baseOf(selected) === id);
+  const unfolded = (q && subs.length > 0 && !hit(id)) || open.mon.has(id);
   const row = lookRow(id);
   const fold = el('button', 'fold', unfolded ? '▾' : `▸ ${subs.length || '+'}`);
   fold.title = unfolded ? 'Fold its special looks' : 'Show its special looks';
@@ -307,6 +310,7 @@ function lookStack(box, id, allSubs, q, hit) {
     ok.onclick = () => {
       if (sel.selectedIndex === 0) return;
       const k = `${id}.${sel.value}`; specials.add(k); selected = k; addingFor = null;
+      if (!open.mon.has(id)) toggleOpen('mon', id); // show the new look under its monster
       renderLooks(); renderMid(); renderLibrary();
     };
     const cancel = el('button', null, '×'); cancel.title = 'Cancel';
@@ -363,7 +367,7 @@ async function drawPreview(canvas) {
   // Room above: a creature scaled up rises past the top row, so the preview grows upward to show all of it.
   let extra = 0;
   for (const [lk, , row] of actors) {
-    const entry = entryOf(shownImage(lk)); if (!entry) continue;
+    const entry = entryOf((lk === selected && tryingFor(lk)) || shownImage(lk)); if (!entry) continue;
     await loadImg(entry); const { feet } = imgCache.get(entry.image);
     const span = lk === 'player' ? 1 : big;
     const size = T * (look.scale ?? 1) * fitOf(lk, 'size') * span;
@@ -381,7 +385,7 @@ async function drawPreview(canvas) {
   for (const [lk, col, baseRow] of actors) {
     const row = baseRow + extra;
     const span = lk === 'player' ? 1 : big;
-    const img = shownImage(lk); const entry = entryOf(img);
+    const img = (lk === selected && tryingFor(lk)) || shownImage(lk); const entry = entryOf(img);
     const left = col * T; const top = row * T;
     if (!entry) {
       const gl = visuals.actors[baseOf(lk)] ?? { glyph: '?', color: '#888' };
@@ -416,8 +420,15 @@ async function drawPreview(canvas) {
   }
 }
 
+// A picture being tried on the selected look (clicked in the library, not yet chosen).
+let trying = null; // { look, image }
+const tryingFor = (look) => (trying && trying.look === look && trying.image !== assign[look] ? trying.image : null);
+function usePicture(look, image) {
+  assign[look] = image; trying = null; markDirty(); renderLooks(); renderMid(); renderLibrary();
+}
 function renderMid() {
   const box = $('#mid'); box.replaceChildren();
+  if (trying && trying.look !== selected) trying = null; // another look picked: the try is dropped
   box.append(el('h2', null, lookLabel(selected)), el('div', 'sub', selected));
   const [pc, pr] = previewSize(selected);
   const canvas = el('canvas'); canvas.width = pc * 64; canvas.height = pr * 64;
@@ -481,7 +492,16 @@ function renderMid() {
   box.append(actions);
   const img = ownImage(selected);
   box.append(el('div', 'hint', img ? `Picture: ${img}` : greyed(selected) ? 'No picture of its own: the game greys out its monster\'s.' : selected.includes('.') ? `No picture of its own: the game uses ${lookLabel(fallbackOf(selected)).replace('Hero · ', '')}'s.` : 'No picture: the game draws its ASCII letter.'));
-  box.append(el('div', 'hint', 'Click any image on the right to use it for this look.'));
+  const tried = tryingFor(selected);
+  if (tried) {
+    const bar = el('div', 'trybar');
+    bar.append(el('div', null, `Trying ${tried.split('/').pop()} (not chosen yet)`));
+    const use = el('button', 'primary', 'Use this picture'); use.onclick = () => usePicture(selected, tried);
+    const back = el('button', null, 'Cancel'); back.onclick = () => { trying = null; renderMid(); renderLibrary(); };
+    bar.append(use, back);
+    box.insertBefore(bar, box.children[2]); // right under the title, above the preview
+  }
+  box.append(el('div', 'hint', 'Click an image on the right to try it here; Use this picture (or double-click it) to choose it.'));
   const out = el('pre'); out.id = 'output'; out.textContent = lastOutput; if (lastOutput) box.append(out);
   drawPreview(canvas);
 }
@@ -527,10 +547,13 @@ function renderLibrary() {
     sections.get(key).push(e);
   }
   const cellFor = (e) => {
-    const c = el('div', 'cell' + (e.image === cur ? ' cur' : '') + (e.hidden ? ' hidden' : ''));
+    const c = el('div', 'cell' + (e.image === cur ? ' cur' : '') + (e.image === tryingFor(selected) ? ' try' : '') + (e.hidden ? ' hidden' : ''));
     c.append(thumbEl(e, 'pic'), el('div', 'label', e.image.split('/').pop()));
     const u = users.get(e.image); if (u) c.append(el('div', 'label uses', '→ ' + u.join(', ')));
-    c.onclick = () => { assign[selected] = e.image; markDirty(); renderLooks(); renderMid(); renderLibrary(); };
+    // A click only tries the picture in the preview (Eric 2026-12-18: clicking through pictures changed
+    // looks by accident); 'Use this picture' or a double-click makes it the look's.
+    c.onclick = () => { trying = { look: selected, image: e.image }; renderMid(); renderLibrary(); };
+    c.ondblclick = () => usePicture(selected, e.image);
     if (e.group.startsWith('library')) {
       const b = el('button', 'hide', e.hidden ? 'Unhide' : 'Hide');
       b.title = e.hidden ? 'Show this picture again' : 'Hide this picture (broken or unwanted). "show hidden" brings it back.';

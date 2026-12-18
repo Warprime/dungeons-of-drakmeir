@@ -3,9 +3,9 @@
 // so every log line, attack and behaviour check picks up the boosted stats and the new name.
 // All rolls use the seeded promotion stream: same seed, same champions, same boss name.
 
-import { generateName, titleFor } from './names.js?v=0.19.38';
-import { format, markProper } from '../util/format.js?v=0.19.38';
-import { isUndead } from './undead-profile.js?v=0.19.38';
+import { generateName, titleFor } from './names.js?v=0.19.39';
+import { format, markProper } from '../util/format.js?v=0.19.39';
+import { isUndead } from './undead-profile.js?v=0.19.39';
 
 const scale = (n, mult) => Math.max(1, Math.round(n * mult));
 
