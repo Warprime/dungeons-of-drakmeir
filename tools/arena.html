@@ -80,6 +80,7 @@
   <h2>World</h2>
   <label><span>Floor</span><input id="floor" type="number" min="1" value="1"><button id="goFloor">Go</button></label>
   <div class="row"><button id="reveal">Reveal map</button><button id="clear">Clear monsters (keep boss)</button></div>
+  <div class="row"><button id="secretDoor" title="Digs a hidden room with a chest into the rock near you, behind a secret door. Needs thick rock: the caves have none, so use the test mine (arena.html?dungeon=test-mine). Find the door in light: Search (Wait) and the Detection ability help.">Secret door near me</button></div>
 
   <div id="status">Loading the game…</div>
 </aside>
@@ -203,6 +204,7 @@ function spawnAt(x, y) {
 $('spawn').onclick = act(() => spawnAt());
 $('goFloor').onclick = act(() => { const n = dev().goToFloor(Number($('floor').value) || 1); applyHero(); $('floor').value = n; status(describe()); });
 $('reveal').onclick = act(() => { dev().revealMap(); status('Map revealed.'); });
+$('secretDoor').onclick = act(() => { const at = dev().placeSecretDoor(); status(at ? `A secret door at ${at[0]},${at[1]} (still hidden: search the walls near you).` : 'No thick rock near you for a stash (the caves have none: open the arena with ?dungeon=test-mine).'); });
 $('clear').onclick = act(() => { dev().clearMonsters(true); status('Monsters cleared (the boss stays).'); });
 
 // ---- Effects tester: each effect played at a target square, for the eye (render/fx-*.js) ----

@@ -3,20 +3,21 @@
 // calls these, so players never see them. They change the run freely (a run touched by them
 // can't be replayed from its commands).
 
-import { hypot } from '../core/exact-math.js?v=0.19.36';
-import { EventBus } from '../core/event-bus.js?v=0.19.36';
-import { createRng, hashString } from '../core/rng.js?v=0.19.36';
-import { getCell, key } from './grid.js?v=0.19.36';
-import { makeMonster } from './floor-monsters.js?v=0.19.36';
-import { promote } from './promotion.js?v=0.19.36';
-import { pickBoss } from './boss-plan.js?v=0.19.36';
-import { newItem } from './items.js?v=0.19.36';
-import { slotsFor } from './equipment.js?v=0.19.36';
-import { equipItem } from './player-actions.js?v=0.19.36';
-import { xpToReach, maxHpFor } from './progression.js?v=0.19.36';
-import { knowsTraps } from './traps.js?v=0.19.36';
-import { monsterAt } from './creatures.js?v=0.19.36';
-import { disguiseAsChest } from './treasure.js?v=0.19.36';
+import { hypot } from '../core/exact-math.js?v=0.19.37';
+import { EventBus } from '../core/event-bus.js?v=0.19.37';
+import { createRng, hashString } from '../core/rng.js?v=0.19.37';
+import { getCell, key } from './grid.js?v=0.19.37';
+import { makeMonster } from './floor-monsters.js?v=0.19.37';
+import { promote } from './promotion.js?v=0.19.37';
+import { pickBoss } from './boss-plan.js?v=0.19.37';
+import { newItem } from './items.js?v=0.19.37';
+import { slotsFor } from './equipment.js?v=0.19.37';
+import { equipItem } from './player-actions.js?v=0.19.37';
+import { xpToReach, maxHpFor } from './progression.js?v=0.19.37';
+import { knowsTraps } from './traps.js?v=0.19.37';
+import { monsterAt } from './creatures.js?v=0.19.37';
+import { disguiseAsChest } from './treasure.js?v=0.19.37';
+import { placeSecrets } from './floor-secrets.js?v=0.19.37';
 
 // g: { data, baseDungeon, catalog, factory, eqConfig, promoCtx, getState, enterFloor, refreshStats,
 //      updateVisibility, monsterDef, fillQuiver, ctx }
@@ -155,6 +156,23 @@ export function createDevTools(g) {
         }
       }
       changed();
+    },
+    // Digs a secret stash (a hidden room with a chest, behind a secret door) into the rock off a passage
+    // within `radius` squares of you, as the mines will have (floor-secrets.js). The door is hidden: find
+    // it in light (Search and Detection help). Returns the door's square, or null if no rock fits one.
+    placeSecretDoor(radius = 6) {
+      const state = g.getState();
+      const p = state.player;
+      const reach = new Map();
+      for (let y = p.y - radius; y <= p.y + radius; y++) for (let x = p.x - radius; x <= p.x + radius; x++) if (walkable(state, x, y)) reach.set(key(x, y), 0);
+      const cfg = { perFloor: [1, 1], room: [3, 4], chestBonus: 1 };
+      const out = placeSecrets({ ...data, dungeon: { ...data.dungeon, secretDoors: cfg }, floorNumber: state.run.floor },
+        createRng(hashString(`dev:stash:${state.run.turn}:${p.x},${p.y}`)), state.grid, reach, (x, y) => x === p.x && y === p.y);
+      if (!out.doors.length) return null;
+      (state.secretDoors ??= []).push(...out.doors);
+      state.chests.push(...out.chests);
+      changed();
+      return [out.doors[0].x, out.doors[0].y];
     },
     // Puts a hidden trap on (x, y) (replacing any there), for walking onto it. dir: which way a
     // swinging log pushes. Floor traps only (chest traps go off from a chest). The screen isn't

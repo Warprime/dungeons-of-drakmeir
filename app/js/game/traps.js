@@ -5,11 +5,11 @@
 // ctx is game.js's context: { state, data, text, log, rng, damagePlayer, killMonster,
 //   monsterDef, dropToNextFloor, vision }
 
-import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.19.36';
-import { canEnter } from './movement.js?v=0.19.36';
-import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.19.36';
-import { rollDamage } from './combat.js?v=0.19.36';
-import { puffGas } from './gas.js?v=0.19.36';
+import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.19.37';
+import { canEnter } from './movement.js?v=0.19.37';
+import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.19.37';
+import { rollDamage } from './combat.js?v=0.19.37';
+import { puffGas } from './gas.js?v=0.19.37';
 
 export const trapAt = (state, x, y) => state.traps?.find((t) => t.x === x && t.y === y) ?? null;
 export const isKnownTrap = (state, x, y) => !!trapAt(state, x, y)?.known;
@@ -32,7 +32,8 @@ function reveal(ctx, trap, template) {
 // Spotting, at the end of every turn (Eric 2026-12-17): each unknown trap you can see on a lit square
 // is found with chance brightness x reveal.spotChance (full light 30%); dark squares and grey Dark Vision
 // squares never show one. The turn you Wait (search), traps on the squares round you (reveal.searchRadius)
-// get x reveal.searchMultiplier.
+// get x reveal.searchMultiplier. Detection (an ability): Search reaches player.searchReach farther and every
+// roll is x(1 + player.spotBonus).
 // Rolls come from the floor's own stream (state.spotRng). Returns true if any were found.
 export function revealByLight(ctx) {
   const { state, data, text } = ctx;
@@ -46,12 +47,48 @@ export function revealByLight(ctx) {
     if (!state.visible?.has(k) || state.darkSeen?.has(k)) continue;
     const brightness = state.light?.get(k)?.brightness ?? 0;
     if (brightness <= 0) continue;
-    const searched = searching && chebyshev(trap.x, trap.y, state.player.x, state.player.y) <= r.searchRadius;
-    const chance = Math.min(1, brightness * r.spotChance * (searched ? r.searchMultiplier : 1));
+    const searched = searching && chebyshev(trap.x, trap.y, state.player.x, state.player.y) <= searchReach(state, data);
+    const chance = Math.min(1, brightness * r.spotChance * (1 + (state.player.spotBonus ?? 0)) * (searched ? r.searchMultiplier : 1));
     if (state.spotRng.next() < chance) found = reveal(ctx, trap, searched ? text.log.searchFound : text.log.trapSpotted) || found;
+  }
+  // Secret doors (floor-secrets.js): a wall square you can see in light, found at the same odds as a
+  // trap; it opens into a doorway (state.secretOpened: game.js looks again).
+  for (const d of state.secretDoors ?? []) {
+    if (d.found) continue;
+    const k = key(d.x, d.y);
+    if (!state.visible?.has(k) || state.darkSeen?.has(k)) continue;
+    const brightness = state.light?.get(k)?.brightness ?? 0;
+    if (brightness <= 0) continue;
+    const searched = searching && chebyshev(d.x, d.y, state.player.x, state.player.y) <= searchReach(state, data);
+    const chance = Math.min(1, brightness * r.spotChance * (1 + (state.player.spotBonus ?? 0)) * (searched ? r.searchMultiplier : 1));
+    if (state.spotRng.next() >= chance) continue;
+    d.found = true;
+    setCell(state.grid, d.x, d.y, 'secret-doorway');
+    state.secretOpened = true;
+    ctx.log(text.log.secretDoorFound);
+    found = true;
+  }
+  // Detection (Eric 2026-12-18): a disguised Mimic within Search reach can be seen through, at the same
+  // odds as a trap. It stays disguised and waiting (m.seenThrough: marked, and inspect names it).
+  if ((state.player.spotBonus ?? 0) > 0) {
+    for (const m of state.monsters) {
+      if (!m.disguised || m.seenThrough || m.hp <= 0) continue;
+      const k = key(m.x, m.y);
+      if (!state.visible?.has(k) || state.darkSeen?.has(k) || chebyshev(m.x, m.y, state.player.x, state.player.y) > searchReach(state, data)) continue;
+      const brightness = state.light?.get(k)?.brightness ?? 0;
+      if (brightness <= 0) continue;
+      const chance = Math.min(1, brightness * r.spotChance * (1 + state.player.spotBonus) * (searching ? r.searchMultiplier : 1));
+      if (state.spotRng.next() >= chance) continue;
+      m.seenThrough = true;
+      ctx.log(text.log.mimicSeenThrough, { item: ctx.disguiseName?.(m) ?? text.disguises.chest, monster: (m.def ?? data.monsters.find((d) => d.id === m.type))?.name });
+      found = true;
+    }
   }
   return found;
 }
+
+// How far Search reaches: everyone's reveal.searchRadius, + Detection.
+export const searchReach = (state, data) => data.traps.reveal.searchRadius + (state.player.searchReach ?? 0);
 
 // Search (the Wait action): better odds on this turn's spotting roll next to you (revealByLight).
 export function search(ctx) {

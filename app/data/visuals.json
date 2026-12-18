@@ -116,6 +116,12 @@
       "fill": "#3a2614",
       "memoryFill": "#1e140c"
     },
+    "secret-doorway": {
+      "_note": "A found secret door (Eric 2026-12-18): drawn as this glyph on floor in both modes until it has a picture. Claude's look.",
+      "glyph": "\u2229",
+      "color": "#c8a860",
+      "memoryColor": "#4a3e24"
+    },
     "scorched-floor": {
       "glyph": ",",
       "color": "#6a5a4a",
@@ -849,6 +855,11 @@
     "sneak": {
       "text": "{damage}!",
       "color": "#ffcc33"
+    },
+    "mimic": {
+      "_note": "A Mimic seen through by Detection (Eric 2026-12-18): still looks like its chest, with this mark (or the sneak-hit number when you're next to it). Claude's look.",
+      "text": "!?",
+      "color": "#ff5040"
     },
     "_note": "Marks over a creature's head (Eric): z asleep, ? unaware, ! alerted (saw something, still off guard), !!! spotted (it knows where you are). A creature next to you that's off guard shows what your sneak hit would do instead (any weapon, Eric 2026-12-16)."
   }

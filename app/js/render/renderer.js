@@ -1,22 +1,22 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.36';
-import { getSettings } from '../core/settings.js?v=0.19.36';
-import { getCell, key } from '../game/grid.js?v=0.19.36';
-import { createSprites } from './sprites.js?v=0.19.36';
-import { createWalls } from './walls.js?v=0.19.36';
-import { createWater } from './water.js?v=0.19.36';
-import { createMass } from './mass.js?v=0.19.36';
-import { createHeard } from './heard.js?v=0.19.36';
-import { createFxAnims } from './fx-anims.js?v=0.19.36';
-import { createFxFire } from './fx-fire.js?v=0.19.36';
-import { createFxMissiles } from './fx-missiles.js?v=0.19.36';
-import { createFxTraps } from './fx-traps.js?v=0.19.36';
-import { createFxAuras } from './fx-auras.js?v=0.19.36';
-import { createFxSquares } from './fx-squares.js?v=0.19.36';
-import { createLevelUpFx } from './fx-levelup.js?v=0.19.36';
-import { createMapLayer } from './map-layer.js?v=0.19.36';
+import { EventBus } from '../core/event-bus.js?v=0.19.37';
+import { getSettings } from '../core/settings.js?v=0.19.37';
+import { getCell, key } from '../game/grid.js?v=0.19.37';
+import { createSprites } from './sprites.js?v=0.19.37';
+import { createWalls } from './walls.js?v=0.19.37';
+import { createWater } from './water.js?v=0.19.37';
+import { createMass } from './mass.js?v=0.19.37';
+import { createHeard } from './heard.js?v=0.19.37';
+import { createFxAnims } from './fx-anims.js?v=0.19.37';
+import { createFxFire } from './fx-fire.js?v=0.19.37';
+import { createFxMissiles } from './fx-missiles.js?v=0.19.37';
+import { createFxTraps } from './fx-traps.js?v=0.19.37';
+import { createFxAuras } from './fx-auras.js?v=0.19.37';
+import { createFxSquares } from './fx-squares.js?v=0.19.37';
+import { createLevelUpFx } from './fx-levelup.js?v=0.19.37';
+import { createMapLayer } from './map-layer.js?v=0.19.37';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -209,7 +209,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       ctx.strokeStyle = look.color;
       ctx.lineWidth = Math.max(1, tile * 0.04);
       ctx.beginPath();
-      ctx.arc(camera.originX + (p.x + 0.5) * tile, camera.originY + (p.y + 0.5) * tile, tile * (0.3 + k * (look.radius - 0.3)), 0, Math.PI * 2);
+      ctx.arc(camera.originX + (p.x + 0.5) * tile, camera.originY + (p.y + 0.5) * tile, tile * (0.3 + k * (look.radius + (p.reach - 1) - 0.3)), 0, Math.PI * 2);
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
@@ -682,6 +682,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       const [dx, dy] = displayPos(m.id, m.x, m.y);
       if (m.disguised) { // A Mimic looks like a chest (its floor's: m.chestLook)
         if (!drawFlat(mimicChestSprite(m), m.x, m.y, true)) drawLit(visuals.terrain.chest, m.x, m.y);
+        if (m.seenThrough) drawSeenThrough(m, dx, dy);
         continue;
       }
       // The Blob's cells: in Sprites mode each is its own slime; otherwise one soft mass (drawMasses).
@@ -784,6 +785,16 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     else if (m.aware) mark(look.spotted.text, look.spotted.color, look.size);
     else if (m.alerted > 0) mark(look.alerted.text, look.alerted.color, look.size);
     else mark(look.unaware.text, look.unaware.color, look.size);
+  }
+
+  // A Mimic seen through by Detection: its chest keeps a warning mark, or your sneak hit's number when
+  // you're next to it (visuals.awareness.mimic).
+  function drawSeenThrough(m, dx, dy) {
+    const look = visuals.awareness;
+    const p = state.player;
+    const sneak = Math.abs(p.x - m.x) <= 1 && Math.abs(p.y - m.y) <= 1 ? sneakOn(state, m) : 0;
+    if (sneak) drawMark(look.sneak.text.replace('{damage}', sneak), dx, dy, look.sneak.color, look.size);
+    else drawMark(look.mimic.text, dx, dy, look.mimic.color, look.size);
   }
 
   // A mark centred on (cx, y), its bottom at y (over a creature picture's head).
@@ -914,7 +925,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     if (!frame) loop();
   });
   EventBus.on('fx:levelUp', (e) => { levelUpFx.add(e); if (!frame) loop(); });
-  EventBus.on('fx:search', (e) => { searches.push({ x: e.x, y: e.y, start: now() }); if (!frame) loop(); });
+  EventBus.on('fx:search', (e) => { searches.push({ x: e.x, y: e.y, reach: e.reach ?? 1, start: now() }); if (!frame) loop(); });
   EventBus.on('fx:cast', (e) => {
     if (!spritesOn() && /^(hit|break)(:|$)/.test(e.id)) impacts.push({ x: e.x, y: e.y, start: now() }); // Sprites mode has its chips and spark
     fxTraps.cast(e);

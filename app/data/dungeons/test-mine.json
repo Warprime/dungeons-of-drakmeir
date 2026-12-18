@@ -572,6 +572,18 @@
       ]
     }
   },
+  "secretDoors": {
+    "_note": "Eric 2026-12-18: secret doors with a hidden stash behind (floor-secrets.js), in the mines only (not the caves). perFloor, room ([min, max] squares a side) and chestBonus (the chest rolled as if this many floors deeper) are Claude's numbers, Eric approved: 1-2 a floor, 3-5 squares, loot one floor better.",
+    "perFloor": [
+      1,
+      2
+    ],
+    "room": [
+      3,
+      5
+    ],
+    "chestBonus": 1
+  },
   "loot": [
     {
       "id": "dagger",

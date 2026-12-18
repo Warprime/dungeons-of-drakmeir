@@ -3,7 +3,7 @@
 // Each level: more max HP, a full heal, and one perk picked from a seeded offer of three,
 // so on a daily everyone sees the same choices at the same level.
 
-import { createRng, hashString } from '../core/rng.js?v=0.19.36';
+import { createRng, hashString } from '../core/rng.js?v=0.19.37';
 
 // Total XP needed to reach `level` (level 1 = 0).
 export function xpToReach(prog, level) {
@@ -59,6 +59,8 @@ export function applyPerks(player, prog, gear = {}) {
   player.lightningTaken = Math.max(0, 1 + total('lightningTaken'));
   player.coldTaken = Math.max(0, 1 + total('coldTaken'));
   player.healOnKill = total('healOnKill');
+  player.searchReach = total('searchReach'); // Detection: Search reaches farther (traps.js)
+  player.spotBonus = total('spotBonus'); // Detection: every spotting roll x(1 + this)
 }
 
 export function killXp(prog, m) {

@@ -1,4 +1,11 @@
 {
+  "secret-doorway": {
+    "name": "Secret doorway",
+    "_note": "A secret door once found (Eric 2026-12-18; floor-secrets.js): until then it's a plain rock wall. Open, walkable, see-through.",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "stone"
+  },
   "wall": {
     "name": "Rock wall",
     "blocksMove": true,

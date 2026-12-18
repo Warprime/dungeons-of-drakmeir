@@ -1,21 +1,22 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.19.36';
-import RotRNG from '../../vendor/rot/rng.js?v=0.19.36';
-import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.19.36';
-import { placeFeatures, placeStairsLight, placeArrival, rockBehind } from './floor-features.js?v=0.19.36';
-import { placeLoot } from './loot.js?v=0.19.36';
-import { placeMonsters, buildLair } from './floor-monsters.js?v=0.19.36';
-import { placeTraps } from './floor-traps.js?v=0.19.36';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.19.36';
-import { placeChests, placeBossChest } from './floor-chests.js?v=0.19.36';
-import { buildMine } from './floor-mine.js?v=0.19.36';
-import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.19.36';
-import { styleConfig } from './water-plan.js?v=0.19.36';
-import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.36';
-import { placeCourt } from './floor-court.js?v=0.19.36';
-import { placeBlob } from './blob.js?v=0.19.36';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.19.37';
+import RotRNG from '../../vendor/rot/rng.js?v=0.19.37';
+import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.19.37';
+import { placeFeatures, placeStairsLight, placeArrival, rockBehind } from './floor-features.js?v=0.19.37';
+import { placeLoot } from './loot.js?v=0.19.37';
+import { placeMonsters, buildLair } from './floor-monsters.js?v=0.19.37';
+import { placeTraps } from './floor-traps.js?v=0.19.37';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.19.37';
+import { placeChests, placeBossChest } from './floor-chests.js?v=0.19.37';
+import { buildMine } from './floor-mine.js?v=0.19.37';
+import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.19.37';
+import { styleConfig } from './water-plan.js?v=0.19.37';
+import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.37';
+import { placeCourt } from './floor-court.js?v=0.19.37';
+import { placeBlob } from './blob.js?v=0.19.37';
+import { placeSecrets } from './floor-secrets.js?v=0.19.37';
 
 const MAX_ATTEMPTS = 20;
 
@@ -215,9 +216,14 @@ export function generateFloor(data, rng) {
       loot.push(...chamber.loot);
       traps.push({ id: 'drain-grate', x: chamber.grate[0], y: chamber.grate[1], known: false, disarm: 0 });
     }
+    // Secret doors and their stashes (dungeons that have them), last and on their own stream.
+    const chestAt = new Set(placedChests.chests.map((ch) => key(ch.x, ch.y)));
+    const secrets = placeSecrets(data, rng.fork('secrets'), grid, reach, (x, y) => inLair(x, y) || inChamber(x, y) || chestAt.has(key(x, y))
+      || (x === start[0] && y === start[1]) || (x === stairs[0] && y === stairs[1]));
+    placedChests.chests.push(...secrets.chests);
     return {
       grid, start, stairs: isFinal ? null : stairs, monsters, loot, traps, lair: lair?.room ?? null, wandering: placed.wandering,
-      gasVents, chests: placedChests.chests, corpses, elev, water, chamber: chamber && { room: chamber.room, entrance: chamber.entrance, vent: chamber.vent },
+      gasVents, chests: placedChests.chests, corpses, elev, water, secretDoors: secrets.doors, chamber: chamber && { room: chamber.room, entrance: chamber.entrance, vent: chamber.vent },
     };
   }
   throw new Error('Floor generation failed: floor too small after max attempts');

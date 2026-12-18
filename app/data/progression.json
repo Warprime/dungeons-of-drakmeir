@@ -149,6 +149,15 @@
         "sneakDamage": 1,
         "_note": "Eric 2026-12-16. Everyone's sneak hit is the weapon's max damage; this adds +1/+2/+3 before a dagger's x3 (dagger 1-3: 9, 12, 15, 18)."
       },
+      "detection": {
+        "name": "Detection",
+        "description": "Detection +1: Search reaches 1 square farther (2, then 3, then 4 squares), and you spot traps, secret doors and hidden mimics 50% more often. Still needs light.",
+        "_note": "Eric 2026-12-18 (Claude's numbers, Eric approved): per rank, Search reach +1 (traps.json reveal.searchRadius 1 for everyone) and every spotting roll x(1 + 0.5 per rank): full light 30% -> 45% / 60% / 75%. Sees through a disguised Mimic within Search reach (only with Detection).",
+        "maxRank": 3,
+        "tags": ["rogue"],
+        "searchReach": 1,
+        "spotBonus": 0.5
+      },
       "dual-wield": {
         "name": "Dual Wielding",
         "description": "With a weapon in each hand. Rank 1: your off-hand weapon also strikes, for half damage. Rank 2: it strikes on its own: after your attack, attack again (any direction) before anything moves. Rank 3: that strike does full damage.",
