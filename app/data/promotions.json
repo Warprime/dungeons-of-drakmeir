@@ -141,7 +141,45 @@
       "excludesIf": [
         "regeneration"
       ],
-      "_note": "Not for monsters that already regenerate (a Life Drain Troll boss healed +6/+7 a turn, Eric's playtest)."
+      "conflictsWith": ["regenerating"],
+      "_note": "Not for monsters that already regenerate (a Life Drain Troll boss healed +6/+7 a turn, Eric's playtest), nor together with the Regeneration trait (conflictsWith, 2026-12-18)."
+    },
+    "undead": {
+      "name": "Undead",
+      "adjective": "Undead",
+      "description": "Undead: healing hurts it, no poison, never flees or sleeps, walks through deep water.",
+      "_note": "Eric 2026-12-18: champions and uniques of flesh roll it like any trait (not slimes, mimics or bosses); normal XP. It always brings one of its powers (one, picked at random; Eric: not all of them). What every undead shares: game/undead-profile.js, config.json undead.",
+      "tiers": ["champion", "unique"],
+      "materials": ["flesh"],
+      "notMonsters": ["mimic"],
+      "excludesIf": ["undead"],
+      "set": { "undead": true, "morale": null, "courage": null },
+      "powers": ["regenerating", "life-drain", "rises-again", "shambling", "fire-weak"]
+    },
+    "rises-again": {
+      "name": "Rises Again",
+      "adjective": "Deathless",
+      "description": "Rises Again: gets back up once, 5 turns after it falls, at half health, unless its body burns.",
+      "_note": "Undead power only (Eric 2026-12-18; numbers Claude's, Eric approved). No XP the second time.",
+      "roleOnly": true,
+      "set": { "risesAgain": { "turns": 5, "hpMult": 0.5 } }
+    },
+    "shambling": {
+      "name": "Shambling",
+      "adjective": "Shambling",
+      "description": "Shambling: moves only every other turn, but hits as hard.",
+      "_note": "Undead power only (Eric 2026-12-18; Claude's number, Eric approved).",
+      "roleOnly": true,
+      "conflictsWith": ["swift"],
+      "set": { "moveEvery": 2 }
+    },
+    "fire-weak": {
+      "name": "Kindling",
+      "adjective": "Kindling",
+      "description": "Kindling: fire does half again as much damage to it.",
+      "_note": "Undead power only (Eric 2026-12-18; +50% is Claude's number, Eric approved). 'Kindling' is the fire-weakness keyword in the terms list (opposite Fire Ward).",
+      "roleOnly": true,
+      "set": { "fireTaken": 1.5 }
     },
     "sneaky": {
       "name": "Sneaky",

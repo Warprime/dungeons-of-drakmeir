@@ -7,10 +7,10 @@
 // with no master: reduced health, hunt only you, never flee, don't bleed, leave no body, give no XP.
 // Rolls: the floor's own stream (state.undeadRng).
 
-import { key } from './grid.js?v=0.19.32';
-import { monsterAt } from './creatures.js?v=0.19.32';
-import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.32';
-import { PLAYER } from './behaviour.js?v=0.19.32';
+import { key } from './grid.js?v=0.19.33';
+import { monsterAt } from './creatures.js?v=0.19.33';
+import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.33';
+import { PLAYER } from './behaviour.js?v=0.19.33';
 
 // New bodies get their one roll: those that will rise get riseAt (the turn they get up).
 export function rollNewBodies(state, data) {
@@ -18,6 +18,7 @@ export function rollNewBodies(state, data) {
   for (const b of state.corpses ?? []) {
     if (b.riseChecked) continue;
     b.riseChecked = true;
+    if (b.again && !b.burned) { b.riseAt = state.run.turn + b.again.def.risesAgain.turns; continue; } // Rises Again: always
     if (!s?.chance || b.burned || (s.neverTiers ?? []).includes(b.tier) || (b.size ?? 1) > 1) continue;
     const def = data.monsters.find((d) => d.id === b.type);
     if (!def || def.neverRises) continue;
@@ -33,15 +34,33 @@ export function riseBodies(state, data) {
     if (b.riseAt == null) continue;
     if (b.burned || state.env.get(key(b.x, b.y))?.burning) { delete b.riseAt; continue; } // burned: it stays down
     if (state.run.turn < b.riseAt || monsterAt(state, b.x, b.y) || (state.player.x === b.x && state.player.y === b.y)) continue;
+    if (b.again) { rise(state, data, b, againMonster(data, b), risen); continue; }
     const base = data.monsters.find((d) => d.id === b.type);
     if (!base) { delete b.riseAt; continue; }
     const def = risenDef(base, s.hpMult, data.text.risenName);
     def.wanders = true; // drifts about when it hasn't found you (monster-ai.js), like the shamblers
     const m = makeMonster(def, `undead-${b.x}-${b.y}-${state.run.turn}`, b.x, b.y, data.config.monsterHabitats.default);
     Object.assign(m, { def, hp: def.hp, maxHp: def.hp, side: 'shamblers', foe: PLAYER, leavesCorpse: false, carries: null, risen: true, raisedBody: true, faceX: b.faceX ?? null });
-    state.corpses = state.corpses.filter((c) => c !== b);
-    state.monsters.push(m);
-    risen.push(m);
+    rise(state, data, b, m, risen);
   }
   return risen;
+}
+
+function rise(state, data, b, m, risen) {
+  state.corpses = state.corpses.filter((c) => c !== b);
+  state.monsters.push(m);
+  risen.push(m);
+}
+
+// Rises Again: the same undead (its name, tier and powers) back up at part of its health, hunting you.
+// It leaves a body that stays down, and gives no XP this time (raisedBody).
+function againMonster(data, b) {
+  const { def: was, tier, promo, side } = b.again;
+  const def = structuredClone(was);
+  const hp = Math.max(1, Math.round(def.hp * def.risesAgain.hpMult));
+  delete def.risesAgain;
+  const m = makeMonster(def, `again-${b.x}-${b.y}`, b.x, b.y, data.config.monsterHabitats.default);
+  Object.assign(m, { def, hp, maxHp: def.hp, tier, promo, side, foe: PLAYER, aware: true, carries: null, roseAgain: true, raisedBody: true, faceX: b.faceX ?? null });
+  if (def.moveEvery !== undefined) m.moveEvery = def.moveEvery;
+  return m;
 }

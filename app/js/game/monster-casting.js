@@ -3,10 +3,11 @@
 // War Chant). Choosing happens in monster-ai.js (chooseCast, supportActions); this file also
 // resolves the events in game.js (resolveCast) and keeps the risen tied to their master (sweepRisen).
 
-import { key, chebyshev } from './grid.js?v=0.19.32';
-import { distanceTo } from './creatures.js?v=0.19.32';
-import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.32';
-import { PLAYER } from './behaviour.js?v=0.19.32';
+import { key, chebyshev } from './grid.js?v=0.19.33';
+import { distanceTo } from './creatures.js?v=0.19.33';
+import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.33';
+import { PLAYER } from './behaviour.js?v=0.19.33';
+import { isUndead } from './undead-profile.js?v=0.19.33';
 
 // What a caster does this turn, or null to fall back to its normal behaviour (melee, moving).
 // stepAway(): tries to back off; returns true if it moved.
@@ -42,7 +43,8 @@ export function supportActions(state, m, def, vision) {
   const allies = state.monsters.filter((o) => o.hp > 0 && (o === m || (o.side && o.side === m.side) || (!o.side && o.type === m.type))
     && distanceTo(m, o.x, o.y) <= s.range && (o === m || vision.canSee(m.x, m.y, o.x, o.y, s.range)));
   if (!(m.mendTimer > 0)) {
-    const hurt = allies.filter((o) => o.hp < o.maxHp).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+    // Never the undead: healing would hurt them.
+    const hurt = allies.filter((o) => o.hp < o.maxHp && !isUndead(o.def ?? state.rules.defs.get(o.type))).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
     if (hurt) { m.mendTimer = s.mendEvery; events.push({ type: 'mend', target: hurt, amount: Math.min(s.mend, hurt.maxHp - hurt.hp) }); }
   }
   if (!(m.chantTimer > 0)) {

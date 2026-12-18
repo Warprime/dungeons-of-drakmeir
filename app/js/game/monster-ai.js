@@ -5,14 +5,15 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.19.32';
-import { findPath } from './pathing.js?v=0.19.32';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.32';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.32';
-import { trapAt } from './traps.js?v=0.19.32';
-import { feed, findFood } from './hunting.js?v=0.19.32';
-import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.19.32';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.32';
+import { key, DIRS_8, getCell } from './grid.js?v=0.19.33';
+import { findPath } from './pathing.js?v=0.19.33';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.33';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.33';
+import { trapAt } from './traps.js?v=0.19.33';
+import { isUndead } from './undead-profile.js?v=0.19.33';
+import { feed, findFood } from './hunting.js?v=0.19.33';
+import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.19.33';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.33';
 
 const isPassable = canEnter;
 
@@ -115,6 +116,18 @@ function stepBig(state, m, tx, ty) {
 }
 
 const brightnessAt = (state, x, y) => state.light?.get(key(x, y))?.brightness ?? 0;
+// A wader's pace in deep water: its own, else the undead's (config.json undead.wadeMoveEvery).
+const wadeEvery = (state, def) => def.wadeMoveEvery ?? (isUndead(def) ? state.rules.undead.wadeMoveEvery : null);
+
+// The undead, with nothing to do: drift toward the dark. Out of the light if it's lit, else a
+// wandering step that never goes somewhere brighter (it doesn't run from light while hunting).
+function driftToDark(state, m, def, rng) {
+  if (brightnessAt(state, m.x, m.y) > 0) { stepAwayFromLight(state, m, rng); return; }
+  if (!def.wanders) return;
+  const options = DIRS_8.map(([dx, dy]) => [m.x + dx, m.y + dy])
+    .filter(([x, y]) => fits(state, m, x, y) && brightnessAt(state, x, y) <= 0 && !(m.knowsTraps && trapAt(state, x, y)));
+  if (options.length) { const [x, y] = rng.pick(options); moveTo(state, m, x, y); }
+}
 
 function stepAwayFromLight(state, m, rng) {
   const here = brightnessAt(state, m.x, m.y);
@@ -296,7 +309,7 @@ function monsterTurn(state, m, vision, def, rng) {
   // Slow movers (Mimic: always; Crocodile: on dry ground, landMoveEvery; a wader in deep water,
   // wadeMoveEvery: Eric, +1 to cross) move every other turn.
   const every = def.landMoveEvery && depthAt(state, m.x, m.y) < 0 ? def.landMoveEvery
-    : m.wades && def.wadeMoveEvery && isDeepWater(state, m.x, m.y) ? def.wadeMoveEvery : m.moveEvery ?? 1;
+    : m.wades && wadeEvery(state, def) && isDeepWater(state, m.x, m.y) ? wadeEvery(state, def) : m.moveEvery ?? 1;
   if (every > 1) { m.moveTick = ((m.moveTick ?? 0) + 1) % every; m.legsResting = m.moveTick !== 0; } else m.legsResting = false;
   if (def.rooted) m.legsResting = true; // the Blob and its cells never move (they still bite)
   if (m.surfaced > 0) m.surfaced -= 1;
@@ -500,7 +513,8 @@ function monsterTurn(state, m, vision, def, rng) {
   if (m.home && !atHome(m)) { stepToward(state, m, m.home.x, m.home.y); return events; }
   // A boss that lost you goes back to its lair.
   if (m.den && distanceTo(m, m.den[0], m.den[1]) > 1) { stepToward(state, m, m.den[0], m.den[1]); return events; }
-  if (def.light === 'averse' && brightnessAt(state, m.x, m.y) > 0.3) stepAwayFromLight(state, m, rng);
+  if (isUndead(def)) driftToDark(state, m, def, rng);
+  else if (def.light === 'averse' && brightnessAt(state, m.x, m.y) > 0.3) stepAwayFromLight(state, m, rng);
   else if (def.eatsCorpses === 'always' || def.wanders) randomStep(state, m, rng); // shamblers drift too
   return events;
 }

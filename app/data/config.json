@@ -207,6 +207,10 @@
       ]
     }
   },
+  "undead": {
+    "_note": "What every undead shares (Eric 2026-12-18; game/undead-profile.js): healing hurts it, no poison, no bleeding, never flees, never asleep, walks through deep water (no drowning), and with nothing to do it drifts toward the dark (but never runs from light). wadeMoveEvery: its pace in deep water, every other turn like the Troll (Eric: slowed, like wading).",
+    "wadeMoveEvery": 2
+  },
   "undeadRising": {
     "_note": "Eric 2026-12-17: in every Drakmeir dungeon the body of a creature that dies has a chance to rise as undead, rolled once when it falls; it gets up turns later (dark motes over it meanwhile, visuals.json risingMotes). Not burned bodies, not creatures marked neverRises (monsters.json: slimes). A dungeon's own undeadRising overrides these (future level types). The risen: hpMult of the creature's health (the Necromancer's 0.5), hunt only you, never flee, don't bleed, no body, no XP.",
     "chance": 0.05,
@@ -256,7 +260,7 @@
     "nameKey": "drakmeir.playerName",
     "nameMaxLength": 12
   },
-  "version": "0.19.32",
+  "version": "0.19.33",
   "activeDungeon": "black-warren",
   "settings": {
     "_note": "Player options in the ☰ menu. Saved on the device when it can be.",

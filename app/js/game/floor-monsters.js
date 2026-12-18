@@ -1,11 +1,12 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { hypot } from '../core/exact-math.js?v=0.19.32';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.32';
-import { disguiseAsChest } from './treasure.js?v=0.19.32';
-import { PLAYER } from './behaviour.js?v=0.19.32';
-import { placeProps } from './floor-props.js?v=0.19.32';
+import { hypot } from '../core/exact-math.js?v=0.19.33';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.33';
+import { disguiseAsChest } from './treasure.js?v=0.19.33';
+import { PLAYER } from './behaviour.js?v=0.19.33';
+import { placeProps } from './floor-props.js?v=0.19.33';
+import { isUndead, makeUndead } from './undead-profile.js?v=0.19.33';
 
 export function makeMonster(def, id, x, y, habitats) {
   return {
@@ -14,7 +15,7 @@ export function makeMonster(def, id, x, y, habitats) {
     ignoresWebs: !!def.ignoresWebs,
     flies: (def.movement ?? []).includes('fly'), // flyers skip webs and floor traps
     swims: (def.movement ?? []).includes('swim'), // swimmers cross deep water (the Crocodile)
-    wades: (def.movement ?? []).includes('wade'), // big creatures wade through deep water, slowly (wadeMoveEvery)
+    wades: (def.movement ?? []).includes('wade') || isUndead(def), // big creatures (and all undead) wade through deep water, slowly (wadeMoveEvery)
     leavesCorpse: def.death?.body !== false,
     group: def.group ?? null,
     tier: def.tier ?? null,
@@ -22,7 +23,7 @@ export function makeMonster(def, id, x, y, habitats) {
     hp: def.hp, maxHp: def.hp,
     aware: false, lastKnown: null,
     carries: def.carries ?? null,
-    asleep: !!def.asleep,
+    asleep: !!def.asleep && !isUndead(def), // the undead never sleep
     size: def.size ? def.size[0] : 1,
     moveEvery: def.moveEvery ?? 1, // 2 = moves every other turn (Mimic)
   };
@@ -35,9 +36,7 @@ export function risenDef(base, hpMult, nameFormat) {
   d.hp = Math.max(1, Math.round(base.hp * hpMult));
   d.name = nameFormat.replace('{monster}', base.name);
   d.baseName = base.name;
-  d.undead = true; // never bleeds (combat-traits.js isLiving), never flees (no morale)
-  delete d.morale;
-  delete d.courage;
+  makeUndead(d); // undead-profile.js: never bleeds, never flees, healing hurts it
   delete d.group;
   return d;
 }

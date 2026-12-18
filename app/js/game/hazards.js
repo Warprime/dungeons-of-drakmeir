@@ -2,10 +2,10 @@
 // burns stopping regeneration, elements put on a square, torches dropped by monsters burning down,
 // and damage to you (with god mode and the killer's name). Talks to the rest through deps.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.32';
-import { tilesOf, isVisible, removeDead } from './creatures.js?v=0.19.32';
-import { key } from './grid.js?v=0.19.32';
-import { toxicDamageAt } from './gas.js?v=0.19.32';
+import { EventBus } from '../core/event-bus.js?v=0.19.33';
+import { tilesOf, isVisible, removeDead } from './creatures.js?v=0.19.33';
+import { key } from './grid.js?v=0.19.33';
+import { toxicDamageAt } from './gas.js?v=0.19.33';
 
 // deps: { data, env, log, sound, monsterDef, killMonster, getState }
 export function createHazards(deps) {
@@ -60,7 +60,7 @@ export function createHazards(deps) {
       let dmg = 0;
       const tiles = tilesOf(m);
       const fire = Math.max(0, ...tiles.map(([tx, ty]) => env.fireDamageAt(state, tx, ty)));
-      if (fire) { dmg += fire; markBurned(m); }
+      if (fire) { dmg += Math.round(fire * (monsterDef(m).fireTaken ?? 1)); markBurned(m); } // Kindling: fire hurts it more
       if (tiles.some(([tx, ty]) => shocked.has(key(tx, ty)))) dmg += env.lightningDamage;
       dmg += Math.max(0, ...tiles.map(([tx, ty]) => toxicDamageAt(state, data, tx, ty)));
       if (!dmg) continue;

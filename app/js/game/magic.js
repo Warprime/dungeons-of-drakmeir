@@ -1,14 +1,14 @@
 // Wands and staffs (bolts of fire, frost, lightning) and ranged weapons (sling, bow, crossbow).
 // ctx: same as consumables.js plus env.
 
-import { trace } from './projectiles.js?v=0.19.32';
-import { itemName } from './items.js?v=0.19.32';
-import { rollDamage, applyArmor } from './combat.js?v=0.19.32';
-import { getCell, key } from './grid.js?v=0.19.32';
+import { trace } from './projectiles.js?v=0.19.33';
+import { itemName } from './items.js?v=0.19.33';
+import { rollDamage, applyArmor } from './combat.js?v=0.19.33';
+import { getCell, key } from './grid.js?v=0.19.33';
 
-import { monsterAt, distanceTo } from './creatures.js?v=0.19.32';
-import { DIRS_8 } from './grid.js?v=0.19.32';
-import { canEnter } from './movement.js?v=0.19.32';
+import { monsterAt, distanceTo } from './creatures.js?v=0.19.33';
+import { DIRS_8 } from './grid.js?v=0.19.33';
+import { canEnter } from './movement.js?v=0.19.33';
 
 // Cosmetic: where a sling stone skips to after it hits (deterministic, no RNG use).
 function bounceTile(state, [x, y]) {
@@ -54,12 +54,13 @@ export function zap(ctx, uid, x, y) {
 
   if (target && target.hp > 0 && !shocked) {
     const mdef = ctx.monsterDef(target);
-    target.hp -= def.damage; // magic ignores armor
+    const dealt = def.element === 'fire' ? Math.round(def.damage * (mdef.fireTaken ?? 1)) : def.damage; // Kindling undead
+    target.hp -= dealt; // magic ignores armor
     target.aware = true;
     if (def.element === 'fire') ctx.markBurned(target);
     if (target.hp <= 0) ctx.killMonster(target, text.log.playerKills);
     else {
-      log(text.log.boltHits, { monster: mdef.name, damage: def.damage });
+      log(text.log.boltHits, { monster: mdef.name, damage: dealt });
       if (def.holdTurns) { target.held = def.holdTurns; log(text.log.frozenInPlace, { monster: mdef.name }); }
     }
   }

@@ -3,12 +3,12 @@
 // Uses its own forked RNG stream, so adding homes never changes the cave layout for a seed.
 // Each home's members share a side (behaviour.js): they defend each other, and flee home (monster-ai.js).
 
-import { atan2 } from '../core/exact-math.js?v=0.19.32';
-import { getCell, setCell, key, chebyshev, floodDistances, DIRS_8 } from './grid.js?v=0.19.32';
-import { makeMonster } from './floor-monsters.js?v=0.19.32';
-import { makeChest, addExtras } from './floor-chests.js?v=0.19.32';
-import { goldLook } from './treasure.js?v=0.19.32';
-import { placeProps } from './floor-props.js?v=0.19.32';
+import { atan2 } from '../core/exact-math.js?v=0.19.33';
+import { getCell, setCell, key, chebyshev, floodDistances, DIRS_8 } from './grid.js?v=0.19.33';
+import { makeMonster } from './floor-monsters.js?v=0.19.33';
+import { makeChest, addExtras } from './floor-chests.js?v=0.19.33';
+import { goldLook } from './treasure.js?v=0.19.33';
+import { placeProps } from './floor-props.js?v=0.19.33';
 
 const isNook = (grid, x, y) => DIRS_8.filter(([dx, dy]) => getCell(grid, x + dx, y + dy) === 'wall').length >= 4;
 
@@ -146,7 +146,7 @@ export function placeHomes(data, rng, grid, plan, free, start) {
         take(x, y);
         const m = makeMonster(def, `home${i}-${n++}`, x, y, data.config.monsterHabitats.default);
         Object.assign(m, { home, side });
-        if (member.asleep) m.asleep = true;
+        if (member.asleep && !m.def?.undead) m.asleep = true;
         out.monsters.push(m);
       }
     }

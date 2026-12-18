@@ -3,8 +3,9 @@
 // so every log line, attack and behaviour check picks up the boosted stats and the new name.
 // All rolls use the seeded promotion stream: same seed, same champions, same boss name.
 
-import { generateName, titleFor } from './names.js?v=0.19.32';
-import { format, markProper } from '../util/format.js?v=0.19.32';
+import { generateName, titleFor } from './names.js?v=0.19.33';
+import { format, markProper } from '../util/format.js?v=0.19.33';
+import { isUndead } from './undead-profile.js?v=0.19.33';
 
 const scale = (n, mult) => Math.max(1, Math.round(n * mult));
 
@@ -17,6 +18,7 @@ function packOf(ctx, def) {
 
 function traitFits(ctx, def, trait, tierId) {
   if (trait.factions && !trait.factions.includes(def.faction)) return false;
+  if (trait.materials && !trait.materials.includes(def.material)) return false;
   if ((trait.notMonsters ?? []).includes(def.id)) return false;
   if (trait.tiers && !trait.tiers.includes(tierId)) return false;
   if ((trait.requires ?? []).some((f) => def[f] == null)) return false;
@@ -37,8 +39,31 @@ function rollTraits(ctx, rng, def, tier, tierId) {
   const pool = Object.entries(ctx.promotions.traits)
     .filter(([id, t]) => !id.startsWith('_') && !t.roleOnly && !(tier.excludeTraits ?? []).includes(id) && traitFits(ctx, def, t, tierId));
   const chosen = [];
-  while (chosen.length < count && pool.length) chosen.push(pickVariant(rng, pool.splice(Math.floor(rng.next() * pool.length), 1)[0]));
+  while (chosen.length < count && pool.length) {
+    const pick = pickVariant(rng, pool.splice(Math.floor(rng.next() * pool.length), 1)[0]);
+    chosen.push(pick);
+    // Traits that clash (conflictsWith: Regenerating and Draining) leave the pool once one is in.
+    for (let i = pool.length - 1; i >= 0; i--) if (clashes(pool[i], [pick])) pool.splice(i, 1);
+  }
+  return addPowers(ctx, rng, def, tierId, chosen);
+}
+
+// A trait with powers (Undead) brings one of them, picked at random among those that fit and
+// don't clash with a trait it already has (Regenerating and Draining; Shambling and Swift).
+function addPowers(ctx, rng, def, tierId, chosen) {
+  for (const [, t] of [...chosen]) {
+    if (!t.powers) continue;
+    const have = new Set(chosen.map(([id]) => id));
+    const fits = t.powers.map((id) => [id, ctx.promotions.traits[id]])
+      .filter(([id, p]) => p && !have.has(id) && !clashes([id, p], chosen) && traitFits(ctx, def, { ...p, tiers: null }, tierId));
+    if (fits.length) chosen.push(pickVariant(rng, fits[Math.floor(rng.next() * fits.length)]));
+  }
   return chosen;
+}
+
+// Does trait [id, t] clash with any of these (either side's conflictsWith)?
+function clashes([id, t], chosen) {
+  return chosen.some(([cid, c]) => (t.conflictsWith ?? []).includes(cid) || (c.conflictsWith ?? []).includes(id));
 }
 
 // Builds the promoted copy of the monster's data.
@@ -80,7 +105,7 @@ export function promote(ctx, m, base, tierId, rng, fixedTrait = null, floor = 1)
   if (!tierData) return;
   const tier = bonus ? { ...tierData, hpMult: (tierData.hpMult ?? 1) + bonus, damageMult: (tierData.damageMult ?? 1) + bonus } : tierData;
   const fixed = fixedTrait && ctx.promotions.traits[fixedTrait];
-  const traits = fixed ? [pickVariant(rng, [fixedTrait, fixed])] : rollTraits(ctx, rng, base, tier, tierId);
+  const traits = fixed ? addPowers(ctx, rng, base, tierId, [pickVariant(rng, [fixedTrait, fixed])]) : rollTraits(ctx, rng, base, tier, tierId);
   const d = derive(ctx, base, tier, traits);
   const personal = tier.named ? generateName(rng, ctx.names, base) : null;
   const title = tier.titled ? titleFor(ctx.names, base) : null;
@@ -93,7 +118,8 @@ export function promote(ctx, m, base, tierId, rng, fixedTrait = null, floor = 1)
     def: d, hp: d.hp, maxHp: d.hp, tier: tier.look ?? m.tier ?? null, group: d.group ?? null,
     promo: { tier: tierId, label: tier.label, name: personal, title, traits: traits.map(([id, t]) => (t.variant ? `${id}:${t.variant}` : id)) },
   });
-  if (d.moveEvery !== undefined) m.moveEvery = d.moveEvery; // Spider Mimic: no longer slow
+  if (d.moveEvery !== undefined) m.moveEvery = d.moveEvery; // Spider Mimic: no longer slow; Shambling: slow
+  if (isUndead(d)) { m.asleep = false; m.wades = true; } // the undead never sleep and walk through deep water
 }
 
 // Promotes this floor's boss and rolls champions and uniques (dungeon file 'promotions').

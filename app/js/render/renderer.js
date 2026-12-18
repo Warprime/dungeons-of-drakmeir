@@ -1,22 +1,22 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.32';
-import { getSettings } from '../core/settings.js?v=0.19.32';
-import { getCell, key } from '../game/grid.js?v=0.19.32';
-import { createSprites } from './sprites.js?v=0.19.32';
-import { createWalls } from './walls.js?v=0.19.32';
-import { createWater } from './water.js?v=0.19.32';
-import { createMass } from './mass.js?v=0.19.32';
-import { createHeard } from './heard.js?v=0.19.32';
-import { createFxAnims } from './fx-anims.js?v=0.19.32';
-import { createFxFire } from './fx-fire.js?v=0.19.32';
-import { createFxMissiles } from './fx-missiles.js?v=0.19.32';
-import { createFxTraps } from './fx-traps.js?v=0.19.32';
-import { createFxAuras } from './fx-auras.js?v=0.19.32';
-import { createFxSquares } from './fx-squares.js?v=0.19.32';
-import { createLevelUpFx } from './fx-levelup.js?v=0.19.32';
-import { createMapLayer } from './map-layer.js?v=0.19.32';
+import { EventBus } from '../core/event-bus.js?v=0.19.33';
+import { getSettings } from '../core/settings.js?v=0.19.33';
+import { getCell, key } from '../game/grid.js?v=0.19.33';
+import { createSprites } from './sprites.js?v=0.19.33';
+import { createWalls } from './walls.js?v=0.19.33';
+import { createWater } from './water.js?v=0.19.33';
+import { createMass } from './mass.js?v=0.19.33';
+import { createHeard } from './heard.js?v=0.19.33';
+import { createFxAnims } from './fx-anims.js?v=0.19.33';
+import { createFxFire } from './fx-fire.js?v=0.19.33';
+import { createFxMissiles } from './fx-missiles.js?v=0.19.33';
+import { createFxTraps } from './fx-traps.js?v=0.19.33';
+import { createFxAuras } from './fx-auras.js?v=0.19.33';
+import { createFxSquares } from './fx-squares.js?v=0.19.33';
+import { createLevelUpFx } from './fx-levelup.js?v=0.19.33';
+import { createMapLayer } from './map-layer.js?v=0.19.33';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -699,8 +699,9 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
         drawAwareness(m, dx, dy);
         continue;
       }
-      // The risen are grey (a sprite too, unless it has a risen look of its own: goblin.risen).
-      const look = m.risen ? { ...visuals.actors[m.type], color: visuals.risenColor, greyed: !spriteId.endsWith('.risen') } : visuals.actors[m.type];
+      // The risen and the Undead are grey (a sprite too, unless it has a look of its own: goblin.risen, goblin.undead).
+      const grey = m.risen || m.def?.undead;
+      const look = grey ? { ...visuals.actors[m.type], color: visuals.risenColor, greyed: !/\.(risen|undead)$/.test(spriteId) } : visuals.actors[m.type];
       drawLit(look, m.x, m.y, undefined, dx, dy, spriteId, visuals.actorTiers?.[m.tier], 1, flipFor(spriteId, m.faceX));
       if (m.held > 0 && isVisibleTile(m.x, m.y) && !fxTraps.covering(m.id)) drawHeld(m.heldBy, dx, dy);
       drawAwareness(m, dx, dy);
