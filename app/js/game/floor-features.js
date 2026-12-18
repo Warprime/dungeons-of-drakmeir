@@ -1,9 +1,9 @@
 // Places environmental features on a generated cave: water pools (graded by depth),
 // oil slicks, web patches, goblin barricades and broken wood. Settings: dungeon.features.
 
-import { hypot } from '../core/exact-math.js?v=0.19.42';
-import { getCell, setCell, key, DIRS_8, floodDistances } from './grid.js?v=0.19.42';
-import { placeProps } from './floor-props.js?v=0.19.42';
+import { hypot } from '../core/exact-math.js?v=0.19.43';
+import { getCell, setCell, key, DIRS_8, floodDistances } from './grid.js?v=0.19.43';
+import { placeProps } from './floor-props.js?v=0.19.43';
 
 const isFloor = (grid, x, y) => getCell(grid, x, y) === 'floor';
 
@@ -149,6 +149,66 @@ export function placeStairsLight(grid, rng, settings, start, stairs, terrain) {
   const [nx, ny] = niches[rng.int(0, niches.length - 1)];
   setCell(grid, nx, ny, settings.terrain);
   return [nx, ny];
+}
+
+// The way to the exit never depends on a diagonal squeeze (Eric 2026-12-18: stairs beyond a diagonal gap
+// were very hard to find). Diagonal gaps elsewhere stay. Run once everything that blocks the way is placed:
+// while the goal can't be reached by straight steps, walk the shortest way there (diagonals allowed) and
+// open each squeeze on it, picking one of the two squares beside it: rock first (not the map's edge or
+// the boss lair's walls), then a blocking prop (the stairs brazier last), then deep water (made wadeable).
+// keep(x, y): squares never to open. No dice: the same floor always gets the same fix.
+export function openWayToExit(grid, terrain, start, goal, keep) {
+  const walk = (x, y) => { const c = getCell(grid, x, y); return c !== null && !terrain[c]?.blocksMove; };
+  const straight = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  const reaches = () => {
+    const seen = new Set([key(start[0], start[1])]);
+    const queue = [start];
+    while (queue.length) {
+      const [x, y] = queue.shift();
+      if (x === goal[0] && y === goal[1]) return true;
+      for (const [dx, dy] of straight) {
+        const nx = x + dx; const ny = y + dy;
+        if (!seen.has(key(nx, ny)) && walk(nx, ny)) { seen.add(key(nx, ny)); queue.push([nx, ny]); }
+      }
+    }
+    return false;
+  };
+  const edge = (x, y) => x <= 0 || y <= 0 || x >= grid.width - 1 || y >= grid.height - 1;
+  const rank = (x, y) => {
+    const c = getCell(grid, x, y);
+    if (c === null || edge(x, y) || keep(x, y)) return null;
+    if (c === 'wall' || c === 'pillar') return 0;
+    if (c === 'water-deep') return 3;
+    if (!terrain[c]?.blocksMove || c === 'stairs-up' || c === 'lair-seal' || c === 'waterfall' || c === 'sinkhole') return null;
+    return c === 'brazier' ? 2 : 1;
+  };
+  const opened = (x, y) => (getCell(grid, x, y) === 'water-deep' ? 'water-chest' : 'floor');
+  for (let round = 0; round < 40 && !reaches(); round++) {
+    // The shortest way with diagonal steps (BFS, fixed direction order).
+    const from = new Map([[key(start[0], start[1]), null]]);
+    const queue = [start];
+    while (queue.length && !from.has(key(goal[0], goal[1]))) {
+      const [x, y] = queue.shift();
+      for (const [dx, dy] of DIRS_8) {
+        const nx = x + dx; const ny = y + dy;
+        if (!from.has(key(nx, ny)) && walk(nx, ny)) { from.set(key(nx, ny), [x, y]); queue.push([nx, ny]); }
+      }
+    }
+    if (!from.has(key(goal[0], goal[1]))) return; // not reachable at all: other safeties deal with that
+    let changed = false;
+    for (let at = goal, prev = from.get(key(goal[0], goal[1])); prev; at = prev, prev = from.get(key(prev[0], prev[1]))) {
+      const dx = at[0] - prev[0]; const dy = at[1] - prev[1];
+      if (!dx || !dy) continue;
+      const a = [prev[0] + dx, prev[1]]; const b = [prev[0], prev[1] + dy];
+      if (walk(a[0], a[1]) || walk(b[0], b[1])) continue; // a straight way round already
+      const ra = rank(a[0], a[1]); const rb = rank(b[0], b[1]);
+      const pick = ra === null ? (rb === null ? null : b) : rb === null || ra <= rb ? a : b;
+      if (!pick) continue;
+      setCell(grid, pick[0], pick[1], opened(pick[0], pick[1]));
+      changed = true;
+    }
+    if (!changed) return;
+  }
 }
 
 export function placeFeatures(grid, rng, features, start, stairs, terrain) {

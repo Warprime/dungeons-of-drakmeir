@@ -227,7 +227,7 @@
   },
   "save": {
     "_note": "Save codes are made on arrival at each new floor. Bump 'version' whenever a change would break old codes (new item ids, changed state); old codes then get a friendly message.",
-    "version": 15,
+    "version": 16,
     "codePrefix": "DRK",
     "storageKey": "drakmeir.save",
     "file": "save.json",
@@ -260,7 +260,7 @@
     "nameKey": "drakmeir.playerName",
     "nameMaxLength": 12
   },
-  "version": "0.19.42",
+  "version": "0.19.43",
   "activeDungeon": "black-warren",
   "settings": {
     "_note": "Player options in the ☰ menu. Saved on the device when it can be.",

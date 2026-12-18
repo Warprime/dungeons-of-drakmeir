@@ -1,22 +1,22 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.19.42';
-import RotRNG from '../../vendor/rot/rng.js?v=0.19.42';
-import { createGrid, setCell, getCell, floodDistances, key, DIRS_8 } from './grid.js?v=0.19.42';
-import { placeFeatures, placeStairsLight, placeArrival, rockBehind } from './floor-features.js?v=0.19.42';
-import { placeLoot } from './loot.js?v=0.19.42';
-import { placeMonsters, buildLair } from './floor-monsters.js?v=0.19.42';
-import { placeTraps } from './floor-traps.js?v=0.19.42';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.19.42';
-import { placeChests, placeBossChest } from './floor-chests.js?v=0.19.42';
-import { buildMine } from './floor-mine.js?v=0.19.42';
-import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.19.42';
-import { styleConfig } from './water-plan.js?v=0.19.42';
-import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.42';
-import { placeCourt } from './floor-court.js?v=0.19.42';
-import { placeBlob } from './blob.js?v=0.19.42';
-import { placeSecrets } from './floor-secrets.js?v=0.19.42';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.19.43';
+import RotRNG from '../../vendor/rot/rng.js?v=0.19.43';
+import { createGrid, setCell, getCell, floodDistances, key, chebyshev, DIRS_8 } from './grid.js?v=0.19.43';
+import { placeFeatures, placeStairsLight, placeArrival, rockBehind, openWayToExit } from './floor-features.js?v=0.19.43';
+import { placeLoot } from './loot.js?v=0.19.43';
+import { placeMonsters, buildLair } from './floor-monsters.js?v=0.19.43';
+import { placeTraps } from './floor-traps.js?v=0.19.43';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.19.43';
+import { placeChests, placeBossChest } from './floor-chests.js?v=0.19.43';
+import { buildMine } from './floor-mine.js?v=0.19.43';
+import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.19.43';
+import { styleConfig } from './water-plan.js?v=0.19.43';
+import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.43';
+import { placeCourt } from './floor-court.js?v=0.19.43';
+import { placeBlob } from './blob.js?v=0.19.43';
+import { placeSecrets } from './floor-secrets.js?v=0.19.43';
 
 const MAX_ATTEMPTS = 20;
 
@@ -216,6 +216,18 @@ export function generateFloor(data, rng) {
       loot.push(...chamber.loot);
       traps.push({ id: 'drain-grate', x: chamber.grate[0], y: chamber.grate[1], known: false, disarm: 0 });
     }
+    // The way to the stairs (or the boss) never needs a diagonal squeeze (Eric 2026-12-18), with
+    // everything that blocks the way placed. Before the secret doors, which only add rooms off the side.
+    // The last floor: the walkable square of the lair nearest the boss (the Crocodile waits in deep water).
+    let goal = stairs;
+    if (lair) {
+      let best = Infinity;
+      for (let y = lair.room.y0; y <= lair.room.y1; y++) for (let x = lair.room.x0; x <= lair.room.x1; x++) {
+        const d = chebyshev(x, y, lair.boss.x, lair.boss.y);
+        if (walkable(x, y) && d < best) { best = d; goal = [x, y]; }
+      }
+    }
+    openWayToExit(grid, data.terrain, start, goal, (x, y) => inLair(x, y) && !(isFinal && x === goal[0] && y === goal[1]));
     // Secret doors and their stashes (dungeons that have them), last and on their own stream.
     const chestAt = new Set(placedChests.chests.map((ch) => key(ch.x, ch.y)));
     const secrets = placeSecrets(data, rng.fork('secrets'), grid, reach, (x, y) => inLair(x, y) || inChamber(x, y) || chestAt.has(key(x, y))
