@@ -1,22 +1,22 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.41';
-import { getSettings } from '../core/settings.js?v=0.19.41';
-import { getCell, key } from '../game/grid.js?v=0.19.41';
-import { createSprites } from './sprites.js?v=0.19.41';
-import { createWalls } from './walls.js?v=0.19.41';
-import { createWater } from './water.js?v=0.19.41';
-import { createMass } from './mass.js?v=0.19.41';
-import { createHeard } from './heard.js?v=0.19.41';
-import { createFxAnims } from './fx-anims.js?v=0.19.41';
-import { createFxFire } from './fx-fire.js?v=0.19.41';
-import { createFxMissiles } from './fx-missiles.js?v=0.19.41';
-import { createFxTraps } from './fx-traps.js?v=0.19.41';
-import { createFxAuras } from './fx-auras.js?v=0.19.41';
-import { createFxSquares } from './fx-squares.js?v=0.19.41';
-import { createLevelUpFx } from './fx-levelup.js?v=0.19.41';
-import { createMapLayer } from './map-layer.js?v=0.19.41';
+import { EventBus } from '../core/event-bus.js?v=0.19.42';
+import { getSettings } from '../core/settings.js?v=0.19.42';
+import { getCell, key } from '../game/grid.js?v=0.19.42';
+import { createSprites } from './sprites.js?v=0.19.42';
+import { createWalls } from './walls.js?v=0.19.42';
+import { createWater } from './water.js?v=0.19.42';
+import { createMass } from './mass.js?v=0.19.42';
+import { createHeard } from './heard.js?v=0.19.42';
+import { createFxAnims } from './fx-anims.js?v=0.19.42';
+import { createFxFire } from './fx-fire.js?v=0.19.42';
+import { createFxMissiles } from './fx-missiles.js?v=0.19.42';
+import { createFxTraps } from './fx-traps.js?v=0.19.42';
+import { createFxAuras } from './fx-auras.js?v=0.19.42';
+import { createFxSquares } from './fx-squares.js?v=0.19.42';
+import { createLevelUpFx } from './fx-levelup.js?v=0.19.42';
+import { createMapLayer } from './map-layer.js?v=0.19.42';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -479,14 +479,18 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       const halfW = Math.max(tile * 0.35, size * 0.3);
       lastBox = { left: midX - halfW, right: midX + halfW, top: lastHead.y, bottom: feetY };
       const hl = outlineNext;
-      if (hl) sprites.drawOutline(ctx, spr, midX - size * (ref.mid ?? 0.5), feetY - size * (ref.feet ?? 1), size, size, hl.color, hl.width, dpr);
+      if (hl) { // the target outline, or the faint edge every monster has (fading with its light)
+        ctx.globalAlpha = (hl.alpha ?? 1) * (hl === visuals.targetHighlight ? 1 : Math.min(1, lit));
+        sprites.drawOutline(ctx, spr, midX - size * (ref.mid ?? 0.5), feetY - size * (ref.feet ?? 1), size, size, hl.color, hl.width, dpr);
+        ctx.globalAlpha = 1;
+      }
       sprites.drawShaded(ctx, spr, midX - size * (ref.mid ?? 0.5), feetY - size * (ref.feet ?? 1), size, size,
         darkSeen ? darkSightAt(x, y) + 0.2 : lit, wash, washAmount, dpr, blend);
       if (flip) ctx.restore();
       return;
     }
     const color = cell ? mixColor(look.color, cell.rgb, visuals.light.actorTintStrength) : look.color;
-    if (outlineNext) { // ASCII: a box round its square
+    if (outlineNext === visuals.targetHighlight) { // ASCII: a box round its square (only the target)
       ctx.strokeStyle = outlineNext.color; ctx.lineWidth = outlineNext.width;
       ctx.strokeRect(camera.originX + dx * tile + 1, camera.originY + dy * tile + 1, tile * span - 2, tile * span - 2);
     }
@@ -514,11 +518,17 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   // brightening with the light. Returns false without a picture (draw the glyph instead).
   // Only the picture's own pixels are darkened (a scratch canvas), not the floor around it: a plain
   // black square over the tile showed as a dark box round the gold.
-  function drawFlat(spr, x, y, visible) {
+  // outline: a faint edge round it (visuals.spriteOutline.items), fading as the square darkens.
+  function drawFlat(spr, x, y, visible, outline = null) {
     if (!spr) return false;
     const px = camera.originX + x * tile;
     const py = camera.originY + y * tile;
     const light = visible ? Math.max(brightness(x, y), darkSightAt(x, y)) : 0;
+    if (outline) {
+      ctx.globalAlpha = (outline.alpha ?? 1) * (1 - sprites.memoryDarkness * (1 - light));
+      sprites.drawOutline(ctx, spr, px, py, tile, tile, outline.color, outline.width, dpr);
+      ctx.globalAlpha = 1;
+    }
     sprites.drawShaded(ctx, spr, px, py, tile, tile, 1 - sprites.memoryDarkness * (1 - light), null, 0, dpr);
     return true;
   }
@@ -559,7 +569,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       let look = g.gold ? visuals.items.gold : g.ammo ? visuals.items.ammo : visuals.items[itemKind(g.item)] ?? visuals.items.weapon;
       // Magical items (wands, staffs, rings, amulets, enchanted gear) are blue on the floor.
       if (g.item && isMagic(g.item)) look = { ...look, color: visuals.items.magicColor };
-      if ((state.visible.has(k) || state.memory.has(k)) && drawFlat(itemSprite(g), g.x, g.y, state.visible.has(k))) continue;
+      if ((state.visible.has(k) || state.memory.has(k)) && drawFlat(itemSprite(g), g.x, g.y, state.visible.has(k), g.gold ? null : visuals.spriteOutline?.items)) continue;
       if (state.visible.has(k)) drawLit(look, g.x, g.y);
       else if (state.memory.has(k)) drawGlyph(look.glyph, look.color, camera.originX + g.x * tile, camera.originY + g.y * tile, visuals.items.memoryAlpha);
     }
@@ -714,7 +724,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
         for (let oy = 0; oy < size; oy++) for (let ox = 0; ox < size; ox++) {
           if (brightness(m.x + ox, m.y + oy) > brightness(lx, ly)) { lx = m.x + ox; ly = m.y + oy; }
         }
-        outlineNext = highlighted(m) ? visuals.targetHighlight : null;
+        outlineNext = highlighted(m) ? visuals.targetHighlight : visuals.spriteOutline?.monsters ?? null;
         drawLit(visuals.actors[m.type], lx, ly, undefined, dx, dy, spriteId, visuals.actorTiers?.[m.tier], size, flipFor(spriteId, m.faceX));
         outlineNext = null;
         if (lastBox) camera.picks.push({ id: m.id, ...lastBox });
@@ -724,7 +734,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       // The risen and the Undead are grey (a sprite too, unless it has a look of its own: goblin.risen, goblin.undead).
       const grey = m.risen || m.def?.undead;
       const look = grey ? { ...visuals.actors[m.type], color: visuals.risenColor, greyed: !/\.(risen|undead)$/.test(spriteId) } : visuals.actors[m.type];
-      outlineNext = highlighted(m) ? visuals.targetHighlight : null;
+      outlineNext = highlighted(m) ? visuals.targetHighlight : visuals.spriteOutline?.monsters ?? null;
       drawLit(look, m.x, m.y, undefined, dx, dy, spriteId, visuals.actorTiers?.[m.tier], 1, flipFor(spriteId, m.faceX));
       outlineNext = null;
       if (lastBox) camera.picks.push({ id: m.id, ...lastBox });

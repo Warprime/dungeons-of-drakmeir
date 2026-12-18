@@ -464,8 +464,13 @@
   "targetHighlight": {
     "_note": "Eric 2026-12-18 (players clicked a bat's picture and hit the square above it): a click or tap on any part of a creature's picture picks that creature; the creature under the mouse gets this outline (Diablo-style), and a tapped one flashes it for flashMs. width in css pixels. Claude's look.",
     "color": "#ff4030",
-    "width": 2,
+    "width": 1,
     "flashMs": 450
+  },
+  "spriteOutline": {
+    "_note": "Eric 2026-12-18: some monsters and items were hard to see on the floor. A faint light edge round every monster's and every floor item's picture (Sprites mode; not gold, dungeon objects or the hero), fading with the light on its square. The target outline (targetHighlight) replaces it on the creature under the mouse. Claude's colours.",
+    "monsters": { "color": "#f0e2c0", "alpha": 0.45, "width": 1 },
+    "items": { "color": "#f0d890", "alpha": 0.55, "width": 1 }
   },
   "targeting": {
     "valid": "rgba(255,140,48,0.35)",

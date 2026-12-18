@@ -2548,6 +2548,7 @@
       "stairs-down",
       "stairs-up",
       "exit",
+      "entrance",
       "mine-shaft",
       "scorched-floor",
       "oil"

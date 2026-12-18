@@ -460,6 +460,16 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
 
 /* Floor map (ui/map-screen.js): the whole floor over the game */
 .map-button { font-size: 12px; padding: 0 8px; }
+/* Phones: the Map button floats over the game just below ☰, so the top bar keeps its room for the stats (Eric). */
+@media (max-width: 759px) {
+  .map-button { position: absolute; top: calc(100% + 6px); right: 4px; z-index: 4; }
+}
+/* PC: ☰ and Map at the left, before the stats, where the eye starts (Eric: nobody looks at the empty right side). */
+@media (min-width: 760px) {
+  .hud .menu-button { order: -2; }
+  .hud .map-button { order: -1; margin-left: 6px; margin-right: 18px; }
+  .hud { padding-left: 6px; }
+}
 .floor-map {
   position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column;
   background: rgba(11, 10, 15, 0.97);
