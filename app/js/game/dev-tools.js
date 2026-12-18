@@ -3,20 +3,20 @@
 // calls these, so players never see them. They change the run freely (a run touched by them
 // can't be replayed from its commands).
 
-import { hypot } from '../core/exact-math.js?v=0.19.35';
-import { EventBus } from '../core/event-bus.js?v=0.19.35';
-import { createRng, hashString } from '../core/rng.js?v=0.19.35';
-import { getCell, key } from './grid.js?v=0.19.35';
-import { makeMonster } from './floor-monsters.js?v=0.19.35';
-import { promote } from './promotion.js?v=0.19.35';
-import { pickBoss } from './boss-plan.js?v=0.19.35';
-import { newItem } from './items.js?v=0.19.35';
-import { slotsFor } from './equipment.js?v=0.19.35';
-import { equipItem } from './player-actions.js?v=0.19.35';
-import { xpToReach, maxHpFor } from './progression.js?v=0.19.35';
-import { knowsTraps } from './traps.js?v=0.19.35';
-import { monsterAt } from './creatures.js?v=0.19.35';
-import { disguiseAsChest } from './treasure.js?v=0.19.35';
+import { hypot } from '../core/exact-math.js?v=0.19.36';
+import { EventBus } from '../core/event-bus.js?v=0.19.36';
+import { createRng, hashString } from '../core/rng.js?v=0.19.36';
+import { getCell, key } from './grid.js?v=0.19.36';
+import { makeMonster } from './floor-monsters.js?v=0.19.36';
+import { promote } from './promotion.js?v=0.19.36';
+import { pickBoss } from './boss-plan.js?v=0.19.36';
+import { newItem } from './items.js?v=0.19.36';
+import { slotsFor } from './equipment.js?v=0.19.36';
+import { equipItem } from './player-actions.js?v=0.19.36';
+import { xpToReach, maxHpFor } from './progression.js?v=0.19.36';
+import { knowsTraps } from './traps.js?v=0.19.36';
+import { monsterAt } from './creatures.js?v=0.19.36';
+import { disguiseAsChest } from './treasure.js?v=0.19.36';
 
 // g: { data, baseDungeon, catalog, factory, eqConfig, promoCtx, getState, enterFloor, refreshStats,
 //      updateVisibility, monsterDef, fillQuiver, ctx }

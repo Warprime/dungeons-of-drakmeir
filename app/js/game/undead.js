@@ -7,22 +7,24 @@
 // with no master: reduced health, hunt only you, never flee, don't bleed, leave no body, give no XP.
 // Rolls: the floor's own stream (state.undeadRng).
 
-import { key } from './grid.js?v=0.19.35';
-import { monsterAt } from './creatures.js?v=0.19.35';
-import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.35';
-import { PLAYER } from './behaviour.js?v=0.19.35';
+import { key } from './grid.js?v=0.19.36';
+import { monsterAt } from './creatures.js?v=0.19.36';
+import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.36';
+import { PLAYER } from './behaviour.js?v=0.19.36';
 
-// New bodies get their one roll: those that will rise get riseAt (the turn they get up).
+// New bodies get their one roll: those that will rise get riseAt (the turn they get up), counted from the
+// turn the body fell (fellTurn): a body you kill falls after this turn's roll, and would otherwise rise a turn late.
 export function rollNewBodies(state, data) {
   const s = state.undeadRising;
   for (const b of state.corpses ?? []) {
     if (b.riseChecked) continue;
     b.riseChecked = true;
-    if (b.again && !b.burned) { b.riseAt = state.run.turn + b.again.def.risesAgain.turns; continue; } // Rises Again: always
+    const fell = b.fellTurn ?? state.run.turn;
+    if (b.again && !b.burned) { b.riseAt = fell + b.again.def.risesAgain.turns; continue; } // Rises Again: always
     if (!s?.chance || b.burned || (s.neverTiers ?? []).includes(b.tier) || (b.size ?? 1) > 1) continue;
     const def = data.monsters.find((d) => d.id === b.type);
     if (!def || def.neverRises) continue;
-    if (state.undeadRng.next() < s.chance) b.riseAt = state.run.turn + s.turns;
+    if (state.undeadRng.next() < s.chance) b.riseAt = fell + s.turns;
   }
 }
 
