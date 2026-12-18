@@ -366,7 +366,7 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
   --etch-lit: rgba(232, 176, 92, 0.8); --etch-dim: rgba(150, 108, 48, 0.32);
   --glow-lit: rgba(255, 200, 110, 0.95); --glow-dim: rgba(230, 150, 60, 0.6);
 }
-:is(.menu-button, .actions button, .death button, .pack-header button, .floor-map-header button, .pack-actions button, .pack-backpack button,
+:is(.menu-button, .actions button, .death button, .stairs-float, .pack-header button, .floor-map-header button, .pack-actions button, .pack-backpack button,
     .run-choice, .mode-choice, .continue-run, .code-box button, .menu-panel button, button.quick-row, .levelup .perk, .lore button) {
   position: relative;
   background: linear-gradient(160deg, var(--plate-hi), var(--plate-mid) 45%, var(--plate-lo));
@@ -375,7 +375,7 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
   box-shadow: inset 1px 1px 0 var(--plate-edge), inset -1px -2px 0 rgba(0, 0, 0, 0.55), 0 2px 0 #000, 1px 3px 6px rgba(0, 0, 0, 0.65);
   cursor: pointer;
 }
-:is(.menu-button, .actions button, .death button, .pack-header button, .floor-map-header button, .pack-actions button, .pack-backpack button,
+:is(.menu-button, .actions button, .death button, .stairs-float, .pack-header button, .floor-map-header button, .pack-actions button, .pack-backpack button,
     .run-choice, .mode-choice, .continue-run, .code-box button, .menu-panel button, button.quick-row, .levelup .perk, .lore button)::before {
   content: ""; position: absolute; inset: 3px; border-radius: 1px; pointer-events: none;
   border: 1px solid; border-color: var(--etch-lit) var(--etch-dim) var(--etch-dim) var(--etch-lit);
@@ -384,23 +384,23 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
 /* Small buttons: the line sits closer to the edge. */
 :is(.menu-button, .pack-backpack button, .quick-use, .death .report-button)::before { inset: 2px; }
 /* Lit: the chosen one, or the one to press next. */
-:is(.mode-choice.selected, .continue-run, .actions button.stairs, .levelup .perk) {
+:is(.mode-choice.selected, .continue-run, .actions button.stairs, .stairs-float, .levelup .perk) {
   color: var(--torch); --etch-lit: var(--glow-lit); --etch-dim: var(--glow-dim);
   box-shadow: inset 1px 1px 0 rgba(255, 220, 160, 0.25), inset -1px -2px 0 rgba(0, 0, 0, 0.55), 0 2px 0 #000, 0 0 12px rgba(240, 160, 64, 0.4);
 }
 .levelup .perk { color: var(--ink); }
 .levelup .perk .perk-name { color: #ffd75a; }
 @media (hover: hover) and (pointer: fine) {
-  :is(.menu-button, .actions button, .death button, .pack-header button, .floor-map-header button, .pack-actions button, .pack-backpack button,
+  :is(.menu-button, .actions button, .death button, .stairs-float, .pack-header button, .floor-map-header button, .pack-actions button, .pack-backpack button,
     .run-choice, .mode-choice, .continue-run, .code-box button, .menu-panel button, button.quick-row, .levelup .perk, .lore button):hover:not(:disabled) { --plate-hi: #3d3746; --etch-lit: var(--glow-lit); }
 }
-:is(.menu-button, .actions button, .death button, .pack-header button, .floor-map-header button, .pack-actions button, .pack-backpack button,
+:is(.menu-button, .actions button, .death button, .stairs-float, .pack-header button, .floor-map-header button, .pack-actions button, .pack-backpack button,
     .run-choice, .mode-choice, .continue-run, .code-box button, .menu-panel button, button.quick-row, .levelup .perk, .lore button):active:not(:disabled) {
   background: linear-gradient(160deg, var(--plate-lo), #1d1a22);
   box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.8);
   transform: translate(1px, 2px);
 }
-:is(.menu-button, .actions button, .death button, .pack-header button, .floor-map-header button, .pack-actions button, .pack-backpack button,
+:is(.menu-button, .actions button, .death button, .stairs-float, .pack-header button, .floor-map-header button, .pack-actions button, .pack-backpack button,
     .run-choice, .mode-choice, .continue-run, .code-box button, .menu-panel button, button.quick-row, .levelup .perk, .lore button):active:not(:disabled)::before { border-color: var(--etch-dim) var(--etch-lit) var(--etch-lit) var(--etch-dim); }
 
 /* Leaderboard on the end screen (js/ui/leaderboard-panel.js) */
@@ -462,7 +462,7 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
 .map-button { font-size: 12px; padding: 0 8px; }
 /* Phones: the Map button floats over the game just below ☰, so the top bar keeps its room for the stats (Eric). */
 @media (max-width: 759px) {
-  .map-button { position: absolute; top: calc(100% + 6px); right: 4px; z-index: 4; }
+  .hud .map-button { position: absolute; top: calc(100% + 6px); right: 4px; z-index: 4; } /* .hud: beats the etched-button rule's position */
 }
 /* PC: ☰ and Map at the left, before the stats, where the eye starts (Eric: nobody looks at the empty right side). */
 @media (min-width: 760px) {
@@ -489,3 +489,13 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
 .floor-map-key { display: inline-flex; align-items: center; gap: 5px; }
 .floor-map-key[hidden] { display: none; }
 .floor-map-swatch { width: 10px; height: 10px; display: inline-block; }
+
+/* Standing on the stairs: Descend over the play area, centred just above the action bar (.map-wrap: beats the etched-button rule's position) */
+.map-wrap .stairs-float {
+  position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 3;
+  min-width: 160px; min-height: 44px; padding: 0 22px; font: inherit; font-size: 15px;
+}
+.map-wrap .stairs-float:active:not(:disabled) { transform: translate(calc(-50% + 1px), 2px); }
+@media (hover: hover) and (pointer: fine) {
+  .stairs-float[data-key]::after { content: attr(data-key); margin-left: 8px; padding: 0 5px; font-size: 11px; border: 1px solid var(--etch-dim); border-radius: 2px; color: #b08848; }
+}

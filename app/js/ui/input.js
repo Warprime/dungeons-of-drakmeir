@@ -5,14 +5,14 @@
 // While the last turn is still playing ('playback:busy', ui/sequencer.js) a command waits and is sent
 // once it has played: you always see what the monsters did. Only the latest one waits.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.43';
-import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.19.43';
-import { findPath } from '../game/pathing.js?v=0.19.43';
-import { canEnter, isDangerous } from '../game/movement.js?v=0.19.43';
-import { isKnownTrap } from '../game/traps.js?v=0.19.43';
-import { canReach } from '../game/combat-traits.js?v=0.19.43';
-import { monsterAt } from '../game/creatures.js?v=0.19.43';
-import { getSettings, setSetting } from '../core/settings.js?v=0.19.43';
+import { EventBus } from '../core/event-bus.js?v=0.19.44';
+import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.19.44';
+import { findPath } from '../game/pathing.js?v=0.19.44';
+import { canEnter, isDangerous } from '../game/movement.js?v=0.19.44';
+import { isKnownTrap } from '../game/traps.js?v=0.19.44';
+import { canReach } from '../game/combat-traits.js?v=0.19.44';
+import { monsterAt } from '../game/creatures.js?v=0.19.44';
+import { getSettings, setSetting } from '../core/settings.js?v=0.19.44';
 
 const KEYS = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
@@ -343,6 +343,10 @@ export function createInput(canvas, visuals) {
     if (event.pointerType === 'mouse' && !press) { // hover on desktop: outline what a click would hit
       const m = state && camera && mode !== 'torch' ? targetFromEvent(event) : null;
       EventBus.emit('target:hover', m?.id ?? null);
+      // No creature: an item on the square under the mouse gets its outline (Eric: items only on hover).
+      const [ix, iy] = !m && state && camera ? tileFromEvent(event) : [null, null];
+      const item = ix !== null && state.memory.has(`${ix},${iy}`) && state.items.some((g) => g.x === ix && g.y === iy && !g.gold);
+      EventBus.emit('item:hover', item ? `${ix},${iy}` : null);
       canvas.style.cursor = m ? 'pointer' : '';
       inspect(event);
     }
@@ -357,7 +361,7 @@ export function createInput(canvas, visuals) {
   });
   // Touch fires pointerleave after every tap, so only the mouse leaving hides the panel.
   canvas.addEventListener('pointerleave', (event) => {
-    if (event.pointerType === 'mouse') { EventBus.emit('inspect:hide'); EventBus.emit('target:hover', null); canvas.style.cursor = ''; }
+    if (event.pointerType === 'mouse') { EventBus.emit('inspect:hide'); EventBus.emit('target:hover', null); EventBus.emit('item:hover', null); canvas.style.cursor = ''; }
   });
 
   function inspect(event) {

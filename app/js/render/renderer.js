@@ -1,22 +1,22 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.43';
-import { getSettings } from '../core/settings.js?v=0.19.43';
-import { getCell, key } from '../game/grid.js?v=0.19.43';
-import { createSprites } from './sprites.js?v=0.19.43';
-import { createWalls } from './walls.js?v=0.19.43';
-import { createWater } from './water.js?v=0.19.43';
-import { createMass } from './mass.js?v=0.19.43';
-import { createHeard } from './heard.js?v=0.19.43';
-import { createFxAnims } from './fx-anims.js?v=0.19.43';
-import { createFxFire } from './fx-fire.js?v=0.19.43';
-import { createFxMissiles } from './fx-missiles.js?v=0.19.43';
-import { createFxTraps } from './fx-traps.js?v=0.19.43';
-import { createFxAuras } from './fx-auras.js?v=0.19.43';
-import { createFxSquares } from './fx-squares.js?v=0.19.43';
-import { createLevelUpFx } from './fx-levelup.js?v=0.19.43';
-import { createMapLayer } from './map-layer.js?v=0.19.43';
+import { EventBus } from '../core/event-bus.js?v=0.19.44';
+import { getSettings } from '../core/settings.js?v=0.19.44';
+import { getCell, key } from '../game/grid.js?v=0.19.44';
+import { createSprites } from './sprites.js?v=0.19.44';
+import { createWalls } from './walls.js?v=0.19.44';
+import { createWater } from './water.js?v=0.19.44';
+import { createMass } from './mass.js?v=0.19.44';
+import { createHeard } from './heard.js?v=0.19.44';
+import { createFxAnims } from './fx-anims.js?v=0.19.44';
+import { createFxFire } from './fx-fire.js?v=0.19.44';
+import { createFxMissiles } from './fx-missiles.js?v=0.19.44';
+import { createFxTraps } from './fx-traps.js?v=0.19.44';
+import { createFxAuras } from './fx-auras.js?v=0.19.44';
+import { createFxSquares } from './fx-squares.js?v=0.19.44';
+import { createLevelUpFx } from './fx-levelup.js?v=0.19.44';
+import { createMapLayer } from './map-layer.js?v=0.19.44';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -427,6 +427,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   // The creature under the mouse (or just tapped) gets an outline (visuals.json targetHighlight).
   let outlineNext = null;
   let hoverId = null;
+  let hoverItem = null; // 'x,y' of the item square under the mouse
   let flash = null; // { id, until }
   const highlighted = (m) => m.id === hoverId || (flash && flash.id === m.id && performance.now() < flash.until);
   function drawLit(look, x, y, minBrightness = visuals.light.actorMinBrightness, dx = x, dy = y, spriteId = null, tier = null, span = 1, flip = false) {
@@ -569,7 +570,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       let look = g.gold ? visuals.items.gold : g.ammo ? visuals.items.ammo : visuals.items[itemKind(g.item)] ?? visuals.items.weapon;
       // Magical items (wands, staffs, rings, amulets, enchanted gear) are blue on the floor.
       if (g.item && isMagic(g.item)) look = { ...look, color: visuals.items.magicColor };
-      if ((state.visible.has(k) || state.memory.has(k)) && drawFlat(itemSprite(g), g.x, g.y, state.visible.has(k), g.gold ? null : visuals.spriteOutline?.items)) continue;
+      if ((state.visible.has(k) || state.memory.has(k)) && drawFlat(itemSprite(g), g.x, g.y, state.visible.has(k), !g.gold && k === hoverItem ? visuals.spriteOutline?.items : null)) continue;
       if (state.visible.has(k)) drawLit(look, g.x, g.y);
       else if (state.memory.has(k)) drawGlyph(look.glyph, look.color, camera.originX + g.x * tile, camera.originY + g.y * tile, visuals.items.memoryAlpha);
     }
@@ -961,6 +962,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   EventBus.on('fx:levelUp', (e) => { levelUpFx.add(e); if (!frame) loop(); });
   // The creature a click would pick (input.js): outlined while the mouse is on it, or briefly after a tap.
   EventBus.on('target:hover', (id) => { if (id === hoverId) return; hoverId = id; draw(); });
+  // The item under the mouse (input.js): its outline (visuals.spriteOutline.items); items have none otherwise.
+  EventBus.on('item:hover', (k) => { if (k === hoverItem) return; hoverItem = k; draw(); });
   EventBus.on('target:flash', (id) => {
     flash = { id, until: performance.now() + visuals.targetHighlight.flashMs };
     draw();

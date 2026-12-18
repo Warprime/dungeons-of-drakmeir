@@ -1,15 +1,15 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.43';
-import { format } from '../util/format.js?v=0.19.43';
-import { copyText } from '../util/copy.js?v=0.19.43';
-import { getCell, key } from '../game/grid.js?v=0.19.43';
-import { itemName } from '../game/items.js?v=0.19.43';
-import { monsterAt } from '../game/creatures.js?v=0.19.43';
-import { gasLevel } from '../game/gas.js?v=0.19.43';
-import { fullName } from '../game/promotion.js?v=0.19.43';
-import { offGuard, sneakPreview } from '../game/stealth.js?v=0.19.43';
-import { chestType } from '../game/treasure.js?v=0.19.43';
+import { EventBus } from '../core/event-bus.js?v=0.19.44';
+import { format } from '../util/format.js?v=0.19.44';
+import { copyText } from '../util/copy.js?v=0.19.44';
+import { getCell, key } from '../game/grid.js?v=0.19.44';
+import { itemName } from '../game/items.js?v=0.19.44';
+import { monsterAt } from '../game/creatures.js?v=0.19.44';
+import { gasLevel } from '../game/gas.js?v=0.19.44';
+import { fullName } from '../game/promotion.js?v=0.19.44';
+import { offGuard, sneakPreview } from '../game/stealth.js?v=0.19.44';
+import { chestType } from '../game/treasure.js?v=0.19.44';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -116,7 +116,12 @@ export function buildGameScreen(root, data) {
   let camera = null;
   EventBus.on('camera:changed', (c) => { camera = c; });
 
-  mapWrap.append(canvas, tooltip, death);
+  // Standing on the stairs: a Descend button over the play area, just above the action bar (Eric
+  // 2026-12-18: it used to replace Throw rock, easy to miss). The > and Enter keys still work.
+  const stairsBtn = el('button', 'stairs-float hidden', text.actions.descend);
+  stairsBtn.dataset.key = '>';
+  stairsBtn.addEventListener('click', () => EventBus.emit('command', { t: 'descend' }));
+  mapWrap.append(canvas, tooltip, stairsBtn, death);
   actions.append(waitBtn, torchBtn, packBtn, descendBtn);
   // Hotkeys (shown on PC only, via CSS): T and I press the buttons; S, R and F are handled in input.js.
   EventBus.on('hotkey', (k) => { if (k === 'torch' && !torchBtn.disabled) torchBtn.click(); if (k === 'pack') packBtn.click(); });
@@ -135,8 +140,7 @@ export function buildGameScreen(root, data) {
   let onStairs = false;
   let canShoot = false;
   descendBtn.addEventListener('click', () => {
-    if (onStairs) EventBus.emit('command', { t: 'descend' });
-    else if (targetingActive) EventBus.emit('torch:start');
+    if (targetingActive) EventBus.emit('torch:start');
     else if (canShoot) EventBus.emit('quick:shoot', { anchor: descendBtn });
     else EventBus.emit('aim:start', { mode: 'rock' });
   });
@@ -208,9 +212,10 @@ export function buildGameScreen(root, data) {
     const cell = getCell(state.grid, state.player.x, state.player.y);
     onStairs = state.terrain[cell].action === 'descend';
     canShoot = !!state.player.stats.ranged;
-    descendBtn.textContent = onStairs ? (state.terrain[cell].win ? text.actions.leave : text.actions.descend) : canShoot ? text.actions.fire : text.actions.rock;
-    descendBtn.dataset.key = onStairs ? '>' : canShoot ? 'F' : 'R';
-    descendBtn.classList.toggle('stairs', onStairs);
+    descendBtn.textContent = canShoot ? text.actions.fire : text.actions.rock;
+    descendBtn.dataset.key = canShoot ? 'F' : 'R';
+    stairsBtn.textContent = state.terrain[cell].win ? text.actions.leave : text.actions.descend;
+    stairsBtn.classList.toggle('hidden', !onStairs || !!state.dead || !!state.won);
     setTorchEnabled();
     if (!state.dead && !state.won) death.classList.add('hidden'); // the end screen stays up once the run is over (won or lost)
   });
