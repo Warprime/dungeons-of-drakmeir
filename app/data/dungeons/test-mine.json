@@ -16,6 +16,7 @@
     "giant-rat",
     "rat-king",
     "bat",
+    "giant-bat",
     "goblin",
     "goblin-torchbearer",
     "goblin-slinger",
@@ -411,6 +412,12 @@
       "id": "bat",
       "weight": 3,
       "minFloor": 1
+    },
+    {
+      "id": "giant-bat",
+      "weight": 1,
+      "minFloor": 2,
+      "_note": "Eric 2026-12-18: from floor 2, a third of the Bat's weight (Claude's numbers, Eric approved)."
     },
     {
       "id": "giant-spider",

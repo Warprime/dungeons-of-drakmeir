@@ -315,6 +315,10 @@
       "glyph": "b",
       "color": "#9a8ab0"
     },
+    "giant-bat": {
+      "glyph": "b",
+      "color": "#b06a5a"
+    },
     "giant-spider": {
       "glyph": "s",
       "color": "#c05050"

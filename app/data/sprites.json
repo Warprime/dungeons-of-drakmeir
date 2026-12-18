@@ -4,7 +4,7 @@
   "memoryDarkness": 0.85,
   "sheets": {
     "actors": {
-      "file": "assets/sprites/actors.png?h=53d31c6e96",
+      "file": "assets/sprites/actors.png?h=4b123cdec0",
       "cell": 96,
       "spacing": 0
     },
@@ -63,57 +63,17 @@
       "mid": 0.609,
       "head": 0.01
     },
-    "bat.boss": {
-      "sheet": "actors",
-      "col": 1,
-      "row": 0,
-      "feet": 0.958,
-      "mid": 0.547,
-      "head": 0.052
-    },
-    "bat.champion": {
-      "sheet": "actors",
-      "col": 2,
-      "row": 0,
-      "feet": 0.927,
-      "mid": 0.589,
-      "head": 0.031
-    },
-    "bat.hulking": {
-      "sheet": "actors",
-      "col": 3,
-      "row": 0,
-      "feet": 0.906,
-      "mid": 0.526,
-      "head": 0.094
-    },
     "bat.risen": {
       "sheet": "actors",
-      "col": 4,
+      "col": 1,
       "row": 0,
       "feet": 0.969,
       "mid": 0.557,
       "head": 0.052
     },
-    "bat.undead": {
-      "sheet": "actors",
-      "col": 5,
-      "row": 0,
-      "feet": 0.958,
-      "mid": 0.568,
-      "head": 0.01
-    },
-    "bat.unique": {
-      "sheet": "actors",
-      "col": 6,
-      "row": 0,
-      "feet": 0.969,
-      "mid": 0.568,
-      "head": 0.031
-    },
     "bear": {
       "sheet": "actors",
-      "col": 7,
+      "col": 2,
       "row": 0,
       "feet": 0.885,
       "mid": 0.536,
@@ -121,19 +81,59 @@
     },
     "blob": {
       "sheet": "actors",
-      "col": 0,
-      "row": 1,
+      "col": 3,
+      "row": 0,
       "feet": 0.99,
       "mid": 0.516,
       "head": 0.104
     },
     "crocodile": {
       "sheet": "actors",
-      "col": 1,
-      "row": 1,
+      "col": 4,
+      "row": 0,
       "feet": 0.812,
       "mid": 0.464,
       "head": 0.281
+    },
+    "giant-bat": {
+      "sheet": "actors",
+      "col": 5,
+      "row": 0,
+      "feet": 0.958,
+      "mid": 0.547,
+      "head": 0.052
+    },
+    "giant-bat.champion": {
+      "sheet": "actors",
+      "col": 6,
+      "row": 0,
+      "feet": 0.927,
+      "mid": 0.589,
+      "head": 0.031
+    },
+    "giant-bat.hulking": {
+      "sheet": "actors",
+      "col": 7,
+      "row": 0,
+      "feet": 0.906,
+      "mid": 0.526,
+      "head": 0.094
+    },
+    "giant-bat.undead": {
+      "sheet": "actors",
+      "col": 0,
+      "row": 1,
+      "feet": 0.958,
+      "mid": 0.568,
+      "head": 0.01
+    },
+    "giant-bat.unique": {
+      "sheet": "actors",
+      "col": 1,
+      "row": 1,
+      "feet": 0.969,
+      "mid": 0.568,
+      "head": 0.031
     },
     "giant-rat": {
       "sheet": "actors",
@@ -2806,28 +2806,8 @@
       "lift": 0.48,
       "facesLeft": 1
     },
-    "bat.boss": {
-      "size": 0.8,
-      "facesLeft": 1
-    },
-    "bat.champion": {
-      "size": 0.8,
-      "facesLeft": 1
-    },
-    "bat.hulking": {
-      "size": 0.7,
-      "facesLeft": 1
-    },
     "bat.risen": {
       "size": 0.65,
-      "facesLeft": 1
-    },
-    "bat.undead": {
-      "facesLeft": 1,
-      "size": 0.75
-    },
-    "bat.unique": {
-      "size": 0.8,
       "facesLeft": 1
     },
     "bear": {
@@ -3089,6 +3069,27 @@
     },
     "wolf.champion": {
       "size": 0.8
+    },
+    "giant-bat": {
+      "size": 0.8,
+      "facesLeft": 1,
+      "lift": 0.48
+    },
+    "giant-bat.champion": {
+      "size": 0.8,
+      "facesLeft": 1
+    },
+    "giant-bat.hulking": {
+      "size": 0.7,
+      "facesLeft": 1
+    },
+    "giant-bat.undead": {
+      "facesLeft": 1,
+      "size": 0.75
+    },
+    "giant-bat.unique": {
+      "size": 0.8,
+      "facesLeft": 1
     }
   },
   "water": {

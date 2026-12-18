@@ -156,6 +156,15 @@
             3,
             5
           ]
+        },
+        {
+          "id": "giant-bat",
+          "count": [
+            0,
+            1
+          ],
+          "minFloor": 2,
+          "_note": "Eric 2026-12-18: from floor 2 a roost may have a Giant Bat among its bats (Claude's numbers, Eric approved)."
         }
       ]
     },

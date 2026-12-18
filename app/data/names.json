@@ -915,6 +915,19 @@
         "fang"
       ]
     }
+,
+    "giant-bat": {
+      "first": [
+        "Shriek",
+        "Leather",
+        "Night",
+        "Dusk"
+      ],
+      "second": [
+        "wing",
+        "fang"
+      ]
+    }
   },
   "titles": {
     "_note": "Bosses get a title after their name: byMonster, else byFaction, else default ({monster} = the monster's name).",

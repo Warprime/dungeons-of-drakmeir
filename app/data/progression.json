@@ -4,6 +4,7 @@
     "monsters": {
       "rat": 1,
       "bat": 1,
+      "giant-bat": 3,
       "giant-rat": 2,
       "goblin": 4,
       "goblin-torchbearer": 4,

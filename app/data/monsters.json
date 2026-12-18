@@ -142,6 +142,34 @@
     ]
   },
   {
+    "id": "giant-bat",
+    "name": "Giant Bat",
+    "family": "animals",
+    "hp": 6,
+    "damage": [
+      1,
+      3
+    ],
+    "armor": 0,
+    "light": "averse",
+    "behavior": "erratic-flight",
+    "fleesBrightLight": true,
+    "material": "flesh",
+    "erraticChance": 0.25,
+    "fleeBrightness": 0.9,
+    "habitats": [
+      "land",
+      "water"
+    ],
+    "diet": [],
+    "faction": "vermin",
+    "sizeClass": "small",
+    "movement": [
+      "fly"
+    ],
+    "_note": "Eric 2026-12-18: a bigger bat that can be promoted like the Giant Rat (tiny creatures never are). 6 HP, 1-3, XP 3; half as erratic as the Bat (0.25) and flees only very bright light (0.9: fire or several lights together; no carried light is that bright next to you: small torch 0.82, large torch 0.71, lantern 0.67, while the Bat flees all of them at 0.6). Numbers Claude's, Eric approved."
+  },
+  {
     "id": "goblin",
     "name": "Goblin",
     "family": "beastkin",
