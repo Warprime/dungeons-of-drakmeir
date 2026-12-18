@@ -2,45 +2,46 @@
 // emits 'state:changed', 'log', 'travel:interrupt', 'player:died'.
 // Every accepted player command is recorded in state.run.commands (replays / leaderboard checks later).
 
-import { EventBus } from '../core/event-bus.js?v=0.19.30';
-import { createRng, hashString } from '../core/rng.js?v=0.19.30';
-import { format } from '../util/format.js?v=0.19.30';
-import { generateFloor } from './floor-gen.js?v=0.19.30';
-import { createVision } from './vision.js?v=0.19.30';
-import { rollDamage, applyArmor } from './combat.js?v=0.19.30';
-import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.19.30';
-import { tilesOf, isVisible, distanceTo, removeDead } from './creatures.js?v=0.19.30';
-import { getCell, setCell, key } from './grid.js?v=0.19.30';
-import { line } from './projectiles.js?v=0.19.30';
-import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.19.30';
-import { createEnvironment } from './environment.js?v=0.19.30';
-import { chebyshev, DIRS_8 } from './grid.js?v=0.19.30';
-import { buildCatalog, createItemFactory, newItem, itemName, isMagical } from './items.js?v=0.19.30';
-import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.19.30';
-import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.19.30';
-import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.19.30';
-import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.19.30';
-import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js?v=0.19.30';
-import { moveIntoChest, burnChests } from './chests.js?v=0.19.30';
-import { snapshot, encode } from './save-code.js?v=0.19.30';
-import { createBeats } from './turn-beats.js?v=0.19.30';
-import { heardSteps } from './hearing.js?v=0.19.30';
-import { initRules } from './behaviour.js?v=0.19.30';
-import { promoteFloor, fullName } from './promotion.js?v=0.19.30';
-import { tellTale } from './lore.js?v=0.19.30';
-import { planWater } from './water-plan.js?v=0.19.30';
-import { runDungeon } from './boss-plan.js?v=0.19.30';
-import { jewelryEffects, jewelryTurn } from './jewelry.js?v=0.19.30';
-import { createMonsterTurns } from './monster-turns.js?v=0.19.30';
-import { packReplay } from './replay-code.js?v=0.19.30';
-import { createDevTools } from './dev-tools.js?v=0.19.30';
-import { BUILD, isStale } from '../core/build.js?v=0.19.30';
-import { applyPerks, grantXp, firstTime, killXp, takePerk, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.19.30';
-import { tickGas, onPlayerMoved, drainChamber, toxicDamageAt, gasAt, gasRegion, coughInGas } from './gas.js?v=0.19.30';
-import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js?v=0.19.30';
-import { chestType } from './treasure.js?v=0.19.30';
-import { rummage } from './camp-loot.js?v=0.19.30';
-import { placeKeys, dropKeys } from './keys.js?v=0.19.30';
+import { EventBus } from '../core/event-bus.js?v=0.19.31';
+import { createRng, hashString } from '../core/rng.js?v=0.19.31';
+import { format } from '../util/format.js?v=0.19.31';
+import { generateFloor } from './floor-gen.js?v=0.19.31';
+import { createVision } from './vision.js?v=0.19.31';
+import { rollDamage, applyArmor } from './combat.js?v=0.19.31';
+import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.19.31';
+import { isVisible, distanceTo, removeDead } from './creatures.js?v=0.19.31';
+import { getCell, setCell, key } from './grid.js?v=0.19.31';
+import { line } from './projectiles.js?v=0.19.31';
+import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.19.31';
+import { createEnvironment } from './environment.js?v=0.19.31';
+import { chebyshev, DIRS_8 } from './grid.js?v=0.19.31';
+import { buildCatalog, createItemFactory, newItem, itemName, isMagical } from './items.js?v=0.19.31';
+import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.19.31';
+import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.19.31';
+import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.19.31';
+import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.19.31';
+import { pickUp, drop, equipItem, unequipSlot } from './player-actions.js?v=0.19.31';
+import { moveIntoChest, burnChests } from './chests.js?v=0.19.31';
+import { snapshot, encode } from './save-code.js?v=0.19.31';
+import { createBeats } from './turn-beats.js?v=0.19.31';
+import { heardSteps } from './hearing.js?v=0.19.31';
+import { initRules } from './behaviour.js?v=0.19.31';
+import { promoteFloor, fullName } from './promotion.js?v=0.19.31';
+import { tellTale } from './lore.js?v=0.19.31';
+import { planWater } from './water-plan.js?v=0.19.31';
+import { runDungeon } from './boss-plan.js?v=0.19.31';
+import { jewelryEffects, jewelryTurn } from './jewelry.js?v=0.19.31';
+import { createMonsterTurns } from './monster-turns.js?v=0.19.31';
+import { createHazards } from './hazards.js?v=0.19.31';
+import { packReplay } from './replay-code.js?v=0.19.31';
+import { createDevTools } from './dev-tools.js?v=0.19.31';
+import { BUILD, isStale } from '../core/build.js?v=0.19.31';
+import { applyPerks, grantXp, firstTime, killXp, takePerk, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.19.31';
+import { tickGas, onPlayerMoved, drainChamber, gasAt, gasRegion, coughInGas } from './gas.js?v=0.19.31';
+import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps } from './traps.js?v=0.19.31';
+import { chestType } from './treasure.js?v=0.19.31';
+import { rummage } from './camp-loot.js?v=0.19.31';
+import { placeKeys, dropKeys } from './keys.js?v=0.19.31';
 
 export function createGame(data, baseDungeon) {
   let runSeed = 0;
@@ -515,30 +516,7 @@ export function createGame(data, baseDungeon) {
     if (monster.boss) bossSlain(monster);
   }
 
-  // Fire damage stops regeneration (the Troll) for a while.
-  function markBurned(m) {
-    const def = monsterDef(m);
-    if (!def.regeneration) return;
-    if (!m.burned && isVisible(state, m)) log(text.log.trollBurned, { monster: def.name });
-    m.burned = data.elements.fire.suppressRegenTurns;
-  }
-
   const player0 = () => state.player;
-
-  function damagePlayer(amount, killerName, element = null) {
-    // Fire-Hardened, Fire/Storm Ward, Embers, Kindling: player.fireTaken / lightningTaken (1 = full).
-    if (element) amount = Math.round(amount * (state.player[`${element}Taken`] ?? 1));
-    if (amount <= 0) return;
-    state.player.hp -= amount;
-    if (state.player.devGod && state.player.hp <= 0) state.player.hp = state.player.maxHp; // Test Arena god mode
-    state.player.hurtTurn = state.run.turn; // Ring of Regeneration waits a turn after you're hurt
-    sound('hurt');
-    EventBus.emit('travel:interrupt');
-    if (state.player.hp <= 0 && !state.dead) {
-      state.dead = true;
-      state.killer = killerName;
-    }
-  }
 
   // Amulet of Water Walking: deep water (not waterfalls or sinkholes) can be walked on.
   function waterWalkable(x, y) {
@@ -546,67 +524,10 @@ export function createGame(data, baseDungeon) {
     return !!state.player.gear?.waterWalking && !!cell?.startsWith('water-') && !monsterAt(state, x, y);
   }
 
-  // Creatures standing in fire or electrified water take damage.
-  function hurtCreaturesInHazards(electrified = []) {
-    const shocked = new Set(electrified.map(([x, y]) => key(x, y)));
-    const { player } = state;
-    const fireHere = env.fireDamageAt(state, player.x, player.y);
-    if (fireHere) {
-      log(text.log.fireHitsYou, { damage: fireHere });
-      damagePlayer(fireHere, text.death.fire, 'fire');
-    }
-    const toxic = toxicDamageAt(state, data, player.x, player.y);
-    if (toxic) {
-      log(text.log.gasToxicHurts, { damage: toxic });
-      damagePlayer(toxic, text.death.toxicGas);
-    }
-    if (shocked.has(key(player.x, player.y)) && !player.gear?.waterWalking) { // Water Walking: you're on top of it
-      log(text.log.shocked, { damage: env.lightningDamage });
-      damagePlayer(env.lightningDamage, text.death.lightning, 'lightning');
-    }
-    for (const m of state.monsters) {
-      if (m.hp <= 0) continue;
-      let dmg = 0;
-      const tiles = tilesOf(m);
-      const fire = Math.max(0, ...tiles.map(([tx, ty]) => env.fireDamageAt(state, tx, ty)));
-      if (fire) { dmg += fire; markBurned(m); }
-      if (tiles.some(([tx, ty]) => shocked.has(key(tx, ty)))) dmg += env.lightningDamage;
-      dmg += Math.max(0, ...tiles.map(([tx, ty]) => toxicDamageAt(state, data, tx, ty)));
-      if (!dmg) continue;
-      m.hp -= dmg;
-      m.aware = true;
-      const seen = isVisible(state, m);
-      if (m.hp <= 0) { if (seen) killMonster(m, text.log.fireKillsMonster); else dropCarriedLight(m, monsterDef(m)); }
-      else if (seen) log(text.log.fireHitsMonster, { monster: monsterDef(m).name, damage: dmg });
-    }
-    removeDead(state);
-  }
-
-  // Applies an element to a tile (torch, and later spells, potions, traps).
-  function applyElement(element, x, y) {
-    const result = env.applyElement(state, element, x, y);
-    if (result?.electrified) hurtCreaturesInHazards(result.electrified);
-    return result;
-  }
-
-  function dropCarriedLight(monster, def) {
-    if (!monster.carries) return;
-    const lightDef = data.lightSources.find((l) => l.id === monster.carries);
-    if (!lightDef?.droppedBurnTurns) return;
-    state.groundLights.push({
-      x: monster.x, y: monster.y, source: lightDef.id,
-      turnsLeft: lightDef.droppedBurnTurns, total: lightDef.droppedBurnTurns,
-    });
-    log(text.log.torchDropped, { monster: def.name });
-  }
-
-  function burnGroundLights() {
-    for (const g of state.groundLights) g.turnsLeft -= 1;
-    const burnedOut = state.groundLights.filter((g) => g.turnsLeft <= 0);
-    state.groundLights = state.groundLights.filter((g) => g.turnsLeft > 0);
-    // Only mention it if the player can see it happen.
-    if (burnedOut.some((g) => state.visible?.has(key(g.x, g.y)))) log(text.log.torchOut);
-  }
+  // Fire, gas and shock damage, burns, dropped torches, and damage to you (hazards.js).
+  const { markBurned, damagePlayer, hurtCreaturesInHazards, applyElement, dropCarriedLight, burnGroundLights } = createHazards({
+    data, env, log, sound, monsterDef, killMonster, getState: () => state,
+  });
 
   // Lunge animation for attacks and blocked moves (cosmetic only).
   const bump = (id, fromX, fromY, toX, toY) => show('fx:bump', { id, dx: Math.sign(toX - fromX), dy: Math.sign(toY - fromY) });

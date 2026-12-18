@@ -6,13 +6,13 @@
 // ability, at a share of its damage (stats.offHandStrike); from rank 2 as a second attack you aim
 // yourself (game.js). Every swing is a noise (weapons.json attackNoise).
 
-import { getCell, key } from './grid.js?v=0.19.30';
-import { rollDamage, applyArmor } from './combat.js?v=0.19.30';
-import { canEnter } from './movement.js?v=0.19.30';
-import { monsterAt, distanceTo } from './creatures.js?v=0.19.30';
-import { sneakDamage, sneakHand } from './stealth.js?v=0.19.30';
-import { breakLoot } from './camp-loot.js?v=0.19.30';
-import { alert } from './traps.js?v=0.19.30';
+import { getCell, key } from './grid.js?v=0.19.31';
+import { rollDamage, applyArmor } from './combat.js?v=0.19.31';
+import { canEnter } from './movement.js?v=0.19.31';
+import { monsterAt, distanceTo } from './creatures.js?v=0.19.31';
+import { sneakDamage, sneakHand } from './stealth.js?v=0.19.31';
+import { breakLoot } from './camp-loot.js?v=0.19.31';
+import { alert } from './traps.js?v=0.19.31';
 
 const sign = (n) => Math.sign(n);
 
@@ -24,11 +24,13 @@ function knockbackImmune(def) {
   return def.knockback === 'immune' || !!def.shield;
 }
 
-function isHarmful(state, config, x, y) {
+// mover: deep water is no harm to a creature that wades or swims it (it just stands there).
+function isHarmful(state, config, x, y, mover = null) {
   const cell = getCell(state.grid, x, y);
   if (cell === null) return false;
   const kb = config.combat.knockback;
-  if (kb.harmfulTerrain.includes(cell) && !(cell === 'water-deep' && state.env.get(key(x, y))?.frozen)) return true;
+  const safeWater = cell === 'water-deep' && (state.env.get(key(x, y))?.frozen || mover?.wades || mover?.swims);
+  if (kb.harmfulTerrain.includes(cell) && !safeWater) return true;
   const s = state.env.get(key(x, y));
   return !!s && kb.harmfulStates.some((name) => s[name]);
 }
@@ -51,8 +53,8 @@ export function knockbackOutcome(state, data, monster, dx, dy, distance) {
     const ny = y + dy;
     const blocker = creatureAt(state, nx, ny);
     const cell = getCell(state.grid, nx, ny);
-    const harmful = isHarmful(state, config, nx, ny);
-    if (blocker || (!harmful && !canEnter(state, nx, ny))) {
+    const harmful = isHarmful(state, config, nx, ny, monster);
+    if (blocker || (!harmful && !canEnter(state, nx, ny, monster))) {
       if (step === 1) {
         const obstacle = blocker === 'you' ? null : blocker
           ? data.monsters.find((d) => d.id === blocker.type).name.toLowerCase()

@@ -11,9 +11,10 @@
     "droppedBurnTurns": 50,
     "staysLitWhenDropped": true,
     "intensity": 1.5,
-    "falloff": 2.6,
+    "falloff": 1.5,
     "tint": 1.8,
-    "_lookNote": "Eric 2026-12-16: torches more orange-yellow, a little brighter close by, dropping off sharper. color/intensity/falloff/tint values are Claude's. falloff overrides config.light.falloffExponent (1.8); tint multiplies visuals.light.tintStrength. Looks only: glow (radius) still sets detection."
+    "_lookNote": "Eric 2026-12-16: torches more orange-yellow, a little brighter close by, dropping off sharper. color/intensity/falloff/tint values are Claude's. falloff overrides config.light.falloffExponent (1.8); tint multiplies visuals.light.tintStrength. glow (radius) sets detection.",
+    "_falloffNote": "Eric 2026-12-18: the Small Torch was no brighter than having no light (2.6 gave 0.52 a square away, 0.09 at two). 1.5 (Claude's number, Eric approved) gives 0.82 and 0.29: clearly brighter than dark sight. Brightness is not looks only: it sets trap spotting (x traps.json reveal.spotChance), bats flee at 0.6 (now when next to you), Glass Ooze shows at 0.5."
   },
   {
     "id": "large-torch",

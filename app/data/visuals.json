@@ -643,9 +643,9 @@
     }
   },
   "darkVision": {
-    "near": 0.55,
-    "edge": 0.28,
-    "_note": "Your dark sight (everyone sees 2 squares; Dark Vision more) draws unlit squares in grey, at near brightness next to you fading to edge at the end of its range. A lit square in that range is never darker than this (it keeps its color), so holding a torch never looks darker than not."
+    "near": 0.25,
+    "edge": 0.12,
+    "_note": "Your dark sight (everyone sees 2 squares; Dark Vision more) draws unlit squares in grey, at near brightness next to you fading to edge at the end of its range. A lit square in that range is never darker than this (it keeps its color), so holding a torch never looks darker than not. Eric 2026-12-18: was 0.55 / 0.28, as bright as a brazier's light; now dim, so you make out shapes but any real light is clearly brighter (Claude's numbers, Eric approved). Drawing only."
   },
   "traps": {
     "_note": "Known traps. Made traps share one glyph; natural traps show their tell.",
