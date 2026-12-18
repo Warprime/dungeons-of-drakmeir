@@ -7,10 +7,10 @@
 //   onStart({ preset, mode }), onContinue(), onCode(long or short code) -> Promise<{ ok, error }>
 // }
 
-import { EventBus } from '../core/event-bus.js?v=0.19.31';
-import { format } from '../util/format.js?v=0.19.31';
-import { BUILD, isStale } from '../core/build.js?v=0.19.31';
-import { unlockAudio, playBlip } from '../core/audio.js?v=0.19.31';
+import { EventBus } from '../core/event-bus.js?v=0.19.32';
+import { format } from '../util/format.js?v=0.19.32';
+import { BUILD, isStale } from '../core/build.js?v=0.19.32';
+import { unlockAudio, playBlip } from '../core/audio.js?v=0.19.32';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

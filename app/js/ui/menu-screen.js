@@ -1,13 +1,14 @@
-// In-game menu (☰ in the HUD, or the M key): Resume, the run's short cloud code and its long
-// save code with Copy buttons, and Main menu (leave the run). Text: data/text.json "menu".
+// In-game menu (☰ in the HUD, or the M key), one centred column (Eric 2026-12-18: it was a mess):
+// Resume, story and world, then labelled boxes: Save (the short cloud code, the long offline code
+// folded under it), Share this dungeon (the seed), Settings; at the bottom the bug report and Main menu. Text: data/text.json "menu".
 // Listens: 'menu:toggle', 'run:saved', 'run:starting', 'save:persisted', 'ui:back',
 //   'cloud:pending', 'cloud:saved', 'cloud:failed' (core/cloud-save.js).
 // Emits: 'ui:mainMenu', 'overlay:opened/closed', 'modal:changed'.
 
-import { format } from '../util/format.js?v=0.19.31';
-import { copyText } from '../util/copy.js?v=0.19.31';
-import { EventBus } from '../core/event-bus.js?v=0.19.31';
-import { getSettings, setSetting } from '../core/settings.js?v=0.19.31';
+import { format } from '../util/format.js?v=0.19.32';
+import { copyText } from '../util/copy.js?v=0.19.32';
+import { EventBus } from '../core/event-bus.js?v=0.19.32';
+import { getSettings, setSetting } from '../core/settings.js?v=0.19.32';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -27,104 +28,136 @@ export function createMenuScreen(parent, data) {
   let run = null; // { seed, mode, preset } of the current run
   EventBus.on('state:changed', (s) => { run = s?.run ?? null; });
 
-  // A read-only text box and its Copy button. execCommand works in the Rool sandbox
-  // (clipboard.writeText does not); the text stays selectable.
-  function copyBox(value, rows, extra) {
-    const area = el('textarea', `share-line${extra ? ` ${extra}` : ''}`);
-    area.value = value;
-    area.readOnly = true;
-    area.rows = rows;
-    const copy = el('button', null, t.copy);
+  // A read-only box and its Copy button side by side. execCommand works in the Rool sandbox
+  // (clipboard.writeText does not); the text stays selectable. rows 1: a one-line box.
+  function copyRow(value, { rows = 1, extra = '' } = {}) {
+    const box = el(rows > 1 ? 'textarea' : 'input', `share-line${extra ? ` ${extra}` : ''}`);
+    box.value = value;
+    box.readOnly = true;
+    if (rows > 1) box.rows = rows; else box.type = 'text';
+    const copy = el('button', 'copy-btn', t.copy);
     copy.addEventListener('click', () => {
-      area.focus();
-      area.select();
+      box.focus();
+      box.select();
       let ok = false;
       try { ok = document.execCommand('copy'); } catch { ok = false; }
       if (ok) copy.textContent = t.copied;
     });
-    return [area, copy];
+    const row = el('div', `copy-row${rows > 1 ? ' tall' : ''}`);
+    row.append(box, copy);
+    return row;
   }
 
-  function render() {
-    const resume = el('button', null, t.resume);
-    resume.addEventListener('click', close);
+  // A labelled box: Save, Share this dungeon, Settings.
+  function card(title, ...children) {
+    const c = el('section', 'menu-card');
+    c.append(el('h3', null, title), ...children);
+    return c;
+  }
 
-    const save = el('div', 'menu-save');
-    save.append(el('h3', null, t.saveTitle));
-    if (code) {
-      // The short code first (any device, while the server has it), then the long one (works offline).
-      if (cloud.shown) {
-        save.append(el('p', 'menu-help', format(t.cloudHelp, { days: data.config.cloudSave.keepDays })), ...copyBox(cloud.shown, 1, 'cloud-code'));
-        if (cloud.replaced) save.append(el('p', 'menu-help', format(t.cloudReplaced, { old: cloud.replaced })));
-        else if (!cloud.mine) save.append(el('p', 'menu-help', t.cloudNotMine));
-      }
-      if (cloud.status === 'pending' && !cloud.shown) save.append(el('p', 'menu-help', t.cloudPending));
-      if (cloud.status === 'failed') save.append(el('p', 'menu-help cloud-failed', cloud.shown ? t.cloudBehind : t.cloudFailed));
-      save.append(el('h4', null, t.longTitle), el('p', 'menu-help', t.saveHelp), ...copyBox(code, 3));
-      if (persisted) save.append(el('p', 'menu-help', t.savedLocal));
-    } else save.append(el('p', 'menu-help', t.saveNone));
-
-    const quit = el('div', 'menu-quit');
-    if (confirming) {
-      const yes = el('button', null, t.confirmYes);
-      const no = el('button', null, t.confirmNo);
-      yes.addEventListener('click', () => { close(); EventBus.emit('ui:mainMenu'); });
-      no.addEventListener('click', () => { confirming = false; render(); });
-      quit.append(el('p', 'menu-help', t.confirmQuit), yes, no);
-    } else {
-      const leave = el('button', null, t.mainMenu);
-      leave.addEventListener('click', () => { confirming = true; render(); });
-      quit.append(leave);
+  // Save: the short code (any device) big, the long one (works offline) folded away under it.
+  function saveCard() {
+    if (!code) return card(t.saveTitle, el('p', 'menu-help', t.saveNone));
+    const parts = [];
+    if (cloud.shown) {
+      parts.push(copyRow(cloud.shown, { extra: 'cloud-code' }), el('p', 'menu-help', format(t.cloudHelp, { days: data.config.cloudSave.keepDays })));
+      if (cloud.replaced) parts.push(el('p', 'menu-help', format(t.cloudReplaced, { old: cloud.replaced })));
+      else if (!cloud.mine) parts.push(el('p', 'menu-help', t.cloudNotMine));
     }
-    // Settings: each is a toggle showing On / Off in words (not just a color).
-    const settings = el('div', 'menu-save');
-    settings.append(el('h3', null, t.settingsTitle));
+    if (cloud.status === 'pending' && !cloud.shown) parts.push(el('p', 'menu-help', t.cloudPending));
+    if (cloud.status === 'failed') parts.push(el('p', 'menu-help cloud-failed', cloud.shown ? t.cloudBehind : t.cloudFailed));
+    const offline = el('details', 'offline-code');
+    // No short code (server down): the long code is the one to use, so it starts open.
+    if (!cloud.shown) offline.open = true;
+    offline.append(el('summary', null, t.longTitle), el('p', 'menu-help', t.saveHelp), copyRow(code, { rows: 3 }));
+    if (persisted) offline.append(el('p', 'menu-help', t.savedLocal));
+    parts.push(offline);
+    return card(t.saveTitle, ...parts);
+  }
+
+  // Share: the seed, so someone else can play the same dungeon.
+  function shareCard() {
+    const help = format(t.seedHelp, { mode: t.modes[run.mode] ?? run.mode, length: data.text.runLength[run.preset] ?? run.preset });
+    const seedRow = el('div', 'seed-row');
+    seedRow.append(el('span', 'seed-label', t.seedTitle), copyRow(String(run.seed)));
+    return card(t.shareTitle, seedRow, el('p', 'menu-help', help));
+  }
+
+  // Settings: a row each, the name on the left and its value on a button (On / Off in words).
+  function settingsCard() {
+    const rows = [];
+    const toggle = (name, label, value, onClick) => {
+      const r = el('div', 'setting-row');
+      const b = el('button', `setting${value.on ? ' on' : ''}`, value.text);
+      b.dataset.setting = name;
+      b.addEventListener('click', onClick);
+      r.append(el('span', null, label), b);
+      rows.push(r);
+    };
     for (const [name, label] of [['popups', t.popupsSetting], ['sound', t.soundSetting]]) {
       const on = getSettings()?.[name] !== false;
-      const b = el('button', `setting${on ? ' on' : ''}`, `${label}: ${on ? t.on : t.off}`);
-      b.dataset.setting = name;
-      b.addEventListener('click', () => { setSetting(name, !on); render(); });
-      settings.append(b);
+      toggle(name, label, { on, text: on ? t.on : t.off }, () => { setSetting(name, !on); render(); });
+    }
+    // Display: ASCII letters or sprite art (only when the build has art: data/sprites.json enabled).
+    if (data.sprites?.enabled) {
+      const sprites = getSettings()?.display === 'sprites';
+      toggle('display', t.displaySetting, { on: sprites, text: sprites ? t.displaySprites : t.displayAscii },
+        () => { setSetting('display', sprites ? 'ascii' : 'sprites'); render(); });
     }
     // Speed: how fast a turn plays back (config.settings.speeds; ui/sequencer.js, renderer.js).
     const speeds = data.config.settings.speeds ?? [1];
     if (speeds.length > 1) {
       const nowSpeed = getSettings()?.speed || 1;
       const at = Math.max(0, speeds.findIndex((v) => v >= nowSpeed));
-      const say = (v) => `${t.speedSetting}: ${v === 1 ? t.speedNormal : format(t.speedTimes, { n: v })}`;
-      const label = el('label', 'setting-range');
-      const words = el('span', null, say(speeds[at]));
+      const say = (v) => (v === 1 ? t.speedNormal : format(t.speedTimes, { n: v }));
+      const r = el('label', 'setting-row setting-range');
+      const words = el('span', 'speed-value', say(speeds[at]));
       const slider = el('input');
       Object.assign(slider, { type: 'range', min: 0, max: speeds.length - 1, step: 1, value: at });
       slider.setAttribute('aria-label', t.speedSetting);
       slider.addEventListener('input', () => { const v = speeds[Number(slider.value)]; words.textContent = say(v); setSetting('speed', v); });
-      label.append(words, slider);
-      settings.append(label);
+      r.append(el('span', null, t.speedSetting), slider, words);
+      rows.push(r);
     }
-    // Display: ASCII letters or sprite art (only when the build has art: data/sprites.json enabled).
-    if (data.sprites?.enabled) {
-      const sprites = getSettings()?.display === 'sprites';
-      const b = el('button', `setting${sprites ? ' on' : ''}`, `${t.displaySetting}: ${sprites ? t.displaySprites : t.displayAscii}`);
-      b.dataset.setting = 'display';
-      b.addEventListener('click', () => { setSetting('display', sprites ? 'ascii' : 'sprites'); render(); });
-      settings.append(b);
-    }
-    // The run's seed, so a dungeon can be shared (and reported).
-    const seedBox = el('div', 'menu-save');
-    if (run) {
-      seedBox.append(el('h3', null, t.seedTitle), el('p', 'menu-help', format(t.seedHelp, { mode: t.modes[run.mode] ?? run.mode, length: data.text.runLength[run.preset] ?? run.preset })));
-      seedBox.append(...copyBox(String(run.seed), 1));
-    }
-    if (run) {
-      const report = el('button', null, data.text.report.copy);
-      report.addEventListener('click', () => EventBus.emit('report:request', (r) => { if (copyText(r)) report.textContent = data.text.report.copied; }));
-      seedBox.append(report);
-    }
+    return card(t.settingsTitle, ...rows);
+  }
+
+  function render() {
+    const resume = el('button', 'menu-resume', t.resume);
+    resume.addEventListener('click', close);
     const story = el('button', null, data.text.lore.menuButton);
     story.addEventListener('click', () => { close(); EventBus.emit('lore:request'); });
     const world = el('button', null, data.text.world.menuButton);
     world.addEventListener('click', () => { close(); EventBus.emit('lore:world'); });
-    panel.replaceChildren(el('h2', null, t.title), resume, story, world, save, seedBox, settings, quit);
+    const pair = el('div', 'menu-pair');
+    pair.append(story, world);
+
+    // Bottom: the bug report (copies a text for the developer) and leaving the run.
+    const foot = el('div', 'menu-foot');
+    if (confirming) {
+      const yes = el('button', null, t.confirmYes);
+      const no = el('button', null, t.confirmNo);
+      yes.addEventListener('click', () => { close(); EventBus.emit('ui:mainMenu'); });
+      no.addEventListener('click', () => { confirming = false; render(); });
+      const ask = el('div', 'menu-confirm');
+      ask.append(el('p', 'menu-help', t.confirmQuit), yes, no);
+      foot.append(ask);
+    } else {
+      if (run) {
+        const report = el('button', 'menu-report', t.reportButton);
+        report.addEventListener('click', () => EventBus.emit('report:request', (r) => { if (copyText(r)) report.textContent = data.text.report.copied; }));
+        foot.append(report);
+      }
+      const leave = el('button', null, t.mainMenu);
+      leave.addEventListener('click', () => { confirming = true; render(); });
+      foot.append(leave);
+    }
+
+    const column = el('div', 'menu-column');
+    column.append(el('h2', null, t.title), resume, pair, saveCard());
+    if (run) column.append(shareCard());
+    column.append(settingsCard(), foot);
+    panel.replaceChildren(column);
   }
 
   function open() {

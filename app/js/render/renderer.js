@@ -1,22 +1,22 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.31';
-import { getSettings } from '../core/settings.js?v=0.19.31';
-import { getCell, key } from '../game/grid.js?v=0.19.31';
-import { createSprites } from './sprites.js?v=0.19.31';
-import { createWalls } from './walls.js?v=0.19.31';
-import { createWater } from './water.js?v=0.19.31';
-import { createMass } from './mass.js?v=0.19.31';
-import { createHeard } from './heard.js?v=0.19.31';
-import { createFxAnims } from './fx-anims.js?v=0.19.31';
-import { createFxFire } from './fx-fire.js?v=0.19.31';
-import { createFxMissiles } from './fx-missiles.js?v=0.19.31';
-import { createFxTraps } from './fx-traps.js?v=0.19.31';
-import { createFxAuras } from './fx-auras.js?v=0.19.31';
-import { createFxSquares } from './fx-squares.js?v=0.19.31';
-import { createLevelUpFx } from './fx-levelup.js?v=0.19.31';
-import { createMapLayer } from './map-layer.js?v=0.19.31';
+import { EventBus } from '../core/event-bus.js?v=0.19.32';
+import { getSettings } from '../core/settings.js?v=0.19.32';
+import { getCell, key } from '../game/grid.js?v=0.19.32';
+import { createSprites } from './sprites.js?v=0.19.32';
+import { createWalls } from './walls.js?v=0.19.32';
+import { createWater } from './water.js?v=0.19.32';
+import { createMass } from './mass.js?v=0.19.32';
+import { createHeard } from './heard.js?v=0.19.32';
+import { createFxAnims } from './fx-anims.js?v=0.19.32';
+import { createFxFire } from './fx-fire.js?v=0.19.32';
+import { createFxMissiles } from './fx-missiles.js?v=0.19.32';
+import { createFxTraps } from './fx-traps.js?v=0.19.32';
+import { createFxAuras } from './fx-auras.js?v=0.19.32';
+import { createFxSquares } from './fx-squares.js?v=0.19.32';
+import { createLevelUpFx } from './fx-levelup.js?v=0.19.32';
+import { createMapLayer } from './map-layer.js?v=0.19.32';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {

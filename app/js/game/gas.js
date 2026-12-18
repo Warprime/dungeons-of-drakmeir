@@ -7,9 +7,9 @@
 //
 // ctx is game.js's context (state, data, text, log, rng, damagePlayer, killMonster, monsterDef, env).
 
-import { key, getCell, setCell, DIRS_8, inBounds } from './grid.js?v=0.19.31';
-import { rollDamage } from './combat.js?v=0.19.31';
-import { tilesOf, isVisible, removeDead } from './creatures.js?v=0.19.31';
+import { key, getCell, setCell, DIRS_8, inBounds } from './grid.js?v=0.19.32';
+import { rollDamage } from './combat.js?v=0.19.32';
+import { tilesOf, isVisible, removeDead } from './creatures.js?v=0.19.32';
 
 const DIRS_4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
