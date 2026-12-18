@@ -457,6 +457,12 @@
       "spriteFill": 0.5
     }
   },
+  "targetHighlight": {
+    "_note": "Eric 2026-12-18 (players clicked a bat's picture and hit the square above it): a click or tap on any part of a creature's picture picks that creature; the creature under the mouse gets this outline (Diablo-style), and a tapped one flashes it for flashMs. width in css pixels. Claude's look.",
+    "color": "#ff4030",
+    "width": 2,
+    "flashMs": 450
+  },
   "targeting": {
     "valid": "rgba(255,140,48,0.35)",
     "target": "rgba(255,140,48,0.9)",

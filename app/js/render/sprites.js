@@ -64,6 +64,25 @@ export function createSprites(spriteData, onLoad) {
   // Draws src into ctx at (px, py, w, h) in CSS pixels, darkened to `light` and tinted with `rgb`:
   // blend 'multiply' colors it like colored light; 'source-over' washes the color over it (the risen's grey).
   // Actors use a scratch canvas so only the sprite's own pixels are shaded, not the floor under it.
+  // A creature's outline (the creature under the mouse, Diablo-style): its shape filled with color,
+  // drawn `width` css pixels out each way, under the picture itself.
+  function drawOutline(ctx, src, px, py, w, h, color, width, dpr) {
+    const devW = Math.max(1, Math.round(w * dpr));
+    const c = scratchCanvas(devW);
+    const g = c.getContext('2d');
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
+    g.clearRect(0, 0, devW, devW);
+    g.imageSmoothingEnabled = devW % src.size !== 0 && src.size % devW !== 0;
+    g.drawImage(src.img, src.sx, src.sy, src.size, src.size, 0, 0, devW, devW);
+    g.globalCompositeOperation = 'source-in';
+    g.fillStyle = color;
+    g.fillRect(0, 0, devW, devW);
+    for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      ctx.drawImage(c, 0, 0, devW, devW, px + ox * width, py + oy * width, w, h);
+    }
+  }
+
   function drawShaded(ctx, src, px, py, w, h, light, rgb, tintAmount, dpr, blend = 'source-over') {
     const devW = Math.max(1, Math.round(w * dpr));
     const c = scratchCanvas(devW);
@@ -183,6 +202,7 @@ export function createSprites(spriteData, onLoad) {
     },
     at: source, // { sheet, col, row } -> source rectangle, or null until that sheet has loaded
     drawShaded,
+    drawOutline,
     drawTile,
     memoryDarkness: spriteData?.memoryDarkness ?? 0.78,
     total: Object.keys(sheets).length,

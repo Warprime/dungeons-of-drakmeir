@@ -5,14 +5,14 @@
 // While the last turn is still playing ('playback:busy', ui/sequencer.js) a command waits and is sent
 // once it has played: you always see what the monsters did. Only the latest one waits.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.37';
-import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.19.37';
-import { findPath } from '../game/pathing.js?v=0.19.37';
-import { canEnter, isDangerous } from '../game/movement.js?v=0.19.37';
-import { isKnownTrap } from '../game/traps.js?v=0.19.37';
-import { canReach } from '../game/combat-traits.js?v=0.19.37';
-import { monsterAt } from '../game/creatures.js?v=0.19.37';
-import { getSettings, setSetting } from '../core/settings.js?v=0.19.37';
+import { EventBus } from '../core/event-bus.js?v=0.19.38';
+import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.19.38';
+import { findPath } from '../game/pathing.js?v=0.19.38';
+import { canEnter, isDangerous } from '../game/movement.js?v=0.19.38';
+import { isKnownTrap } from '../game/traps.js?v=0.19.38';
+import { canReach } from '../game/combat-traits.js?v=0.19.38';
+import { monsterAt } from '../game/creatures.js?v=0.19.38';
+import { getSettings, setSetting } from '../core/settings.js?v=0.19.38';
 
 const KEYS = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
@@ -193,6 +193,32 @@ export function createInput(canvas, visuals) {
     return [Math.floor((cx - camera.originX) / camera.tile), Math.floor((cy - camera.originY) / camera.tile)];
   }
 
+  // The creature a click at this point means (Eric 2026-12-18): the one on the square, else the one
+  // whose picture is under the pointer (Sprites mode: creatures stand up into the row above, a bat
+  // flies higher still; the renderer lists where it drew each in camera.picks). Never your own square.
+  function targetFromEvent(event) {
+    const [tx, ty] = tileFromEvent(event);
+    if (state.player.x === tx && state.player.y === ty) return null;
+    if (visibleMonsterAt(tx, ty)) return monsterAt(state, tx, ty);
+    const rect = canvas.getBoundingClientRect();
+    const cx = event.clientX - rect.left;
+    const cy = event.clientY - rect.top;
+    const picks = camera.picks ?? [];
+    for (let i = picks.length - 1; i >= 0; i--) { // the front-most picture first (drawn last)
+      const p = picks[i];
+      if (cx < p.left || cx > p.right || cy < p.top || cy > p.bottom) continue;
+      const m = state.monsters.find((o) => o.id === p.id);
+      if (m && m.hp > 0 && visibleMonsterAt(m.x, m.y)) return m;
+    }
+    return null;
+  }
+
+  // The square a click means: the picked creature's, else the one under the pointer.
+  function clickedTile(event) {
+    const m = targetFromEvent(event);
+    return m ? [m.x, m.y] : tileFromEvent(event);
+  }
+
   // On touch, a tap that only selects (preview or nothing) also shows what's on that tile.
   function showTapInfo(event, tx, ty) {
     if (event.pointerType === 'mouse') return;
@@ -202,9 +228,11 @@ export function createInput(canvas, visuals) {
 
   function onTap(event) {
     if (!state || !camera || state.dead) return;
-    const [tx, ty] = tileFromEvent(event);
+    const picked = mode === 'torch' ? null : targetFromEvent(event);
+    const [tx, ty] = picked ? [picked.x, picked.y] : tileFromEvent(event);
     const { x, y } = state.player;
     if (event.pointerType !== 'mouse') EventBus.emit('inspect:hide');
+    if (picked && event.pointerType !== 'mouse') EventBus.emit('target:flash', picked.id); // show what the tap hit
     if (mode === 'torch') { torchTap(tx, ty); showTapInfo(event, tx, ty); return; }
     if (mode === 'aim') { aimTap(tx, ty); showTapInfo(event, tx, ty); return; }
 
@@ -304,7 +332,12 @@ export function createInput(canvas, visuals) {
     if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) {
       clearTimeout(press.timer);
     }
-    if (event.pointerType === 'mouse' && !press) inspect(event); // hover on desktop
+    if (event.pointerType === 'mouse' && !press) { // hover on desktop: outline what a click would hit
+      const m = state && camera && mode !== 'torch' ? targetFromEvent(event) : null;
+      EventBus.emit('target:hover', m?.id ?? null);
+      canvas.style.cursor = m ? 'pointer' : '';
+      inspect(event);
+    }
   });
   canvas.addEventListener('pointerup', (event) => {
     if (!press) return;
@@ -316,12 +349,12 @@ export function createInput(canvas, visuals) {
   });
   // Touch fires pointerleave after every tap, so only the mouse leaving hides the panel.
   canvas.addEventListener('pointerleave', (event) => {
-    if (event.pointerType === 'mouse') EventBus.emit('inspect:hide');
+    if (event.pointerType === 'mouse') { EventBus.emit('inspect:hide'); EventBus.emit('target:hover', null); canvas.style.cursor = ''; }
   });
 
   function inspect(event) {
     if (!state || !camera) return;
-    const [x, y] = tileFromEvent(event);
+    const [x, y] = clickedTile(event);
     const rect = canvas.getBoundingClientRect();
     EventBus.emit('inspect:show', { x, y, left: event.clientX - rect.left, top: event.clientY - rect.top });
   }

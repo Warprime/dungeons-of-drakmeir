@@ -4,7 +4,7 @@
 //
 // state.env = Map key -> { burning?, exposure?, frozen?, electrified?, steam?, wet? }
 
-import { key, getCell, setCell, DIRS_8, inBounds } from './grid.js?v=0.19.37';
+import { key, getCell, setCell, DIRS_8, inBounds } from './grid.js?v=0.19.38';
 
 export function createEnvironment(data) {
   const { terrain, materials, elements, interactions } = data;
@@ -226,7 +226,10 @@ export function createEnvironment(data) {
       const [x, y] = k.split(',').map(Number);
       if (s.burning) {
         const { turnsLeft, total, glow, intensity = 1 } = s.burning;
-        lights.push({ x, y, glow: Math.max(1, Math.ceil(glow * (turnsLeft / total))), intensity });
+        // A big fire lights a big area, like Glowing Fungus (Eric 2026-12-18): +glowPerNeighbor for each
+        // burning square beside it (not diagonal).
+        const n = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dx, dy]) => state.env.get(`${x + dx},${y + dy}`)?.burning).length;
+        lights.push({ x, y, glow: Math.max(1, Math.ceil(glow * (turnsLeft / total))) + n * (elements.fire.glowPerNeighbor ?? 0), intensity });
       } else if (s.embers) {
         lights.push({ x, y, glow: 0, intensity: elements.fire.emberIntensity });
       }

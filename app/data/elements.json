@@ -5,6 +5,8 @@
     "color": "#ff7a2a",
     "emberTurns": 1,
     "emberIntensity": 0.45,
+    "glowPerNeighbor": 1,
+    "_glowPerNeighborNote": "Eric 2026-12-18: fire grows like Glowing Fungus: each burning square's light reaches 1 square farther for each burning square beside it (not diagonal); config.light.maxRadius caps it.",
     "_emberNote": "After a fire burns out, the tile glows as embers (light on that tile only) before going dark.",
     "suppressRegenTurns": 5,
     "_intensityNote": "Burning tiles have an intensity (1 = full, 0.5 = half). Damage and light scale with it."

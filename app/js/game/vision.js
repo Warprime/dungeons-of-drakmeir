@@ -1,12 +1,16 @@
 // Field of view and line of sight, using rot.js precise shadowcasting.
 
-import { hypot } from '../core/exact-math.js?v=0.19.37';
-import PreciseShadowcasting from '../../vendor/rot/fov/precise-shadowcasting.js?v=0.19.37';
-import { key, getCell } from './grid.js?v=0.19.37';
+import { hypot } from '../core/exact-math.js?v=0.19.38';
+import PreciseShadowcasting from '../../vendor/rot/fov/precise-shadowcasting.js?v=0.19.38';
+import { key, getCell } from './grid.js?v=0.19.38';
 
 // env: the floor's tile-state map (steam blocks sight).
 export function createVision(grid, terrain, env) {
+  // from: the square a visibleFrom is cast from. Light always gets out of its own square: a burning
+  // barricade blocks sight, but its fire still lights round it (Eric 2026-12-18).
+  let from = null;
   const lightPasses = (x, y) => {
+    if (from && x === from[0] && y === from[1]) return true;
     const cell = getCell(grid, x, y);
     return cell !== null && !terrain[cell].blocksSight && !env?.get(key(x, y))?.steam;
   };
@@ -22,10 +26,12 @@ export function createVision(grid, terrain, env) {
       }
       // rot.js computes square rings; trim to a circle so light looks round.
       const limit = radius + 0.5;
+      from = [x, y];
       fov.compute(x, y, radius, (vx, vy) => {
         const d = hypot(vx - x, vy - y);
         if (d <= limit) seen.set(key(vx, vy), d);
       });
+      from = null;
       return seen;
     },
 

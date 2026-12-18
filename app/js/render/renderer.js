@@ -1,22 +1,22 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.37';
-import { getSettings } from '../core/settings.js?v=0.19.37';
-import { getCell, key } from '../game/grid.js?v=0.19.37';
-import { createSprites } from './sprites.js?v=0.19.37';
-import { createWalls } from './walls.js?v=0.19.37';
-import { createWater } from './water.js?v=0.19.37';
-import { createMass } from './mass.js?v=0.19.37';
-import { createHeard } from './heard.js?v=0.19.37';
-import { createFxAnims } from './fx-anims.js?v=0.19.37';
-import { createFxFire } from './fx-fire.js?v=0.19.37';
-import { createFxMissiles } from './fx-missiles.js?v=0.19.37';
-import { createFxTraps } from './fx-traps.js?v=0.19.37';
-import { createFxAuras } from './fx-auras.js?v=0.19.37';
-import { createFxSquares } from './fx-squares.js?v=0.19.37';
-import { createLevelUpFx } from './fx-levelup.js?v=0.19.37';
-import { createMapLayer } from './map-layer.js?v=0.19.37';
+import { EventBus } from '../core/event-bus.js?v=0.19.38';
+import { getSettings } from '../core/settings.js?v=0.19.38';
+import { getCell, key } from '../game/grid.js?v=0.19.38';
+import { createSprites } from './sprites.js?v=0.19.38';
+import { createWalls } from './walls.js?v=0.19.38';
+import { createWater } from './water.js?v=0.19.38';
+import { createMass } from './mass.js?v=0.19.38';
+import { createHeard } from './heard.js?v=0.19.38';
+import { createFxAnims } from './fx-anims.js?v=0.19.38';
+import { createFxFire } from './fx-fire.js?v=0.19.38';
+import { createFxMissiles } from './fx-missiles.js?v=0.19.38';
+import { createFxTraps } from './fx-traps.js?v=0.19.38';
+import { createFxAuras } from './fx-auras.js?v=0.19.38';
+import { createFxSquares } from './fx-squares.js?v=0.19.38';
+import { createLevelUpFx } from './fx-levelup.js?v=0.19.38';
+import { createMapLayer } from './map-layer.js?v=0.19.38';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -283,7 +283,9 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     if (start === undefined) return 1;
     return Math.min(1, (now() - start) / visuals.animation.fireFadeMs);
   }
-  let camera = { originX: 0, originY: 0, tile, cssWidth: 0, cssHeight: 0 };
+  // picks: where each creature's picture was drawn this frame (css px), so a click on the picture finds
+  // it (input.js); shared by reference with the copies sent in 'camera:changed'.
+  let camera = { originX: 0, originY: 0, tile, cssWidth: 0, cssHeight: 0, picks: [] };
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -421,8 +423,15 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   }
 
   let lastHead = null; // { x, y } on screen: the top of the last creature picture drawLit drew, else null
+  let lastBox = null; // where that picture's body is on screen (camera.picks)
+  // The creature under the mouse (or just tapped) gets an outline (visuals.json targetHighlight).
+  let outlineNext = null;
+  let hoverId = null;
+  let flash = null; // { id, until }
+  const highlighted = (m) => m.id === hoverId || (flash && flash.id === m.id && performance.now() < flash.until);
   function drawLit(look, x, y, minBrightness = visuals.light.actorMinBrightness, dx = x, dy = y, spriteId = null, tier = null, span = 1, flip = false) {
     lastHead = null;
+    lastBox = null;
     const cell = lightAt(x, y);
     const lit = Math.max(minBrightness, cell?.brightness ?? 0, darkSightAt(x, y));
     const darkSeen = state.darkSeen?.has(key(x, y)); // seen only through Dark Vision: grey
@@ -467,12 +476,20 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       if (flip) { ctx.save(); ctx.translate(midX * 2, 0); ctx.scale(-1, 1); } // mirrored about its middle
       // Where its head is drawn, for the awareness mark above it (actors[id].head, measured by the packer).
       lastHead = { x: midX, y: feetY - size * ((ref.feet ?? 1) - (ref.head ?? 0)) };
+      const halfW = Math.max(tile * 0.35, size * 0.3);
+      lastBox = { left: midX - halfW, right: midX + halfW, top: lastHead.y, bottom: feetY };
+      const hl = outlineNext;
+      if (hl) sprites.drawOutline(ctx, spr, midX - size * (ref.mid ?? 0.5), feetY - size * (ref.feet ?? 1), size, size, hl.color, hl.width, dpr);
       sprites.drawShaded(ctx, spr, midX - size * (ref.mid ?? 0.5), feetY - size * (ref.feet ?? 1), size, size,
         darkSeen ? darkSightAt(x, y) + 0.2 : lit, wash, washAmount, dpr, blend);
       if (flip) ctx.restore();
       return;
     }
     const color = cell ? mixColor(look.color, cell.rgb, visuals.light.actorTintStrength) : look.color;
+    if (outlineNext) { // ASCII: a box round its square
+      ctx.strokeStyle = outlineNext.color; ctx.lineWidth = outlineNext.width;
+      ctx.strokeRect(camera.originX + dx * tile + 1, camera.originY + dy * tile + 1, tile * span - 2, tile * span - 2);
+    }
     if (look.scale) ctx.font = fontAt(tile * visuals.fontScale * look.scale); // small creatures draw smaller
     drawGlyph(look.glyph, color, camera.originX + dx * tile, camera.originY + dy * tile, lit, tier);
     if (look.scale) ctx.font = mainFont;
@@ -653,6 +670,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   }
 
   function drawActors() {
+    camera.picks.length = 0;
     drawItems();
     for (const g of state.groundLights) {
       if (!state.visible.has(key(g.x, g.y))) continue;
@@ -696,14 +714,20 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
         for (let oy = 0; oy < size; oy++) for (let ox = 0; ox < size; ox++) {
           if (brightness(m.x + ox, m.y + oy) > brightness(lx, ly)) { lx = m.x + ox; ly = m.y + oy; }
         }
+        outlineNext = highlighted(m) ? visuals.targetHighlight : null;
         drawLit(visuals.actors[m.type], lx, ly, undefined, dx, dy, spriteId, visuals.actorTiers?.[m.tier], size, flipFor(spriteId, m.faceX));
+        outlineNext = null;
+        if (lastBox) camera.picks.push({ id: m.id, ...lastBox });
         drawAwareness(m, dx, dy);
         continue;
       }
       // The risen and the Undead are grey (a sprite too, unless it has a look of its own: goblin.risen, goblin.undead).
       const grey = m.risen || m.def?.undead;
       const look = grey ? { ...visuals.actors[m.type], color: visuals.risenColor, greyed: !/\.(risen|undead)$/.test(spriteId) } : visuals.actors[m.type];
+      outlineNext = highlighted(m) ? visuals.targetHighlight : null;
       drawLit(look, m.x, m.y, undefined, dx, dy, spriteId, visuals.actorTiers?.[m.tier], 1, flipFor(spriteId, m.faceX));
+      outlineNext = null;
+      if (lastBox) camera.picks.push({ id: m.id, ...lastBox });
       if (m.held > 0 && isVisibleTile(m.x, m.y) && !fxTraps.covering(m.id)) drawHeld(m.heldBy, dx, dy);
       drawAwareness(m, dx, dy);
     }
@@ -925,6 +949,13 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     if (!frame) loop();
   });
   EventBus.on('fx:levelUp', (e) => { levelUpFx.add(e); if (!frame) loop(); });
+  // The creature a click would pick (input.js): outlined while the mouse is on it, or briefly after a tap.
+  EventBus.on('target:hover', (id) => { if (id === hoverId) return; hoverId = id; draw(); });
+  EventBus.on('target:flash', (id) => {
+    flash = { id, until: performance.now() + visuals.targetHighlight.flashMs };
+    draw();
+    setTimeout(() => draw(), visuals.targetHighlight.flashMs + 20);
+  });
   EventBus.on('fx:search', (e) => { searches.push({ x: e.x, y: e.y, reach: e.reach ?? 1, start: now() }); if (!frame) loop(); });
   EventBus.on('fx:cast', (e) => {
     if (!spritesOn() && /^(hit|break)(:|$)/.test(e.id)) impacts.push({ x: e.x, y: e.y, start: now() }); // Sprites mode has its chips and spark
