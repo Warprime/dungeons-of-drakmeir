@@ -395,6 +395,8 @@
     "target": "rgba(240,160,64,0.8)"
   },
   "travelStepMs": 130,
+  "travelMaxSteps": 8,
+  "_travelMaxNote": "Tap to walk: a route longer than this many steps isn't offered, so a tap on the far side of a wall can't send you the long way round (Eric 2026-12-17: 6-8 squares; 8 is Claude's pick from that range).",
   "groundLights": {
     "_note": "Lights lying on the floor. Sprites mode: sprite (a dropped torch, lit; embers from fx.fire.sources), or pool: a soft glow drawn in code (size squares, flat: how squashed, pulseMs, fading as it runs out). Claude's numbers (2026-12-17).",
     "glow-pool": {
@@ -734,6 +736,25 @@
     "rise": 0.9,
     "size": 0.08,
     "alpha": 0.85
+  },
+  "levelUpFx": {
+    "_note": "Level up: a column of gold light on the hero, rings and sparks, and the words, before the perk card comes up (Eric 2026-12-17: the card came up so fast a click picked a perk by accident). Both display modes. ms: how long it plays; ringStagger: the second ring's start, as a share of ms; sizes in squares. Claude's look.",
+    "ms": 1100,
+    "color": "#ffd75a",
+    "glow": "rgba(255,240,160,0.9)",
+    "pillarHeight": 2.4,
+    "pillarAlpha": 0.75,
+    "rings": 2,
+    "ringStagger": 0.25,
+    "ringRadius": 1.6,
+    "sparks": 14,
+    "sparkReach": 1.3,
+    "fontScale": 0.55
+  },
+  "levelUpCard": {
+    "_note": "The perk card waits delayMs after the level-up effect starts, then ignores clicks for armMs, so a click meant for the map can't pick a perk (Eric 2026-12-17). Claude's numbers.",
+    "delayMs": 900,
+    "armMs": 450
   },
   "searchRing": {
     "_note": "Wait = Search: a faint ring spreading out from you over the squares searched (Eric 2026-12-17), in both display modes. radius in squares; Claude's look.",

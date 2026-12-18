@@ -162,7 +162,11 @@ html, body {
   background: rgba(11, 10, 15, 0.97);
   z-index: 5;
 }
-.pack-header { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-bottom: 1px solid var(--etch-dim); }
+.pack-header { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 6px 8px; border-bottom: 1px solid var(--etch-dim); }
+.pack-header button.selected { color: var(--torch); --etch-lit: var(--glow-lit); --etch-dim: var(--glow-dim); }
+.pack-list > * { max-width: 760px; margin-left: auto; margin-right: auto; }
+.pack-row.ability { cursor: default; }
+.ability-rank { margin-left: auto; font-size: 11px; color: var(--dim); }
 .pack-header h3 { margin: 0; font-size: 14px; color: var(--torch); }
 .pack-header button, .pack-actions button, .pack-backpack button {
   min-height: 40px; padding: 0 14px; font: inherit; font-size: 13px; color: var(--ink);
@@ -269,6 +273,9 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
   padding: 16px; background: rgba(11, 10, 15, 0.94);
 }
 .levelup h2 { margin: 0; text-align: center; color: var(--torch); font-size: 20px; }
+.levelup:not(.hidden) { animation: levelup-in 220ms ease-out; }
+@keyframes levelup-in { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+.levelup.arming .perk { cursor: default; }
 .levelup-sub { margin: 0 0 4px; text-align: center; color: var(--dim); font-size: 12px; }
 .levelup .perk {
   display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; text-align: left; min-height: 56px; padding: 8px 12px;

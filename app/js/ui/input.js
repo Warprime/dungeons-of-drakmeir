@@ -5,14 +5,14 @@
 // While the last turn is still playing ('playback:busy', ui/sequencer.js) a command waits and is sent
 // once it has played: you always see what the monsters did. Only the latest one waits.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.29';
-import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.19.29';
-import { findPath } from '../game/pathing.js?v=0.19.29';
-import { canEnter, isDangerous } from '../game/movement.js?v=0.19.29';
-import { isKnownTrap } from '../game/traps.js?v=0.19.29';
-import { canReach } from '../game/combat-traits.js?v=0.19.29';
-import { monsterAt } from '../game/creatures.js?v=0.19.29';
-import { getSettings, setSetting } from '../core/settings.js?v=0.19.29';
+import { EventBus } from '../core/event-bus.js?v=0.19.30';
+import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.19.30';
+import { findPath } from '../game/pathing.js?v=0.19.30';
+import { canEnter, isDangerous } from '../game/movement.js?v=0.19.30';
+import { isKnownTrap } from '../game/traps.js?v=0.19.30';
+import { canReach } from '../game/combat-traits.js?v=0.19.30';
+import { monsterAt } from '../game/creatures.js?v=0.19.30';
+import { getSettings, setSetting } from '../core/settings.js?v=0.19.30';
 
 const KEYS = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
@@ -31,6 +31,7 @@ export function createInput(canvas, visuals) {
   let torchTarget = null;
   let torchRegion = null;
 
+  const maxTravel = () => visuals.travelMaxSteps ?? Infinity;
   const setPreview = (path) => { preview = path; EventBus.emit('preview:changed', path); };
 
   let playing = false; // the last turn is still playing back
@@ -169,7 +170,7 @@ export function createInput(canvas, visuals) {
     // The dark ahead turned out to be rock: find another way, or stop.
     if (preview.some(([px, py]) => state.memory.has(key(px, py)) && !canEnter(state, px, py)) && travelTarget) {
       const again = planPath(...travelTarget);
-      if (!again.length) { stopTravel(); return; }
+      if (!again.length || again.length > maxTravel()) { stopTravel(); return; }
       setPreview(again);
     }
     const [nx, ny] = preview[0];
@@ -248,7 +249,8 @@ export function createInput(canvas, visuals) {
     if (!knownPassable(tx, ty) && !unexplored(tx, ty)) { setPreview(null); return; }
     travelTarget = [tx, ty];
     const path = planPath(tx, ty);
-    setPreview(path.length ? path : null);
+    // A long way round (a tap on the far side of a wall) isn't a walk you meant: no route (visuals travelMaxSteps).
+    setPreview(path.length && path.length <= maxTravel() ? path : null);
   }
 
   let packOpen = false; // I closes the Pack when it's open (else it opens the Pack's quick menu)

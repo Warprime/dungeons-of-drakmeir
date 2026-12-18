@@ -1,10 +1,12 @@
-// Pack screen: equipped slots + backpack, with Equip / Off hand / Unequip / Drop actions.
+// Character screen (it was 'Pack'): two tabs. Character: equipped slots + backpack, with Equip / Off hand /
+// Unequip / Drop actions. Abilities: the perks you've picked, with their ranks (Eric 2026-12-17).
 // Opening it is free; each action is a normal turn-taking command.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.29';
-import { format } from '../util/format.js?v=0.19.29';
-import { SLOTS, slotsFor } from '../game/equipment.js?v=0.19.29';
-import { itemName, isUnknown, needsIdentify, isMagical } from '../game/items.js?v=0.19.29';
+import { EventBus } from '../core/event-bus.js?v=0.19.30';
+import { format } from '../util/format.js?v=0.19.30';
+import { SLOTS, slotsFor } from '../game/equipment.js?v=0.19.30';
+import { itemName, isUnknown, needsIdentify, isMagical } from '../game/items.js?v=0.19.30';
+import { rankOf } from '../game/progression.js?v=0.19.30';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -22,6 +24,7 @@ export function createInventoryScreen(container, data, catalog) {
   let state = null;
   let selected = null; // { uid } or { slot }
   let upgrading = null; // uid of the scroll being read, while choosing a target
+  let tab = 'character'; // 'character' | 'abilities'
 
   function details(item) {
     const entry = catalog.get(item.id);
@@ -126,9 +129,20 @@ export function createInventoryScreen(container, data, catalog) {
     const { player } = state;
     const twoHanded = player.equip.rightHand && catalog.get(player.equip.rightHand.id).hands === 2;
 
+    // Tabs and Close sit together in the middle, not at the far edges of a wide screen (Eric).
     const header = el('div', 'pack-header');
-    header.append(el('h3', null, t.title), button(t.close, () => close()));
+    for (const id of ['character', 'abilities']) {
+      const b = button(t.tabs[id], () => { tab = id; selected = null; upgrading = null; render(); });
+      if (tab === id) b.classList.add('selected');
+      header.append(b);
+    }
+    header.append(button(t.close, () => close()));
     const list = el('div', 'pack-list');
+    if (tab === 'abilities') {
+      abilities(list);
+      panel.replaceChildren(header, list);
+      return;
+    }
 
     const upgradable = (item) => ['weapon', 'armor', 'shield', 'ranged'].includes(catalog.get(item.id).kind);
     if (upgrading) {
@@ -194,7 +208,23 @@ export function createInventoryScreen(container, data, catalog) {
     list.querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
   }
 
-  function open() { panel.classList.remove('hidden'); selected = null; upgrading = null; render(); EventBus.emit('overlay:opened'); EventBus.emit('pack:shown', true); }
+  // The perks you've picked, in the order you took them, with rank and what they do.
+  function abilities(list) {
+    const prog = data.progression;
+    const taken = Object.keys(state.player.perks ?? {}).filter((id) => rankOf(state.player, id) > 0 && prog.perks.list[id]);
+    list.append(el('div', 'pack-section', format(t.abilitiesLevel, { level: state.player.level ?? 1 })));
+    if (!taken.length) list.append(el('div', 'pack-row empty', t.noAbilities));
+    for (const id of taken) {
+      const perk = prog.perks.list[id];
+      const r = el('div', 'pack-row ability');
+      const main = el('div', 'pack-main');
+      main.append(el('span', 'name magic', perk.name), el('span', 'ability-rank', format(text.levelUp.rank, { rank: rankOf(state.player, id), max: perk.maxRank })));
+      r.append(main, el('div', 'pack-detail', perk.description));
+      list.append(r);
+    }
+  }
+
+  function open() { panel.classList.remove('hidden'); selected = null; upgrading = null; tab = 'character'; render(); EventBus.emit('overlay:opened'); EventBus.emit('pack:shown', true); }
   // handOff: the pack closes because aiming takes over, so the Back-button entry stays.
   function close(handOff = false) {
     if (panel.classList.contains('hidden')) return;

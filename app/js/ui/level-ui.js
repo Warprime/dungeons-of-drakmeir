@@ -1,10 +1,10 @@
 // Levelling UI: the XP bar under the top bar, "+XP" numbers that drop from the bar
 // (so your eye goes up to it, Eric), and the level-up card with three perk choices.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.29';
-import { format } from '../util/format.js?v=0.19.29';
-import { getSettings } from '../core/settings.js?v=0.19.29';
-import { xpToReach, rankOf } from '../game/progression.js?v=0.19.29';
+import { EventBus } from '../core/event-bus.js?v=0.19.30';
+import { format } from '../util/format.js?v=0.19.30';
+import { getSettings } from '../core/settings.js?v=0.19.30';
+import { xpToReach, rankOf } from '../game/progression.js?v=0.19.30';
 
 function el(tag, className, text) {
   const e = document.createElement(tag);
@@ -47,9 +47,28 @@ export function createLevelUi(root, mapWrap, data) {
     f.addEventListener('animationend', () => f.remove());
   }
 
+  // A new level: the gold burst on the hero first (visuals levelUpFx), then the card. While the card
+  // is up, every blocked command re-sends the offer: that just redraws it.
+  const cardLook = data.visuals.levelUpCard ?? { delayMs: 0, armMs: 0 };
+  const celebrated = new Set(); // levels whose burst has played
+  let holding = null; // the timer between the burst and the card
+
   function show(offer) {
     if (playing) { waiting = offer; return; }
+    if (holding) return;
+    if (!celebrated.has(offer.level)) {
+      celebrated.add(offer.level);
+      EventBus.emit('fx:levelUp', { text: t.banner });
+      EventBus.emit('sfx', { name: 'levelUp' });
+      holding = setTimeout(() => { holding = null; reveal(offer); }, cardLook.delayMs);
+      return;
+    }
+    reveal(offer);
+  }
+
+  function reveal(offer) {
     const p = state.player;
+    const fresh = card.classList.contains('hidden');
     card.replaceChildren(
       el('h2', null, format(t.title, { level: offer.level })),
       el('p', 'levelup-sub', format(t.subtitle, { hp: prog.levels.hpPerLevel })),
@@ -59,11 +78,18 @@ export function createLevelUi(root, mapWrap, data) {
       const b = el('button', 'perk');
       b.append(el('span', 'perk-name', perk.name), el('span', 'perk-rank', format(t.rank, { rank: rankOf(p, id) + 1, max: perk.maxRank })),
         el('span', 'perk-desc', perk.description));
-      b.addEventListener('click', () => { card.classList.add('hidden'); EventBus.emit('perk:choose', id); });
+      b.addEventListener('click', () => {
+        if (card.classList.contains('arming')) return; // just came up: that click was meant for the map
+        card.classList.add('hidden');
+        EventBus.emit('perk:choose', id);
+      });
       card.append(b);
     }
     card.classList.remove('hidden');
-    EventBus.emit('sfx', { name: 'levelUp' });
+    if (fresh && cardLook.armMs) {
+      card.classList.add('arming');
+      setTimeout(() => card.classList.remove('arming'), cardLook.armMs);
+    }
   }
 
   EventBus.on('state:changed', (s) => { state = s; renderBar(); });
@@ -74,5 +100,8 @@ export function createLevelUi(root, mapWrap, data) {
     if (waiting) { const o = waiting; waiting = null; show(o); }
   });
   EventBus.on('levelup:offer', show);
-  EventBus.on('run:starting', () => { card.classList.add('hidden'); waiting = null; playing = false; floats.replaceChildren(); });
+  EventBus.on('run:starting', () => {
+    card.classList.add('hidden'); waiting = null; playing = false; floats.replaceChildren();
+    celebrated.clear(); clearTimeout(holding); holding = null;
+  });
 }

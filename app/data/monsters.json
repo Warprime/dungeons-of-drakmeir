@@ -424,8 +424,11 @@
       "sight": 1
     },
     "movement": [
-      "walk"
+      "walk",
+      "wade"
     ],
+    "wadeMoveEvery": 2,
+    "_wadeNote": "Eric 2026-12-17: big creatures wade through deep water (no drowning), moving every other turn while in it (+1 to cross).",
     "_note": "Awake, it attacks whatever is next to it (beasts grid: attacksAdjacent).",
     "groggy": {
       "stages": [
@@ -596,8 +599,11 @@
       "land"
     ],
     "movement": [
-      "walk"
+      "walk",
+      "wade"
     ],
+    "wadeMoveEvery": 2,
+    "_wadeNote": "Eric 2026-12-17: big creatures wade through deep water (no drowning), moving every other turn while in it (+1 to cross).",
     "_note": "A regular troll for any dungeon (Eric: a normal troll should be less than the boss). Regenerates unless burned. No boulder throw since v0.18 (Eric: the Ogre throws, the Troll heals).",
     "tier": "tough"
   },
@@ -620,8 +626,11 @@
       "land"
     ],
     "movement": [
-      "walk"
+      "walk",
+      "wade"
     ],
+    "wadeMoveEvery": 2,
+    "_wadeNote": "Eric 2026-12-17: large, so it wades deep water when it must, but only when you're beyond its throw (hurl range); closer than that it stays on dry ground and throws.",
     "tier": "tough",
     "hurl": {
       "range": 6,

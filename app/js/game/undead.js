@@ -1,15 +1,16 @@
 // Undead rising (Eric 2026-12-17): the body of a creature that dies gets one roll, when it falls, to
 // rise as undead some turns later. Settings: state.undeadRising (config.json undeadRising, a dungeon's
 // own undeadRising on top: future level types change the odds). Never a burned body (fire before it
-// rises stops it too), a creature marked neverRises (monsters.json: slimes), a boss or a 2x2 body.
+// rises stops it too), a creature marked neverRises (monsters.json: slimes), a boss, champion or
+// unique (undeadRising.neverTiers, Eric), or a 2x2 body.
 // Bodies already lying on the floor when you arrive stay dead. The risen are like a Necromancer's
 // with no master: reduced health, hunt only you, never flee, don't bleed, leave no body, give no XP.
 // Rolls: the floor's own stream (state.undeadRng).
 
-import { key } from './grid.js?v=0.19.29';
-import { monsterAt } from './creatures.js?v=0.19.29';
-import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.29';
-import { PLAYER } from './behaviour.js?v=0.19.29';
+import { key } from './grid.js?v=0.19.30';
+import { monsterAt } from './creatures.js?v=0.19.30';
+import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.30';
+import { PLAYER } from './behaviour.js?v=0.19.30';
 
 // New bodies get their one roll: those that will rise get riseAt (the turn they get up).
 export function rollNewBodies(state, data) {
@@ -17,7 +18,7 @@ export function rollNewBodies(state, data) {
   for (const b of state.corpses ?? []) {
     if (b.riseChecked) continue;
     b.riseChecked = true;
-    if (!s?.chance || b.burned || b.tier === 'boss' || (b.size ?? 1) > 1) continue;
+    if (!s?.chance || b.burned || (s.neverTiers ?? []).includes(b.tier) || (b.size ?? 1) > 1) continue;
     const def = data.monsters.find((d) => d.id === b.type);
     if (!def || def.neverRises) continue;
     if (state.undeadRng.next() < s.chance) b.riseAt = state.run.turn + s.turns;

@@ -37,7 +37,7 @@
     "toxicDensity": 7,
     "toxicDamage": 2,
     "cough": {
-      "_note": "Eric 2026-12-17: each turn you stand in any gas, this chance to cough, which poisons you: perTurn damage for turns turns (later an antidote potion could make it last longer). On top of toxic gas's own damage.",
+      "_note": "Eric 2026-12-17: each turn every living creature in any gas (you, and monsters of flesh that aren't undead) has this chance to cough, which poisons it: perTurn damage for turns turns. On top of toxic gas's own damage. No antidote potion until there are more kinds of poison (Eric: only venomous monsters now; spiders later).",
       "chance": 0.25,
       "poison": { "perTurn": 1, "turns": 5 }
     },

@@ -1,11 +1,11 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { hypot } from '../core/exact-math.js?v=0.19.29';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.29';
-import { disguiseAsChest } from './treasure.js?v=0.19.29';
-import { PLAYER } from './behaviour.js?v=0.19.29';
-import { placeProps } from './floor-props.js?v=0.19.29';
+import { hypot } from '../core/exact-math.js?v=0.19.30';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.30';
+import { disguiseAsChest } from './treasure.js?v=0.19.30';
+import { PLAYER } from './behaviour.js?v=0.19.30';
+import { placeProps } from './floor-props.js?v=0.19.30';
 
 export function makeMonster(def, id, x, y, habitats) {
   return {
@@ -14,6 +14,7 @@ export function makeMonster(def, id, x, y, habitats) {
     ignoresWebs: !!def.ignoresWebs,
     flies: (def.movement ?? []).includes('fly'), // flyers skip webs and floor traps
     swims: (def.movement ?? []).includes('swim'), // swimmers cross deep water (the Crocodile)
+    wades: (def.movement ?? []).includes('wade'), // big creatures wade through deep water, slowly (wadeMoveEvery)
     leavesCorpse: def.death?.body !== false,
     group: def.group ?? null,
     tier: def.tier ?? null,

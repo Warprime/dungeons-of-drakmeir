@@ -211,7 +211,9 @@
     "_note": "Eric 2026-12-17: in every Drakmeir dungeon the body of a creature that dies has a chance to rise as undead, rolled once when it falls; it gets up turns later (dark motes over it meanwhile, visuals.json risingMotes). Not burned bodies, not creatures marked neverRises (monsters.json: slimes). A dungeon's own undeadRising overrides these (future level types). The risen: hpMult of the creature's health (the Necromancer's 0.5), hunt only you, never flee, don't bleed, no body, no XP.",
     "chance": 0.05,
     "turns": 5,
-    "hpMult": 0.5
+    "hpMult": 0.5,
+    "neverTiers": ["boss", "champion", "unique"],
+    "_neverTiersNote": "Eric 2026-12-17: bosses, champions and uniques never rise."
   },
   "monsterHabitats": {
     "_note": "Monsters are only placed (and only wander idly) on terrain matching their habitats. Terrain without a 'habitat' is 'land'. Rule: never place a monster somewhere it wouldn't naturally be found (Eric, 2026-12-12).",
@@ -254,7 +256,7 @@
     "nameKey": "drakmeir.playerName",
     "nameMaxLength": 12
   },
-  "version": "0.19.29",
+  "version": "0.19.30",
   "activeDungeon": "black-warren",
   "settings": {
     "_note": "Player options in the ☰ menu. Saved on the device when it can be.",

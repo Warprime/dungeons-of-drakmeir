@@ -7,10 +7,10 @@
 // Listens: 'quick:torch', 'quick:pack', 'quick:shoot', 'state:changed', 'ui:back', 'run:starting', 'player:died'.
 // Emits: 'command', 'torch:start', 'aim:start', 'pack:toggle', 'pack:read', 'overlay:opened/closed'.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.29';
-import { format } from '../util/format.js?v=0.19.29';
-import { itemName, isMagical } from '../game/items.js?v=0.19.29';
-import { slotsFor } from '../game/equipment.js?v=0.19.29';
+import { EventBus } from '../core/event-bus.js?v=0.19.30';
+import { format } from '../util/format.js?v=0.19.30';
+import { itemName, isMagical } from '../game/items.js?v=0.19.30';
+import { slotsFor } from '../game/equipment.js?v=0.19.30';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

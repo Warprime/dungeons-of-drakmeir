@@ -5,14 +5,14 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.19.29';
-import { findPath } from './pathing.js?v=0.19.29';
-import { canEnter, isDangerous, depthAt } from './movement.js?v=0.19.29';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.29';
-import { trapAt } from './traps.js?v=0.19.29';
-import { feed, findFood } from './hunting.js?v=0.19.29';
-import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.19.29';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.29';
+import { key, DIRS_8, getCell } from './grid.js?v=0.19.30';
+import { findPath } from './pathing.js?v=0.19.30';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.30';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.30';
+import { trapAt } from './traps.js?v=0.19.30';
+import { feed, findFood } from './hunting.js?v=0.19.30';
+import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.19.30';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.30';
 
 const isPassable = canEnter;
 
@@ -75,19 +75,22 @@ function moveTo(state, m, x, y) {
   m.heldBy = m.held ? cell : null;
 }
 
-function stepToward(state, m, tx, ty) {
+// keepDry: a wader with a throw (the Ogre) won't step from dry ground into deep water while you're in range.
+function stepToward(state, m, tx, ty, keepDry = false) {
   if (m.legsResting) return; // it couldn't take the step this turn anyway (moveTo): skip the path search
   if (sizeOf(m) > 1) { stepBig(state, m, tx, ty); return; }
   const isGoal = (x, y) => x === tx && y === ty;
   // Some creatures never leave their habitat, even on the hunt (spiders won't cross water).
-  const home = (x, y) => !m.staysInHabitat || m.habitats.includes(state.terrain[getCell(state.grid, x, y)]?.habitat ?? 'land');
+  const dryNow = keepDry && !isDeepWater(state, m.x, m.y);
+  const home = (x, y) => (!m.staysInHabitat || m.habitats.includes(state.terrain[getCell(state.grid, x, y)]?.habitat ?? 'land'))
+    && !(dryNow && isDeepWater(state, x, y));
   const taken = takenFor(state, m);
   const open = (x, y) => canEnter(state, x, y, m) && (isGoal(x, y) || fits(state, m, x, y, taken)) && home(x, y);
   // Prefer a route around fire (and, for goblins, their own traps); walk through only if there is no other way.
   const avoid = (x, y) => isDangerous(state, x, y) || (m.knowsTraps && !!trapAt(state, x, y));
   let path = findPath(m.x, m.y, tx, ty, (x, y) => open(x, y) && !avoid(x, y));
   if (!path.length) path = findPath(m.x, m.y, tx, ty, open);
-  if (!path.length && m.staysInHabitat) { // can't reach you: come as close as it can and wait at the edge
+  if (!path.length && (m.staysInHabitat || dryNow)) { // can't reach you: come as close as it can and wait at the edge
     const closer = DIRS_8.map(([dx, dy]) => [m.x + dx, m.y + dy])
       .filter(([x, y]) => open(x, y) && distanceTo({ ...m, x, y }, tx, ty) < distanceTo(m, tx, ty))
       .sort((a, b) => distanceTo({ ...m, x: a[0], y: a[1] }, tx, ty) - distanceTo({ ...m, x: b[0], y: b[1] }, tx, ty));
@@ -243,7 +246,8 @@ function engage(state, m, def, vision, rng, target, playerDist, sees, events) {
   }
   const [tx, ty] = m.lastKnown ?? [player.x, player.y];
   if (occupies(m, tx, ty) && !sees) { m.aware = false; m.lastKnown = null; return events; } // lost the trail
-  stepToward(state, m, tx, ty);
+  const throwRange = Math.max(def.hurl?.range ?? 0, reach);
+  stepToward(state, m, tx, ty, m.wades && throwRange > 0 && playerDist <= throwRange);
   return events;
 }
 
@@ -289,8 +293,10 @@ function monsterTurn(state, m, vision, def, rng) {
   tickCasting(m);
   if (m.cooldown > 0) m.cooldown -= 1;
   if (m.hurlCooldown > 0) m.hurlCooldown -= 1;
-  // Slow movers (Mimic: always; Crocodile: on dry ground, landMoveEvery) move every other turn.
-  const every = def.landMoveEvery && depthAt(state, m.x, m.y) < 0 ? def.landMoveEvery : m.moveEvery ?? 1;
+  // Slow movers (Mimic: always; Crocodile: on dry ground, landMoveEvery; a wader in deep water,
+  // wadeMoveEvery: Eric, +1 to cross) move every other turn.
+  const every = def.landMoveEvery && depthAt(state, m.x, m.y) < 0 ? def.landMoveEvery
+    : m.wades && def.wadeMoveEvery && isDeepWater(state, m.x, m.y) ? def.wadeMoveEvery : m.moveEvery ?? 1;
   if (every > 1) { m.moveTick = ((m.moveTick ?? 0) + 1) % every; m.legsResting = m.moveTick !== 0; } else m.legsResting = false;
   if (def.rooted) m.legsResting = true; // the Blob and its cells never move (they still bite)
   if (m.surfaced > 0) m.surfaced -= 1;

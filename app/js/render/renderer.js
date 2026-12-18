@@ -1,21 +1,22 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.29';
-import { getSettings } from '../core/settings.js?v=0.19.29';
-import { getCell, key } from '../game/grid.js?v=0.19.29';
-import { createSprites } from './sprites.js?v=0.19.29';
-import { createWalls } from './walls.js?v=0.19.29';
-import { createWater } from './water.js?v=0.19.29';
-import { createMass } from './mass.js?v=0.19.29';
-import { createHeard } from './heard.js?v=0.19.29';
-import { createFxAnims } from './fx-anims.js?v=0.19.29';
-import { createFxFire } from './fx-fire.js?v=0.19.29';
-import { createFxMissiles } from './fx-missiles.js?v=0.19.29';
-import { createFxTraps } from './fx-traps.js?v=0.19.29';
-import { createFxAuras } from './fx-auras.js?v=0.19.29';
-import { createFxSquares } from './fx-squares.js?v=0.19.29';
-import { createMapLayer } from './map-layer.js?v=0.19.29';
+import { EventBus } from '../core/event-bus.js?v=0.19.30';
+import { getSettings } from '../core/settings.js?v=0.19.30';
+import { getCell, key } from '../game/grid.js?v=0.19.30';
+import { createSprites } from './sprites.js?v=0.19.30';
+import { createWalls } from './walls.js?v=0.19.30';
+import { createWater } from './water.js?v=0.19.30';
+import { createMass } from './mass.js?v=0.19.30';
+import { createHeard } from './heard.js?v=0.19.30';
+import { createFxAnims } from './fx-anims.js?v=0.19.30';
+import { createFxFire } from './fx-fire.js?v=0.19.30';
+import { createFxMissiles } from './fx-missiles.js?v=0.19.30';
+import { createFxTraps } from './fx-traps.js?v=0.19.30';
+import { createFxAuras } from './fx-auras.js?v=0.19.30';
+import { createFxSquares } from './fx-squares.js?v=0.19.30';
+import { createLevelUpFx } from './fx-levelup.js?v=0.19.30';
+import { createMapLayer } from './map-layer.js?v=0.19.30';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -69,6 +70,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   EventBus.on('dev:timeScale', (k) => setPace({ dev: k || 1 }));
   const heard = createHeard(visuals.heard, now); // creatures you hear moving out of sight
   const fxAnims = createFxAnims(spriteData, sprites, visuals.fx, now); // blood and other animated effects (Sprites mode)
+  const levelUpFx = createLevelUpFx(visuals, now); // gold burst on the hero before the perk card
   const fxFire = createFxFire(spriteData, sprites, visuals.fx, realNow); // flames, embers and smoke (Sprites mode)
   const fxMissiles = createFxMissiles(spriteData, sprites, visuals.fx, now); // things in flight, bursts where they land
   const fxTraps = createFxTraps(spriteData, sprites, now); // traps going off, monster spells
@@ -123,7 +125,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   const popups = []; // { x, y, text, kind, start, stack }
   const impacts = []; // ASCII: a quick red X where a blow lands on a thing that breaks { x, y, start }
   const searches = []; // Wait = Search: a faint ring spreading out from you { x, y, start }
-  EventBus.on('run:starting', () => { popups.length = 0; impacts.length = 0; searches.length = 0; bumps.clear(); waitingMoves.clear(); heard.clear(); fxAnims.clear(); fxFire.clear(); fxMissiles.clear(); fxTraps.clear(); trapHits.clear(); fxSquares.clear(); fxAuras.clear(); });
+  EventBus.on('run:starting', () => { popups.length = 0; impacts.length = 0; searches.length = 0; bumps.clear(); waitingMoves.clear(); heard.clear(); fxAnims.clear(); fxFire.clear(); fxMissiles.clear(); fxTraps.clear(); trapHits.clear(); fxSquares.clear(); fxAuras.clear(); levelUpFx.clear(); });
   // Which way the blow that hit (x, y) travelled: the attacker's lunge just now, else a shot that just
   // landed there; null if neither (the spray then goes any way).
   const floorKey = () => `${state.run.seed}:${state.run.floor}`;
@@ -262,7 +264,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   function animating() { return busy() || fireInSight() || risingInSight(); }
   function busy() {
     const t = now();
-    if (fxMissiles.active() || fxTraps.active() || bumps.size || popups.length || impacts.length || searches.length || heard.active() || fxAnims.active()) return true;
+    if (fxMissiles.active() || fxTraps.active() || bumps.size || popups.length || impacts.length || searches.length || heard.active() || fxAnims.active() || levelUpFx.active()) return true;
     for (const m of motion.values()) if (t - m.start < m.ms) return true;
     for (const start of fireStart.values()) if (t - start < visuals.animation.fireFadeMs) return true;
     return false;
@@ -887,6 +889,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     drawRisingMotes();
     drawSearches();
     drawImpacts();
+    levelUpFx.draw(ctx, camera, tile, () => displayPos('player', state.player.x, state.player.y), fontAt);
     drawPopups();
   }
 
@@ -908,6 +911,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     fxTraps.trap(e);
     if (!frame) loop();
   });
+  EventBus.on('fx:levelUp', (e) => { levelUpFx.add(e); if (!frame) loop(); });
   EventBus.on('fx:search', (e) => { searches.push({ x: e.x, y: e.y, start: now() }); if (!frame) loop(); });
   EventBus.on('fx:cast', (e) => {
     if (!spritesOn() && /^(hit|break)(:|$)/.test(e.id)) impacts.push({ x: e.x, y: e.y, start: now() }); // Sprites mode has its chips and spark

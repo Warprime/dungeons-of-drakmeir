@@ -1,16 +1,22 @@
 // Who can stand where. Shared by the player, monsters and path previews.
 
-import { getCell, key } from './grid.js?v=0.19.29';
+import { getCell, key } from './grid.js?v=0.19.30';
 
 // Can a creature enter this tile at all? Frozen water can be walked on; swimmers (mover.swims,
-// the Crocodile) go through deep water too.
+// the Crocodile) and big waders (mover.wades: Troll, Ogre, Bear) go through deep water too.
 export function canEnter(state, x, y, mover = null) {
   const cell = getCell(state.grid, x, y);
   if (cell === null) return false;
   const t = state.terrain[cell];
   if (!t.blocksMove) return true;
-  if (mover?.swims && t.habitat === 'water') return true;
+  if ((mover?.swims || mover?.wades) && t.habitat === 'water') return true;
   return t.waterDepth !== undefined && !!state.env.get(key(x, y))?.frozen;
+}
+
+// Water too deep to walk: only swimmers and waders go in.
+export function isDeepWater(state, x, y) {
+  const t = state.terrain[getCell(state.grid, x, y)];
+  return !!t?.blocksMove && t.habitat === 'water' && !state.env.get(key(x, y))?.frozen;
 }
 
 // How deep the water is here (-1 on dry ground).

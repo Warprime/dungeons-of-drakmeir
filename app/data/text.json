@@ -304,7 +304,12 @@
     "sneakChance": "Sneak attack: {damage} damage"
   },
   "inventory": {
-    "title": "Pack",
+    "tabs": {
+      "character": "Character",
+      "abilities": "Abilities"
+    },
+    "abilitiesLevel": "Level {level} abilities",
+    "noAbilities": "None yet. You choose one each time you reach a new level.",
     "equipped": "Equipped",
     "backpack": "Backpack",
     "empty": "(empty)",
@@ -516,6 +521,7 @@
   },
   "levelUp": {
     "title": "Level {level}!",
+    "banner": "LEVEL UP!",
     "subtitle": "+{hp} max HP, fully healed. Choose one:",
     "rank": "Rank {rank}/{max}",
     "xpGain": "+{amount} XP"
