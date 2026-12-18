@@ -2,9 +2,9 @@
 // Also the world prologue (text.json world): once per device before the first story, and from the
 // menu ("The World"). Blocks the game's keys while open; Enter, Escape or the button closes it.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.44';
-import { getSettings, setSetting } from '../core/settings.js?v=0.19.44';
-import { format } from '../util/format.js?v=0.19.44';
+import { EventBus } from '../core/event-bus.js?v=0.19.47';
+import { getSettings, setSetting } from '../core/settings.js?v=0.19.47';
+import { format } from '../util/format.js?v=0.19.47';
 
 function el(tag, className, text) {
   const e = document.createElement(tag);

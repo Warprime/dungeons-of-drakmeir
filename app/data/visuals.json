@@ -401,6 +401,8 @@
     "tintStrength": 0.22,
     "actorTintStrength": 0.35,
     "spriteTintBlend": "soft-light",
+    "smooth": true,
+    "_smoothNote": "Sprites mode: light blends across square edges (each square's middle keeps its own light, its edges meet the neighbour's halfway), instead of a hard step at every square edge. false = the old square-by-square look. Eric to judge (2026-12-18).",
     "_spriteTintNote": "Sprites mode only: how the light's color tints lit tiles and creatures. 'soft-light' (Eric's pick of 4, 2026-12-14) and 'multiply' color them like real colored light (shadows stay dark; soft-light also brightens what's lit). 'source-over' paints a flat wash of the light color over them (the ASCII look: it lights the black floor, but on sprites it lifts the shadows into a fog; used until 2026-12-14).",
     "hiddenNote": "Glass Ooze is only drawn when its tile is at least monsters.json visibleBrightness bright."
   },
@@ -468,8 +470,7 @@
     "flashMs": 450
   },
   "spriteOutline": {
-    "_note": "Eric 2026-12-18: some monsters and items were hard to see on the floor. A faint light edge round every monster's picture (Sprites mode; not dungeon objects or the hero), fading with the light on its square. Items (not gold): only the one under the mouse (Eric: no outline on items otherwise). The target outline (targetHighlight) replaces it on the creature under the mouse. Claude's colours.",
-    "monsters": { "color": "#f0e2c0", "alpha": 0.45, "width": 1 },
+    "_note": "Eric 2026-12-18: some monsters and items were hard to see on the floor. Items (not gold): an edge only on the one under the mouse. Monsters: no edge of their own; the one under the mouse gets the target outline (targetHighlight). Eric: outlines only on hover. Claude's colours.",
     "items": { "color": "#f0d890", "alpha": 0.9, "width": 1 }
   },
   "targeting": {
@@ -485,6 +486,8 @@
   "animation": {
     "moveMs": 200,
     "fireFadeMs": 200,
+    "lightFadeMs": 200,
+    "_lightFadeNote": "Eric 2026-12-18 (lit squares flickered on phones as you walked): the new turn's map, light included, fades in over the last one for this long, so the light glides with the hero instead of jumping a square ahead at the start of each step. The same as moveMs (Claude's number); 0 turns it off.",
     "_note": "Quick slides so movement and fire spread are readable without slowing the game. moveMs: a single step's slide, at an even speed; steps in a row (walking, travel, a held key) slide one square per gap between them, so a walk keeps one steady speed.",
     "bumpMs": 160,
     "bumpDistance": 0.3,

@@ -4,12 +4,20 @@
 // v: live getters ctx (settable: the cache is drawn through it), state, dpr, camera; and the renderer's
 // shared pieces (sprites, walls, water, data, glyph helpers, light, effect modules).
 
-import { getCell, key } from '../game/grid.js?v=0.19.44';
+import { getCell, key } from '../game/grid.js?v=0.19.47';
 
 export function createMapLayer(v) {
   const { sprites, walls, water, spriteData, visuals, terrainDefs, tile, mainFont, spritesOn, wallsOn, waterOn,
     drawGlyph, glyphText, toGrey, tint, brightness, darkSightAt, fireAlpha, fxSquares, fxAnims, floorKey, gasDots,
     now, fireStart } = v;
+
+  // Smooth light (visuals.light.smooth, Sprites mode): squares are drawn without their own darkness,
+  // then one darkness layer (and the light's colour) covers the map, a value per square blended across
+  // square edges like the water's depth: each square's middle keeps its own light, its edges meet the
+  // neighbour's halfway. Off: each square darkens on its own (hard steps at square edges).
+  const smoothOn = () => spritesOn() && !!visuals.light.smooth;
+  const darkOf = (visible, light) => sprites.memoryDarkness * (visible ? 1 - light : 1);
+  const shadeFor = (visible, light) => (smoothOn() ? 1 : 1 - darkOf(visible, light));
 
   // Things standing on the floor (chests, stairs, campfires, banners...) are drawn in front of the
   // wall rims, which reach half a square into the floor around rock: drawTerrain draws only the
@@ -71,7 +79,7 @@ export function createMapLayer(v) {
     if (across && !own) v.ctx.rotate(Math.PI / 2);
     sprites.drawTile(v.ctx, spr, -tile / 2, -tile / 2, tile, v.dpr);
     v.ctx.restore();
-    v.ctx.globalAlpha = sprites.memoryDarkness * (visible ? 1 - light : 1);
+    v.ctx.globalAlpha = 1 - shadeFor(visible, light);
     v.ctx.fillStyle = '#000';
     v.ctx.fillRect(px, py, tile, tile);
     v.ctx.globalAlpha = 1;
@@ -83,7 +91,7 @@ export function createMapLayer(v) {
     if (!ends || !waterOn()) return;
     const across = spansAcross(cell, x, y);
     const sides = across ? [['w', -1, 0], ['e', 1, 0]] : [['n', 0, -1], ['s', 0, 1]];
-    const shade = 1 - sprites.memoryDarkness * (visible ? 1 - light : 1);
+    const shade = shadeFor(visible, light);
     for (const [side, dx, dy] of sides) {
       const end = ends[side];
       if (!end || getCell(v.state.grid, x + dx, y + dy) === cell) continue;
@@ -102,7 +110,7 @@ export function createMapLayer(v) {
       if (under) {
         sprites.drawTile(v.ctx, under, px, py, tile, v.dpr);
         water.drawAt(v.ctx, x, y, px, py, tile, v.dpr);
-        v.ctx.globalAlpha = sprites.memoryDarkness * (visible ? 1 - light : 1);
+        v.ctx.globalAlpha = 1 - shadeFor(visible, light);
         v.ctx.fillStyle = '#000';
         v.ctx.fillRect(px, py, tile, tile);
         v.ctx.globalAlpha = 1;
@@ -121,7 +129,7 @@ export function createMapLayer(v) {
       const under = spriteData.terrainUnderlay?.[cell];
       if (under) { v.ctx.fillStyle = under; v.ctx.fillRect(px, py, tile, tile); }
       sprites.drawTile(v.ctx, spr, px, py, tile, v.dpr);
-      v.ctx.globalAlpha = sprites.memoryDarkness * (visible ? 1 - light : 1);
+      v.ctx.globalAlpha = 1 - shadeFor(visible, light);
       v.ctx.fillStyle = '#000';
       v.ctx.fillRect(px, py, tile, tile);
       v.ctx.globalAlpha = 1;
@@ -159,7 +167,7 @@ export function createMapLayer(v) {
     if (spr && standsInFront(cell)) {
       // Only the picture's own pixels are shaded: the floor under it was shaded already (drawTerrain),
       // and a black square over the whole tile darkened it twice (a dark box round barrels and chests).
-      sprites.drawShaded(v.ctx, spr, px, py, tile, tile, 1 - sprites.memoryDarkness * (visible ? 1 - light : 1), null, 0, v.dpr);
+      sprites.drawShaded(v.ctx, spr, px, py, tile, tile, shadeFor(visible, light), null, 0, v.dpr);
       return;
     }
     if (!glyphOnFloorFor(cell, spr)) return;
@@ -229,7 +237,7 @@ export function createMapLayer(v) {
   // floor so wall rims stay over it. Shaded like the floor: remembered ones dark.
   const trapSprite = (trap, x, y) => (trap && spritesOn() ? sprites.terrain(`trap.${trap.id}`, x, y) : null);
   function drawTrapSprite(x, y, px, py, visible, light, grey) {
-    const shade = 1 - sprites.memoryDarkness * (visible && !grey ? 1 - light : 1);
+    const shade = smoothOn() ? 1 : 1 - sprites.memoryDarkness * (visible && !grey ? 1 - light : 1);
     const spr = trapSprite(knownTrapAt(x, y), x, y) || (spritesOn() && sprites.decor(getCell(v.state.grid, x, y), x, y));
     if (spr) { sprites.drawShaded(v.ctx, spr, px, py, tile, tile, shade, null, 0, v.dpr); return; }
     // A trap that went off and left something behind (a snapped tripwire): sprites.json spentTraps.
@@ -295,6 +303,85 @@ export function createMapLayer(v) {
     }
   }
 
+  // One pixel per square (plus a border square each side), stretched over the map with smoothing on, so
+  // each pixel's middle lands on its square's middle and the values blend across square edges.
+  let lowDark = null; let lowTint = null; let tintLayer = null;
+  function lowCanvas(c, w, h) {
+    if (!c) c = document.createElement('canvas');
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    return c;
+  }
+  function drawSmoothLight(x0, y0, x1, y1, seen) {
+    const W = x1 - x0 + 3; const H = y1 - y0 + 3;
+    const dark = new Float32Array(W * H).fill(-1);
+    lowDark = lowCanvas(lowDark, W, H); lowTint = lowCanvas(lowTint, W, H);
+    const dImg = new ImageData(W, H); const tImg = new ImageData(W, H);
+    let tinted = false;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const x = x0 - 1 + i; const y = y0 - 1 + j;
+      const s = seen(x, y);
+      if (!s) continue;
+      dark[j * W + i] = darkOf(s.visible, s.light);
+      if (s.visible && !s.grey && tint(x, y, visuals.light.tintStrength, s.light)) { // the light's colour (tintTile)
+        const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(v.ctx.fillStyle);
+        if (m) {
+          const p = (j * W + i) * 4;
+          tImg.data[p] = parseInt(m[1], 16); tImg.data[p + 1] = parseInt(m[2], 16); tImg.data[p + 2] = parseInt(m[3], 16);
+          tImg.data[p + 3] = Math.round(v.ctx.globalAlpha * 255);
+          tinted = true;
+        }
+        v.ctx.globalAlpha = 1;
+      }
+    }
+    // Squares never seen take their seen neighbours' darkness (they are not drawn: this only keeps a
+    // seen square's edge from fading toward black or toward full light).
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const p = j * W + i;
+      let d = dark[p];
+      if (d < 0) {
+        let sum = 0; let n = 0;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const ii = i + dx; const jj = j + dy;
+          if (ii < 0 || jj < 0 || ii >= W || jj >= H) continue;
+          const q = dark[jj * W + ii];
+          if (q >= 0) { sum += q; n++; }
+        }
+        d = n ? sum / n : sprites.memoryDarkness;
+      }
+      dImg.data[p * 4 + 3] = Math.round(d * 255);
+    }
+    lowDark.getContext('2d').putImageData(dImg, 0, 0);
+    const ctx = v.ctx;
+    const dx = v.camera.originX + (x0 - 1) * tile; const dy = v.camera.originY + (y0 - 1) * tile;
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'low'; // plain blending between neighbours
+    ctx.globalCompositeOperation = 'source-atop'; // only over what is drawn: squares never seen stay empty
+    ctx.drawImage(lowDark, dx, dy, W * tile, H * tile);
+    ctx.restore();
+    if (!tinted) return;
+    // The light's colour: blended the same way, kept to what is drawn, then laid on like tintTile does.
+    lowTint.getContext('2d').putImageData(tImg, 0, 0);
+    const cw = ctx.canvas.width; const ch = ctx.canvas.height;
+    tintLayer = lowCanvas(tintLayer, cw, ch);
+    const g = tintLayer.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'source-over';
+    g.clearRect(0, 0, cw, ch);
+    g.setTransform(ctx.getTransform());
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'low';
+    g.drawImage(lowTint, dx, dy, W * tile, H * tile);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'destination-in';
+    g.drawImage(ctx.canvas, 0, 0);
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = visuals.light.spriteTintBlend ?? 'source-over';
+    ctx.drawImage(tintLayer, 0, 0);
+    ctx.restore();
+  }
+
   function drawMap() {
     const { grid } = v.state;
     const x0 = Math.max(0, Math.floor(-v.camera.originX / tile));
@@ -324,21 +411,23 @@ export function createMapLayer(v) {
     if (spritesOn()) {
       fxAnims.drawStains(v.ctx, v.camera.originX, v.camera.originY, tile, v.state.run.turn, floorKey(), (x, y) => {
         const s = seen(x, y);
-        return s && 1 - sprites.memoryDarkness * (s.visible ? 1 - s.light : 1);
+        return s && shadeFor(s.visible, s.light);
       });
     }
     if (wallsOn()) {
       // Same darkening as terrain sprites: remembered squares dark, lit squares toward full.
       const shadeAt = (x, y) => {
         const s = seen(x, y);
-        return s && 1 - sprites.memoryDarkness * (s.visible ? 1 - s.light : 1);
+        return s && shadeFor(s.visible, s.light);
       };
       walls.draw(v.ctx, { x0, y0, x1, y1 }, v.camera.originX, v.camera.originY, tile, v.dpr, (x, y) => getCell(grid, x, y), shadeAt);
       each((x, y, px, py, s) => drawStanding(getCell(grid, x, y), px, py, s.visible, s.light, x, y));
     }
     if (spritesOn()) each((x, y, px, py, s) => drawSpanEnds(getCell(grid, x, y), px, py, s.visible, s.light, x, y));
+    const smooth = smoothOn();
+    if (smooth) drawSmoothLight(x0, y0, x1, y1, seen);
     each((x, y, px, py, s) => {
-      if (s.visible && !s.grey) tintTile(x, y, px, py, s.light);
+      if (s.visible && !s.grey && !smooth) tintTile(x, y, px, py, s.light);
       drawTrap(x, y, px, py, s.visible, s.light, s.grey);
       drawStates(x, y, px, py, s.visible, s.light);
     });
@@ -349,25 +438,78 @@ export function createMapLayer(v) {
   // (Sprites mode: several draws per square). So the map is drawn once per turn into a canvas a few
   // squares bigger than the screen, and each frame copies it into place. Drawn directly while a new
   // fire fades in (the only part of it that changes with time).
+  //
+  // Light fade (Eric 2026-12-18: on phones the lit squares flickered as you walked). The light used to
+  // jump a whole square ahead at the start of each step while the hero slid there. Now the previous
+  // turn's map is kept and the new one fades in over it for visuals.animation.lightFadeMs, so the
+  // lit area glides with the hero. Both are anchored to the map, so each is copied to its own place.
+  // A turn coming mid-fade first bakes what is on screen into a fresh old one covering the new turn's
+  // area (tap-travel steps come faster than the fade: an old map kept at the walk's first area left the
+  // edges of the screen uncovered, blinking dark at each step).
   const MAP_MARGIN = 3; // squares past each edge of the screen, so a slide never runs off the cache
-  const mapCache = { canvas: null, valid: false, x0: 0, y0: 0, x1: -1, y1: -1, dpr: 0 };
+  const newCache = () => ({ canvas: null, valid: false, x0: 0, y0: 0, x1: -1, y1: -1, dpr: 0, floor: null });
+  let mapCache = newCache();
+  let oldCache = newCache(); // the previous turn's map, fading out
+  let spareCache = newCache(); // the canvas a mid-fade bake draws into
+  let fadeStart = -Infinity;
+  let noFade = false; // the next build shows at once (after drawing directly: the old picture is stale)
   function invalidateMap() { mapCache.valid = false; }
+  const fadeMs = () => visuals.animation.lightFadeMs ?? 0;
+  // Never below 0: a fade started by a draw outside the frame loop (the clock now) can be followed by a
+  // frame whose time is its start, a moment earlier, and the canvas ignores a negative alpha (drew at 1:
+  // the new turn's light flashed for a frame).
+  const fadeAlpha = () => (fadeMs() > 0 ? Math.max(0, Math.min(1, (now() - fadeStart) / fadeMs())) : 1);
+  function fading() { return oldCache.valid && fadeAlpha() < 1; }
   function fireFading() {
     const t = now();
     for (const start of fireStart.values()) if (t - start < visuals.animation.fireFadeMs) return true;
     return false;
   }
+  function blit(ctx, c, alpha) {
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(c.canvas, v.camera.originX + c.x0 * tile, v.camera.originY + c.y0 * tile, (c.x1 - c.x0 + 1) * tile, (c.y1 - c.y0 + 1) * tile);
+    ctx.globalAlpha = 1;
+  }
   function drawMapLayer() {
-    if (fireFading()) { drawMap(); return; }
+    if (fireFading()) { drawMap(); noFade = true; return; }
     const c = mapCache;
     const x0 = Math.floor(-v.camera.originX / tile); const y0 = Math.floor(-v.camera.originY / tile);
     const x1 = Math.ceil((v.camera.cssWidth - v.camera.originX) / tile); const y1 = Math.ceil((v.camera.cssHeight - v.camera.originY) / tile);
-    if (!c.valid || c.dpr !== v.dpr || x0 < c.x0 || y0 < c.y0 || x1 > c.x1 || y1 > c.y1) {
+    if (!c.valid) {
+      // A new turn: fade from what is on screen now, on the same floor (not on arriving, or after drawing directly).
+      const fade = !noFade && c.canvas && c.dpr === v.dpr && c.floor === floorKey() && fadeMs() > 0;
+      if (fade && fading()) bake(x0 - MAP_MARGIN, y0 - MAP_MARGIN, x1 + MAP_MARGIN, y1 + MAP_MARGIN); // mid-fade: the blend shown right now
+      else if (fade) { const t = oldCache; oldCache = mapCache; mapCache = t; } // the old map is the last one
+      oldCache.valid = fade;
+      if (fade) fadeStart = now();
+      noFade = false;
+      buildMapCache(x0 - MAP_MARGIN, y0 - MAP_MARGIN, x1 + MAP_MARGIN, y1 + MAP_MARGIN);
+    } else if (c.dpr !== v.dpr || x0 < c.x0 || y0 < c.y0 || x1 > c.x1 || y1 > c.y1) {
       buildMapCache(x0 - MAP_MARGIN, y0 - MAP_MARGIN, x1 + MAP_MARGIN, y1 + MAP_MARGIN);
     }
-    const w = (c.x1 - c.x0 + 1) * tile; const h = (c.y1 - c.y0 + 1) * tile;
     v.ctx.imageSmoothingEnabled = false;
-    v.ctx.drawImage(c.canvas, v.camera.originX + c.x0 * tile, v.camera.originY + c.y0 * tile, w, h);
+    if (fading()) blit(v.ctx, oldCache, 1);
+    blit(v.ctx, mapCache, fading() ? fadeAlpha() : 1);
+  }
+  // Mid-fade: draw what the screen shows (the old map, the current one over it at the fade's alpha; both
+  // map-anchored) into a canvas covering the new turn's area, which becomes the old map; the current
+  // one's canvas is then free for the new turn.
+  function bake(x0, y0, x1, y1) {
+    const b = spareCache;
+    if (!b.canvas) b.canvas = document.createElement('canvas');
+    const pw = Math.round((x1 - x0 + 1) * tile * v.dpr); const ph = Math.round((y1 - y0 + 1) * tile * v.dpr);
+    if (b.canvas.width !== pw || b.canvas.height !== ph) { b.canvas.width = pw; b.canvas.height = ph; }
+    const g = b.canvas.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, pw, ph);
+    g.imageSmoothingEnabled = false;
+    const at = (c) => [Math.round((c.x0 - x0) * tile * v.dpr), Math.round((c.y0 - y0) * tile * v.dpr)];
+    g.drawImage(oldCache.canvas, ...at(oldCache));
+    g.globalAlpha = fadeAlpha();
+    g.drawImage(mapCache.canvas, ...at(mapCache));
+    g.globalAlpha = 1;
+    Object.assign(b, { valid: true, x0, y0, x1, y1, dpr: v.dpr, floor: floorKey() });
+    spareCache = oldCache; oldCache = b;
   }
   function buildMapCache(x0, y0, x1, y1) {
     const c = mapCache;
@@ -388,8 +530,8 @@ export function createMapLayer(v) {
       v.ctx = saved.ctx;
       Object.assign(v.camera, { originX: saved.originX, originY: saved.originY, cssWidth: saved.cssWidth, cssHeight: saved.cssHeight });
     }
-    Object.assign(c, { valid: true, x0, y0, x1, y1, dpr: v.dpr });
+    Object.assign(c, { valid: true, x0, y0, x1, y1, dpr: v.dpr, floor: floorKey() });
   }
 
-  return { drawMapLayer, invalidateMap };
+  return { drawMapLayer, invalidateMap, fading };
 }

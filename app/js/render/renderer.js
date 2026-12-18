@@ -1,22 +1,22 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.44';
-import { getSettings } from '../core/settings.js?v=0.19.44';
-import { getCell, key } from '../game/grid.js?v=0.19.44';
-import { createSprites } from './sprites.js?v=0.19.44';
-import { createWalls } from './walls.js?v=0.19.44';
-import { createWater } from './water.js?v=0.19.44';
-import { createMass } from './mass.js?v=0.19.44';
-import { createHeard } from './heard.js?v=0.19.44';
-import { createFxAnims } from './fx-anims.js?v=0.19.44';
-import { createFxFire } from './fx-fire.js?v=0.19.44';
-import { createFxMissiles } from './fx-missiles.js?v=0.19.44';
-import { createFxTraps } from './fx-traps.js?v=0.19.44';
-import { createFxAuras } from './fx-auras.js?v=0.19.44';
-import { createFxSquares } from './fx-squares.js?v=0.19.44';
-import { createLevelUpFx } from './fx-levelup.js?v=0.19.44';
-import { createMapLayer } from './map-layer.js?v=0.19.44';
+import { EventBus } from '../core/event-bus.js?v=0.19.47';
+import { getSettings } from '../core/settings.js?v=0.19.47';
+import { getCell, key } from '../game/grid.js?v=0.19.47';
+import { createSprites } from './sprites.js?v=0.19.47';
+import { createWalls } from './walls.js?v=0.19.47';
+import { createWater } from './water.js?v=0.19.47';
+import { createMass } from './mass.js?v=0.19.47';
+import { createHeard } from './heard.js?v=0.19.47';
+import { createFxAnims } from './fx-anims.js?v=0.19.47';
+import { createFxFire } from './fx-fire.js?v=0.19.47';
+import { createFxMissiles } from './fx-missiles.js?v=0.19.47';
+import { createFxTraps } from './fx-traps.js?v=0.19.47';
+import { createFxAuras } from './fx-auras.js?v=0.19.47';
+import { createFxSquares } from './fx-squares.js?v=0.19.47';
+import { createLevelUpFx } from './fx-levelup.js?v=0.19.47';
+import { createMapLayer } from './map-layer.js?v=0.19.47';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -267,7 +267,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     if (fxMissiles.active() || fxTraps.active() || bumps.size || popups.length || impacts.length || searches.length || heard.active() || fxAnims.active() || levelUpFx.active()) return true;
     for (const m of motion.values()) if (t - m.start < m.ms) return true;
     for (const start of fireStart.values()) if (t - start < visuals.animation.fireFadeMs) return true;
-    return false;
+    return mapLayer.fading(); // the light gliding to the new turn's (map-layer.js)
   }
 
   function loop(t) {
@@ -480,8 +480,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       const halfW = Math.max(tile * 0.35, size * 0.3);
       lastBox = { left: midX - halfW, right: midX + halfW, top: lastHead.y, bottom: feetY };
       const hl = outlineNext;
-      if (hl) { // the target outline, or the faint edge every monster has (fading with its light)
-        ctx.globalAlpha = (hl.alpha ?? 1) * (hl === visuals.targetHighlight ? 1 : Math.min(1, lit));
+      if (hl) { // the target outline
+        ctx.globalAlpha = hl.alpha ?? 1;
         sprites.drawOutline(ctx, spr, midX - size * (ref.mid ?? 0.5), feetY - size * (ref.feet ?? 1), size, size, hl.color, hl.width, dpr);
         ctx.globalAlpha = 1;
       }
@@ -725,7 +725,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
         for (let oy = 0; oy < size; oy++) for (let ox = 0; ox < size; ox++) {
           if (brightness(m.x + ox, m.y + oy) > brightness(lx, ly)) { lx = m.x + ox; ly = m.y + oy; }
         }
-        outlineNext = highlighted(m) ? visuals.targetHighlight : visuals.spriteOutline?.monsters ?? null;
+        outlineNext = highlighted(m) ? visuals.targetHighlight : null; // only under the mouse (Eric)
         drawLit(visuals.actors[m.type], lx, ly, undefined, dx, dy, spriteId, visuals.actorTiers?.[m.tier], size, flipFor(spriteId, m.faceX));
         outlineNext = null;
         if (lastBox) camera.picks.push({ id: m.id, ...lastBox });
@@ -735,7 +735,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       // The risen and the Undead are grey (a sprite too, unless it has a look of its own: goblin.risen, goblin.undead).
       const grey = m.risen || m.def?.undead;
       const look = grey ? { ...visuals.actors[m.type], color: visuals.risenColor, greyed: !/\.(risen|undead)$/.test(spriteId) } : visuals.actors[m.type];
-      outlineNext = highlighted(m) ? visuals.targetHighlight : visuals.spriteOutline?.monsters ?? null;
+      outlineNext = highlighted(m) ? visuals.targetHighlight : null; // only under the mouse (Eric)
       drawLit(look, m.x, m.y, undefined, dx, dy, spriteId, visuals.actorTiers?.[m.tier], 1, flipFor(spriteId, m.faceX));
       outlineNext = null;
       if (lastBox) camera.picks.push({ id: m.id, ...lastBox });

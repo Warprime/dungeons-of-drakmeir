@@ -1,9 +1,9 @@
 // Inventory actions: pick up, drop, equip, unequip. Each returns true if it used a turn.
 // ctx: { state, data, catalog, eqConfig, log, text, refreshStats }
 
-import { equip, unequip, planEquip } from './equipment.js?v=0.19.44';
-import { itemName } from './items.js?v=0.19.44';
-import { onPutOn } from './jewelry.js?v=0.19.44';
+import { equip, unequip, planEquip } from './equipment.js?v=0.19.47';
+import { itemName } from './items.js?v=0.19.47';
+import { onPutOn } from './jewelry.js?v=0.19.47';
 
 export function itemsAt(state, x, y) {
   return state.items.filter((i) => i.x === x && i.y === y);
