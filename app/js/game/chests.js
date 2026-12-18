@@ -5,10 +5,10 @@
 //
 // ctx is game.js's context (state, data, text, log, catalog, spawnLoot, ...).
 
-import { key, getCell, setCell } from './grid.js?v=0.19.47';
-import { trapAt, trigger, moveIntoKnownTrap, alert } from './traps.js?v=0.19.47';
-import { rollDamage } from './combat.js?v=0.19.47';
-import { chestType } from './treasure.js?v=0.19.47';
+import { key, getCell, setCell } from './grid.js?v=0.19.48';
+import { trapAt, trigger, moveIntoKnownTrap, alert } from './traps.js?v=0.19.48';
+import { rollDamage } from './combat.js?v=0.19.48';
+import { chestType } from './treasure.js?v=0.19.48';
 
 export const chestAt = (state, x, y) => state.chests?.find((c) => c.x === x && c.y === y) ?? null;
 

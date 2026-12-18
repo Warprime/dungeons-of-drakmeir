@@ -7,10 +7,10 @@
 // with no master: reduced health, hunt only you, never flee, don't bleed, leave no body, give no XP.
 // Rolls: the floor's own stream (state.undeadRng).
 
-import { key } from './grid.js?v=0.19.47';
-import { monsterAt } from './creatures.js?v=0.19.47';
-import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.47';
-import { PLAYER } from './behaviour.js?v=0.19.47';
+import { key } from './grid.js?v=0.19.48';
+import { monsterAt } from './creatures.js?v=0.19.48';
+import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.48';
+import { PLAYER } from './behaviour.js?v=0.19.48';
 
 // New bodies get their one roll: those that will rise get riseAt (the turn they get up), counted from the
 // turn the body fell (fellTurn): a body you kill falls after this turn's roll, and would otherwise rise a turn late.

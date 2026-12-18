@@ -5,16 +5,16 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.19.47';
-import { findPath } from './pathing.js?v=0.19.47';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.47';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.47';
-import { trapAt } from './traps.js?v=0.19.47';
-import { isUndead } from './undead-profile.js?v=0.19.47';
-import { leaveTrail } from './poison.js?v=0.19.47';
-import { feed, findFood } from './hunting.js?v=0.19.47';
-import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.19.47';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.47';
+import { key, DIRS_8, getCell } from './grid.js?v=0.19.48';
+import { findPath } from './pathing.js?v=0.19.48';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.48';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.48';
+import { trapAt } from './traps.js?v=0.19.48';
+import { isUndead } from './undead-profile.js?v=0.19.48';
+import { leaveTrail } from './poison.js?v=0.19.48';
+import { feed, findFood } from './hunting.js?v=0.19.48';
+import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.19.48';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.48';
 
 const isPassable = canEnter;
 
@@ -180,6 +180,12 @@ function braveEnough(state, m, c) {
 
 // Homes (floor-homes.js): a monster that runs goes home instead of just away.
 const atHome = (m) => m.home && distanceTo(m, m.home.x, m.home.y) <= m.home.radius;
+
+// Holding its ground at home, or cornered, a runner fights what is next to it, or charges what hurt it
+// since its last turn from out of its reach (a spear, a bow, a thrown rock): Eric 2026-12-18, a broken
+// goblin stood in its camp while a spear poked it to death.
+const turnsSinceHurtBy = (state, m, threat) => (m.attackedBy === (threat === PLAYER ? PLAYER : threat?.id) ? (state.run?.turn ?? 0) - (m.attackedTurn ?? -99) : Infinity);
+const fightsBack = (state, m, threat, d, result) => result !== 'moved' && (d === 1 || turnsSinceHurtBy(state, m, threat) <= 1);
 
 // Running from (fx, fy). Returns 'home' when it's already home: it holds its ground there.
 function retreat(state, m, fx, fy, threat, events) {
@@ -412,7 +418,7 @@ function monsterTurn(state, m, vision, def, rng) {
   if (m.status?.fear > 0) {
     const near = seen.filter(({ d }) => d <= ranges.fleeRadius).sort((a, b) => a.d - b.d)[0];
     if (near) {
-      if (retreat(state, m, ...posOf(state, near.c), near.c, events) === 'home' && near.d === 1) return engage(state, m, def, vision, rng, near.c, dist, sees, events);
+      if (fightsBack(state, m, near.c, near.d, retreat(state, m, ...posOf(state, near.c), near.c, events))) return engage(state, m, def, vision, rng, near.c, dist, sees, events);
     } else if (m.home && !atHome(m)) stepToward(state, m, m.home.x, m.home.y);
     else if (!m.home) randomStep(state, m, rng);
     return events;
@@ -444,7 +450,7 @@ function monsterTurn(state, m, vision, def, rng) {
       .sort((a, b) => a.d - b.d)[0];
     if (threat) {
       if (!m.routed) { m.routed = true; events.push({ type: 'flee', monster: m, from: [m.x, m.y] }); }
-      if (retreat(state, m, ...posOf(state, threat.c), threat.c, events) !== 'moved' && threat.d === 1) return engage(state, m, def, vision, rng, threat.c, dist, sees, events);
+      if (fightsBack(state, m, threat.c, threat.d, retreat(state, m, ...posOf(state, threat.c), threat.c, events))) return engage(state, m, def, vision, rng, threat.c, dist, sees, events);
       return events;
     }
     // Out of sight: it keeps going home and won't come back for more until it has regrouped.
@@ -460,8 +466,8 @@ function monsterTurn(state, m, vision, def, rng) {
   if (flee) {
     // Too few rats: it runs, even away from its nest (Eric).
     if (flee.c === PLAYER && brave === false) { stepAwayFrom(state, m, ...posOf(state, flee.c)); return events; }
-    // Cornered at home (a rat in its nest), it bites back.
-    if (retreat(state, m, ...posOf(state, flee.c), flee.c, events) === 'home' && flee.d === 1) return engage(state, m, def, vision, rng, flee.c, dist, sees, events);
+    // At home (a rat in its nest) or cornered, it bites back.
+    if (fightsBack(state, m, flee.c, flee.d, retreat(state, m, ...posOf(state, flee.c), flee.c, events))) return engage(state, m, def, vision, rng, flee.c, dist, sees, events);
     return events;
   }
   const avoid = seen.filter(({ c, d }) => stanceOf(c) === 'avoids' && d <= ranges.avoidRadius).sort((a, b) => a.d - b.d)[0];
