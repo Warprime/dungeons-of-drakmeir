@@ -6,11 +6,13 @@ POST /dev/save          {"assign": {look: image}, "fits": {look: {size, lift, sh
                         art/sprites/assign.txt and sprites.json actorFit, then runs tools/pack_sprites.py.
 POST /dev/hide          {"image": name, "hidden": bool} -> adds it to / takes it off art/library/hidden.txt.
 POST /dev/import        runs tools/import_library.py --sync (Eric's Sprites folder -> art/library).
+GET  /dev/stamp         {folder, picker}: fingerprints of the Sprites folder's pictures (names, sizes, dates) and of
+                        sprite-picker.html, so an open picker can tell when to re-read the library or reload itself.
 
 Writes are only accepted from pages served by this same server (Origin check), so another site open
 in the browser can't use them even though the server allows any origin for the game's files.
 """
-import json, os, re, subprocess, sys
+import hashlib, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSIGN = os.path.join(ROOT, "art", "sprites", "assign.txt")
@@ -107,6 +109,22 @@ def save(body):
     return (200 if run.returncode == 0 else 500), {"ok": run.returncode == 0, "output": run.stdout + run.stderr}
 
 
+def stamp():
+    """Cheap fingerprints (no pictures are read): the Sprites folder's sheet files and its old zip, and the picker page."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    from import_library import source_folder, folder_files
+    src = source_folder([])
+    h = hashlib.sha1()
+    if os.path.isdir(src):
+        files = [path for _, _, path in folder_files(src)] + [os.path.join(src, "game", "_library.zip")]
+        for path in files:
+            if os.path.exists(path):
+                st = os.stat(path)
+                h.update(f"{os.path.relpath(path, src)}|{st.st_size}|{int(st.st_mtime)}\n".encode())
+    page = os.path.join(ROOT, "tools", "sprite-picker.html")
+    return 200, {"folder": h.hexdigest(), "picker": hashlib.sha1(open(page, "rb").read()).hexdigest()}
+
+
 def handle(handler, method):
     """Answers a /dev/ request; returns False if the path isn't one of ours."""
     path = handler.path.split("?")[0]
@@ -115,6 +133,8 @@ def handle(handler, method):
     same_site = handler.headers.get("Origin") in (f"http://localhost:{port}", f"http://127.0.0.1:{port}")
     if method == "GET" and path == "/dev/library.json":
         status, payload = 200, library()
+    elif method == "GET" and path == "/dev/stamp":
+        status, payload = stamp()
     elif method == "POST" and path in ("/dev/save", "/dev/hide", "/dev/import") and same_site:
         try:
             body = json.loads(handler.rfile.read(int(handler.headers.get("Content-Length", 0))) or b"{}")

@@ -582,9 +582,11 @@ function renderLibrary() {
 $('#search').oninput = renderLibrary;
 $('#onlyMonsters').onchange = renderLibrary;
 $('#showHidden').onchange = renderLibrary;
-$('#update').onclick = async () => {
-  if (dirty && !confirm('Update library first, keeping your unsaved changes here? (They are only saved when you press Save & pack.)')) return;
-  $('#update').disabled = true; setStatus('Reading your Sprites folder…', '');
+$('#update').onclick = () => updateLibrary(true);
+async function updateLibrary(asked) {
+  if (asked && dirty && !confirm('Update library first, keeping your unsaved changes here? (They are only saved when you press Save & pack.)')) return;
+  if ($('#update').disabled) return; // already reading
+  $('#update').disabled = true; setStatus(asked ? 'Reading your Sprites folder…' : 'Your Sprites folder changed: reading it…', '');
   try {
     const r = await post('/dev/import', {});
     lastOutput = r.output;
@@ -595,7 +597,28 @@ $('#update').onclick = async () => {
   } catch (e) { lastOutput = String(e); setStatus('Library not updated', 'bad'); }
   $('#update').disabled = false;
   renderLooks(); renderMid(); renderLibrary();
-};
+  if (dirty) setStatus('Library updated. You still have unsaved changes', '');
+}
+
+// Coming back to this tab (Eric 2026-12-18: an old picker tab kept showing removed sprites): if the
+// Sprites folder changed since this page last read it, read it again (your unsaved picks stay); if the
+// picker itself was updated, say so (reload to get it, after saving). /dev/stamp is cheap; reading the
+// folder takes several seconds, so it only happens when something changed.
+let stamps = null;
+async function checkStamps() {
+  let now;
+  try { now = await getJson('/dev/stamp'); } catch { return; }
+  if (!stamps) { stamps = now; return; }
+  if (now.picker !== stamps.picker) {
+    setStatus(dirty ? 'A newer Sprite Picker is ready: Save & pack, then reload this page' : 'A newer Sprite Picker is ready: reload this page', 'bad');
+  }
+  const folderChanged = now.folder !== stamps.folder;
+  stamps = { ...now, picker: stamps.picker }; // keep nagging about the page until it's reloaded
+  if (folderChanged) await updateLibrary(false);
+}
+checkStamps();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkStamps(); });
+window.addEventListener('focus', checkStamps);
 
 // ---- save ----
 let lastOutput = '';
