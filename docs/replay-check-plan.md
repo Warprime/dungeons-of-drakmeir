@@ -1,6 +1,6 @@
 # Replay Check Plan
 
-Agreed with Eric on 2026-12-17. This is the "full replay checking" step of docs/leaderboard-plan.md: the server replays every submitted daily run with the game's own code and checks that it really ends where the score says.
+**Live since 2026-12-17** (game v0.19.30, Worker with migration 0003, the `CHECKER_TOKEN` secret in Cloudflare and in the GitHub repo's Actions secrets). Agreed with Eric on 2026-12-17. This is the "full replay checking" step of docs/leaderboard-plan.md: the server replays every submitted daily run with the game's own code and checks that it really ends where the score says.
 
 ## Decisions (Eric, 2026-12-17)
 - **The check runs on GitHub Actions** (free for this public repo), not in the Cloudflare Worker. A full 8-floor run (3,485 turns) takes about 3 seconds to replay; the free Worker plan allows 10 ms a request. Actions can also check out the exact game code of the version a run was played on, so a player on an older version is checked fairly.
@@ -17,7 +17,7 @@ A simple bot played 4 runs with the real game code (tools/sim style, Node): 333 
    - asks the server for pending scores (`GET /drakmeir/admin/pending`, needs the checker token),
    - finds, for each game version, the last commit on `main` whose `app/data/config.json` has that version, and checks it out on the side (git worktree),
    - replays each run with that commit's own game code, to its end,
-   - sends the verdicts (`POST /drakmeir/admin/verdicts`): `ok` when the replay ends dead or won on the claimed floor with the claimed gold, `mismatch` when it doesn't, `unknown` when that version's code can't be found or the replay can't run (kept pending, retried a few times, then left for review).
+   - sends the verdicts (`POST /drakmeir/admin/verdicts`): `ok` when the replay ends dead or won on the claimed floor with the claimed gold, `mismatch` when it doesn't, `retry` when that version's code can't be found yet or the checker itself fails (kept pending, retried up to 5 times, then marked `unchecked` and left for review). A version still unknown an hour after the score is a `mismatch`.
 3. **Boards** show `ok` rows with ✓, `pending` rows with the checking mark, and never `mismatch` rows. Ranks count only the rows shown.
 4. **Review:** `node tools/scores.mjs flagged` (from `server/`, uses Wrangler) lists hidden scores with what the replay found; `... keep <id>` puts one back, `... delete <id>` removes it.
 
