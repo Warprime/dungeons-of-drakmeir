@@ -245,7 +245,7 @@
     for (const f of run.floors) {
       const { dist, walkable } = stepsFrom(f);
       let exit = null;
-      for (let i = 0; i < dist.length; i++) if (['stairs-down', 'mine-shaft'].includes(f.grid.cells[i])) exit = dist[i];
+      for (let i = 0; i < dist.length; i++) if (data.terrain[f.grid.cells[i]]?.action === 'descend') exit = dist[i];
       const home = f.monsters.filter((m) => m.home).length;
       const promos = f.monsters.filter((m) => m.promo && !['role', 'mod', 'boss'].includes(m.promo.tier)).length;
       const box = document.createElement('div');

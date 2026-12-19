@@ -279,6 +279,30 @@
       "fill": "#120c08",
       "memoryFill": "#0a0705",
       "fillInset": 2
+    },
+    "drain-shaft": {
+      "glyph": ">",
+      "color": "#b8c4b0",
+      "memoryColor": "#3a4038",
+      "fill": "#0a0c0a",
+      "memoryFill": "#060706",
+      "fillInset": 2
+    },
+    "stone-bridge": {
+      "glyph": "=",
+      "color": "#b0aca4",
+      "memoryColor": "#3a3834",
+      "fill": "#154a80",
+      "memoryFill": "#10202e",
+      "fillInset": 0
+    },
+    "plank-bridge": {
+      "glyph": "#",
+      "color": "#c08850",
+      "memoryColor": "#3e2c1c",
+      "fill": "#154a80",
+      "memoryFill": "#10202e",
+      "fillInset": 0
     }
   },
   "actors": {
@@ -909,6 +933,7 @@
       "secret-doorway": "door",
       "stairs-down": "stairsDown",
       "mine-shaft": "stairsDown",
+      "drain-shaft": "stairsDown",
       "stairs-up": "stairsUp",
       "entrance": "stairsUp",
       "exit": "exit"

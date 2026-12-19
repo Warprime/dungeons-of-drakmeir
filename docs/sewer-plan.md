@@ -1,0 +1,29 @@
+# Sewer Plan
+
+Agreed with Eric on 2026-12-19. The next dungeon kind after caverns and mines: the sewers that "run under everything" (docs/world.md). Built in small phases; each is testable on its own, test-only (like the test mine) until Eric says it's ready.
+
+## Decisions (Eric)
+
+- **Sewers first** (tombs/catacombs later: they need undead monsters first).
+- **Walkways:** a mix: channels with walkways on both sides, on one side, or none.
+- **Water is never deeper than chest-high** in the sewers.
+- **Dirty water:** a chance of foul water instead of clean blue; poisonous if you enter it.
+- **Bridges:** stone bridges, with occasional primitive (plank) ones.
+- **Difficulty:** the same as the caves and mines for now.
+- **Creatures:** goblins can be down here but rare, and never the boss. Ratmen, alligator variants and some undead belong here. Kobolds become the mines' main people (goblins still there, and still able to give the mine's boss); kobold bosses are Draken and Drakes.
+
+## Phases
+
+1. **Floor plan** (test-only `test-sewer`, existing monsters). A sewer builder (`game/floor-sewer.js`, generator type `sewer`): straight brick trunk tunnels in a grid, each a channel with a mix of walkways; junctions where they cross; a pillared, flooded cistern; dry side passages ending in small rooms or dead ends; stone bridges across channels with an occasional plank one; a drain shaft as the way down. Judged in the floor preview (`floor-preview.bat`). Then **dirty water** (once Eric sets its chance and poison).
+2. **Sewer life:** daylight shafts from street grates; sewer gas; sewer names and stories (lore.json kind `sewer`); maybe flowing water that pushes you (the "later" system).
+3. **Ratmen**, the sewers' own people: warrior, caster, assassin, white rat; a ratling camp home (Eric's banners); maybe a Ratman boss.
+4. **Alligators** for the channels (Eric's sheets), built on the Crocodile's swimming and hiding; maybe an alligator boss.
+5. **Undead in the sewers:** a few skeletons and zombies (the drowned dead), the first undead monsters; the tombs reuse them later.
+6. **Kobolds in the mines** (whenever Eric's mine sprites are ready): kobold types and camp, goblins rarer, Draken / Drake bosses.
+
+## Open questions
+
+- Do Kobolds replace the Dauzger (docs/creatures.md: fell-dwarves, "the mines' own people"), or do the Dauzger come later, deeper?
+- The Crocodile's lair is a deep pool: allowed in the sewers as the one exception, or does its lair change?
+- Dirty water: how often (per run? per floor? per channel?) and how strong the poison.
+- Numbers for each new creature, and roster and boss weights: Claude proposes, Eric approves.

@@ -387,5 +387,30 @@
     "material": "wood",
     "action": "descend",
     "_note": "The way down in mines (generator.exitTerrain): a shaft with an old ladder. Works exactly like stairs."
+  },
+  "drain-shaft": {
+    "name": "Drain shaft",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "stone",
+    "action": "descend",
+    "_note": "The way down in sewers (generator.exitTerrain; docs/sewer-plan.md): a shaft where the water drains to the level below, with iron rungs. Works exactly like stairs."
+  },
+  "stone-bridge": {
+    "name": "Stone bridge",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "stone",
+    "origin": "made",
+    "_note": "A small stone arch across a sewer channel (Eric 2026-12-19). Doesn't burn."
+  },
+  "plank-bridge": {
+    "name": "Plank bridge",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "wood",
+    "burnsTo": "water-waist",
+    "origin": "made",
+    "_note": "Boards laid across a sewer channel by whoever lives down here (Eric 2026-12-19: occasional primitive bridges). Burns away to waist-high water (sewer channels are never deeper than chest-high, so it's never the only way across)."
   }
 }

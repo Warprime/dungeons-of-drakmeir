@@ -1,0 +1,620 @@
+{
+  "id": "test-sewer",
+  "testOnly": true,
+  "_testNote": "Test-only (docs/sewer-plan.md, Eric 2026-12-19): reach it with ?dungeon=test-sewer in the harness, or pick it in the floor preview. Existing monsters only until the sewer creatures (ratmen, alligators, undead) are added.",
+  "kind": "sewer",
+  "name": "The Test Sewer",
+  "_nameNote": "Fixed name until the sewers get their own name list and stories (lore.json kind 'sewer', phase 2).",
+  "element": "earth-caves",
+  "rules": [
+    {
+      "id": "darkness",
+      "ambientLight": 0
+    }
+  ],
+  "roster": [
+    "rat",
+    "giant-rat",
+    "rat-king",
+    "bat",
+    "giant-bat",
+    "giant-spider",
+    "spiderling",
+    "poison-slime",
+    "goblin"
+  ],
+  "wanderingMonstrosities": [
+    "glass-ooze",
+    "mimic",
+    "gloomcrawler"
+  ],
+  "_bossPoolsNote": "Test pool (Claude's pick, equal weights; Eric to set): bosses that suit a sewer and need no deep water. Never a goblin boss (Eric). The Crocodile waits on Eric: its lair is a deep pool, and sewer water is never deeper than chest-high.",
+  "bossPools": [
+    {
+      "bosses": [
+        {
+          "id": "blob",
+          "weight": 1
+        },
+        {
+          "id": "brood-mother",
+          "weight": 1
+        },
+        {
+          "id": "monstrous-gloomcrawler",
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "trapOrigins": [
+    "made",
+    "natural"
+  ],
+  "terrainMix": null,
+  "acts": {
+    "intro": 1,
+    "build": "middle floors",
+    "finale": "last floor"
+  },
+  "generator": {
+    "type": "sewer",
+    "_note": "Sewer layout (Eric 2026-12-19: a mix of walkways, water never deeper than chest-high, stone bridges with occasional plank ones). Numbers are Claude's starting values for Eric to judge in the floor preview. Ranges are [min, max]; sizes in squares.",
+    "trunksAcross": [
+      1,
+      2
+    ],
+    "trunksDown": [
+      2,
+      3
+    ],
+    "_trunksNote": "How many straight trunk tunnels run across (rows) and down (columns) the map.",
+    "trunkGap": 8,
+    "_trunkGapNote": "Trunks of the same direction are at least this far apart (centre to centre).",
+    "trunkEndRoom": 6,
+    "_trunkEndNote": "A trunk runs on past the last trunk crossing it by up to this many squares (sometimes to the map's edge).",
+    "channelWidth": [
+      {
+        "value": 1,
+        "weight": 3
+      },
+      {
+        "value": 2,
+        "weight": 4
+      },
+      {
+        "value": 3,
+        "weight": 3
+      }
+    ],
+    "channelDepths": {
+      "1": [
+        "water-knee"
+      ],
+      "2": [
+        "water-waist",
+        "water-waist"
+      ],
+      "3": [
+        "water-waist",
+        "water-chest",
+        "water-waist"
+      ]
+    },
+    "_channelNote": "Each channel's depth across it, by width. Never deeper than chest-high (Eric).",
+    "walkways": [
+      {
+        "value": "both",
+        "weight": 3
+      },
+      {
+        "value": "one",
+        "weight": 2
+      },
+      {
+        "value": "none",
+        "weight": 1
+      }
+    ],
+    "_walkwaysNote": "Walkways beside a trunk's channel: both sides, one side, or none (wade).",
+    "sideSpacing": [
+      4,
+      8
+    ],
+    "sideChance": 0.5,
+    "sideLength": [
+      3,
+      8
+    ],
+    "sideRoomChance": 0.5,
+    "roomWidth": [
+      3,
+      5
+    ],
+    "roomHeight": [
+      3,
+      4
+    ],
+    "_sideNote": "Dry 1-wide side passages off the trunks' outer edges, every sideSpacing squares with sideChance; sideRoomChance of them end in a small room.",
+    "cisternChance": 0.5,
+    "cisternWidth": [
+      9,
+      13
+    ],
+    "cisternHeight": [
+      7,
+      9
+    ],
+    "cisternWater": "water-knee",
+    "cisternPillarEvery": 3,
+    "pillar": "pillar",
+    "_cisternNote": "A big flooded room off one trunk with a dry rim and a pillar every few squares.",
+    "bridges": {
+      "spacing": [
+        6,
+        10
+      ],
+      "plankChance": 0.2,
+      "stone": "stone-bridge",
+      "plank": "plank-bridge",
+      "_note": "Across a channel with walkways on both sides, every spacing squares along it (not next to a junction). plankChance: a primitive plank bridge instead of stone."
+    },
+    "minFloorTiles": 150,
+    "_minFloorNote": "Dry floor only (walkways, rooms, passages): water doesn't count.",
+    "exitTerrain": "drain-shaft"
+  },
+  "water": null,
+  "_waterNote": "No rivers or flooding: the sewer's water is its channels and cistern (floor-sewer.js).",
+  "activeRoster": [
+    {
+      "id": "rat",
+      "weight": 3,
+      "minFloor": 1,
+      "pack": [
+        3,
+        6
+      ]
+    },
+    {
+      "id": "giant-rat",
+      "weight": 2,
+      "minFloor": 1,
+      "pack": [
+        3,
+        5
+      ]
+    },
+    {
+      "id": "bat",
+      "weight": 3,
+      "minFloor": 1
+    },
+    {
+      "id": "giant-bat",
+      "weight": 1,
+      "minFloor": 2,
+      "_note": "Eric 2026-12-18: from floor 2, a third of the Bat's weight (Claude's numbers, Eric approved)."
+    },
+    {
+      "id": "giant-spider",
+      "weight": 2,
+      "minFloor": 1
+    },
+    {
+      "id": "poison-slime",
+      "weight": 1,
+      "minFloor": 2,
+      "_note": "Eric 2026-12-18: the Bear's weight, from floor 2 (Claude's numbers, Eric approved)."
+    },
+    {
+      "id": "rat-king",
+      "weight": 1,
+      "minFloor": 2,
+      "maxPerFloor": 1,
+      "escort": {
+        "id": "rat",
+        "count": [
+          4,
+          6
+        ]
+      },
+      "_note": "Rare: never on floor 1, at most one per floor."
+    },
+    {
+      "id": "goblin",
+      "weight": 1,
+      "minFloor": 1,
+      "_note": "Eric: goblins can be down here but rare, never the boss. Weight 1 (the mine's is 4) is Claude's, for Eric to set."
+    }
+  ],
+  "_activeRosterNote": "Test roster: the test mine's weights for the creatures that suit a sewer (Claude's pick), plus rare goblins. The sewer's own creatures come in later phases.",
+  "fungusPatches": {
+    "perFloor": [
+      2,
+      4
+    ],
+    "tilesPerPatch": [
+      1,
+      3
+    ]
+  },
+  "features": {
+    "waterPools": null,
+    "oilSlicks": {
+      "perFloor": [
+        1,
+        2
+      ],
+      "tiles": [
+        4,
+        8
+      ]
+    },
+    "webPatches": {
+      "perFloor": [
+        0,
+        2
+      ],
+      "tiles": [
+        2,
+        4
+      ]
+    },
+    "barricades": {
+      "perFloor": [
+        0,
+        2
+      ],
+      "maxLength": 3
+    },
+    "gasVents": {
+      "perFloor": [
+        0,
+        1
+      ],
+      "minFloor": 2,
+      "minDistanceFromStart": 6
+    },
+    "stairsLight": {
+      "_note": "A brazier beside the way down on every floor but the last, so it can be found from afar (Eric 2026-12-17). On a free square next to it that cuts nothing off; in the floor's brazier style.",
+      "terrain": "brazier",
+      "searchSteps": 6,
+      "_searchStepsNote": "No free square beside the stairs (a narrow passage's end): the nearest square within this many steps that cuts nothing off, against the rock first (Eric 2026-12-17; 6 is Claude's number). Only then a niche cut into the rock."
+    },
+    "wreckage": {
+      "_note": "Broken wood scattered as random detail (Eric 2026-12-17, counts his pick): small piles you walk over, big heaps that block the way until smashed or burnt (terrain wreckage, wreckage-heap). A heap never cuts anything off.",
+      "small": {
+        "count": [
+          2,
+          4
+        ],
+        "types": [
+          {
+            "id": "wreckage",
+            "weight": 1
+          }
+        ]
+      },
+      "big": {
+        "count": [
+          1,
+          2
+        ],
+        "types": [
+          {
+            "id": "wreckage-heap",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    "corpses": {
+      "_note": "Bodies already on the floor when you arrive: things happened here before you. Types are picked by weight.",
+      "perFloor": [
+        2,
+        4
+      ],
+      "types": [
+        {
+          "id": "rat",
+          "weight": 3
+        },
+        {
+          "id": "giant-rat",
+          "weight": 4
+        },
+        {
+          "id": "bat",
+          "weight": 2
+        },
+        {
+          "id": "goblin",
+          "weight": 3
+        },
+        {
+          "id": "giant-spider",
+          "weight": 1
+        }
+      ]
+    }
+  },
+  "_featuresNote": "As the test mine, without round pools (the channels are the water).",
+  "loot": [
+    {
+      "id": "dagger",
+      "weight": 8,
+      "minFloor": 1
+    },
+    {
+      "id": "short-sword",
+      "weight": 6,
+      "minFloor": 1
+    },
+    {
+      "id": "longsword",
+      "weight": 3,
+      "minFloor": 1
+    },
+    {
+      "id": "hand-axe",
+      "weight": 6,
+      "minFloor": 1
+    },
+    {
+      "id": "battle-axe",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "spear",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "pike",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "mace",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "warhammer",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "greatsword",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "leather",
+      "weight": 6,
+      "minFloor": 1
+    },
+    {
+      "id": "chain",
+      "weight": 3,
+      "minFloor": 2
+    },
+    {
+      "id": "breastplate",
+      "weight": 1,
+      "minFloor": 3
+    },
+    {
+      "id": "leather-cap",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "iron-helm",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "leather-boots",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "iron-greaves",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "shield",
+      "weight": 4,
+      "minFloor": 1
+    },
+    {
+      "id": "potion-healing",
+      "weight": 16,
+      "minFloor": 1
+    },
+    {
+      "id": "potion-regeneration",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "potion-glow",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "potion-flame",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "scroll-upgrade",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "wand-fire",
+      "weight": 2,
+      "minFloor": 1
+    },
+    {
+      "id": "wand-frost",
+      "weight": 2,
+      "minFloor": 1
+    },
+    {
+      "id": "wand-lightning",
+      "weight": 2,
+      "minFloor": 1
+    },
+    {
+      "id": "staff-fire",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "staff-frost",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "staff-lightning",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "sling",
+      "weight": 4,
+      "minFloor": 1
+    },
+    {
+      "id": "bow",
+      "weight": 3,
+      "minFloor": 1
+    },
+    {
+      "id": "crossbow",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "scroll-identify",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "small-torch",
+      "weight": 3,
+      "minFloor": 1
+    },
+    {
+      "id": "large-torch",
+      "weight": 2,
+      "minFloor": 1
+    },
+    {
+      "id": "lantern",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "bullseye-lantern",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "potion-dark-vision",
+      "weight": 4,
+      "minFloor": 1
+    },
+    {
+      "id": "potion-antidote",
+      "weight": 6,
+      "minFloor": 1,
+      "_note": "Eric 2026-12-18: rarer than Healing (16), a bit more common than Regeneration (5)."
+    },
+    {
+      "id": "oil-flask",
+      "weight": 22,
+      "minFloor": 1,
+      "_note": "Boss Plan: about 1 in 8 items (22 of 173)."
+    },
+    {
+      "group": "jewelry",
+      "weight": 9,
+      "minFloor": 1,
+      "_note": "All rings and amulets together (jewelry.json); aim about 1 per short run, 2 per standard."
+    }
+  ],
+  "_lootNote": "Weights for random floor items (Phase 4a: equipment only). Small dungeons rarely go above Chain/Breastplate. Healing potion weight 16 (was 8): about 0.7 per floor (Eric 2026-12-13, with levelling).",
+  "wanderingChancePerFloor": 0.25,
+  "chests": {
+    "_note": "How many chests a floor has, where, and how often trapped. Each chest's type (crate ... gold chest), and with it how much is inside and how good, rolls from treasure.json. goldChance: each thing inside is gold (a rolled pile) this often.",
+    "perFloor": [
+      1,
+      2
+    ],
+    "firstFloor": [
+      0,
+      1
+    ],
+    "goldChance": 0.35,
+    "trappedChance": 0.5,
+    "minDistanceFromStart": 4,
+    "nookChance": 0.7,
+    "_nookNote": "Chance to tuck a chest into a nook (3+ walls around it) when one exists."
+  },
+  "promotions": {
+    "_note": "How often promoted monsters appear on this dungeon's floors (promotions.json has the tiers). The boss is promoted by the 'boss' block.",
+    "exclude": [
+      "mimic"
+    ],
+    "excludeSizes": [
+      "tiny"
+    ],
+    "champion": {
+      "chance": 0.06,
+      "minFloor": 1
+    },
+    "unique": {
+      "chancePerFloor": 0.35,
+      "minFloor": 2,
+      "maxPerFloor": 1
+    }
+  },
+  "homes": {
+    "_note": "Homes per floor (homes.json has the types). Each replaces some of the floor's random monster groups, so floors don't get more crowded.",
+    "perFloor": [
+      1,
+      2
+    ],
+    "minDistanceFromStart": 8,
+    "spacing": 10,
+    "types": [
+      {
+        "id": "rat-nest",
+        "weight": 3
+      },
+      {
+        "id": "bat-roost",
+        "weight": 2
+      },
+      {
+        "id": "spider-lair",
+        "weight": 2
+      }
+    ],
+    "_typesNote": "No goblin camps or bear dens down here (Claude's pick; the test mine's weights for the rest)."
+  },
+  "arrival": {
+    "_note": "Floors after the first: you arrive on a square with flat rock behind it (to the north if there is one), and stairs up are set into that rock (Eric 2026-12-17). Looks only.",
+    "terrain": "stairs-up"
+  },
+  "entrance": {
+    "light": "entrance-light",
+    "_note": "Floor 1: the start tile is the entrance, lit by daylight in a cone."
+  }
+}

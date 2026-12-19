@@ -1,22 +1,23 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.19.49';
-import RotRNG from '../../vendor/rot/rng.js?v=0.19.49';
-import { createGrid, setCell, getCell, floodDistances, key, chebyshev, DIRS_8 } from './grid.js?v=0.19.49';
-import { placeFeatures, placeStairsLight, placeArrival, rockBehind, openWayToExit } from './floor-features.js?v=0.19.49';
-import { placeLoot } from './loot.js?v=0.19.49';
-import { placeMonsters, buildLair } from './floor-monsters.js?v=0.19.49';
-import { placeTraps } from './floor-traps.js?v=0.19.49';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.19.49';
-import { placeChests, placeBossChest } from './floor-chests.js?v=0.19.49';
-import { buildMine } from './floor-mine.js?v=0.19.49';
-import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.19.49';
-import { styleConfig } from './water-plan.js?v=0.19.49';
-import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.49';
-import { placeCourt } from './floor-court.js?v=0.19.49';
-import { placeBlob } from './blob.js?v=0.19.49';
-import { placeSecrets } from './floor-secrets.js?v=0.19.49';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.19.50';
+import RotRNG from '../../vendor/rot/rng.js?v=0.19.50';
+import { createGrid, setCell, getCell, floodDistances, key, chebyshev, DIRS_8 } from './grid.js?v=0.19.50';
+import { placeFeatures, placeStairsLight, placeArrival, rockBehind, openWayToExit } from './floor-features.js?v=0.19.50';
+import { placeLoot } from './loot.js?v=0.19.50';
+import { placeMonsters, buildLair } from './floor-monsters.js?v=0.19.50';
+import { placeTraps } from './floor-traps.js?v=0.19.50';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.19.50';
+import { placeChests, placeBossChest } from './floor-chests.js?v=0.19.50';
+import { buildMine } from './floor-mine.js?v=0.19.50';
+import { buildSewer } from './floor-sewer.js?v=0.19.50';
+import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.19.50';
+import { styleConfig } from './water-plan.js?v=0.19.50';
+import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.50';
+import { placeCourt } from './floor-court.js?v=0.19.50';
+import { placeBlob } from './blob.js?v=0.19.50';
+import { placeSecrets } from './floor-secrets.js?v=0.19.50';
 
 const MAX_ATTEMPTS = 20;
 
@@ -94,8 +95,8 @@ function bumpEdges(grid, cfg, rng) {
 
 // The cave generator can join areas through the outer edge, which then becomes wall,
 // sealing some areas off (a 6-tile floor 1 was possible). Keep only the biggest connected area.
-function keepLargestArea(grid) {
-  const isFloor = (x, y) => getCell(grid, x, y) === 'floor';
+// isFloor: what counts as open (plain floor; sewers count their water and bridges too).
+function keepLargestArea(grid, isFloor = (x, y) => getCell(grid, x, y) === 'floor') {
   const seen = new Set();
   let best = null;
   const areas = [];
@@ -176,6 +177,9 @@ export function generateFloor(data, rng) {
     if (gen.type === 'mine') {
       ({ grid, start } = buildMine(width, height, gen, rng));
       keepLargestArea(grid);
+    } else if (gen.type === 'sewer') {
+      ({ grid, start } = buildSewer(width, height, gen, rng));
+      keepLargestArea(grid, (x, y) => { const c = getCell(grid, x, y); return c !== null && !data.terrain[c].blocksMove; });
     } else {
       RotRNG.setSeed(rng.int(1, 2147483646));
       grid = buildCave(width, height, gen, rng.fork(`edges:${attempt}`));
