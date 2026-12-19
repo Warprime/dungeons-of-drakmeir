@@ -65,6 +65,12 @@
 <script type="module">
   const q = new URLSearchParams(location.search);
   const $ = (id) => document.getElementById(id);
+  // Opened by double-clicking the file: browsers won't load the game's code and data that way.
+  if (location.protocol === 'file:') {
+    $('err').textContent = 'This page has to be opened through the game\'s local server.\n'
+      + 'Close this tab and double-click floor-preview.bat in the game folder (next to run-game.bat).';
+    throw new Error('opened from file://');
+  }
   // Same loading as core/data-loader.js (manifest, camelCase keys), from the app folder.
   const ROOT = '../app/data/';
   const get = (f) => fetch(ROOT + f, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`); return r.json(); });
