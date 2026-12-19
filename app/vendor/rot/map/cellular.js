@@ -1,6 +1,6 @@
-import Map from "./map.js?v=0.19.48";
-import { DIRS } from "../constants.js?v=0.19.48";
-import RNG from "../rng.js?v=0.19.48";
+import Map from "./map.js?v=0.19.49";
+import { DIRS } from "../constants.js?v=0.19.49";
+import RNG from "../rng.js?v=0.19.49";
 ;
 /**
  * @class Cellular automaton map generator

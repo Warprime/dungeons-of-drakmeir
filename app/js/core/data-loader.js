@@ -1,7 +1,7 @@
 // Loads every JSON file listed in data/manifest.json.
 // Relative fetch only (Rool sandbox rule). Emits 'data:loaded' or 'data:error'.
 
-import { EventBus } from './event-bus.js?v=0.19.48';
+import { EventBus } from './event-bus.js?v=0.19.49';
 
 const DATA_ROOT = 'data/';
 

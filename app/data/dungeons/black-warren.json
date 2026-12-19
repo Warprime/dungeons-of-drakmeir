@@ -113,7 +113,19 @@
       7,
       8
     ],
-    "minFloorTiles": 350
+    "minFloorTiles": 350,
+    "edgeBumps": {
+      "_note": "Breaks up long straight walls along the map's edge (Eric 2026-12-19, his numbers): bumps of rock 1 square deep, 1-4 squares long, with 3-5 squares between them. A square only becomes rock where at least 'clearance' open squares stay behind it, so no passage along the edge gets narrower than 3. Caves only (mines keep their cut edges).",
+      "length": [
+        1,
+        4
+      ],
+      "gap": [
+        3,
+        5
+      ],
+      "clearance": 3
+    }
   },
   "water": {
     "_note": "Rivers, lakes and flooding (Eric 2026-12-13; docs/balance.md §15). Planned for the whole run from the seed (water-plan.js), built per floor (floor-water.js). Ranges are [min, max].",

@@ -1,26 +1,26 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.19.48';
-import RotRNG from '../../vendor/rot/rng.js?v=0.19.48';
-import { createGrid, setCell, getCell, floodDistances, key, chebyshev, DIRS_8 } from './grid.js?v=0.19.48';
-import { placeFeatures, placeStairsLight, placeArrival, rockBehind, openWayToExit } from './floor-features.js?v=0.19.48';
-import { placeLoot } from './loot.js?v=0.19.48';
-import { placeMonsters, buildLair } from './floor-monsters.js?v=0.19.48';
-import { placeTraps } from './floor-traps.js?v=0.19.48';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.19.48';
-import { placeChests, placeBossChest } from './floor-chests.js?v=0.19.48';
-import { buildMine } from './floor-mine.js?v=0.19.48';
-import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.19.48';
-import { styleConfig } from './water-plan.js?v=0.19.48';
-import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.48';
-import { placeCourt } from './floor-court.js?v=0.19.48';
-import { placeBlob } from './blob.js?v=0.19.48';
-import { placeSecrets } from './floor-secrets.js?v=0.19.48';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.19.49';
+import RotRNG from '../../vendor/rot/rng.js?v=0.19.49';
+import { createGrid, setCell, getCell, floodDistances, key, chebyshev, DIRS_8 } from './grid.js?v=0.19.49';
+import { placeFeatures, placeStairsLight, placeArrival, rockBehind, openWayToExit } from './floor-features.js?v=0.19.49';
+import { placeLoot } from './loot.js?v=0.19.49';
+import { placeMonsters, buildLair } from './floor-monsters.js?v=0.19.49';
+import { placeTraps } from './floor-traps.js?v=0.19.49';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.19.49';
+import { placeChests, placeBossChest } from './floor-chests.js?v=0.19.49';
+import { buildMine } from './floor-mine.js?v=0.19.49';
+import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.19.49';
+import { styleConfig } from './water-plan.js?v=0.19.49';
+import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.49';
+import { placeCourt } from './floor-court.js?v=0.19.49';
+import { placeBlob } from './blob.js?v=0.19.49';
+import { placeSecrets } from './floor-secrets.js?v=0.19.49';
 
 const MAX_ATTEMPTS = 20;
 
-function buildCave(width, height, gen) {
+function buildCave(width, height, gen, rng) {
   const cave = new Cellular(width, height, { born: gen.born, survive: gen.survive });
   cave.randomize(gen.wallChance);
   for (let i = 0; i < gen.iterations; i++) cave.create();
@@ -31,7 +31,65 @@ function buildCave(width, height, gen) {
     setCell(grid, x, y, value === 0 && !edge ? 'floor' : 'wall');
   }, 0);
   keepLargestArea(grid);
+  if (gen.edgeBumps) bumpEdges(grid, gen.edgeBumps, rng);
   return grid;
+}
+
+// Long straight walls where the cave meets the map's edge get bumps of rock one square deep
+// (dungeon generator.edgeBumps): bump, gap, bump... along each side. A square is filled only where
+// cfg.clearance open squares stay behind it, so passages along the edge keep their width.
+function bumpEdges(grid, cfg, rng) {
+  const { width: W, height: H } = grid;
+  const open = (x, y) => getCell(grid, x, y) === 'floor';
+  const STRAIGHT = DIRS_8.filter(([dx, dy]) => dx === 0 || dy === 0);
+  // Would rock here cut its open neighbours apart, leaving only a diagonal squeeze between them?
+  const splits = (x, y) => {
+    const next = STRAIGHT.map(([dx, dy]) => [x + dx, y + dy]).filter(([nx, ny]) => open(nx, ny));
+    if (next.length < 2) return false;
+    setCell(grid, x, y, 'wall');
+    const reached = new Set([key(...next[0])]);
+    const queue = [next[0]];
+    while (queue.length) {
+      const [qx, qy] = queue.pop();
+      for (const [dx, dy] of STRAIGHT) {
+        const k = key(qx + dx, qy + dy);
+        if (!reached.has(k) && open(qx + dx, qy + dy)) { reached.add(k); queue.push([qx + dx, qy + dy]); }
+      }
+    }
+    setCell(grid, x, y, 'floor');
+    return next.some(([nx, ny]) => !reached.has(key(nx, ny)));
+  };
+  // Each side: the squares next to the edge, and the step inward from them.
+  const sides = [
+    { n: W - 2, at: (i) => [i + 1, 1], inward: [0, 1] },
+    { n: W - 2, at: (i) => [i + 1, H - 2], inward: [0, -1] },
+    { n: H - 2, at: (i) => [1, i + 1], inward: [1, 0] },
+    { n: H - 2, at: (i) => [W - 2, i + 1], inward: [-1, 0] },
+  ];
+  for (const side of sides) {
+    let i = rng.range(cfg.gap);
+    while (i < side.n) {
+      const len = rng.range(cfg.length);
+      for (let j = i; j < Math.min(i + len, side.n); j++) {
+        const [x, y] = side.at(j);
+        const [dx, dy] = side.inward;
+        let room = true;
+        for (let k = 0; k <= cfg.clearance && room; k++) room = open(x + dx * k, y + dy * k);
+        if (room && !splits(x, y)) setCell(grid, x, y, 'wall');
+      }
+      i += len + rng.range(cfg.gap);
+    }
+  }
+  // A square left between a bump and the old wall with no open square beside it (only a diagonal
+  // way in) becomes rock too: no one-square nooks.
+  const nook = (x, y) => open(x, y) && !STRAIGHT.some(([dx, dy]) => open(x + dx, y + dy));
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const side of sides) for (let i = 0; i < side.n; i++) {
+      const [x, y] = side.at(i);
+      if (nook(x, y)) { setCell(grid, x, y, 'wall'); changed = true; }
+    }
+  }
 }
 
 // The cave generator can join areas through the outer edge, which then becomes wall,
@@ -120,7 +178,7 @@ export function generateFloor(data, rng) {
       keepLargestArea(grid);
     } else {
       RotRNG.setSeed(rng.int(1, 2147483646));
-      grid = buildCave(width, height, gen);
+      grid = buildCave(width, height, gen, rng.fork(`edges:${attempt}`));
     }
     const open = floorCells(grid);
     if (open.length < gen.minFloorTiles) continue;
