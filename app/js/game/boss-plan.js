@@ -4,8 +4,8 @@
 // weights, bodies, wandering monstrosities). One pick per seed, on its own RNG stream, so a
 // daily seed gives everyone the same boss.
 
-import { createRng, hashString } from '../core/rng.js?v=0.19.51';
-import { waterStyle } from './water-plan.js?v=0.19.51';
+import { createRng, hashString } from '../core/rng.js?v=0.19.52';
+import { waterStyle } from './water-plan.js?v=0.19.52';
 
 // The boss id for a seed, or null when the dungeon has no pools (it keeps its own 'boss' block).
 export function pickBoss(data, dungeon, seed) {

@@ -4,7 +4,7 @@
 // through the game's seeded RNG so a daily seed gives everyone the same names.
 // 'words' styles join word lists from names.json (beasts, vermin, insects, horrors).
 
-import { format } from '../util/format.js?v=0.19.51';
+import { format } from '../util/format.js?v=0.19.52';
 
 const VOWELS = 'aeiouAEIOU';
 const weightOf = (list) => list.map((e) => ({ ...e, weight: e.weight ?? 1 }));

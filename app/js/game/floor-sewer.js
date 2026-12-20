@@ -8,7 +8,7 @@
 // planks). Water is never deeper than chest-high. Sizes: dungeon.generator (dungeons/test-sewer.json).
 // Deterministic: everything comes from the floor's seeded rng.
 
-import { createGrid, setCell, getCell } from './grid.js?v=0.19.51';
+import { createGrid, setCell, getCell } from './grid.js?v=0.19.52';
 
 const STRAIGHT = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const ALL8 = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
@@ -39,14 +39,17 @@ function trunkLines(rng, n, size, gap, margin) {
 }
 
 // A trunk's cross-section, outermost first: 'walk' or a channel depth (terrain id), one per square.
-function profile(rng, g) {
-  const width = rng.weighted(g.channelWidth).value;
-  const channel = g.channelDepths[String(width)];
-  if (rng.weighted(g.walkways).value === 'both') return ['walk', ...channel, 'walk'];
+// The channel widens and deepens floor by floor (generator.channelsByFloor; Eric 2026-12-19: thin on
+// floor 1, so floors look different). No channel: a dry tunnel two walkways wide.
+function profile(rng, g, floor) {
+  const rows = g.channelsByFloor;
+  const row = [...rows].reverse().find((r) => floor >= r.floor) ?? rows[0];
+  const channel = rng.weighted(row.channels).value;
+  if (!channel.length || rng.weighted(g.walkways).value === 'both') return ['walk', ...channel, 'walk'];
   return rng.chance(0.5) ? ['walk', ...channel] : [...channel, 'walk'];
 }
 
-export function buildSewer(width, height, g, rng) {
+export function buildSewer(width, height, g, rng, floor = 1) {
   const grid = createGrid(width, height, 'wall');
   const W = width;
   const H = height;
@@ -108,7 +111,7 @@ export function buildSewer(width, height, g, rng) {
     ...rows.map((at) => ({ horizontal: true, at, cross: cols })),
     ...cols.map((at) => ({ horizontal: false, at, cross: rows })),
   ];
-  for (const t of trunks) t.prof = profile(rng, g);
+  for (const t of trunks) t.prof = profile(rng, g, floor);
   for (const t of trunks) {
     t.lo = t.at - Math.floor((t.prof.length - 1) / 2);
     t.hi = t.lo + t.prof.length - 1;

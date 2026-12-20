@@ -78,35 +78,85 @@
       2
     ],
     "_trunkEndNote": "A trunk runs on past the outermost trunk crossing it by this much. Trunks span the trunks across them, so the network is a closed grid of loops (Eric 2026-12-19: no long dead ends).",
-    "channelWidth": [
+    "channelsByFloor": [
       {
-        "value": 1,
-        "weight": 3
+        "floor": 1,
+        "channels": [
+          {
+            "value": [],
+            "weight": 1
+          },
+          {
+            "value": [
+              "water-foot"
+            ],
+            "weight": 1
+          }
+        ]
       },
       {
-        "value": 2,
-        "weight": 4
+        "floor": 2,
+        "channels": [
+          {
+            "value": [
+              "water-knee"
+            ],
+            "weight": 1
+          }
+        ]
       },
       {
-        "value": 3,
-        "weight": 3
+        "floor": 3,
+        "channels": [
+          {
+            "value": [
+              "water-knee"
+            ],
+            "weight": 1
+          },
+          {
+            "value": [
+              "water-waist",
+              "water-waist"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      {
+        "floor": 4,
+        "channels": [
+          {
+            "value": [
+              "water-waist",
+              "water-waist"
+            ],
+            "weight": 1
+          }
+        ]
+      },
+      {
+        "floor": 5,
+        "channels": [
+          {
+            "value": [
+              "water-waist",
+              "water-waist"
+            ],
+            "weight": 1
+          },
+          {
+            "value": [
+              "water-waist",
+              "water-chest",
+              "water-waist"
+            ],
+            "weight": 1
+          }
+        ]
       }
     ],
-    "channelDepths": {
-      "1": [
-        "water-knee"
-      ],
-      "2": [
-        "water-waist",
-        "water-waist"
-      ],
-      "3": [
-        "water-waist",
-        "water-chest",
-        "water-waist"
-      ]
-    },
-    "_channelNote": "Each channel's depth across it, by width. Never deeper than chest-high (Eric).",
+    "_channelsNote": "Each trunk's channel by floor (deeper floors use the last row): picked by weight, its depth across it. Widths are Eric's (2026-12-19: 0-1 on floor 1, then 1, 1-2, 2, 2-3; by floor number, so short runs never reach the widest); the water gets deeper as it widens (Eric), depths Claude's: ankle, knee, knee or waist, waist, waist or waist/chest/waist. Never deeper than chest-high. An empty channel is a dry tunnel two walkways wide.",
     "walkways": [
       {
         "value": "both",
