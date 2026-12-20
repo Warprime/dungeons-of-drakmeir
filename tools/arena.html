@@ -10,7 +10,8 @@
   Effects: play any effect (bolts, big spells, thrown things, blood, fire) at a square, slowed down
   if wanted ('dev:timeScale' to the renderer); only the fires change the game.
   Open with arena.bat (or python tools/serve.py, then http://localhost:8000/tools/arena.html).
-  ?dungeon=test-mine is passed on to the game.
+  ?dungeon=test-mine is passed on to the game. The Boss list has every dungeon's bosses (Caves, Mines,
+  Sewers); picking one from another dungeon reloads the arena in that dungeon (?dungeon=...&boss=...).
 -->
 <style>
   :root { --bg: #17151b; --panel: #211e26; --line: #37323f; --text: #ddd6cc; --dim: #8d8592; --torch: #f0a040; --ok: #6fcf5a; --bad: #e06060; }
@@ -41,12 +42,13 @@
   <h1>Test Arena</h1>
 
   <h2>Fight a boss</h2>
+  <div class="hint" id="where"></div>
   <label><span>Boss</span><select id="boss"></select></label>
   <label><span>Run</span><select id="preset"><option value="short">Short</option><option value="standard" selected>Standard</option><option value="long">Long</option></select></label>
   <label><span>Seed</span><input id="seed" type="number" min="1" placeholder="auto"><button id="nextSeed" title="The next seed that picks this boss">Next</button></label>
   <label><span>Start</span><select id="startAt"><option value="door">At the lair</option><option value="floor">Floor start</option></select></label>
   <div class="row"><button id="go" class="primary" disabled>Go to the lair</button></div>
-  <div class="hint">Opens with the boss above; changing Boss, Run or Start goes there at once. Uses your hero settings below. Seed empty: the first seed that picks this boss.</div>
+  <div class="hint">Opens with the boss above; changing Boss, Run or Start goes there at once (a boss from another dungeon reloads the arena there). Uses your hero settings below. Seed empty: the first seed that picks this boss.</div>
 
   <h2>Hero</h2>
   <label><span>Level</span><input id="level" type="number" min="1" max="20" value="4"><button id="applyLevel">Set</button></label>
@@ -89,7 +91,8 @@
 <script type="module">
 const $ = (id) => document.getElementById(id);
 const frame = $('frame');
-frame.src = `../app/index.html${location.search}`;
+const params = new URLSearchParams(location.search); // ?dungeon= (passed on to the game), ?boss=, ?preset=, ?start=
+frame.src = `../app/index.html${params.get('dungeon') ? `?dungeon=${encodeURIComponent(params.get('dungeon'))}` : ''}`;
 let w = null; // the game's window
 let cam = null;
 const game = () => w.__drakmeirGame;
@@ -109,6 +112,20 @@ const act = (fn) => async () => {
 
 const option = (value, label) => { const o = document.createElement('option'); o.value = value; o.textContent = label; return o; };
 const fill = (sel, rows, first = null) => sel.replaceChildren(...(first ? [option('', first)] : []), ...rows.map(([v, l]) => option(v, l)));
+const group = (label, rows) => { const g = document.createElement('optgroup'); g.label = label; g.append(...rows.map(([v, l]) => option(v, l))); return g; };
+
+// Every dungeon (app/data/manifest.json) with its boss list, so any boss can be picked from here.
+const KIND_NAMES = { cavern: 'Caves', mine: 'Mines', sewer: 'Sewers' };
+let dungeons = []; // [{ id, name, bosses: [id] }]
+async function loadDungeons() {
+  const manifest = await (await fetch('../app/data/manifest.json')).json();
+  const files = manifest.filter((f) => f.startsWith('dungeons/'));
+  dungeons = await Promise.all(files.map(async (f) => {
+    const d = await (await fetch(`../app/data/${f}`)).json();
+    const bosses = [...new Set((d.bossPools ?? []).flatMap((p) => p.bosses.filter((b) => b.weight > 0).map((b) => b.id)))];
+    return { id: d.id, name: `${KIND_NAMES[d.kind] ?? d.kind}${d.testOnly ? '' : ' (live)'}`, bosses };
+  }));
+}
 
 // Start the game the way a player does (title -> a run), so its screen and the dev hook exist.
 async function boot() {
@@ -131,11 +148,19 @@ function setup() {
   const d = dev();
   const items = d.items();
   const label = (id) => id.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
-  fill($('boss'), d.bossIds().map((id) => [id, label(id)]));
+  // Bosses grouped by dungeon; the value is 'dungeon|boss'. This frame's dungeon comes first.
+  const here = game().getState().run.dungeon;
+  const order = [...dungeons.filter((g) => g.id === here), ...dungeons.filter((g) => g.id !== here)];
+  $('boss').replaceChildren(...order.map((g) => group(g.name, g.bosses.map((id) => [`${g.id}|${id}`, label(id)]))));
+  const asked = params.get('boss');
+  if (asked && order[0]?.bosses.includes(asked)) $('boss').value = `${here}|${asked}`;
+  $('where').textContent = `Dungeon: ${order[0]?.name ?? here}`;
+  const groups = new Map();
+  for (const m of d.monsters()) { const k = m.faction ?? m.family ?? 'other'; groups.set(k, [...(groups.get(k) ?? []), [m.id, m.name]]); }
+  $('monster').replaceChildren(...[...groups].map(([k, rows]) => group(label(k), rows)));
   fill($('armor'), items.filter((i) => i.kind === 'armor' && i.slot === 'body').map((i) => [i.id, i.name]), '(keep)');
   fill($('weapon'), items.filter((i) => i.kind === 'weapon' || i.kind === 'ranged').map((i) => [i.id, i.name]), '(keep)');
   fill($('give'), items.sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name)).map((i) => [i.id, `${i.name} (${i.kind})`]));
-  fill($('monster'), d.monsters().map((m) => [m.id, m.name]));
   fill($('tier'), d.tiers().map((t) => [t, label(t)]), 'Normal');
   fill($('trait'), d.traits().map((t) => [t.id, t.name]), 'None (rolled by tier)');
   $('go').disabled = false;
@@ -160,9 +185,16 @@ function describe() {
     + (boss ? `\n${boss.def?.name ?? boss.type}${boss.promo?.title ? `, ${boss.promo.title}` : ''}: ${boss.hp} HP, ${boss.def?.damage?.join('-')}, armor ${boss.def?.armor ?? 0}${court ? `, court of ${court}` : ''}` : '');
 }
 
+const bossPick = () => { const [dungeon, boss] = $('boss').value.split('|'); return { dungeon, boss }; };
 const goToLair = act(async () => {
   const d = dev();
-  const boss = $('boss').value;
+  const { dungeon, boss } = bossPick();
+  // A boss from another dungeon: reload the arena (and the game) in that dungeon, straight to it.
+  if (dungeon !== game().getState().run.dungeon) {
+    const q = new URLSearchParams({ dungeon, boss, preset: $('preset').value, start: $('startAt').value });
+    location.search = q.toString();
+    return;
+  }
   const seed = Number($('seed').value) || d.seedFor(boss, 1);
   if (d.bossFor(seed) !== boss) status(`Seed ${seed} picks ${d.bossFor(seed)}, not ${boss}. Going anyway.`, true);
   $('seed').value = seed;
@@ -177,9 +209,10 @@ const goToLair = act(async () => {
 });
 $('go').onclick = goToLair;
 $('nextSeed').onclick = act(() => {
-  const seed = dev().seedFor($('boss').value, (Number($('seed').value) || 0) + 1);
+  const { boss } = bossPick();
+  const seed = dev().seedFor(boss, (Number($('seed').value) || 0) + 1);
   $('seed').value = seed ?? '';
-  status(seed ? `Seed ${seed} picks ${$('boss').value}. Press Go.` : 'No seed picks that boss.', !seed);
+  status(seed ? `Seed ${seed} picks ${boss}. Press Go.` : 'No seed picks that boss.', !seed);
 });
 // Changing the boss, run length or start goes straight there (Eric: picking Brood Mother + Long and
 // then playing gave the daily run the arena boots through).
@@ -250,6 +283,21 @@ const EFFECTS = [
   ['Big spells', [['Fireball', area('fire')], ['Chain Lightning', area('lightning')], ['Ice Storm', area('cold')]]],
   ['Thrown and shot', [['Potion (amber)', yours('flask', { look: 'potion.amber' })], ['Oil flask', yours('flask', { look: 'oil-flask' })], ['Arrow', yours('arrow')], ['Sling stone', yours('stone')]]],
   ['Monster spells (at the target; the caster: you)', [['Mend (Shaman heals the target)', ([tx, ty], p) => emit('fx:cast', { id: 'mend', x: tx, y: ty, from: [p.x, p.y] })], ['Mend (itself)', ([tx, ty]) => emit('fx:cast', { id: 'mend', x: tx, y: ty })], ['War Chant (Shaman)', ([tx, ty]) => emit('fx:cast', { id: 'chant', x: tx, y: ty })], ['Roused by a War Chant', ([tx, ty]) => emit('fx:cast', { id: 'chanted', x: tx, y: ty })], ['Raise Dead (a body gets up)', ([tx, ty]) => emit('fx:cast', { id: 'raise', x: tx, y: ty })]]],
+  ['Ratmen and mines bosses', [
+    ['Fell Wizard teleports (arrives at the target)', ([tx, ty]) => emit('fx:cast', { id: 'blink', x: tx, y: ty })],
+    ['Black Obelisk beam (changes a rat)', ([tx, ty], p) => { emit('fx:shot', { kind: 'death', from: [p.x, p.y], path: line(p.x, p.y, tx, ty), end: [tx, ty], enemy: true }); emit('fx:cast', { id: 'obelisk', x: tx, y: ty }); }],
+    ['Black Obelisk summons', ([tx, ty]) => emit('fx:cast', { id: 'obelisk', x: tx, y: ty })],
+    ['Basilisk charging, turn 1', ([tx, ty]) => emit('fx:cast', { id: 'gazeCharge1', x: tx, y: ty })],
+    ['Basilisk charging, turn 2', ([tx, ty]) => emit('fx:cast', { id: 'gazeCharge2', x: tx, y: ty })],
+    ['Basilisk charging, turn 3', ([tx, ty]) => emit('fx:cast', { id: 'gazeCharge3', x: tx, y: ty })],
+    ['Basilisk stare', ([tx, ty]) => emit('fx:cast', { id: 'gaze', x: tx, y: ty })],
+    ['Turned to stone (really: 2 turns)', (at, p) => {
+      Object.assign(p, { held: 2, heldBy: 'stone' });
+      emit('fx:cast', { id: 'gaze', x: p.x, y: p.y });
+      emit('fx:popup', { x: p.x, y: p.y, text: 'Stone!', kind: 'status', id: 'player' });
+      emit('state:changed', game().getState());
+    }],
+  ]],
   ['Drinking (really: you drink one)', [['potion-healing', 'Healing'], ['potion-regeneration', 'Regeneration'], ['potion-glow', 'Glow'], ['potion-flame', 'Flame (you burn)'], ['potion-dark-vision', 'Dark Vision']].map(([id, name]) => [`Drink ${name}`, () => {
     dev().give(id);
     const pack = game().getState().player.pack;
@@ -325,7 +373,9 @@ function hookMapClicks() {
   }, true);
 }
 
-frame.addEventListener('load', () => { w = frame.contentWindow; act(boot)(); });
+if (params.get('preset')) $('preset').value = params.get('preset');
+if (params.get('start')) $('startAt').value = params.get('start');
+frame.addEventListener('load', () => { w = frame.contentWindow; act(async () => { await loadDungeons(); await boot(); })(); });
 </script>
 </body>
 </html>
