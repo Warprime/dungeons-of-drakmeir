@@ -1,14 +1,14 @@
 // Wands and staffs (bolts of fire, frost, lightning) and ranged weapons (sling, bow, crossbow).
 // ctx: same as consumables.js plus env.
 
-import { trace } from './projectiles.js?v=0.19.56';
-import { itemName } from './items.js?v=0.19.56';
-import { rollDamage, applyArmor } from './combat.js?v=0.19.56';
-import { getCell, key } from './grid.js?v=0.19.56';
+import { trace } from './projectiles.js?v=0.19.57';
+import { itemName } from './items.js?v=0.19.57';
+import { rollDamage, applyArmor } from './combat.js?v=0.19.57';
+import { getCell, key } from './grid.js?v=0.19.57';
 
-import { monsterAt, distanceTo } from './creatures.js?v=0.19.56';
-import { DIRS_8 } from './grid.js?v=0.19.56';
-import { canEnter } from './movement.js?v=0.19.56';
+import { monsterAt, distanceTo } from './creatures.js?v=0.19.57';
+import { DIRS_8 } from './grid.js?v=0.19.57';
+import { canEnter } from './movement.js?v=0.19.57';
 
 // Cosmetic: where a sling stone skips to after it hits (deterministic, no RNG use).
 function bounceTile(state, [x, y]) {

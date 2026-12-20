@@ -45,6 +45,33 @@
     "descend": "You descend to floor {floor}.",
     "recover": "You catch your breath (+{amount} HP).",
     "welcome": "{dungeon}. Your torch is all the light there is.",
+    "_welcomeByKindNote": "Eric 2026-12-19: the same welcome every run got repetitive. One of these per run, by the dungeon's kind (picked from the run seed); welcome above if a kind has none. Claude's lines, for Eric to rewrite.",
+    "welcomeByKind": {
+      "cavern": [
+        "{dungeon}. Your torch is all the light there is.",
+        "{dungeon}. The daylight behind you doesn't reach far.",
+        "{dungeon}. Water drips somewhere in the dark ahead.",
+        "{dungeon}. The air is cold, and smells of wet stone and something worse.",
+        "{dungeon}. Your footsteps echo, and for a moment something seems to echo back.",
+        "{dungeon}. The cave mouth swallows the last of the light."
+      ],
+      "mine": [
+        "{dungeon}. Your torch is all the light there is.",
+        "{dungeon}. Old timbers creak overhead as you step inside.",
+        "{dungeon}. Pick marks scar every wall, and the dust hasn't settled in years.",
+        "{dungeon}. The air tastes of dust and old lamp oil.",
+        "{dungeon}. Somewhere deep below, something is still digging.",
+        "{dungeon}. A miner's lamp hangs by the way in, long since gone cold."
+      ],
+      "sewer": [
+        "{dungeon}. The stink hits you before your eyes adjust.",
+        "{dungeon}. Water gurgles in the channels, and the walkways are slick underfoot.",
+        "{dungeon}. Thin daylight falls through a grate somewhere ahead.",
+        "{dungeon}. A cart rumbles over the street above, and dust sifts down onto you.",
+        "{dungeon}. Something small scatters from your torchlight, squeaking.",
+        "{dungeon}. The brickwork sweats, and every sound comes back to you twice."
+      ]
+    },
     "torchDropped": "The {monster}'s torch falls to the ground, still burning.",
     "torchOut": "A torch on the ground gutters out.",
     "torchTargeting": "Tap a tile next to you to set it alight.",

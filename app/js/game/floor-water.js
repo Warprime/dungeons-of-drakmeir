@@ -4,8 +4,8 @@
 // Settings: dungeon.water (see docs/balance.md §15). The run-wide plan: water-plan.js.
 // Deterministic: everything comes from the rng passed in.
 
-import { hypot, sin, cos } from '../core/exact-math.js?v=0.19.56';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.56';
+import { hypot, sin, cos } from '../core/exact-math.js?v=0.19.57';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.57';
 
 const DIRS_4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 // Plain ground that water may cover (never stairs, braziers, chests, camp pieces...).
