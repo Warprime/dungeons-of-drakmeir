@@ -3,9 +3,9 @@
 // so every log line, attack and behaviour check picks up the boosted stats and the new name.
 // All rolls use the seeded promotion stream: same seed, same champions, same boss name.
 
-import { generateName, titleFor } from './names.js?v=0.19.62';
-import { format, markProper } from '../util/format.js?v=0.19.62';
-import { isUndead } from './undead-profile.js?v=0.19.62';
+import { generateName, titleFor } from './names.js?v=0.19.63';
+import { format, markProper } from '../util/format.js?v=0.19.63';
+import { isUndead } from './undead-profile.js?v=0.19.63';
 
 const scale = (n, mult) => Math.max(1, Math.round(n * mult));
 
@@ -130,6 +130,7 @@ export function promoteFloor(ctx, dungeon, monsters, rng, floor) {
   // Bosses with boss-only stats (bosses.json bossBase) promote from those; lore.js does the same.
   for (const m of monsters) if (m.boss) promote(ctx, m, m.bossBase ? { ...defOf(m), ...m.bossBase } : defOf(m), m.promoteTo ?? 'boss', rng, m.bossTrait ?? null, floor);
   for (const m of monsters) if (m.roleTrait) promote(ctx, m, defOf(m), 'role', rng, m.roleTrait); // camp Shamans
+  for (const m of monsters) if (m.championTrait) promote(ctx, m, defOf(m), 'champion', rng, m.championTrait, floor); // a court's champions (the Rat Lord's)
   // Depth variants (monsters.json depthMods): deeper Mimics are Armored, Spider, Venomous or Hungry.
   for (const m of monsters) {
     const mods = defOf(m)?.depthMods;
@@ -143,7 +144,7 @@ export function promoteFloor(ctx, dungeon, monsters, rng, floor) {
   if (!rules) return;
   const eligible = monsters.filter((m) => {
     const def = defOf(m);
-    return !m.boss && !m.risen && !m.roleTrait && !m.depthMod && !(rules.exclude ?? []).includes(m.type) && !(rules.excludeSizes ?? []).includes(def.sizeClass);
+    return !m.boss && !m.risen && !m.roleTrait && !m.championTrait && !m.noRandomPromo && !m.depthMod && !(rules.exclude ?? []).includes(m.type) && !(rules.excludeSizes ?? []).includes(def.sizeClass);
   });
   const u = rules.unique;
   if (u && floor >= (u.minFloor ?? 1)) {

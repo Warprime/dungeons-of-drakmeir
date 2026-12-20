@@ -5,10 +5,10 @@
 // there). The boss leads them: his 'group' (bosses.json bossBase) recruits them on his first turn.
 // Settings: bosses.json lair.court.
 
-import { getCell, setCell, chebyshev } from './grid.js?v=0.19.62';
-import { makeMonster } from './floor-monsters.js?v=0.19.62';
-import { makeChest, addExtras } from './floor-chests.js?v=0.19.62';
-import { placeProps } from './floor-props.js?v=0.19.62';
+import { getCell, setCell, chebyshev } from './grid.js?v=0.19.63';
+import { makeMonster } from './floor-monsters.js?v=0.19.63';
+import { makeChest, addExtras } from './floor-chests.js?v=0.19.63';
+import { placeProps } from './floor-props.js?v=0.19.63';
 
 // lair: { room, boss } from buildLair. Returns { monsters, chests }.
 // How much of a court turns up on this floor (bosses.json court.sizeByFloor: [[floor, share], ...],
@@ -49,7 +49,7 @@ export function placeCourt(data, rng, grid, lair) {
   if (court.centre) put(cx, cy, court.centre);
   if (court.banner) {
     const spot = free().find(([x, y]) => chebyshev(x, y, cx, cy) === 1);
-    if (spot) put(...spot, 'banner');
+    if (spot) put(...spot, court.banner === true ? 'banner' : court.banner); // a terrain id: the ratling banner
   }
   // Chests at the edge of the camp, away from the fire.
   const chests = data.dungeon.chests;
@@ -86,6 +86,25 @@ export function placeCourt(data, rng, grid, lair) {
       Object.assign(m, { home, side: court.side });
       out.monsters.push(m);
     }
+  }
+  // Champions (the Rat Lord's; Eric 2026-12-19: 3-4 champions, each different): extra members, each
+  // made a champion with its own trait from court.champions.traits (promotion.js promoteFloor).
+  const ch = court.champions;
+  if (ch) {
+    const traits = [...ch.traits];
+    for (let k = rng.range(ch.count); k > 0 && traits.length; k--) {
+      const id = rng.pick(ch.monsters);
+      const def = data.monsters.find((d) => d.id === id);
+      const tiles = free();
+      if (!def || !tiles.length) break;
+      const [x, y] = tiles[rng.int(0, Math.min(tiles.length - 1, 8))];
+      used.add(`${x},${y}`);
+      const m = makeMonster(def, `court-${n++}`, x, y, data.config.monsterHabitats.default);
+      Object.assign(m, { home, side: court.side, championTrait: traits.splice(rng.int(0, traits.length - 1), 1)[0] });
+      out.monsters.push(m);
+    }
+    // Only his chosen champions: the floor's random champion rolls skip this court (each one different).
+    for (const m of out.monsters) m.noRandomPromo = true;
   }
   // Roles (Shamans): some ordinary members get a role's trait, at most `max`.
   for (const role of court.roles ?? []) {

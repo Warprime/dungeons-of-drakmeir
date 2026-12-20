@@ -209,6 +209,8 @@
       "him": "him",
       "his": "his"
     },
+    "ratman": { "he": "he", "him": "him", "his": "his" },
+    "rat-brute": { "he": "he", "him": "him", "his": "his" },
     "default": {
       "he": "it",
       "him": "it",
@@ -272,6 +274,11 @@
       "It doesn't chase you. It doesn't need to. Everything near it is already inside it.",
       "Cut it apart, the old miners say. Whatever's cut off from the heart of it dies.",
       "It fears fire. Soak it in oil and burn it, and stay out of its reach while it grows."
+    ],
+    "rat-lord": [
+      "{boss} wears a crown of bent nails, and every ratman in the drains would die for {him}. Most of them will.",
+      "Kill the lord and the pack breaks, the sewermen say. But {his} champions won't let you near {him} easily.",
+      "{boss} sits back and lets the pack do the dying. Thin them out, then go for {him}."
     ],
     "rat-brute": [
       "They say {boss} was bred for one thing, and it isn't thinking.",

@@ -21,6 +21,86 @@
       ],
       "shape": {}
     },
+    "rat-lord": {
+      "monster": "ratman",
+      "kind": "court",
+      "tier": "boss",
+      "leash": "chase",
+      "bossTrait": "unyielding",
+      "bossBase": {
+        "hp": 18,
+        "damage": [2, 4],
+        "armor": 3,
+        "title": "Rat Lord",
+        "group": {
+          "role": "leader",
+          "recruits": ["ratman", "ratman-spearman", "ratman-skulker", "plague-ratman", "white-rat-seer", "giant-rat", "rat"],
+          "recruitRadius": 6,
+          "leash": 4,
+          "onDeath": "rout",
+          "routTurns": 20
+        },
+        "holdsBack": {
+          "radius": 2,
+          "untilCourtBelow": 3,
+          "_note": "Like the Warlord: sends his pack in and stays by his throne while at least 3 of them stand, or until you come close."
+        },
+        "_note": "Sewer boss 2 (Eric 2026-12-19): the Rat Lord. Not a copy of the Goblin Warlord (no Drummer): the Rat King's way, a pack of ratmen that follow him and scatter when he dies, plus 3-4 champions, each different (court.champions). Base 18 HP, 2-4, armor 3 -> as boss 32 HP on floor 3, 3-5 (3-7 with depth), armor 3, Unyielding. Numbers Claude's (Eric: 'Warlord looks too weak... maybe the armor and Champion henchmen makes up for it?'). 12 HP tested first: 90/80/83% wins for a typical hero (short/standard/long), too easy; 18 aims at about 60-70% (Eric: about 60% for new players)."
+      },
+      "lair": {
+        "width": 11,
+        "height": 9,
+        "braziers": 2,
+        "oilPatches": 0,
+        "court": {
+          "name": "rat nest",
+          "side": "rat-lord-court",
+          "radius": 5,
+          "regroupTurns": 5,
+          "centre": "campfire",
+          "banner": "ratling-banner",
+          "chests": [1, 2],
+          "members": [
+            { "id": "ratman", "count": [4, 6] },
+            { "id": "ratman-spearman", "count": [1, 2] },
+            { "id": "plague-ratman", "count": [0, 1] },
+            { "id": "white-rat-seer", "count": [1, 1], "chance": 0.5 },
+            { "id": "giant-rat", "count": [2, 3] }
+          ],
+          "champions": {
+            "count": [3, 4],
+            "monsters": ["ratman", "ratman", "ratman-spearman", "ratman-skulker", "plague-ratman"],
+            "traits": ["brutal", "armored", "hulking", "swift", "venomous", "regenerating", "life-drain"],
+            "_note": "Eric 2026-12-19: 3-4 champions, each different. Each is a champion (x1.4 health, x1.2 damage) with its own trait from this list, never the same twice (floor-court.js). Not scaled by sizeByFloor. Trait list Claude's."
+          },
+          "sizeByFloor": [[3, 0.5], [5, 1]],
+          "_sizeNote": "Like the Warlord: half the ordinary pack on floor 3, all of it from floor 5. The champions always come.",
+          "props": {
+            "count": [5, 8],
+            "types": [
+              { "id": "junk-pile", "weight": 3 },
+              { "id": "crate", "weight": 2 },
+              { "id": "barrel", "weight": 2 },
+              { "id": "plunder-pile", "weight": 2 },
+              { "id": "cage", "weight": 1 }
+            ]
+          },
+          "_note": "The Rat Lord's nest (floor-court.js): a fire in the middle, a ratling banner, plunder, his pack and his champions on his side."
+        }
+      },
+      "lairText": "Plunder heaped to the ceiling, a crackling fire, and a ring of armoured ratmen. On a throne of junk, something with a crown of bent nails watches you come.",
+      "omens": [
+        "A ratman banner, freshly painted: a crowned rat over a pile of bones.",
+        "Squeaking chatter in the dark, all of it one word, again and again. A name.",
+        "A ratman hangs from a pipe by its tail, left there as a warning. It wears a lord's mark, burned into its fur."
+      ],
+      "shape": {
+        "homeWeights": { "ratling-camp": 5 },
+        "_note": "More ratling camps (3 -> 5) on Rat Lord days. Claude's numbers."
+      },
+      "bossFloorHomes": ["ratling-camp"],
+      "deathText": "With the Rat Lord dead, his pack breaks and scatters, squealing!"
+    },
     "rat-brute": {
       "monster": "rat-brute",
       "kind": "brute",
