@@ -4072,5 +4072,12 @@
       "frames": 14,
       "size": 64
     }
+  },
+  "actorSpan": {
+    "_note": "Squares across a creature fills in the game (2 = 2x2), set in tools/sprite-picker.html (Eric 2026-12-20). A monster's look (basilisk) sizes every one of its kind; a boss look (basilisk.boss) only the boss, and without one the boss follows its monster's. Read by game/boss-plan.js (applySpans, runDungeon). 1 undoes a bigger size from bosses.json.",
+    "basilisk": 2,
+    "black-obelisk": 2,
+    "crocodile": 2,
+    "goblin-spider-rider": 2
   }
 }

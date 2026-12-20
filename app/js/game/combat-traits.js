@@ -6,14 +6,14 @@
 // ability, at a share of its damage (stats.offHandStrike); from rank 2 as a second attack you aim
 // yourself (game.js). Every swing is a noise (weapons.json attackNoise).
 
-import { getCell, key } from './grid.js?v=0.19.71';
-import { rollDamage, applyArmor } from './combat.js?v=0.19.71';
-import { canEnter } from './movement.js?v=0.19.71';
-import { monsterAt, distanceTo } from './creatures.js?v=0.19.71';
-import { sneakDamage, sneakHand } from './stealth.js?v=0.19.71';
-import { breakLoot } from './camp-loot.js?v=0.19.71';
-import { alert } from './traps.js?v=0.19.71';
-import { isUndead } from './undead-profile.js?v=0.19.71';
+import { getCell, key } from './grid.js?v=0.19.72';
+import { rollDamage, applyArmor } from './combat.js?v=0.19.72';
+import { canEnter } from './movement.js?v=0.19.72';
+import { monsterAt, distanceTo, nearestTile, sizeOf } from './creatures.js?v=0.19.72';
+import { sneakDamage, sneakHand } from './stealth.js?v=0.19.72';
+import { breakLoot } from './camp-loot.js?v=0.19.72';
+import { alert } from './traps.js?v=0.19.72';
+import { isUndead } from './undead-profile.js?v=0.19.72';
 
 const sign = (n) => Math.sign(n);
 
@@ -45,7 +45,7 @@ function creatureAt(state, x, y) {
 // Returns { type: 'push', to: [x,y] } | { type: 'slam', obstacle } | null.
 export function knockbackOutcome(state, data, monster, dx, dy, distance) {
   const def = monster.def ?? data.monsters.find((d) => d.id === monster.type);
-  if (knockbackImmune(def)) return null;
+  if (knockbackImmune(def) || sizeOf(monster) > 1) return null; // a 2×2 creature is too big to knock back
   const { config } = data;
   let x = monster.x;
   let y = monster.y;
@@ -161,8 +161,9 @@ function swing(ctx, target, hand, share) {
   const { state, rng, data } = ctx;
   const { player } = state;
   const stats = player.stats;
-  const dx = sign(target.x - player.x);
-  const dy = sign(target.y - player.y);
+  const [hx, hy] = nearestTile(target, player.x, player.y); // the square you strike (big creatures fill several)
+  const dx = sign(hx - player.x);
+  const dy = sign(hy - player.y);
   const raw = hand === 'off' ? rollDamage(rng, stats.off.damage, stats.off.upgrade) : rollDamage(rng, stats.damage, stats.upgrade);
 
   hitMonster(ctx, target, raw, { primary: true, dx, dy, hand, share });
@@ -171,9 +172,14 @@ function swing(ctx, target, hand, share) {
     // The two tiles beside the target that are also next to the player.
     const sides = dx !== 0 && dy !== 0 ? [[dx, 0], [0, dy]] : [[dx - dy, dy + dx], [dx + dy, dy - dx]].map(([a, b]) => [sign(a), sign(b)]);
     let extra = 0;
+    const hit = new Set(); // each creature once, however many of its squares the cleave crosses
     for (const [sx, sy] of sides) {
       const m = monsterAt(state, player.x + sx, player.y + sy);
-      if (m) { hitMonster(ctx, m, raw, { primary: false, dx: sx, dy: sy, hand, share }); extra += 1; }
+      if (m && m !== target && !hit.has(m)) {
+        hit.add(m);
+        hitMonster(ctx, m, raw, { primary: false, dx: sx, dy: sy, hand, share });
+        extra += 1;
+      }
     }
     if (extra) ctx.log(ctx.text.log.cleave, { count: extra });
   }
@@ -182,8 +188,9 @@ function swing(ctx, target, hand, share) {
 // Can the player reach-attack (spear) the monster at distance 2 in a straight line?
 export function canReach(state, target) {
   const { player } = state;
-  const ddx = target.x - player.x;
-  const ddy = target.y - player.y;
+  const [tx, ty] = nearestTile(target, player.x, player.y);
+  const ddx = tx - player.x;
+  const ddy = ty - player.y;
   if (!player.stats.traits.has('reach')) return false;
   if (Math.max(Math.abs(ddx), Math.abs(ddy)) !== 2) return false;
   if (!(ddx === 0 || ddy === 0 || Math.abs(ddx) === Math.abs(ddy))) return false;

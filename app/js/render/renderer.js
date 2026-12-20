@@ -1,22 +1,22 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.71';
-import { getSettings } from '../core/settings.js?v=0.19.71';
-import { getCell, key } from '../game/grid.js?v=0.19.71';
-import { createSprites } from './sprites.js?v=0.19.71';
-import { createWalls } from './walls.js?v=0.19.71';
-import { createWater } from './water.js?v=0.19.71';
-import { createMass } from './mass.js?v=0.19.71';
-import { createHeard } from './heard.js?v=0.19.71';
-import { createFxAnims } from './fx-anims.js?v=0.19.71';
-import { createFxFire } from './fx-fire.js?v=0.19.71';
-import { createFxMissiles } from './fx-missiles.js?v=0.19.71';
-import { createFxTraps } from './fx-traps.js?v=0.19.71';
-import { createFxAuras } from './fx-auras.js?v=0.19.71';
-import { createFxSquares } from './fx-squares.js?v=0.19.71';
-import { createLevelUpFx } from './fx-levelup.js?v=0.19.71';
-import { createMapLayer } from './map-layer.js?v=0.19.71';
+import { EventBus } from '../core/event-bus.js?v=0.19.72';
+import { getSettings } from '../core/settings.js?v=0.19.72';
+import { getCell, key } from '../game/grid.js?v=0.19.72';
+import { createSprites } from './sprites.js?v=0.19.72';
+import { createWalls } from './walls.js?v=0.19.72';
+import { createWater } from './water.js?v=0.19.72';
+import { createMass } from './mass.js?v=0.19.72';
+import { createHeard } from './heard.js?v=0.19.72';
+import { createFxAnims } from './fx-anims.js?v=0.19.72';
+import { createFxFire } from './fx-fire.js?v=0.19.72';
+import { createFxMissiles } from './fx-missiles.js?v=0.19.72';
+import { createFxTraps } from './fx-traps.js?v=0.19.72';
+import { createFxAuras } from './fx-auras.js?v=0.19.72';
+import { createFxSquares } from './fx-squares.js?v=0.19.72';
+import { createLevelUpFx } from './fx-levelup.js?v=0.19.72';
+import { createMapLayer } from './map-layer.js?v=0.19.72';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -272,9 +272,36 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     return mapLayer.fading(); // the light gliding to the new turn's (map-layer.js)
   }
 
+  // F8: a speed readout (Eric's fire slowdown): frames a second, how long drawing a frame takes, and
+  // how long the last turn took to work out. Off unless asked for; nothing saved.
+  let perf = null;
+  EventBus.on('perf:toggle', () => { perf = perf ? null : { frames: [], draws: [], turnMs: 0, turnStart: 0 }; draw(); });
+  EventBus.on('turn:begin', () => { if (perf) perf.turnStart = performance.now(); });
+  function timedDraw() {
+    if (!perf) { draw(); return; }
+    const t0 = performance.now();
+    draw();
+    const t1 = performance.now();
+    perf.frames.push(t1); perf.draws.push(t1 - t0);
+    while (perf.frames.length && t1 - perf.frames[0] > 1000) { perf.frames.shift(); perf.draws.shift(); }
+    drawPerf();
+  }
+  function drawPerf() {
+    const avg = perf.draws.reduce((a, b) => a + b, 0) / (perf.draws.length || 1);
+    const burning = state ? [...state.env.values()].filter((s) => s.burning).length : 0;
+    const lines = [`${perf.frames.length} fps`, `draw ${avg.toFixed(1)} ms (max ${Math.max(0, ...perf.draws).toFixed(1)})`,
+      `turn ${perf.turnMs.toFixed(0)} ms`, `fire ${burning} sq · ${spritesOn() ? 'sprites' : 'letters'} · dpr ${dpr}`];
+    ctx.save();
+    ctx.font = '12px monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+    ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(camera.cssWidth - 230, 46, 224, lines.length * 15 + 8);
+    ctx.fillStyle = '#9f9';
+    lines.forEach((l, i) => ctx.fillText(l, camera.cssWidth - 12, 50 + i * 15));
+    ctx.restore();
+  }
+
   function loop(t) {
     frameTime = t ?? null;
-    if (t == null || busy() || t - lastDrawn >= fxFire.frameMs() - 2) { draw(); lastDrawn = t ?? performance.now(); }
+    if (t == null || busy() || t - lastDrawn >= fxFire.frameMs() - 2) { timedDraw(); lastDrawn = t ?? performance.now(); }
     const more = animating(); // judged at the frame's time too, or the last frame of a slide could stop short
     frameTime = null;
     frame = more ? requestAnimationFrame(loop) : null;
@@ -383,9 +410,24 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     get state() { return state; }, get dpr() { return dpr; }, get camera() { return camera; },
     sprites, walls, water, spriteData, visuals, terrainDefs, tile, mainFont, spritesOn, wallsOn, waterOn,
     drawGlyph, glyphText, toGrey, tint, brightness, darkSightAt, fireAlpha, fxSquares, fxAnims, floorKey, gasDots,
-    now, fireStart,
+    now, fireStart, heldCell: (x, y) => heldCells.get(key(x, y)),
   });
   function invalidateMap() { mapLayer.invalidateMap(); }
+
+  // Squares drawn as they were until their moment in the playback (fx:cellHold, sent at once, then
+  // fx:cellRelease in its beat): the Basilisk lunges at a statue, and only then does it break.
+  const heldCells = new Map();
+  EventBus.on('fx:cellHold', ({ x, y, cell }) => { heldCells.set(key(x, y), cell); invalidateMap(); });
+  EventBus.on('fx:cellRelease', ({ x, y, afterMs = 0, cast = null, sfx = null }) => {
+    setTimeout(() => {
+      heldCells.delete(key(x, y));
+      invalidateMap();
+      if (cast) EventBus.emit('fx:cast', cast);
+      if (sfx) EventBus.emit('sfx', { name: sfx });
+      if (!frame) loop();
+    }, afterMs / (getSettings()?.speed || 1));
+  });
+  EventBus.on('run:starting', () => heldCells.clear());
 
   function drawPreview() {
     if (!preview || !preview.length) return;
@@ -436,7 +478,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     lastHead = null;
     lastBox = null;
     const cell = lightAt(x, y);
-    const lit = Math.max(minBrightness, cell?.brightness ?? 0, darkSightAt(x, y));
+    const lit = look.remembered ? 1 - sprites.memoryDarkness : Math.max(minBrightness, cell?.brightness ?? 0, darkSightAt(x, y));
     const darkSeen = state.darkSeen?.has(key(x, y)); // seen only through Dark Vision: grey
     const spr = spriteId && spritesOn() ? sprites.actor(spriteId) : null;
     if (darkSeen && !spr) {
@@ -487,7 +529,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
         sprites.drawOutline(ctx, spr, midX - size * (ref.mid ?? 0.5), feetY - size * (ref.feet ?? 1), size, size, hl.color, hl.width, dpr);
         ctx.globalAlpha = 1;
       }
-      sprites.drawShaded(ctx, spr, midX - size * (ref.mid ?? 0.5), feetY - size * (ref.feet ?? 1), size, size,
+      if (look.stone) sprites.drawStone(ctx, spr, midX - size * (ref.mid ?? 0.5), feetY - size * (ref.feet ?? 1), size, size, lit, hexRgb(look.stone), look.stoneLift ?? 0.35, dpr);
+      else sprites.drawShaded(ctx, spr, midX - size * (ref.mid ?? 0.5), feetY - size * (ref.feet ?? 1), size, size,
         darkSeen ? darkSightAt(x, y) + 0.2 : lit, wash, washAmount, dpr, blend);
       if (flip) ctx.restore();
       return;
@@ -692,11 +735,12 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     }
     drawMasses();
     // Back to front (by row), so a taller sprite in front overlaps the one behind it; the hero
-    // is drawn in its row too.
+    // is drawn in its row too, and so are the statues' stone figures.
     const row = (a) => (a ? a.y + (a.size ?? 1) - 1 : state.player.y); // a 2×2 creature stands on its bottom row
-    const order = [...state.monsters, null].sort((a, b) => row(a) - row(b));
+    const order = [...state.monsters, ...statuesToDraw(), null].sort((a, b) => row(a) - row(b));
     for (const m of order) {
       if (m === null) { drawPlayer(); continue; }
+      if (m.statue) { drawStatue(m); continue; }
       if (m.hidden) continue; // Glass Ooze in poor light
       const size = m.size ?? 1;
       const seen = size > 1
@@ -736,14 +780,42 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       }
       // The risen and the Undead are grey (a sprite too, unless it has a look of its own: goblin.risen, goblin.undead).
       const grey = m.risen || m.def?.undead;
-      const look = grey ? { ...visuals.actors[m.type], color: visuals.risenColor, greyed: !/\.(risen|undead)$/.test(spriteId) } : visuals.actors[m.type];
+      const stoned = m.held > 0 && m.heldBy === 'stone' && spritesOn() && sprites.actor(spriteId); // the Basilisk's stare: like a statue
+      const look = stoned ? { ...visuals.actors[m.type], stone: visuals.terrain.statue?.stone ?? '#c9c5b8', stoneLift: visuals.terrain.statue?.stoneLift }
+        : grey ? { ...visuals.actors[m.type], color: visuals.risenColor, greyed: !/\.(risen|undead)$/.test(spriteId) } : visuals.actors[m.type];
       outlineNext = highlighted(m) ? visuals.targetHighlight : null; // only under the mouse (Eric)
       drawLit(look, m.x, m.y, undefined, dx, dy, spriteId, visuals.actorTiers?.[m.tier], 1, flipFor(spriteId, m.faceX));
       outlineNext = null;
       if (lastBox) camera.picks.push({ id: m.id, ...lastBox });
-      if (m.held > 0 && isVisibleTile(m.x, m.y) && !fxTraps.covering(m.id)) drawHeld(m.heldBy, dx, dy);
+      if (m.held > 0 && !stoned && isVisibleTile(m.x, m.y) && !fxTraps.covering(m.id)) drawHeld(m.heldBy, dx, dy);
       drawAwareness(m, dx, dy);
     }
+  }
+
+  // Statues (the Basilisk's lair): in Sprites mode a hero or monster picture turned to stone
+  // (visuals.json terrain.statue: figures, stone, stoneLift), standing in its square like a creature.
+  // The squares are found once per floor; seen ones are lit, remembered ones dim.
+  let statueSpots = { grid: null, list: [] };
+  function statuesToDraw() {
+    const look = visuals.terrain.statue;
+    if (!spritesOn() || !look?.figures) return [];
+    if (statueSpots.grid !== state.grid) {
+      const list = [];
+      for (let y = 0; y < state.grid.height; y++) for (let x = 0; x < state.grid.width; x++) {
+        if (getCell(state.grid, x, y) === 'statue') list.push({ statue: true, x, y });
+      }
+      statueSpots = { grid: state.grid, list };
+    }
+    return statueSpots.list.filter((s) => (heldCells.get(key(s.x, s.y)) ?? getCell(state.grid, s.x, s.y)) === 'statue' // not one the Basilisk smashed
+      && (state.visible.has(key(s.x, s.y)) || state.memory.has(key(s.x, s.y))));
+  }
+  function drawStatue(s) {
+    const look = visuals.terrain.statue;
+    const spriteId = sprites.figureFor(look.figures, s.x, s.y);
+    if (!spriteId) return;
+    const seen = state.visible.has(key(s.x, s.y));
+    drawLit({ ...look, stone: look.stone ?? '#c9c5b8', remembered: !seen }, s.x, s.y, undefined, s.x, s.y, spriteId, null, 1,
+      flipFor(spriteId, sprites.flipAt(s.x, s.y) ? -1 : 1));
   }
 
   // Sprites mode: a light lying on the floor. A dropped torch is its lit picture (embers rise from it:
@@ -848,8 +920,12 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   function drawPlayer() {
     const [px, py] = displayPos('player', state.player.x, state.player.y);
     const heroId = sprites.heroLook(heroGear(state.player));
-    drawLit(visuals.actors.player, state.player.x, state.player.y, 1, px, py, heroId, null, 1, flipFor(heroId, state.player.faceX));
-    if (state.player.held > 0 && !fxTraps.covering('player')) drawHeld(state.player.heldBy, px, py); // a net still falling: not yet
+    // Turned to stone (the Basilisk): in Sprites mode the hero is drawn like the statues (Eric), not washed over.
+    const statue = visuals.terrain.statue;
+    const stoned = state.player.held > 0 && state.player.heldBy === 'stone' && spritesOn() && sprites.actor(heroId);
+    const look = stoned ? { ...visuals.actors.player, stone: statue?.stone ?? '#c9c5b8', stoneLift: statue?.stoneLift } : visuals.actors.player;
+    drawLit(look, state.player.x, state.player.y, 1, px, py, heroId, null, 1, flipFor(heroId, state.player.faceX));
+    if (state.player.held > 0 && !stoned && !fxTraps.covering('player')) drawHeld(state.player.heldBy, px, py); // a net still falling: not yet
   }
 
   // A word over a creature's head (a waking bear's 'ZZZ'). Look: visuals.groggy.
@@ -952,6 +1028,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   }
 
   EventBus.on('state:changed', (s) => {
+    if (perf && perf.turnStart) { perf.turnMs = performance.now() - perf.turnStart; perf.turnStart = 0; }
     state = s;
     invalidateMap();
     trackAnimations();

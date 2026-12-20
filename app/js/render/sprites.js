@@ -115,6 +115,36 @@ export function createSprites(spriteData, onLoad) {
     ctx.drawImage(c, 0, 0, devW, devW, px, py, w, h);
   }
 
+  // A creature's picture turned to stone (the Basilisk's statues): its colour taken out, then
+  // lightened toward stone (visuals.json terrain.statue: stone colour, lift = how much), then shaded.
+  function drawStone(ctx, src, px, py, w, h, light, rgb, lift, dpr) {
+    const devW = Math.max(1, Math.round(w * dpr));
+    const c = scratchCanvas(devW);
+    const g = c.getContext('2d');
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
+    g.clearRect(0, 0, devW, devW);
+    g.imageSmoothingEnabled = devW % src.size !== 0 && src.size % devW !== 0;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(src.img, src.sx, src.sy, src.size, src.size, 0, 0, devW, devW);
+    g.fillStyle = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+    g.globalCompositeOperation = 'color'; // the stone's hue, the picture's own light and dark
+    g.fillRect(0, 0, devW, devW);
+    g.globalCompositeOperation = 'destination-in'; // 'color' paints the empty pixels too: cut back to the shape
+    g.drawImage(src.img, src.sx, src.sy, src.size, src.size, 0, 0, devW, devW);
+    g.globalCompositeOperation = 'source-atop';
+    g.globalAlpha = lift;
+    g.fillRect(0, 0, devW, devW); // lighter than the undead grey
+    if (light < 1) {
+      g.globalAlpha = 1 - light;
+      g.fillStyle = '#000';
+      g.fillRect(0, 0, devW, devW);
+    }
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
+    ctx.drawImage(c, 0, 0, devW, devW, px, py, w, h);
+  }
+
   // Terrain fills the whole tile, so it can be drawn straight and darkened with a plain overlay.
   function drawTile(ctx, src, px, py, size, dpr) {
     const devW = Math.round(size * dpr);
@@ -201,6 +231,14 @@ export function createSprites(spriteData, onLoad) {
       return null;
     },
     at: source, // { sheet, col, row } -> source rectangle, or null until that sheet has loaded
+    // A statue's figure (visuals.json terrain.statue.figures): one of the looks that has a picture,
+    // fixed by its square so it never changes. null: none has a picture yet (draw the glyph).
+    figureFor(list, x, y) {
+      const have = (list ?? []).filter((k) => spriteData?.actors?.[k]);
+      return have.length ? pickVariant(have, x + 4099, y + 7) : null;
+    },
+    flipAt: (x, y) => roll(x + 17, y + 9001) < 0.5,
+    drawStone,
     drawShaded,
     drawOutline,
     drawTile,

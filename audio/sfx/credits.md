@@ -38,6 +38,7 @@
 | hammer-1 | 100 CC0 SFX (rubberduck, OpenGameArt) | metal_01.ogg | 0.61s |
 | hammer-2 | 100 CC0 SFX (rubberduck, OpenGameArt) | metal_02.ogg | 0.29s |
 | hammer-3 | 100 CC0 SFX (rubberduck, OpenGameArt) | metal_03.ogg | 0.35s |
+| crumble-1..3 | 75 CC0 breaking / falling / hit sfx (rubberduck, OpenGameArt) | bfh1_rock_breaking_01–03.ogg | 1.13s / 0.86s / 0.46s |
 | sneak-1 | 50 RPG Sound Effects (Kenney) | drawKnife1.ogg | 0.40s |
 | shriek-1..4 | RPG Sound Pack (artisticdude, OpenGameArt) | NPC/shade/shade6, shade14, shade15, shade5.wav | |
 | stairs-1 | 50 RPG Sound Effects (Kenney) | footstep05–07.ogg, mixed into three steps going down | |

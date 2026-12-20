@@ -3,12 +3,12 @@
 // War Chant). Choosing happens in monster-ai.js (chooseCast, supportActions); this file also
 // resolves the events in game.js (resolveCast) and keeps the risen tied to their master (sweepRisen).
 
-import { key, chebyshev } from './grid.js?v=0.19.71';
-import { distanceTo, monsterAt } from './creatures.js?v=0.19.71';
-import { canEnter, depthAt, isDangerous } from './movement.js?v=0.19.71';
-import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.71';
-import { PLAYER } from './behaviour.js?v=0.19.71';
-import { isUndead } from './undead-profile.js?v=0.19.71';
+import { key, chebyshev } from './grid.js?v=0.19.72';
+import { distanceTo, monsterAt } from './creatures.js?v=0.19.72';
+import { canEnter, depthAt, isDangerous } from './movement.js?v=0.19.72';
+import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.72';
+import { PLAYER } from './behaviour.js?v=0.19.72';
+import { isUndead } from './undead-profile.js?v=0.19.72';
 
 // What a caster does this turn, or null to fall back to its normal behaviour (melee, moving).
 // stepAway(): tries to back off; returns true if it moved.
@@ -25,7 +25,7 @@ export function chooseCast(state, m, def, vision, playerDist, stepAway) {
   }
   // Raise Dead: the nearest unburned body in reach.
   if (r && !(m.raiseTimer > 0)) {
-    const body = (state.corpses ?? []).filter((b) => !b.burned && !b.raised && chebyshev(b.x, b.y, m.x, m.y) <= r.range && !state.monsters.some((o) => o.hp > 0 && o.x === b.x && o.y === b.y))
+    const body = (state.corpses ?? []).filter((b) => !b.burned && !b.raised && chebyshev(b.x, b.y, m.x, m.y) <= r.range && !monsterAt(state, b.x, b.y))
       .sort((a, b) => chebyshev(a.x, a.y, m.x, m.y) - chebyshev(b.x, b.y, m.x, m.y))[0];
     if (body) { m.raiseTimer = r.every; return { type: 'raise', corpse: body }; }
   }
@@ -126,13 +126,14 @@ export function resolveCast(ctx, m, def, event) {
     log(text.log.casterSpell, { monster: def.name, spell: big.name });
     sound('trap');
     show('fx:area', { kind: big.element ?? 'death', at: [cx, cy], radius: big.radius });
+    const hurt = new Set(); // a big creature is hit once, not once a square
     for (let y = cy - big.radius; y <= cy + big.radius; y++) {
       for (let x = cx - big.radius; x <= cx + big.radius; x++) {
         if (big.element) ctx.applyElement(big.element, x, y); // fire lights oil and webs, cold freezes water, lightning runs through it
         const dmg = ctx.rollDamage(big.damage);
         if (p.x === x && p.y === y) ctx.damagePlayer(big.ignoresArmor ? dmg : ctx.applyArmor(dmg), def.name, big.element);
-        const other = state.monsters.find((o) => o !== m && o.hp > 0 && o.x === x && o.y === y);
-        if (other) ctx.hurtMonster(other, dmg);
+        const other = monsterAt(state, x, y);
+        if (other && other !== m && !hurt.has(other)) { hurt.add(other); ctx.hurtMonster(other, dmg); }
       }
     }
   } else if (event.type === 'raise') {

@@ -2,11 +2,11 @@
 // Unequip / Drop actions. Abilities: the perks you've picked, with their ranks (Eric 2026-12-17).
 // Opening it is free; each action is a normal turn-taking command.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.71';
-import { format } from '../util/format.js?v=0.19.71';
-import { SLOTS, slotsFor } from '../game/equipment.js?v=0.19.71';
-import { itemName, isUnknown, needsIdentify, isMagical } from '../game/items.js?v=0.19.71';
-import { rankOf } from '../game/progression.js?v=0.19.71';
+import { EventBus } from '../core/event-bus.js?v=0.19.72';
+import { format } from '../util/format.js?v=0.19.72';
+import { SLOTS, slotsFor } from '../game/equipment.js?v=0.19.72';
+import { itemName, isUnknown, needsIdentify, isMagical } from '../game/items.js?v=0.19.72';
+import { rankOf } from '../game/progression.js?v=0.19.72';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -203,6 +203,11 @@ export function createInventoryScreen(container, data, catalog) {
       }
       actions.push(button(t.drop, () => act({ t: 'drop', uid: item.uid })));
       list.append(row(item, null, { uid: item.uid }, actions));
+    }
+    // The key ring: keys take no pack slot; a key is used up by the chest it opens.
+    if (player.keys?.length) {
+      list.append(el('div', 'pack-section pack-keys', t.keys));
+      for (const item of player.keys) list.append(row(item, null, { uid: item.uid }, []));
     }
     panel.replaceChildren(header, list);
     list.querySelector('.selected')?.scrollIntoView({ block: 'nearest' });

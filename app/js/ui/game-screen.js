@@ -1,15 +1,15 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.71';
-import { format } from '../util/format.js?v=0.19.71';
-import { copyText } from '../util/copy.js?v=0.19.71';
-import { getCell, key } from '../game/grid.js?v=0.19.71';
-import { itemName } from '../game/items.js?v=0.19.71';
-import { monsterAt } from '../game/creatures.js?v=0.19.71';
-import { gasLevel } from '../game/gas.js?v=0.19.71';
-import { fullName } from '../game/promotion.js?v=0.19.71';
-import { offGuard, sneakPreview } from '../game/stealth.js?v=0.19.71';
-import { chestType } from '../game/treasure.js?v=0.19.71';
+import { EventBus } from '../core/event-bus.js?v=0.19.72';
+import { format } from '../util/format.js?v=0.19.72';
+import { copyText } from '../util/copy.js?v=0.19.72';
+import { getCell, key } from '../game/grid.js?v=0.19.72';
+import { itemName } from '../game/items.js?v=0.19.72';
+import { monsterAt } from '../game/creatures.js?v=0.19.72';
+import { gasLevel } from '../game/gas.js?v=0.19.72';
+import { fullName } from '../game/promotion.js?v=0.19.72';
+import { offGuard, sneakPreview } from '../game/stealth.js?v=0.19.72';
+import { chestType } from '../game/treasure.js?v=0.19.72';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -230,6 +230,22 @@ export function buildGameScreen(root, data) {
     // Each stat in its own span: short words on a phone's top bar, full ones on wider screens
     // (text.json hud.wide; main.css shows one or the other). The floor comes first (Eric).
     const w = h.wide ?? h;
+    // Keys on the ring (Eric: a key next to Gold): '🔑 2' on a phone, their names on wider screens.
+    const keysStat = (keys) => {
+      if (!keys.length) return null;
+      const names = new Map();
+      for (const k of keys) { const n = data.treasure.keys.find((d) => d.id === k.id)?.name ?? k.id; names.set(n, (names.get(n) ?? 0) + 1); }
+      const s = document.createElement('span');
+      s.className = 'hud-stat hud-keys';
+      const short = document.createElement('span');
+      short.className = 'hud-short';
+      short.textContent = `${h.keys} ${keys.length}`;
+      const long = document.createElement('span');
+      long.className = 'hud-long';
+      long.textContent = `${w.keys ?? h.keys} ${[...names].map(([n, c]) => (c > 1 ? `${n} ×${c}` : n)).join(', ')}`;
+      s.append(short, long);
+      return s;
+    };
     const stat = (id, value, cls = '') => {
       const s = document.createElement('span');
       s.className = `hud-stat ${cls}`.trim();
@@ -246,6 +262,7 @@ export function buildGameScreen(root, data) {
       stat('floorOf', { floor: run.floor, total: run.totalFloors }, 'hud-floor'),
       stat('level', player.level ?? 1), stat('health', `${Math.max(0, player.hp)}/${player.maxHp}`), stat('damage', `${lo}–${hi}`),
       stat('armor', player.stats.armor), stat('glow', player.glow), ammo !== null ? stat('ammo', ammo) : null, stat('gold', player.gold),
+      keysStat(player.keys ?? []),
     ].filter(Boolean));
     hud.classList.toggle('low', player.hp <= player.maxHp / 3);
   }

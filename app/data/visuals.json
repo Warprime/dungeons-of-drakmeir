@@ -138,7 +138,11 @@
     "statue": {
       "glyph": "&",
       "color": "#b8b8b0",
-      "memoryColor": "#3a3a38"
+      "memoryColor": "#3a3a38",
+      "figures": ["player.light-sword", "player.medium-axe", "player.heavy-mace", "player.light-bow", "player.medium-spear", "player.heavy-sword", "player.light-dagger", "goblin", "goblin-slinger", "goblin-torchbearer", "goblin.shaman", "kobold", "kobold-slinger", "kobold-trapper", "kobold-shieldbearer", "wolf", "giant-rat"],
+      "stone": "#c9c5b8",
+      "stoneLift": 0.35,
+      "_note": "Sprites mode: each statue is one of these looks (those with a picture; picked by its square) turned to stone: colour out, then lightened by stoneLift toward stone (Eric 2026-12-20: monster and hero pictures in a lighter grey than the undead). No picture yet: the glyph. Looks and greys are Claude's picks."
     },
     "cocoon": {
       "glyph": "§",

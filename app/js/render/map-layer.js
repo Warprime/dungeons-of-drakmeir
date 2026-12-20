@@ -4,7 +4,7 @@
 // v: live getters ctx (settable: the cache is drawn through it), state, dpr, camera; and the renderer's
 // shared pieces (sprites, walls, water, data, glyph helpers, light, effect modules).
 
-import { getCell, key } from '../game/grid.js?v=0.19.71';
+import { getCell, key } from '../game/grid.js?v=0.19.72';
 
 export function createMapLayer(v) {
   const { sprites, walls, water, spriteData, visuals, terrainDefs, tile, mainFont, spritesOn, wallsOn, waterOn,
@@ -101,6 +101,9 @@ export function createMapLayer(v) {
   }
   const stands = (cell) => (spriteData.dualWalls?.inFront ?? []).includes(cell); // a sprite with floor showing round it
   const standsInFront = (cell) => wallsOn() && stands(cell);
+  // A statue in Sprites mode is a stone figure the renderer draws with the creatures (renderer.js
+  // drawStatues): the floor shows here, never its glyph. null when none of its looks has a picture.
+  const figureAt = (cell, x, y) => (spritesOn() && visuals.terrain[cell]?.figures ? sprites.figureFor(visuals.terrain[cell].figures, x, y) : null);
   const glyphOnFloorFor = (cell, spr) => !spr && spritesOn() && spriteData.glyphTerrainOnFloor && !visuals.terrain[cell]?.fill;
 
   function drawTerrain(cell, px, py, visible, light, x, y, grey = false) {
@@ -133,7 +136,7 @@ export function createMapLayer(v) {
       v.ctx.fillStyle = '#000';
       v.ctx.fillRect(px, py, tile, tile);
       v.ctx.globalAlpha = 1;
-      if (!glyphOnFloor || cell === 'floor') return;
+      if (!glyphOnFloor || cell === 'floor' || figureAt(cell, x, y)) return;
       const g = visuals.terrain[cell];
       drawGlyph(g.glyph, visible ? g.color : g.memoryColor, px, py, visible ? Math.max(0.35, light) : 1);
       return;
@@ -170,7 +173,7 @@ export function createMapLayer(v) {
       sprites.drawShaded(v.ctx, spr, px, py, tile, tile, shadeFor(visible, light), null, 0, v.dpr);
       return;
     }
-    if (!glyphOnFloorFor(cell, spr)) return;
+    if (!glyphOnFloorFor(cell, spr) || figureAt(cell, x, y)) return;
     const g = visuals.terrain[cell];
     if (g?.glyph) drawGlyph(g.glyph, visible ? g.color : g.memoryColor, px, py, visible ? Math.max(0.35, light) : 1);
   }
@@ -384,6 +387,9 @@ export function createMapLayer(v) {
 
   function drawMap() {
     const { grid } = v.state;
+    // A square still drawn as it was until its moment in the turn's playback (renderer.js heldCells:
+    // a statue stands until the Basilisk's blow lands), else the real one.
+    const cellAt = (x, y) => v.heldCell?.(x, y) ?? getCell(grid, x, y);
     const x0 = Math.max(0, Math.floor(-v.camera.originX / tile));
     const y0 = Math.max(0, Math.floor(-v.camera.originY / tile));
     const x1 = Math.min(grid.width - 1, Math.ceil((v.camera.cssWidth - v.camera.originX) / tile));
@@ -406,7 +412,7 @@ export function createMapLayer(v) {
       }
     };
     if (waterOn()) water.update(grid, getCell);
-    each((x, y, px, py, s) => { drawTerrain(getCell(grid, x, y), px, py, s.visible, s.light, x, y, s.grey); drawTrapSprite(x, y, px, py, s.visible, s.light, s.grey); });
+    each((x, y, px, py, s) => { drawTerrain(cellAt(x, y), px, py, s.visible, s.light, x, y, s.grey); drawTrapSprite(x, y, px, py, s.visible, s.light, s.grey); });
     // Blood stains (fx-anims.js): on the floor, under wall rims and creatures; remembered squares dim.
     if (spritesOn()) {
       fxAnims.drawStains(v.ctx, v.camera.originX, v.camera.originY, tile, v.state.run.turn, floorKey(), (x, y) => {
@@ -420,10 +426,10 @@ export function createMapLayer(v) {
         const s = seen(x, y);
         return s && shadeFor(s.visible, s.light);
       };
-      walls.draw(v.ctx, { x0, y0, x1, y1 }, v.camera.originX, v.camera.originY, tile, v.dpr, (x, y) => getCell(grid, x, y), shadeAt);
-      each((x, y, px, py, s) => drawStanding(getCell(grid, x, y), px, py, s.visible, s.light, x, y));
+      walls.draw(v.ctx, { x0, y0, x1, y1 }, v.camera.originX, v.camera.originY, tile, v.dpr, cellAt, shadeAt);
+      each((x, y, px, py, s) => drawStanding(cellAt(x, y), px, py, s.visible, s.light, x, y));
     }
-    if (spritesOn()) each((x, y, px, py, s) => drawSpanEnds(getCell(grid, x, y), px, py, s.visible, s.light, x, y));
+    if (spritesOn()) each((x, y, px, py, s) => drawSpanEnds(cellAt(x, y), px, py, s.visible, s.light, x, y));
     const smooth = smoothOn();
     if (smooth) drawSmoothLight(x0, y0, x1, y1, seen);
     each((x, y, px, py, s) => {

@@ -5,14 +5,14 @@
 // While the last turn is still playing ('playback:busy', ui/sequencer.js) a command waits and is sent
 // once it has played: you always see what the monsters did. Only the latest one waits.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.71';
-import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.19.71';
-import { findPath } from '../game/pathing.js?v=0.19.71';
-import { canEnter, isDangerous } from '../game/movement.js?v=0.19.71';
-import { isKnownTrap } from '../game/traps.js?v=0.19.71';
-import { canReach } from '../game/combat-traits.js?v=0.19.71';
-import { monsterAt } from '../game/creatures.js?v=0.19.71';
-import { getSettings, setSetting } from '../core/settings.js?v=0.19.71';
+import { EventBus } from '../core/event-bus.js?v=0.19.72';
+import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.19.72';
+import { findPath } from '../game/pathing.js?v=0.19.72';
+import { canEnter, isDangerous } from '../game/movement.js?v=0.19.72';
+import { isKnownTrap } from '../game/traps.js?v=0.19.72';
+import { canReach } from '../game/combat-traits.js?v=0.19.72';
+import { monsterAt, nearestTile, tilesOf } from '../game/creatures.js?v=0.19.72';
+import { getSettings, setSetting } from '../core/settings.js?v=0.19.72';
 
 const KEYS = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
@@ -58,6 +58,11 @@ export function createInput(canvas, visuals) {
     const m = monsterAt(state, x, y);
     return !!m && !m.disguised && !m.hidden && state.visible.has(key(x, y));
   }
+  // A creature you can see any square of (a 2×2 one fills four).
+  const seenAnywhere = (m) => tilesOf(m).some(([a, b]) => visibleMonsterAt(a, b));
+  // The square a click on a creature means: its square nearest you (a 2×2 creature's top-left can be
+  // two steps away while you stand beside its lower squares: that was a walk round it, not an attack).
+  const aimSquare = (m) => nearestTile(m, state.player.x, state.player.y);
 
   function knownPassable(x, y) {
     return state.memory.has(key(x, y)) && canEnter(state, x, y);
@@ -208,7 +213,7 @@ export function createInput(canvas, visuals) {
       const p = picks[i];
       if (cx < p.left || cx > p.right || cy < p.top || cy > p.bottom) continue;
       const m = state.monsters.find((o) => o.id === p.id);
-      if (m && m.hp > 0 && visibleMonsterAt(m.x, m.y)) return m;
+      if (m && m.hp > 0 && seenAnywhere(m)) return m;
     }
     return null;
   }
@@ -216,7 +221,7 @@ export function createInput(canvas, visuals) {
   // The square a click means: the picked creature's, else the one under the pointer.
   function clickedTile(event) {
     const m = targetFromEvent(event);
-    return m ? [m.x, m.y] : tileFromEvent(event);
+    return m ? aimSquare(m) : tileFromEvent(event);
   }
 
   // On touch, a tap that only selects (preview or nothing) also shows what's on that tile.
@@ -229,7 +234,7 @@ export function createInput(canvas, visuals) {
   function onTap(event) {
     if (!state || !camera || state.dead) return;
     const picked = mode === 'torch' ? null : targetFromEvent(event);
-    const [tx, ty] = picked ? [picked.x, picked.y] : tileFromEvent(event);
+    const [tx, ty] = picked ? aimSquare(picked) : tileFromEvent(event);
     const { x, y } = state.player;
     if (event.pointerType !== 'mouse') EventBus.emit('inspect:hide');
     if (picked && event.pointerType !== 'mouse') EventBus.emit('target:flash', picked.id); // show what the tap hit
@@ -244,7 +249,7 @@ export function createInput(canvas, visuals) {
       return;
     }
     const found = monsterAt(state, tx, ty);
-    const monster = found && !found.disguised && !found.hidden && state.visible.has(key(tx, ty)) ? found : null;
+    const monster = found && !found.disguised && !found.hidden && seenAnywhere(found) ? found : null;
     // With a ranged weapon, tapping a distant visible enemy aims at it; tap again to fire.
     if (monster && state.player.stats.ranged && chebyshev(x, y, tx, ty) > 1) {
       setPreview(null);
@@ -262,7 +267,12 @@ export function createInput(canvas, visuals) {
       step(tx - x, ty - y); // chop / smash breakable terrain
       return;
     }
-    if (chebyshev(x, y, tx, ty) === 1 && visibleMonsterAt(tx, ty)) {
+    if (chebyshev(x, y, tx, ty) === 1 && state.chests?.some((c) => c.x === tx && c.y === ty) && state.memory.has(key(tx, ty))) {
+      setPreview(null);
+      step(tx - x, ty - y); // a chest beside you: open it (a locked one says what it needs)
+      return;
+    }
+    if (chebyshev(x, y, tx, ty) === 1 && (monster || visibleMonsterAt(tx, ty))) {
       setPreview(null);
       step(tx - x, ty - y);
       return;
@@ -290,6 +300,7 @@ export function createInput(canvas, visuals) {
   EventBus.on('map:shown', (open) => { mapOpen = open; });
 
   function onKey(event) {
+    if (event.key === 'F8') { event.preventDefault(); EventBus.emit('perf:toggle'); return; } // speed readout (renderer.js)
     if (event.key === 'Tab') {
       event.preventDefault(); // not the browser's move-focus
       if (mapOpen || (!modal && state && !state.dead && !state.won)) { stopTravel(); EventBus.emit('map:toggle'); }
@@ -314,11 +325,11 @@ export function createInput(canvas, visuals) {
     if (event.key === 'v') setSetting('display', getSettings().display === 'sprites' ? 'ascii' : 'sprites');
     if (event.key === 'f' && state.player.stats.ranged) {
       // Aim at the nearest visible enemy (or, with none in sight, at any square: shoot into the dark).
-      const seen = state.monsters.filter((m) => !m.disguised && !m.hidden && state.visible.has(key(m.x, m.y)))
-        .sort((a, b) => chebyshev(x0(), y0(), a.x, a.y) - chebyshev(x0(), y0(), b.x, b.y));
+      const seen = state.monsters.filter((m) => m.hp > 0 && seenAnywhere(m)).map(aimSquare)
+        .sort((a, b) => chebyshev(x0(), y0(), a[0], a[1]) - chebyshev(x0(), y0(), b[0], b[1]));
       if (mode === 'aim' && aim.target) aimTap(aim.target[0], aim.target[1]);
       else if (mode === 'aim') endAim();
-      else startAim('shoot', null, seen.length ? [seen[0].x, seen[0].y] : null); // none in sight: pick any square
+      else startAim('shoot', null, seen.length ? seen[0] : null); // none in sight: pick any square
     }
     // T works like the Torch button (its quick menu, or Cancel while choosing a tile).
     if (event.key === 't' || event.key === 'T') { stopTravel(); EventBus.emit('hotkey', 'torch'); return; }

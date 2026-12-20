@@ -5,16 +5,17 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.19.71';
-import { findPath } from './pathing.js?v=0.19.71';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.71';
-import { distanceTo, occupies, sizeOf, monsterAt, tilesOf } from './creatures.js?v=0.19.71';
-import { trapAt } from './traps.js?v=0.19.71';
-import { isUndead } from './undead-profile.js?v=0.19.71';
-import { leaveTrail } from './poison.js?v=0.19.71';
-import { feed, findFood } from './hunting.js?v=0.19.71';
-import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.19.71';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.71';
+import { key, DIRS_8, getCell } from './grid.js?v=0.19.72';
+import { findPath } from './pathing.js?v=0.19.72';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.72';
+import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.19.72';
+import { hypot } from '../core/exact-math.js?v=0.19.72';
+import { trapAt } from './traps.js?v=0.19.72';
+import { isUndead } from './undead-profile.js?v=0.19.72';
+import { leaveTrail } from './poison.js?v=0.19.72';
+import { feed, findFood } from './hunting.js?v=0.19.72';
+import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.19.72';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.72';
 
 const isPassable = canEnter;
 
@@ -472,23 +473,49 @@ function monsterTurn(state, m, vision, def, rng) {
     }
   }
 
-  // Stone Gaze (the Basilisk): once it knows you're there it charges, its green glow brighter and wider
-  // each turn (def.gaze.lights: the warning), then stares. If it can see you then, you turn to stone
-  // (monster-turns.js stoneGaze). The stare takes its turn. It waits while you're already held.
-  if (def.gaze && (m.aware || (m.boss && state.lairAnnounced)) && !(player.held > 0)) {
+  // Stone Gaze (the Basilisk): only with a target (Eric): you, when it knows you're there and you're
+  // within its sight, else a creature it is fighting (m.intent, last turn's). With one it charges, its
+  // green glow brighter and wider each turn (def.gaze.lights: the warning), then stares: if the line
+  // from its middle to the target is clear (vision.clearLine: a statue on it saves you) and within
+  // gaze.range, the target is stone for gaze.stoneTurns (monster-turns.js stoneGaze). The stare takes
+  // its turn. No target: the charge and the glow go out. While you're already stone it waits.
+  if (def.gaze) {
     const g = def.gaze;
-    m.gazeCharge = (m.gazeCharge ?? 0) + 1;
-    if (m.gazeCharge >= g.charge) {
-      m.gazeCharge = 0;
-      m.carries = def.carries ?? null;
-      const hits = vision.canSee(m.x, m.y, player.x, player.y, g.range);
-      m.aware = true;
-      if (hits) m.lastKnown = [player.x, player.y];
-      events.push({ type: 'gaze', monster: m, hits });
-      return events;
+    const mid = (sizeOf(m) - 1) / 2;
+    const reach = def.senses?.sight ?? g.range;
+    const youKnown = (m.aware || (m.boss && state.lairAnnounced)) && distanceTo(m, player.x, player.y) <= reach;
+    const foe = m.intent && m.intent !== PLAYER
+      ? state.monsters.find((o) => o.id === m.intent && o.hp > 0 && !(o.held > 0 && o.heldBy === 'stone') && distanceTo(m, o.x, o.y) <= reach) : null;
+    const target = youKnown ? PLAYER : foe;
+    const youHeld = target === PLAYER && player.held > 0;
+    if (!target) {
+      if (m.gazeCharge) { m.gazeCharge = 0; m.carries = def.carries ?? null; }
+    } else if (!youHeld) {
+      // Where the stare goes: your square, or the creature's square nearest it.
+      const [tx, ty] = target === PLAYER ? [player.x, player.y] : nearestTile(target, m.x + mid, m.y + mid);
+      const [nx, ny] = nearestTile(m, tx, ty); // range counts from its nearest square, round like sight
+      const inRange = hypot(tx - nx, ty - ny) <= g.range + 0.5;
+      m.gazeCharge = (m.gazeCharge ?? 0) + 1;
+      if (m.gazeCharge >= g.charge) {
+        m.gazeCharge = 0;
+        m.carries = def.carries ?? null;
+        const hits = inRange && vision.clearLine(m.x + mid, m.y + mid, tx, ty);
+        if (target === PLAYER) { m.aware = true; if (hits) m.lastKnown = [player.x, player.y]; }
+        events.push({ type: 'gaze', monster: m, hits, target: target === PLAYER ? null : target });
+        return events;
+      }
+      m.carries = g.lights[m.gazeCharge - 1] ?? g.lights[g.lights.length - 1];
+      events.push({ type: 'gazeCharge', monster: m, level: m.gazeCharge });
+      // You hide behind a statue (gaze.smashes) right next to it, within its stare's reach: it smashes
+      // the statue to get at you (Eric). It never walks over to one: only one already beside it, in the way.
+      if (g.smashes && target === PLAYER && inRange) {
+        const block = vision.lineBlock(m.x + mid, m.y + mid, tx, ty);
+        if (block && g.smashes.includes(getCell(state.grid, block[0], block[1])) && distanceTo(m, block[0], block[1]) === 1) {
+          events.push({ type: 'smashStatue', monster: m, at: block });
+          return events;
+        }
+      }
     }
-    m.carries = g.lights[m.gazeCharge - 1] ?? g.lights[g.lights.length - 1];
-    events.push({ type: 'gazeCharge', monster: m, level: m.gazeCharge });
   }
 
   // The Blob grows (blob.js): from the moment you enter its lair, a cell every few turns (the first at once).
@@ -509,6 +536,9 @@ function monsterTurn(state, m, vision, def, rng) {
     const o = def.obelisk;
     if (m.summonCooldown > 0) m.summonCooldown -= 1;
     if (!(m.summonCooldown > 0)) { m.summonCooldown = o.summonEvery; events.push({ type: 'obeliskSummon', monster: m }); return events; }
+    // changeEvery (default 1): its beam changes a creature on one turn in that many.
+    m.changeTurn = ((m.changeTurn ?? 0) + 1) % (o.changeEvery ?? 1);
+    if (m.changeTurn !== 0) return events;
     const L = state.lair;
     const targets = state.monsters.filter((t) => t.hp > 0 && t !== m && o.changes[t.type] && !t.promo
       && (!L || (t.x >= L.x0 && t.x <= L.x1 && t.y >= L.y0 && t.y <= L.y1))

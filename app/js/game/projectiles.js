@@ -1,6 +1,6 @@
 // Lines of flight for thrown potions, wand bolts and arrows.
 
-import { getCell, chebyshev, key } from './grid.js?v=0.19.71';
+import { getCell, chebyshev, key } from './grid.js?v=0.19.72';
 
 // Bresenham line from (x0,y0) to (x1,y1), excluding the start.
 export function line(x0, y0, x1, y1) {
@@ -21,7 +21,7 @@ export function line(x0, y0, x1, y1) {
   return points;
 }
 
-import { monsterAt } from './creatures.js?v=0.19.71';
+import { monsterAt } from './creatures.js?v=0.19.72';
 
 // Traces a projectile from the player toward (tx, ty).
 // opts: { range, pierce, intoWalls, seenOnly }
@@ -45,9 +45,10 @@ export function trace(state, tx, ty, opts) {
     if (chebyshev(player.x, player.y, x, y) > opts.range) break;
     const cell = getCell(state.grid, x, y);
     if (cell === null) break;
-    // Solid terrain (walls, barricades) stops projectiles; deep water does not.
+    // Solid terrain (walls, barricades) stops projectiles; deep water does not, and shots fly past
+    // a statue (terrain shotsPass).
     const k = key(x, y);
-    if (state.terrain[cell].blocksSight && (!opts.seenOnly || state.memory?.has(k))) {
+    if (state.terrain[cell].blocksSight && !state.terrain[cell].shotsPass && (!opts.seenOnly || state.memory?.has(k))) {
       if (opts.intoWalls) { path.push([x, y]); impact = [x, y]; }
       return { path, impact: impact ?? path[path.length - 1] ?? null, hits, blocked: true };
     }

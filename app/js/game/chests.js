@@ -5,10 +5,10 @@
 //
 // ctx is game.js's context (state, data, text, log, catalog, spawnLoot, ...).
 
-import { key, getCell, setCell } from './grid.js?v=0.19.71';
-import { trapAt, trigger, moveIntoKnownTrap, alert } from './traps.js?v=0.19.71';
-import { rollDamage } from './combat.js?v=0.19.71';
-import { chestType } from './treasure.js?v=0.19.71';
+import { key, getCell, setCell } from './grid.js?v=0.19.72';
+import { trapAt, trigger, moveIntoKnownTrap, alert } from './traps.js?v=0.19.72';
+import { rollDamage } from './combat.js?v=0.19.72';
+import { chestType } from './treasure.js?v=0.19.72';
 
 export const chestAt = (state, x, y) => state.chests?.find((c) => c.x === x && c.y === y) ?? null;
 
@@ -59,16 +59,21 @@ function unlock(ctx, chest) {
   if (!lock || chest.unlocked) return true;
   const name = type.name;
   const keyName = catalog.get(lock.key)?.name ?? lock.key;
-  const pack = state.player.pack;
-  const k = pack.findIndex((it) => it.id === lock.key);
-  if (k >= 0) {
-    pack.splice(k, 1);
+  // The key ring (player.keys); the pack too, for anything put there before keys had a ring.
+  const ring = [state.player.keys ?? [], state.player.pack].find((list) => list.some((it) => it.id === lock.key));
+  if (ring) {
+    ring.splice(ring.findIndex((it) => it.id === lock.key), 1);
     chest.unlocked = true;
     log(text.log.chestUnlocked, { chest: name, key: keyName });
     ctx.sound?.('unlock');
     return true;
   }
-  if (!lock.hp) { log(text.log.chestNeedsKey, { chest: name, key: keyName }); return false; }
+  if (!lock.hp) { // a lock only its key opens (the Gold Key): a click, and a word over it (Eric)
+    log(text.log.chestNeedsKey, { chest: name, key: keyName });
+    ctx.sound?.('click');
+    ctx.popup?.({ x: chest.x, y: chest.y, text: text.popups.needsKey, kind: 'status', id: `chest:${chest.x},${chest.y}` });
+    return false;
+  }
   const stats = state.player.stats;
   chest.lockHp = (chest.lockHp ?? lock.hp) - rollDamage(ctx.rng, stats.damage, stats.upgrade);
   chest.lockTried = true;

@@ -3,19 +3,19 @@
 // Split out of game.js (v0.16.0). game.js passes its helpers in; state and vision change every
 // floor, so they are fetched fresh each turn.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.71';
-import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.71';
-import { line } from './projectiles.js?v=0.19.71';
-import { isVisible, removeDead, monsterAt, tilesOf } from './creatures.js?v=0.19.71';
-import { makeMonster } from './floor-monsters.js?v=0.19.71';
-import { knowsTraps } from './traps.js?v=0.19.71';
-import { runMonsterTurn } from './monster-ai.js?v=0.19.71';
-import { rollDamage, applyArmor } from './combat.js?v=0.19.71';
-import { canEnter, depthAt } from './movement.js?v=0.19.71';
-import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.71';
-import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.71';
-import { rollNewBodies, riseBodies } from './undead.js?v=0.19.71';
-import { poisonPlayer } from './poison.js?v=0.19.71';
+import { EventBus } from '../core/event-bus.js?v=0.19.72';
+import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.72';
+import { line } from './projectiles.js?v=0.19.72';
+import { isVisible, removeDead, monsterAt, tilesOf, distanceTo, nearestTile } from './creatures.js?v=0.19.72';
+import { makeMonster } from './floor-monsters.js?v=0.19.72';
+import { knowsTraps } from './traps.js?v=0.19.72';
+import { runMonsterTurn } from './monster-ai.js?v=0.19.72';
+import { rollDamage, applyArmor } from './combat.js?v=0.19.72';
+import { canEnter, depthAt } from './movement.js?v=0.19.72';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.72';
+import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.72';
+import { rollNewBodies, riseBodies } from './undead.js?v=0.19.72';
+import { poisonPlayer } from './poison.js?v=0.19.72';
 
 export function createMonsterTurns(deps) {
   const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer } = deps;
@@ -80,10 +80,10 @@ export function createMonsterTurns(deps) {
       for (let dx = -1; dx <= 1; dx++) {
         const x = p.x + dx;
         const y = p.y + dy;
-        if ((!dx && !dy) || !canEnter(state, x, y) || state.monsters.some((m) => m.hp > 0 && m.x === x && m.y === y)) continue;
+        if ((!dx && !dy) || !canEnter(state, x, y) || monsterAt(state, x, y)) continue;
         const depth = depthAt(state, x, y);
         if (depth <= here) continue;
-        const near = chebyshev(x, y, monster.x, monster.y);
+        const near = distanceTo(monster, x, y);
         if (!best || depth > best.depth || (depth === best.depth && near < best.near)) best = { x, y, depth, near };
       }
     }
@@ -193,7 +193,8 @@ export function createMonsterTurns(deps) {
           show('fx:cast', { id: `gazeCharge${event.level}`, x: monster.x, y: monster.y });
           if (event.level === 1) log(text.log.gazeCharge, { monster: name });
         }
-        if (event.type === 'gaze') stoneGaze(monster, def, event.hits);
+        if (event.type === 'gaze') stoneGaze(monster, def, event.hits, event.target);
+        if (event.type === 'smashStatue') smashStatue(monster, def, event.at);
         if (event.type === 'layTrap') layTrap(monster, def, event.trap, event.at);
         if (event.type === 'obeliskSummon') obeliskSummon(monster, def);
         if (event.type === 'obeliskChange') obeliskChange(monster, def, event.target);
@@ -320,10 +321,23 @@ export function createMonsterTurns(deps) {
 
   // The Basilisk's stare (monster-ai.js): you turn to stone for def.gaze.stoneTurns (held: every action
   // is spent, game.js applyCommand) if it could see you. Out of its sight, the stare is wasted.
-  function stoneGaze(m, def, hits) {
+  // target: a creature it was fighting instead of you (Eric: it stares at you or an enemy): stone just the same.
+  function stoneGaze(m, def, hits, target = null) {
     const p = state.player;
     if (isVisible(state, m)) show('fx:cast', { id: 'gaze', x: m.x, y: m.y });
     sound('zap');
+    if (target) {
+      if (!hits || target.hp <= 0) return;
+      target.held = def.gaze.stoneTurns;
+      target.heldBy = 'stone';
+      target.heldAt = null; // nothing to tear free of
+      if (isVisible(state, target)) {
+        show('fx:cast', { id: 'gaze', x: target.x, y: target.y });
+        show('fx:popup', { x: target.x, y: target.y, text: text.popups.stone, kind: 'status', id: target.id });
+        log(text.log.gazeHitsMonster, { monster: def.name, target: monsterDef(target).name });
+      }
+      return;
+    }
     if (!hits) {
       if (isVisible(state, m)) log(text.log.gazeMiss, { monster: def.name });
       return;
@@ -333,6 +347,21 @@ export function createMonsterTurns(deps) {
     p.heldBy = 'stone';
     show('fx:popup', { x: p.x, y: p.y, text: text.popups.stone, kind: 'status', id: 'player' });
     log(text.log.gazeHit, { monster: def.name });
+  }
+
+  // The Basilisk smashes a statue you hide behind (monster-ai.js): rubble, loud, and the stare's way is open.
+  // The screen keeps the statue standing until its lunge (fx:cellHold now, fx:cellRelease in its beat,
+  // half a bump in: the blow lands), then shows it break with the crumble sound.
+  function smashStatue(m, def, [x, y]) {
+    const was = getCell(state.grid, x, y);
+    const t = state.terrain[was];
+    setCell(state.grid, x, y, t?.brokenTo ?? 'rubble');
+    EventBus.emit('fx:cellHold', { x, y, cell: was });
+    const [fx, fy] = nearestTile(m, x, y); // the lunge from the square beside it
+    bump(m.id, fx, fy, x, y);
+    show('fx:cellRelease', { x, y, afterMs: (data.visuals?.animation?.bumpMs ?? 160) / 2,
+      cast: { id: `break:${t?.material ?? 'stone'}`, fallback: 'break', x, y, from: [m.x, m.y] }, sfx: 'crumble' });
+    if (state.visible?.has(key(x, y)) || isVisible(state, m)) log(text.log.statueSmashed, { monster: def.name });
   }
 
   // The Black Obelisk's beam (monster-ai.js): the target becomes the next creature up its chain
@@ -426,7 +455,7 @@ export function createMonsterTurns(deps) {
     raisePit(necro, count) {
       state = deps.getState();
       const ctx = castCtx();
-      const bodies = (state.corpses ?? []).filter((b) => !b.burned && !state.monsters.some((o) => o.hp > 0 && o.x === b.x && o.y === b.y))
+      const bodies = (state.corpses ?? []).filter((b) => !b.burned && !monsterAt(state, b.x, b.y))
         .sort((a, b) => chebyshev(a.x, a.y, necro.x, necro.y) - chebyshev(b.x, b.y, necro.x, necro.y) || a.y - b.y || a.x - b.x)
         .slice(0, count);
       return bodies.map((b) => ctx.makeRisen(necro, b)).filter(Boolean);

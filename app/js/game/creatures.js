@@ -1,15 +1,21 @@
 // Creature footprint helpers. Most creatures fill one tile; bosses can be size 2 (2×2).
 // Every "is there a monster here?" check goes through these so big creatures work everywhere.
 
-import { key } from './grid.js?v=0.19.71';
-import { makeMonster } from './floor-monsters.js?v=0.19.71';
-import { isUndead } from './undead-profile.js?v=0.19.71';
+import { key } from './grid.js?v=0.19.72';
+import { makeMonster } from './floor-monsters.js?v=0.19.72';
+import { isUndead } from './undead-profile.js?v=0.19.72';
 
 export const sizeOf = (m) => m.size ?? 1;
 
 export function occupies(m, x, y) {
   const s = sizeOf(m);
   return x >= m.x && x < m.x + s && y >= m.y && y < m.y + s;
+}
+
+// The creature's tile nearest to (x, y): where a blow from there lands, and which way it travels.
+export function nearestTile(m, x, y) {
+  const s = sizeOf(m);
+  return [Math.min(Math.max(x, m.x), m.x + s - 1), Math.min(Math.max(y, m.y), m.y + s - 1)];
 }
 
 export function tilesOf(m) {

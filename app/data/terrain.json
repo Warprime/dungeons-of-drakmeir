@@ -404,8 +404,10 @@
     "name": "Stone figure",
     "blocksMove": true,
     "blocksSight": true,
+    "shotsPass": true,
     "material": "stone",
     "blocksGas": true,
+    "_shotsNote": "Arrows, bolts and thrown things fly past it (Eric 2026-12-20: they can be smashed, so shoot over them). It still blocks the Basilisk's stare.",
     "_note": "Someone the Basilisk turned to stone (its lair decor). Blocks the way and its gaze: hide behind one when its eyes glow."
   },
   "waterfall": {

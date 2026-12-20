@@ -35,7 +35,7 @@
           "onDeath": "rout",
           "routTurns": 20
         },
-        "_note": "Sewer boss 4 (Eric 2026-12-19): the Black Obelisk (monsters.json black-obelisk). Leads the rats and ratmen in its lair; break it and they scatter (rout), which also counts as the boss kill. Base 40 HP, armor 2 -> as boss 72 HP on floor 3. Numbers Claude's: 24 tested far too easy (93-100% wins), since the faster you break it, the less it makes."
+        "_note": "Sewer boss 4 (Eric 2026-12-19): the Black Obelisk (monsters.json black-obelisk). Leads the rats and ratmen in its lair; break it and they scatter (rout), which also counts as the boss kill. Base 32 HP (40 until 2026-12-20, too hard), armor 2. Numbers Claude's: 24 tested far too easy (93-100% wins), since the faster you break it, the less it makes."
       },
       "lair": {
         "width": 11,

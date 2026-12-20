@@ -1,9 +1,9 @@
 // Inventory actions: pick up, drop, equip, unequip. Each returns true if it used a turn.
 // ctx: { state, data, catalog, eqConfig, log, text, refreshStats }
 
-import { equip, unequip, planEquip } from './equipment.js?v=0.19.71';
-import { itemName } from './items.js?v=0.19.71';
-import { onPutOn } from './jewelry.js?v=0.19.71';
+import { equip, unequip, planEquip, slotsFor } from './equipment.js?v=0.19.72';
+import { itemName, isMagical } from './items.js?v=0.19.72';
+import { onPutOn } from './jewelry.js?v=0.19.72';
 
 export function itemsAt(state, x, y) {
   return state.items.filter((i) => i.x === x && i.y === y);
@@ -30,11 +30,16 @@ export function pickUp(ctx, auto) {
       ctx.sound?.('pickup');
       ground.count -= take;
       if (ground.count > 0) { took = true; continue; }
+    } else if (catalog.get(ground.item.id)?.kind === 'key') { // keys go on the ring: no pack slot
+      (player.keys ??= []).push(ground.item);
+      log(text.log.pickup, { item: itemName(catalog, ground.item, state) });
+      ctx.sound?.('pickup');
     } else if (player.pack.length < eqConfig.backpackSize) {
       player.pack.push(ground.item);
       log(text.log.pickup, { item: itemName(catalog, ground.item, state) });
       ctx.sound?.('pickup');
       ctx.onPickup?.(ground.item);
+      if (!ground.dropped) autoEquip(ctx, ground.item);
     } else {
       log(text.log.packFull, { item: itemName(catalog, ground.item, state) });
       continue;
@@ -43,6 +48,21 @@ export function pickUp(ctx, auto) {
     took = true;
   }
   return took;
+}
+
+// Picked up into an empty slot, plain gear goes straight on (Eric): weapons, bows, armour, shields
+// and torches with nothing magic about them (magic could be cursed; wands, rings and amulets never),
+// only where nothing is worn and nothing would be pushed off. A weapon takes the main hand only:
+// a second one in the off hand is your choice (Dual Wielding). Costs no extra turn.
+const AUTO_KINDS = new Set(['weapon', 'ranged', 'armor', 'shield', 'light']);
+function autoEquip(ctx, item) {
+  const { state, catalog, eqConfig } = ctx;
+  if (!AUTO_KINDS.has(catalog.get(item.id)?.kind) || isMagical(catalog, item) || item.hidden || item.curseHidden || item.cursed) return;
+  const slot = slotsFor(catalog, eqConfig, item, state.player)[0];
+  if (!slot || state.player.equip[slot]) return;
+  const plan = planEquip(state.player, catalog, eqConfig, item, slot);
+  if (!plan.ok || plan.displaced.length) return;
+  equipItem(ctx, item.uid, slot);
 }
 
 // Drop from the pack (uid) or straight from an equipped slot (slot).

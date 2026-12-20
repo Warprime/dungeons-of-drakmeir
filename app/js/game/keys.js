@@ -4,9 +4,10 @@
 // instead, or lying somewhere on the floor. A carrier drops its key when it dies, however it dies
 // (creatures.js removeDead queues it in state.keyDrops). Settings: treasure.json keys, keyCarriers.
 
-import { chestType } from './treasure.js?v=0.19.71';
-import { promote } from './promotion.js?v=0.19.71';
-import { getCell, key } from './grid.js?v=0.19.71';
+import { chestType } from './treasure.js?v=0.19.72';
+import { promote } from './promotion.js?v=0.19.72';
+import { getCell, key } from './grid.js?v=0.19.72';
+import { monsterAt } from './creatures.js?v=0.19.72';
 
 // After the floor's monsters are promoted. ctx: { state, data, promoCtx, monsterDef }; rng: the floor's own.
 export function placeKeys(ctx, rng, floor) {
@@ -49,7 +50,7 @@ function hideKey(state, data, rng, locked, keyId) {
   for (let y = 1; y < state.grid.height - 1; y++) {
     for (let x = 1; x < state.grid.width - 1; x++) {
       if (getCell(state.grid, x, y) !== 'floor' || (x === state.player.x && y === state.player.y)) continue;
-      if (state.items.some((i) => i.x === x && i.y === y) || state.monsters.some((m) => m.x === x && m.y === y)) continue;
+      if (state.items.some((i) => i.x === x && i.y === y) || monsterAt(state, x, y)) continue;
       spots.push([x, y]);
     }
   }

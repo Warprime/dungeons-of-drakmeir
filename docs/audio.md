@@ -2,7 +2,7 @@
 
 ## Sound effects (v0.19, Eric 2026-12-15)
 - **Free to give away:** every recorded clip but one comes from a CC0 pack (public domain: no credit needed, fine in a free public game). Eric's store-bought sounds are not used, since their licences may not allow giving the files away. The exception is the death stinger, Eric's own "The Tower Falls" (made with Suno on his paid plan, which gives him the rights to use it; first used in his Wizard's Tower game).
-- **Packs** (from OpenGameArt): *Interface Sounds* and *50 RPG Sound Effects* by Kenney, *RPG Sound Pack* by artisticdude, *100 CC0 SFX* by rubberduck. A footsteps pack (CC-BY, needs credit) was left out.
+- **Packs** (from OpenGameArt): *Interface Sounds* and *50 RPG Sound Effects* by Kenney, *RPG Sound Pack* by artisticdude, *100 CC0 SFX* and *75 CC0 breaking / falling / hit sfx* by rubberduck. A footsteps pack (CC-BY, needs credit) was left out.
 - **Files:** originals in `audio/sfx/` (named `<sound>-<n>`, with `credits.md` listing the pack and original file of each); the game's copies in `app/assets/sounds/` are trimmed, mono, peak-normalised 64 kbps MP3s (MP3 plays everywhere, iPhones included). About 270 KB for all of them.
 - **Data:** `app/data/sounds.json`. A sound with `files` plays them in turn (so steps and hits vary without using the game's dice), at `volume` × `master`. Without files, or before they load, the generated tone or noise recipe plays. Clips load after the first tap (when audio unlocks), so they don't slow the first load.
 - **Code:** `app/js/core/sfx.js` plays on `EventBus` `'sfx' { name }`; game code calls `sound('name')` / `ctx.sound?.('name')`.

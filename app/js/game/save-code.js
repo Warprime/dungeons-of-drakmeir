@@ -5,7 +5,7 @@
 //   check = 4-character hash of the body, so a code that was cut short or mistyped is caught.
 // Settings: data/config.json "save". Bump save.version when old codes would no longer load.
 
-import { hashString } from '../core/rng.js?v=0.19.71';
+import { hashString } from '../core/rng.js?v=0.19.72';
 
 // What a save holds. Items keep every field except their uid (uids are reissued on load).
 export function snapshot(state, meta) {
@@ -17,6 +17,7 @@ export function snapshot(state, meta) {
     hp: p.hp, mh: p.maxHp, g: p.gold, fc: p.facing, c: p.conditions, q: p.quiver,
     e: Object.fromEntries(Object.entries(p.equip).filter(([, it]) => it).map(([slot, it]) => [slot, item(it)])),
     k: p.pack.map(item),
+    ky: (p.keys ?? []).map(item),
     id: [...state.identified],
     x: p.xp ?? 0, pk: p.perks ?? {},
   };
@@ -60,7 +61,7 @@ export async function decode(code, saveConfig, isKnownDungeon, isKnownItem) {
     return { ok: false, error: 'invalid' };
   }
   if (!isKnownDungeon(snap.d)) return { ok: false, error: 'dungeon' };
-  const items = [...Object.values(snap.e ?? {}), ...(snap.k ?? [])];
+  const items = [...Object.values(snap.e ?? {}), ...(snap.k ?? []), ...(snap.ky ?? [])];
   if (!items.every((it) => it && isKnownItem(it.id))) return { ok: false, error: 'version' };
   return { ok: true, snap };
 }

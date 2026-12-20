@@ -268,6 +268,18 @@
       "ms": 60,
       "gain": 0.09
     },
+    "crumble": {
+      "files": [
+        "assets/sounds/crumble-1.mp3",
+        "assets/sounds/crumble-2.mp3",
+        "assets/sounds/crumble-3.mp3"
+      ],
+      "volume": 0.5,
+      "wave": "noise",
+      "ms": 120,
+      "gain": 0.05,
+      "_note": "Stone breaking (the Basilisk smashing a statue). CC0: rubberduck, 75 CC0 breaking / falling / hit sfx (OpenGameArt), bfh1_rock_breaking_01-03."
+    },
     "zap": {
       "files": [
         "assets/sounds/zap-1.mp3"
