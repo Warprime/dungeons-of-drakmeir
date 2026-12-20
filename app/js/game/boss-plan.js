@@ -4,8 +4,8 @@
 // weights, bodies, wandering monstrosities). One pick per seed, on its own RNG stream, so a
 // daily seed gives everyone the same boss.
 
-import { createRng, hashString } from '../core/rng.js?v=0.19.70';
-import { waterStyle } from './water-plan.js?v=0.19.70';
+import { createRng, hashString } from '../core/rng.js?v=0.19.71';
+import { waterStyle } from './water-plan.js?v=0.19.71';
 
 // The boss id for a seed, or null when the dungeon has no pools (it keeps its own 'boss' block).
 export function pickBoss(data, dungeon, seed) {
@@ -25,12 +25,26 @@ function reweigh(list, weights) {
     .filter((e) => e.weight > 0);
 }
 
+// Sizes set in the Sprite Picker (sprites.json actorSpan, Eric 2026-12-20: a creature is 2×2 when
+// he sets it so there): a monster's own look gives every one of its kind that size (monsters.json
+// size). Boss looks ('troll.boss') are read in runDungeon. Safe to run more than once.
+export function applySpans(data) {
+  for (const def of data.monsters) {
+    const span = data.sprites?.actorSpan?.[def.id];
+    if (span) def.size = [span, span];
+  }
+}
+
 // The dungeon as this run plays it: the picked boss's setup in 'boss', and its shape applied.
 // Everything else reads dungeon.boss / activeRoster / homes as before.
 export function runDungeon(data, dungeon, seed) {
   const id = pickBoss(data, dungeon, seed);
   if (!id) return dungeon;
-  const setup = data.bosses.bosses[id];
+  const setup = { ...data.bosses.bosses[id] };
+  // Its size (squares across): the Sprite Picker's 2×2 setting for its boss look, else its monster's
+  // look (sprites.json actorSpan), else bosses.json size.
+  const span = data.sprites?.actorSpan?.[`${setup.monster}.boss`] ?? data.sprites?.actorSpan?.[setup.monster];
+  if (span) setup.size = [span, span];
   const shape = setup.shape ?? {};
   const run = { ...dungeon, boss: { ...setup, id } };
   if (shape.rosterWeights || shape.rosterAdd) run.activeRoster = [...reweigh(dungeon.activeRoster, shape.rosterWeights), ...(shape.rosterAdd ?? [])];

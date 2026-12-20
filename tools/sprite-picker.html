@@ -159,6 +159,7 @@ async function boot() {
     assign[k] = v;
   }
   for (const [k, v] of Object.entries(spriteData.actorFit ?? {})) if (!k.startsWith('_')) fits[k] = { ...v };
+  for (const [k, v] of Object.entries(spriteData.actorSpan ?? {})) if (!k.startsWith('_')) spans[k] = v;
   for (const [k, v] of Object.entries(spriteData.actorSize ?? {})) if (!k.startsWith('_')) fits[k] = { size: v, ...fits[k] }; // older data
   for (const k of [...Object.keys(assign), ...Object.keys(fits)]) if (k.includes('.') && baseOf(k) !== 'player') specials.add(k);
   floorImg = await loadImg({ image: 'floor', src: '/art/sprites/terrain/floor_01.png' });
@@ -350,12 +351,13 @@ function loadImg(entry) {
 }
 
 let showGuides = false;
-// Squares a look covers: its monster's size in monsters.json, or for a boss look (troll.boss) its
-// boss's size in bosses.json (size: [2, 2]: the Brood Mother), or 2 while "Preview as 2×2" is ticked
-// (try a big picture on any creature; only a preview: size is game data).
-const tryBig = new Set();
+// Squares a look covers in the game (Eric 2026-12-20: the 2×2 box here sets it, saved to sprites.json
+// actorSpan): its own setting; a boss look (troll.boss) without one follows its monster's, else its
+// boss's size in bosses.json (size: [2, 2]: the Brood Mother); else monsters.json size, else 1.
+let spans = {}; // look -> squares across, only what's set here
 const bossSize = (look) => (look.endsWith('.boss') ? Object.values(bossData?.bosses ?? {}).find((b) => b.monster === baseOf(look) && b.size)?.size?.[0] : null);
-const spanOf = (look) => (tryBig.has(look) ? 2 : bossSize(look) ?? monsters.find((m) => m.id === baseOf(look))?.size?.[0] ?? 1);
+const spanWithout = (look) => (look.endsWith('.boss') ? spans[baseOf(look)] ?? bossSize(look) : null) ?? monsters.find((m) => m.id === baseOf(look))?.size?.[0] ?? 1;
+const spanOf = (look) => spans[look] ?? spanWithout(look);
 const previewSize = (look) => (spanOf(look) > 1 ? [5, 4] : [4, 3]); // squares across, down
 async function drawPreview(canvas) {
   const T = 64; const [cols, baseRows] = previewSize(selected);
@@ -470,14 +472,19 @@ function renderMid() {
   gbox.onchange = () => { showGuides = gbox.checked; drawPreview(canvas); };
   guides.append(gbox, ' show its square');
   box.append(guides);
-  const realSize = bossSize(selected) ?? monsters.find((m) => m.id === baseOf(selected))?.size?.[0] ?? 1;
-  if (baseOf(selected) !== 'player' && realSize === 1) {
-    const tb = el('label', 'hint'); const tbox = el('input'); tbox.type = 'checkbox'; tbox.checked = tryBig.has(selected);
-    tbox.onchange = () => { if (tbox.checked) tryBig.add(selected); else tryBig.delete(selected); renderMid(); };
-    tb.append(' · ', tbox, ' preview as 2×2');
-    tb.title = 'See how a big picture (a dragon) fills a 2×2 creature\'s four squares. Only a preview: the monster stays 1 square (its size is game data).';
+  if (baseOf(selected) !== 'player') {
+    const tb = el('label', 'hint'); const tbox = el('input'); tbox.type = 'checkbox'; tbox.checked = spanOf(selected) > 1;
+    tbox.onchange = () => {
+      spans[selected] = tbox.checked ? 2 : 1;
+      if (spans[selected] === spanWithout(selected)) delete spans[selected]; // same as it would be anyway
+      markDirty(); renderMid();
+    };
+    tb.append(' · ', tbox, ' 2×2 creature');
+    tb.title = selected.endsWith('.boss')
+      ? 'Makes this boss 2×2 in the game (after Save): it fills four squares and only fits through wide ways. Unset, it follows its monster\'s setting.'
+      : 'Makes every one of these 2×2 in the game (after Save): it fills four squares, only fits through wide ways, and only turns up in big rooms. For a boss only, tick it on its Boss look.';
     guides.append(tb);
-  } else if (realSize > 1) guides.append(el('span', null, ` · ${realSize}×${realSize} creature`));
+  }
   if (selected.includes('.')) box.append(el('div', 'hint', `A setting you don't change uses ${nameOf(baseOf(selected))}'s.`));
   const actions = el('div', 'row');
   const clear = el('button', null, 'Clear picture');
@@ -651,7 +658,7 @@ function setStatus(t, cls) { const s = $('#status'); s.textContent = t; s.classN
 $('#save').onclick = async () => {
   $('#save').disabled = true; setStatus('Saving and packing…', '');
   try {
-    const res = await post('/dev/save', { assign, fits });
+    const res = await post('/dev/save', { assign, fits, spans });
     lastOutput = res.output;
     if (res.ok) { dirty = false; setStatus('Saved. Reload the game to see it.', 'ok'); spriteData = await getJson('/app/data/sprites.json'); }
     else { $('#save').disabled = false; setStatus('Not saved: see the message below', 'bad'); }

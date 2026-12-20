@@ -3,19 +3,19 @@
 // Split out of game.js (v0.16.0). game.js passes its helpers in; state and vision change every
 // floor, so they are fetched fresh each turn.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.70';
-import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.70';
-import { line } from './projectiles.js?v=0.19.70';
-import { isVisible, removeDead, monsterAt } from './creatures.js?v=0.19.70';
-import { makeMonster } from './floor-monsters.js?v=0.19.70';
-import { knowsTraps } from './traps.js?v=0.19.70';
-import { runMonsterTurn } from './monster-ai.js?v=0.19.70';
-import { rollDamage, applyArmor } from './combat.js?v=0.19.70';
-import { canEnter, depthAt } from './movement.js?v=0.19.70';
-import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.70';
-import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.70';
-import { rollNewBodies, riseBodies } from './undead.js?v=0.19.70';
-import { poisonPlayer } from './poison.js?v=0.19.70';
+import { EventBus } from '../core/event-bus.js?v=0.19.71';
+import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.71';
+import { line } from './projectiles.js?v=0.19.71';
+import { isVisible, removeDead, monsterAt, tilesOf } from './creatures.js?v=0.19.71';
+import { makeMonster } from './floor-monsters.js?v=0.19.71';
+import { knowsTraps } from './traps.js?v=0.19.71';
+import { runMonsterTurn } from './monster-ai.js?v=0.19.71';
+import { rollDamage, applyArmor } from './combat.js?v=0.19.71';
+import { canEnter, depthAt } from './movement.js?v=0.19.71';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.71';
+import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.71';
+import { rollNewBodies, riseBodies } from './undead.js?v=0.19.71';
+import { poisonPlayer } from './poison.js?v=0.19.71';
 
 export function createMonsterTurns(deps) {
   const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer } = deps;
@@ -95,7 +95,7 @@ export function createMonsterTurns(deps) {
   // Bleeding, poison and drowning tick at the start of a monster's turn.
   function monsterConditions(m) {
     const def = monsterDef(m);
-    const seen = state.visible?.has(key(m.x, m.y));
+    const seen = isVisible(state, m);
     let dmg = 0;
     if (m.bleeding) {
       dmg += m.bleeding.damagePerTurn;
@@ -120,8 +120,9 @@ export function createMonsterTurns(deps) {
         if (!m.regenAnnounced && seen) { m.regenAnnounced = true; log(text.log.trollRegen, { monster: def.name, amount }); }
       }
     }
-    const cell = getCell(state.grid, m.x, m.y);
-    if (cell === 'water-deep' && !m.swims && !m.wades && !state.env.get(key(m.x, m.y))?.frozen) { // swimmers are at home there, waders stand in it
+    // Drowning: only when all of it is in deep water (a big creature with a foot on the bank holds on).
+    const sunk = tilesOf(m).every(([x, y]) => getCell(state.grid, x, y) === 'water-deep' && !state.env.get(key(x, y))?.frozen);
+    if (sunk && !m.swims && !m.wades) { // swimmers are at home there, waders stand in it
       dmg += data.elements.water.drownDamage;
       if (seen) log(text.log.drown, { monster: def.name, damage: data.elements.water.drownDamage });
     }

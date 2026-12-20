@@ -40,6 +40,11 @@
     "noticeTurns": { "dark": 3, "lit": 1 },
     "_note": "Eric (option A): turns a monster must see you before it hunts you. Dark 3 = it sees you at 2 squares (alerted), you step next to it (still alerted), you strike: one window for a sneak attack. Until then it's alerted ('!': it faces you but doesn't come for you, and is still off guard for a sneak attack); then spotted ('!!!'). 'lit' when your square has any light (your torch or another), else 'dark'. Seeing nothing for a turn drops it back a step."
   },
+  "unreachable": {
+    "hideRadius": 10,
+    "searchSteps": 12,
+    "_note": "Eric 2026-12-20: a monster hunting you that can't get to you at all (you're past water it won't cross, or through a gap too narrow for a 2x2 creature) gets out of your line of sight, so you can't shoot it from where it can't reach you. It hides on the nearest square (within searchSteps steps) that can't be seen from your square within hideRadius squares, and waits there; when it can reach you again it comes. Numbers Claude's."
+  },
   "hearing": {
     "range": { "tiny": 2, "small": 3, "medium": 4, "large": 5 },
     "_note": "Eric: you hear a creature moving out of sight within this many squares, by its sizeClass. Sleepers and 'silent' monsters make no sound (js/game/hearing.js)."
@@ -269,7 +274,7 @@
     "nameKey": "drakmeir.playerName",
     "nameMaxLength": 12
   },
-  "version": "0.19.70",
+  "version": "0.19.71",
   "activeDungeon": "black-warren",
   "settings": {
     "_note": "Player options in the ☰ menu. Saved on the device when it can be.",

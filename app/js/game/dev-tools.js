@@ -3,21 +3,21 @@
 // calls these, so players never see them. They change the run freely (a run touched by them
 // can't be replayed from its commands).
 
-import { hypot } from '../core/exact-math.js?v=0.19.70';
-import { EventBus } from '../core/event-bus.js?v=0.19.70';
-import { createRng, hashString } from '../core/rng.js?v=0.19.70';
-import { getCell, key } from './grid.js?v=0.19.70';
-import { makeMonster } from './floor-monsters.js?v=0.19.70';
-import { promote } from './promotion.js?v=0.19.70';
-import { pickBoss } from './boss-plan.js?v=0.19.70';
-import { newItem } from './items.js?v=0.19.70';
-import { slotsFor } from './equipment.js?v=0.19.70';
-import { equipItem } from './player-actions.js?v=0.19.70';
-import { xpToReach, maxHpFor } from './progression.js?v=0.19.70';
-import { knowsTraps } from './traps.js?v=0.19.70';
-import { monsterAt } from './creatures.js?v=0.19.70';
-import { disguiseAsChest } from './treasure.js?v=0.19.70';
-import { placeSecrets } from './floor-secrets.js?v=0.19.70';
+import { hypot } from '../core/exact-math.js?v=0.19.71';
+import { EventBus } from '../core/event-bus.js?v=0.19.71';
+import { createRng, hashString } from '../core/rng.js?v=0.19.71';
+import { getCell, key } from './grid.js?v=0.19.71';
+import { makeMonster } from './floor-monsters.js?v=0.19.71';
+import { promote } from './promotion.js?v=0.19.71';
+import { pickBoss } from './boss-plan.js?v=0.19.71';
+import { newItem } from './items.js?v=0.19.71';
+import { slotsFor } from './equipment.js?v=0.19.71';
+import { equipItem } from './player-actions.js?v=0.19.71';
+import { xpToReach, maxHpFor } from './progression.js?v=0.19.71';
+import { knowsTraps } from './traps.js?v=0.19.71';
+import { monsterAt } from './creatures.js?v=0.19.71';
+import { disguiseAsChest } from './treasure.js?v=0.19.71';
+import { placeSecrets } from './floor-secrets.js?v=0.19.71';
 
 // g: { data, baseDungeon, catalog, factory, eqConfig, promoCtx, getState, enterFloor, refreshStats,
 //      updateVisibility, monsterDef, fillQuiver, ctx }
@@ -92,12 +92,24 @@ export function createDevTools(g) {
       const state = g.getState();
       const def = data.monsters.find((d) => d.id === type);
       if (!def) return null;
+      // A big creature (2×2) needs all its squares free (they run right and down from its spot).
+      const span = def.size?.[0] ?? 1;
+      const roomFor = (sx, sy) => {
+        for (let dy = 0; dy < span; dy++) {
+          for (let dx = 0; dx < span; dx++) {
+            const [x, y] = [sx + dx, sy + dy];
+            if (!walkable(state, x, y) || monsterAt(state, x, y) || (x === state.player.x && y === state.player.y)) return false;
+          }
+        }
+        return true;
+      };
       let spot = opts.x != null ? [opts.x, opts.y] : null;
+      if (spot && span > 1 && !roomFor(...spot)) return null;
       if (!spot) {
         const { x, y } = state.player;
         for (let r = 2; r < 8 && !spot; r++) {
           for (let dy = -r; dy <= r && !spot; dy++) for (let dx = -r; dx <= r && !spot; dx++) {
-            if (Math.max(Math.abs(dx), Math.abs(dy)) === r && walkable(state, x + dx, y + dy) && !monsterAt(state, x + dx, y + dy)) spot = [x + dx, y + dy];
+            if (Math.max(Math.abs(dx), Math.abs(dy)) === r && roomFor(x + dx, y + dy)) spot = [x + dx, y + dy];
           }
         }
       }

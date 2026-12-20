@@ -1,23 +1,23 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.19.70';
-import RotRNG from '../../vendor/rot/rng.js?v=0.19.70';
-import { createGrid, setCell, getCell, floodDistances, key, chebyshev, DIRS_8 } from './grid.js?v=0.19.70';
-import { placeFeatures, placeStairsLight, placeArrival, rockBehind, openWayToExit } from './floor-features.js?v=0.19.70';
-import { placeLoot } from './loot.js?v=0.19.70';
-import { placeMonsters, buildLair } from './floor-monsters.js?v=0.19.70';
-import { placeTraps } from './floor-traps.js?v=0.19.70';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.19.70';
-import { placeChests, placeBossChest } from './floor-chests.js?v=0.19.70';
-import { buildMine } from './floor-mine.js?v=0.19.70';
-import { buildSewer } from './floor-sewer.js?v=0.19.70';
-import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.19.70';
-import { styleConfig } from './water-plan.js?v=0.19.70';
-import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.70';
-import { placeCourt } from './floor-court.js?v=0.19.70';
-import { placeBlob } from './blob.js?v=0.19.70';
-import { placeSecrets } from './floor-secrets.js?v=0.19.70';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.19.71';
+import RotRNG from '../../vendor/rot/rng.js?v=0.19.71';
+import { createGrid, setCell, getCell, floodDistances, key, chebyshev, DIRS_8 } from './grid.js?v=0.19.71';
+import { placeFeatures, placeStairsLight, placeArrival, rockBehind, openWayToExit } from './floor-features.js?v=0.19.71';
+import { placeLoot } from './loot.js?v=0.19.71';
+import { placeMonsters, buildLair, settleBig } from './floor-monsters.js?v=0.19.71';
+import { placeTraps } from './floor-traps.js?v=0.19.71';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.19.71';
+import { placeChests, placeBossChest } from './floor-chests.js?v=0.19.71';
+import { buildMine } from './floor-mine.js?v=0.19.71';
+import { buildSewer } from './floor-sewer.js?v=0.19.71';
+import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.19.71';
+import { styleConfig } from './water-plan.js?v=0.19.71';
+import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.71';
+import { placeCourt } from './floor-court.js?v=0.19.71';
+import { placeBlob } from './blob.js?v=0.19.71';
+import { placeSecrets } from './floor-secrets.js?v=0.19.71';
 
 const MAX_ATTEMPTS = 20;
 
@@ -295,6 +295,8 @@ export function generateFloor(data, rng) {
     const secrets = placeSecrets(data, rng.fork('secrets'), grid, reach, (x, y) => inLair(x, y) || inChamber(x, y) || chestAt.has(key(x, y))
       || (x === start[0] && y === start[1]) || (x === stairs[0] && y === stairs[1]));
     placedChests.chests.push(...secrets.chests);
+    // Big creatures (2×2, set in the Sprite Picker) only in open ground: moved there or left out.
+    settleBig(data, grid, monsters, new Set([...placedChests.chests.map((ch) => key(ch.x, ch.y)), key(start[0], start[1]), key(stairs[0], stairs[1])]));
     return {
       grid, start, stairs: isFinal ? null : stairs, monsters, loot, traps, lair: lair?.room ?? null, wandering: placed.wandering,
       gasVents, chests: placedChests.chests, corpses, elev, water, secretDoors: secrets.doors, chamber: chamber && { room: chamber.room, entrance: chamber.entrance, vent: chamber.vent },

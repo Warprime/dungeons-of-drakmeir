@@ -5,8 +5,8 @@
 // Settings: a dungeon's own secretDoors (none in the Black Warren, Eric: the caves don't get them;
 // the mines will). Runs last, on its own stream, so the rest of a floor is the same as without it.
 
-import { getCell, setCell, key } from './grid.js?v=0.19.70';
-import { makeChest } from './floor-chests.js?v=0.19.70';
+import { getCell, setCell, key } from './grid.js?v=0.19.71';
+import { makeChest } from './floor-chests.js?v=0.19.71';
 
 const DIRS_4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 

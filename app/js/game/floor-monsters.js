@@ -1,12 +1,12 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { hypot } from '../core/exact-math.js?v=0.19.70';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.70';
-import { disguiseAsChest } from './treasure.js?v=0.19.70';
-import { PLAYER } from './behaviour.js?v=0.19.70';
-import { placeProps } from './floor-props.js?v=0.19.70';
-import { isUndead, makeUndead } from './undead-profile.js?v=0.19.70';
+import { hypot } from '../core/exact-math.js?v=0.19.71';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.71';
+import { disguiseAsChest } from './treasure.js?v=0.19.71';
+import { PLAYER } from './behaviour.js?v=0.19.71';
+import { placeProps } from './floor-props.js?v=0.19.71';
+import { isUndead, makeUndead } from './undead-profile.js?v=0.19.71';
 
 export function makeMonster(def, id, x, y, habitats) {
   return {
@@ -39,6 +39,53 @@ export function risenDef(base, hpMult, nameFormat) {
   makeUndead(d); // undead-profile.js: never bleeds, never flees, healing hurts it
   delete d.group;
   return d;
+}
+
+// Big creatures (size 2: 2×2, Eric 2026-12-20: "they only appear in large rooms") stand where their
+// squares and a ring of one square all round are open ground, so never in a passage. Every monster on the
+// floor is placed first (groups, homes, wanderers); then each big one not on such a spot moves to the
+// nearest one (within 15 steps of open ground), or is left out. Bosses are left alone (their lair is
+// made for them). No dice: the same floor always settles the same way. blocked: squares to keep clear.
+export function settleBig(data, grid, monsters, blocked) {
+  const t = (x, y) => data.terrain[getCell(grid, x, y)];
+  const ground = (x, y) => !!t(x, y) && !t(x, y).blocksMove;
+  for (const m of [...monsters]) {
+    const s = m.size ?? 1;
+    if (s < 2 || m.boss) continue;
+    const others = new Set();
+    for (const o of monsters) if (o !== m) for (let dy = 0; dy < (o.size ?? 1); dy++) for (let dx = 0; dx < (o.size ?? 1); dx++) others.add(key(o.x + dx, o.y + dy));
+    const good = (ax, ay) => {
+      for (let y = ay - 1; y <= ay + s; y++) for (let x = ax - 1; x <= ax + s; x++) if (!ground(x, y)) return false;
+      for (let y = ay; y < ay + s; y++) {
+        for (let x = ax; x < ax + s; x++) {
+          if (others.has(key(x, y)) || blocked.has(key(x, y))) return false;
+          if (!m.habitats.includes(t(x, y).habitat ?? 'land')) return false;
+        }
+      }
+      return true;
+    };
+    if (good(m.x, m.y)) continue;
+    let spot = null;
+    const seen = new Set([key(m.x, m.y)]);
+    let ring = [[m.x, m.y]];
+    for (let step = 0; step < 15 && ring.length && !spot; step++) {
+      const next = [];
+      for (const [x, y] of ring) {
+        for (const [dx, dy] of DIRS_8) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (seen.has(key(nx, ny)) || !ground(nx, ny)) continue;
+          seen.add(key(nx, ny));
+          if (good(nx, ny)) { spot = [nx, ny]; break; }
+          next.push([nx, ny]);
+        }
+        if (spot) break;
+      }
+      ring = next;
+    }
+    if (spot) [m.x, m.y] = spot;
+    else monsters.splice(monsters.indexOf(m), 1);
+  }
 }
 
 // data: { config, dungeon, monsters, roster, floorNumber, wanderingAllowed, totalFloors, risenName }
@@ -209,9 +256,10 @@ export function buildLair(data, rng, grid, cx, cy) {
   if (setup.leash === 'room' || setup.roomBound) troll.room = room;
   troll.promoteTo = setup.tier ?? 'boss'; // promotion.js turns it into a named boss
   troll.boss = true;
-  // A big boss (bosses.json size: [2, 2]) stands on (px, py) and the squares right and below; keep them clear.
-  if (setup.size?.[0] > 1) {
-    troll.size = setup.size[0];
+  // A big boss (its size: the Sprite Picker's, else bosses.json size: [2, 2]) stands on (px, py) and the
+  // squares right and below; keep them clear. A boss set to 1 square stays 1 even if its kind is bigger.
+  if (setup.size) troll.size = setup.size[0];
+  if (troll.size > 1) {
     for (let y = py; y < py + troll.size; y++) for (let x = px; x < px + troll.size; x++) if (getCell(grid, x, y) !== 'floor' && !setup.lair.pool) setCell(grid, x, y, 'floor');
   }
   troll.den = [px, py]; // where it goes back to when it loses you (monster-ai.js)

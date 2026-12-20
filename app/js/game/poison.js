@@ -3,7 +3,7 @@
 // you, while an Antidote lasts (player.conditions.poisonImmune); monsters, unless they're living flesh
 // (the undead and slimes can't be poisoned). Yours ticks in consumables.js, a monster's in monster-turns.js.
 
-import { isUndead } from './undead-profile.js?v=0.19.70';
+import { isUndead } from './undead-profile.js?v=0.19.71';
 
 // Keeps the stronger and the longer of two poisons (a cough never shortens a bite's poison).
 export const longer = (was, p) => ({ perTurn: Math.max(p.perTurn, was?.perTurn ?? 0), turns: Math.max(p.turns, was?.turns ?? 0) });
@@ -57,10 +57,15 @@ export function tickFoulWater(ctx) {
   const cfg = data.config.foulWater;
   if (!cfg?.poisons) return;
   const foulAt = (x, y) => !!state.terrain[state.grid.cells[y * state.grid.width + x]]?.foul;
+  const onFoul = (m) => { // any of its squares (a 2×2 creature has four)
+    const s = m.size ?? 1;
+    for (let oy = 0; oy < s; oy++) for (let ox = 0; ox < s; ox++) if (foulAt(m.x + ox, m.y + oy)) return true;
+    return false;
+  };
   const p = state.player;
   if (!state.dead && !p.gear?.waterWalking && foulAt(p.x, p.y) && poisonPlayer(state, cfg.poison, 'longer') === 'new') log(text.log.foulWaterPoisons);
   for (const m of state.monsters) {
-    if (m.hp <= 0 || m.flies || cfg.spares?.includes(m.type) || !foulAt(m.x, m.y)) continue;
+    if (m.hp <= 0 || m.flies || cfg.spares?.includes(m.type) || !onFoul(m)) continue;
     poisonMonster(m, monsterDef(m), cfg.poison); // slimes and the undead shrug it off
   }
 }

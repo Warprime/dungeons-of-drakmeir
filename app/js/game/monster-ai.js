@@ -5,16 +5,16 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.19.70';
-import { findPath } from './pathing.js?v=0.19.70';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.70';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.70';
-import { trapAt } from './traps.js?v=0.19.70';
-import { isUndead } from './undead-profile.js?v=0.19.70';
-import { leaveTrail } from './poison.js?v=0.19.70';
-import { feed, findFood } from './hunting.js?v=0.19.70';
-import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.19.70';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.70';
+import { key, DIRS_8, getCell } from './grid.js?v=0.19.71';
+import { findPath } from './pathing.js?v=0.19.71';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.71';
+import { distanceTo, occupies, sizeOf, monsterAt, tilesOf } from './creatures.js?v=0.19.71';
+import { trapAt } from './traps.js?v=0.19.71';
+import { isUndead } from './undead-profile.js?v=0.19.71';
+import { leaveTrail } from './poison.js?v=0.19.71';
+import { feed, findFood } from './hunting.js?v=0.19.71';
+import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.19.71';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.71';
 
 const isPassable = canEnter;
 
@@ -73,18 +73,21 @@ function moveTo(state, m, x, y) {
   leaveTrail(state, m.def ?? state.rules.defs.get(m.type), m.x, m.y); // a slime's poison trail (poison.js)
   m.x = x;
   m.y = y;
-  const cell = state.grid.cells[y * state.grid.width + x];
-  m.held = webHolds(state, m, x, y, cell) ? state.terrain[cell].holdsTurns ?? 0 : 0;
+  // Caught by a web on any square it now covers (a 2×2 creature: the first one found).
+  const [wx, wy, cell] = tilesOf(m).map(([tx, ty]) => [tx, ty, state.grid.cells[ty * state.grid.width + tx]]).find(([tx, ty, c]) => webHolds(state, m, tx, ty, c)) ?? [x, y, null];
+  m.held = cell ? state.terrain[cell].holdsTurns ?? 0 : 0;
   m.heldBy = m.held ? cell : null;
+  if (m.held) m.heldAt = [wx, wy];
 }
 
 // keepDry: a wader with a throw (the Ogre) won't step from dry ground into deep water while you're in range.
-function stepToward(state, m, tx, ty, keepDry = false) {
+// vision (only when it is hunting you): if it can't get to you at all, it hides from you (hideFrom).
+function stepToward(state, m, tx, ty, keepDry = false, vision = null) {
   if (m.legsResting) return; // it couldn't take the step this turn anyway (moveTo): skip the path search
-  if (sizeOf(m) > 1) { stepBig(state, m, tx, ty); return; }
+  if (sizeOf(m) > 1) { stepBig(state, m, tx, ty, vision); return; }
   const isGoal = (x, y) => x === tx && y === ty;
   // Some creatures never leave their habitat, even on the hunt (spiders won't cross water).
-  const dryNow = keepDry && !isDeepWater(state, m.x, m.y);
+  const dryNow = keepDry && !inDeepWater(state, m);
   const home = (x, y) => (!m.staysInHabitat || m.habitats.includes(state.terrain[getCell(state.grid, x, y)]?.habitat ?? 'land'))
     && !(dryNow && isDeepWater(state, x, y));
   const taken = takenFor(state, m);
@@ -93,6 +96,11 @@ function stepToward(state, m, tx, ty, keepDry = false) {
   const avoid = (x, y) => isDangerous(state, x, y) || (m.knowsTraps && !!trapAt(state, x, y));
   let path = findPath(m.x, m.y, tx, ty, (x, y) => open(x, y) && !avoid(x, y));
   if (!path.length) path = findPath(m.x, m.y, tx, ty, open);
+  // No way to you at all, even if nothing stood in the way (you're past water it won't cross): it hides.
+  if (!path.length && vision && !dryNow && !findPath(m.x, m.y, tx, ty, (x, y) => canEnter(state, x, y, m) && (isGoal(x, y) || fits(state, m, x, y, NOBODY)) && home(x, y)).length) {
+    hideFrom(state, m, vision);
+    return;
+  }
   if (!path.length && (m.staysInHabitat || dryNow)) { // can't reach you: come as close as it can and wait at the edge
     const closer = DIRS_8.map(([dx, dy]) => [m.x + dx, m.y + dy])
       .filter(([x, y]) => open(x, y) && distanceTo({ ...m, x, y }, tx, ty) < distanceTo(m, tx, ty))
@@ -105,26 +113,77 @@ function stepToward(state, m, tx, ty, keepDry = false) {
   if (fits(state, m, nx, ny)) moveTo(state, m, nx, ny);
 }
 
-// Big creatures take the single step that brings them closest to the target.
-function stepBig(state, m, tx, ty) {
-  let best = null;
-  let bestDist = distanceTo(m, tx, ty);
-  for (const [dx, dy] of DIRS_8) {
-    if (!fits(state, m, m.x + dx, m.y + dy)) continue;
-    const d = distanceTo({ ...m, x: m.x + dx, y: m.y + dy }, tx, ty);
-    if (d < bestDist) { bestDist = d; best = [m.x + dx, m.y + dy]; }
+// A creature that never leaves its habitat (spiders stay on dry ground): every square it would cover.
+const inHabitat = (state, m, x, y) => !m.staysInHabitat
+  || tilesOf({ ...m, x, y }).every(([tx, ty]) => m.habitats.includes(state.terrain[getCell(state.grid, tx, ty)]?.habitat ?? 'land'));
+const NOBODY = new Set(); // a takenFor that ignores every creature: is there a way at all?
+const BIG_SEARCH = 3000; // squares a big creature's path search looks at, at most
+
+// Where a creature (anchored at its top-left) can get, breadth first: the first step of the shortest way
+// to a spot where done(x, y), or null. taken: takenFor (or NOBODY: only the ground counts).
+function firstStepTo(state, m, done, taken, maxSteps = Infinity) {
+  const start = key(m.x, m.y);
+  const from = new Map([[start, null]]);
+  let ring = [[m.x, m.y]];
+  for (let steps = 0; ring.length && steps < maxSteps && from.size < BIG_SEARCH; steps++) {
+    const next = [];
+    for (const [x, y] of ring) {
+      for (const [dx, dy] of DIRS_8) {
+        const nx = x + dx;
+        const ny = y + dy;
+        const k = key(nx, ny);
+        if (from.has(k) || !fits(state, m, nx, ny, taken) || !inHabitat(state, m, nx, ny)) continue;
+        from.set(k, key(x, y));
+        if (done(nx, ny)) { // walk back to the first step
+          let at = k;
+          while (from.get(at) !== start) at = from.get(at);
+          return at.split(',').map(Number);
+        }
+        next.push([nx, ny]);
+      }
+    }
+    ring = next;
   }
-  if (best) moveTo(state, m, best[0], best[1]);
+  return null;
+}
+
+// Big creatures (2×2) search for a way that fits all of them: the shortest way to stand next to you or
+// another creature, or onto an empty target square (its den). No way at all: it hides from you (vision).
+function stepBig(state, m, tx, ty, vision = null) {
+  const occupied = (tx === state.player.x && ty === state.player.y) || !!monsterAt(state, tx, ty);
+  const want = occupied ? 1 : 0;
+  if (distanceTo(m, tx, ty) <= want) return;
+  const done = (x, y) => distanceTo({ ...m, x, y }, tx, ty) <= want;
+  const step = firstStepTo(state, m, done, takenFor(state, m));
+  if (step) { moveTo(state, m, step[0], step[1]); return; }
+  if (vision && occupied && !firstStepTo(state, m, done, NOBODY)) hideFrom(state, m, vision);
+}
+
+// It can't get to you (Eric 2026-12-20): get out of your line of sight so you can't shoot it from there,
+// and wait. Seen from your square within config.unreachable.hideRadius; the nearest hiding place within
+// searchSteps. Already hidden: it stays put.
+function hideFrom(state, m, vision) {
+  const { hideRadius, searchSteps } = state.rules.unreachable;
+  const { player } = state;
+  const seenAt = (x, y) => tilesOf({ ...m, x, y }).some(([sx, sy]) => vision.canSee(player.x, player.y, sx, sy, hideRadius));
+  if (!seenAt(m.x, m.y)) return;
+  const step = firstStepTo(state, m, (x, y) => !seenAt(x, y), takenFor(state, m), searchSteps);
+  if (step) moveTo(state, m, step[0], step[1]);
+  else stepAwayFrom(state, m, player.x, player.y);
 }
 
 const brightnessAt = (state, x, y) => state.light?.get(key(x, y))?.brightness ?? 0;
+// A creature's own light, depth and so on: over every square it covers (a 2×2 creature has four).
+const brightnessOn = (state, m) => Math.max(...tilesOf(m).map(([x, y]) => brightnessAt(state, x, y)));
+const onLand = (state, m) => tilesOf(m).every(([x, y]) => depthAt(state, x, y) < 0);
+const inDeepWater = (state, m) => tilesOf(m).some(([x, y]) => isDeepWater(state, x, y));
 // A wader's pace in deep water: its own, else the undead's (config.json undead.wadeMoveEvery).
 const wadeEvery = (state, def) => def.wadeMoveEvery ?? (isUndead(def) ? state.rules.undead.wadeMoveEvery : null);
 
 // The undead, with nothing to do: drift toward the dark. Out of the light if it's lit, else a
 // wandering step that never goes somewhere brighter (it doesn't run from light while hunting).
 function driftToDark(state, m, def, rng) {
-  if (brightnessAt(state, m.x, m.y) > 0) { stepAwayFromLight(state, m, rng); return; }
+  if (brightnessOn(state, m) > 0) { stepAwayFromLight(state, m, rng); return; }
   if (!def.wanders) return;
   const options = DIRS_8.map(([dx, dy]) => [m.x + dx, m.y + dy])
     .filter(([x, y]) => fits(state, m, x, y) && brightnessAt(state, x, y) <= 0 && !(m.knowsTraps && trapAt(state, x, y)));
@@ -132,9 +191,9 @@ function driftToDark(state, m, def, rng) {
 }
 
 function stepAwayFromLight(state, m, rng) {
-  const here = brightnessAt(state, m.x, m.y);
+  const here = brightnessOn(state, m);
   const options = DIRS_8.map(([dx, dy]) => [m.x + dx, m.y + dy])
-    .filter(([x, y]) => fits(state, m, x, y) && brightnessAt(state, x, y) < here);
+    .filter(([x, y]) => fits(state, m, x, y) && brightnessOn(state, { ...m, x, y }) < here);
   if (options.length) { const [x, y] = rng.pick(options); moveTo(state, m, x, y); }
 }
 
@@ -270,7 +329,7 @@ function engage(state, m, def, vision, rng, target, playerDist, sees, events) {
     if (stepAwayFrom(state, m, player.x, player.y)) return events;
   }
   // Bats: flee bright light, and flutter about.
-  if (def.fleesBrightLight && brightnessAt(state, m.x, m.y) >= def.fleeBrightness) { stepAwayFromLight(state, m, rng); return events; }
+  if (def.fleesBrightLight && brightnessOn(state, m) >= def.fleeBrightness) { stepAwayFromLight(state, m, rng); return events; }
   if (def.erraticChance && rng.chance(def.erraticChance)) { randomStep(state, m, rng); return events; }
   // Rock throwers (trolls): every few turns, a rock at you from a distance, so you can't shoot them from safety.
   const h = def.hurl;
@@ -291,7 +350,7 @@ function engage(state, m, def, vision, rng, target, playerDist, sees, events) {
   const [tx, ty] = m.lastKnown ?? [player.x, player.y];
   if (occupies(m, tx, ty) && !sees) { m.aware = false; m.lastKnown = null; return events; } // lost the trail
   const throwRange = Math.max(def.hurl?.range ?? 0, reach);
-  stepToward(state, m, tx, ty, m.wades && throwRange > 0 && playerDist <= throwRange);
+  stepToward(state, m, tx, ty, m.wades && throwRange > 0 && playerDist <= throwRange, vision);
   return events;
 }
 
@@ -342,8 +401,8 @@ function monsterTurn(state, m, vision, def, rng) {
   if (m.hurlCooldown > 0) m.hurlCooldown -= 1;
   // Slow movers (Mimic: always; Crocodile: on dry ground, landMoveEvery; a wader in deep water,
   // wadeMoveEvery: Eric, +1 to cross) move every other turn.
-  const every = def.landMoveEvery && depthAt(state, m.x, m.y) < 0 ? def.landMoveEvery
-    : m.wades && wadeEvery(state, def) && isDeepWater(state, m.x, m.y) ? wadeEvery(state, def) : m.moveEvery ?? 1;
+  const every = def.landMoveEvery && onLand(state, m) ? def.landMoveEvery
+    : m.wades && wadeEvery(state, def) && inDeepWater(state, m) ? wadeEvery(state, def) : m.moveEvery ?? 1;
   if (every > 1) { m.moveTick = ((m.moveTick ?? 0) + 1) % every; m.legsResting = m.moveTick !== 0; } else m.legsResting = false;
   if (def.rooted) m.legsResting = true; // the Blob and its cells never move (they still bite)
   if (m.surfaced > 0) m.surfaced -= 1;
@@ -352,7 +411,7 @@ function monsterTurn(state, m, vision, def, rng) {
   regroup(m, events);
   if (m.held > 0) {
     m.held -= 1;
-    if (m.held === 0) tearFree(state, m.x, m.y);
+    if (m.held === 0) tearFree(state, ...(m.heldAt ?? [m.x, m.y]));
     return events;
   }
   const { player } = state;
@@ -373,7 +432,7 @@ function monsterTurn(state, m, vision, def, rng) {
 
   // Sleeping bear: wakes when your light reaches it or you get close.
   if (m.asleep) {
-    const lit = state.visible?.has(key(m.x, m.y)) && brightnessAt(state, m.x, m.y) > 0;
+    const lit = tilesOf(m).some(([x, y]) => state.visible?.has(key(x, y)) && brightnessAt(state, x, y) > 0);
     if (lit || dist <= (def.wakeNoiseRadius ?? 2) + (player.stats.noise ?? 0)) {
       m.asleep = false;
       m.aware = true;
@@ -600,7 +659,7 @@ function monsterTurn(state, m, vision, def, rng) {
   // A boss that lost you goes back to its lair.
   if (m.den && distanceTo(m, m.den[0], m.den[1]) > 1) { stepToward(state, m, m.den[0], m.den[1]); return events; }
   if (isUndead(def)) driftToDark(state, m, def, rng);
-  else if (def.light === 'averse' && brightnessAt(state, m.x, m.y) > 0.3) stepAwayFromLight(state, m, rng);
+  else if (def.light === 'averse' && brightnessOn(state, m) > 0.3) stepAwayFromLight(state, m, rng);
   else if (def.eatsCorpses === 'always' || def.wanders) randomStep(state, m, rng); // shamblers drift too
   return events;
 }

@@ -32,6 +32,10 @@ HEADER = """# Which image a game thing uses, when its file name isn't the game's
 
 # Each fit setting: (lowest, highest, default). size and shadow multiply; lift and shift are in tiles.
 FIT = {"size": (0.2, 4, 1), "lift": (-1, 1, 0), "shadow": (0, 3, 1), "shadowLift": (-1, 1, 0), "shift": (-1, 1, 0), "facesLeft": (0, 1, 0)}
+SPAN_NOTE = ("Squares across a creature fills in the game (2 = 2x2), set in tools/sprite-picker.html (Eric 2026-12-20). "
+             "A monster's look (basilisk) sizes every one of its kind; a boss look (basilisk.boss) only the boss, and "
+             "without one the boss follows its monster's. Read by game/boss-plan.js (applySpans, runDungeon). 1 undoes a "
+             "bigger size from bosses.json.")
 FIT_NOTE = ("Per-look placement, set in tools/sprite-picker.html: size (x actorLook.scale), lift (tiles the creature is raised, "
             "its shadow staying on the ground: a bat flies; negative lowers), shadow (x the shadow's size), shadowLift (tiles "
             "the shadow is raised), shift (tiles to the right; negative left), facesLeft (1: the picture looks left; "
@@ -84,8 +88,9 @@ def library():
 
 
 def save(body):
-    assign, fits = body.get("assign", {}), body.get("fits", {})
-    bad = [k for k in [*assign, *fits] if not LOOK.match(k)] + [v for v in assign.values() if not IMAGE.match(v)]
+    assign, fits, spans = body.get("assign", {}), body.get("fits", {}), body.get("spans", None)
+    bad = [k for k in [*assign, *fits, *(spans or {})] if not LOOK.match(k)] + [v for v in assign.values() if not IMAGE.match(v)]
+    bad += [f"{k}={v}" for k, v in (spans or {}).items() if v not in (1, 2, 3)]
     bad += [f"{k}.{f}" for k, fit in fits.items() for f, v in (fit.items() if isinstance(fit, dict) else [("?", None)])
             if f not in FIT or not isinstance(v, (int, float)) or not FIT[f][0] <= v <= FIT[f][1]]
     if bad:
@@ -102,6 +107,8 @@ def save(body):
         kept = {f: round(v, 3) for f, v in fit.items() if round(v, 3) != FIT[f][2] or f in base}
         if kept: out[k] = kept
     data["actorFit"] = {"_note": FIT_NOTE, **out}
+    if spans is not None:  # an older picker page sends none: keep what's there
+        data["actorSpan"] = {"_note": SPAN_NOTE, **{k: spans[k] for k in sorted(spans)}}
     with open(SPRITES_JSON, "w", encoding="utf-8") as fh:
         json.dump(data, fh, indent=2, ensure_ascii=False); fh.write("\n")
     run = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "pack_sprites.py")], cwd=ROOT,

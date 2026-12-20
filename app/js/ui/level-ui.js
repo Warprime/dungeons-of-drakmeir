@@ -1,10 +1,10 @@
 // Levelling UI: the XP bar under the top bar, "+XP" numbers that drop from the bar
 // (so your eye goes up to it, Eric), and the level-up card with three perk choices.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.70';
-import { format } from '../util/format.js?v=0.19.70';
-import { getSettings } from '../core/settings.js?v=0.19.70';
-import { xpToReach, rankOf } from '../game/progression.js?v=0.19.70';
+import { EventBus } from '../core/event-bus.js?v=0.19.71';
+import { format } from '../util/format.js?v=0.19.71';
+import { getSettings } from '../core/settings.js?v=0.19.71';
+import { xpToReach, rankOf } from '../game/progression.js?v=0.19.71';
 
 function el(tag, className, text) {
   const e = document.createElement(tag);
