@@ -445,6 +445,7 @@
       "glyph": "O",
       "color": "#b08a60"
     },
+    "rat-brute": { "glyph": "Ʀ", "color": "#c0a080", "_note": "The Rat Brute (Claude's glyph)." },
     "crocodile": {
       "glyph": "C",
       "color": "#6a8a50"

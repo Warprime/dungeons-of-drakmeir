@@ -32,10 +32,14 @@
     "mimic",
     "gloomcrawler"
   ],
-  "_bossPoolsNote": "Test pool (Claude's pick, equal weights; Eric to set): bosses that suit a sewer and need no deep water. Never a goblin boss (Eric). The Crocodile waits on Eric: its lair is a deep pool, and sewer water is never deeper than chest-high.",
+  "_bossPoolsNote": "Ratmen bosses (Eric 2026-12-19) come in one at a time: the Rat Brute first (weight 3, Claude's), then the Warlord, Fell Wizard and Obelisk. The Blob, Brood Mother and Monstrous Gloomcrawler stay at weight 1 until Eric says.",
   "bossPools": [
     {
       "bosses": [
+        {
+          "id": "rat-brute",
+          "weight": 3
+        },
         {
           "id": "blob",
           "weight": 1

@@ -272,6 +272,11 @@
       "It doesn't chase you. It doesn't need to. Everything near it is already inside it.",
       "Cut it apart, the old miners say. Whatever's cut off from the heart of it dies.",
       "It fears fire. Soak it in oil and burn it, and stay out of its reach while it grows."
+    ],
+    "rat-brute": [
+      "They say {boss} was bred for one thing, and it isn't thinking.",
+      "Hurt {him} and {he} only gets faster, the scavengers say. Finish what you start.",
+      "The ratmen keep {boss} chained in the deep drains. The chain is broken now."
     ]
   },
   "kinds": {

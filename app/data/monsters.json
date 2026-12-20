@@ -715,6 +715,38 @@
     "_note": "Eric 2026-12-13: a Troll variant with a little more health and armor, no regeneration; throws boulders. Numbers are Claude's starting point. As a boss: 43 HP, 5-9, armor 2."
   },
   {
+    "id": "rat-brute",
+    "name": "Rat Brute",
+    "family": "beastkin",
+    "faction": "beastkin",
+    "sizeClass": "large",
+    "hp": 22,
+    "damage": [
+      4,
+      7
+    ],
+    "armor": 1,
+    "material": "flesh",
+    "knockback": "immune",
+    "behavior": "melee",
+    "habitats": [
+      "land"
+    ],
+    "movement": [
+      "walk",
+      "wade"
+    ],
+    "wadeMoveEvery": 2,
+    "tier": "tough",
+    "senses": {
+      "sight": 5
+    },
+    "frenzy": {
+      "below": 0.5
+    },
+    "_note": "Sewer boss (Eric 2026-12-19): a hulking rat bred by the ratmen for war (Eric's art monsters_07_c). A brute like the Ogre: 22 HP, 4-7, armor 1, large, wades (Claude's numbers). Frenzy: at half health or less it takes two steps a turn, like a Swift monster (Claude's idea, Eric didn't object). Boss only for now. Ratman names (names.json byMonster)."
+  },
+  {
     "id": "crocodile",
     "name": "Crocodile",
     "family": "animals",

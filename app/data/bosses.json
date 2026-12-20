@@ -21,6 +21,27 @@
       ],
       "shape": {}
     },
+    "rat-brute": {
+      "monster": "rat-brute",
+      "kind": "brute",
+      "tier": "boss",
+      "leash": "chase",
+      "_note": "Sewer boss 1 (Eric 2026-12-19): the Rat Brute, a hulking rat bred for war (art monsters_07_c). A brute like the Troll and Ogre; frenzied (two steps a turn) at half health. Named like the ratmen. Numbers Claude's.",
+      "lair": {
+        "width": 9,
+        "height": 7,
+        "braziers": 2,
+        "oilPatches": 0,
+        "pillars": 2
+      },
+      "lairText": "Gnawed bones crunch underfoot, and something huge is breathing, fast and wet.",
+      "omens": [
+        "A ratman lies in two pieces. One of them is a long way from the other.",
+        "Claw marks gouge the brickwork higher than a man can reach.",
+        "A chain as thick as your arm, snapped, its collar big enough to fit round a barrel."
+      ],
+      "shape": {}
+    },
     "ogre": {
       "monster": "ogre",
       "kind": "brute",

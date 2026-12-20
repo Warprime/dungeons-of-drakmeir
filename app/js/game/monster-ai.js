@@ -5,16 +5,16 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.19.59';
-import { findPath } from './pathing.js?v=0.19.59';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.59';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.59';
-import { trapAt } from './traps.js?v=0.19.59';
-import { isUndead } from './undead-profile.js?v=0.19.59';
-import { leaveTrail } from './poison.js?v=0.19.59';
-import { feed, findFood } from './hunting.js?v=0.19.59';
-import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.19.59';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.59';
+import { key, DIRS_8, getCell } from './grid.js?v=0.19.60';
+import { findPath } from './pathing.js?v=0.19.60';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.60';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.60';
+import { trapAt } from './traps.js?v=0.19.60';
+import { isUndead } from './undead-profile.js?v=0.19.60';
+import { leaveTrail } from './poison.js?v=0.19.60';
+import { feed, findFood } from './hunting.js?v=0.19.60';
+import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.19.60';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.60';
 
 const isPassable = canEnter;
 
@@ -285,10 +285,13 @@ function engage(state, m, def, vision, rng, target, playerDist, sees, events) {
 }
 
 // Swift monsters (promotion trait) take a second step when they moved toward you and didn't attack.
+// Frenzy (monsters.json frenzy, the Rat Brute): at or under frenzy.below of its health it moves like a
+// Swift monster from then on.
 export function runMonsterTurn(state, m, vision, def, rng) {
   const before = [m.x, m.y];
   const events = monsterTurn(state, m, vision, def, rng);
-  if (def.swift && m.hp > 0 && m.aware && m.lastKnown && !m.legsResting && !(m.held > 0) && !m.broken
+  if (def.frenzy && !m.frenzied && m.hp > 0 && m.hp <= m.maxHp * def.frenzy.below) { m.frenzied = true; events.push({ type: 'frenzy', monster: m }); }
+  if ((def.swift || m.frenzied) && m.hp > 0 && m.aware && m.lastKnown && !m.legsResting && !(m.held > 0) && !m.broken
     && (m.x !== before[0] || m.y !== before[1]) && !events.some((e) => e.type !== 'notice')
     && distanceTo(m, state.player.x, state.player.y) > 1) stepToward(state, m, ...m.lastKnown);
   return events;
