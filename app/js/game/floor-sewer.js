@@ -1,13 +1,17 @@
 // Sewer floors (dungeon generator type "sewer"; docs/sewer-plan.md): straight brick trunk tunnels in
-// a grid, each a water channel with walkways on both sides, one side or none; a chamber where two
-// trunks cross; sometimes a pillared, flooded cistern; dry side passages ending in small rooms or dead
-// ends; bridges across the channels (mostly stone, sometimes planks). Water is never deeper than
-// chest-high. All sizes come from dungeon.generator (see dungeons/test-sewer.json for the fields).
+// a closed grid (every trunk runs between the outermost trunks crossing it, so the network is loops),
+// each a water channel with a walkway on one or both sides (Eric: never a hall that is all water);
+// a chamber where two trunks cross; rooms filling the rock between, each with at least two ways in;
+// sometimes a pillared, flooded cistern; short passages joining trunks; then no dead end deeper than
+// maxDeadEnd steps (Eric: long dead ends mean walking back through cleared ground): a deeper one is
+// dug through to somewhere else, or cut back. Bridges cross the channels (mostly stone, sometimes
+// planks). Water is never deeper than chest-high. Sizes: dungeon.generator (dungeons/test-sewer.json).
 // Deterministic: everything comes from the floor's seeded rng.
 
-import { createGrid, setCell, getCell } from './grid.js?v=0.19.50';
+import { createGrid, setCell, getCell } from './grid.js?v=0.19.51';
 
-const inside = (grid, x, y) => x >= 1 && y >= 1 && x <= grid.width - 2 && y <= grid.height - 2;
+const STRAIGHT = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const ALL8 = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
 
 // Set a rectangle (kept 1 square inside the map edge) to `cell`, or only where `only` is.
 function fill(grid, x0, y0, x1, y1, cell, only = null) {
@@ -18,44 +22,104 @@ function fill(grid, x0, y0, x1, y1, cell, only = null) {
   }
 }
 
-// Positions across the map for n trunks, at least `gap` apart, kept off the edges.
-function trunkLines(rng, n, size, gap) {
+// Positions across the map for n trunks, spread out: one in each of n equal bands (kept `margin` off
+// the edges), at least `gap` apart.
+function trunkLines(rng, n, size, gap, margin) {
+  const band = (size - 1 - 2 * margin) / n;
   const lines = [];
-  for (let tries = 0; lines.length < n && tries < 200; tries++) {
-    const p = rng.int(3, size - 4);
-    if (lines.every((q) => Math.abs(q - p) >= gap)) lines.push(p);
+  for (let i = 0; i < n; i++) {
+    const lo = Math.round(margin + band * i);
+    const hi = Math.round(margin + band * (i + 1)) - 1;
+    for (let tries = 0; tries < 20; tries++) {
+      const p = rng.int(lo, Math.max(lo, hi));
+      if (lines.every((q) => Math.abs(q - p) >= gap)) { lines.push(p); break; }
+    }
   }
-  return lines.sort((a, b) => a - b);
+  return lines;
 }
 
 // A trunk's cross-section, outermost first: 'walk' or a channel depth (terrain id), one per square.
 function profile(rng, g) {
   const width = rng.weighted(g.channelWidth).value;
   const channel = g.channelDepths[String(width)];
-  const walks = rng.weighted(g.walkways).value; // 'both' | 'one' | 'none'
-  if (walks === 'both') return ['walk', ...channel, 'walk'];
-  if (walks === 'one') return rng.chance(0.5) ? ['walk', ...channel] : [...channel, 'walk'];
-  return [...channel];
+  if (rng.weighted(g.walkways).value === 'both') return ['walk', ...channel, 'walk'];
+  return rng.chance(0.5) ? ['walk', ...channel] : [...channel, 'walk'];
 }
 
 export function buildSewer(width, height, g, rng) {
   const grid = createGrid(width, height, 'wall');
-  // Trunks: horizontal ones (rows) and vertical ones (columns). Each spans every trunk across it,
-  // so the network is joined, and runs on past them by a random amount (sometimes to the edge).
-  const rows = trunkLines(rng, rng.range(g.trunksAcross), height, g.trunkGap);
-  const cols = trunkLines(rng, rng.range(g.trunksDown), width, g.trunkGap);
+  const W = width;
+  const H = height;
+  const inside = (x, y) => x >= 1 && y >= 1 && x <= W - 2 && y <= H - 2;
+  const open = (x, y) => inside(x, y) && getCell(grid, x, y) !== 'wall';
+  const k = (x, y) => y * W + x;
+
+  // From a set of open squares, straight lines out through rock to other open ground (up to maxLen
+  // squares of rock), shortest first, each starting at least `apart` squares from the ones before it
+  // (so two ways out are really two). Lines touching `avoid` don't count.
+  function exitsFrom(cells, maxLen, avoid = new Set(), apart = 3) {
+    const own = new Set(cells.map(([x, y]) => k(x, y)));
+    const found = [];
+    for (const [x, y] of cells) {
+      for (const [dx, dy] of STRAIGHT) {
+        if (!inside(x + dx, y + dy) || open(x + dx, y + dy)) continue;
+        const path = [];
+        for (let i = 1; i <= maxLen + 1; i++) {
+          const px = x + dx * i;
+          const py = y + dy * i;
+          if (!inside(px, py) || own.has(k(px, py)) || avoid.has(k(px, py))) break;
+          if (open(px, py)) { found.push({ len: path.length, path, from: [x, y] }); break; }
+          path.push([px, py]);
+        }
+      }
+    }
+    found.sort((a, b) => a.len - b.len || rng.int(-1, 1));
+    const picked = [];
+    for (const f of found) {
+      if (picked.every((p) => Math.max(Math.abs(p.from[0] - f.from[0]), Math.abs(p.from[1] - f.from[1])) >= apart)) picked.push(f);
+    }
+    return picked;
+  }
+  const carvePath = (path) => { for (const [x, y] of path) setCell(grid, x, y, 'floor'); };
+
+  // A room in solid rock (a square of rock all round it), joined to `exits` other places. Returns its rect.
+  function placeRoom(w, h, exits, maxLen, tries) {
+    for (let t = 0; t < tries; t++) {
+      const x0 = rng.int(2, W - 2 - w);
+      const y0 = rng.int(2, H - 2 - h);
+      let solid = true;
+      for (let y = y0 - 1; y <= y0 + h && solid; y++) for (let x = x0 - 1; x <= x0 + w && solid; x++) solid = !open(x, y);
+      if (!solid) continue;
+      const cells = [];
+      for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) cells.push([x, y]);
+      const ways = exitsFrom(cells, maxLen);
+      if (ways.length < 2) continue; // never a dead-end room
+      fill(grid, x0, y0, x0 + w - 1, y0 + h - 1, 'floor');
+      for (const way of ways.slice(0, exits)) carvePath(way.path);
+      return [x0, y0, x0 + w - 1, y0 + h - 1];
+    }
+    return null;
+  }
+
+  // Trunks in a closed grid: rows and columns, each spanning the outermost trunks across it.
+  const rows = trunkLines(rng, rng.range(g.trunksAcross), H, g.trunkGap, g.trunkMargin);
+  const cols = trunkLines(rng, rng.range(g.trunksDown), W, g.trunkGap, g.trunkMargin);
   const trunks = [
-    ...rows.map((at) => ({ horizontal: true, at, cross: cols, size: width })),
-    ...cols.map((at) => ({ horizontal: false, at, cross: rows, size: height })),
+    ...rows.map((at) => ({ horizontal: true, at, cross: cols })),
+    ...cols.map((at) => ({ horizontal: false, at, cross: rows })),
   ];
+  for (const t of trunks) t.prof = profile(rng, g);
   for (const t of trunks) {
-    t.prof = profile(rng, g);
     t.lo = t.at - Math.floor((t.prof.length - 1) / 2);
     t.hi = t.lo + t.prof.length - 1;
-    const first = t.cross.length ? Math.min(...t.cross) : Math.floor(t.size / 2);
-    const last = t.cross.length ? Math.max(...t.cross) : Math.floor(t.size / 2);
-    t.from = Math.max(1, Math.min(first - 2, rng.int(1, 1 + g.trunkEndRoom)));
-    t.to = Math.min(t.size - 2, Math.max(last + 2, t.size - 2 - rng.int(0, g.trunkEndRoom)));
+  }
+  for (const t of trunks) {
+    const across = trunks.filter((o) => o.horizontal !== t.horizontal);
+    const size = t.horizontal ? W : H;
+    const first = across.length ? Math.min(...across.map((o) => o.lo)) : g.trunkMargin; // none across: margin to margin
+    const last = across.length ? Math.max(...across.map((o) => o.hi)) : size - 1 - g.trunkMargin;
+    t.from = Math.max(1, first - rng.range(g.trunkEnd));
+    t.to = Math.min(size - 2, last + rng.range(g.trunkEnd));
     t.rect = t.horizontal ? [t.from, t.lo, t.to, t.hi] : [t.lo, t.from, t.hi, t.to];
     fill(grid, ...t.rect, 'floor');
   }
@@ -68,50 +132,80 @@ export function buildSewer(width, height, g, rng) {
       junctions.push(j);
     }
   }
-  // Side passages off the trunks' outer edges: dry, 1 wide, ending in a small room or a dead end.
-  for (const t of trunks) {
-    for (const side of [-1, 1]) {
-      for (let i = t.from + rng.range(g.sideSpacing); i < t.to; i += rng.range(g.sideSpacing)) {
-        if (!rng.chance(g.sideChance)) continue;
-        const len = rng.range(g.sideLength);
-        const start = side < 0 ? t.lo - 1 : t.hi + 1;
-        const end = start + side * (len - 1);
-        const [x0, y0, x1, y1] = t.horizontal ? [i, start, i, end] : [start, i, end, i];
-        if (!inside(grid, x1, y1)) continue;
-        fill(grid, x0, y0, x1, y1, 'floor');
-        if (rng.chance(g.sideRoomChance)) {
-          const w = rng.range(g.roomWidth);
-          const h = rng.range(g.roomHeight);
-          const [ex, ey] = [x1, y1];
-          const rx = t.horizontal ? ex - Math.floor(w / 2) : (side < 0 ? ex - w + 1 : ex);
-          const ry = t.horizontal ? (side < 0 ? ey - h + 1 : ey) : ey - Math.floor(h / 2);
-          fill(grid, rx, ry, rx + w - 1, ry + h - 1, 'floor');
+  // The cistern first (it needs the most room), then rooms into the rock that's left.
+  const cistern = rng.chance(g.cisternChance)
+    ? placeRoom(rng.range(g.cisternWidth), rng.range(g.cisternHeight), rng.range(g.roomExits), g.connectMax, g.roomTries)
+    : null;
+  const roomsWanted = rng.range(g.rooms);
+  for (let n = 0; n < roomsWanted; n++) placeRoom(rng.range(g.roomWidth), rng.range(g.roomHeight), rng.range(g.roomExits), g.connectMax, g.roomTries);
+  // Short passages straight out from a trunk's side to other open ground (more loops).
+  for (let n = rng.range(g.crossPassages), tries = 0; n > 0 && tries < 40; tries++) {
+    const t = rng.pick(trunks);
+    const side = rng.chance(0.5) ? -1 : 1;
+    const along = rng.int(t.from, t.to);
+    const edge = side < 0 ? t.lo : t.hi;
+    const [sx, sy] = t.horizontal ? [along, edge] : [edge, along];
+    const out = exitsFrom([[sx, sy]], g.connectMax, new Set()).filter((e) => {
+      const [fx, fy] = e.path[0];
+      return t.horizontal ? fy - sy === side : fx - sx === side;
+    });
+    if (out.length && out[0].len >= 2) { carvePath(out[0].path); n--; }
+  }
+
+  // No dead end deeper than maxDeadEnd: a branch hanging off one square is dug through to other
+  // ground, or cut back to that depth.
+  for (let pass = 0; pass < 30; pass++) {
+    const branch = deepestBranch();
+    if (!branch || branch.depth <= g.maxDeadEnd) break;
+    const ways = exitsFrom(branch.cells.map(([x, y]) => [x, y]), g.connectMax, new Set([k(...branch.cut)]));
+    if (ways.length) carvePath(ways[0].path);
+    else for (const [x, y, d] of branch.cells) if (d > g.maxDeadEnd) setCell(grid, x, y, 'wall');
+  }
+
+  // Squares whose removal cuts some ground off from the rest: the deepest such branch (8-way steps,
+  // as you walk). Only narrow squares can do it, so only those are tried.
+  function deepestBranch() {
+    let best = null;
+    for (let y = 1; y < H - 1; y++) {
+      for (let x = 1; x < W - 1; x++) {
+        if (!open(x, y)) continue;
+        if (ALL8.filter(([dx, dy]) => open(x + dx, y + dy)).length > 4) continue;
+        const seen = new Map([[k(x, y), 0]]);
+        const parts = [];
+        for (const [dx, dy] of ALL8) {
+          if (!open(x + dx, y + dy) || seen.has(k(x + dx, y + dy))) continue;
+          const part = [[x + dx, y + dy, 1]];
+          seen.set(k(x + dx, y + dy), 1);
+          for (let i = 0; i < part.length; i++) {
+            const [px, py, d] = part[i];
+            for (const [ex, ey] of ALL8) {
+              const nx = px + ex;
+              const ny = py + ey;
+              if (!open(nx, ny) || seen.has(k(nx, ny))) continue;
+              seen.set(k(nx, ny), d + 1);
+              part.push([nx, ny, d + 1]);
+            }
+          }
+          parts.push(part);
+        }
+        if (parts.length < 2) continue;
+        parts.sort((a, b) => b.length - a.length);
+        for (const part of parts.slice(1)) {
+          const depth = Math.max(...part.map((p) => p[2]));
+          if (!best || depth > best.depth) best = { cut: [x, y], cells: part, depth };
         }
       }
     }
-  }
-  // A cistern: a big room off one trunk, flooded, with a pillar every few squares.
-  let cistern = null;
-  if (trunks.length && rng.chance(g.cisternChance)) {
-    const t = rng.pick(trunks);
-    const w = rng.range(g.cisternWidth);
-    const h = rng.range(g.cisternHeight);
-    const side = rng.chance(0.5) ? -1 : 1;
-    const along = rng.int(t.from, Math.max(t.from, t.to - (t.horizontal ? w : h)));
-    const edge = side < 0 ? t.lo - 1 : t.hi + 1;
-    const x0 = t.horizontal ? along : (side < 0 ? edge - w + 1 : edge);
-    const y0 = t.horizontal ? (side < 0 ? edge - h + 1 : edge) : along;
-    cistern = [Math.max(1, x0), Math.max(1, y0), Math.min(width - 2, x0 + w - 1), Math.min(height - 2, y0 + h - 1)];
-    fill(grid, ...cistern, 'floor');
+    return best;
   }
 
   // Water goes in once the dry shape is final. Channels run the trunk's length (through the junctions).
   for (const t of trunks) {
-    t.prof.forEach((cell, k) => {
+    t.prof.forEach((cell, i) => {
       if (cell === 'walk') return;
-      const across = t.lo + k;
-      if (t.horizontal) fill(grid, t.from, across, t.to, across, cell);
-      else fill(grid, across, t.from, across, t.to, cell);
+      const across = t.lo + i;
+      if (t.horizontal) fill(grid, t.from, across, t.to, across, cell, 'floor');
+      else fill(grid, across, t.from, across, t.to, cell, 'floor');
     });
   }
   if (cistern) {

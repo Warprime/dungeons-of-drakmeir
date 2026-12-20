@@ -59,9 +59,9 @@
   },
   "generator": {
     "type": "sewer",
-    "_note": "Sewer layout (Eric 2026-12-19: a mix of walkways, water never deeper than chest-high, stone bridges with occasional plank ones). Numbers are Claude's starting values for Eric to judge in the floor preview. Ranges are [min, max]; sizes in squares.",
+    "_note": "Sewer layout (Eric 2026-12-19: walkways beside every channel, water never deeper than chest-high, stone bridges with occasional plank ones, no long dead ends). Numbers are Claude's starting values for Eric to judge in the floor preview. Ranges are [min, max]; sizes in squares.",
     "trunksAcross": [
-      1,
+      2,
       2
     ],
     "trunksDown": [
@@ -70,9 +70,14 @@
     ],
     "_trunksNote": "How many straight trunk tunnels run across (rows) and down (columns) the map.",
     "trunkGap": 8,
-    "_trunkGapNote": "Trunks of the same direction are at least this far apart (centre to centre).",
-    "trunkEndRoom": 6,
-    "_trunkEndNote": "A trunk runs on past the last trunk crossing it by up to this many squares (sometimes to the map's edge).",
+    "_trunkGapNote": "Trunks of the same direction are spread over the map (one in each equal band) and at least this far apart (centre to centre).",
+    "trunkMargin": 4,
+    "_trunkMarginNote": "Trunks keep at least this far from the map's edge, leaving room for rooms round the outside.",
+    "trunkEnd": [
+      0,
+      2
+    ],
+    "_trunkEndNote": "A trunk runs on past the outermost trunk crossing it by this much. Trunks span the trunks across them, so the network is a closed grid of loops (Eric 2026-12-19: no long dead ends).",
     "channelWidth": [
       {
         "value": 1,
@@ -110,32 +115,17 @@
       {
         "value": "one",
         "weight": 2
-      },
-      {
-        "value": "none",
-        "weight": 1
       }
     ],
-    "_walkwaysNote": "Walkways beside a trunk's channel: both sides, one side, or none (wade).",
-    "sideSpacing": [
-      4,
-      8
-    ],
-    "sideChance": 0.5,
-    "sideLength": [
-      3,
-      8
-    ],
-    "sideRoomChance": 0.5,
+    "_walkwaysNote": "Walkways beside a trunk's channel: both sides or one side. Never none (Eric 2026-12-19: a long hall that is all water is not fun).",
     "roomWidth": [
-      3,
-      5
+      4,
+      7
     ],
     "roomHeight": [
       3,
-      4
+      5
     ],
-    "_sideNote": "Dry 1-wide side passages off the trunks' outer edges, every sideSpacing squares with sideChance; sideRoomChance of them end in a small room.",
     "cisternChance": 0.5,
     "cisternWidth": [
       9,
@@ -148,7 +138,7 @@
     "cisternWater": "water-knee",
     "cisternPillarEvery": 3,
     "pillar": "pillar",
-    "_cisternNote": "A big flooded room off one trunk with a dry rim and a pillar every few squares.",
+    "_cisternNote": "A big flooded room in the rock with a dry rim, a pillar every few squares, and 2-3 ways in, like the rooms.",
     "bridges": {
       "spacing": [
         6,
@@ -161,7 +151,26 @@
     },
     "minFloorTiles": 150,
     "_minFloorNote": "Dry floor only (walkways, rooms, passages): water doesn't count.",
-    "exitTerrain": "drain-shaft"
+    "exitTerrain": "drain-shaft",
+    "rooms": [
+      6,
+      10
+    ],
+    "roomExits": [
+      2,
+      3
+    ],
+    "roomTries": 80,
+    "_roomsNote": "Rooms placed into solid rock (a square of rock all round), each joined by straight passages to 2-3 other places (roomExits); a room with fewer than 2 ways in isn't placed (Eric: no dead ends). Fills the rock between and around the trunks.",
+    "connectMax": 10,
+    "_connectNote": "Longest straight passage of rock dug to join a room, a cross passage or a dead end to other ground.",
+    "crossPassages": [
+      1,
+      3
+    ],
+    "_crossNote": "Short passages straight out from a trunk's side to other open ground (more loops).",
+    "maxDeadEnd": 6,
+    "_maxDeadEndNote": "No dead end deeper than this many steps from where it branches off (Eric: walking back through cleared ground is not fun): deeper ones are dug through to other ground, or cut back."
   },
   "water": null,
   "_waterNote": "No rivers or flooding: the sewer's water is its channels and cistern (floor-sewer.js).",
