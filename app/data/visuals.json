@@ -372,7 +372,7 @@
     },
     "ratman": { "glyph": "ʀ", "color": "#a08468", "_note": "Ratmen: a small capital R (Claude's), told apart by colour; rats are r, the Rat King R." },
     "ratman-skulker": { "glyph": "ʀ", "color": "#5a5a68" },
-    "ratman-archer": { "glyph": "ʀ", "color": "#b8a070" },
+    "ratman-spearman": { "glyph": "ʀ", "color": "#b8a070" },
     "plague-ratman": { "glyph": "ʀ", "color": "#8aa050" },
     "white-rat-seer": { "glyph": "ʀ", "color": "#e8e4dc" },
     "spiderling": {

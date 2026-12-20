@@ -112,7 +112,7 @@
       "centre": "campfire",
       "members": [
         { "id": "ratman", "count": [3, 5] },
-        { "id": "ratman-archer", "count": [0, 2], "minFloor": 2 },
+        { "id": "ratman-spearman", "count": [0, 2], "minFloor": 2 },
         { "id": "plague-ratman", "count": [0, 1], "minFloor": 3 },
         { "id": "white-rat-seer", "count": [1, 1], "minFloor": 2, "chance": 0.35, "_note": "rare" },
         { "id": "giant-rat", "count": [1, 2] },

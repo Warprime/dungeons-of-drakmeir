@@ -22,7 +22,7 @@
     "poison-slime",
     "goblin",
     "ratman",
-    "ratman-archer",
+    "ratman-spearman",
     "ratman-skulker",
     "plague-ratman",
     "white-rat-seer"
@@ -263,7 +263,7 @@
       ]
     },
     {
-      "id": "ratman-archer",
+      "id": "ratman-spearman",
       "weight": 2,
       "minFloor": 2,
       "pack": [

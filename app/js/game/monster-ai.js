@@ -5,16 +5,16 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.19.58';
-import { findPath } from './pathing.js?v=0.19.58';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.58';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.58';
-import { trapAt } from './traps.js?v=0.19.58';
-import { isUndead } from './undead-profile.js?v=0.19.58';
-import { leaveTrail } from './poison.js?v=0.19.58';
-import { feed, findFood } from './hunting.js?v=0.19.58';
-import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.19.58';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.58';
+import { key, DIRS_8, getCell } from './grid.js?v=0.19.59';
+import { findPath } from './pathing.js?v=0.19.59';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.59';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.59';
+import { trapAt } from './traps.js?v=0.19.59';
+import { isUndead } from './undead-profile.js?v=0.19.59';
+import { leaveTrail } from './poison.js?v=0.19.59';
+import { feed, findFood } from './hunting.js?v=0.19.59';
+import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.19.59';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.59';
 
 const isPassable = canEnter;
 
@@ -212,6 +212,16 @@ function retreat(state, m, fx, fy, threat, events) {
   return 'home';
 }
 
+// A spear's thrust (monsters.json reach), as the player's (combat-traits.js canReach): you two squares
+// away in a straight or diagonal line, with the square between open and empty.
+function reachesYou(state, m) {
+  const { player } = state;
+  const dx = player.x - m.x, dy = player.y - m.y;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) !== 2 || !(dx === 0 || dy === 0 || Math.abs(dx) === Math.abs(dy))) return false;
+  const mx = m.x + Math.sign(dx), my = m.y + Math.sign(dy);
+  return canEnter(state, mx, my) && !monsterAt(state, mx, my);
+}
+
 // Court leaders (bosses.json bossBase holdsBack) wait by their throne while at least untilCourtBelow
 // followers stand, unless you come within radius + 1 of the throne.
 function holdsBack(state, m, def) {
@@ -243,6 +253,8 @@ function engage(state, m, def, vision, rng, target, playerDist, sees, events) {
   }
   const { player } = state;
   if (playerDist === 1) { if (!m.noBite) events.push({ type: 'attack', monster: m }); return events; } // groggy: no bite this turn
+  // Spears (monsters.json reach 2): it strikes from two squares away, in a straight line over an open, empty square.
+  if (def.reach >= 2 && playerDist === 2 && reachesYou(state, m)) { if (!m.noBite) events.push({ type: 'attack', monster: m }); return events; }
   // Spellcasters and Necromancers (promotion traits): bolts, big spells, raising the dead.
   const cast = chooseCast(state, m, def, vision, playerDist, () => stepAwayFrom(state, m, player.x, player.y));
   if (cast) { if (cast.type !== 'moved') events.push({ ...cast, monster: m }); return events; }

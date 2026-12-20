@@ -939,14 +939,14 @@
     "_note": "Ratman assassin: can't be seen in poor light (as the Sneaky trait) and keeps to the dark. Sewer phase 3 (Eric 2026-12-19): ratmen are the sewers' own beastkin, weaker than goblins and more numerous (a swarm). Numbers are Claude's for Eric to judge. They don't eat rats (their pets)."
   },
   {
-    "id": "ratman-archer",
-    "name": "Ratman Archer",
+    "id": "ratman-spearman",
+    "name": "Ratman Spearman",
     "family": "beastkin",
     "faction": "beastkin",
     "sizeClass": "small",
     "armor": 0,
     "light": "neutral",
-    "behavior": "ranged",
+    "behavior": "melee",
     "material": "flesh",
     "feed": {
       "turns": 3,
@@ -968,13 +968,13 @@
     "movement": [
       "walk"
     ],
-    "hp": 4,
+    "hp": 5,
     "damage": [
       1,
-      2
+      3
     ],
-    "range": 5,
-    "_note": "Shoots from up to 5 squares, like the Goblin Slinger. Sewer phase 3 (Eric 2026-12-19): ratmen are the sewers' own beastkin, weaker than goblins and more numerous (a swarm). Numbers are Claude's for Eric to judge. They don't eat rats (their pets)."
+    "_note": "Eric 2026-12-19: there's no ratman archer art, but there are spearmen: a spear that strikes from 1-2 squares away (reach 2: two squares off in a straight line, over an open, empty square, like the player's spear). The Ratman's numbers (Claude's). Comes in packs of 2-3 from floor 2.",
+    "reach": 2
   },
   {
     "id": "plague-ratman",
