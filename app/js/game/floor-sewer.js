@@ -8,7 +8,7 @@
 // planks). Water is never deeper than chest-high. Sizes: dungeon.generator (dungeons/test-sewer.json).
 // Deterministic: everything comes from the floor's seeded rng.
 
-import { createGrid, setCell, getCell } from './grid.js?v=0.19.55';
+import { createGrid, setCell, getCell } from './grid.js?v=0.19.56';
 
 const STRAIGHT = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const ALL8 = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
@@ -243,5 +243,29 @@ export function buildSewer(width, height, g, rng, floor = 1, foul = false) {
       }
     }
   }
+  placeGrates(grid, g.daylight, rng.fork('daylight'), floor);
   return { grid, start: null };
+}
+
+// Daylight through street grates (generator.daylight): walkway squares beside a channel, lit from
+// above (terrain d.terrain carries the light), fewer the deeper you go (d.byFloor), at least
+// d.spacing apart. Own stream, so the layout stays the same.
+function placeGrates(grid, d, rng, floor) {
+  if (!d) return;
+  const row = [...d.byFloor].reverse().find((r) => floor >= r.floor) ?? d.byFloor[0];
+  const wet = (x, y) => /^water|bridge$/.test(getCell(grid, x, y) ?? '');
+  const spots = [];
+  for (let y = 1; y < grid.height - 1; y++) {
+    for (let x = 1; x < grid.width - 1; x++) {
+      if (getCell(grid, x, y) === 'floor' && STRAIGHT.some(([dx, dy]) => wet(x + dx, y + dy))) spots.push([x, y]);
+    }
+  }
+  const placed = [];
+  for (let n = rng.range(row.count); n > 0 && spots.length; ) {
+    const [x, y] = spots.splice(rng.int(0, spots.length - 1), 1)[0];
+    if (placed.some(([px, py]) => Math.max(Math.abs(px - x), Math.abs(py - y)) < d.spacing)) continue;
+    setCell(grid, x, y, d.terrain);
+    placed.push([x, y]);
+    n--;
+  }
 }

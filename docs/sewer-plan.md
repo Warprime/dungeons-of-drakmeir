@@ -15,7 +15,7 @@ Agreed with Eric on 2026-12-19. The next dungeon kind after caverns and mines: t
 ## Phases
 
 1. **Floor plan** (test-only `test-sewer`, existing monsters). A sewer builder (`game/floor-sewer.js`, generator type `sewer`): straight brick trunk tunnels in a grid, each a channel with a mix of walkways; junctions where they cross; a pillared, flooded cistern; dry side passages ending in small rooms or dead ends; stone bridges across channels with an occasional plank one; a drain shaft as the way down. Judged in the floor preview (`floor-preview.bat`). Then **dirty water** (once Eric sets its chance and poison).
-2. **Sewer life:** daylight shafts from street grates; sewer gas; sewer names and stories (lore.json kind `sewer`); maybe flowing water that pushes you (the "later" system).
+2. **Sewer life:** daylight shafts from street grates; sewer gas; sewer names and stories (lore.json kind `sewer`) (all three done in v0.19.56); flowing water that pushes you: later (Eric).
 3. **Ratmen**, the sewers' own people: warrior, caster, assassin, white rat; a ratling camp home (Eric's banners); maybe a Ratman boss.
 4. **Alligators** for the channels (Eric's sheets), built on the Crocodile's swimming and hiding; maybe an alligator boss.
 5. **Undead in the sewers:** a few skeletons and zombies (the drowned dead), the first undead monsters; the tombs reuse them later.

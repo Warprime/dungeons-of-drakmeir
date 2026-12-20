@@ -2,9 +2,9 @@
 // goblins sealed off, with treasure inside, a vent in the middle and a hidden drain grate).
 // Settings: dungeon.features.gasVents and dungeon.gasChamber. Deterministic (floor RNG).
 
-import { getCell, setCell, key, chebyshev, floodDistances } from './grid.js?v=0.19.55';
-import { lootTable } from './loot.js?v=0.19.55';
-import { goldLook } from './treasure.js?v=0.19.55';
+import { getCell, setCell, key, chebyshev, floodDistances } from './grid.js?v=0.19.56';
+import { lootTable } from './loot.js?v=0.19.56';
+import { goldLook } from './treasure.js?v=0.19.56';
 
 const SIDES = [[0, -1], [0, 1], [-1, 0], [1, 0]];
 
@@ -92,6 +92,17 @@ export function placeGasVents(data, rng, grid, open, start) {
     const [x, y] = spots.splice(rng.int(0, spots.length - 1), 1)[0];
     setCell(grid, x, y, 'gas-vent');
     vents.push([x, y]);
+  }
+  // Sewer gas: a floor whose water has gone bad (data.foulWater) gets v.foulExtra more, on walkways
+  // beside the foul water.
+  if (data.foulWater && v.foulExtra) {
+    const foulBy = ([x, y]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => data.terrain[getCell(grid, x + dx, y + dy)]?.foul);
+    const wet = spots.filter((s) => getCell(grid, s[0], s[1]) === 'floor' && foulBy(s));
+    for (let i = 0; i < v.foulExtra && wet.length; i++) {
+      const [x, y] = wet.splice(rng.int(0, wet.length - 1), 1)[0];
+      setCell(grid, x, y, 'gas-vent');
+      vents.push([x, y]);
+    }
   }
   return vents;
 }

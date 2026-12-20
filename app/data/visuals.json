@@ -339,6 +339,12 @@
       "fill": "#154a80",
       "memoryFill": "#10202e",
       "fillInset": 0
+    },
+    "grate-light": {
+      "glyph": "#",
+      "color": "#8c8a7c",
+      "memoryColor": "#33322c",
+      "_note": "The grate's shadow on the walkway (Claude's look); the light itself shows the way it does for any light."
     }
   },
   "actors": {

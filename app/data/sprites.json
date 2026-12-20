@@ -3960,7 +3960,8 @@
     "_note": "Terrain drawn with another terrain's pictures. Wet floor (the ring round water) looks like floor (Eric 2026-12-15: no puddle ring); give it its own puddle pictures (terrain/wet-floor_01...) and remove it here. Sewer bridges (stone and plank) use the goblin bridge pictures until they have their own.",
     "wet-floor": "floor",
     "stone-bridge": "bridge",
-    "plank-bridge": "bridge"
+    "plank-bridge": "bridge",
+    "grate-light": "floor"
   },
   "actorVariants": {
     "_note": "A creature with several pictures: each one keeps the picture picked from its id (render/sprites.js variantFor). Pictures come from art/sprites/assign.txt (ooze-cell.2 = ...). Eric 2026-12-15: the Blob's cells use three slimes, the core (blob) the fourth.",

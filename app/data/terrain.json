@@ -449,5 +449,13 @@
     "burnsTo": "water-waist",
     "origin": "made",
     "_note": "Boards laid across a sewer channel by whoever lives down here (Eric 2026-12-19: occasional primitive bridges). Burns away to waist-high water (sewer channels are never deeper than chest-high, so it's never the only way across)."
+  },
+  "grate-light": {
+    "name": "Daylight through a street grate",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "stone",
+    "light": "grate-daylight",
+    "_note": "A sewer walkway under a grate in the street above: daylight falls on it (Eric 2026-12-19: sewer life). Otherwise plain floor; nothing is placed on it."
   }
 }

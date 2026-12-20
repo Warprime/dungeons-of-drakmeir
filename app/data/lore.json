@@ -625,6 +625,111 @@
           }
         }
       }
+    },
+    "sewer": {
+      "_note": "The sewers that run under everything (docs/world.md): Eldameir's drains, built when the city was whole. Claude's draft (2026-12-19, sewer phase 2), for Eric to rewrite.",
+      "names": [
+        "The #sewAdj# #sewNoun#",
+        "The #sewAdj# #sewNoun#",
+        "The #street# #sewNoun#",
+        "@name's #sewNoun#",
+        "The #sewNoun# of @place"
+      ],
+      "history": [
+        "#age#, #builders# laid {dungeon} under #streets#, to carry #carried# down to the river. #sewerFall.cap#. #sewerAfter#",
+        "During {war}, #defenders# held these drains for #duration#. #battleEnd# #rumor#",
+        "{Dungeon} was the pride of Eldameir: #builders# built it so the wizard city would never smell its own waste. #sewerFall.cap#. #rumor#",
+        "Every street in Eldameir drains into {dungeon} somewhere. #sewerFall.cap#. #sewerAfter#"
+      ],
+      "symbols": {
+        "sewAdj": [
+          "Drowned",
+          "Weeping",
+          "Rotten",
+          "Old",
+          "Deep",
+          "Black",
+          "Sunken",
+          "Crooked",
+          "Dripping"
+        ],
+        "sewNoun": [
+          "Sewer",
+          "Drains",
+          "Culvert",
+          "Cisterns",
+          "Outfall",
+          "Undercroft",
+          "Sluices",
+          "Conduit"
+        ],
+        "street": [
+          "Lamplighters'",
+          "Tanners'",
+          "Chandlers'",
+          "Market",
+          "Council",
+          "Scholars'",
+          "Fishgate",
+          "Tower Street",
+          "Bridgewater"
+        ],
+        "builders": [
+          "the city's stonemasons",
+          "dwarven engineers in the Council's pay",
+          "prisoners in the Council's chains",
+          "the wizards' own apprentices",
+          "the guild of drain-wardens"
+        ],
+        "carried": [
+          "the rain and the rubbish of a hundred streets",
+          "the runoff from the wizards' workshops",
+          "the city's filth",
+          "whatever the towers poured away at night"
+        ],
+        "sewerFall": [
+          "the drain-wardens stopped coming up",
+          "something began nesting where the channels meet",
+          "the wizards' runoff turned the water strange",
+          "the grates were welded shut from above, and nobody would say why",
+          "the Council fell and the sluices were left to rot",
+          "the rats grew bolder, then bigger"
+        ],
+        "sewerAfter": [
+          "The grates are still welded shut in the oldest streets.",
+          "The drain-wardens' guildhall stands empty, its keys still on their hooks.",
+          "No one has opened the sluices since.",
+          "On still nights you can hear water moving under the cobbles where no water should run.",
+          "The drain-wardens who got out took other work, and never carried a lantern below the streets again."
+        ],
+        "mouth": [
+          "the outfall",
+          "the old storm drain"
+        ],
+        "spoil": [
+          "the outfall's banks"
+        ],
+        "ruin": [
+          "the drain-wardens' guildhall"
+        ],
+        "deep": [
+          "The old culverts"
+        ],
+        "rumorKind": [
+          "The street grates breathe warm air on the coldest mornings, and it smells of more than rot.",
+          "Children dare each other to drop a stone through the grates. Sometimes something drops it back.",
+          "The outfall runs green some weeks, and the fish downstream float belly up."
+        ],
+        "streets": [
+          "Tanners' Lane",
+          "the Market Square",
+          "the Street of Lamps",
+          "the Scholars' Quarter",
+          "the Council steps",
+          "Fishgate",
+          "the old Bridgewater"
+        ]
+      }
     }
   },
   "world": {

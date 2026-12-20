@@ -120,5 +120,14 @@
     "_note": "Daylight falling in through the dungeon entrance, floor 1 only (Eric). Points down the most open direction.",
     "intensity": 1.4,
     "_colorNote": "Eric 2026-12-16: white with a hint of sunlight yellow."
+  },
+  {
+    "id": "grate-daylight",
+    "name": "Daylight",
+    "glow": 3,
+    "shape": "radial",
+    "color": "#fff6e0",
+    "intensity": 0.9,
+    "_note": "Daylight falling through a street grate into the sewers (terrain grate-light). Glow 3 and intensity 0.9 are Claude's; the colour is the entrance daylight's (Eric). You stand out in it like any light."
   }
 ]

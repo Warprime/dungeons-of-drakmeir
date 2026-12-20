@@ -3,8 +3,7 @@
   "testOnly": true,
   "_testNote": "Test-only (docs/sewer-plan.md, Eric 2026-12-19): reach it with ?dungeon=test-sewer in the harness, or pick it in the floor preview. Existing monsters only until the sewer creatures (ratmen, alligators, undead) are added.",
   "kind": "sewer",
-  "name": "The Test Sewer",
-  "_nameNote": "Fixed name until the sewers get their own name list and stories (lore.json kind 'sewer', phase 2).",
+  "_nameNote": "No fixed name: each seed rolls one from lore.json kinds.sewer (sewer phase 2).",
   "element": "earth-caves",
   "rules": [
     {
@@ -216,6 +215,34 @@
         "water-chest": "water-foul-chest"
       },
       "_note": "Eric 2026-12-19: the water never goes bad on floor 1; from floor 2 each floor has a 10% chance to turn, 5% more each floor down, and once it turns it stays foul to the bottom (rolled once per run from the run seed: floor-sewer.js foulFrom). Foul: every channel and the cistern become the foul water of the same depth ('as'), which poisons anything living standing in it (config.json foulWater)."
+    },
+    "daylight": {
+      "_note": "Sewer life (Eric 2026-12-19): daylight through street grates onto walkways beside the channels, fewer the deeper you go (counts and spacing are Claude's).",
+      "terrain": "grate-light",
+      "byFloor": [
+        {
+          "floor": 1,
+          "count": [
+            2,
+            3
+          ]
+        },
+        {
+          "floor": 3,
+          "count": [
+            1,
+            2
+          ]
+        },
+        {
+          "floor": 5,
+          "count": [
+            0,
+            1
+          ]
+        }
+      ],
+      "spacing": 10
     }
   },
   "water": null,
@@ -328,7 +355,9 @@
         1
       ],
       "minFloor": 2,
-      "minDistanceFromStart": 6
+      "minDistanceFromStart": 6,
+      "foulExtra": 1,
+      "_foulExtraNote": "Sewer gas (Eric 2026-12-19: sewer life): a floor whose water has gone bad gets this many more vents, on walkways beside the foul water (Claude's number)."
     },
     "stairsLight": {
       "_note": "A brazier beside the way down on every floor but the last, so it can be found from afar (Eric 2026-12-17). On a free square next to it that cuts nothing off; in the floor's brazier style.",
