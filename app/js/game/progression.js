@@ -3,7 +3,7 @@
 // Each level: more max HP, a full heal, and one perk picked from a seeded offer of three,
 // so on a daily everyone sees the same choices at the same level.
 
-import { createRng, hashString } from '../core/rng.js?v=0.19.65';
+import { createRng, hashString } from '../core/rng.js?v=0.19.66';
 
 // Total XP needed to reach `level` (level 1 = 0).
 export function xpToReach(prog, level) {
@@ -66,8 +66,10 @@ export function applyPerks(player, prog, gear = {}) {
 export function killXp(prog, m) {
   // A risen body (a Necromancer's, or one that rose by itself): the body already gave its XP.
   // A slime's split-off half (slime-traits.js): the whole one gives the XP.
-  if (m.risenBy || m.raisedBody || m.splitOff) return 0;
-  const base = prog.xp.monsters[m.type] ?? prog.xp.defaultMonster;
+  // A Black Obelisk's summons give none; a creature its beam changed gives what it was before.
+  if (m.risenBy || m.raisedBody || m.splitOff || m.summoned) return 0;
+  const type = m.xpAs ?? m.type;
+  const base = prog.xp.monsters[type] ?? prog.xp.defaultMonster;
   return Math.round(base * (prog.xp.tierMult[m.promo?.tier] ?? 1));
 }
 

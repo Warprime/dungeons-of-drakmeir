@@ -22,7 +22,6 @@
     "goblin-slinger",
     "giant-spider",
     "spiderling",
-    "bear",
     "poison-slime"
   ],
   "wanderingMonstrosities": [
@@ -30,25 +29,16 @@
     "mimic",
     "gloomcrawler"
   ],
-  "_bossPoolsNote": "Which boss waits at the bottom (Eric 2026-12-13, Boss Plan): one per run, picked from the seed by the run's water style. Bosses live in bosses.json. Weight 0 = not built yet.",
+  "_bossPoolsNote": "Eric 2026-12-20: each dungeon has a boss of its own (Caves: Bear; Mines: Basilisk, to come; Sewers: Crocodile, Blob, the ratmen bosses); Ogre, Troll and the goblin bosses in Caves and Mines; Brood Mother Caves and Mines (spiders hate water); Gloomcrawler everywhere. One list for every water style (flooded runs pick from it too). Weights Claude's: 4 common, 1 rare.",
   "bossPools": [
     {
-      "styles": [
-        "dry",
-        "pools",
-        "streams"
-      ],
       "bosses": [
-        {
-          "id": "troll",
-          "weight": 4
-        },
         {
           "id": "ogre",
           "weight": 4
         },
         {
-          "id": "bear",
+          "id": "troll",
           "weight": 4
         },
         {
@@ -63,25 +53,9 @@
           "id": "goblin-necromancer",
           "weight": 1,
           "_note": "Rare."
-        }
-      ]
-    },
-    {
-      "styles": [
-        "flooded"
-      ],
-      "bosses": [
-        {
-          "id": "crocodile",
-          "weight": 4
         },
         {
           "id": "monstrous-gloomcrawler",
-          "weight": 1,
-          "_note": "Rare."
-        },
-        {
-          "id": "blob",
           "weight": 1,
           "_note": "Rare."
         }
@@ -386,7 +360,7 @@
     },
     {
       "id": "goblin",
-      "weight": 4,
+      "weight": 2,
       "minFloor": 1
     },
     {
@@ -396,7 +370,7 @@
     },
     {
       "id": "goblin-slinger",
-      "weight": 2,
+      "weight": 1,
       "minFloor": 2
     },
     {
@@ -410,7 +384,7 @@
     },
     {
       "id": "bat",
-      "weight": 3,
+      "weight": 2,
       "minFloor": 1
     },
     {
@@ -423,11 +397,6 @@
       "id": "giant-spider",
       "weight": 2,
       "minFloor": 1
-    },
-    {
-      "id": "bear",
-      "weight": 1,
-      "minFloor": 2
     },
     {
       "id": "poison-slime",
@@ -450,7 +419,7 @@
       "_note": "Rare: never on floor 1, at most one per floor."
     }
   ],
-  "_activeRosterNote": "Weights are Claude's starting picks. 'pack' spawns a group around one spot.",
+  "_activeRosterNote": "Weights are Claude's starting picks. 'pack' spawns a group around one spot. Eric 2026-12-20: ordinary monsters cross over at lower weights (full at home, about half next door, a quarter or none further). Numbers Claude's, Eric approved the table.",
   "fungusPatches": {
     "perFloor": [
       2,
@@ -877,10 +846,6 @@
       {
         "id": "spider-lair",
         "weight": 2
-      },
-      {
-        "id": "bear-den",
-        "weight": 1
       }
     ]
   },

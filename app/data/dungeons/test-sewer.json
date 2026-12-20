@@ -32,7 +32,7 @@
     "mimic",
     "gloomcrawler"
   ],
-  "_bossPoolsNote": "Ratmen bosses (Eric 2026-12-19) come in one at a time: the Rat Brute first (weight 3, Claude's), then the Rat Lord (Eric's name for the Warlord), the Fell Wizard and the Black Obelisk, all weight 3. The Blob, Brood Mother and Monstrous Gloomcrawler stay at weight 1 until Eric says.",
+  "_bossPoolsNote": "Eric 2026-12-20: each dungeon has a boss of its own (Caves: Bear; Mines: Basilisk, to come; Sewers: Crocodile, Blob, the ratmen bosses); Ogre, Troll and the goblin bosses in Caves and Mines; Brood Mother Caves and Mines (spiders hate water); Gloomcrawler everywhere. One list for every water style (flooded runs pick from it too). Weights Claude's: 4 common, 1 rare.",
   "bossPools": [
     {
       "bosses": [
@@ -53,16 +53,17 @@
           "weight": 3
         },
         {
-          "id": "blob",
-          "weight": 1
+          "id": "crocodile",
+          "weight": 3
         },
         {
-          "id": "brood-mother",
-          "weight": 1
+          "id": "blob",
+          "weight": 2
         },
         {
           "id": "monstrous-gloomcrawler",
-          "weight": 1
+          "weight": 1,
+          "_note": "Rare."
         }
       ]
     }
@@ -366,7 +367,7 @@
       "_note": "Eric: goblins can be down here but rare, never the boss; ratmen are the sewers' beastkin (Eric 2026-12-19: lower on goblins). Weight 1 against the ratmen's 9."
     }
   ],
-  "_activeRosterNote": "Ratmen are the sewers' own beastkin and its main fighters (Eric 2026-12-19): weaker than goblins and in packs (a swarm); goblins rare. Bats and spiders lowered to make room. Weights and pack sizes are Claude's for Eric to judge.",
+  "_activeRosterNote": "Ratmen are the sewers' own beastkin and its main fighters (Eric 2026-12-19): weaker than goblins and in packs (a swarm); goblins rare. Bats and spiders lowered to make room. Weights and pack sizes are Claude's for Eric to judge. Eric 2026-12-20: ordinary monsters cross over at lower weights (full at home, about half next door, a quarter or none further). Numbers Claude's, Eric approved the table.",
   "fungusPatches": {
     "perFloor": [
       2,
