@@ -11,6 +11,7 @@
   },
   "byMonster": {
     "crocodile": "reptile",
+    "basilisk": "reptile",
     "ratman": "ratman",
     "ratman-skulker": "ratman",
     "ratman-spearman": "ratman",
@@ -961,6 +962,7 @@
       "rat-brute": "Rat Brute",
       "black-obelisk": "Black Obelisk",
       "crocodile": "Terror of the Black Water",
+      "basilisk": "the Stone-Eyed",
       "goblin": "Goblin Warlord",
       "goblin-torchbearer": "Goblin Warlord",
       "goblin-slinger": "Goblin Warlord",

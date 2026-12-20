@@ -2,11 +2,11 @@
 // Unequip / Drop actions. Abilities: the perks you've picked, with their ranks (Eric 2026-12-17).
 // Opening it is free; each action is a normal turn-taking command.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.66';
-import { format } from '../util/format.js?v=0.19.66';
-import { SLOTS, slotsFor } from '../game/equipment.js?v=0.19.66';
-import { itemName, isUnknown, needsIdentify, isMagical } from '../game/items.js?v=0.19.66';
-import { rankOf } from '../game/progression.js?v=0.19.66';
+import { EventBus } from '../core/event-bus.js?v=0.19.67';
+import { format } from '../util/format.js?v=0.19.67';
+import { SLOTS, slotsFor } from '../game/equipment.js?v=0.19.67';
+import { itemName, isUnknown, needsIdentify, isMagical } from '../game/items.js?v=0.19.67';
+import { rankOf } from '../game/progression.js?v=0.19.67';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

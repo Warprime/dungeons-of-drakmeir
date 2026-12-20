@@ -3,19 +3,19 @@
 // Split out of game.js (v0.16.0). game.js passes its helpers in; state and vision change every
 // floor, so they are fetched fresh each turn.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.66';
-import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.66';
-import { line } from './projectiles.js?v=0.19.66';
-import { isVisible, removeDead, monsterAt } from './creatures.js?v=0.19.66';
-import { makeMonster } from './floor-monsters.js?v=0.19.66';
-import { knowsTraps } from './traps.js?v=0.19.66';
-import { runMonsterTurn } from './monster-ai.js?v=0.19.66';
-import { rollDamage, applyArmor } from './combat.js?v=0.19.66';
-import { canEnter, depthAt } from './movement.js?v=0.19.66';
-import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.66';
-import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.66';
-import { rollNewBodies, riseBodies } from './undead.js?v=0.19.66';
-import { poisonPlayer } from './poison.js?v=0.19.66';
+import { EventBus } from '../core/event-bus.js?v=0.19.67';
+import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.67';
+import { line } from './projectiles.js?v=0.19.67';
+import { isVisible, removeDead, monsterAt } from './creatures.js?v=0.19.67';
+import { makeMonster } from './floor-monsters.js?v=0.19.67';
+import { knowsTraps } from './traps.js?v=0.19.67';
+import { runMonsterTurn } from './monster-ai.js?v=0.19.67';
+import { rollDamage, applyArmor } from './combat.js?v=0.19.67';
+import { canEnter, depthAt } from './movement.js?v=0.19.67';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.67';
+import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.67';
+import { rollNewBodies, riseBodies } from './undead.js?v=0.19.67';
+import { poisonPlayer } from './poison.js?v=0.19.67';
 
 export function createMonsterTurns(deps) {
   const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer } = deps;
@@ -188,6 +188,11 @@ export function createMonsterTurns(deps) {
         if (event.type === 'frenzy' && isVisible(state, monster)) log(text.log.frenzy, { monster: name });
         if (event.type === 'drum') answerDrum(def);
         if (event.type === 'hatch') hatch(monster, def);
+        if (event.type === 'gazeCharge' && isVisible(state, monster)) { // a green pulse, bigger each turn: the warning
+          show('fx:cast', { id: `gazeCharge${event.level}`, x: monster.x, y: monster.y });
+          if (event.level === 1) log(text.log.gazeCharge, { monster: name });
+        }
+        if (event.type === 'gaze') stoneGaze(monster, def, event.hits);
         if (event.type === 'obeliskSummon') obeliskSummon(monster, def);
         if (event.type === 'obeliskChange') obeliskChange(monster, def, event.target);
         if (event.type === 'grow') grow(monster, def);
@@ -301,6 +306,23 @@ export function createMonsterTurns(deps) {
     const seen = isVisible(state, obelisk);
     if (seen) show('fx:cast', { id: 'obelisk', x: obelisk.x, y: obelisk.y });
     log(seen ? text.log.obeliskSummon : text.log.obeliskSummonHeard, { monster: def.name, summoned: into.name });
+  }
+
+  // The Basilisk's stare (monster-ai.js): you turn to stone for def.gaze.stoneTurns (held: every action
+  // is spent, game.js applyCommand) if it could see you. Out of its sight, the stare is wasted.
+  function stoneGaze(m, def, hits) {
+    const p = state.player;
+    if (isVisible(state, m)) show('fx:cast', { id: 'gaze', x: m.x, y: m.y });
+    sound('zap');
+    if (!hits) {
+      if (isVisible(state, m)) log(text.log.gazeMiss, { monster: def.name });
+      return;
+    }
+    show('fx:cast', { id: 'gaze', x: p.x, y: p.y });
+    p.held = def.gaze.stoneTurns;
+    p.heldBy = 'stone';
+    show('fx:popup', { x: p.x, y: p.y, text: text.popups.stone, kind: 'status', id: 'player' });
+    log(text.log.gazeHit, { monster: def.name });
   }
 
   // The Black Obelisk's beam (monster-ai.js): the target becomes the next creature up its chain

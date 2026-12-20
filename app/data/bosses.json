@@ -270,6 +270,53 @@
       ],
       "shape": {}
     },
+    "basilisk": {
+      "monster": "basilisk",
+      "kind": "brute",
+      "tier": "boss",
+      "leash": "room",
+      "lair": {
+        "width": 11,
+        "height": 9,
+        "braziers": 2,
+        "oilPatches": 0,
+        "prey": {
+          "count": [
+            2,
+            3
+          ],
+          "types": [
+            {
+              "id": "goblin",
+              "weight": 2
+            },
+            {
+              "id": "giant-rat",
+              "weight": 2
+            }
+          ]
+        },
+        "decor": [
+          {
+            "terrain": "statue",
+            "inner": true,
+            "count": [
+              4,
+              5
+            ]
+          }
+        ],
+        "_note": "Statues of people it turned to stone (terrain statue: blocks the way and its gaze); half-eaten bodies (Eric: it eats anything else). Counts Claude's."
+      },
+      "lairText": "Stone figures stand about the chamber, frozen mid-stride, mouths open. Something heavy shifts in the dark between them.",
+      "omens": [
+        "A goblin made of grey stone lies on its side in the passage, its arms up over its face.",
+        "A faint green light flickers far below, then goes out.",
+        "Scratched into a beam: DONT LOOK AT ITS EYES."
+      ],
+      "shape": {},
+      "deathText": "The Basilisk's eyes dim to grey, and it slumps to the floor. Somewhere behind you, stone cracks."
+    },
     "bear": {
       "monster": "bear",
       "kind": "brute",

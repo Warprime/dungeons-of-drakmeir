@@ -302,6 +302,11 @@
       "They say {boss} was bred for one thing, and it isn't thinking.",
       "Hurt {him} and {he} only gets faster, the scavengers say. Finish what you start.",
       "The ratmen keep {boss} chained in the deep drains. The chain is broken now."
+    ],
+    "basilisk": [
+      "When {boss}'s eyes glow green, get something solid between you and {him}. Fast.",
+      "The statues down there aren't carvings. Look at their faces.",
+      "{boss} is slow. Strike when {his} eyes have just gone dark, and hide when they start to burn."
     ]
   },
   "kinds": {

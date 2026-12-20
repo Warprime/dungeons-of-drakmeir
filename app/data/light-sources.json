@@ -138,5 +138,32 @@
     "color": "#8a3cff",
     "intensity": 0.7,
     "_note": "The Black Obelisk's glow (monsters.json black-obelisk carries it), so you can find it in the dark. It goes out when the Obelisk breaks (no droppedBurnTurns). Numbers and colour Claude's."
+  },
+  {
+    "id": "basilisk-charge-1",
+    "name": "Green glare",
+    "glow": 1,
+    "shape": "radial",
+    "color": "#3cd860",
+    "intensity": 0.7,
+    "_note": "The Basilisk charging its gaze, turn 1 of 3: brighter and wider each turn (Eric 2026-12-20: the player's warning). Numbers Claude's."
+  },
+  {
+    "id": "basilisk-charge-2",
+    "name": "Green glare",
+    "glow": 2,
+    "shape": "radial",
+    "color": "#48f070",
+    "intensity": 0.9,
+    "_note": "The Basilisk charging its gaze, turn 2 of 3: brighter and wider each turn (Eric 2026-12-20: the player's warning). Numbers Claude's."
+  },
+  {
+    "id": "basilisk-charge-3",
+    "name": "Green glare",
+    "glow": 3,
+    "shape": "radial",
+    "color": "#70ff90",
+    "intensity": 1.1,
+    "_note": "The Basilisk charging its gaze, turn 3 of 3: brighter and wider each turn (Eric 2026-12-20: the player's warning). Numbers Claude's."
   }
 ]

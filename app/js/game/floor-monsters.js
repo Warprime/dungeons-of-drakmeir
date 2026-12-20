@@ -1,12 +1,12 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { hypot } from '../core/exact-math.js?v=0.19.66';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.66';
-import { disguiseAsChest } from './treasure.js?v=0.19.66';
-import { PLAYER } from './behaviour.js?v=0.19.66';
-import { placeProps } from './floor-props.js?v=0.19.66';
-import { isUndead, makeUndead } from './undead-profile.js?v=0.19.66';
+import { hypot } from '../core/exact-math.js?v=0.19.67';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.67';
+import { disguiseAsChest } from './treasure.js?v=0.19.67';
+import { PLAYER } from './behaviour.js?v=0.19.67';
+import { placeProps } from './floor-props.js?v=0.19.67';
+import { isUndead, makeUndead } from './undead-profile.js?v=0.19.67';
 
 export function makeMonster(def, id, x, y, habitats) {
   return {
@@ -232,10 +232,12 @@ export function buildLair(data, rng, grid, cx, cy) {
   }
   // Clutter on the lair floor (lair.decor: the Necromancer's bone piles, the Brood Mother's cocoons), away
   // from where the boss waits. One that blocks the way is left out if it would cut anything off.
+  // d.inner: only off the lair's edge squares (the Basilisk's statues stand out in the room, as cover).
   for (const d of setup.lair.decor ?? []) {
     const spots = [];
+    const edge = (x, y) => d.inner && (x <= room.x0 + 1 || x >= room.x1 - 1 || y <= room.y0 + 1 || y >= room.y1 - 1);
     for (let y = room.y0; y <= room.y1; y++) {
-      for (let x = room.x0; x <= room.x1; x++) if (getCell(grid, x, y) === 'floor' && Math.max(Math.abs(x - px), Math.abs(y - py)) > 1) spots.push([x, y]);
+      for (let x = room.x0; x <= room.x1; x++) if (getCell(grid, x, y) === 'floor' && !edge(x, y) && Math.max(Math.abs(x - px), Math.abs(y - py)) > 1) spots.push([x, y]);
     }
     placeProps(data, rng, grid, { count: d.count, types: [{ id: d.terrain, weight: 1 }] }, spots, [px, py]);
   }

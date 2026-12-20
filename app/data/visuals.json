@@ -135,6 +135,11 @@
       "fillInset": 0,
       "_note": "Distinct glyph (not ~) so oil never relies on color alone"
     },
+    "statue": {
+      "glyph": "&",
+      "color": "#b8b8b0",
+      "memoryColor": "#3a3a38"
+    },
     "cocoon": {
       "glyph": "§",
       "color": "#d8d0b8",
@@ -445,6 +450,7 @@
       "glyph": "O",
       "color": "#b08a60"
     },
+    "basilisk": { "glyph": "B", "color": "#6ab86a", "_note": "The Basilisk (Claude's glyph)." },
     "black-obelisk": { "glyph": "Ω", "color": "#8a5cd0", "_note": "The Black Obelisk (Claude's glyph)." },
     "rat-brute": { "glyph": "Ʀ", "color": "#c0a080", "_note": "The Rat Brute (Claude's glyph)." },
     "crocodile": {
@@ -827,6 +833,13 @@
       "color": "#c8a878",
       "alpha": 0.9,
       "lineWidth": 0.035
+    },
+    "stone": {
+      "style": "stone",
+      "color": "#a8a8a0",
+      "alpha": 0.55,
+      "lineWidth": 0.04,
+      "_note": "Turned to stone by the Basilisk: a grey wash over you."
     },
     "default": {
       "style": "ring",

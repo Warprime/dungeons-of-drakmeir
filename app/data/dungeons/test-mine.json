@@ -34,6 +34,11 @@
     {
       "bosses": [
         {
+          "id": "basilisk",
+          "weight": 4,
+          "_note": "The mines' own boss (Eric 2026-12-20)."
+        },
+        {
           "id": "ogre",
           "weight": 4
         },

@@ -5,16 +5,16 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.19.66';
-import { findPath } from './pathing.js?v=0.19.66';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.66';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.66';
-import { trapAt } from './traps.js?v=0.19.66';
-import { isUndead } from './undead-profile.js?v=0.19.66';
-import { leaveTrail } from './poison.js?v=0.19.66';
-import { feed, findFood } from './hunting.js?v=0.19.66';
-import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.19.66';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.66';
+import { key, DIRS_8, getCell } from './grid.js?v=0.19.67';
+import { findPath } from './pathing.js?v=0.19.67';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.67';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.67';
+import { trapAt } from './traps.js?v=0.19.67';
+import { isUndead } from './undead-profile.js?v=0.19.67';
+import { leaveTrail } from './poison.js?v=0.19.67';
+import { feed, findFood } from './hunting.js?v=0.19.67';
+import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.19.67';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.67';
 
 const isPassable = canEnter;
 
@@ -390,6 +390,25 @@ function monsterTurn(state, m, vision, def, rng) {
   if (def.hatch && state.lairAnnounced) {
     if (m.hatchCooldown > 0) m.hatchCooldown -= 1;
     else { m.hatchCooldown = def.hatch.every - 1; events.push({ type: 'hatch', monster: m }); }
+  }
+
+  // Stone Gaze (the Basilisk): once it knows you're there it charges, its green glow brighter and wider
+  // each turn (def.gaze.lights: the warning), then stares. If it can see you then, you turn to stone
+  // (monster-turns.js stoneGaze). The stare takes its turn. It waits while you're already held.
+  if (def.gaze && (m.aware || (m.boss && state.lairAnnounced)) && !(player.held > 0)) {
+    const g = def.gaze;
+    m.gazeCharge = (m.gazeCharge ?? 0) + 1;
+    if (m.gazeCharge >= g.charge) {
+      m.gazeCharge = 0;
+      m.carries = def.carries ?? null;
+      const hits = vision.canSee(m.x, m.y, player.x, player.y, g.range);
+      m.aware = true;
+      if (hits) m.lastKnown = [player.x, player.y];
+      events.push({ type: 'gaze', monster: m, hits });
+      return events;
+    }
+    m.carries = g.lights[m.gazeCharge - 1] ?? g.lights[g.lights.length - 1];
+    events.push({ type: 'gazeCharge', monster: m, level: m.gazeCharge });
   }
 
   // The Blob grows (blob.js): from the moment you enter its lair, a cell every few turns (the first at once).

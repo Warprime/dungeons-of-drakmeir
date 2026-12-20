@@ -841,6 +841,57 @@
     "_note": "Flooded-run boss (Eric 2026-12-13). Swims through deep water you can't enter; slow on land (moves every other turn). Numbers are Claude's starting point. As a boss: ~40 HP, 6-10, armor 2."
   },
   {
+    "id": "basilisk",
+    "name": "Basilisk",
+    "family": "animals",
+    "hp": 22,
+    "damage": [
+      3,
+      6
+    ],
+    "armor": 3,
+    "material": "flesh",
+    "knockback": "immune",
+    "faction": "beasts",
+    "sizeClass": "large",
+    "behavior": "melee",
+    "light": "neutral",
+    "habitats": [
+      "land"
+    ],
+    "movement": [
+      "walk",
+      "wade"
+    ],
+    "wadeMoveEvery": 2,
+    "tier": "tough",
+    "diet": "any",
+    "eatsCorpses": "wounded",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 3
+    },
+    "senses": {
+      "sight": 6
+    },
+    "moveEvery": 2,
+    "venom": {
+      "perTurn": 1,
+      "turns": 3
+    },
+    "gaze": {
+      "charge": 4,
+      "range": 6,
+      "stoneTurns": 2,
+      "lights": [
+        "basilisk-charge-1",
+        "basilisk-charge-2",
+        "basilisk-charge-3"
+      ]
+    },
+    "_note": "Mines boss (Eric 2026-12-20: the mines' own boss; alone, it eats anything else). A heavy lizard, slow (moves every other turn), venomous bite. Stone Gaze: once it knows you're there it charges for 3 turns, glowing green brighter and wider each turn (Eric: the player's warning), and on the 4th it stares: if it can see you within 6 squares you are stone for 2 turns (held, can't act). Out of its sight the stare is wasted. Hide behind the statues in its lair. Numbers Claude's: 22 HP, armor 3, bite 3-6 (as boss about 48 HP, 5-10 on floor 3). Tested: stone 2 turns with a 5-8 bite won 37/40/17% (typical, short/standard/long; the sim never hides); stone 1 turn 80/73/53; stone 2 turns with 3-6 80/77/63, weak 47/40/27."
+  },
+  {
     "id": "wolf",
     "name": "Wolf",
     "family": "animals",

@@ -400,6 +400,14 @@
     "blocksGas": true,
     "_note": "Rock left standing to hold up a mine's main shaft (generator 'mine': pillarEvery)."
   },
+  "statue": {
+    "name": "Stone figure",
+    "blocksMove": true,
+    "blocksSight": true,
+    "material": "stone",
+    "blocksGas": true,
+    "_note": "Someone the Basilisk turned to stone (its lair decor). Blocks the way and its gaze: hide behind one when its eyes glow."
+  },
   "waterfall": {
     "name": "Waterfall",
     "blocksMove": true,
