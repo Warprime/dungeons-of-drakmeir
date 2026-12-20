@@ -5,16 +5,16 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.19.68';
-import { findPath } from './pathing.js?v=0.19.68';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.68';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.68';
-import { trapAt } from './traps.js?v=0.19.68';
-import { isUndead } from './undead-profile.js?v=0.19.68';
-import { leaveTrail } from './poison.js?v=0.19.68';
-import { feed, findFood } from './hunting.js?v=0.19.68';
-import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.19.68';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.68';
+import { key, DIRS_8, getCell } from './grid.js?v=0.19.69';
+import { findPath } from './pathing.js?v=0.19.69';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.69';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.69';
+import { trapAt } from './traps.js?v=0.19.69';
+import { isUndead } from './undead-profile.js?v=0.19.69';
+import { leaveTrail } from './poison.js?v=0.19.69';
+import { feed, findFood } from './hunting.js?v=0.19.69';
+import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.19.69';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.69';
 
 const isPassable = canEnter;
 
@@ -261,6 +261,14 @@ function engage(state, m, def, vision, rng, target, playerDist, sees, events) {
   // Spellcasters and Necromancers (promotion traits): bolts, big spells, raising the dead.
   const cast = chooseCast(state, m, def, vision, playerDist, () => stepAwayFrom(state, m, player.x, player.y));
   if (cast) { if (cast.type !== 'moved') events.push({ ...cast, monster: m }); return events; }
+  // Trappers (the Kobold Trapper): while it has traps left to set it hangs back, def.trapper.keepAway
+  // squares off, so you follow it over the traps it sets (the trapper block in monsterTurn). Standing on
+  // its own trap, it moves off to set the next. Cornered, or out of traps, it fights.
+  const tp = def.trapper;
+  if (tp && (m.trapsLaid ?? 0) < tp.max && playerDist > 1 && playerDist <= tp.keepAway) {
+    if (playerDist === tp.keepAway && !trapAt(state, m.x, m.y)) return events; // waits for you
+    if (stepAwayFrom(state, m, player.x, player.y)) return events;
+  }
   // Bats: flee bright light, and flutter about.
   if (def.fleesBrightLight && brightnessAt(state, m.x, m.y) >= def.fleeBrightness) { stepAwayFromLight(state, m, rng); return events; }
   if (def.erraticChance && rng.chance(def.erraticChance)) { randomStep(state, m, rng); return events; }
@@ -390,6 +398,19 @@ function monsterTurn(state, m, vision, def, rng) {
   if (def.hatch && state.lairAnnounced) {
     if (m.hatchCooldown > 0) m.hatchCooldown -= 1;
     else { m.hatchCooldown = def.hatch.every - 1; events.push({ type: 'hatch', monster: m }); }
+  }
+
+  // Trapper (the Kobold Trapper): once it knows you're there, every few turns it sets a trap on the
+  // square it stands on (a free action: it then moves on as usual), if you're not right next to it,
+  // the square is bare floor and has no trap yet; at most def.trapper.max. monster-turns.js layTrap.
+  if (def.trapper && m.aware && !m.broken) {
+    const t = def.trapper;
+    if (m.trapCooldown > 0) m.trapCooldown -= 1;
+    else if ((m.trapsLaid ?? 0) < t.max && dist >= t.minDistance && getCell(state.grid, m.x, m.y) === 'floor' && !trapAt(state, m.x, m.y)) {
+      m.trapCooldown = t.every - 1;
+      m.trapsLaid = (m.trapsLaid ?? 0) + 1;
+      events.push({ type: 'layTrap', monster: m, trap: rng.weighted(t.types).id, at: [m.x, m.y] }); // where it stands now, before it moves on
+    }
   }
 
   // Stone Gaze (the Basilisk): once it knows you're there it charges, its green glow brighter and wider

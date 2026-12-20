@@ -224,6 +224,7 @@
     "homeRally": "The {monster} reaches its {home} and raises the alarm!",
     "homeRegroup": "The {monster} regroups.",
     "frenzy": "The {monster} flies into a frenzy, foaming at the mouth!",
+    "layTrap": "The {monster} crouches and sets something on the ground.",
     "gazeCharge": "The {monster}'s eyes begin to glow green.",
     "gazeHit": "The {monster} fixes you with its blazing eyes. Your skin turns to stone!",
     "gazeMiss": "The {monster}'s eyes flare green, but it can't see you.",

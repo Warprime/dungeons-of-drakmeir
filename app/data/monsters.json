@@ -1196,6 +1196,316 @@
     "_note": "A rare white-furred seer: mends hurt ratmen and chants them on (the Shaman ability, same numbers). Only in ratling camps. Sewer phase 3 (Eric 2026-12-19): ratmen are the sewers' own beastkin, weaker than goblins and more numerous (a swarm). Numbers are Claude's for Eric to judge. They don't eat rats (their pets)."
   },
   {
+    "id": "kobold",
+    "name": "Kobold",
+    "family": "beastkin",
+    "faction": "beastkin",
+    "sizeClass": "small",
+    "hp": 6,
+    "damage": [
+      1,
+      3
+    ],
+    "armor": 0,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "flesh",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "diet": [
+      "giant-rat",
+      "bat",
+      "giant-spider"
+    ],
+    "eatsCorpses": "wounded",
+    "morale": {
+      "breakAt": 0.5,
+      "breakChance": 0.5,
+      "_note": "As goblins (Eric 2026-12-13)."
+    },
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "_note": "Kobolds (Eric 2026-12-20: the mines' own people; table approved as 'a good start'). Numbers Claude's. Between ratmen (5 HP) and goblins (8 HP); traps and fire. The rank and file, with a spear: packs of 3-4."
+  },
+  {
+    "id": "kobold-slinger",
+    "name": "Kobold Slinger",
+    "family": "beastkin",
+    "faction": "beastkin",
+    "sizeClass": "small",
+    "hp": 5,
+    "damage": [
+      1,
+      2
+    ],
+    "armor": 0,
+    "light": "neutral",
+    "behavior": "ranged",
+    "material": "flesh",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "diet": [
+      "giant-rat",
+      "bat",
+      "giant-spider"
+    ],
+    "eatsCorpses": "wounded",
+    "morale": {
+      "breakAt": 0.5,
+      "breakChance": 0.5,
+      "_note": "As goblins (Eric 2026-12-13)."
+    },
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "range": 5,
+    "_note": "Kobolds (Eric 2026-12-20: the mines' own people; table approved as 'a good start'). Numbers Claude's. Between ratmen (5 HP) and goblins (8 HP); traps and fire. Slings stones from 5 squares (as the Goblin Slinger). Packs of 2-3 from floor 2."
+  },
+  {
+    "id": "kobold-shieldbearer",
+    "name": "Kobold Shieldbearer",
+    "family": "beastkin",
+    "faction": "beastkin",
+    "sizeClass": "small",
+    "hp": 7,
+    "damage": [
+      1,
+      3
+    ],
+    "armor": 1,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "flesh",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "diet": [
+      "giant-rat",
+      "bat",
+      "giant-spider"
+    ],
+    "eatsCorpses": "wounded",
+    "morale": {
+      "breakAt": 0.5,
+      "breakChance": 0.5,
+      "_note": "As goblins (Eric 2026-12-13)."
+    },
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "_note": "Kobolds (Eric 2026-12-20: the mines' own people; table approved as 'a good start'). Numbers Claude's. Between ratmen (5 HP) and goblins (8 HP); traps and fire. Spear and shield. From floor 2."
+  },
+  {
+    "id": "kobold-trapper",
+    "name": "Kobold Trapper",
+    "family": "beastkin",
+    "faction": "beastkin",
+    "sizeClass": "small",
+    "hp": 5,
+    "damage": [
+      1,
+      3
+    ],
+    "armor": 0,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "flesh",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "diet": [
+      "giant-rat",
+      "bat",
+      "giant-spider"
+    ],
+    "eatsCorpses": "wounded",
+    "morale": {
+      "breakAt": 0.5,
+      "breakChance": 0.5,
+      "_note": "As goblins (Eric 2026-12-13)."
+    },
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "trapper": {
+      "every": 3,
+      "max": 3,
+      "minDistance": 2,
+      "keepAway": 3,
+      "types": [
+        {
+          "id": "snare",
+          "weight": 1
+        },
+        {
+          "id": "spiked-pit",
+          "weight": 1
+        }
+      ],
+      "_note": "Once it knows you're there, every 3 turns (at most 3 a trapper) it sets a hidden trap on the square it stands on, if you're 2+ squares away (monster-ai.js, monster-turns.js layTrap). Seen setting it, you know where it is. Kobolds know traps and step round them. keepAway: while it has traps left it hangs back 3 squares off (backing away when you come closer), so you follow it over them; then it fights."
+    },
+    "_note": "Kobolds (Eric 2026-12-20: the mines' own people; table approved as 'a good start'). Numbers Claude's. Between ratmen (5 HP) and goblins (8 HP); traps and fire. Sets traps where it has stood (new). From floor 2."
+  },
+  {
+    "id": "kobold-firecaller",
+    "name": "Kobold Firecaller",
+    "family": "beastkin",
+    "faction": "beastkin",
+    "sizeClass": "small",
+    "hp": 5,
+    "damage": [
+      1,
+      2
+    ],
+    "armor": 0,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "flesh",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "diet": [
+      "giant-rat",
+      "bat",
+      "giant-spider"
+    ],
+    "eatsCorpses": "wounded",
+    "morale": {
+      "breakAt": 0.5,
+      "breakChance": 0.5,
+      "_note": "As goblins (Eric 2026-12-13)."
+    },
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "caster": {
+      "keepAway": [
+        3,
+        5
+      ],
+      "bolt": {
+        "name": "Fire Bolt",
+        "element": "fire",
+        "damage": [
+          1,
+          3
+        ],
+        "range": 5,
+        "applies": true,
+        "_note": "applies: the fire lands on your square too, so it sets oil and anything else that burns under you alight."
+      }
+    },
+    "_note": "Kobolds (Eric 2026-12-20: the mines' own people; table approved as 'a good start'). Numbers Claude's. Between ratmen (5 HP) and goblins (8 HP); traps and fire. Throws fire from 5 squares and keeps its distance; its fire lights oil slicks under you. From floor 3."
+  },
+  {
+    "id": "kobold-shaman",
+    "name": "Kobold Shaman",
+    "family": "beastkin",
+    "faction": "beastkin",
+    "sizeClass": "small",
+    "hp": 5,
+    "damage": [
+      1,
+      2
+    ],
+    "armor": 0,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "flesh",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "diet": [
+      "giant-rat",
+      "bat",
+      "giant-spider"
+    ],
+    "eatsCorpses": "wounded",
+    "morale": {
+      "breakAt": 0.5,
+      "breakChance": 0.5,
+      "_note": "As goblins (Eric 2026-12-13)."
+    },
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "shaman": {
+      "mend": 2,
+      "mendEvery": 2,
+      "range": 5,
+      "chantEvery": 6,
+      "chantTurns": 3,
+      "chantBonus": 1,
+      "chantRadius": 4
+    },
+    "_note": "Kobolds (Eric 2026-12-20: the mines' own people; table approved as 'a good start'). Numbers Claude's. Between ratmen (5 HP) and goblins (8 HP); traps and fire. Skull-masked: mends hurt kobolds and chants them on (the Shaman ability, the White Rat Seer's numbers). Only in kobold camps."
+  },
+  {
+    "id": "kobold-guard",
+    "name": "Kobold Guard",
+    "family": "beastkin",
+    "faction": "beastkin",
+    "sizeClass": "small",
+    "hp": 10,
+    "damage": [
+      2,
+      4
+    ],
+    "armor": 2,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "flesh",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "diet": [
+      "giant-rat",
+      "bat",
+      "giant-spider"
+    ],
+    "eatsCorpses": "wounded",
+    "morale": {
+      "breakAt": 0.5,
+      "breakChance": 0.5,
+      "_note": "As goblins (Eric 2026-12-13)."
+    },
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "_note": "Kobolds (Eric 2026-12-20: the mines' own people; table approved as 'a good start'). Numbers Claude's. Between ratmen (5 HP) and goblins (8 HP); traps and fire. Armoured, with a shield. Guards the camp: only in kobold camps."
+  },
+  {
     "id": "blob",
     "neverRises": true,
     "name": "Blob",

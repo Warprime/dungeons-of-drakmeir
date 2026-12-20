@@ -375,6 +375,13 @@
       "glyph": "g",
       "color": "#a0d070"
     },
+    "kobold": { "glyph": "k", "color": "#c0703c", "_note": "Kobolds: k (Claude's), told apart by colour." },
+    "kobold-slinger": { "glyph": "k", "color": "#c8a070" },
+    "kobold-shieldbearer": { "glyph": "k", "color": "#a08870" },
+    "kobold-trapper": { "glyph": "k", "color": "#8a9a60" },
+    "kobold-firecaller": { "glyph": "k", "color": "#ff7040" },
+    "kobold-shaman": { "glyph": "k", "color": "#e0d8c0" },
+    "kobold-guard": { "glyph": "K", "color": "#9a9aa8" },
     "ratman": { "glyph": "ʀ", "color": "#a08468", "_note": "Ratmen: a small capital R (Claude's), told apart by colour; rats are r, the Rat King R." },
     "ratman-skulker": { "glyph": "ʀ", "color": "#5a5a68" },
     "ratman-spearman": { "glyph": "ʀ", "color": "#b8a070" },

@@ -132,6 +132,35 @@
         "_note": "Camp clutter: the goblin camp's items (Eric's) until the ratmen have their own."
       }
     },
+    "kobold-camp": {
+      "name": "kobold camp",
+      "_note": "Kobolds (Eric 2026-12-20): the mines' own people round a fire, with armoured guards and sometimes a skull-masked shaman. Stands in for 3 random groups. Counts Claude's (Eric approved the table).",
+      "minFloor": 1,
+      "radius": 3,
+      "minOpen": 18,
+      "regroupTurns": 5,
+      "replacesGroups": 3,
+      "centre": "campfire",
+      "members": [
+        { "id": "kobold", "count": [3, 5] },
+        { "id": "kobold-slinger", "count": [0, 2], "minFloor": 2 },
+        { "id": "kobold-trapper", "count": [0, 1], "minFloor": 2 },
+        { "id": "kobold-guard", "count": [1, 2] },
+        { "id": "kobold-shaman", "count": [1, 1], "minFloor": 2, "chance": 0.35, "_note": "rare" }
+      ],
+      "chest": { "chance": 0.6 },
+      "banner": true,
+      "props": {
+        "count": [2, 4],
+        "types": [
+          { "id": "crate", "weight": 3 },
+          { "id": "barrel", "weight": 2 },
+          { "id": "junk-pile", "weight": 2 },
+          { "id": "plunder-pile", "weight": 1 }
+        ],
+        "_note": "Camp clutter (Claude's pick); the goblin banner until the kobolds have their own."
+      }
+    },
     "rat-nest": {
       "name": "rat nest",
       "minFloor": 1,

@@ -3,19 +3,19 @@
 // Split out of game.js (v0.16.0). game.js passes its helpers in; state and vision change every
 // floor, so they are fetched fresh each turn.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.68';
-import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.68';
-import { line } from './projectiles.js?v=0.19.68';
-import { isVisible, removeDead, monsterAt } from './creatures.js?v=0.19.68';
-import { makeMonster } from './floor-monsters.js?v=0.19.68';
-import { knowsTraps } from './traps.js?v=0.19.68';
-import { runMonsterTurn } from './monster-ai.js?v=0.19.68';
-import { rollDamage, applyArmor } from './combat.js?v=0.19.68';
-import { canEnter, depthAt } from './movement.js?v=0.19.68';
-import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.68';
-import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.68';
-import { rollNewBodies, riseBodies } from './undead.js?v=0.19.68';
-import { poisonPlayer } from './poison.js?v=0.19.68';
+import { EventBus } from '../core/event-bus.js?v=0.19.69';
+import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.69';
+import { line } from './projectiles.js?v=0.19.69';
+import { isVisible, removeDead, monsterAt } from './creatures.js?v=0.19.69';
+import { makeMonster } from './floor-monsters.js?v=0.19.69';
+import { knowsTraps } from './traps.js?v=0.19.69';
+import { runMonsterTurn } from './monster-ai.js?v=0.19.69';
+import { rollDamage, applyArmor } from './combat.js?v=0.19.69';
+import { canEnter, depthAt } from './movement.js?v=0.19.69';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.69';
+import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.69';
+import { rollNewBodies, riseBodies } from './undead.js?v=0.19.69';
+import { poisonPlayer } from './poison.js?v=0.19.69';
 
 export function createMonsterTurns(deps) {
   const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer } = deps;
@@ -193,6 +193,7 @@ export function createMonsterTurns(deps) {
           if (event.level === 1) log(text.log.gazeCharge, { monster: name });
         }
         if (event.type === 'gaze') stoneGaze(monster, def, event.hits);
+        if (event.type === 'layTrap') layTrap(monster, def, event.trap, event.at);
         if (event.type === 'obeliskSummon') obeliskSummon(monster, def);
         if (event.type === 'obeliskChange') obeliskChange(monster, def, event.target);
         if (event.type === 'grow') grow(monster, def);
@@ -306,6 +307,14 @@ export function createMonsterTurns(deps) {
     const seen = isVisible(state, obelisk);
     if (seen) show('fx:cast', { id: 'obelisk', x: obelisk.x, y: obelisk.y });
     log(seen ? text.log.obeliskSummon : text.log.obeliskSummonHeard, { monster: def.name, summoned: into.name });
+  }
+
+  // A Kobold Trapper sets a trap where it stands (monster-ai.js). Hidden, unless you saw it done.
+  function layTrap(m, def, id, [x, y]) {
+    const seen = state.visible?.has(key(x, y)) ?? false;
+    if (state.traps?.some((t) => t.x === x && t.y === y)) return;
+    (state.traps ??= []).push({ id, x, y, known: seen, disarm: 0, laidBy: m.id });
+    if (seen) log(text.log.layTrap, { monster: def.name });
   }
 
   // The Basilisk's stare (monster-ai.js): you turn to stone for def.gaze.stoneTurns (held: every action

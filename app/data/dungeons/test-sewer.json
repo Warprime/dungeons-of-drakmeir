@@ -25,7 +25,8 @@
     "ratman-spearman",
     "ratman-skulker",
     "plague-ratman",
-    "white-rat-seer"
+    "white-rat-seer",
+    "kobold"
   ],
   "wanderingMonstrosities": [
     "glass-ooze",
@@ -365,6 +366,16 @@
       "weight": 1,
       "minFloor": 1,
       "_note": "Eric: goblins can be down here but rare, never the boss; ratmen are the sewers' beastkin (Eric 2026-12-19: lower on goblins). Weight 1 against the ratmen's 9."
+    },
+    {
+      "id": "kobold",
+      "weight": 1,
+      "minFloor": 1,
+      "pack": [
+        2,
+        3
+      ],
+      "_note": "Eric 2026-12-20: kobolds in the mines and the sewers (weight Claude's)."
     }
   ],
   "_activeRosterNote": "Ratmen are the sewers' own beastkin and its main fighters (Eric 2026-12-19): weaker than goblins and in packs (a swarm); goblins rare. Bats and spiders lowered to make room. Weights and pack sizes are Claude's for Eric to judge. Eric 2026-12-20: ordinary monsters cross over at lower weights (full at home, about half next door, a quarter or none further). Numbers Claude's, Eric approved the table.",

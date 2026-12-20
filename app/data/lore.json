@@ -183,6 +183,16 @@
     ],
     "plague-ratman": [
       "There's a sickness in the camp at {camp}, and the sick all swear something bit them in the dark."
+    ],
+    "kobold": [
+      "The miners say the old shafts have new tenants: little scaly folk who yip in the dark and steal lamp oil.",
+      "@name came back from the deep workings with a spear-hole in each boot. Says the spears came up out of the floor."
+    ],
+    "kobold-trapper": [
+      "Watch where you step in the mines. Kobolds rig every passage they've walked through."
+    ],
+    "kobold-firecaller": [
+      "A whole crew went up in flames in the lower galleries. Their oil lamps, someone said. Someone else said a kobold laughed."
     ]
   },
   "bossStyle": {

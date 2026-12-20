@@ -12,6 +12,13 @@
   "byMonster": {
     "crocodile": "reptile",
     "basilisk": "reptile",
+    "kobold": "kobold",
+    "kobold-slinger": "kobold",
+    "kobold-shieldbearer": "kobold",
+    "kobold-trapper": "kobold",
+    "kobold-firecaller": "kobold",
+    "kobold-shaman": "kobold",
+    "kobold-guard": "kobold",
     "ratman": "ratman",
     "ratman-skulker": "ratman",
     "ratman-spearman": "ratman",
@@ -815,6 +822,17 @@
         "Maw",
         "Gullet"
       ]
+    },
+    "kobold": {
+      "_note": "Kobold champions (Claude's draft, 2026-12-20): a yipping name and a byname from fire and stone, 'Yip Ashsnout' or 'Krik the Trapmaker'.",
+      "formats": [
+        { "format": "{given} {first}{second}", "weight": 3 },
+        { "format": "{given} the {epithet}", "weight": 1 }
+      ],
+      "given": ["Yip", "Krik", "Tikka", "Snag", "Zizz", "Ruk", "Mekk", "Pib", "Skeel", "Drik", "Vyx", "Kazz", "Grib", "Tak"],
+      "first": ["Ash", "Coal", "Slag", "Rust", "Flint", "Soot", "Ember", "Iron", "Cinder", "Grit"],
+      "second": ["snout", "tail", "claw", "scale", "fang", "eye", "horn"],
+      "epithet": ["Trapmaker", "Twice-Burned", "Coal-Eater", "Pit-Digger", "Lamp-Thief", "Little Drake", "Spark-Tongue"]
     },
     "ratman": {
       "_note": "Ratmen champions and bosses (Claude's draft, 2026-12-19): a chittering name and a ratty byname, 'Skrit Gnawtail' or 'Vesk the Mangy'.",

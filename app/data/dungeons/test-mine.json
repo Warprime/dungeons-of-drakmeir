@@ -1,7 +1,7 @@
 {
   "id": "test-mine",
   "testOnly": true,
-  "_testNote": "Test-only (Eric 2026-12-13): reach it with ?dungeon=test-mine in the harness. Same monsters as the Black Warren until a real mine is designed.",
+  "_testNote": "Test-only (Eric 2026-12-13): reach it with ?dungeon=test-mine (or the Test Arena). Kobolds are its own people (2026-12-20); goblins fewer; its boss the Basilisk.",
   "kind": "mine",
   "_nameNote": "No fixed name: each seed rolls a name from its kind's list in lore.json (Eric 2026-12-13). Add \"name\" to fix one.",
   "element": "earth-caves",
@@ -22,7 +22,12 @@
     "goblin-slinger",
     "giant-spider",
     "spiderling",
-    "poison-slime"
+    "poison-slime",
+    "kobold",
+    "kobold-slinger",
+    "kobold-shieldbearer",
+    "kobold-trapper",
+    "kobold-firecaller"
   ],
   "wanderingMonstrosities": [
     "glass-ooze",
@@ -362,6 +367,44 @@
         3,
         6
       ]
+    },
+    {
+      "id": "kobold",
+      "weight": 5,
+      "minFloor": 1,
+      "pack": [
+        2,
+        4
+      ],
+      "_note": "Kobolds, the mines' own people (Eric 2026-12-20). Weights Claude's, Eric approved."
+    },
+    {
+      "id": "kobold-slinger",
+      "weight": 2,
+      "minFloor": 2,
+      "pack": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "kobold-shieldbearer",
+      "weight": 1,
+      "minFloor": 2,
+      "pack": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "kobold-trapper",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "kobold-firecaller",
+      "weight": 1,
+      "minFloor": 3
     },
     {
       "id": "goblin",
@@ -837,8 +880,12 @@
     "spacing": 10,
     "types": [
       {
-        "id": "goblin-camp",
+        "id": "kobold-camp",
         "weight": 3
+      },
+      {
+        "id": "goblin-camp",
+        "weight": 2
       },
       {
         "id": "rat-nest",
