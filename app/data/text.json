@@ -224,6 +224,8 @@
     "homeRally": "The {monster} reaches its {home} and raises the alarm!",
     "homeRegroup": "The {monster} regroups.",
     "frenzy": "The {monster} flies into a frenzy, foaming at the mouth!",
+    "struggleBearTrap": "You heave at the iron jaws, but the bear trap holds your leg fast.",
+    "stuckBearTrap": "You pry the jaws apart and pull your leg free.",
     "layTrap": "The {monster} crouches and sets something on the ground.",
     "gazeCharge": "The {monster}'s eyes begin to glow green.",
     "gazeHit": "The {monster} fixes you with its blazing eyes. Your skin turns to stone!",

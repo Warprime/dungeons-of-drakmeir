@@ -140,6 +140,24 @@
       "effect": {}
     },
     {
+      "id": "bear-trap",
+      "name": "Bear trap",
+      "origin": "set",
+      "_originNote": "Only set by monsters (the Kobold Trapper, Eric 2026-12-20: bear traps make the most sense), never among a floor's random traps (no dungeon lists origin 'set'). Numbers Claude's.",
+      "description": "Iron jaws hidden on the floor. They snap shut on whoever steps in, and hold on.",
+      "weight": 0,
+      "disarmable": true,
+      "consumed": true,
+      "effect": {
+        "damage": [
+          2,
+          4
+        ],
+        "hold": 3,
+        "heldAs": "bear-trap"
+      }
+    },
+    {
       "id": "chest-needle",
       "name": "Needle trap",
       "description": "A needle hidden in the lock.",

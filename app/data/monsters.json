@@ -1353,17 +1353,13 @@
       "keepAway": 3,
       "types": [
         {
-          "id": "snare",
-          "weight": 1
-        },
-        {
-          "id": "spiked-pit",
+          "id": "bear-trap",
           "weight": 1
         }
       ],
-      "_note": "Once it knows you're there, every 3 turns (at most 3 a trapper) it sets a hidden trap on the square it stands on, if you're 2+ squares away (monster-ai.js, monster-turns.js layTrap). Seen setting it, you know where it is. Kobolds know traps and step round them. keepAway: while it has traps left it hangs back 3 squares off (backing away when you come closer), so you follow it over them; then it fights."
+      "_note": "Once it knows you're there, every 3 turns (at most 3 a trapper) it sets a hidden bear trap (traps.json bear-trap; Eric 2026-12-20: bear traps make the most sense) on the square it stands on, if you're 2+ squares away (monster-ai.js, monster-turns.js layTrap). Seen setting it, you know where it is. Kobolds know traps and step round them. keepAway: while it has traps left it hangs back 3 squares off (backing away when you come closer), so you follow it over them; then it fights."
     },
-    "_note": "Kobolds (Eric 2026-12-20: the mines' own people; table approved as 'a good start'). Numbers Claude's. Between ratmen (5 HP) and goblins (8 HP); traps and fire. Sets traps where it has stood (new). From floor 2."
+    "_note": "Kobolds (Eric 2026-12-20: the mines' own people; table approved as 'a good start'). Numbers Claude's. Between ratmen (5 HP) and goblins (8 HP); traps and fire. Sets bear traps where it has stood (new). From floor 2."
   },
   {
     "id": "kobold-firecaller",

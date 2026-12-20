@@ -773,6 +773,10 @@
       "glyph": "¤",
       "color": "#e0c080"
     },
+    "bear-trap": {
+      "glyph": "¤",
+      "color": "#b8b8c0"
+    },
     "spiked-pit": {
       "glyph": "¤",
       "color": "#e0a070"
