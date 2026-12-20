@@ -5,10 +5,10 @@
 //   'cloud:pending', 'cloud:saved', 'cloud:failed' (core/cloud-save.js).
 // Emits: 'ui:mainMenu', 'overlay:opened/closed', 'modal:changed'.
 
-import { format } from '../util/format.js?v=0.19.54';
-import { copyText } from '../util/copy.js?v=0.19.54';
-import { EventBus } from '../core/event-bus.js?v=0.19.54';
-import { getSettings, setSetting } from '../core/settings.js?v=0.19.54';
+import { format } from '../util/format.js?v=0.19.55';
+import { copyText } from '../util/copy.js?v=0.19.55';
+import { EventBus } from '../core/event-bus.js?v=0.19.55';
+import { getSettings, setSetting } from '../core/settings.js?v=0.19.55';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

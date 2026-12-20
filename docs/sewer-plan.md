@@ -25,5 +25,5 @@ Agreed with Eric on 2026-12-19. The next dungeon kind after caverns and mines: t
 
 - Do Kobolds replace the Dauzger (docs/creatures.md: fell-dwarves, "the mines' own people"), or do the Dauzger come later, deeper?
 - The Crocodile's lair is a deep pool: allowed in the sewers as the one exception, or does its lair change?
-- ~~Dirty water: how often and how strong the poison.~~ Done in v0.19.54 (Eric): per floor, 1 in 3; poisons like a slime trail (1 a turn for 3 turns, kept going while you stay in; an Antidote protects); you and living monsters, not slimes. Rats spared (Claude's pick).
+- ~~Dirty water: how often and how strong the poison.~~ Done in v0.19.54 (Eric): per floor (v0.19.55: never on floor 1, 10% on floor 2 and 5% more each floor down, and once it turns it stays foul to the bottom); poisons like a slime trail (1 a turn for 3 turns, kept going while you stay in; an Antidote protects); you and living monsters, not slimes. Rats spared (Claude's pick).
 - Numbers for each new creature, and roster and boss weights: Claude proposes, Eric approves.

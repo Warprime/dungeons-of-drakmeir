@@ -1,23 +1,23 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.19.54';
-import RotRNG from '../../vendor/rot/rng.js?v=0.19.54';
-import { createGrid, setCell, getCell, floodDistances, key, chebyshev, DIRS_8 } from './grid.js?v=0.19.54';
-import { placeFeatures, placeStairsLight, placeArrival, rockBehind, openWayToExit } from './floor-features.js?v=0.19.54';
-import { placeLoot } from './loot.js?v=0.19.54';
-import { placeMonsters, buildLair } from './floor-monsters.js?v=0.19.54';
-import { placeTraps } from './floor-traps.js?v=0.19.54';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.19.54';
-import { placeChests, placeBossChest } from './floor-chests.js?v=0.19.54';
-import { buildMine } from './floor-mine.js?v=0.19.54';
-import { buildSewer } from './floor-sewer.js?v=0.19.54';
-import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.19.54';
-import { styleConfig } from './water-plan.js?v=0.19.54';
-import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.54';
-import { placeCourt } from './floor-court.js?v=0.19.54';
-import { placeBlob } from './blob.js?v=0.19.54';
-import { placeSecrets } from './floor-secrets.js?v=0.19.54';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.19.55';
+import RotRNG from '../../vendor/rot/rng.js?v=0.19.55';
+import { createGrid, setCell, getCell, floodDistances, key, chebyshev, DIRS_8 } from './grid.js?v=0.19.55';
+import { placeFeatures, placeStairsLight, placeArrival, rockBehind, openWayToExit } from './floor-features.js?v=0.19.55';
+import { placeLoot } from './loot.js?v=0.19.55';
+import { placeMonsters, buildLair } from './floor-monsters.js?v=0.19.55';
+import { placeTraps } from './floor-traps.js?v=0.19.55';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.19.55';
+import { placeChests, placeBossChest } from './floor-chests.js?v=0.19.55';
+import { buildMine } from './floor-mine.js?v=0.19.55';
+import { buildSewer } from './floor-sewer.js?v=0.19.55';
+import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.19.55';
+import { styleConfig } from './water-plan.js?v=0.19.55';
+import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.55';
+import { placeCourt } from './floor-court.js?v=0.19.55';
+import { placeBlob } from './blob.js?v=0.19.55';
+import { placeSecrets } from './floor-secrets.js?v=0.19.55';
 
 const MAX_ATTEMPTS = 20;
 
@@ -178,7 +178,7 @@ export function generateFloor(data, rng) {
       ({ grid, start } = buildMine(width, height, gen, rng));
       keepLargestArea(grid);
     } else if (gen.type === 'sewer') {
-      ({ grid, start } = buildSewer(width, height, gen, rng, data.floorNumber ?? 1));
+      ({ grid, start } = buildSewer(width, height, gen, rng, data.floorNumber ?? 1, !!data.foulWater));
       keepLargestArea(grid, (x, y) => { const c = getCell(grid, x, y); return c !== null && !data.terrain[c].blocksMove; });
     } else {
       RotRNG.setSeed(rng.int(1, 2147483646));

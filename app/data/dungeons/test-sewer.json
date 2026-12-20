@@ -206,14 +206,16 @@
     "maxDeadEnd": 6,
     "_maxDeadEndNote": "No dead end deeper than this many steps from where it branches off (Eric: walking back through cleared ground is not fun): deeper ones are dug through to other ground, or cut back.",
     "foulWater": {
-      "chance": 0.3333333333333333,
+      "from": 2,
+      "chance": 0.1,
+      "step": 0.05,
       "as": {
         "water-foot": "water-foul-foot",
         "water-knee": "water-foul-knee",
         "water-waist": "water-foul-waist",
         "water-chest": "water-foul-chest"
       },
-      "_note": "Eric 2026-12-19: one floor in three (rolled per floor) the sewer's water is foul: every channel and the cistern become the foul water of the same depth ('as'), which poisons anything living standing in it (config.json foulWater)."
+      "_note": "Eric 2026-12-19: the water never goes bad on floor 1; from floor 2 each floor has a 10% chance to turn, 5% more each floor down, and once it turns it stays foul to the bottom (rolled once per run from the run seed: floor-sewer.js foulFrom). Foul: every channel and the cistern become the foul water of the same depth ('as'), which poisons anything living standing in it (config.json foulWater)."
     }
   },
   "water": null,

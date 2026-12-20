@@ -8,7 +8,7 @@
 // planks). Water is never deeper than chest-high. Sizes: dungeon.generator (dungeons/test-sewer.json).
 // Deterministic: everything comes from the floor's seeded rng.
 
-import { createGrid, setCell, getCell } from './grid.js?v=0.19.54';
+import { createGrid, setCell, getCell } from './grid.js?v=0.19.55';
 
 const STRAIGHT = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const ALL8 = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
@@ -49,7 +49,17 @@ function profile(rng, g, floor) {
   return rng.chance(0.5) ? ['walk', ...channel] : [...channel, 'walk'];
 }
 
-export function buildSewer(width, height, g, rng, floor = 1) {
+// The floor the sewer's water goes bad, for a whole run (generator.foulWater; Eric 2026-12-19): never
+// on floor 1; from floor `from` each floor turns with chance `chance`, `step` more each floor down, and
+// once it has turned it stays foul to the bottom. rng: the run's own stream. Infinity: it never turns.
+export function foulFrom(fw, rng, totalFloors) {
+  if (!fw) return Infinity;
+  for (let n = fw.from; n <= totalFloors; n++) if (rng.chance(Math.min(1, fw.chance + fw.step * (n - fw.from)))) return n;
+  return Infinity;
+}
+
+// foul: this floor's water has gone bad (foulFrom).
+export function buildSewer(width, height, g, rng, floor = 1, foul = false) {
   const grid = createGrid(width, height, 'wall');
   const W = width;
   const H = height;
@@ -203,10 +213,8 @@ export function buildSewer(width, height, g, rng, floor = 1) {
   }
 
   // Water goes in once the dry shape is final. Channels run the trunk's length (through the junctions).
-  // One floor in three (generator.foulWater; Eric 2026-12-19) the water has gone bad: every channel
-  // and the cistern are foul water of the same depth. Own stream, so the layout stays the same.
-  const foul = g.foulWater && rng.fork('foul').chance(g.foulWater.chance) ? g.foulWater.as : null;
-  const water = (cell) => foul?.[cell] ?? cell;
+  // Gone bad (foulFrom): every channel and the cistern are foul water of the same depth.
+  const water = (cell) => (foul ? g.foulWater.as[cell] ?? cell : cell);
   for (const t of trunks) {
     t.prof.forEach((cell, i) => {
       if (cell === 'walk') return;
