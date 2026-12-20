@@ -4,7 +4,7 @@
 // "ripple") and for anything moving through water. Sleepers don't move; "silent" monsters
 // (monsters.json) make no sound. The renderer draws the marks and fades them out.
 
-import { key, chebyshev, getCell } from './grid.js?v=0.19.60';
+import { key, chebyshev, getCell } from './grid.js?v=0.19.61';
 
 // before: Map(monster -> 'x,y') from the start of the turn. Returns [{ x, y, fromX, fromY, size, kind }].
 export function heardSteps(state, data, before, monsterDef) {

@@ -2,12 +2,12 @@
 // ctx: { state, data, catalog, text, log, refreshStats, applyElement, killMonster, damagePlayer,
 //        monsterDef, eqConfig }
 
-import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.60';
-import { trace } from './projectiles.js?v=0.19.60';
-import { monsterAt } from './creatures.js?v=0.19.60';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.60';
+import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.61';
+import { trace } from './projectiles.js?v=0.19.61';
+import { monsterAt } from './creatures.js?v=0.19.61';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.61';
 
-import { isUndead } from './undead-profile.js?v=0.19.60'; // healing hurts every undead, the risen too
+import { isUndead } from './undead-profile.js?v=0.19.61'; // healing hurts every undead, the risen too
 
 function takeFromPack(state, uid) {
   const item = state.player.pack.find((i) => i.uid === uid);
@@ -220,6 +220,9 @@ export function assignAppearances(state, data, catalog, rng, text, format) {
   unknown.forEach((id, i) => {
     const look = looks[i % looks.length];
     state.appearances.set(id, { label: format(text.unknownPotion, { appearance: look.name }), color: look.color, sprite: `potion.${look.name.toLowerCase()}` });
+    // Eric 2026-12-19: every potion known from the start (config identification.potionsKnown). They
+    // keep a look all the same: the colour is their picture. Same rng draws either way.
+    if (data.config.identification.potionsKnown) state.identified.add(id);
   });
   // Wands get common woods, staffs rare materials.
   const woods = data.config.identification.wandLooks;

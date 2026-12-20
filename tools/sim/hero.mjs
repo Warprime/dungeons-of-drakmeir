@@ -16,7 +16,7 @@ export const PROFILES = {
 // Perk priority for a melee hero (first one offered wins).
 const PERK_ORDER = ['strong', 'tough', 'hardy', 'bloodthirsty', 'alchemist'];
 // Pack priority: what a hero going into a boss fight keeps.
-const PACK_ORDER = ['potion-healing', 'potion-regeneration', 'potion-flame', 'wand-fire', 'staff-fire', 'wand-frost', 'staff-frost', 'wand-lightning', 'staff-lightning'];
+const PACK_ORDER = ['potion-healing', 'potion-regeneration', 'potion-antidote', 'potion-flame', 'wand-fire', 'staff-fire', 'wand-frost', 'staff-frost', 'wand-lightning', 'staff-lightning'];
 const GOOD_JEWELRY = ['ring-protection', 'ring-regeneration', 'amulet-life', 'amulet-warding'];
 
 export async function simTools(data) {

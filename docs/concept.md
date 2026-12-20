@@ -266,8 +266,8 @@ Light source, shield, or nothing (with a two-handed weapon). The trade-offs are 
 
 ## 11. Consumables and Identification
 
-- **Healing potions are always identified.**
-- Other potions and scrolls have appearances shuffled per daily seed and are identified by using them.
+- **All potions are known from the start** (Eric 2026-12-19, v0.19.61: the game is hard enough). Before that only Healing was; the others were identified by using them. Potions still get a colour shuffled per seed (their picture).
+- Wands, staffs, rings and amulets have appearances shuffled per daily seed and are identified by using them (wands) or by a Scroll of Identify.
 - **No trap items, only misused ones.** Every unknown potion is useful one way or another:
   - Drinking a Potion of Flame burns you; **throwing** it ignites the target area.
   - Drinking a Potion of Poison Gas hurts you; throwing it gasses a room.

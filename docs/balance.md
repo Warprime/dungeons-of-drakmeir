@@ -172,7 +172,7 @@ Phase 3: everything except Deep is walkable and makes you wet (conducts lightnin
 | Item | Values |
 |---|---|
 | Potion of Flame | Drink: you burn 3/turn for 3 turns (water puts you out). Throw: full flame on the target tile + half flame on the 8 around it, for 2 turns (fire damage and light scale with intensity: full 3/turn, half 2/turn); flammable tiles catch normally |
-| Scroll of Identify | Identifies one unknown potion, wand or staff |
+| Scroll of Identify | Identifies one unknown wand, staff, ring or amulet, or reveals a hidden enchantment (potions are all known from the start since v0.19.61) |
 | Potion of Dark Vision | Drink: see unlit tiles within 5 (grey) for 30 turns. Throw: creatures in 3×3 gain Dark Vision for 30 turns |
 | Torch set down | An equipped torch can be put down and keeps burning (no burnout); dropping it on a flammable tile ignites it |
 | Glow potion thrown | Glowing mist, Glow 5 for 30 turns (dims as it fades) |

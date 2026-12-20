@@ -1,7 +1,8 @@
 // Dev tool (never shipped): a scripted hero that fights the boss, sending the game's own commands.
 // Tactics:
 //   melee    walk in and trade blows; never drinks
-//   potions  melee, and drinks a Healing Potion below 35% health (Regeneration below 60% if no Healing)
+//   potions  melee, and drinks a Healing Potion below 35% health (Regeneration below 60% if no Healing),
+//            and an Antidote when poisoned (potions are known from the start: config identification.potionsKnown)
 //   items    potions, and opens with what it carries: each Flame potion thrown and each wand zapped once,
 //            at the boss 2-5 squares away, while nothing is next to the hero
 // It fights whatever is next to it (the boss first, then the weakest), otherwise walks to the nearest
@@ -88,8 +89,10 @@ export function fight(game, data, ft, tactic, maxTurns = 400) {
     const item = (test) => p.pack.find((i) => test(i.id, i.uid));
     const heal = item((id) => id === 'potion-healing');
     const regen = item((id) => id === 'potion-regeneration');
+    const antidote = item((id) => id === 'potion-antidote');
     if (tactic !== 'melee' && heal && p.hp < 0.35 * p.maxHp) { send({ t: 'drink', uid: heal.uid }); drank++; }
     else if (tactic !== 'melee' && !heal && regen && p.hp < 0.6 * p.maxHp) { send({ t: 'drink', uid: regen.uid }); drank++; }
+    else if (tactic !== 'melee' && antidote && p.conditions.poison) { send({ t: 'drink', uid: antidote.uid }); drank++; }
     else if (tactic === 'items' && state.visible?.has?.(`${boss.x},${boss.y}`) && ft.distanceTo(boss, p.x, p.y) <= 5 && ft.distanceTo(boss, p.x, p.y) >= 2
       && !state.monsters.some((m) => m.hp > 0 && m.aware && near(state, ft, m))
       && item((id, uid) => (id === 'potion-flame' || /^(wand|staff)-/.test(id)) && !tried.has(uid))) {

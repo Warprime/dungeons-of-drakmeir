@@ -505,6 +505,17 @@
         "court": {
           "name": "brood cavern",
           "side": "brood-court",
+          "sizeByFloor": [
+            [
+              3,
+              0.5
+            ],
+            [
+              5,
+              1
+            ]
+          ],
+          "_sizeNote": "Eric 2026-12-19 (aim: about 60% wins for a typical hero on a short run): like the Warlord, half her Giant Spiders on floor 3, all of them from floor 5 (floor 4: three quarters).",
           "radius": 5,
           "regroupTurns": 4,
           "chests": [

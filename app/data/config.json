@@ -125,6 +125,8 @@
   },
   "throwRange": 6,
   "identification": {
+    "potionsKnown": true,
+    "_potionsKnownNote": "Eric 2026-12-19 (the game is hard enough): every potion is known from the start of a run (consumables.js assignAppearances). They keep their shuffled colours, so the pictures still differ run to run. Wands, staffs, rings, amulets and hidden enchantments still need identifying.",
     "appearances": [
       {
         "name": "Murky",
@@ -232,12 +234,12 @@
   },
   "save": {
     "_note": "Save codes are made on arrival at each new floor. Bump 'version' whenever a change would break old codes (new item ids, changed state); old codes then get a friendly message.",
-    "version": 17,
+    "version": 18,
     "codePrefix": "DRK",
     "storageKey": "drakmeir.save",
     "file": "save.json",
     "defaultMode": "daily",
-    "_versionNote": "v14 (game 0.19.26): a brazier by the stairs on every floor and stairs up set into the rock where you arrive, so floors build differently. v13 (game 0.19.24): broken wood piles on every floor and a toppled brazier in some lairs, so floors build differently. v12 (game 0.19.23): goblin bridges go across the middle of a river (floor-water.js placeBridges), so floors with bridges build differently. v11 (game 0.19.8): Sneak Attack and Dual Wielding joined the perks, so level-up offers differ. v10 (game 0.19.1): the Goblin Necromancer and the Blob joined the pools (seeds pick different bosses) and Oil Flasks joined the loot, so floors build differently. v7 (game 0.18.20): chests roll their type and gold piles their look (treasure.json), and mimics roll a chest look, so floors build differently. v6 (game 0.18.1): Bear and Gloomcrawler bosses joined the pools, so seeds pick different bosses. v5 (game 0.18.0): the seed now picks the boss, which reshapes the roster and lairs. v4 (game 0.14.1): water styles and narrower mine shafts changed layouts again, so older codes would rebuild different floors."
+    "_versionNote": "v18 (game 0.19.61): the Brood Mother's court is smaller on shallow floors (bosses.json sizeByFloor), so her lair builds differently. v14 (game 0.19.26): a brazier by the stairs on every floor and stairs up set into the rock where you arrive, so floors build differently. v13 (game 0.19.24): broken wood piles on every floor and a toppled brazier in some lairs, so floors build differently. v12 (game 0.19.23): goblin bridges go across the middle of a river (floor-water.js placeBridges), so floors with bridges build differently. v11 (game 0.19.8): Sneak Attack and Dual Wielding joined the perks, so level-up offers differ. v10 (game 0.19.1): the Goblin Necromancer and the Blob joined the pools (seeds pick different bosses) and Oil Flasks joined the loot, so floors build differently. v7 (game 0.18.20): chests roll their type and gold piles their look (treasure.json), and mimics roll a chest look, so floors build differently. v6 (game 0.18.1): Bear and Gloomcrawler bosses joined the pools, so seeds pick different bosses. v5 (game 0.18.0): the seed now picks the boss, which reshapes the roster and lairs. v4 (game 0.14.1): water styles and narrower mine shafts changed layouts again, so older codes would rebuild different floors."
   },
   "pixelCrown": {
     "_note": "The 'Pixel Crown' link on the title shows only for players who came from pixelcrowngames.com (Eric 2026-12-17): its game card links here with ?from=pixelcrown, and a pixelcrowngames.com referrer counts too. Remembered for the browser session. Never shown in Rool.",
@@ -265,7 +267,7 @@
     "nameKey": "drakmeir.playerName",
     "nameMaxLength": 12
   },
-  "version": "0.19.60",
+  "version": "0.19.61",
   "activeDungeon": "black-warren",
   "settings": {
     "_note": "Player options in the ☰ menu. Saved on the device when it can be.",

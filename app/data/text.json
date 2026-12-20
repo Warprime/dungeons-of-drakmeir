@@ -406,7 +406,7 @@
       "burnSelf": "you catch fire ({value}/turn)",
       "fireBurst": "bursts into flame",
       "damage": "{value} damage",
-      "identify": "identifies an unknown potion",
+      "identify": "identifies an unknown wand, ring or amulet, or reveals an enchantment",
       "centerIntensity": "full flame in the middle",
       "ringIntensity": "half flame around it",
       "darkVision": "see in the dark within {value} tiles",
