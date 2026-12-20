@@ -3675,6 +3675,25 @@
         "lifeMs": 520,
         "ms": 850
       }
+    ],
+    "blink": [
+      {
+        "kind": "glow",
+        "color": "#9fd8ff",
+        "size": 1.0,
+        "alpha": 0.6,
+        "ms": 450
+      },
+      {
+        "kind": "motes",
+        "color": "#e0f4ff",
+        "count": 8,
+        "size": 0.06,
+        "rise": 0.5,
+        "spread": 0.8,
+        "lifeMs": 380,
+        "ms": 450
+      }
     ]
   },
   "fxTraps": {

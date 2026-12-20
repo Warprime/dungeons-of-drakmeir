@@ -5,16 +5,16 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.19.63';
-import { findPath } from './pathing.js?v=0.19.63';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.63';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.63';
-import { trapAt } from './traps.js?v=0.19.63';
-import { isUndead } from './undead-profile.js?v=0.19.63';
-import { leaveTrail } from './poison.js?v=0.19.63';
-import { feed, findFood } from './hunting.js?v=0.19.63';
-import { chooseCast, supportActions, tickCasting } from './monster-casting.js?v=0.19.63';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.63';
+import { key, DIRS_8, getCell } from './grid.js?v=0.19.64';
+import { findPath } from './pathing.js?v=0.19.64';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.64';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.64';
+import { trapAt } from './traps.js?v=0.19.64';
+import { isUndead } from './undead-profile.js?v=0.19.64';
+import { leaveTrail } from './poison.js?v=0.19.64';
+import { feed, findFood } from './hunting.js?v=0.19.64';
+import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.19.64';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.64';
 
 const isPassable = canEnter;
 
@@ -252,6 +252,9 @@ function engage(state, m, def, vision, rng, target, playerDist, sees, events) {
     return events;
   }
   const { player } = state;
+  // Teleport away when you close in (the Fell Wizard: monster-casting.js chooseBlink).
+  const blink = chooseBlink(state, m, def, playerDist, rng);
+  if (blink) { events.push({ ...blink, monster: m }); return events; }
   if (playerDist === 1) { if (!m.noBite) events.push({ type: 'attack', monster: m }); return events; } // groggy: no bite this turn
   // Spears (monsters.json reach 2): it strikes from two squares away, in a straight line over an open, empty square.
   if (def.reach >= 2 && playerDist === 2 && reachesYou(state, m)) { if (!m.noBite) events.push({ type: 'attack', monster: m }); return events; }

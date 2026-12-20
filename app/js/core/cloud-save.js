@@ -7,7 +7,7 @@
 // Emits: 'cloud:pending', 'cloud:saved' { short, shown, replaced, mine }, 'cloud:failed'.
 //   shown: K7QM-2XPA; replaced: the run's old short code when a new one was made; mine: this browser can update it.
 
-import { EventBus } from './event-bus.js?v=0.19.63';
+import { EventBus } from './event-bus.js?v=0.19.64';
 
 const DAY = 86400000;
 

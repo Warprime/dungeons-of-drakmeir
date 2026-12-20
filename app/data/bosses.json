@@ -21,6 +21,58 @@
       ],
       "shape": {}
     },
+    "fell-wizard": {
+      "monster": "ratman",
+      "kind": "court",
+      "tier": "boss",
+      "leash": "chase",
+      "bossBase": {
+        "hp": 18,
+        "damage": [1, 3],
+        "armor": 0,
+        "title": "Fell Wizard",
+        "caster": {
+          "bolt": { "name": "Spark", "element": "lightning", "damage": [1, 3], "range": 6, "applies": true },
+          "big": { "name": "Chain Lightning", "element": "lightning", "damage": [4, 7], "radius": 1, "every": 5, "ignoresArmor": true }
+        },
+        "_casterNote": "The Stormcaller's spells (promotions.json spellcaster storm), but his Spark also lands its lightning on your square (bolt.applies): stand in water and the whole channel is shocked (6 to everything in it, the ratmen too). Eric: 'water and lightning should be quite dangerous despite the weaker monster types'.",
+        "blink": { "when": 1, "minDistance": 4, "range": 6, "cooldown": 3 },
+        "_blinkNote": "Eric 2026-12-19: teleports, at most once every 3 turns, and each use adds a turn to that, so he can't teleport away for ever (monster-casting.js chooseBlink). when: you next to him; minDistance and range Claude's.",
+        "_note": "Sewer boss 3 (Eric 2026-12-19): the Ratman Fell Wizard, a ratman who calls lightning and teleports. Eric: more health than first proposed (12), since his teleport runs out. Base 18 HP, no armor -> as boss 32 HP on floor 3. Numbers Claude's. No keepAway (the Stormcaller steps back from you): the teleport is his one way out, and it runs out (with both, fights were long chases: 33% wins on a short run)."
+      },
+      "lair": {
+        "width": 11,
+        "height": 9,
+        "braziers": 2,
+        "oilPatches": 0,
+        "channels": {
+          "terrain": "water-knee",
+          "rows": [2],
+          "_note": "A knee-deep channel right across his chamber, two squares below the middle (floor-monsters.js buildLair): his Spark shocks the water you stand in, and his Chain Lightning the water around where it lands. Claude's layout: two channels tested too deadly (typical hero 17% on a short run)."
+        },
+        "court": {
+          "name": "storm chamber",
+          "side": "fell-wizard-court",
+          "radius": 5,
+          "regroupTurns": 4,
+          "chests": [1, 1],
+          "members": [
+            { "id": "ratman", "count": [2, 3] },
+            { "id": "ratman-spearman", "count": [1, 2] }
+          ],
+          "sizeByFloor": [[3, 0.5], [5, 1]],
+          "_note": "A few ratman guards to hold you in the water while he casts. Halved on floor 3. Claude's numbers."
+        }
+      },
+      "lairText": "The air tastes of copper and every hair on your arms stands up. Across the flooded chamber, sparks dance around a hunched figure in a filthy robe.",
+      "omens": [
+        "A ratman lies face down in a channel, black and smoking.",
+        "Blue light flickers far down the tunnel, and a crack like breaking ice follows it.",
+        "Scorch marks climb the walls in jagged lines, and every puddle smells of burnt hair."
+      ],
+      "shape": {},
+      "deathText": "The Fell Wizard's last spark gutters out, and his guards break and run!"
+    },
     "rat-lord": {
       "monster": "ratman",
       "kind": "court",

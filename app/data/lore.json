@@ -275,6 +275,11 @@
       "Cut it apart, the old miners say. Whatever's cut off from the heart of it dies.",
       "It fears fire. Soak it in oil and burn it, and stay out of its reach while it grows."
     ],
+    "fell-wizard": [
+      "{boss} calls the lightning down. Stay out of the water when {he} does: it carries.",
+      "Corner {him} and {he} vanishes, the sewermen say. But every time {he} does it, {he} needs longer before {he} can do it again.",
+      "A wand of frost turns water to ice, and ice doesn't carry a spark."
+    ],
     "rat-lord": [
       "{boss} wears a crown of bent nails, and every ratman in the drains would die for {him}. Most of them will.",
       "Kill the lord and the pack breaks, the sewermen say. But {his} champions won't let you near {him} easily.",

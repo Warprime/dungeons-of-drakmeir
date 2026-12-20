@@ -1,12 +1,12 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { hypot } from '../core/exact-math.js?v=0.19.63';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.63';
-import { disguiseAsChest } from './treasure.js?v=0.19.63';
-import { PLAYER } from './behaviour.js?v=0.19.63';
-import { placeProps } from './floor-props.js?v=0.19.63';
-import { isUndead, makeUndead } from './undead-profile.js?v=0.19.63';
+import { hypot } from '../core/exact-math.js?v=0.19.64';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.64';
+import { disguiseAsChest } from './treasure.js?v=0.19.64';
+import { PLAYER } from './behaviour.js?v=0.19.64';
+import { placeProps } from './floor-props.js?v=0.19.64';
+import { isUndead, makeUndead } from './undead-profile.js?v=0.19.64';
 
 export function makeMonster(def, id, x, y, habitats) {
   return {
@@ -178,6 +178,12 @@ export function buildLair(data, rng, grid, cx, cy) {
         if (ring < rings.length && getCell(grid, x, y) === 'floor') setCell(grid, x, y, rings[ring]);
       }
     }
+  }
+  // Channels (the Fell Wizard): stripes of water right across the room, lair.channels.rows squares above
+  // and below the middle (Eric 2026-12-19: water and lightning should be dangerous). Braziers stay.
+  for (const dy of setup.lair.channels?.rows ?? []) {
+    const y = Math.round(my) + dy;
+    for (let x = room.x0; x <= room.x1; x++) if (getCell(grid, x, y) === 'floor') setCell(grid, x, y, setup.lair.channels.terrain);
   }
   // Rock pillars (the Ogre): cover from its boulders, either side of the middle.
   const pillarSpots = [[-2, 0], [2, 0], [0, -2], [0, 2]];

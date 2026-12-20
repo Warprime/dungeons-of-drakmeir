@@ -3,11 +3,12 @@
 // War Chant). Choosing happens in monster-ai.js (chooseCast, supportActions); this file also
 // resolves the events in game.js (resolveCast) and keeps the risen tied to their master (sweepRisen).
 
-import { key, chebyshev } from './grid.js?v=0.19.63';
-import { distanceTo } from './creatures.js?v=0.19.63';
-import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.63';
-import { PLAYER } from './behaviour.js?v=0.19.63';
-import { isUndead } from './undead-profile.js?v=0.19.63';
+import { key, chebyshev } from './grid.js?v=0.19.64';
+import { distanceTo, monsterAt } from './creatures.js?v=0.19.64';
+import { canEnter, depthAt, isDangerous } from './movement.js?v=0.19.64';
+import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.64';
+import { PLAYER } from './behaviour.js?v=0.19.64';
+import { isUndead } from './undead-profile.js?v=0.19.64';
 
 // What a caster does this turn, or null to fall back to its normal behaviour (melee, moving).
 // stepAway(): tries to back off; returns true if it moved.
@@ -35,6 +36,35 @@ export function chooseCast(state, m, def, vision, playerDist, stepAway) {
   return { type: 'bolt' };
 }
 
+// Teleport (monsters.json / bossBase blink: the Fell Wizard; Eric 2026-12-19): when you get next to
+// it, it vanishes and reappears at least blink.minDistance squares from you, in its lair if it's there,
+// else within blink.range of where it stood; dry squares first. Then it can't again for blink.cooldown
+// turns, one turn more for every time it has already done it, so it can't keep running for ever.
+export function chooseBlink(state, m, def, playerDist, rng) {
+  const b = def.blink;
+  if (!b || playerDist > (b.when ?? 1) || m.blinkTimer > 0) return null;
+  const { player } = state;
+  const L = state.lair;
+  const inLair = L && m.x >= L.x0 && m.x <= L.x1 && m.y >= L.y0 && m.y <= L.y1;
+  const area = inLair ? L : { x0: m.x - b.range, x1: m.x + b.range, y0: m.y - b.range, y1: m.y + b.range };
+  const spots = [];
+  for (let y = area.y0; y <= area.y1; y++) {
+    for (let x = area.x0; x <= area.x1; x++) {
+      if (chebyshev(x, y, player.x, player.y) < b.minDistance || !canEnter(state, x, y, m) || monsterAt(state, x, y) || isDangerous(state, x, y)) continue;
+      spots.push([x, y]);
+    }
+  }
+  const dry = spots.filter(([x, y]) => depthAt(state, x, y) <= 0);
+  const pool = dry.length ? dry : spots;
+  if (!pool.length) return null;
+  const to = rng.pick(pool);
+  const from = [m.x, m.y];
+  [m.x, m.y] = to;
+  m.blinkTimer = b.cooldown + (m.blinkUses ?? 0);
+  m.blinkUses = (m.blinkUses ?? 0) + 1;
+  return { type: 'blink', from, to };
+}
+
 // Free actions before a Shaman's turn: Mend and War Chant. Returns events (no turn spent).
 export function supportActions(state, m, def, vision) {
   const s = def.shaman;
@@ -56,10 +86,10 @@ export function supportActions(state, m, def, vision) {
 
 // Cooldowns, once per monster turn.
 export function tickCasting(m) {
-  for (const t of ['bigTimer', 'raiseTimer', 'mendTimer', 'chantTimer']) if (m[t] > 0) m[t] -= 1;
+  for (const t of ['bigTimer', 'raiseTimer', 'mendTimer', 'chantTimer', 'blinkTimer']) if (m[t] > 0) m[t] -= 1;
 }
 
-export const CAST_EVENTS = new Set(['bolt', 'channel', 'spell', 'raise', 'mend', 'chant']);
+export const CAST_EVENTS = new Set(['bolt', 'channel', 'spell', 'raise', 'mend', 'chant', 'blink']);
 
 // ctx: game helpers (see game.js castCtx): state, data, text, log, show, sound, rng, damagePlayer,
 // applyArmor, rollDamage, applyElement, hurtMonster, makeRisen, isVisible, line.
@@ -76,6 +106,15 @@ export function resolveCast(ctx, m, def, event) {
     const taken = b.ignoresArmor ? raw : ctx.applyArmor(raw);
     log(text.log.casterBolt, { monster: def.name, spell: b.name, damage: taken });
     ctx.damagePlayer(taken, def.name, b.element);
+    // bolt.applies (the Fell Wizard's Spark): the bolt's element lands on your square too, so lightning
+    // runs through the water you stand in (and hurts everything else in it).
+    if (b.applies && b.element && !state.dead) ctx.applyElement(b.element, p.x, p.y);
+  } else if (event.type === 'blink') {
+    show('fx:teleport', { id: m.id }); // render: no slide across the room
+    show('fx:cast', { id: 'blink', x: event.from[0], y: event.from[1] });
+    show('fx:cast', { id: 'blink', x: m.x, y: m.y });
+    sound('zap');
+    if (seen || state.visible?.has(key(...event.from))) log(text.log.blink, { monster: def.name });
   } else if (event.type === 'channel') {
     log(seen ? text.log.casterChannel : text.log.casterChannelUnseen, { monster: def.name, spell: c.big.name });
     show('fx:popup', { x: m.x, y: m.y, text: text.popups.channel, kind: 'status', id: m.id });
