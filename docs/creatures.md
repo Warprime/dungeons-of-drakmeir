@@ -417,7 +417,7 @@ Loners have no home: Gloomcrawler, Glass Ooze, Mimic.
 
 ## Parked ideas (Eric 2026-12-13): not built yet
 
-- **Dauzger (mines).** A fell-dwarven race, twisted by some horror found in the deeps. They will be the mines' own people, in place of the goblins there. Roster, homes and story are still to be designed.
+- ~~**Dauzger (mines).** A fell-dwarven race, twisted by some horror found in the deeps.~~ Dropped (Eric 2026-12-19: no elves or dwarves in this world). Kobolds are the mines' own people instead (docs/sewer-plan.md phase 6).
 - **Another tribe, if we want one:** Gnolls or Ratmen (Eric's picks).
 - **Water rosters, held back for now.** Eric: goblins stay; first test what we have before adding more monster types. Ideas for later:
   - Fresh water: Lizard Men, Giant Toads (tongue pull), Death-Spore Mushrooms (a visible spore hazard), Glass Ooze as a water-only monster (near-invisible in water until it moves).

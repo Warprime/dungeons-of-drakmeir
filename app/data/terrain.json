@@ -361,6 +361,14 @@
     "burnsTo": "scorched-floor",
     "_note": "Planted by humanoid camps (Eric). Burns."
   },
+  "ratling-banner": {
+    "name": "Ratling banner",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "wood",
+    "burnsTo": "scorched-floor",
+    "_note": "The ratmen's camp banner (homes.json ratling-camp; Eric's monstercamp_ratlings art). Burns."
+  },
   "lair-seal": {
     "name": "Fallen rocks",
     "blocksMove": true,

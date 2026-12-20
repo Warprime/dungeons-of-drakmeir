@@ -20,7 +20,12 @@
     "giant-spider",
     "spiderling",
     "poison-slime",
-    "goblin"
+    "goblin",
+    "ratman",
+    "ratman-archer",
+    "ratman-skulker",
+    "plague-ratman",
+    "white-rat-seer"
   ],
   "wanderingMonstrosities": [
     "glass-ooze",
@@ -249,6 +254,42 @@
   "_waterNote": "No rivers or flooding: the sewer's water is its channels and cistern (floor-sewer.js).",
   "activeRoster": [
     {
+      "id": "ratman",
+      "weight": 5,
+      "minFloor": 1,
+      "pack": [
+        3,
+        5
+      ]
+    },
+    {
+      "id": "ratman-archer",
+      "weight": 2,
+      "minFloor": 2,
+      "pack": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "ratman-skulker",
+      "weight": 1,
+      "minFloor": 2,
+      "pack": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "plague-ratman",
+      "weight": 1,
+      "minFloor": 3,
+      "pack": [
+        1,
+        2
+      ]
+    },
+    {
       "id": "rat",
       "weight": 3,
       "minFloor": 1,
@@ -268,7 +309,7 @@
     },
     {
       "id": "bat",
-      "weight": 3,
+      "weight": 2,
       "minFloor": 1
     },
     {
@@ -279,7 +320,7 @@
     },
     {
       "id": "giant-spider",
-      "weight": 2,
+      "weight": 1,
       "minFloor": 1
     },
     {
@@ -306,10 +347,10 @@
       "id": "goblin",
       "weight": 1,
       "minFloor": 1,
-      "_note": "Eric: goblins can be down here but rare, never the boss. Weight 1 (the mine's is 4) is Claude's, for Eric to set."
+      "_note": "Eric: goblins can be down here but rare, never the boss; ratmen are the sewers' beastkin (Eric 2026-12-19: lower on goblins). Weight 1 against the ratmen's 9."
     }
   ],
-  "_activeRosterNote": "Test roster: the test mine's weights for the creatures that suit a sewer (Claude's pick), plus rare goblins. The sewer's own creatures come in later phases.",
+  "_activeRosterNote": "Ratmen are the sewers' own beastkin and its main fighters (Eric 2026-12-19): weaker than goblins and in packs (a swarm); goblins rare. Bats and spiders lowered to make room. Weights and pack sizes are Claude's for Eric to judge.",
   "fungusPatches": {
     "perFloor": [
       2,
@@ -413,11 +454,15 @@
         },
         {
           "id": "goblin",
-          "weight": 3
+          "weight": 1
         },
         {
           "id": "giant-spider",
           "weight": 1
+        },
+        {
+          "id": "ratman",
+          "weight": 3
         }
       ]
     }
@@ -679,6 +724,10 @@
     "spacing": 10,
     "types": [
       {
+        "id": "ratling-camp",
+        "weight": 3
+      },
+      {
         "id": "rat-nest",
         "weight": 3
       },
@@ -691,7 +740,7 @@
         "weight": 2
       }
     ],
-    "_typesNote": "No goblin camps or bear dens down here (Claude's pick; the test mine's weights for the rest)."
+    "_typesNote": "Ratling camps (Eric 2026-12-19: ratmen are the sewers' beastkin), rat nests, bat roosts, spider lairs; no goblin camps or bear dens. Weights are Claude's."
   },
   "arrival": {
     "_note": "Floors after the first: you arrive on a square with flat rock behind it (to the north if there is one), and stairs up are set into that rock (Eric 2026-12-17). Looks only.",

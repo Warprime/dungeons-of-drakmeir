@@ -3,12 +3,12 @@
 // Uses its own forked RNG stream, so adding homes never changes the cave layout for a seed.
 // Each home's members share a side (behaviour.js): they defend each other, and flee home (monster-ai.js).
 
-import { atan2 } from '../core/exact-math.js?v=0.19.57';
-import { getCell, setCell, key, chebyshev, floodDistances, DIRS_8 } from './grid.js?v=0.19.57';
-import { makeMonster } from './floor-monsters.js?v=0.19.57';
-import { makeChest, addExtras } from './floor-chests.js?v=0.19.57';
-import { goldLook } from './treasure.js?v=0.19.57';
-import { placeProps } from './floor-props.js?v=0.19.57';
+import { atan2 } from '../core/exact-math.js?v=0.19.58';
+import { getCell, setCell, key, chebyshev, floodDistances, DIRS_8 } from './grid.js?v=0.19.58';
+import { makeMonster } from './floor-monsters.js?v=0.19.58';
+import { makeChest, addExtras } from './floor-chests.js?v=0.19.58';
+import { goldLook } from './treasure.js?v=0.19.58';
+import { placeProps } from './floor-props.js?v=0.19.58';
 
 const isNook = (grid, x, y) => DIRS_8.filter(([dx, dy]) => getCell(grid, x + dx, y + dy) === 'wall').length >= 4;
 
@@ -104,10 +104,10 @@ export function placeHomes(data, rng, grid, plan, free, start) {
         setCell(grid, x, y, type.spread.terrain);
       }
     }
-    // Humanoid camps plant a banner next to the fire (Eric).
+    // Humanoid camps plant a banner next to the fire (Eric). banner: true (the goblins') or the tribe's own banner terrain.
     if (type.banner) {
       const spot = near().find(([x, y]) => chebyshev(x, y, cx, cy) === 1);
-      if (spot) { setCell(grid, spot[0], spot[1], 'banner'); take(...spot); }
+      if (spot) { setCell(grid, spot[0], spot[1], type.banner === true ? 'banner' : type.banner); take(...spot); }
     }
     if (type.gold && rng.chance(type.gold.chance)) {
       const spot = near()[0];

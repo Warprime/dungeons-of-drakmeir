@@ -16,14 +16,16 @@ Agreed with Eric on 2026-12-19. The next dungeon kind after caverns and mines: t
 
 1. **Floor plan** (test-only `test-sewer`, existing monsters). A sewer builder (`game/floor-sewer.js`, generator type `sewer`): straight brick trunk tunnels in a grid, each a channel with a mix of walkways; junctions where they cross; a pillared, flooded cistern; dry side passages ending in small rooms or dead ends; stone bridges across channels with an occasional plank one; a drain shaft as the way down. Judged in the floor preview (`floor-preview.bat`). Then **dirty water** (once Eric sets its chance and poison).
 2. **Sewer life:** daylight shafts from street grates; sewer gas; sewer names and stories (lore.json kind `sewer`) (all three done in v0.19.56); flowing water that pushes you: later (Eric).
-3. **Ratmen**, the sewers' own people: warrior, caster, assassin, white rat; a ratling camp home (Eric's banners); maybe a Ratman boss.
+3. **Ratmen**, the sewers' own people: Ratman, Ratman Archer, Ratman Skulker, Plague Ratman, White Rat Seer; a ratling camp home (Eric's banners) (done in v0.19.58); a Ratman boss (next).
 4. **Alligators** for the channels (Eric's sheets), built on the Crocodile's swimming and hiding; maybe an alligator boss.
 5. **Undead in the sewers:** a few skeletons and zombies (the drowned dead), the first undead monsters; the tombs reuse them later.
 6. **Kobolds in the mines** (whenever Eric's mine sprites are ready): kobold types and camp, goblins rarer, Draken / Drake bosses.
 
 ## Open questions
 
-- Do Kobolds replace the Dauzger (docs/creatures.md: fell-dwarves, "the mines' own people"), or do the Dauzger come later, deeper?
+- ~~Do Kobolds replace the Dauzger?~~ Yes (Eric 2026-12-19): no elves or dwarves in this world, so no Dauzger; Kobolds are the mines' people, goblins fewer there.
+- ~~Ratmen numbers and roster.~~ v0.19.58 (Eric 2026-12-19): weaker than goblins and more numerous (a swarm); ratmen are the sewers' main beastkin; goblins lower. A Ratman boss: yes (next).
+- The Crocodile's deep-pool lair in the sewers: not answered yet; it stays out of the sewer for now.
 - The Crocodile's lair is a deep pool: allowed in the sewers as the one exception, or does its lair change?
 - ~~Dirty water: how often and how strong the poison.~~ Done in v0.19.54 (Eric): per floor (v0.19.55: never on floor 1, 10% on floor 2 and 5% more each floor down, and once it turns it stays foul to the bottom); poisons like a slime trail (1 a turn for 3 turns, kept going while you stay in; an Antidote protects); you and living monsters, not slimes. Rats spared (Claude's pick).
 - Numbers for each new creature, and roster and boss weights: Claude proposes, Eric approves.

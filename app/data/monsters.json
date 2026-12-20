@@ -864,6 +864,206 @@
     }
   },
   {
+    "id": "ratman",
+    "name": "Ratman",
+    "family": "beastkin",
+    "faction": "beastkin",
+    "sizeClass": "small",
+    "armor": 0,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "flesh",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "diet": [
+      "bat",
+      "giant-spider"
+    ],
+    "eatsCorpses": "wounded",
+    "morale": {
+      "breakAt": 0.5,
+      "breakChance": 0.5,
+      "_note": "As goblins (Eric 2026-12-13)."
+    },
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "hp": 5,
+    "damage": [
+      1,
+      3
+    ],
+    "_note": "Sewer phase 3 (Eric 2026-12-19): ratmen are the sewers' own beastkin, weaker than goblins and more numerous (a swarm). Numbers are Claude's for Eric to judge. They don't eat rats (their pets). The rank and file: comes in packs of 3-5."
+  },
+  {
+    "id": "ratman-skulker",
+    "name": "Ratman Skulker",
+    "family": "beastkin",
+    "faction": "beastkin",
+    "sizeClass": "small",
+    "armor": 0,
+    "light": "averse",
+    "behavior": "melee",
+    "material": "flesh",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "diet": [
+      "bat",
+      "giant-spider"
+    ],
+    "eatsCorpses": "wounded",
+    "morale": {
+      "breakAt": 0.5,
+      "breakChance": 0.5,
+      "_note": "As goblins (Eric 2026-12-13)."
+    },
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "hp": 4,
+    "damage": [
+      2,
+      4
+    ],
+    "visibleBrightness": 0.5,
+    "_note": "Ratman assassin: can't be seen in poor light (as the Sneaky trait) and keeps to the dark. Sewer phase 3 (Eric 2026-12-19): ratmen are the sewers' own beastkin, weaker than goblins and more numerous (a swarm). Numbers are Claude's for Eric to judge. They don't eat rats (their pets)."
+  },
+  {
+    "id": "ratman-archer",
+    "name": "Ratman Archer",
+    "family": "beastkin",
+    "faction": "beastkin",
+    "sizeClass": "small",
+    "armor": 0,
+    "light": "neutral",
+    "behavior": "ranged",
+    "material": "flesh",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "diet": [
+      "bat",
+      "giant-spider"
+    ],
+    "eatsCorpses": "wounded",
+    "morale": {
+      "breakAt": 0.5,
+      "breakChance": 0.5,
+      "_note": "As goblins (Eric 2026-12-13)."
+    },
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "hp": 4,
+    "damage": [
+      1,
+      2
+    ],
+    "range": 5,
+    "_note": "Shoots from up to 5 squares, like the Goblin Slinger. Sewer phase 3 (Eric 2026-12-19): ratmen are the sewers' own beastkin, weaker than goblins and more numerous (a swarm). Numbers are Claude's for Eric to judge. They don't eat rats (their pets)."
+  },
+  {
+    "id": "plague-ratman",
+    "name": "Plague Ratman",
+    "family": "beastkin",
+    "faction": "beastkin",
+    "sizeClass": "small",
+    "armor": 0,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "flesh",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "diet": [
+      "bat",
+      "giant-spider"
+    ],
+    "eatsCorpses": "wounded",
+    "morale": {
+      "breakAt": 0.5,
+      "breakChance": 0.5,
+      "_note": "As goblins (Eric 2026-12-13)."
+    },
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "hp": 5,
+    "damage": [
+      1,
+      2
+    ],
+    "venom": {
+      "perTurn": 1,
+      "turns": 3
+    },
+    "_note": "Its blows poison: 1 a turn for 3 turns, like a spider's bite (an Antidote or Healing Potion cures it). Sewer phase 3 (Eric 2026-12-19): ratmen are the sewers' own beastkin, weaker than goblins and more numerous (a swarm). Numbers are Claude's for Eric to judge. They don't eat rats (their pets)."
+  },
+  {
+    "id": "white-rat-seer",
+    "name": "White Rat Seer",
+    "family": "beastkin",
+    "faction": "beastkin",
+    "sizeClass": "small",
+    "armor": 0,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "flesh",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "diet": [
+      "bat",
+      "giant-spider"
+    ],
+    "eatsCorpses": "wounded",
+    "morale": {
+      "breakAt": 0.5,
+      "breakChance": 0.5,
+      "_note": "As goblins (Eric 2026-12-13)."
+    },
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "hp": 5,
+    "damage": [
+      1,
+      2
+    ],
+    "shaman": {
+      "mend": 2,
+      "mendEvery": 2,
+      "range": 5,
+      "chantEvery": 6,
+      "chantTurns": 3,
+      "chantBonus": 1,
+      "chantRadius": 4
+    },
+    "_note": "A rare white-furred seer: mends hurt ratmen and chants them on (the Shaman ability, same numbers). Only in ratling camps. Sewer phase 3 (Eric 2026-12-19): ratmen are the sewers' own beastkin, weaker than goblins and more numerous (a swarm). Numbers are Claude's for Eric to judge. They don't eat rats (their pets)."
+  },
+  {
     "id": "blob",
     "neverRises": true,
     "name": "Blob",

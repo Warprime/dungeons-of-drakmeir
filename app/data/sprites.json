@@ -3961,7 +3961,8 @@
     "wet-floor": "floor",
     "stone-bridge": "bridge",
     "plank-bridge": "bridge",
-    "grate-light": "floor"
+    "grate-light": "floor",
+    "ratling-banner": "banner"
   },
   "actorVariants": {
     "_note": "A creature with several pictures: each one keeps the picture picked from its id (render/sprites.js variantFor). Pictures come from art/sprites/assign.txt (ooze-cell.2 = ...). Eric 2026-12-15: the Blob's cells use three slimes, the core (blob) the fourth.",

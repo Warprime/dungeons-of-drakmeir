@@ -10,7 +10,12 @@
     "horrors": "horror"
   },
   "byMonster": {
-    "crocodile": "reptile"
+    "crocodile": "reptile",
+    "ratman": "ratman",
+    "ratman-skulker": "ratman",
+    "ratman-archer": "ratman",
+    "plague-ratman": "ratman",
+    "white-rat-seer": "ratman"
   },
   "races": {
     "goblin": {
@@ -801,6 +806,17 @@
         "Maw",
         "Gullet"
       ]
+    },
+    "ratman": {
+      "_note": "Ratmen champions and bosses (Claude's draft, 2026-12-19): a chittering name and a ratty byname, 'Skrit Gnawtail' or 'Vesk the Mangy'.",
+      "formats": [
+        { "format": "{given} {first}{second}", "weight": 3 },
+        { "format": "{given} the {epithet}", "weight": 1 }
+      ],
+      "given": ["Skrit", "Vesk", "Nibb", "Chitter", "Sniv", "Kessik", "Rusk", "Tisk", "Grizz", "Scab", "Twitch", "Skarr", "Nix", "Krell"],
+      "first": ["Gnaw", "Rot", "Mange", "Grime", "Scrap", "Rust", "Bone", "Black", "Torn", "Sore"],
+      "second": ["tail", "whisker", "tooth", "ear", "claw", "fang", "snout"],
+      "epithet": ["Mangy", "Half-Eared", "Bonechewer", "Twice-Drowned", "Gutter-Born", "Many-Bitten", "Sly"]
     },
     "vermin": {
       "_note": "Eric: Skitter, Rot, Plague, Tail. Joined into one word (Plaguetail) or 'Old Skitter'.",

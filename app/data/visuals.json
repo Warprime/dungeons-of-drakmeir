@@ -268,6 +268,12 @@
       "memoryColor": "#4a2a24",
       "_note": "¶ reads as a flag on a pole (Eric suggested Ü, Ï or ÿ; any works, just change the glyph)."
     },
+    "ratling-banner": {
+      "glyph": "¶",
+      "color": "#b89a6a",
+      "memoryColor": "#3e3426",
+      "_note": "The ratmen's banner: the goblin banner's flag in a ratty brown (Claude's colour)."
+    },
     "lair-seal": {
       "glyph": "▒",
       "color": "#8a8070",
@@ -364,6 +370,11 @@
       "glyph": "g",
       "color": "#a0d070"
     },
+    "ratman": { "glyph": "ʀ", "color": "#a08468", "_note": "Ratmen: a small capital R (Claude's), told apart by colour; rats are r, the Rat King R." },
+    "ratman-skulker": { "glyph": "ʀ", "color": "#5a5a68" },
+    "ratman-archer": { "glyph": "ʀ", "color": "#b8a070" },
+    "plague-ratman": { "glyph": "ʀ", "color": "#8aa050" },
+    "white-rat-seer": { "glyph": "ʀ", "color": "#e8e4dc" },
     "spiderling": {
       "glyph": "s",
       "color": "#d08888",

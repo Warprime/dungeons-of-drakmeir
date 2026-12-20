@@ -169,6 +169,20 @@
     "bear": [
       "Scavengers find claw marks on the old walls, higher than a man can reach.",
       "Something big sleeps in there. You can hear it breathing from the entrance."
+    ],
+    "ratman": [
+      "Scavengers say the sewer grates have started chittering at night.",
+      "Something has been carrying off the scraps behind {camp}, and leaving little bundles of bones in return.",
+      "@name swears they saw a rat the size of a child walking on its hind legs, carrying a knife."
+    ],
+    "ratman-archer": [
+      "A water-seller was shot through the hand at the outfall. The arrow was crooked, but it found him."
+    ],
+    "ratman-skulker": [
+      "Two fortune hunters came back from #mouth# with their purses cut and no memory of anyone near them."
+    ],
+    "plague-ratman": [
+      "There's a sickness in the camp at {camp}, and the sick all swear something bit them in the dark."
     ]
   },
   "bossStyle": {
