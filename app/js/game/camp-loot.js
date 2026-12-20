@@ -3,9 +3,9 @@
 // it or next to it). Burning them destroys whatever was inside. Seeded (the combat rng).
 // ctx: game.js's context (state, data, dungeon, rng, spawnLoot, log, text).
 
-import { chebyshev, getCell, key } from './grid.js?v=0.19.64';
-import { rollGold } from './treasure.js?v=0.19.64';
-import { lootTable, rollEnchant, rollCurse } from './loot.js?v=0.19.64';
+import { chebyshev, getCell, key } from './grid.js?v=0.19.65';
+import { rollGold } from './treasure.js?v=0.19.65';
+import { lootTable, rollEnchant, rollCurse } from './loot.js?v=0.19.65';
 
 // Something smashed at (x, y), terrain t: what falls out of it.
 export function breakLoot(ctx, t, x, y) {

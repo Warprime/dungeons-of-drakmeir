@@ -3,9 +3,9 @@
 // so every log line, attack and behaviour check picks up the boosted stats and the new name.
 // All rolls use the seeded promotion stream: same seed, same champions, same boss name.
 
-import { generateName, titleFor } from './names.js?v=0.19.64';
-import { format, markProper } from '../util/format.js?v=0.19.64';
-import { isUndead } from './undead-profile.js?v=0.19.64';
+import { generateName, titleFor } from './names.js?v=0.19.65';
+import { format, markProper } from '../util/format.js?v=0.19.65';
+import { isUndead } from './undead-profile.js?v=0.19.65';
 
 const scale = (n, mult) => Math.max(1, Math.round(n * mult));
 
@@ -107,7 +107,7 @@ export function promote(ctx, m, base, tierId, rng, fixedTrait = null, floor = 1)
   if (!tierData) return;
   const tier = bonus ? { ...tierData, hpMult: (tierData.hpMult ?? 1) + bonus, damageMult: (tierData.damageMult ?? 1) + bonus } : tierData;
   const fixed = fixedTrait && ctx.promotions.traits[fixedTrait];
-  const traits = fixed ? addPowers(ctx, rng, base, tierId, [pickVariant(rng, [fixedTrait, fixed])]) : rollTraits(ctx, rng, base, tier, tierId);
+  const traits = base.noTraits ? [] : fixed ? addPowers(ctx, rng, base, tierId, [pickVariant(rng, [fixedTrait, fixed])]) : rollTraits(ctx, rng, base, tier, tierId);
   const d = derive(ctx, base, tier, traits);
   const personal = tier.named ? generateName(rng, ctx.names, base) : null;
   const title = tier.titled ? titleFor(ctx.names, base) : null;

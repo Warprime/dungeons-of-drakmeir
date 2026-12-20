@@ -16,7 +16,8 @@
     "ratman-spearman": "ratman",
     "plague-ratman": "ratman",
     "white-rat-seer": "ratman",
-    "rat-brute": "ratman"
+    "rat-brute": "ratman",
+    "black-obelisk": "obelisk"
   },
   "races": {
     "goblin": {
@@ -737,6 +738,12 @@
     }
   },
   "words": {
+    "obelisk": {
+      "_note": "The Black Obelisk (Eric 2026-12-19): a thing with a name people whisper, not a creature. Claude's words.",
+      "formats": [{ "format": "The {first} {second}", "weight": 1 }],
+      "first": ["Whispering", "Weeping", "Hungry", "Breathing", "Cold", "Cracked", "Nameless", "Patient", "Smiling", "Dreaming"],
+      "second": ["Stone", "Spire", "Needle", "Pillar", "Tooth", "Finger", "Monolith", "Shard"]
+    },
     "beast": {
       "_note": "Eric: two parts, e.g. Old Gnasher.",
       "formats": [
@@ -952,6 +959,7 @@
       "troll": "Troll Chieftain",
       "ogre": "Ogre Tyrant",
       "rat-brute": "Rat Brute",
+      "black-obelisk": "Black Obelisk",
       "crocodile": "Terror of the Black Water",
       "goblin": "Goblin Warlord",
       "goblin-torchbearer": "Goblin Warlord",

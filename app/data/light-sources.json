@@ -129,5 +129,14 @@
     "color": "#fff6e0",
     "intensity": 0.9,
     "_note": "Daylight falling through a street grate into the sewers (terrain grate-light). Glow 3 and intensity 0.9 are Claude's; the colour is the entrance daylight's (Eric). You stand out in it like any light."
+  },
+  {
+    "id": "obelisk-glow",
+    "name": "Black light",
+    "glow": 2,
+    "shape": "radial",
+    "color": "#8a3cff",
+    "intensity": 0.7,
+    "_note": "The Black Obelisk's glow (monsters.json black-obelisk carries it), so you can find it in the dark. It goes out when the Obelisk breaks (no droppedBurnTurns). Numbers and colour Claude's."
   }
 ]

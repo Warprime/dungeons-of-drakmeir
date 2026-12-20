@@ -209,8 +209,16 @@
       "him": "him",
       "his": "his"
     },
-    "ratman": { "he": "he", "him": "him", "his": "his" },
-    "rat-brute": { "he": "he", "him": "him", "his": "his" },
+    "ratman": {
+      "he": "he",
+      "him": "him",
+      "his": "his"
+    },
+    "rat-brute": {
+      "he": "he",
+      "him": "him",
+      "his": "his"
+    },
     "default": {
       "he": "it",
       "him": "it",
@@ -274,6 +282,11 @@
       "It doesn't chase you. It doesn't need to. Everything near it is already inside it.",
       "Cut it apart, the old miners say. Whatever's cut off from the heart of it dies.",
       "It fears fire. Soak it in oil and burn it, and stay out of its reach while it grows."
+    ],
+    "black-obelisk": [
+      "{boss} doesn't fight. It makes others fight for it. Break it and they lose their nerve.",
+      "Kill the rats before it reaches them, the sewermen say. Every rat it touches comes back bigger.",
+      "Stone doesn't bleed and it doesn't sicken. Bring something heavy."
     ],
     "fell-wizard": [
       "{boss} calls the lightning down. Stay out of the water when {he} does: it carries.",

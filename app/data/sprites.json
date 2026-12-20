@@ -3694,6 +3694,25 @@
         "lifeMs": 380,
         "ms": 450
       }
+    ],
+    "obelisk": [
+      {
+        "kind": "glow",
+        "color": "#8a3cff",
+        "size": 1.1,
+        "alpha": 0.55,
+        "ms": 600
+      },
+      {
+        "kind": "motes",
+        "color": "#c08cff",
+        "count": 7,
+        "size": 0.06,
+        "rise": 0.6,
+        "spread": 0.7,
+        "lifeMs": 420,
+        "ms": 600
+      }
     ]
   },
   "fxTraps": {

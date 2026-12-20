@@ -445,6 +445,7 @@
       "glyph": "O",
       "color": "#b08a60"
     },
+    "black-obelisk": { "glyph": "Ω", "color": "#8a5cd0", "_note": "The Black Obelisk (Claude's glyph)." },
     "rat-brute": { "glyph": "Ʀ", "color": "#c0a080", "_note": "The Rat Brute (Claude's glyph)." },
     "crocodile": {
       "glyph": "C",

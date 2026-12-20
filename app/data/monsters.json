@@ -747,6 +747,55 @@
     "_note": "Sewer boss (Eric 2026-12-19): a hulking rat bred by the ratmen for war (Eric's art monsters_07_c). A brute like the Ogre: 22 HP, 4-7, armor 1, large, wades (Claude's numbers). Frenzy: at half health or less it takes two steps a turn, like a Swift monster (Claude's idea, Eric didn't object). Boss only for now. Ratman names (names.json byMonster)."
   },
   {
+    "id": "black-obelisk",
+    "name": "Black Obelisk",
+    "family": "constructs",
+    "faction": "vermin",
+    "sizeClass": "large",
+    "hp": 40,
+    "damage": [
+      1,
+      1
+    ],
+    "armor": 2,
+    "material": "stone",
+    "knockback": "immune",
+    "behavior": "melee",
+    "rooted": true,
+    "noTraits": true,
+    "neverRises": true,
+    "habitats": [
+      "land"
+    ],
+    "movement": [
+      "walk"
+    ],
+    "tier": "tough",
+    "death": {
+      "body": false
+    },
+    "senses": {
+      "sight": 8
+    },
+    "carries": "obelisk-glow",
+    "obelisk": {
+      "summonEvery": 4,
+      "summon": {
+        "id": "rat",
+        "count": [
+          2,
+          2
+        ]
+      },
+      "range": 8,
+      "changes": {
+        "rat": "giant-rat",
+        "giant-rat": "ratman"
+      }
+    },
+    "_note": "Sewer boss 4 (Eric 2026-12-19): not a monster but a thing to destroy, a black obelisk covered in strange symbols. It never moves or attacks (rooted; monster-ai.js returns before it could). Every summonEvery turns it summons rats; on the other turns it shoots a random rat or giant rat in its lair and changes it: rat -> giant rat, giant rat -> ratman (Eric: 'it summons, but it can only do that once every few turns, the rest of the time it randomly shoots at one of the rats and changes it'). Breaking it ends the magic: what it leads scatters. Stone: no bleeding, no poison. noTraits: a boss without a rolled trait (promotion.js). Numbers Claude's."
+  },
+  {
     "id": "crocodile",
     "name": "Crocodile",
     "family": "animals",

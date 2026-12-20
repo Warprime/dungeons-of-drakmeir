@@ -21,6 +21,51 @@
       ],
       "shape": {}
     },
+    "black-obelisk": {
+      "monster": "black-obelisk",
+      "kind": "court",
+      "tier": "boss",
+      "leash": "room",
+      "bossBase": {
+        "group": {
+          "role": "leader",
+          "recruits": ["rat", "giant-rat", "ratman"],
+          "recruitRadius": 6,
+          "leash": 6,
+          "onDeath": "rout",
+          "routTurns": 20
+        },
+        "_note": "Sewer boss 4 (Eric 2026-12-19): the Black Obelisk (monsters.json black-obelisk). Leads the rats and ratmen in its lair; break it and they scatter (rout), which also counts as the boss kill. Base 40 HP, armor 2 -> as boss 72 HP on floor 3. Numbers Claude's: 24 tested far too easy (93-100% wins), since the faster you break it, the less it makes."
+      },
+      "lair": {
+        "width": 11,
+        "height": 9,
+        "braziers": 2,
+        "oilPatches": 0,
+        "court": {
+          "name": "obelisk chamber",
+          "side": "obelisk-court",
+          "radius": 5,
+          "regroupTurns": 4,
+          "chests": [0, 0],
+          "members": [
+            { "id": "rat", "count": [3, 5] }
+          ],
+          "_note": "Eric: the room starts with a few normal rats (for the Obelisk to change)."
+        }
+      },
+      "lairText": "Strange symbols crawl over a pillar of black stone that drinks the light. The rats at its foot are bigger than rats should be.",
+      "omens": [
+        "A rat the size of a dog lies dead in the passage. Its eyes are black all the way through.",
+        "Scratched into the brickwork, over and over: the same symbol, and an arrow pointing down.",
+        "The rats down here don't run from you. They sit up and watch."
+      ],
+      "shape": {
+        "rosterWeights": { "rat": 5, "giant-rat": 3 },
+        "_note": "More rats and giant rats on Obelisk days (3 -> 5, 2 -> 3). Claude's numbers."
+      },
+      "deathText": "The Black Obelisk cracks from top to bottom, and its rats scatter, squealing!"
+    },
     "fell-wizard": {
       "monster": "ratman",
       "kind": "court",

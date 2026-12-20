@@ -5,16 +5,16 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.19.64';
-import { findPath } from './pathing.js?v=0.19.64';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.64';
-import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.64';
-import { trapAt } from './traps.js?v=0.19.64';
-import { isUndead } from './undead-profile.js?v=0.19.64';
-import { leaveTrail } from './poison.js?v=0.19.64';
-import { feed, findFood } from './hunting.js?v=0.19.64';
-import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.19.64';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.64';
+import { key, DIRS_8, getCell } from './grid.js?v=0.19.65';
+import { findPath } from './pathing.js?v=0.19.65';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.65';
+import { distanceTo, occupies, sizeOf, monsterAt } from './creatures.js?v=0.19.65';
+import { trapAt } from './traps.js?v=0.19.65';
+import { isUndead } from './undead-profile.js?v=0.19.65';
+import { leaveTrail } from './poison.js?v=0.19.65';
+import { feed, findFood } from './hunting.js?v=0.19.65';
+import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.19.65';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.65';
 
 const isPassable = canEnter;
 
@@ -396,6 +396,26 @@ function monsterTurn(state, m, vision, def, rng) {
   if (def.blob && state.lairAnnounced) {
     if (m.growCooldown > 0) m.growCooldown -= 1;
     else { m.growCooldown = def.blob.growEvery - 1; events.push({ type: 'grow', monster: m }); }
+  }
+
+  // The Black Obelisk (Eric 2026-12-19): a thing, not a creature. From the moment you enter its lair it
+  // summons rats every few turns (the first at once); on the other turns it shoots a random rat or giant
+  // rat in its lair that it can see and changes it (rat -> giant rat, giant rat -> ratman). It never
+  // moves or attacks. monster-turns.js obeliskSummon / obeliskChange do the work.
+  if (def.obelisk) {
+    if (!state.lairAnnounced) return events;
+    m.aware = true; // it knows you're in its lair, and so do the creatures it leads
+    m.lastKnown = [state.player.x, state.player.y];
+    m.intent = PLAYER; // its followers fight what it fights (step 2 of the turn below)
+    const o = def.obelisk;
+    if (m.summonCooldown > 0) m.summonCooldown -= 1;
+    if (!(m.summonCooldown > 0)) { m.summonCooldown = o.summonEvery; events.push({ type: 'obeliskSummon', monster: m }); return events; }
+    const L = state.lair;
+    const targets = state.monsters.filter((t) => t.hp > 0 && t !== m && o.changes[t.type] && !t.promo
+      && (!L || (t.x >= L.x0 && t.x <= L.x1 && t.y >= L.y0 && t.y <= L.y1))
+      && vision.canSee(m.x, m.y, t.x, t.y, o.range));
+    if (targets.length) events.push({ type: 'obeliskChange', monster: m, target: rng.pick(targets) });
+    return events;
   }
 
   // Seeing you: your light, the lair (big bosses), or Dark Vision.

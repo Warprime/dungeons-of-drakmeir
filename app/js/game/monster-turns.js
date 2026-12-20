@@ -3,19 +3,19 @@
 // Split out of game.js (v0.16.0). game.js passes its helpers in; state and vision change every
 // floor, so they are fetched fresh each turn.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.64';
-import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.64';
-import { line } from './projectiles.js?v=0.19.64';
-import { isVisible, removeDead, monsterAt } from './creatures.js?v=0.19.64';
-import { makeMonster } from './floor-monsters.js?v=0.19.64';
-import { knowsTraps } from './traps.js?v=0.19.64';
-import { runMonsterTurn } from './monster-ai.js?v=0.19.64';
-import { rollDamage, applyArmor } from './combat.js?v=0.19.64';
-import { canEnter, depthAt } from './movement.js?v=0.19.64';
-import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.64';
-import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.64';
-import { rollNewBodies, riseBodies } from './undead.js?v=0.19.64';
-import { poisonPlayer } from './poison.js?v=0.19.64';
+import { EventBus } from '../core/event-bus.js?v=0.19.65';
+import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.65';
+import { line } from './projectiles.js?v=0.19.65';
+import { isVisible, removeDead, monsterAt } from './creatures.js?v=0.19.65';
+import { makeMonster } from './floor-monsters.js?v=0.19.65';
+import { knowsTraps } from './traps.js?v=0.19.65';
+import { runMonsterTurn } from './monster-ai.js?v=0.19.65';
+import { rollDamage, applyArmor } from './combat.js?v=0.19.65';
+import { canEnter, depthAt } from './movement.js?v=0.19.65';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.65';
+import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.65';
+import { rollNewBodies, riseBodies } from './undead.js?v=0.19.65';
+import { poisonPlayer } from './poison.js?v=0.19.65';
 
 export function createMonsterTurns(deps) {
   const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer } = deps;
@@ -188,6 +188,8 @@ export function createMonsterTurns(deps) {
         if (event.type === 'frenzy' && isVisible(state, monster)) log(text.log.frenzy, { monster: name });
         if (event.type === 'drum') answerDrum(def);
         if (event.type === 'hatch') hatch(monster, def);
+        if (event.type === 'obeliskSummon') obeliskSummon(monster, def);
+        if (event.type === 'obeliskChange') obeliskChange(monster, def, event.target);
         if (event.type === 'grow') grow(monster, def);
         if (event.type === 'reveal') sound('ambush');
         if (event.type === 'reveal') log(text.log.mimicReveal, { item: disguiseName(monster) ?? name });
@@ -264,6 +266,59 @@ export function createMonsterTurns(deps) {
     m.knowsTraps = knowsTraps(data, into);
     state.monsters.push(m);
     log(state.visible.has(key(best.x, best.y)) ? text.log.hatchSeen : text.log.hatchHeard);
+  }
+
+  // The Black Obelisk summons (monster-ai.js): def.obelisk.summon.count of summon.id on free squares
+  // next to it (else nearest in its lair), on its side, following it, knowing where you are.
+  function obeliskSummon(obelisk, def) {
+    const s = def.obelisk.summon;
+    const into = data.monsters.find((d) => d.id === s.id);
+    if (!into) return;
+    const { player } = state;
+    const r = state.lair ?? { x0: obelisk.x - 2, x1: obelisk.x + 2, y0: obelisk.y - 2, y1: obelisk.y + 2 };
+    const spots = [];
+    for (let y = r.y0; y <= r.y1; y++) {
+      for (let x = r.x0; x <= r.x1; x++) {
+        if (!canEnter(state, x, y) || monsterAt(state, x, y) || (x === player.x && y === player.y)) continue;
+        spots.push({ x, y, d: Math.max(Math.abs(x - obelisk.x), Math.abs(y - obelisk.y)) });
+      }
+    }
+    spots.sort((a, b) => a.d - b.d);
+    let made = 0;
+    for (let n = state.envRng.range(s.count); n > 0 && spots.length; n--) {
+      const near = spots.filter((p) => p.d === spots[0].d);
+      const at = near[state.envRng.int(0, near.length - 1)];
+      spots.splice(spots.indexOf(at), 1);
+      const m = makeMonster(into, `summon-${state.summoned = (state.summoned ?? 0) + 1}`, at.x, at.y, config.monsterHabitats.default);
+      Object.assign(m, { side: obelisk.side, leader: obelisk.id, aware: true, lastKnown: [player.x, player.y], summoned: true });
+      const home = state.monsters.find((o) => o.side === obelisk.side && o.home)?.home;
+      if (home) m.home = home;
+      m.knowsTraps = knowsTraps(data, into);
+      state.monsters.push(m);
+      made++;
+    }
+    if (!made) return;
+    const seen = isVisible(state, obelisk);
+    if (seen) show('fx:cast', { id: 'obelisk', x: obelisk.x, y: obelisk.y });
+    log(seen ? text.log.obeliskSummon : text.log.obeliskSummonHeard, { monster: def.name, summoned: into.name });
+  }
+
+  // The Black Obelisk's beam (monster-ai.js): the target becomes the next creature up its chain
+  // (def.obelisk.changes: rat -> giant rat -> ratman) at that creature's full health, still on its side.
+  function obeliskChange(obelisk, def, target) {
+    const into = data.monsters.find((d) => d.id === def.obelisk.changes[target.type]);
+    if (!into || target.hp <= 0) return;
+    const was = monsterDef(target).name;
+    const keep = { side: target.side ?? obelisk.side, leader: obelisk.id, home: target.home, summoned: target.summoned };
+    const fresh = makeMonster(into, target.id, target.x, target.y, config.monsterHabitats.default);
+    for (const k of Object.keys(target)) if (!(k in fresh) && !['faceX'].includes(k)) delete target[k];
+    Object.assign(target, fresh, keep, { aware: true, lastKnown: [state.player.x, state.player.y], knowsTraps: knowsTraps(data, into) });
+    if (isVisible(state, obelisk) || isVisible(state, target)) {
+      show('fx:shot', { kind: 'death', from: [obelisk.x, obelisk.y], path: line(obelisk.x, obelisk.y, target.x, target.y).slice(1), end: [target.x, target.y], enemy: true });
+      show('fx:cast', { id: 'obelisk', x: target.x, y: target.y });
+    }
+    if (isVisible(state, target)) log(text.log.obeliskChange, { monster: def.name, was, now: into.name });
+    sound('zap');
   }
 
   // A war drum (Goblin Drummer): heard anywhere on the floor. Every goblin it calls wakes and comes for you.
