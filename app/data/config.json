@@ -219,6 +219,11 @@
     "neverTiers": ["boss", "champion", "unique"],
     "_neverTiersNote": "Eric 2026-12-17: bosses, champions and uniques never rise."
   },
+  "foulWater": {
+    "_note": "Foul sewer water (terrain marked foul; Eric 2026-12-19): anything living standing in it is poisoned like the Poison Slime's trail (Eric: the same strength), kept going while it stays in. Not fliers, not you while walking on water, not while an Antidote lasts; slimes and the undead can't be poisoned anyway (Eric: slimes never). spares: creatures at home in it (Claude's pick: the rats).",
+    "poison": { "perTurn": 1, "turns": 3 },
+    "spares": ["rat", "giant-rat", "rat-king"]
+  },
   "monsterHabitats": {
     "_note": "Monsters are only placed (and only wander idly) on terrain matching their habitats. Terrain without a 'habitat' is 'land'. Rule: never place a monster somewhere it wouldn't naturally be found (Eric, 2026-12-12).",
     "default": [
@@ -260,7 +265,7 @@
     "nameKey": "drakmeir.playerName",
     "nameMaxLength": 12
   },
-  "version": "0.19.53",
+  "version": "0.19.54",
   "activeDungeon": "black-warren",
   "settings": {
     "_note": "Player options in the ☰ menu. Saved on the device when it can be.",

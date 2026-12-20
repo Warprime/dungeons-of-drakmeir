@@ -204,7 +204,17 @@
     ],
     "_crossNote": "Short passages straight out from a trunk's side to other open ground (more loops).",
     "maxDeadEnd": 6,
-    "_maxDeadEndNote": "No dead end deeper than this many steps from where it branches off (Eric: walking back through cleared ground is not fun): deeper ones are dug through to other ground, or cut back."
+    "_maxDeadEndNote": "No dead end deeper than this many steps from where it branches off (Eric: walking back through cleared ground is not fun): deeper ones are dug through to other ground, or cut back.",
+    "foulWater": {
+      "chance": 0.3333333333333333,
+      "as": {
+        "water-foot": "water-foul-foot",
+        "water-knee": "water-foul-knee",
+        "water-waist": "water-foul-waist",
+        "water-chest": "water-foul-chest"
+      },
+      "_note": "Eric 2026-12-19: one floor in three (rolled per floor) the sewer's water is foul: every channel and the cistern become the foul water of the same depth ('as'), which poisons anything living standing in it (config.json foulWater)."
+    }
   },
   "water": null,
   "_waterNote": "No rivers or flooding: the sewer's water is its channels and cistern (floor-sewer.js).",

@@ -1,22 +1,22 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.53';
-import { getSettings } from '../core/settings.js?v=0.19.53';
-import { getCell, key } from '../game/grid.js?v=0.19.53';
-import { createSprites } from './sprites.js?v=0.19.53';
-import { createWalls } from './walls.js?v=0.19.53';
-import { createWater } from './water.js?v=0.19.53';
-import { createMass } from './mass.js?v=0.19.53';
-import { createHeard } from './heard.js?v=0.19.53';
-import { createFxAnims } from './fx-anims.js?v=0.19.53';
-import { createFxFire } from './fx-fire.js?v=0.19.53';
-import { createFxMissiles } from './fx-missiles.js?v=0.19.53';
-import { createFxTraps } from './fx-traps.js?v=0.19.53';
-import { createFxAuras } from './fx-auras.js?v=0.19.53';
-import { createFxSquares } from './fx-squares.js?v=0.19.53';
-import { createLevelUpFx } from './fx-levelup.js?v=0.19.53';
-import { createMapLayer } from './map-layer.js?v=0.19.53';
+import { EventBus } from '../core/event-bus.js?v=0.19.54';
+import { getSettings } from '../core/settings.js?v=0.19.54';
+import { getCell, key } from '../game/grid.js?v=0.19.54';
+import { createSprites } from './sprites.js?v=0.19.54';
+import { createWalls } from './walls.js?v=0.19.54';
+import { createWater } from './water.js?v=0.19.54';
+import { createMass } from './mass.js?v=0.19.54';
+import { createHeard } from './heard.js?v=0.19.54';
+import { createFxAnims } from './fx-anims.js?v=0.19.54';
+import { createFxFire } from './fx-fire.js?v=0.19.54';
+import { createFxMissiles } from './fx-missiles.js?v=0.19.54';
+import { createFxTraps } from './fx-traps.js?v=0.19.54';
+import { createFxAuras } from './fx-auras.js?v=0.19.54';
+import { createFxSquares } from './fx-squares.js?v=0.19.54';
+import { createLevelUpFx } from './fx-levelup.js?v=0.19.54';
+import { createMapLayer } from './map-layer.js?v=0.19.54';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -29,7 +29,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   const walls = createWalls(spriteData, sprites);
   const wallsOn = () => spritesOn() && walls.ready(); // dual-grid rock (walls.js) instead of per-square wall sprites
   // A bridge lies over water (sprites.json overWater): the water is drawn under it as that depth.
-  const water = createWater(spriteData, sprites, (cell) => terrainDefs[cell]?.waterDepth ?? spriteData?.overWater?.[cell]?.depth);
+  const water = createWater(spriteData, sprites, (cell) => terrainDefs[cell]?.waterDepth ?? spriteData?.overWater?.[cell]?.depth,
+    (cell) => !!terrainDefs[cell]?.foul);
   const waterOn = () => spritesOn() && water.ready(); // water squares: floor with a water picture over it (water.js)
   const mass = createMass(); // the Blob's cells as one soft mass (mass.js)
   // Bigger tiles with a mouse (PC), smaller on touch screens.
@@ -202,7 +203,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     const look = visuals.searchRing;
     if (!look) { searches.length = 0; return; }
     for (const p of [...searches]) {
-      const t = (now() - p.start) / look.ms;
+      // At least 0: a redraw outside a frame (a setting changed) reads the last frame's time, which can be before the start.
+      const t = Math.max(0, (now() - p.start) / look.ms);
       if (t >= 1) { searches.splice(searches.indexOf(p), 1); continue; }
       const k = 1 - (1 - t) * (1 - t); // fast, then slowing
       ctx.globalAlpha = look.alpha * (1 - t);

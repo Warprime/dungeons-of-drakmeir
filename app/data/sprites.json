@@ -3114,7 +3114,11 @@
       "water-waist",
       "water-chest",
       "water-deep",
-      "waterfall"
+      "waterfall",
+      "water-foul-foot",
+      "water-foul-knee",
+      "water-foul-waist",
+      "water-foul-chest"
     ],
     "artPerSquare": 32,
     "solidFrom": 5,
@@ -3163,7 +3167,9 @@
       "dark",
       "pale",
       "teal"
-    ]
+    ],
+    "foulTint": "rgba(96, 104, 32, 0.62)",
+    "_foulTintNote": "Foul sewer water (Eric 2026-12-19): the water pictures coloured murky green-brown (Claude's colour) until it has pictures of its own."
   },
   "terrainByWalls": {
     "_note": "A different picture for a square by the rock next to it: nw = rock above and to the left, ne = above and to the right, n = only above (or above and both sides). Corner webs sit in the corner; the drape hangs from the rock above.",

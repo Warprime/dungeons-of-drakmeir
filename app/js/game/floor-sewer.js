@@ -8,7 +8,7 @@
 // planks). Water is never deeper than chest-high. Sizes: dungeon.generator (dungeons/test-sewer.json).
 // Deterministic: everything comes from the floor's seeded rng.
 
-import { createGrid, setCell, getCell } from './grid.js?v=0.19.53';
+import { createGrid, setCell, getCell } from './grid.js?v=0.19.54';
 
 const STRAIGHT = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const ALL8 = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
@@ -203,17 +203,21 @@ export function buildSewer(width, height, g, rng, floor = 1) {
   }
 
   // Water goes in once the dry shape is final. Channels run the trunk's length (through the junctions).
+  // One floor in three (generator.foulWater; Eric 2026-12-19) the water has gone bad: every channel
+  // and the cistern are foul water of the same depth. Own stream, so the layout stays the same.
+  const foul = g.foulWater && rng.fork('foul').chance(g.foulWater.chance) ? g.foulWater.as : null;
+  const water = (cell) => foul?.[cell] ?? cell;
   for (const t of trunks) {
     t.prof.forEach((cell, i) => {
       if (cell === 'walk') return;
       const across = t.lo + i;
-      if (t.horizontal) fill(grid, t.from, across, t.to, across, cell, 'floor');
-      else fill(grid, across, t.from, across, t.to, cell, 'floor');
+      if (t.horizontal) fill(grid, t.from, across, t.to, across, water(cell), 'floor');
+      else fill(grid, across, t.from, across, t.to, water(cell), 'floor');
     });
   }
   if (cistern) {
     const [x0, y0, x1, y1] = cistern;
-    fill(grid, x0 + 1, y0 + 1, x1 - 1, y1 - 1, g.cisternWater, 'floor'); // a dry rim to walk round
+    fill(grid, x0 + 1, y0 + 1, x1 - 1, y1 - 1, water(g.cisternWater), 'floor'); // a dry rim to walk round
     for (let y = y0 + 2; y <= y1 - 2; y += g.cisternPillarEvery) {
       for (let x = x0 + 2; x <= x1 - 2; x += g.cisternPillarEvery) setCell(grid, x, y, g.pillar);
     }

@@ -81,6 +81,42 @@
       "fillInset": 0,
       "stack": 4
     },
+    "water-foul-foot": {
+      "glyph": "~",
+      "color": "#9aa070",
+      "memoryColor": "#33351f",
+      "fill": "#26291a",
+      "memoryFill": "#16170e",
+      "fillInset": 0,
+      "stack": 1
+    },
+    "water-foul-knee": {
+      "glyph": "~",
+      "color": "#a4aa74",
+      "memoryColor": "#33351f",
+      "fill": "#2c3018",
+      "memoryFill": "#16170e",
+      "fillInset": 0,
+      "stack": 2
+    },
+    "water-foul-waist": {
+      "glyph": "~",
+      "color": "#aeb47a",
+      "memoryColor": "#33351f",
+      "fill": "#313616",
+      "memoryFill": "#16170e",
+      "fillInset": 0,
+      "stack": 3
+    },
+    "water-foul-chest": {
+      "glyph": "~",
+      "color": "#b8be80",
+      "memoryColor": "#33351f",
+      "fill": "#363c14",
+      "memoryFill": "#16170e",
+      "fillInset": 0,
+      "stack": 4
+    },
     "water-deep": {
       "glyph": "~",
       "color": "#c0e4ff",
@@ -912,6 +948,7 @@
       "rock": "#3e3a44",
       "floor": "#7a705e",
       "water": "#3d6f9e",
+      "foulWater": "#5e6a34",
       "deepWater": "#1c4482",
       "door": "#e07848",
       "stairsDown": "#ffd060",
@@ -927,6 +964,10 @@
       "water-knee": "water",
       "water-waist": "water",
       "water-chest": "water",
+      "water-foul-foot": "foulWater",
+      "water-foul-knee": "foulWater",
+      "water-foul-waist": "foulWater",
+      "water-foul-chest": "foulWater",
       "water-deep": "deepWater",
       "sinkhole": "deepWater",
       "waterfall": "deepWater",

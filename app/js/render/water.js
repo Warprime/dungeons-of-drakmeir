@@ -8,7 +8,8 @@
 // back from the art (the game runs in a sandbox, where that is refused): each picture is masked by
 // how much of it a pixel gets, and the masked pictures are added together ('lighter').
 
-export function createWater(spriteData, sprites, depthOf) {
+// isFoul(cell): foul water (sewers), tinted with water.foulTint over its pictures.
+export function createWater(spriteData, sprites, depthOf, isFoul = () => false) {
   const look = spriteData?.water;
   const S = look?.artPerSquare ?? 32;
   const stops = [...(look?.stops ?? [])].sort((a, b) => a.depth - b.depth);
@@ -96,6 +97,13 @@ export function createWater(spriteData, sprites, depthOf) {
       g.globalCompositeOperation = 'lighter'; // masked pictures add up: their shares sum to the depth's opacity
       g.drawImage(layer, 0, 0);
     }
+    // Foul water: its squares' water coloured murky (only where there is water: source-atop).
+    if (look.foulTint) {
+      g.globalCompositeOperation = 'source-atop';
+      g.fillStyle = look.foulTint;
+      for (let y = by; y <= ey; y++) for (let x = bx; x <= ex; x++) if (isFoul(getCell(grid, x, y))) g.fillRect((x - bx) * S, (y - by) * S, S, S);
+      g.globalCompositeOperation = 'source-over';
+    }
     return { canvas, bx, by, bw, bh };
   }
 
@@ -103,7 +111,7 @@ export function createWater(spriteData, sprites, depthOf) {
   function update(grid, getCell) {
     if (!ready()) return;
     let sig = `${grid.width}x${grid.height}:`;
-    for (let y = 0; y < grid.height; y++) for (let x = 0; x < grid.width; x++) sig += depthOf(getCell(grid, x, y)) ?? 0;
+    for (let y = 0; y < grid.height; y++) for (let x = 0; x < grid.width; x++) sig += (depthOf(getCell(grid, x, y)) ?? 0) + (isFoul(getCell(grid, x, y)) ? 'f' : '');
     if (built?.sig === sig) return;
     built = { sig, ...(build(grid, getCell) ?? {}) };
   }
