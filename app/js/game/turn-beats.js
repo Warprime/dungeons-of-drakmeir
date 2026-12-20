@@ -7,7 +7,7 @@
 //
 // emit(event, payload) is EventBus.emit. Settings: data/config.json "turnPlayback".
 
-import { key, chebyshev } from './grid.js?v=0.19.61';
+import { key, chebyshev } from './grid.js?v=0.19.62';
 
 export function createBeats(emit, settings, text) {
   let slot = 0;

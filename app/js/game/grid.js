@@ -1,5 +1,5 @@
 // Grid helpers shared by generation, FOV, pathing and AI.
-import { hypot } from '../core/exact-math.js?v=0.19.61';
+import { hypot } from '../core/exact-math.js?v=0.19.62';
 
 export const DIRS_8 = [
   [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1],

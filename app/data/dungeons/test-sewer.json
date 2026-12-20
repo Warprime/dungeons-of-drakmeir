@@ -223,7 +223,7 @@
         "water-waist": "water-foul-waist",
         "water-chest": "water-foul-chest"
       },
-      "_note": "Eric 2026-12-19: the water never goes bad on floor 1; from floor 2 each floor has a 10% chance to turn, 5% more each floor down, and once it turns it stays foul to the bottom (rolled once per run from the run seed: floor-sewer.js foulFrom). Foul: every channel and the cistern become the foul water of the same depth ('as'), which poisons anything living standing in it (config.json foulWater)."
+      "_note": "Eric 2026-12-19: the water never goes bad on floor 1; from floor 2 each floor has a 10% chance to turn, 5% more each floor down, and once it turns it stays foul to the bottom (rolled once per run from the run seed: floor-sewer.js foulFrom). Foul: every channel and the cistern become the foul water of the same depth ('as'), which looks murky; since v0.19.62 it no longer poisons (config.json foulWater.poisons) and the floor gets more sewer gas instead (features.gasVents.foulExtra)."
     },
     "daylight": {
       "_note": "Sewer life (Eric 2026-12-19): daylight through street grates onto walkways beside the channels, fewer the deeper you go (counts and spacing are Claude's).",
@@ -401,8 +401,8 @@
       ],
       "minFloor": 2,
       "minDistanceFromStart": 6,
-      "foulExtra": 1,
-      "_foulExtraNote": "Sewer gas (Eric 2026-12-19: sewer life): a floor whose water has gone bad gets this many more vents, on walkways beside the foul water (Claude's number)."
+      "foulExtra": 2,
+      "_foulExtraNote": "Sewer gas (Eric 2026-12-19: sewer life): a floor whose water has gone murky gets this many more vents, on walkways beside it. 1 -> 2 in v0.19.62 (Eric: murky water isn't poison any more, poison gas instead; 2 is Claude's number)."
     },
     "stairsLight": {
       "_note": "A brazier beside the way down on every floor but the last, so it can be found from afar (Eric 2026-12-17). On a free square next to it that cuts nothing off; in the floor's brazier style.",

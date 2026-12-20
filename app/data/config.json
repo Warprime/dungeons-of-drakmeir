@@ -222,6 +222,8 @@
     "_neverTiersNote": "Eric 2026-12-17: bosses, champions and uniques never rise."
   },
   "foulWater": {
+    "poisons": false,
+    "_poisonsNote": "Eric 2026-12-19 (v0.19.62): the water stays murky but no longer poisons; murky floors get more sewer gas instead (dungeon features.gasVents.foulExtra). true turns the poisoning below back on.",
     "_note": "Foul sewer water (terrain marked foul; Eric 2026-12-19): anything living standing in it is poisoned like the Poison Slime's trail (Eric: the same strength), kept going while it stays in. Not fliers, not you while walking on water, not while an Antidote lasts; slimes and the undead can't be poisoned anyway (Eric: slimes never). spares: creatures at home in it (Claude's pick: the rats and the ratmen).",
     "poison": { "perTurn": 1, "turns": 3 },
     "spares": ["rat", "giant-rat", "rat-king", "ratman", "ratman-skulker", "ratman-spearman", "plague-ratman", "white-rat-seer"]
@@ -267,7 +269,7 @@
     "nameKey": "drakmeir.playerName",
     "nameMaxLength": 12
   },
-  "version": "0.19.61",
+  "version": "0.19.62",
   "activeDungeon": "black-warren",
   "settings": {
     "_note": "Player options in the ☰ menu. Saved on the device when it can be.",

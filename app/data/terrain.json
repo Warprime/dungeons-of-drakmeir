@@ -82,17 +82,17 @@
     "habitat": "water"
   },
   "water-foul-foot": {
-    "name": "A foot of foul water",
+    "name": "A foot of murky water",
     "blocksMove": false,
     "blocksSight": false,
     "material": "water",
     "waterDepth": 1,
     "habitat": "water",
     "foul": true,
-    "_note": "Sewer water gone bad (Eric 2026-12-19; docs/sewer-plan.md): like clean water of its depth, but anything living standing in it is poisoned (config.json foulWater; poison.js tickFoulWater). The four foul depths replace a sewer floor's clean water one time in three (dungeon generator.foulWater)."
+    "_note": "Sewer water gone bad (Eric 2026-12-19; docs/sewer-plan.md): like clean water of its depth, but it no longer poisons (Eric 2026-12-19, v0.19.62: config.json foulWater.poisons false); the floor gets more sewer gas instead. The four foul depths replace a sewer floor's clean water one time in three (dungeon generator.foulWater)."
   },
   "water-foul-knee": {
-    "name": "Knee-high foul water",
+    "name": "Knee-high murky water",
     "blocksMove": false,
     "blocksSight": false,
     "material": "water",
@@ -101,7 +101,7 @@
     "foul": true
   },
   "water-foul-waist": {
-    "name": "Waist-high foul water",
+    "name": "Waist-high murky water",
     "blocksMove": false,
     "blocksSight": false,
     "material": "water",
@@ -110,7 +110,7 @@
     "foul": true
   },
   "water-foul-chest": {
-    "name": "Chest-high foul water",
+    "name": "Chest-high murky water",
     "blocksMove": false,
     "blocksSight": false,
     "material": "water",

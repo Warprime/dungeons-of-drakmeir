@@ -3,7 +3,7 @@
 // you, while an Antidote lasts (player.conditions.poisonImmune); monsters, unless they're living flesh
 // (the undead and slimes can't be poisoned). Yours ticks in consumables.js, a monster's in monster-turns.js.
 
-import { isUndead } from './undead-profile.js?v=0.19.61';
+import { isUndead } from './undead-profile.js?v=0.19.62';
 
 // Keeps the stronger and the longer of two poisons (a cough never shortens a bite's poison).
 export const longer = (was, p) => ({ perTurn: Math.max(p.perTurn, was?.perTurn ?? 0), turns: Math.max(p.turns, was?.turns ?? 0) });
@@ -51,10 +51,11 @@ export function tickTrails(ctx) {
 // Each turn: anything living standing in foul water (terrain marked foul: sewers) is poisoned like a
 // slime trail (config.json foulWater), kept going while it stays in. Not fliers, not you while you walk
 // on the water, not the creatures foulWater.spares names (at home in it). ctx as tickTrails.
+// Off unless foulWater.poisons (Eric 2026-12-19: the water stays murky but isn't poison; sewer gas instead).
 export function tickFoulWater(ctx) {
   const { state, data, text, log, monsterDef } = ctx;
   const cfg = data.config.foulWater;
-  if (!cfg) return;
+  if (!cfg?.poisons) return;
   const foulAt = (x, y) => !!state.terrain[state.grid.cells[y * state.grid.width + x]]?.foul;
   const p = state.player;
   if (!state.dead && !p.gear?.waterWalking && foulAt(p.x, p.y) && poisonPlayer(state, cfg.poison, 'longer') === 'new') log(text.log.foulWaterPoisons);

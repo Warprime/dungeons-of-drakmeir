@@ -7,7 +7,7 @@ Agreed with Eric on 2026-12-19. The next dungeon kind after caverns and mines: t
 - **Sewers first** (tombs/catacombs later: they need undead monsters first).
 - **Walkways:** a mix: channels with walkways on both sides, on one side, or none.
 - **Water is never deeper than chest-high** in the sewers.
-- **Dirty water:** a chance of foul water instead of clean blue; poisonous if you enter it.
+- **Dirty water:** a chance of murky water instead of clean blue. It was poisonous if you entered it (v0.19.54-61); since v0.19.62 it only looks murky, and murky floors get more poison gas vents instead (Eric 2026-12-19: "Water remains murky, but not poison. Use poison gas instead").
 - **Bridges:** stone bridges, with occasional primitive (plank) ones.
 - **Difficulty:** the same as the caves and mines for now.
 - **Creatures:** goblins can be down here but rare, and never the boss. Ratmen, alligator variants and some undead belong here. Kobolds become the mines' main people (goblins still there, and still able to give the mine's boss); kobold bosses are Draken and Drakes.
@@ -27,5 +27,5 @@ Agreed with Eric on 2026-12-19. The next dungeon kind after caverns and mines: t
 - ~~Ratmen numbers and roster.~~ v0.19.58 (Eric 2026-12-19): weaker than goblins and more numerous (a swarm); ratmen are the sewers' main beastkin; goblins lower. A Ratman boss: yes (next).
 - The Crocodile's deep-pool lair in the sewers: not answered yet; it stays out of the sewer for now.
 - The Crocodile's lair is a deep pool: allowed in the sewers as the one exception, or does its lair change?
-- ~~Dirty water: how often and how strong the poison.~~ Done in v0.19.54 (Eric): per floor (v0.19.55: never on floor 1, 10% on floor 2 and 5% more each floor down, and once it turns it stays foul to the bottom); poisons like a slime trail (1 a turn for 3 turns, kept going while you stay in; an Antidote protects); you and living monsters, not slimes. Rats spared (Claude's pick).
+- ~~Dirty water: how often and how strong the poison.~~ Done in v0.19.54 (Eric): per floor (v0.19.55: never on floor 1, 10% on floor 2 and 5% more each floor down, and once it turns it stays foul to the bottom); poisoned like a slime trail until v0.19.62, now off (config foulWater.poisons) with more gas instead (1 a turn for 3 turns, kept going while you stay in; an Antidote protects); you and living monsters, not slimes. Rats spared (Claude's pick).
 - Numbers for each new creature, and roster and boss weights: Claude proposes, Eric approves.
