@@ -83,10 +83,6 @@
         "floor": 1,
         "channels": [
           {
-            "value": [],
-            "weight": 1
-          },
-          {
             "value": [
               "water-foot"
             ],
@@ -124,19 +120,7 @@
         ]
       },
       {
-        "floor": 4,
-        "channels": [
-          {
-            "value": [
-              "water-waist",
-              "water-waist"
-            ],
-            "weight": 1
-          }
-        ]
-      },
-      {
-        "floor": 5,
+        "floor": 7,
         "channels": [
           {
             "value": [
@@ -156,7 +140,7 @@
         ]
       }
     ],
-    "_channelsNote": "Each trunk's channel by floor (deeper floors use the last row): picked by weight, its depth across it. Widths are Eric's (2026-12-19: 0-1 on floor 1, then 1, 1-2, 2, 2-3; by floor number, so short runs never reach the widest); the water gets deeper as it widens (Eric), depths Claude's: ankle, knee, knee or waist, waist, waist or waist/chest/waist. Never deeper than chest-high. An empty channel is a dry tunnel two walkways wide.",
+    "_channelsNote": "Each trunk's channel by floor (a row lasts until the next one starts): picked by weight, its depth across it. Widths are Eric's (2026-12-19, second pass: floors 1-2 one wide, 4-6 two at most, 7+ two or three; floor 3 one or two, Claude's reading), by floor number; the water deepens as it widens (Eric), depths Claude's: ankle (floor 1), knee (1 wide), waist (2 wide), waist/chest/waist (3 wide). Never deeper than chest-high. An empty channel would be a dry tunnel two walkways wide.",
     "walkways": [
       {
         "value": "both",
