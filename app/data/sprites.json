@@ -14,7 +14,7 @@
       "spacing": 0
     },
     "terrain": {
-      "file": "assets/sprites/terrain.png?h=2f326e2f38",
+      "file": "assets/sprites/terrain.png?h=6673e42ea9",
       "cell": 64,
       "spacing": 0
     },
@@ -56,6 +56,11 @@
     "water": {
       "file": "assets/sprites/water.png?h=73ba63a02c",
       "cell": 52,
+      "spacing": 0
+    },
+    "walls-sewer": {
+      "file": "assets/sprites/walls-sewer.png?h=ddfc19ac2f",
+      "cell": 64,
       "spacing": 0
     }
   },
@@ -1567,534 +1572,616 @@
         "row": 11
       }
     ],
-    "gas-vent": [
+    "floor.sewer": [
       {
         "sheet": "terrain",
         "col": 3,
         "row": 11
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 11
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 11
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 11
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 11
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 12
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 12
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 12
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 12
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 12
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 12
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 12
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 12
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 13
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 13
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 13
+      }
+    ],
+    "gas-vent": [
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 13
       }
     ],
     "glowing-fungus": [
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 11
+        "row": 13
       },
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 11
+        "row": 13
       },
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 11
+        "row": 13
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 11
+        "row": 13
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 12
+        "row": 14
       },
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 12
+        "row": 14
       },
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 12
+        "row": 14
       },
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 12
+        "row": 14
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 12
+        "row": 14
       },
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 12
+        "row": 14
       },
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 12
+        "row": 14
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 12
+        "row": 14
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 13
+        "row": 15
       },
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 13
+        "row": 15
       },
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 13
+        "row": 15
       },
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 13
+        "row": 15
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 13
+        "row": 15
       },
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 13
+        "row": 15
       },
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 13
+        "row": 15
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 13
+        "row": 15
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 14
+        "row": 16
       },
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 14
+        "row": 16
       },
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 14
+        "row": 16
       },
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 14
+        "row": 16
       }
     ],
     "grass": [
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 14
+        "row": 16
       },
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 14
+        "row": 16
       },
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 14
+        "row": 16
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 14
+        "row": 16
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 15
+        "row": 17
       }
     ],
     "junk-pile": [
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 15
+        "row": 17
       }
     ],
     "lair-seal": [
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 15
+        "row": 17
       },
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 15
+        "row": 17
       }
     ],
     "lean-to": [
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 15
+        "row": 17
       }
     ],
     "mine-cart": [
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 15
+        "row": 17
       },
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 15
+        "row": 17
       }
     ],
     "nest": [
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 15
+        "row": 17
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 16
+        "row": 18
       },
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 16
+        "row": 18
       }
     ],
     "net": [
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 16
+        "row": 18
       }
     ],
     "oil": [
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 16
+        "row": 18
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 16
+        "row": 18
       },
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 16
+        "row": 18
       }
     ],
     "pillar": [
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 16
+        "row": 18
       }
     ],
     "plunder-pile": [
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 16
+        "row": 18
       }
     ],
     "rubble": [
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 17
+        "row": 19
       }
     ],
     "scorched-floor": [
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 17
+        "row": 19
       },
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 17
+        "row": 19
       },
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 17
+        "row": 19
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 17
+        "row": 19
       }
     ],
     "sinkhole": [
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 17
+        "row": 19
       }
     ],
     "stairs.cave": [
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 17
+        "row": 19
       }
     ],
     "stairs.wood": [
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 17
+        "row": 19
       }
     ],
     "track.end-e": [
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 18
+        "row": 20
       }
     ],
     "track.end-n": [
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 18
+        "row": 20
       }
     ],
     "track.end-s": [
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 18
+        "row": 20
       }
     ],
     "track.end-w": [
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 18
+        "row": 20
       }
     ],
     "track.ew": [
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 18
+        "row": 20
       }
     ],
     "track.ns": [
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 18
+        "row": 20
       }
     ],
     "track.x": [
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 18
+        "row": 20
       }
     ],
     "trap.drain-grate": [
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 18
+        "row": 20
       }
     ],
     "trap.rockfall": [
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 19
+        "row": 21
       }
     ],
     "trap.sinkhole": [
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 19
+        "row": 21
       }
     ],
     "trap.snare": [
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 19
+        "row": 21
       }
     ],
     "trap.spiked-pit": [
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 19
+        "row": 21
       }
     ],
     "trap.swinging-log": [
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 19
+        "row": 21
       }
     ],
     "trap.tripwire": [
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 19
+        "row": 21
       }
     ],
     "wall": [
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 19
+        "row": 21
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 19
+        "row": 21
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 20
+        "row": 22
       },
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 20
+        "row": 22
       },
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 20
+        "row": 22
       },
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 20
+        "row": 22
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 20
+        "row": 22
       },
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 20
+        "row": 22
       },
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 20
+        "row": 22
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 20
+        "row": 22
       }
     ],
     "water-foot": [
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 21
+        "row": 23
       }
     ],
     "web": [
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 21
+        "row": 23
       },
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 21
+        "row": 23
       },
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 21
+        "row": 23
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 21
+        "row": 23
       }
     ],
     "web.corner-ne": [
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 21
+        "row": 23
       }
     ],
     "web.corner-nw": [
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 21
+        "row": 23
       }
     ],
     "web.drape": [
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 21
+        "row": 23
       }
     ],
     "wet-floor": [
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 22
+        "row": 24
       }
     ],
     "wreckage": [
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 22
+        "row": 24
       },
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 22
+        "row": 24
       }
     ],
     "wreckage-heap": [
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 22
+        "row": 24
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 22
+        "row": 24
       }
     ]
   },
@@ -2967,16 +3054,250 @@
     ],
     "byDungeon": {
       "_note": "Which wall style each dungeon uses (dungeon id -> style in styles); any other dungeon: the cave sheet above.",
-      "test-mine": "mine"
+      "test-mine": "mine",
+      "test-sewer": "sewer"
     },
     "styles": {
-      "_note": "Other wall styles (art/sprites/walls/<style>.png, same layout; tools/pack_sprites.py writes sheet and solid). rock is set here by hand: which terrain that style draws as rock. Mine (Claude 2026-12-20, from Eric's mock-up tiles_mines.png via tools/make_mine_walls.py): the shaft's rock pillars are drawn as the small timber-faced blocks.",
+      "_note": "Other wall styles (art/sprites/walls/<style>.png, same layout; tools/pack_sprites.py writes sheet and solid). rock is set here by hand: which terrain that style draws as rock. Mine (Claude 2026-12-20, from Eric's mock-up tiles_mines.png via tools/make_mockup_walls.py): the shaft's rock pillars are drawn as the small timber-faced blocks. Sewer (Claude 2026-12-20, from Eric's mock-up tiles_sewer_01.png via tools/make_mockup_walls.py): pale stone tops, stone-block faces; pillars are drawn as the small blocks.",
       "mine": {
         "rock": [
           "wall",
           "pillar"
         ],
         "sheet": "walls-mine",
+        "solid": [
+          [
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              true,
+              false,
+              true
+            ],
+            [
+              false,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          [
+            [
+              false,
+              false,
+              false,
+              true
+            ],
+            [
+              false,
+              false,
+              false,
+              true
+            ],
+            [
+              false,
+              false,
+              false,
+              true
+            ],
+            [
+              false,
+              false,
+              false,
+              true
+            ],
+            [
+              false,
+              true,
+              false,
+              true
+            ],
+            [
+              false,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              false,
+              true,
+              true
+            ],
+            [
+              true,
+              false,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          [
+            [
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              false,
+              true,
+              true,
+              true
+            ],
+            [
+              false,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          [
+            [
+              false,
+              false,
+              true,
+              true
+            ],
+            [
+              false,
+              false,
+              true,
+              true
+            ],
+            [
+              false,
+              false,
+              true,
+              true
+            ],
+            [
+              false,
+              false,
+              true,
+              true
+            ],
+            [
+              false,
+              true,
+              true,
+              true
+            ],
+            [
+              false,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              false,
+              true,
+              true
+            ],
+            [
+              true,
+              false,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ]
+          ]
+        ]
+      },
+      "sewer": {
+        "rock": [
+          "wall",
+          "pillar"
+        ],
+        "sheet": "walls-sewer",
         "solid": [
           [
             [
@@ -4300,7 +4621,7 @@
     }
   },
   "variantWeights": {
-    "_note": "How often each picture of a thing is used, by variant number (_01, _02, ...); missing ones count 1. Floor (Eric 2026-12-15): the plain tile (floor_01) about 70%, the others now and then (the 30% split evenly: Claude). floor.mine (Claude 2026-12-20, Eric to tune): the plain dirt (_01) about half, the pebbles (_02.._05) about a third, each boulder, gravel, crack or patch (_06.._15) about 1 in 50.",
+    "_note": "How often each picture of a thing is used, by variant number (_01, _02, ...); missing ones count 1. Floor (Eric 2026-12-15): the plain tile (floor_01) about 70%, the others now and then (the 30% split evenly: Claude). floor.mine (Claude 2026-12-20, Eric to tune): the plain dirt (_01) about half, the pebbles (_02.._05) about a third, each boulder, gravel, crack or patch (_06.._15) about 1 in 50. floor.sewer (Claude 2026-12-20, Eric to tune): the plain flagstones (_01) about half, the faintly worn ones (_02.._04) about a quarter, moss, puddles and the big stone (_05.._09) 1 in 25 each, the cobbles, broken brick, rubble and the grates and plate (_10.._16) 1 in 50 each.",
     "floor": [
       70,
       7.5,
@@ -4317,6 +4638,24 @@
       1,
       1,
       1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "floor.sewer": [
+      24,
+      4,
+      4,
+      4,
+      2,
+      2,
+      2,
+      2,
+      2,
       1,
       1,
       1,
@@ -4409,7 +4748,7 @@
     ]
   },
   "terrainByDungeon": {
-    "_note": "A dungeon's own pictures for some terrain (dungeon id -> terrain -> look; 'default' for any other dungeon). Pictures: terrain/<look>_01... Stairs (Eric 2026-12-17: the new stairs replace the old): from environments/bridges.png row 3, col 3 rubble steps = stairs.cave, col 1 broken wooden steps = stairs.wood, col 2 stone steps = entrance. The way out (exit) and the mine's shaft use the same stairs. Mine floor (Eric 2026-12-20): environments/tiles_mines_floor_01.png, 15 of its 16 squares (row 4 col 2, the big dark one, is left out: it reads as a pit). Mine carts (both ways along the track) use mine-cart_01 (empty) and _02 (ore). ",
+    "_note": "A dungeon's own pictures for some terrain (dungeon id -> terrain -> look; 'default' for any other dungeon). Pictures: terrain/<look>_01... Stairs (Eric 2026-12-17: the new stairs replace the old): from environments/bridges.png row 3, col 3 rubble steps = stairs.cave, col 1 broken wooden steps = stairs.wood, col 2 stone steps = entrance. The way out (exit) and the mine's shaft use the same stairs. Mine floor (Eric 2026-12-20): environments/tiles_mines_floor_01.png, 15 of its 16 squares (row 4 col 2, the big dark one, is left out: it reads as a pit). Mine carts (both ways along the track) use mine-cart_01 (empty) and _02 (ore).  Sewer floor (Eric 2026-12-20): environments/tiles_sewer_floor_01.png, all 16 squares.",
     "default": {
       "chest": "chest-wooden",
       "stairs-down": "stairs.cave",
@@ -4434,7 +4773,8 @@
       "stairs-down": "stairs.cave",
       "stairs-up": "stairs.cave",
       "exit": "stairs.cave",
-      "drain-shaft": "stairs.cave"
+      "drain-shaft": "stairs.cave",
+      "floor": "floor.sewer"
     }
   },
   "decor": {

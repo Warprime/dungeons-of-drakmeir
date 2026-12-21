@@ -1,33 +1,42 @@
-"""Build the mines' dual-grid wall pieces (art/sprites/walls/mine.png, same 9 x 4 layout as cave.png)
-from Eric's mock-up environments/tiles_mines.png (2026-12-20). The mock-up is a picture of a finished
-mine, not cut pieces, and isn't on an exact 64px grid, so the pieces are built from its parts: the dirt
-top, the tan rim on each side, the timber face under a wall's south edge, and the one-square pillar's
-four rim corners and face end posts. Run once; after that Eric can paint over mine.png directly.
+"""Build a dungeon's dual-grid wall pieces (art/sprites/walls/<style>.png, same 9 x 4 layout as cave.png)
+from one of Eric's mock-ups: environments/tiles_mines.png (mine, 2026-12-20) or tiles_sewer_01.png
+(sewer, 2026-12-20). A mock-up is a picture of a finished level, not cut pieces, and isn't on an exact
+64px grid, so the pieces are built from its parts: the top, the rim on each side, the face under a
+wall's south edge, and the one-square pillar's four rim corners and face end posts. Both mock-ups use
+the same layout; only a few measurements differ (PRESETS). Run once; after that Eric can paint over
+the sheet directly.
 
-    python tools/make_mine_walls.py <tiles_mines.png> art/sprites/walls/mine.png
+    python tools/make_mockup_walls.py mine   <tiles_mines.png>    art/sprites/walls/mine.png
+    python tools/make_mockup_walls.py sewer  <tiles_sewer_01.png> art/sprites/walls/sewer.png
 """
 import sys
 import numpy as np
 from PIL import Image
 
-src = np.array(Image.open(sys.argv[1]).convert('RGBA'))
+# measurements in the mock-up: the big block's outline (left x, right x, top y), the first row of its
+# face, the one-square pillar's outline (left, right, top) and its last rim row, the top sample
+PRESETS = {
+    'mine':  dict(L=153, R=485, T=49, FACE_Y=664, PL=25, PR=101, PT=818, PB=919, TOP=(600, 392)),
+    'sewer': dict(L=153, R=485, T=49, FACE_Y=661, PL=25, PR=101, PT=817, PB=916, TOP=(600, 392)),
+}
+M = PRESETS[sys.argv[1]]
+src = np.array(Image.open(sys.argv[2]).convert('RGBA'))
 P = 64; B = 32          # piece size; the square boundary inside a piece
 OVER = 6                # rim reaches this far out over the floor (N, W, E sides)
 RIM = 15                # rim band thickness, outline included (t = 0 at the outline)
 FACE = 46               # timber face height below a wall's south edge
 CAP = 8                 # face end-post width
 
-# ---- samples from the mock-up (big block: outline x153..485, top outline y49, face y664..709)
+# ---- samples from the mock-up's big block
 def strip(y0, x0, h, w): return src[y0:y0 + h, x0:x0 + w].copy()
-dirt = strip(392, 600, 64, 64)                                     # inside the middle block
-rimN = strip(49, 200, RIM, 64)                                     # [t][along x]
-rimS = strip(649, 200, RIM, 64)[::-1]                              # [t up from the bottom edge][along x]
-rimW = np.transpose(strip(200, 153, 64, RIM), (1, 0, 2))           # [t][along y]
-rimE = np.transpose(strip(200, 486 - RIM, 64, RIM), (1, 0, 2))[::-1]
-face = strip(664, 200, FACE, 64)                                   # [t below the edge][along x]
-# the one-square pillar (outline x25..101, top outline y818, rim bottom y919, face y920..965):
-# its four rim corners and its face's end posts
-PL, PR, PT, PB = 25, 101, 818, 919
+dirt = strip(M['TOP'][1], M['TOP'][0], 64, 64)                     # the top, inside the middle block
+rimN = strip(M['T'], 200, RIM, 64)                                 # [t][along x]
+rimS = strip(M['FACE_Y'] - RIM, 200, RIM, 64)[::-1]                # [t up from the bottom edge][along x]
+rimW = np.transpose(strip(200, M['L'], 64, RIM), (1, 0, 2))        # [t][along y]
+rimE = np.transpose(strip(200, M['R'] + 1 - RIM, 64, RIM), (1, 0, 2))[::-1]
+face = strip(M['FACE_Y'], 200, FACE, 64)                           # [t below the edge][along x]
+# the one-square pillar: its four rim corners and its face's end posts
+PL, PR, PT, PB = M['PL'], M['PR'], M['PT'], M['PB']
 capL = strip(PB + 1, PL, FACE, CAP)                                # [t][e from the left end]
 capR = strip(PB + 1, PR + 1 - CAP, FACE, CAP)[:, ::-1]             # [t][e from the right end]
 def corner(sx, sy, tx, ty):
@@ -110,5 +119,5 @@ sheet = np.zeros((4 * P, 9 * P, 4), np.uint8)
 for r, b in enumerate(BOTS):
     for c, t in enumerate(TOPS):
         sheet[r * P:(r + 1) * P, c * P:(c + 1) * P] = piece(t, b)
-Image.fromarray(sheet).save(sys.argv[2])
+Image.fromarray(sheet).save(sys.argv[3])
 print('ok')

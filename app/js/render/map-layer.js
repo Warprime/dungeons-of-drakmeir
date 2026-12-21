@@ -4,7 +4,7 @@
 // v: live getters ctx (settable: the cache is drawn through it), state, dpr, camera; and the renderer's
 // shared pieces (sprites, walls, water, data, glyph helpers, light, effect modules).
 
-import { getCell, key } from '../game/grid.js?v=0.19.73';
+import { getCell, key } from '../game/grid.js?v=0.19.74';
 
 export function createMapLayer(v) {
   const { sprites, walls, water, spriteData, visuals, terrainDefs, tile, mainFont, spritesOn, wallsOn, waterOn,
@@ -69,7 +69,9 @@ export function createMapLayer(v) {
     // An opened chest keeps its kind's look (v.state.openChests, game/chests.js), else the plain one.
     const opened = cell === 'chest-open' ? v.state.openChests?.find((c) => c.x === x && c.y === y)?.type : null;
     const byWalls = wallLook(cell, x, y);
-    const own = dungeonLook(cell) ?? floorLook(cell);
+    // Terrain drawn as another (sprites.json drawAs: wet floor, the daylight grate square look like floor)
+    // takes that terrain's dungeon look too: the mine's or the sewer's own floor, not the cave's.
+    const own = dungeonLook(cell) ?? floorLook(cell) ?? (spriteData.drawAs?.[cell] ? dungeonLook(spriteData.drawAs[cell]) : null);
     return (type && sprites.terrain(`chest-${type}`, x, y)) || (opened && sprites.terrain(`chest-open-${opened}`, x, y)) || (byWalls && sprites.terrain(byWalls, x, y))
       || (own && sprites.terrain(own, x, y)) || sprites.terrain(cell, x, y);
   };
