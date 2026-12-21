@@ -567,7 +567,7 @@
       "_searchStepsNote": "No free square beside the stairs (a narrow passage's end): the nearest square within this many steps that cuts nothing off, against the rock first (Eric 2026-12-17; 6 is Claude's number). Only then a niche cut into the rock."
     },
     "wreckage": {
-      "_note": "Broken wood scattered as random detail (Eric 2026-12-17, counts his pick): small piles you walk over, big heaps that block the way until smashed or burnt (terrain wreckage, wreckage-heap). A heap never cuts anything off.",
+      "_note": "Broken wood scattered as random detail (Eric 2026-12-17, counts his pick): small piles you walk over, big heaps that block the way until smashed or burnt (terrain wreckage, wreckage-heap). A heap never cuts anything off. Eric 2026-12-21: the miners' tools pile (searchable) is one of the small ones, a third of them (weights Claude's): about one a floor.",
       "small": {
         "count": [
           2,
@@ -576,6 +576,10 @@
         "types": [
           {
             "id": "wreckage",
+            "weight": 2
+          },
+          {
+            "id": "tools-pile",
             "weight": 1
           }
         ]

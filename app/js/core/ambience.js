@@ -2,9 +2,9 @@
 // Recipes: data/sounds.json "ambient". Plays on 'ambient' { name, level } (level 0..1, from
 // game.js each turn); silent when Sound is off in Settings or before audio is unlocked.
 
-import { EventBus } from './event-bus.js?v=0.19.75';
-import { getAudioContext } from './audio.js?v=0.19.75';
-import { getSettings } from './settings.js?v=0.19.75';
+import { EventBus } from './event-bus.js?v=0.19.76';
+import { getAudioContext } from './audio.js?v=0.19.76';
+import { getSettings } from './settings.js?v=0.19.76';
 
 const loops = new Map(); // name -> { gain }
 

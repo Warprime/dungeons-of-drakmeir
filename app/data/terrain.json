@@ -200,6 +200,25 @@
     "origin": "made",
     "_note": "Random detail you can walk over (Eric 2026-12-17; dungeon features.wreckage)."
   },
+  "tools-pile": {
+    "name": "Pile of mining tools",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "wood",
+    "burnsTo": "scorched-floor",
+    "origin": "made",
+    "search": {
+      "itemChance": 0.35,
+      "items": [
+        { "id": "small-torch", "weight": 3 },
+        { "id": "oil-flask", "weight": 2 },
+        { "id": "lantern", "weight": 1 }
+      ],
+      "goldChance": 0.25,
+      "goldScale": 0.5
+    },
+    "_note": "Picks, a shovel and a lantern left by the miners (Eric's art, 2026-12-21: searchable). Walk over it; Search on it or next to it goes through it once (camp-loot.js rummage): first a chance of one of items, else a chance of gold (a miner's wages: half a pile). Numbers Claude's, Eric to tune. Burns (and whatever is in it). Placed with the small wreckage in the mines (dungeon features.wreckage)."
+  },
   "wreckage-heap": {
     "name": "Heap of broken wood",
     "blocksMove": true,

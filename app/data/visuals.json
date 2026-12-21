@@ -293,6 +293,11 @@
       "color": "#b89860",
       "memoryColor": "#3a3222"
     },
+    "tools-pile": {
+      "glyph": "⚒",
+      "color": "#a8906a",
+      "memoryColor": "#3a3022"
+    },
     "lean-to": {
       "glyph": "Λ",
       "color": "#a88a5a",

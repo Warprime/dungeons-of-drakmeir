@@ -1,8 +1,8 @@
 // Places items and gold on a floor at generation time (seeded), so a daily seed gives
 // every player the same loot in the same places.
 
-import { key } from './grid.js?v=0.19.75';
-import { rollGold } from './treasure.js?v=0.19.75';
+import { key } from './grid.js?v=0.19.76';
+import { rollGold } from './treasure.js?v=0.19.76';
 
 // Found gear is sometimes secretly enchanted (config.identification.enchant). Returns the bonus (0 if none).
 const GEAR = (data) => new Set([...data.weapons.melee, ...data.weapons.ranged, ...data.armor.body, ...(data.armor.helmet ?? []), ...(data.armor.boots ?? []), data.armor.shield].map((d) => d.id));

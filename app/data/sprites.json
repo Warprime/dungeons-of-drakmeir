@@ -14,7 +14,7 @@
       "spacing": 0
     },
     "terrain": {
-      "file": "assets/sprites/terrain.png?h=3a1fa93bd4",
+      "file": "assets/sprites/terrain.png?h=6720f746aa",
       "cell": 64,
       "spacing": 0
     },
@@ -2357,154 +2357,156 @@
         "row": 19
       }
     ],
-    "track.broken-e": [
+    "tools-pile": [
       {
         "sheet": "terrain",
         "col": 6,
+        "row": 19
+      }
+    ],
+    "track.broken-e": [
+      {
+        "sheet": "terrain",
+        "col": 7,
         "row": 19
       }
     ],
     "track.broken-n": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 19
+        "col": 0,
+        "row": 20
       }
     ],
     "track.broken-s": [
       {
         "sheet": "terrain",
-        "col": 0,
+        "col": 1,
         "row": 20
       }
     ],
     "track.broken-w": [
       {
         "sheet": "terrain",
-        "col": 1,
+        "col": 2,
         "row": 20
       }
     ],
     "track.end-n": [
       {
         "sheet": "terrain",
-        "col": 2,
+        "col": 3,
         "row": 20
       }
     ],
     "track.end-s": [
       {
         "sheet": "terrain",
-        "col": 3,
+        "col": 4,
         "row": 20
       }
     ],
     "track.ew": [
       {
         "sheet": "terrain",
-        "col": 4,
+        "col": 5,
         "row": 20
       }
     ],
     "track.ne": [
       {
         "sheet": "terrain",
-        "col": 5,
+        "col": 6,
         "row": 20
       }
     ],
     "track.ns": [
       {
         "sheet": "terrain",
-        "col": 6,
+        "col": 7,
         "row": 20
       }
     ],
     "track.nw": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 20
+        "col": 0,
+        "row": 21
       }
     ],
     "track.se": [
       {
         "sheet": "terrain",
-        "col": 0,
+        "col": 1,
         "row": 21
       }
     ],
     "track.sw": [
       {
         "sheet": "terrain",
-        "col": 1,
+        "col": 2,
         "row": 21
       }
     ],
     "track.x": [
       {
         "sheet": "terrain",
-        "col": 2,
+        "col": 3,
         "row": 21
       }
     ],
     "trap.drain-grate": [
       {
         "sheet": "terrain",
-        "col": 3,
+        "col": 4,
         "row": 21
       }
     ],
     "trap.rockfall": [
       {
         "sheet": "terrain",
-        "col": 4,
+        "col": 5,
         "row": 21
       }
     ],
     "trap.sinkhole": [
       {
         "sheet": "terrain",
-        "col": 5,
+        "col": 6,
         "row": 21
       }
     ],
     "trap.snare": [
       {
         "sheet": "terrain",
-        "col": 6,
+        "col": 7,
         "row": 21
       }
     ],
     "trap.spiked-pit": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 21
+        "col": 0,
+        "row": 22
       }
     ],
     "trap.swinging-log": [
       {
         "sheet": "terrain",
-        "col": 0,
+        "col": 1,
         "row": 22
       }
     ],
     "trap.tripwire": [
       {
         "sheet": "terrain",
-        "col": 1,
+        "col": 2,
         "row": 22
       }
     ],
     "wall": [
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 22
-      },
-      {
-        "sheet": "terrain",
         "col": 3,
         "row": 22
       },
@@ -2546,24 +2548,24 @@
       {
         "sheet": "terrain",
         "col": 3,
+        "row": 23
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
         "row": 23
       }
     ],
     "water-foot": [
       {
         "sheet": "terrain",
-        "col": 4,
+        "col": 5,
         "row": 23
       }
     ],
     "web": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 23
-      },
-      {
-        "sheet": "terrain",
         "col": 6,
         "row": 23
       },
@@ -2576,57 +2578,62 @@
         "sheet": "terrain",
         "col": 0,
         "row": 24
-      }
-    ],
-    "web.corner-ne": [
+      },
       {
         "sheet": "terrain",
         "col": 1,
         "row": 24
       }
     ],
-    "web.corner-nw": [
+    "web.corner-ne": [
       {
         "sheet": "terrain",
         "col": 2,
         "row": 24
       }
     ],
-    "web.drape": [
+    "web.corner-nw": [
       {
         "sheet": "terrain",
         "col": 3,
         "row": 24
       }
     ],
-    "wet-floor": [
+    "web.drape": [
       {
         "sheet": "terrain",
         "col": 4,
         "row": 24
       }
     ],
-    "wreckage": [
+    "wet-floor": [
       {
         "sheet": "terrain",
         "col": 5,
         "row": 24
-      },
+      }
+    ],
+    "wreckage": [
       {
         "sheet": "terrain",
         "col": 6,
+        "row": 24
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
         "row": 24
       }
     ],
     "wreckage-heap": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 24
+        "col": 0,
+        "row": 25
       },
       {
         "sheet": "terrain",
-        "col": 0,
+        "col": 1,
         "row": 25
       }
     ]
@@ -3249,7 +3256,8 @@
       "scorched-floor",
       "oil",
       "mine-cart-ew",
-      "mine-cart-ns"
+      "mine-cart-ns",
+      "tools-pile"
     ],
     "_inFrontNote": "Terrain with its own sprite that stands on the floor: a floor sprite is drawn under it, and with dual-grid walls it is drawn in front of the wall rims instead of under them. Terrain drawn as a glyph on the floor (chests, stairs, webs) always is.",
     "_note": "Dual-grid walls (Eric's cave_walls_03, 2026-12-14): in Sprites mode, squares whose terrain is in 'rock' are drawn with the pieces sheet art/sprites/walls/cave.png instead of one image per square; the map's edge counts as rock. tools/pack_sprites.py writes sheet/tops/bottoms/solid; 'rock' is set here by hand.",
@@ -5381,7 +5389,7 @@
     "goblin-spider-rider": 2
   },
   "rails": {
-    "_note": "Mine track (Eric 2026-12-20; new sheet 2026-12-21: tiles_mines_tracks.png). opens: which sides each track square's rails run to (ew, ns, nsew = a crossing, or a curve's two sides). A straight square whose line stops gets that end's piece (end-n = the line's north end): wooden stoppers north and south, broken ends east and west (Eric drew no east/west stoppers). A torn-up square (broken) shows a broken stub from one side (picked by position); its neighbours carry on into it with no end piece. A cart is drawn standing on its rails. Not used yet: the tools pile.",
+    "_note": "Mine track (Eric 2026-12-20; new sheet 2026-12-21: tiles_mines_tracks.png). opens: which sides each track square's rails run to (ew, ns, nsew = a crossing, or a curve's two sides). A straight square whose line stops gets that end's piece (end-n = the line's north end): wooden stoppers north and south, broken ends east and west (Eric drew no east/west stoppers). A torn-up square (broken) shows a broken stub from one side (picked by position); its neighbours carry on into it with no end piece. A cart is drawn standing on its rails. The tools pile is terrain tools-pile (terrain/tools-pile.png).",
     "opens": {
       "track-ew": "ew",
       "track-ns": "ns",

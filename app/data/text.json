@@ -107,6 +107,7 @@
     "keyDropped": "The {monster} drops a {key}.",
     "rummageGold": "You dig through the {target} and find {gold} gold.",
     "rummageNothing": "You dig through the {target}: nothing worth taking.",
+    "rummageItem": "You dig through the {target} and turn up {item}.",
     "drown": "The {monster} flounders in deep water ({damage}).",
     "cleave": "Your swing catches {count} more.",
     "monsterDies": "The {monster} dies.",
