@@ -7,10 +7,10 @@
 //
 // ctx is game.js's context (state, data, text, log, rng, damagePlayer, killMonster, monsterDef, env).
 
-import { key, getCell, setCell, DIRS_8, inBounds } from './grid.js?v=0.19.78';
-import { rollDamage } from './combat.js?v=0.19.78';
-import { tilesOf, isVisible, removeDead } from './creatures.js?v=0.19.78';
-import { poisonPlayer, poisonMonster, canBePoisoned } from './poison.js?v=0.19.78';
+import { key, getCell, setCell, DIRS_8, inBounds } from './grid.js?v=0.19.79';
+import { rollDamage } from './combat.js?v=0.19.79';
+import { tilesOf, isVisible, removeDead } from './creatures.js?v=0.19.79';
+import { poisonPlayer, poisonMonster, canBePoisoned } from './poison.js?v=0.19.79';
 
 const DIRS_4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
@@ -24,9 +24,11 @@ export function gasLevel(data, density) {
 }
 
 // Adds gas to a square around (x, y) (chest gas puffs). Never thins existing gas.
-export function puffGas(state, data, x, y, density, radius) {
+// shape 'plus': only the squares in line with the middle (a + for radius 1), not the corners.
+export function puffGas(state, data, x, y, density, radius, shape = null) {
   for (let dy = -radius; dy <= radius; dy++) {
     for (let dx = -radius; dx <= radius; dx++) {
+      if (shape === 'plus' && dx && dy) continue;
       if (blocksGas(state, x + dx, y + dy)) continue;
       setGas(state, x + dx, y + dy, Math.min(data.elements.gas.maxDensity, Math.max(gasAt(state, x + dx, y + dy), density)));
     }

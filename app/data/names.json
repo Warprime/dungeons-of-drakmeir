@@ -7,7 +7,8 @@
     "vermin": "vermin",
     "insects": "insect",
     "slimes": "horror",
-    "horrors": "horror"
+    "horrors": "horror",
+    "undead": "horror"
   },
   "byMonster": {
     "crocodile": "reptile",

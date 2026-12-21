@@ -1,22 +1,22 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.78';
-import { getSettings } from '../core/settings.js?v=0.19.78';
-import { getCell, key } from '../game/grid.js?v=0.19.78';
-import { createSprites } from './sprites.js?v=0.19.78';
-import { createWalls } from './walls.js?v=0.19.78';
-import { createWater } from './water.js?v=0.19.78';
-import { createMass } from './mass.js?v=0.19.78';
-import { createHeard } from './heard.js?v=0.19.78';
-import { createFxAnims } from './fx-anims.js?v=0.19.78';
-import { createFxFire } from './fx-fire.js?v=0.19.78';
-import { createFxMissiles } from './fx-missiles.js?v=0.19.78';
-import { createFxTraps } from './fx-traps.js?v=0.19.78';
-import { createFxAuras } from './fx-auras.js?v=0.19.78';
-import { createFxSquares } from './fx-squares.js?v=0.19.78';
-import { createLevelUpFx } from './fx-levelup.js?v=0.19.78';
-import { createMapLayer } from './map-layer.js?v=0.19.78';
+import { EventBus } from '../core/event-bus.js?v=0.19.79';
+import { getSettings } from '../core/settings.js?v=0.19.79';
+import { getCell, key } from '../game/grid.js?v=0.19.79';
+import { createSprites } from './sprites.js?v=0.19.79';
+import { createWalls } from './walls.js?v=0.19.79';
+import { createWater } from './water.js?v=0.19.79';
+import { createMass } from './mass.js?v=0.19.79';
+import { createHeard } from './heard.js?v=0.19.79';
+import { createFxAnims } from './fx-anims.js?v=0.19.79';
+import { createFxFire } from './fx-fire.js?v=0.19.79';
+import { createFxMissiles } from './fx-missiles.js?v=0.19.79';
+import { createFxTraps } from './fx-traps.js?v=0.19.79';
+import { createFxAuras } from './fx-auras.js?v=0.19.79';
+import { createFxSquares } from './fx-squares.js?v=0.19.79';
+import { createLevelUpFx } from './fx-levelup.js?v=0.19.79';
+import { createMapLayer } from './map-layer.js?v=0.19.79';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -763,7 +763,10 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       // The Blob's cells: in Sprites mode each is its own slime; otherwise one soft mass (drawMasses).
       if (massDrawn(m.type)) continue;
       if (visuals.actors[m.type]?.overlay) { drawOverlay(visuals.actors[m.type], m.x, m.y, dx, dy); continue; }
-      const spriteId = sprites.variantFor(sprites.lookFor(m.type, m.promo, !!(m.risen || m.def?.undead), m.mimicLook), m.id);
+      // Made undead (risen, or the Undead trait): their own .risen / .undead look, else greyed. Monsters
+      // that are undead by nature (skeletons, zombies) are drawn as themselves.
+      const madeUndead = !!(m.risen || m.promo?.traits?.includes('undead'));
+      const spriteId = sprites.variantFor(sprites.lookFor(m.type, m.promo, madeUndead, m.mimicLook), m.id);
       if (size > 1) {
         if (!(spritesOn() && sprites.actor(spriteId))) { lastHead = null; drawBig(visuals.actors[m.type], m, dx, dy, size); drawAwareness(m, dx, dy); continue; }
         // A sprite over the whole footprint, lit by its brightest square.
@@ -779,7 +782,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
         continue;
       }
       // The risen and the Undead are grey (a sprite too, unless it has a look of its own: goblin.risen, goblin.undead).
-      const grey = m.risen || m.def?.undead;
+      const grey = madeUndead;
       const stoned = m.held > 0 && m.heldBy === 'stone' && spritesOn() && sprites.actor(spriteId); // the Basilisk's stare: like a statue
       const look = stoned ? { ...visuals.actors[m.type], stone: visuals.terrain.statue?.stone ?? '#c9c5b8', stoneLift: visuals.terrain.statue?.stoneLift }
         : grey ? { ...visuals.actors[m.type], color: visuals.risenColor, greyed: !/\.(risen|undead)$/.test(spriteId) } : visuals.actors[m.type];

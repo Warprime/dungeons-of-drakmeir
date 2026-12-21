@@ -191,6 +191,15 @@
       "excludesIf": ["rooted", "splits"],
       "set": { "splits": { "below": 0.5 } }
     },
+    "bloated": {
+      "name": "Bloated",
+      "adjective": "Bloated",
+      "description": "Bloated: half again as much health, and when it dies it bursts into a cloud of gas in a + round it (thick enough to catch fire).",
+      "_note": "Drowned Zombie variant (Eric 2026-12-21: the fat zombie bursts, in a + pattern). Tough's health and the slimes' gas (density 4), on the square and the four beside it.",
+      "roleOnly": true,
+      "hpMult": 1.5,
+      "set": { "burstGas": { "density": 4, "radius": 1, "shape": "plus", "log": "zombieBursts" } }
+    },
     "bursting": {
       "name": "Bursting",
       "adjective": "Bursting",

@@ -911,6 +911,157 @@
     "_note": "The sewers' channel hunter (Eric 2026-12-21; docs/sewer-plan.md phase 4). Built on the Crocodile: swims, hides in deep enough water, drags, slow on land. Always placed in water (spawnHabitats). Numbers Claude's: between a Wolf (10) and a Bear (20). Its boss (bosses.json alligator) replaced the Crocodile in the sewers."
   },
   {
+    "id": "drowned-zombie",
+    "name": "Drowned Zombie",
+    "family": "undead",
+    "faction": "undead",
+    "undead": true,
+    "material": "flesh",
+    "light": "neutral",
+    "sizeClass": "medium",
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "death": {
+      "body": false
+    },
+    "hp": 12,
+    "damage": [
+      2,
+      4
+    ],
+    "armor": 0,
+    "behavior": "melee",
+    "moveEvery": 2,
+    "depthMods": {
+      "_note": "Eric 2026-12-21: 1 in 3 is a variant: Bloated (the fat one: Tough, and bursts into gas in a + when it dies), Protected (armored), Strong (the club). chance Claude's.",
+      "fromFloor": 1,
+      "chance": 0.33,
+      "mods": [
+        {
+          "trait": "bloated",
+          "weight": 1
+        },
+        {
+          "trait": "armored",
+          "weight": 1
+        },
+        {
+          "trait": "brutal",
+          "weight": 1
+        }
+      ]
+    },
+    "_note": "Sewer phase 5 (Eric 2026-12-21): the drowned dead. Undead family: everything in game/undead-profile.js (healing hurts, no poison or gas, no bleeding, never flees or sleeps, wades deep water, drifts to the dark). Faction undead: fights the living (factions.json). No body when destroyed. Numbers Claude's. Moves only every other turn but hits as hard. Plain ones wear one of three pictures (sprites.json actorVariants)."
+  },
+  {
+    "id": "skeleton",
+    "name": "Skeleton",
+    "family": "undead",
+    "faction": "undead",
+    "undead": true,
+    "material": "flesh",
+    "light": "neutral",
+    "sizeClass": "medium",
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "death": {
+      "body": false
+    },
+    "hp": 8,
+    "damage": [
+      2,
+      4
+    ],
+    "armor": 1,
+    "behavior": "melee",
+    "depthMods": {
+      "_note": "1 in 3 is Protected (sword and shield) or Strong (armored). chance Claude's.",
+      "fromFloor": 1,
+      "chance": 0.33,
+      "mods": [
+        {
+          "trait": "armored",
+          "weight": 1
+        },
+        {
+          "trait": "brutal",
+          "weight": 1
+        }
+      ]
+    },
+    "_note": "Sewer phase 5 (Eric 2026-12-21): the drowned dead. Undead family: everything in game/undead-profile.js (healing hurts, no poison or gas, no bleeding, never flees or sleeps, wades deep water, drifts to the dark). Faction undead: fights the living (factions.json). No body when destroyed. Numbers Claude's. Eric: just armor 1, no weapon weakness (material flesh, not bone: blunt weapons do double to bone, weapons.json). Plain ones wear the scimitar or the spear picture."
+  },
+  {
+    "id": "skeleton-archer",
+    "name": "Skeleton Archer",
+    "family": "undead",
+    "faction": "undead",
+    "undead": true,
+    "material": "flesh",
+    "light": "neutral",
+    "sizeClass": "medium",
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "death": {
+      "body": false
+    },
+    "hp": 6,
+    "damage": [
+      2,
+      4
+    ],
+    "armor": 0,
+    "behavior": "ranged",
+    "range": 6,
+    "shot": "arrow",
+    "_note": "Sewer phase 5 (Eric 2026-12-21): the drowned dead. Undead family: everything in game/undead-profile.js (healing hurts, no poison or gas, no bleeding, never flees or sleeps, wades deep water, drifts to the dark). Faction undead: fights the living (factions.json). No body when destroyed. Numbers Claude's. Shoots arrows (behavior ranged, like the slingers)."
+  },
+  {
+    "id": "ghoul",
+    "name": "Ghoul",
+    "family": "undead",
+    "faction": "undead",
+    "undead": true,
+    "material": "flesh",
+    "light": "neutral",
+    "sizeClass": "medium",
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "death": {
+      "body": false
+    },
+    "hp": 9,
+    "damage": [
+      2,
+      4
+    ],
+    "armor": 0,
+    "behavior": "melee",
+    "diet": "any",
+    "eatsCorpses": "always",
+    "feed": {
+      "turns": 2,
+      "healPerTurn": 2
+    },
+    "_note": "Sewer phase 5 (Eric 2026-12-21): the drowned dead. Undead family: everything in game/undead-profile.js (healing hurts, no poison or gas, no bleeding, never flees or sleeps, wades deep water, drifts to the dark). Faction undead: fights the living (factions.json). No body when destroyed. Numbers Claude's. Eric: rare in the sewers. Normal speed; eats bodies to heal. Four plain pictures; the cloaked one is its named (unique) look."
+  },
+  {
     "id": "basilisk",
     "name": "Basilisk",
     "family": "animals",

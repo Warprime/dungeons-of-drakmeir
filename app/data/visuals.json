@@ -434,6 +434,10 @@
       "glyph": "g",
       "color": "#a0d070"
     },
+    "drowned-zombie": { "glyph": "Z", "color": "#7f9a6a", "_note": "The undead (Claude's glyphs and colours, 2026-12-21)." },
+    "skeleton": { "glyph": "S", "color": "#d8d0b8" },
+    "skeleton-archer": { "glyph": "S", "color": "#b8b090" },
+    "ghoul": { "glyph": "U", "color": "#a08a70" },
     "kobold": { "glyph": "k", "color": "#c0703c", "_note": "Kobolds: k (Claude's), told apart by colour." },
     "kobold-slinger": { "glyph": "k", "color": "#c8a070" },
     "kobold-shieldbearer": { "glyph": "k", "color": "#a08870" },

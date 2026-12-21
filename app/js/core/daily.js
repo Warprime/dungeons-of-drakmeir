@@ -7,7 +7,7 @@
 // daily: { eras: [{ from: 'YYYY-MM-DD', pool: [dungeon ids] }] }. A day uses the latest era that
 // has started; to add a dungeon, add a new era (old eras keep past days' dungeons as they were).
 
-import { createRng, hashString } from './rng.js?v=0.19.78';
+import { createRng, hashString } from './rng.js?v=0.19.79';
 
 const DAY_MS = 86400000;
 const dayNumber = (day) => Math.floor(Date.parse(`${day}T00:00:00Z`) / DAY_MS);

@@ -10,7 +10,7 @@
 //      hunters. Size rules never change how anything treats the player.
 // state.rules = { factions, defs, woundedBelow, noticeTurns } is set by game.js at the start of a run.
 
-import { distanceTo } from './creatures.js?v=0.19.78';
+import { distanceTo } from './creatures.js?v=0.19.79';
 
 export const PLAYER = 'player';
 const HOSTILE = new Set(['hunts', 'huntsWounded', 'attacksAdjacent', 'ambush']);
@@ -64,6 +64,8 @@ export function stanceToward(state, m, target) {
   if (t.id === PLAYER) return stance;
   const rules = state.rules.factions.sizeRules;
   const bigger = sizeRank(state, t.size) > sizeRank(state, def.sizeClass);
+  // sizeRules.skip: factions that go for another faction whatever its size (beastkin -> the undead).
+  if (rules.skip?.[def.faction]?.includes(t.faction)) exception = true;
   if (bigger && !exception && rules.huntOnlySameSizeOrSmaller && (CHASES.has(stance) || stance === 'ambush')) stance = 'avoids';
   if (bigger && rules.fleeBiggerHunters && (stance === 'ignores' || stance === 'avoids')) {
     const [theirs] = baseStance(state, defOf(state, target), who(state, m));

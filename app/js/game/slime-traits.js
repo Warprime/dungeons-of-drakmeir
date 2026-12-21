@@ -5,11 +5,11 @@
 //   Bursting (def.burstGas): when it dies, gas puffs over the squares round it (creatures.js
 //     removeDead queues state.bursts); thick gas can be lit like any other.
 
-import { puffGas } from './gas.js?v=0.19.78';
-import { makeMonster } from './floor-monsters.js?v=0.19.78';
-import { DIRS_8 } from './grid.js?v=0.19.78';
-import { monsterAt, isVisible } from './creatures.js?v=0.19.78';
-import { canEnter } from './movement.js?v=0.19.78';
+import { puffGas } from './gas.js?v=0.19.79';
+import { makeMonster } from './floor-monsters.js?v=0.19.79';
+import { DIRS_8 } from './grid.js?v=0.19.79';
+import { monsterAt, isVisible } from './creatures.js?v=0.19.79';
+import { canEnter } from './movement.js?v=0.19.79';
 
 // ctx: { state, data, text, log, monsterDef }
 export function splitSlimes(ctx) {
@@ -37,8 +37,8 @@ export function splitSlimes(ctx) {
 export function burstSlimes(ctx) {
   const { state, data, text, log } = ctx;
   for (const b of state.bursts ?? []) {
-    puffGas(state, data, b.x, b.y, b.gas.density, b.gas.radius);
-    if (state.visible?.has(`${b.x},${b.y}`)) log(text.log.slimeBursts, { monster: b.name });
+    puffGas(state, data, b.x, b.y, b.gas.density, b.gas.radius, b.gas.shape);
+    if (state.visible?.has(`${b.x},${b.y}`)) log(text.log[b.gas.log] ?? text.log.slimeBursts, { monster: b.name });
   }
   state.bursts = [];
 }

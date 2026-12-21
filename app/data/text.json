@@ -287,6 +287,7 @@
     "foulWaterPoisons": "The foul water gets into you. You feel sick.",
     "slimeSplits": "The {monster} splits in two!",
     "slimeBursts": "The {monster} bursts into a cloud of gas!",
+    "zombieBursts": "The {monster} bursts open in a cloud of foul gas!",
     "casterChannelUnseen": "Somewhere in the dark, something begins to chant. Get out of its sight!",
     "dragged": "The {monster} drags you toward the water!",
     "surfaces": "The {monster} bursts out of the water!",

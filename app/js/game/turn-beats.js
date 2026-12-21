@@ -7,7 +7,7 @@
 //
 // emit(event, payload) is EventBus.emit. Settings: data/config.json "turnPlayback".
 
-import { key, chebyshev } from './grid.js?v=0.19.78';
+import { key, chebyshev } from './grid.js?v=0.19.79';
 
 export function createBeats(emit, settings, text) {
   let slot = 0;
@@ -26,8 +26,9 @@ export function createBeats(emit, settings, text) {
 
   // What a creature sprays when hit (renderer: visuals.json fx.blood looks): the risen, else its material.
   function bloodOf(state, m) {
-    if (m.risen || m.def?.undead) return 'risen'; // the undead spray bone dust, not blood
-    return (m.def ?? state.rules?.defs?.get(m.type))?.material ?? 'flesh';
+    const def = m.def ?? state.rules?.defs?.get(m.type); // m.def: only a promoted monster has its own copy
+    if (m.risen || def?.undead) return 'risen'; // the undead (risen, the Undead trait, skeletons and zombies) spray bone dust, not blood
+    return def?.material ?? 'flesh';
   }
 
   // Floating numbers and words for what changed during a beat (only on tiles you can see).

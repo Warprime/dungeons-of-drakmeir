@@ -21,7 +21,13 @@
   "sizeRules": {
     "_note": "Defaults that save typing. They never change how monsters treat the player.",
     "huntOnlySameSizeOrSmaller": true,
-    "fleeBiggerHunters": true
+    "fleeBiggerHunters": true,
+    "skip": {
+      "beastkin": [
+        "undead"
+      ],
+      "_note": "Eric 2026-12-21 (the undead and the living fight): beastkin (ratmen, goblins, kobolds) go for the undead even though they are bigger, instead of running from them."
+    }
   },
   "ranges": {
     "sight": 6,
@@ -58,12 +64,17 @@
     },
     "giants": {
       "name": "Giants"
+    },
+    "undead": {
+      "name": "The Undead",
+      "_note": "Eric 2026-12-21: the undead and the living fight. Skeletons, zombies, ghouls (monsters.json family undead). The risen (a Necromancer's) keep their own faction and hunt only you."
     }
   },
   "grid": {
     "vermin": {
       "player": "hunts",
-      "vermin": "defends"
+      "vermin": "defends",
+      "undead": "avoids"
     },
     "beastkin": {
       "player": "hunts",
@@ -72,7 +83,8 @@
       "beasts": "avoids",
       "slimes": "avoids",
       "horrors": "avoids",
-      "giants": "avoids"
+      "giants": "avoids",
+      "undead": "hunts"
     },
     "insects": {
       "player": "hunts",
@@ -81,7 +93,8 @@
       "beasts": "flees",
       "slimes": "flees",
       "horrors": "flees",
-      "giants": "flees"
+      "giants": "flees",
+      "undead": "flees"
     },
     "beasts": {
       "player": "hunts",
@@ -91,7 +104,8 @@
       "beasts": "attacksAdjacent",
       "slimes": "attacksAdjacent",
       "horrors": "attacksAdjacent",
-      "giants": "attacksAdjacent"
+      "giants": "attacksAdjacent",
+      "undead": "attacksAdjacent"
     },
     "slimes": {
       "player": "hunts"
@@ -103,7 +117,8 @@
       "insects": "attacksAdjacent",
       "beasts": "attacksAdjacent",
       "slimes": "attacksAdjacent",
-      "giants": "attacksAdjacent"
+      "giants": "attacksAdjacent",
+      "undead": "attacksAdjacent"
     },
     "giants": {
       "player": "hunts",
@@ -112,7 +127,18 @@
       "insects": "hunts",
       "beasts": "hunts",
       "slimes": "hunts",
-      "horrors": "hunts"
+      "horrors": "hunts",
+      "undead": "hunts"
+    },
+    "undead": {
+      "player": "hunts",
+      "vermin": "hunts",
+      "beastkin": "hunts",
+      "insects": "hunts",
+      "beasts": "hunts",
+      "giants": "hunts",
+      "horrors": "attacksAdjacent",
+      "undead": "defends"
     }
   }
 }
