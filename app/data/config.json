@@ -97,9 +97,6 @@
     "maxPerRun": 1,
     "chancePerFloor": 0.25
   },
-  "daily": {
-    "resetTimezone": "UTC"
-  },
   "viewport": {
     "maxDevicePixelRatio": 3,
     "_note": "Raised from 2 so 32x32 art stays crisp on 3x phone screens."
@@ -279,6 +276,7 @@
   "_activeDungeonNote": "The tools' default dungeon (check_bosses, sim, arena), and the boards shown when none is asked for. The game itself plays the daily pool below.",
   "daily": {
     "_note": "Eric 2026-12-21: the daily draws its dungeon from a pool. Every dungeon in the pool is played once, in a random order, then the pool is reshuffled; the same dungeon never comes two days running (also across reshuffles). Same order for everyone (core/daily.js; the server checks it too). Free Play picks any pool dungeon at random. To add a dungeon (Tombs...), add a NEW era starting tomorrow with the longer pool, and keep the old eras: they say which dungeon past days had, for the leaderboard checks.",
+    "resetTimezone": "UTC",
     "eras": [
       { "from": "2026-12-21", "pool": ["caves", "mines", "sewers"] }
     ]
