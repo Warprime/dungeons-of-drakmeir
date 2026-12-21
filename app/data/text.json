@@ -1,6 +1,12 @@
 {
   "title": "Dungeons of Drakmeir",
-  "subtitle": "Today: {dungeon}",
+  "subtitle": "Today: {type} · {dungeon}",
+  "dungeonTypes": {
+    "_note": "Each dungeon's plain name (Eric 2026-12-21), by dungeon id: the title, the Continue button, the leaderboards. Each seed still rolls its own story name (lore.json).",
+    "caves": "Caves",
+    "mines": "Mines",
+    "sewers": "Sewers"
+  },
   "tapToBegin": "Tap to begin",
   "loadFailed": "Some game data failed to load",
   "bootReport": "Boot report",
@@ -497,11 +503,11 @@
       "free": "Free Play"
     },
     "modeHint": {
-      "daily": "Today's dungeon, the same for everyone.",
-      "free": "A new dungeon every time."
+      "daily": "Today's dungeon, the same for everyone. A different kind every day.",
+      "free": "A random dungeon of any kind, every time."
     },
     "continue": "Continue",
-    "continueDetail": "{dungeon} · {length} · floor {floor}",
+    "continueDetail": "{type} · {dungeon} · {length} · floor {floor}",
     "codeToggle": "Enter a save code",
     "codePlaceholder": "Type a short code (like K7QM-2XPA) or paste a long save code",
     "codeLoad": "Load",
@@ -598,7 +604,7 @@
     "homeCleared": "{home} cleared"
   },
   "leaderboard": {
-    "title": "Today's leaderboard",
+    "title": "Today's leaderboard · {type}",
     "namePlaceholder": "Your name",
     "submit": "Submit score",
     "sending": "Sending...",
@@ -632,6 +638,7 @@
       "too-many": "Too many scores sent. Wait a few minutes and try again.",
       "duplicate": "This run is already on the board.",
       "old-seed": "This run's day has ended, so it can't be ranked any more.",
+      "wrong-dungeon": "This dungeon wasn't the daily dungeon on this run's day, so it can't be ranked.",
       "network": "Couldn't reach the leaderboard. Try again.",
       "other": "The leaderboard didn't accept this run ({code})."
     }

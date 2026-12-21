@@ -1,5 +1,6 @@
 {
-  "id": "black-warren",
+  "id": "caves",
+  "_idNote": "Was black-warren until v0.19.77 (Eric 2026-12-21: dungeons go by their type, Caves, Mines, Sewers; each seed still rolls its own name). config.json dungeonAliases maps the old id for old saves.",
   "kind": "cavern",
   "_nameNote": "No fixed name: each seed rolls a name from its kind's list in lore.json (Eric 2026-12-13). Add \"name\" to fix one.",
   "element": "earth-caves",

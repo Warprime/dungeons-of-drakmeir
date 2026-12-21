@@ -17,7 +17,7 @@ Requires a copy of this repo on your computer and Python installed.
 python3 tools/serve.py
 ```
 Open http://localhost:8000/tools/harness.html. It runs the game inside the same sandbox Rool uses, at phone and desktop sizes.
-Add `?dungeon=test-mine` to play the test-only mine.
+Add `?dungeon=mines` (or `caves`, `sewers`) to play that dungeon instead of the daily pool's pick.
 
 Dev pages (never shipped): `tools/floor-preview.html` draws every floor of a run, fully revealed (pick dungeon, seed, length);
 `tools/lore-preview.html` rolls a dozen dungeon stories and names at once, for caverns or mines.

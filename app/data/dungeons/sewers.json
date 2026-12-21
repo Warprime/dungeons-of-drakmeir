@@ -1,7 +1,6 @@
 {
-  "id": "test-sewer",
-  "testOnly": true,
-  "_testNote": "Test-only (docs/sewer-plan.md, Eric 2026-12-19): reach it with ?dungeon=test-sewer in the harness, or pick it in the floor preview. Existing monsters only until the sewer creatures (ratmen, alligators, undead) are added.",
+  "id": "sewers",
+  "_idNote": "Was test-sewer (test-only) until v0.19.77, when it joined the daily pool (Eric 2026-12-21; docs/sewer-plan.md). Test it with ?dungeon=sewers, or pick it in the floor preview. Existing monsters only until the sewer creatures (ratmen, alligators, undead) are added.",
   "kind": "sewer",
   "_nameNote": "No fixed name: each seed rolls one from lore.json kinds.sewer (sewer phase 2).",
   "element": "earth-caves",

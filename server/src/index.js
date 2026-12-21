@@ -11,6 +11,7 @@
 import { submitScore } from './submit.js';
 import { readBoards, utcDays } from './boards.js';
 import { loadGameData } from './game-data.js';
+import { dailyDungeon } from '../../app/js/core/daily.js';
 import { putSave, getSave, deleteSave, cleanUp } from './saves.js';
 import { isChecker, pendingScores, saveVerdicts } from './admin.js';
 import { Reject } from './util.js';
@@ -39,7 +40,7 @@ async function route(request, env) {
 
   if (path === '/drakmeir/boards' && request.method === 'GET') {
     const game = await loadGameData(env);
-    const dungeon = url.searchParams.get('dungeon') || game.activeDungeon;
+    const dungeon = url.searchParams.get('dungeon') || (game.daily && dailyDungeon(game.daily)) || game.activeDungeon;
     const preset = url.searchParams.get('preset') || 'standard';
     if (!game.dungeons.includes(dungeon)) return json(400, { ok: false, error: 'unknown-dungeon' });
     if (!game.presets[preset]) return json(400, { ok: false, error: 'unknown-preset' });
@@ -48,7 +49,10 @@ async function route(request, env) {
 
   if (path === '/drakmeir/info' && request.method === 'GET') {
     const game = await loadGameData(env);
-    return json(200, { ok: true, ...game, ...utcDays() }, { 'Cache-Control': 'public, max-age=300' });
+    const days = utcDays();
+    // Which dungeon the daily plays today and played yesterday (the leaderboards page opens on today's).
+    const daily = game.daily ? { todayDungeon: dailyDungeon(game.daily, days.today), yesterdayDungeon: dailyDungeon(game.daily, days.yesterday) } : {};
+    return json(200, { ok: true, ...game, ...days, ...daily }, { 'Cache-Control': 'public, max-age=300' });
   }
 
   if (path === '/drakmeir/save' && request.method === 'POST') return json(200, await putSave(request, env));

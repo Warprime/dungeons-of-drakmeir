@@ -1,7 +1,7 @@
 // Loads every JSON file listed in data/manifest.json.
 // Relative fetch only (Rool sandbox rule). Emits 'data:loaded' or 'data:error'.
 
-import { EventBus } from './event-bus.js?v=0.19.76';
+import { EventBus } from './event-bus.js?v=0.19.77';
 
 const DATA_ROOT = 'data/';
 
@@ -11,7 +11,7 @@ async function fetchJson(path) {
   return response.json();
 }
 
-// "dungeons/black-warren.json" -> ["dungeons", "black-warren"]
+// "dungeons/caves.json" -> ["dungeons", "caves"]
 function keyPath(path) {
   return path.replace(/\.json$/, '').split('/');
 }

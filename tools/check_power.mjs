@@ -3,7 +3,7 @@
 // typical and strong hero from what was there (tools/sim/hero.mjs: profiles, perk and gear rules).
 //
 //   node tools/check_power.mjs                         short, standard, long; 100 seeds
-//   node tools/check_power.mjs --seeds 200 --dungeon test-mine --preset short
+//   node tools/check_power.mjs --seeds 200 --dungeon mines --preset short
 
 import { loadData, parseArgs, pct } from './sim/load.mjs';
 import { simTools, survey, buildHero, PROFILES } from './sim/hero.mjs';

@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'url';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const APP = path.join(ROOT, 'app');
 
-// Same layout as core/data-loader.js: "dungeons/black-warren.json" -> data.dungeons.blackWarren.
+// Same layout as core/data-loader.js: "dungeons/caves.json" -> data.dungeons.caves.
 export function loadData() {
   const data = {};
   for (const file of JSON.parse(fs.readFileSync(path.join(APP, 'data', 'manifest.json'), 'utf8'))) {

@@ -3,13 +3,21 @@
 // Needs internet (the server reads the live game's dungeon list from GitHub Pages).
 
 import { spawn, execSync } from 'node:child_process';
-import { rmSync } from 'node:fs';
+import { rmSync, readFileSync } from 'node:fs';
 import { dailySeed } from '../../app/js/core/rng.js';
+import { dailyDungeon, dailyPool } from '../../app/js/core/daily.js';
 
 const PORT = 8799;
 const BASE = `http://localhost:${PORT}`;
 const STATE = '.wrangler/test-state';
-const DUNGEON = 'black-warren';
+// The daily pool picks each day's dungeon (app/js/core/daily.js). Read from this copy of the game
+// data, which must match the live one the server reads.
+const DAILY = JSON.parse(readFileSync(new URL('../../app/data/config.json', import.meta.url), 'utf8')).daily;
+const dayText = (d) => d.toISOString().slice(0, 10);
+const dayAt = (offset) => new Date(Date.now() + offset * 86400000);
+const DUNGEON = dailyDungeon(DAILY, dayText(dayAt(0)));
+const YESTERDAY = dailyDungeon(DAILY, dayText(dayAt(-1))) ?? DUNGEON; // before the pool began: any dungeon
+const OTHER = dailyPool(DAILY).find((id) => id !== DUNGEON);
 
 let failures = 0;
 const ok = (cond, label, extra = '') => {
@@ -56,7 +64,8 @@ try {
 
   // Info and CORS
   const info = await (await fetch(`${BASE}/drakmeir/info`)).json();
-  ok(info.dungeons.includes(DUNGEON) && !info.dungeons.includes('test-mine'), 'info lists real dungeons, not test-only ones', JSON.stringify(info.dungeons));
+  ok(info.dungeons.includes(DUNGEON) && !info.dungeons.includes('test-mine'), 'info lists real dungeons, not old ids', JSON.stringify(info.dungeons));
+  ok(info.todayDungeon === DUNGEON, "info names today's daily dungeon", `${info.todayDungeon} vs ${DUNGEON}`);
   ok(info.presets.standard === 5, 'info reads run lengths from the game data');
   const pre = await fetch(`${BASE}/drakmeir/score`, { method: 'OPTIONS', headers: { Origin: 'null', 'Access-Control-Request-Method': 'POST' } });
   ok(pre.status === 204 && pre.headers.get('access-control-allow-origin') === '*', 'preflight answered with ACAO *');
@@ -64,7 +73,8 @@ try {
   // Rejections (none of these are stored, so they don't use up the rate limit)
   ok((await run({}, { m: 'free' })).json.error === 'not-daily', 'free play rejected');
   ok((await run({}, { from: 'abc' })).json.error === 'continued', 'continued run rejected');
-  ok((await run({}, { d: 'test-mine', s: dailySeed('test-mine', day(0)) })).json.error === 'unknown-dungeon', 'test-only dungeon rejected');
+  ok((await run({}, { d: 'nowhere', s: dailySeed('nowhere', day(0)) })).json.error === 'unknown-dungeon', 'unknown dungeon rejected');
+  ok((await run({}, { d: OTHER, s: dailySeed(OTHER, day(0)) })).json.error === 'wrong-dungeon', "a pool dungeon that isn't today's rejected", OTHER);
   ok((await run({}, { p: 'huge' })).json.error === 'unknown-preset', 'unknown run length rejected');
   ok((await run({}, { s: dailySeed(DUNGEON, day(-2)) })).json.error === 'old-seed', 'seed from two days ago rejected');
   ok((await run({}, { s: 12345 })).json.error === 'old-seed', 'made-up seed rejected');
@@ -89,28 +99,37 @@ try {
   ok(r3.json.rank?.day === 1 && r3.json.rank?.allTime === 1, 'a win beats every death', JSON.stringify(r3.json));
   const r4 = await run({ name: 'Janus<script>', floor: 2, gold: 100 });
   ok(r4.json.name === 'JANUSSCRIPT' && r4.json.rank?.day === 4, 'odd characters dropped; a tie ranks after the earlier run', JSON.stringify(r4.json));
-  const r5 = await run({ name: 'Torpedo', floor: 1, gold: 999 }, { s: dailySeed(DUNGEON, day(-1)) });
+  const r5 = await run({ name: 'Torpedo', floor: 1, gold: 999 }, { d: YESTERDAY, s: dailySeed(YESTERDAY, day(-1)) });
   ok(r5.json.day === new Date(day(-1)).toISOString().slice(0, 10) && r5.json.rank?.day === 1, "yesterday's seed goes on yesterday's board", JSON.stringify(r5.json));
 
   const dupCode = replay();
   const dupBody = { name: 'TWICE', floor: 1, gold: 1, replay: dupCode };
   ok((await post(dupBody)).status === 200, 'first copy of a run stored'); // 6th stored
   ok((await post(dupBody)).json.error === 'duplicate', 'same run sent twice rejected');
+  // A run started before the rename (black-warren) goes on the caves board, if caves is today's.
+  if (DUNGEON === 'caves') {
+    const old = await run({ name: 'Oldie', floor: 1, gold: 1 }, { d: 'black-warren', p: 'long', s: dailySeed('black-warren', day(0)) });
+    ok(old.json.dungeon === 'caves', 'an old black-warren run is stored as caves', JSON.stringify(old.json));
+  } else {
+    await run({ name: 'Filler', floor: 1, gold: 1 }, { p: 'long' });
+  }
 
   // Boards
   const boards = await (await fetch(`${BASE}/drakmeir/boards?dungeon=${DUNGEON}&preset=standard`)).json();
   ok(boards.today.rows.map((r) => r.name).join(',') === 'COCKATRICE,GRAPE,CLASSIC,JANUSSCRIPT,TWICE', "today's board order", boards.today.rows.map((r) => r.name).join(','));
-  ok(boards.yesterday.rows.length === 1 && boards.yesterday.rows[0].name === 'TORPEDO', "yesterday's board");
-  ok(boards.allTime.rows.length === 6 && boards.allTime.rows[0].name === 'COCKATRICE', 'all-time board holds both days');
+  const yBoards = YESTERDAY === DUNGEON ? boards : await (await fetch(`${BASE}/drakmeir/boards?dungeon=${YESTERDAY}&preset=standard`)).json();
+  ok(yBoards.yesterday.rows.length === 1 && yBoards.yesterday.rows[0].name === 'TORPEDO', "yesterday's board");
+  const both = YESTERDAY === DUNGEON ? 6 : 5;
+  ok(boards.allTime.rows.length === both && boards.allTime.rows[0].name === 'COCKATRICE', 'all-time board holds both days');
   ok(!('replay' in boards.today.rows[0]) && !('device' in boards.today.rows[0]), 'boards never show replay codes or devices');
   const shortBoards = await (await fetch(`${BASE}/drakmeir/boards?dungeon=${DUNGEON}&preset=short`)).json();
   ok(shortBoards.today.rows.length === 0, 'run lengths have separate boards');
   ok((await fetch(`${BASE}/drakmeir/boards?dungeon=nowhere`)).status === 400, 'board for an unknown dungeon rejected');
 
-  // Rate limit: 10 stored per 5 minutes from one device; 6 so far
+  // Rate limit: 10 stored per 5 minutes from one device; 7 so far
   const more = [];
-  for (let i = 0; i < 5; i++) more.push((await run({ name: `FILL ${i}` })).status);
-  ok(more.slice(0, 4).every((s) => s === 200) && more[4] === 429, '11th score in 5 minutes refused', more.join(','));
+  for (let i = 0; i < 4; i++) more.push((await run({ name: `FILL ${i}` })).status);
+  ok(more.slice(0, 3).every((s) => s === 200) && more[3] === 429, '11th score in 5 minutes refused', more.join(','));
 } catch (e) {
   failures++;
   console.error('ERROR', e);

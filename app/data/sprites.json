@@ -3507,8 +3507,8 @@
     ],
     "byDungeon": {
       "_note": "Which wall style each dungeon uses (dungeon id -> style in styles); any other dungeon: the cave sheet above.",
-      "test-mine": "mine",
-      "test-sewer": "sewer"
+      "mines": "mine",
+      "sewers": "sewer"
     },
     "styles": {
       "_note": "Other wall styles (art/sprites/walls/<style>.png, same layout; tools/pack_sprites.py writes sheet and solid). rock is set here by hand: which terrain that style draws as rock. Mine (Claude 2026-12-20, from Eric's mock-up tiles_mines.png via tools/make_mockup_walls.py): the shaft's rock pillars are drawn as the small timber-faced blocks. Sewer (Claude 2026-12-20, from Eric's mock-up tiles_sewer_01.png via tools/make_mockup_walls.py): pale stone tops, stone-block faces; pillars are drawn as the small blocks.",
@@ -5307,19 +5307,19 @@
       "mine-cart-ew": "mine-cart",
       "mine-cart-ns": "mine-cart"
     },
-    "black-warren": {
+    "caves": {
       "stairs-down": "stairs.cave",
       "stairs-up": "stairs.cave",
       "exit": "stairs.cave"
     },
-    "test-mine": {
+    "mines": {
       "stairs-down": "stairs.wood",
       "stairs-up": "stairs.wood",
       "exit": "stairs.wood",
       "mine-shaft": "stairs.wood",
       "floor": "floor.mine"
     },
-    "test-sewer": {
+    "sewers": {
       "stairs-down": "stairs.cave",
       "stairs-up": "stairs.cave",
       "exit": "stairs.cave",

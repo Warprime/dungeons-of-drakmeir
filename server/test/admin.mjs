@@ -3,14 +3,16 @@
 // Run from server/: npm test. Needs internet (the live game's dungeon list).
 
 import { spawn, execSync } from 'node:child_process';
-import { rmSync } from 'node:fs';
+import { rmSync, readFileSync } from 'node:fs';
 import { dailySeed } from '../../app/js/core/rng.js';
+import { dailyDungeon } from '../../app/js/core/daily.js';
 
 const PORT = 8796;
 const BASE = `http://localhost:${PORT}`;
 const STATE = '.wrangler/admin-test-state';
 const TOKEN = 'local-test-token-not-a-secret';
-const DUNGEON = 'black-warren';
+// Today's daily dungeon (the pool, app/js/core/daily.js).
+const DUNGEON = dailyDungeon(JSON.parse(readFileSync(new URL('../../app/data/config.json', import.meta.url), 'utf8')).daily);
 
 let failures = 0;
 const ok = (cond, label, extra = '') => {

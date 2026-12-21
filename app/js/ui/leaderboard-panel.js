@@ -3,9 +3,9 @@
 // Free play and continued runs only see the board.
 // Listens: 'leaderboard:show' { slot, run } from game-screen.js. Wording: text.json "leaderboard".
 
-import { EventBus } from '../core/event-bus.js?v=0.19.76';
-import { format } from '../util/format.js?v=0.19.76';
-import { createLeaderboardApi } from '../core/leaderboard-api.js?v=0.19.76';
+import { EventBus } from '../core/event-bus.js?v=0.19.77';
+import { format } from '../util/format.js?v=0.19.77';
+import { createLeaderboardApi } from '../core/leaderboard-api.js?v=0.19.77';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -46,7 +46,8 @@ export function boardList(rows, t, isMine = () => false) {
   return list;
 }
 
-export function createLeaderboardPanel(data, dungeonId) {
+// Each run's board is its own dungeon's (run.dungeon; the daily pool changes it day to day).
+export function createLeaderboardPanel(data) {
   const { config } = data;
   const t = data.text.leaderboard;
   const api = createLeaderboardApi(config.leaderboard);
@@ -59,7 +60,8 @@ export function createLeaderboardPanel(data, dungeonId) {
     const box = el('section', 'board-panel');
     const status = el('p', 'board-status');
     const listWrap = el('div', 'board-list');
-    box.append(el('h3', null, t.title));
+    const dungeonId = run.dungeon;
+    box.append(el('h3', null, format(t.title, { type: data.text.dungeonTypes?.[dungeonId] ?? dungeonId })));
 
     async function loadBoard(highlightRank = null) {
       if (!listWrap.firstChild) listWrap.replaceChildren(el('p', 'board-note', t.loading));
@@ -103,7 +105,7 @@ export function createLeaderboardPanel(data, dungeonId) {
         }
         status.textContent = errorText(res.error);
         status.classList.add('bad');
-        const final = res.error === 'duplicate' || res.error === 'old-seed';
+        const final = res.error === 'duplicate' || res.error === 'old-seed' || res.error === 'wrong-dungeon';
         if (final) { form.remove(); return; }
         send.disabled = false;
         input.disabled = false;

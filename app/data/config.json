@@ -274,8 +274,21 @@
     "nameKey": "drakmeir.playerName",
     "nameMaxLength": 12
   },
-  "version": "0.19.76",
-  "activeDungeon": "black-warren",
+  "version": "0.19.77",
+  "activeDungeon": "caves",
+  "_activeDungeonNote": "The tools' default dungeon (check_bosses, sim, arena), and the boards shown when none is asked for. The game itself plays the daily pool below.",
+  "daily": {
+    "_note": "Eric 2026-12-21: the daily draws its dungeon from a pool. Every dungeon in the pool is played once, in a random order, then the pool is reshuffled; the same dungeon never comes two days running (also across reshuffles). Same order for everyone (core/daily.js; the server checks it too). Free Play picks any pool dungeon at random. To add a dungeon (Tombs...), add a NEW era starting tomorrow with the longer pool, and keep the old eras: they say which dungeon past days had, for the leaderboard checks.",
+    "eras": [
+      { "from": "2026-12-21", "pool": ["caves", "mines", "sewers"] }
+    ]
+  },
+  "dungeonAliases": {
+    "_note": "Old dungeon ids (before v0.19.77) -> today's, so old save codes and cloud saves still load.",
+    "black-warren": "caves",
+    "test-mine": "mines",
+    "test-sewer": "sewers"
+  },
   "settings": {
     "_note": "Player options in the ☰ menu. Saved on the device when it can be.",
     "storageKey": "drakmeir.settings",

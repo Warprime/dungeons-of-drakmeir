@@ -7,7 +7,7 @@
 // Emits: 'cloud:pending', 'cloud:saved' { short, shown, replaced, mine }, 'cloud:failed'.
 //   shown: K7QM-2XPA; replaced: the run's old short code when a new one was made; mine: this browser can update it.
 
-import { EventBus } from './event-bus.js?v=0.19.76';
+import { EventBus } from './event-bus.js?v=0.19.77';
 
 const DAY = 86400000;
 
@@ -18,12 +18,14 @@ function writeJson(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* storage blocked: the key lives in memory only */ }
 }
 
-export function createCloudSave(config, dungeonId) {
+// slot: the key the run being played is kept under ('run'); oldSlots: keys older versions used
+// (one per dungeon id, before v0.19.77), read if the slot is empty and dropped on the next change.
+export function createCloudSave(config, slot, oldSlots = []) {
   const shortPattern = new RegExp(`^[${config.alphabet}]{${config.shortLength}}$`);
   // Kept in memory too, for browsers that block storage.
   const keys = readJson(config.keysKey) ?? {}; // { [short]: { key, at } }: codes this browser made
-  const currents = readJson(config.currentKey) ?? {}; // { [dungeonId]: short } of the run being played
-  let current = currents[dungeonId] ?? null;
+  const currents = readJson(config.currentKey) ?? {}; // { [slot]: short } of the run being played
+  let current = currents[slot] ?? oldSlots.map((k) => currents[k]).find(Boolean) ?? null;
   let queue = Promise.resolve(); // saves, deletes in order, so each sees the last one's short code
 
   // Forget keys for codes the server will have deleted by now.
@@ -34,7 +36,8 @@ export function createCloudSave(config, dungeonId) {
 
   function setCurrent(short) {
     current = short;
-    if (short) currents[dungeonId] = short; else delete currents[dungeonId];
+    if (short) currents[slot] = short; else delete currents[slot];
+    for (const k of oldSlots) delete currents[k];
     writeJson(config.currentKey, currents);
   }
   function keepKey(short, key) {

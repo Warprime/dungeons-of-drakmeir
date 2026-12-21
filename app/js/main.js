@@ -1,34 +1,35 @@
 // Boot sequence: detect platform -> load data -> find any saved run -> show title.
 // The game screen is built once, on the first start; "Main menu" shows the title over it.
 
-import { EventBus } from './core/event-bus.js?v=0.19.76';
-import { loadGameData } from './core/data-loader.js?v=0.19.76';
-import { detectPlatform, cameFromPixelCrown } from './core/platform.js?v=0.19.76';
-import { dailySeed } from './core/rng.js?v=0.19.76';
-import { createSaveStore } from './core/save-store.js?v=0.19.76';
-import { createCloudSave } from './core/cloud-save.js?v=0.19.76';
-import { showTitleScreen, showLoadError } from './ui/title-screen.js?v=0.19.76';
-import { buildGameScreen } from './ui/game-screen.js?v=0.19.76';
-import { createRenderer } from './render/renderer.js?v=0.19.76';
-import { createInput } from './ui/input.js?v=0.19.76';
-import { createGame } from './game/game.js?v=0.19.76';
-import { decode } from './game/save-code.js?v=0.19.76';
-import { dungeonName } from './game/lore.js?v=0.19.76';
-import { buildCatalog, isMagical } from './game/items.js?v=0.19.76';
-import { sneakPreview } from './game/stealth.js?v=0.19.76';
-import { createInventoryScreen } from './ui/inventory-screen.js?v=0.19.76';
-import { createMenuScreen } from './ui/menu-screen.js?v=0.19.76';
-import { createQuickMenu } from './ui/quick-menu.js?v=0.19.76';
-import { createMapScreen } from './ui/map-screen.js?v=0.19.76';
-import { createLevelUi } from './ui/level-ui.js?v=0.19.76';
-import { createLoreCard } from './ui/lore-card.js?v=0.19.76';
-import { installBackButton } from './ui/back-button.js?v=0.19.76';
-import { initSettings } from './core/settings.js?v=0.19.76';
-import { installSfx } from './core/sfx.js?v=0.19.76';
-import { installAmbience } from './core/ambience.js?v=0.19.76';
-import { installSequencer } from './ui/sequencer.js?v=0.19.76';
-import { createLeaderboardPanel } from './ui/leaderboard-panel.js?v=0.19.76';
-import { createLeaderboardScreen } from './ui/leaderboard-screen.js?v=0.19.76';
+import { EventBus } from './core/event-bus.js?v=0.19.77';
+import { loadGameData } from './core/data-loader.js?v=0.19.77';
+import { detectPlatform, cameFromPixelCrown } from './core/platform.js?v=0.19.77';
+import { dailySeed } from './core/rng.js?v=0.19.77';
+import { dailyDungeon, dailyPool } from './core/daily.js?v=0.19.77';
+import { createSaveStore } from './core/save-store.js?v=0.19.77';
+import { createCloudSave } from './core/cloud-save.js?v=0.19.77';
+import { showTitleScreen, showLoadError } from './ui/title-screen.js?v=0.19.77';
+import { buildGameScreen } from './ui/game-screen.js?v=0.19.77';
+import { createRenderer } from './render/renderer.js?v=0.19.77';
+import { createInput } from './ui/input.js?v=0.19.77';
+import { createGame } from './game/game.js?v=0.19.77';
+import { decode } from './game/save-code.js?v=0.19.77';
+import { dungeonName } from './game/lore.js?v=0.19.77';
+import { buildCatalog, isMagical } from './game/items.js?v=0.19.77';
+import { sneakPreview } from './game/stealth.js?v=0.19.77';
+import { createInventoryScreen } from './ui/inventory-screen.js?v=0.19.77';
+import { createMenuScreen } from './ui/menu-screen.js?v=0.19.77';
+import { createQuickMenu } from './ui/quick-menu.js?v=0.19.77';
+import { createMapScreen } from './ui/map-screen.js?v=0.19.77';
+import { createLevelUi } from './ui/level-ui.js?v=0.19.77';
+import { createLoreCard } from './ui/lore-card.js?v=0.19.77';
+import { installBackButton } from './ui/back-button.js?v=0.19.77';
+import { initSettings } from './core/settings.js?v=0.19.77';
+import { installSfx } from './core/sfx.js?v=0.19.77';
+import { installAmbience } from './core/ambience.js?v=0.19.77';
+import { installSequencer } from './ui/sequencer.js?v=0.19.77';
+import { createLeaderboardPanel } from './ui/leaderboard-panel.js?v=0.19.77';
+import { createLeaderboardScreen } from './ui/leaderboard-screen.js?v=0.19.77';
 
 const root = document.getElementById('game');
 const FALLBACK_ERROR = 'Data failed to load'; // shown only if text.json itself is missing
@@ -46,12 +47,18 @@ EventBus.on('data:loaded', (payload) => {
   });
 });
 
-// The dungeon this build plays (config.activeDungeon). ?dungeon=<id> picks another one, for
-// test-only dungeons in the harness (e.g. ?dungeon=test-mine).
-function pickDungeon(data) {
+// Dungeons by id. Old ids (config.dungeonAliases: black-warren -> caves) still find theirs.
+function dungeonFinder(data) {
   const all = Object.values(data.dungeons);
+  const resolve = (id) => data.config.dungeonAliases?.[id] ?? id;
+  return { all, resolve, byId: (id) => all.find((d) => d.id === resolve(id)) ?? null };
+}
+
+// Today's daily dungeon: drawn from the pool (core/daily.js, config.daily). ?dungeon=<id> plays
+// that one instead, daily and free, for testing (e.g. ?dungeon=mines).
+function pickDungeon(data, find) {
   const asked = new URLSearchParams(location.search).get('dungeon');
-  return all.find((d) => d.id === asked) ?? all.find((d) => d.id === data.config.activeDungeon) ?? all[0];
+  return (asked && find.byId(asked)) || find.byId(dailyDungeon(data.config.daily)) || find.byId(data.config.activeDungeon) || find.all[0];
 }
 
 async function boot({ data, files }) {
@@ -60,22 +67,34 @@ async function boot({ data, files }) {
   installSfx(data.sounds);
   installAmbience(data.sounds);
   installSequencer();
-  const dungeon = pickDungeon(data);
-  const boardPanel = createLeaderboardPanel(data, dungeon.id); // end-screen leaderboard (docs/leaderboard-plan.md)
-  createLeaderboardScreen(root, data, dungeon.id, boardPanel); // Leaderboards screen from the title
+  const find = dungeonFinder(data);
+  const dungeon = pickDungeon(data, find); // today's daily
+  const forced = new URLSearchParams(location.search).has('dungeon'); // testing: Free Play keeps it too
+  // Boards for every dungeon in today's pool (the Leaderboards screen switches between them).
+  const boardDungeons = [...new Set([dungeon.id, ...dailyPool(data.config.daily).filter((id) => find.byId(id))])];
+  const boardPanel = createLeaderboardPanel(data); // end-screen leaderboard (docs/leaderboard-plan.md)
+  createLeaderboardScreen(root, data, boardDungeons, boardPanel); // Leaderboards screen from the title
   const state = { platform, data, files, dungeon, seed: dailySeed(dungeon.id), mode: null, game: null,
     fromPixelCrown: cameFromPixelCrown(data.config.pixelCrown, platform.host) }; // shows the Pixel Crown link on the title
   const store = createSaveStore(platform, data.config.save);
   let latest = null; // { code, snap } of the newest save this session (or found at boot)
-  const cloud = createCloudSave(data.config.cloudSave, dungeon.id); // short codes (docs/cloud-save-plan.md)
+  // One run at a time, whatever its dungeon: saves live in one slot (RUN). Before v0.19.77 each
+  // dungeon had its own; the old caves slot is still read once.
+  const RUN = 'run';
+  const cloud = createCloudSave(data.config.cloudSave, RUN, Object.keys(data.config.dungeonAliases ?? {})); // short codes (docs/cloud-save-plan.md)
 
   const catalog = buildCatalog(data); // item ids known to this build (old codes may name removed items)
-  const decodeCode = (code) => decode(code, data.config.save, (id) => id === dungeon.id, (id) => !!catalog.get(id));
+  const decodeCode = async (code) => {
+    const result = await decode(code, data.config.save, (id) => !!find.byId(id), (id) => !!catalog.get(id));
+    if (result.ok) result.snap.d = find.resolve(result.snap.d);
+    return result;
+  };
 
-  const found = await store.load(dungeon.id).catch(() => null);
-  if (found) {
+  for (const slot of [RUN, ...Object.keys(data.config.dungeonAliases ?? {}).filter((k) => !k.startsWith('_'))]) {
+    const found = await store.load(slot).catch(() => null);
+    if (!found) continue;
     const result = await decodeCode(found);
-    if (result.ok) latest = { code: found, snap: result.snap };
+    if (result.ok) { latest = { code: found, snap: result.snap }; break; }
   }
 
   function ensureGame() {
@@ -104,21 +123,27 @@ async function boot({ data, files }) {
   }
 
   function continueRun(saved) {
-    ensureGame().start({ restore: saved.snap });
+    ensureGame().start({ restore: saved.snap, dungeon: find.byId(saved.snap.d) });
     EventBus.emit('menu:setCode', saved.code);
     cloud.announce();
   }
 
   function showTitle() {
     const s = latest?.snap;
+    const typeOf = (d) => data.text.dungeonTypes?.[d.id] ?? d.id;
+    const saved = s && find.byId(s.d);
     showTitleScreen(root, state, {
       todayName: dungeonName(data, dungeon, state.seed),
-      continueInfo: s ? { dungeon: dungeonName(data, dungeon, s.s), length: data.text.runLength[s.p], floor: s.f } : null,
+      todayType: typeOf(dungeon),
+      continueInfo: saved ? { dungeon: dungeonName(data, saved, s.s), type: typeOf(saved), length: data.text.runLength[s.p], floor: s.f } : null,
       onStart: ({ preset, mode }) => {
-        // Free Play: a fresh random seed (crypto, not Math.random, which the game never uses).
-        const seed = mode === 'free' ? crypto.getRandomValues(new Uint32Array(1))[0] : state.seed;
+        // Free Play: a fresh random seed and any dungeon of the pool (crypto, not Math.random,
+        // which the game never uses).
+        const [seed, pick] = mode === 'free' ? crypto.getRandomValues(new Uint32Array(2)) : [state.seed, 0];
+        const pool = dailyPool(data.config.daily).map(find.byId).filter(Boolean);
+        const runDungeon = mode === 'free' && !forced && pool.length ? pool[pick % pool.length] : dungeon;
         cloud.newRun();
-        ensureGame().start({ preset, mode, seed });
+        ensureGame().start({ preset, mode, seed, dungeon: runDungeon });
       },
       onContinue: () => continueRun(latest),
       // A long save code, or a short cloud code (fetched from the server first).
@@ -142,14 +167,18 @@ async function boot({ data, files }) {
     });
   }
 
-  EventBus.on('run:saved', async ({ code, dungeonId }) => {
+  EventBus.on('run:saved', async ({ code }) => {
     const result = await decodeCode(code);
     latest = { code, snap: result.snap };
     cloud.save(code);
-    if (await store.save(dungeonId, code)) EventBus.emit('save:persisted');
+    if (await store.save(RUN, code)) EventBus.emit('save:persisted');
   });
-  // A finished run can't be continued (its cloud save is deleted too).
-  const finish = () => { latest = null; store.clear(dungeon.id); cloud.finish(); };
+  // A finished run can't be continued (its cloud save is deleted too). Old per-dungeon slots go too.
+  const finish = () => {
+    latest = null;
+    for (const slot of [RUN, ...Object.keys(data.config.dungeonAliases ?? {}).filter((k) => !k.startsWith('_'))]) store.clear(slot);
+    cloud.finish();
+  };
   EventBus.on('player:died', finish);
   EventBus.on('player:won', finish);
   EventBus.on('ui:mainMenu', showTitle);

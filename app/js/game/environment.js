@@ -4,7 +4,7 @@
 //
 // state.env = Map key -> { burning?, exposure?, frozen?, electrified?, steam?, wet? }
 
-import { key, getCell, setCell, DIRS_8, inBounds } from './grid.js?v=0.19.76';
+import { key, getCell, setCell, DIRS_8, inBounds } from './grid.js?v=0.19.77';
 
 export function createEnvironment(data) {
   const { terrain, materials, elements, interactions } = data;

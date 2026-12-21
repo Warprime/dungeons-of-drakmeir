@@ -4,6 +4,7 @@
 
 import rules from '../data/rules.json';
 import { dailySeed } from '../../app/js/core/rng.js';
+import { dailyDungeon } from '../../app/js/core/daily.js';
 import { unpackReplay } from '../../app/js/game/replay-code.js';
 import { loadGameData } from './game-data.js';
 import { cleanName, isBlocked } from './names.js';
@@ -31,12 +32,18 @@ async function check(request, env) {
   if (run.from) throw new Reject('continued');
 
   const game = await loadGameData(env);
-  if (!game.dungeons.includes(run.d)) throw new Reject('unknown-dungeon');
+  // A run from before the dungeons were renamed (black-warren -> caves) goes on the new id's board.
+  const dungeon = game.aliases[run.d] ?? run.d;
+  if (!game.dungeons.includes(dungeon)) throw new Reject('unknown-dungeon');
   const floors = game.presets[run.p];
   if (!floors) throw new Reject('unknown-preset');
 
   const day = seedDay(run.d, run.s);
   if (!day) throw new Reject('old-seed');
+  // The daily pool (Eric 2026-12-21): only that day's dungeon is ranked. Old-id runs were started
+  // before the pool, when the one dungeon was every day's.
+  const pooled = game.daily && dailyDungeon(game.daily, day);
+  if (pooled && !game.aliases[run.d] && pooled !== dungeon) throw new Reject('wrong-dungeon');
 
   const won = body.won === true;
   const { floor, gold } = body;
@@ -48,7 +55,7 @@ async function check(request, env) {
   if (isBlocked(name)) throw new Reject('name-blocked');
 
   return {
-    dungeon: run.d, preset: run.p, day, name, won: won ? 1 : 0, floor, gold,
+    dungeon, preset: run.p, day, name, won: won ? 1 : 0, floor, gold,
     gameVersion: String(run.v ?? ''), saveVersion: isWhole(body.saveVersion) ? body.saveVersion : null,
     replay: body.replay.replace(/\s+/g, ''),
   };

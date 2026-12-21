@@ -6,7 +6,7 @@
 //
 //   node tools/check_bosses.mjs                 every boss, 5 seeds each
 //   node tools/check_bosses.mjs goblin-warlord  one boss
-//   node tools/check_bosses.mjs --seeds 20 --turns 80 --dungeon test-mine
+//   node tools/check_bosses.mjs --seeds 20 --turns 80 --dungeon mines
 //
 // Exit code 1 if anything failed (so it can run before a push).
 
@@ -22,7 +22,7 @@ const SEEDS = Number(opt('seeds', 5));
 const TURNS = Number(opt('turns', 40));
 const only = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1].startsWith('--')));
 
-// Same layout as core/data-loader.js: "dungeons/black-warren.json" -> data.dungeons.blackWarren.
+// Same layout as core/data-loader.js: "dungeons/caves.json" -> data.dungeons.caves.
 function loadData() {
   const data = {};
   for (const file of JSON.parse(fs.readFileSync(path.join(APP, 'data', 'manifest.json'), 'utf8'))) {

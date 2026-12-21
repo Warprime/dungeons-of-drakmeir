@@ -5,10 +5,10 @@
 // sometimes a pillared, flooded cistern; short passages joining trunks; then no dead end deeper than
 // maxDeadEnd steps (Eric: long dead ends mean walking back through cleared ground): a deeper one is
 // dug through to somewhere else, or cut back. Bridges cross the channels (mostly stone, sometimes
-// planks). Water is never deeper than chest-high. Sizes: dungeon.generator (dungeons/test-sewer.json).
+// planks). Water is never deeper than chest-high. Sizes: dungeon.generator (dungeons/sewers.json).
 // Deterministic: everything comes from the floor's seeded rng.
 
-import { createGrid, setCell, getCell } from './grid.js?v=0.19.76';
+import { createGrid, setCell, getCell } from './grid.js?v=0.19.77';
 
 const STRAIGHT = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const ALL8 = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];

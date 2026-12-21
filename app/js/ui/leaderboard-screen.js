@@ -1,11 +1,11 @@
-// Leaderboards screen, opened from the title (docs/leaderboard-plan.md, phase 3): run length
-// (Short / Standard / Long) and period (Yesterday / Today / All time), top 100 each. Rows with
+// Leaderboards screen, opened from the title (docs/leaderboard-plan.md, phase 3): dungeon (today's
+// first, then the rest of the daily pool), run length (Short / Standard / Long) and period (Yesterday / Today / All time), top 100 each. Rows with
 // the player's saved name are lit. One server call per run length; switching periods is instant.
 // Listens: 'leaderboard:open' (title-screen.js), 'ui:back' (phone Back, Escape). Wording: text.json "leaderboard".
 
-import { EventBus } from '../core/event-bus.js?v=0.19.76';
-import { format } from '../util/format.js?v=0.19.76';
-import { boardList } from './leaderboard-panel.js?v=0.19.76';
+import { EventBus } from '../core/event-bus.js?v=0.19.77';
+import { format } from '../util/format.js?v=0.19.77';
+import { boardList } from './leaderboard-panel.js?v=0.19.77';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -23,17 +23,20 @@ function utcMidnightHere() {
   return midnight.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
 
-// panel: { api, savedName } from createLeaderboardPanel.
-export function createLeaderboardScreen(root, data, dungeonId, panel) {
+// dungeons: ids, today's daily first. panel: { api, savedName } from createLeaderboardPanel.
+export function createLeaderboardScreen(root, data, dungeons, panel) {
   const t = data.text.leaderboard;
   const presets = Object.keys(data.config.runPresets);
   let preset = presets.includes('standard') ? 'standard' : presets[0];
   let period = 'today';
+  let dungeonId = dungeons[0];
+  const typeOf = (id) => data.text.dungeonTypes?.[id] ?? id;
 
   function open() {
     if (root.querySelector('.boards-screen')) return;
     const screen = el('div', 'boards-screen');
-    const cache = new Map(); // preset -> server answer (fetched fresh each time the screen opens)
+    const cache = new Map(); // "dungeon|preset" -> server answer (fetched fresh each time the screen opens)
+    const dungeonRow = el('div', 'mode-choices');
     const presetRow = el('div', 'mode-choices');
     const periodRow = el('div', 'mode-choices');
     const list = el('div', 'board-list');
@@ -51,7 +54,7 @@ export function createLeaderboardScreen(root, data, dungeonId, panel) {
     };
 
     function showList() {
-      const res = cache.get(preset);
+      const res = cache.get(`${dungeonId}|${preset}`);
       if (res === undefined) { list.replaceChildren(el('p', 'board-note', t.loading)); return; }
       if (!res.ok) { list.replaceChildren(el('p', 'board-note', t.unavailable)); return; }
       const rows = res[period].rows;
@@ -61,15 +64,16 @@ export function createLeaderboardScreen(root, data, dungeonId, panel) {
     }
 
     function render() {
+      if (dungeons.length > 1) toggle(dungeonRow, dungeons, typeOf, dungeonId, (id) => { dungeonId = id; render(); });
       toggle(presetRow, presets, (id) => data.text.runLength[id], preset, (id) => { preset = id; render(); });
       toggle(periodRow, PERIODS, (id) => t.tabs[id], period, (id) => { period = id; render(); });
       showList();
-      if (!cache.has(preset)) {
-        const asked = preset;
-        cache.set(asked, undefined);
-        panel.api.boards(dungeonId, asked).then((res) => {
-          cache.set(asked, res);
-          if (preset === asked && screen.isConnected) showList();
+      const key = `${dungeonId}|${preset}`;
+      if (!cache.has(key)) {
+        cache.set(key, undefined);
+        panel.api.boards(dungeonId, preset).then((res) => {
+          cache.set(key, res);
+          if (`${dungeonId}|${preset}` === key && screen.isConnected) showList();
         });
       }
     }
@@ -88,7 +92,7 @@ export function createLeaderboardScreen(root, data, dungeonId, panel) {
     back.addEventListener('click', close);
     window.addEventListener('keydown', onKey, true);
 
-    screen.append(el('h2', 'boards-title', t.screenTitle), presetRow, periodRow,
+    screen.append(el('h2', 'boards-title', t.screenTitle), dungeonRow, presetRow, periodRow,
       el('p', 'mode-hint', format(t.dayNote, { time: utcMidnightHere() })), list, back);
     root.append(screen);
     EventBus.emit('overlay:opened'); // phone Back closes this screen

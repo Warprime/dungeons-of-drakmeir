@@ -16,7 +16,7 @@
   import { runDungeon } from '../app/js/game/boss-plan.js';
   const load = (f) => fetch(`../app/data/${f}`).then((r) => r.json());
   const [lore, names, monsters, promotions, factions, bosses, dungeon] = await Promise.all(
-    ['lore.json', 'names.json', 'monsters.json', 'promotions.json', 'factions.json', 'bosses.json', 'dungeons/black-warren.json'].map(load));
+    ['lore.json', 'names.json', 'monsters.json', 'promotions.json', 'factions.json', 'bosses.json', 'dungeons/caves.json'].map(load));
   const data = { lore, names, monsters, promotions, factions, bosses };
   let kind = dungeon.kind;
   for (const b of document.querySelectorAll('[data-kind]')) b.onclick = () => { kind = b.dataset.kind; roll(); };

@@ -3,14 +3,15 @@
 // All text comes from data/text.json ("title_screen", "runLength", "leaderboard").
 //
 // options: {
-//   continueInfo: { dungeon, length, floor } | null   -> shows a Continue button
+//   todayName, todayType: today's daily dungeon (its rolled name, its kind: "Mines")
+//   continueInfo: { dungeon, type, length, floor } | null   -> shows a Continue button
 //   onStart({ preset, mode }), onContinue(), onCode(long or short code) -> Promise<{ ok, error }>
 // }
 
-import { EventBus } from '../core/event-bus.js?v=0.19.76';
-import { format } from '../util/format.js?v=0.19.76';
-import { BUILD, isStale } from '../core/build.js?v=0.19.76';
-import { unlockAudio, playBlip } from '../core/audio.js?v=0.19.76';
+import { EventBus } from '../core/event-bus.js?v=0.19.77';
+import { format } from '../util/format.js?v=0.19.77';
+import { BUILD, isStale } from '../core/build.js?v=0.19.77';
+import { unlockAudio, playBlip } from '../core/audio.js?v=0.19.77';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -83,7 +84,7 @@ export function showTitleScreen(root, state, options) {
     choices.append(b);
   }
 
-  screen.append(el('h1', 'title', text.title), el('p', 'subtitle', format(text.subtitle, { dungeon: options.todayName ?? '' })), modes, hint,
+  screen.append(el('h1', 'title', text.title), el('p', 'subtitle', format(text.subtitle, { dungeon: options.todayName ?? '', type: options.todayType ?? '' })), modes, hint,
     el('p', 'tap-prompt', text.runLength.prompt), choices);
 
   if (options.continueInfo) {

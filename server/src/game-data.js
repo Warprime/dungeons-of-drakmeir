@@ -21,6 +21,8 @@ export async function loadGameData(env) {
   const value = {
     dungeons: dungeons.filter((d) => !d.testOnly).map((d) => d.id),
     activeDungeon: config.activeDungeon,
+    daily: config.daily ?? null, // the daily pool (app/js/core/daily.js): which dungeon each day plays
+    aliases: Object.fromEntries(Object.entries(config.dungeonAliases ?? {}).filter(([k]) => !k.startsWith('_'))), // old ids -> new
     presets: config.runPresets, // { short: 3, standard: 5, long: 8 }
     savePrefix: config.save.codePrefix, // save codes start with this (e.g. DRK)
   };

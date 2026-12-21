@@ -24,7 +24,7 @@ consumables = load("consumables.json")
 magic = load("magic.json")
 config = load("config.json")
 progression = load("progression.json")
-dungeon = load("dungeons/black-warren.json")
+dungeon = load("dungeons/caves.json")
 
 rng = lambda r: f"{r[0]}–{r[1]}" if r else "—"
 avg = lambda r: (r[0] + r[1]) / 2

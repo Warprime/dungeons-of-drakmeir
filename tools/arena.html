@@ -10,7 +10,7 @@
   Effects: play any effect (bolts, big spells, thrown things, blood, fire) at a square, slowed down
   if wanted ('dev:timeScale' to the renderer); only the fires change the game.
   Open with arena.bat (or python tools/serve.py, then http://localhost:8000/tools/arena.html).
-  ?dungeon=test-mine is passed on to the game. The Boss list has every dungeon's bosses (Caves, Mines,
+  ?dungeon=mines is passed on to the game. The Boss list has every dungeon's bosses (Caves, Mines,
   Sewers); picking one from another dungeon reloads the arena in that dungeon (?dungeon=...&boss=...).
 -->
 <style>
@@ -82,7 +82,7 @@
   <h2>World</h2>
   <label><span>Floor</span><input id="floor" type="number" min="1" value="1"><button id="goFloor">Go</button></label>
   <div class="row"><button id="reveal">Reveal map</button><button id="clear">Clear monsters (keep boss)</button></div>
-  <div class="row"><button id="secretDoor" title="Digs a hidden room with a chest into the rock near you, behind a secret door. Needs thick rock: the caves have none, so use the test mine (arena.html?dungeon=test-mine). Find the door in light: Search (Wait) and the Detection ability help.">Secret door near me</button></div>
+  <div class="row"><button id="secretDoor" title="Digs a hidden room with a chest into the rock near you, behind a secret door. Needs thick rock: the caves have none, so use the mines (arena.html?dungeon=mines). Find the door in light: Search (Wait) and the Detection ability help.">Secret door near me</button></div>
 
   <div id="status">Loading the game…</div>
 </aside>
@@ -123,7 +123,7 @@ async function loadDungeons() {
   dungeons = await Promise.all(files.map(async (f) => {
     const d = await (await fetch(`../app/data/${f}`)).json();
     const bosses = [...new Set((d.bossPools ?? []).flatMap((p) => p.bosses.filter((b) => b.weight > 0).map((b) => b.id)))];
-    return { id: d.id, name: `${KIND_NAMES[d.kind] ?? d.kind}${d.testOnly ? '' : ' (live)'}`, bosses };
+    return { id: d.id, name: KIND_NAMES[d.kind] ?? d.kind, bosses };
   }));
 }
 
@@ -237,7 +237,7 @@ function spawnAt(x, y) {
 $('spawn').onclick = act(() => spawnAt());
 $('goFloor').onclick = act(() => { const n = dev().goToFloor(Number($('floor').value) || 1); applyHero(); $('floor').value = n; status(describe()); });
 $('reveal').onclick = act(() => { dev().revealMap(); status('Map revealed.'); });
-$('secretDoor').onclick = act(() => { const at = dev().placeSecretDoor(); status(at ? `A secret door at ${at[0]},${at[1]} (still hidden: search the walls near you).` : 'No thick rock near you for a stash (the caves have none: open the arena with ?dungeon=test-mine).'); });
+$('secretDoor').onclick = act(() => { const at = dev().placeSecretDoor(); status(at ? `A secret door at ${at[0]},${at[1]} (still hidden: search the walls near you).` : 'No thick rock near you for a stash (the caves have none: open the arena with ?dungeon=mines).'); });
 $('clear').onclick = act(() => { dev().clearMonsters(true); status('Monsters cleared (the boss stays).'); });
 
 // ---- Effects tester: each effect played at a target square, for the eye (render/fx-*.js) ----

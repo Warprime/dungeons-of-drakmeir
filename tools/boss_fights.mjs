@@ -5,7 +5,7 @@
 //
 //   node tools/boss_fights.mjs                                  every boss, all run lengths, 30 seeds
 //   node tools/boss_fights.mjs troll --preset short --seeds 100
-//   node tools/boss_fights.mjs --dungeon test-mine --tactics potions,items --profiles typical
+//   node tools/boss_fights.mjs --dungeon mines --tactics potions,items --profiles typical
 //   node tools/boss_fights.mjs troll --preset short --log 3     print the first 3 fights' hero and result
 //   node tools/boss_fights.mjs --preset long --scale 1.5,1.2   what if the boss had x1.5 health and x1.2 damage
 
