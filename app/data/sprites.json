@@ -14,12 +14,17 @@
       "spacing": 0
     },
     "terrain": {
-      "file": "assets/sprites/terrain.png?h=046c6f6c09",
+      "file": "assets/sprites/terrain.png?h=2f326e2f38",
       "cell": 64,
       "spacing": 0
     },
     "walls": {
       "file": "assets/sprites/walls.png?h=0469a4f05f",
+      "cell": 64,
+      "spacing": 0
+    },
+    "walls-mine": {
+      "file": "assets/sprites/walls-mine.png?h=985df9cd8c",
       "cell": 64,
       "spacing": 0
     },
@@ -1241,176 +1246,176 @@
         "row": 4
       }
     ],
-    "cage": [
+    "broken-track": [
       {
         "sheet": "terrain",
         "col": 6,
         "row": 4
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 4
+      }
+    ],
+    "cage": [
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 5
       }
     ],
     "campfire": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 4
+        "col": 1,
+        "row": 5
       },
       {
         "sheet": "terrain",
-        "col": 0,
+        "col": 2,
         "row": 5
       }
     ],
     "chest-copper": [
       {
         "sheet": "terrain",
-        "col": 1,
+        "col": 3,
         "row": 5
       }
     ],
     "chest-crate": [
       {
         "sheet": "terrain",
-        "col": 2,
+        "col": 4,
         "row": 5
       }
     ],
     "chest-dragon": [
       {
         "sheet": "terrain",
-        "col": 3,
+        "col": 5,
         "row": 5
       }
     ],
     "chest-gold": [
       {
         "sheet": "terrain",
-        "col": 4,
+        "col": 6,
         "row": 5
       }
     ],
     "chest-iron": [
       {
         "sheet": "terrain",
-        "col": 5,
+        "col": 7,
         "row": 5
       }
     ],
     "chest-open": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 5
+        "col": 0,
+        "row": 6
       }
     ],
     "chest-open-copper": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 5
+        "col": 1,
+        "row": 6
       }
     ],
     "chest-open-crate": [
       {
         "sheet": "terrain",
-        "col": 0,
+        "col": 2,
         "row": 6
       }
     ],
     "chest-open-dragon": [
       {
         "sheet": "terrain",
-        "col": 1,
+        "col": 3,
         "row": 6
       }
     ],
     "chest-open-gold": [
       {
         "sheet": "terrain",
-        "col": 2,
+        "col": 4,
         "row": 6
       }
     ],
     "chest-open-iron": [
       {
         "sheet": "terrain",
-        "col": 3,
+        "col": 5,
         "row": 6
       }
     ],
     "chest-open-rusted": [
       {
         "sheet": "terrain",
-        "col": 4,
+        "col": 6,
         "row": 6
       }
     ],
     "chest-open-silver": [
       {
         "sheet": "terrain",
-        "col": 5,
+        "col": 7,
         "row": 6
       }
     ],
     "chest-open-small": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 6
+        "col": 0,
+        "row": 7
       }
     ],
     "chest-open-wooden": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 6
+        "col": 1,
+        "row": 7
       }
     ],
     "chest-rusted": [
       {
         "sheet": "terrain",
-        "col": 0,
+        "col": 2,
         "row": 7
       }
     ],
     "chest-silver": [
       {
         "sheet": "terrain",
-        "col": 1,
+        "col": 3,
         "row": 7
       }
     ],
     "chest-small": [
       {
         "sheet": "terrain",
-        "col": 2,
+        "col": 4,
         "row": 7
       }
     ],
     "chest-wooden": [
       {
         "sheet": "terrain",
-        "col": 3,
+        "col": 5,
         "row": 7
       }
     ],
     "cocoon": [
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 7
-      },
-      {
-        "sheet": "terrain",
-        "col": 5,
-        "row": 7
-      },
-      {
-        "sheet": "terrain",
         "col": 6,
         "row": 7
-      }
-    ],
-    "crate": [
+      },
       {
         "sheet": "terrain",
         "col": 7,
@@ -1420,7 +1425,9 @@
         "sheet": "terrain",
         "col": 0,
         "row": 8
-      },
+      }
+    ],
+    "crate": [
       {
         "sheet": "terrain",
         "col": 1,
@@ -1429,36 +1436,36 @@
       {
         "sheet": "terrain",
         "col": 2,
+        "row": 8
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 8
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
         "row": 8
       }
     ],
     "egg-sac": [
       {
         "sheet": "terrain",
-        "col": 3,
+        "col": 5,
         "row": 8
       }
     ],
     "entrance": [
       {
         "sheet": "terrain",
-        "col": 4,
+        "col": 6,
         "row": 8
       }
     ],
     "floor": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 8
-      },
-      {
-        "sheet": "terrain",
-        "col": 6,
-        "row": 8
-      },
-      {
-        "sheet": "terrain",
         "col": 7,
         "row": 8
       },
@@ -1471,103 +1478,105 @@
         "sheet": "terrain",
         "col": 1,
         "row": 9
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 9
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 9
+      }
+    ],
+    "floor.mine": [
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 9
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 9
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 9
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 9
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 10
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 10
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 10
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 10
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 10
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 10
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 10
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 10
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 11
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 11
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 11
       }
     ],
     "gas-vent": [
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 9
+        "col": 3,
+        "row": 11
       }
     ],
     "glowing-fungus": [
       {
         "sheet": "terrain",
-        "col": 3,
-        "row": 9
-      },
-      {
-        "sheet": "terrain",
-        "col": 4,
-        "row": 9
-      },
-      {
-        "sheet": "terrain",
-        "col": 5,
-        "row": 9
-      },
-      {
-        "sheet": "terrain",
-        "col": 6,
-        "row": 9
-      },
-      {
-        "sheet": "terrain",
-        "col": 7,
-        "row": 9
-      },
-      {
-        "sheet": "terrain",
-        "col": 0,
-        "row": 10
-      },
-      {
-        "sheet": "terrain",
-        "col": 1,
-        "row": 10
-      },
-      {
-        "sheet": "terrain",
-        "col": 2,
-        "row": 10
-      },
-      {
-        "sheet": "terrain",
-        "col": 3,
-        "row": 10
-      },
-      {
-        "sheet": "terrain",
-        "col": 4,
-        "row": 10
-      },
-      {
-        "sheet": "terrain",
-        "col": 5,
-        "row": 10
-      },
-      {
-        "sheet": "terrain",
-        "col": 6,
-        "row": 10
-      },
-      {
-        "sheet": "terrain",
-        "col": 7,
-        "row": 10
-      },
-      {
-        "sheet": "terrain",
-        "col": 0,
-        "row": 11
-      },
-      {
-        "sheet": "terrain",
-        "col": 1,
-        "row": 11
-      },
-      {
-        "sheet": "terrain",
-        "col": 2,
-        "row": 11
-      },
-      {
-        "sheet": "terrain",
-        "col": 3,
-        "row": 11
-      },
-      {
-        "sheet": "terrain",
         "col": 4,
         "row": 11
       },
@@ -1600,346 +1609,492 @@
         "sheet": "terrain",
         "col": 2,
         "row": 12
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 12
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 12
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 12
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 12
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 12
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 13
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 13
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 13
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 13
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 13
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 13
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 13
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 13
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 14
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 14
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 14
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 14
       }
     ],
     "grass": [
       {
         "sheet": "terrain",
-        "col": 3,
-        "row": 12
-      },
-      {
-        "sheet": "terrain",
         "col": 4,
-        "row": 12
+        "row": 14
       },
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 12
+        "row": 14
       },
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 12
+        "row": 14
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 12
+        "row": 14
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 15
       }
     ],
     "junk-pile": [
       {
         "sheet": "terrain",
-        "col": 0,
-        "row": 13
+        "col": 1,
+        "row": 15
       }
     ],
     "lair-seal": [
       {
         "sheet": "terrain",
-        "col": 1,
-        "row": 13
+        "col": 2,
+        "row": 15
       },
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 13
+        "col": 3,
+        "row": 15
       }
     ],
     "lean-to": [
       {
         "sheet": "terrain",
-        "col": 3,
-        "row": 13
+        "col": 4,
+        "row": 15
+      }
+    ],
+    "mine-cart": [
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 15
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 15
       }
     ],
     "nest": [
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 13
+        "col": 7,
+        "row": 15
       },
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 13
+        "col": 0,
+        "row": 16
       },
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 13
+        "col": 1,
+        "row": 16
       }
     ],
     "net": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 13
+        "col": 2,
+        "row": 16
       }
     ],
     "oil": [
       {
         "sheet": "terrain",
-        "col": 0,
-        "row": 14
+        "col": 3,
+        "row": 16
       },
       {
         "sheet": "terrain",
-        "col": 1,
-        "row": 14
+        "col": 4,
+        "row": 16
       },
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 14
+        "col": 5,
+        "row": 16
       }
     ],
     "pillar": [
       {
         "sheet": "terrain",
-        "col": 3,
-        "row": 14
+        "col": 6,
+        "row": 16
       }
     ],
     "plunder-pile": [
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 14
+        "col": 7,
+        "row": 16
       }
     ],
     "rubble": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 14
+        "col": 0,
+        "row": 17
       }
     ],
     "scorched-floor": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 14
-      },
-      {
-        "sheet": "terrain",
-        "col": 7,
-        "row": 14
-      },
-      {
-        "sheet": "terrain",
-        "col": 0,
-        "row": 15
-      },
-      {
-        "sheet": "terrain",
         "col": 1,
-        "row": 15
+        "row": 17
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 17
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 17
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 17
       }
     ],
     "sinkhole": [
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 15
+        "col": 5,
+        "row": 17
       }
     ],
     "stairs.cave": [
       {
         "sheet": "terrain",
-        "col": 3,
-        "row": 15
+        "col": 6,
+        "row": 17
       }
     ],
     "stairs.wood": [
       {
         "sheet": "terrain",
+        "col": 7,
+        "row": 17
+      }
+    ],
+    "track.end-e": [
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 18
+      }
+    ],
+    "track.end-n": [
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 18
+      }
+    ],
+    "track.end-s": [
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 18
+      }
+    ],
+    "track.end-w": [
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 18
+      }
+    ],
+    "track.ew": [
+      {
+        "sheet": "terrain",
         "col": 4,
-        "row": 15
+        "row": 18
+      }
+    ],
+    "track.ns": [
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 18
+      }
+    ],
+    "track.x": [
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 18
       }
     ],
     "trap.drain-grate": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 15
+        "col": 7,
+        "row": 18
       }
     ],
     "trap.rockfall": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 15
+        "col": 0,
+        "row": 19
       }
     ],
     "trap.sinkhole": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 15
+        "col": 1,
+        "row": 19
       }
     ],
     "trap.snare": [
       {
         "sheet": "terrain",
-        "col": 0,
-        "row": 16
+        "col": 2,
+        "row": 19
       }
     ],
     "trap.spiked-pit": [
       {
         "sheet": "terrain",
-        "col": 1,
-        "row": 16
+        "col": 3,
+        "row": 19
       }
     ],
     "trap.swinging-log": [
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 16
+        "col": 4,
+        "row": 19
       }
     ],
     "trap.tripwire": [
       {
         "sheet": "terrain",
-        "col": 3,
-        "row": 16
+        "col": 5,
+        "row": 19
       }
     ],
     "wall": [
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 16
-      },
-      {
-        "sheet": "terrain",
-        "col": 5,
-        "row": 16
-      },
-      {
-        "sheet": "terrain",
         "col": 6,
-        "row": 16
+        "row": 19
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 16
+        "row": 19
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 17
+        "row": 20
       },
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 17
+        "row": 20
       },
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 17
+        "row": 20
       },
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 17
+        "row": 20
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 17
+        "row": 20
       },
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 17
+        "row": 20
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 20
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 20
       }
     ],
     "water-foot": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 17
+        "col": 0,
+        "row": 21
       }
     ],
     "web": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 17
-      },
-      {
-        "sheet": "terrain",
-        "col": 0,
-        "row": 18
-      },
-      {
-        "sheet": "terrain",
         "col": 1,
-        "row": 18
+        "row": 21
       },
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 18
+        "row": 21
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 21
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 21
       }
     ],
     "web.corner-ne": [
       {
         "sheet": "terrain",
-        "col": 3,
-        "row": 18
+        "col": 5,
+        "row": 21
       }
     ],
     "web.corner-nw": [
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 18
+        "col": 6,
+        "row": 21
       }
     ],
     "web.drape": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 18
+        "col": 7,
+        "row": 21
       }
     ],
     "wet-floor": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 18
+        "col": 0,
+        "row": 22
       }
     ],
     "wreckage": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 18
+        "col": 1,
+        "row": 22
       },
       {
         "sheet": "terrain",
-        "col": 0,
-        "row": 19
+        "col": 2,
+        "row": 22
       }
     ],
     "wreckage-heap": [
       {
         "sheet": "terrain",
-        "col": 1,
-        "row": 19
+        "col": 3,
+        "row": 22
       },
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 19
+        "col": 4,
+        "row": 22
       }
     ]
   },
@@ -2559,7 +2714,10 @@
       "entrance",
       "mine-shaft",
       "scorched-floor",
-      "oil"
+      "oil",
+      "mine-cart-ew",
+      "mine-cart-ns",
+      "broken-track"
     ],
     "_inFrontNote": "Terrain with its own sprite that stands on the floor: a floor sprite is drawn under it, and with dual-grid walls it is drawn in front of the wall rims instead of under them. Terrain drawn as a glyph on the floor (chests, stairs, webs) always is.",
     "_note": "Dual-grid walls (Eric's cave_walls_03, 2026-12-14): in Sprites mode, squares whose terrain is in 'rock' are drawn with the pieces sheet art/sprites/walls/cave.png instead of one image per square; the map's edge counts as rock. tools/pack_sprites.py writes sheet/tops/bottoms/solid; 'rock' is set here by hand.",
@@ -2806,7 +2964,247 @@
           true
         ]
       ]
-    ]
+    ],
+    "byDungeon": {
+      "_note": "Which wall style each dungeon uses (dungeon id -> style in styles); any other dungeon: the cave sheet above.",
+      "test-mine": "mine"
+    },
+    "styles": {
+      "_note": "Other wall styles (art/sprites/walls/<style>.png, same layout; tools/pack_sprites.py writes sheet and solid). rock is set here by hand: which terrain that style draws as rock. Mine (Claude 2026-12-20, from Eric's mock-up tiles_mines.png via tools/make_mine_walls.py): the shaft's rock pillars are drawn as the small timber-faced blocks.",
+      "mine": {
+        "rock": [
+          "wall",
+          "pillar"
+        ],
+        "sheet": "walls-mine",
+        "solid": [
+          [
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              true,
+              false,
+              true
+            ],
+            [
+              false,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          [
+            [
+              false,
+              false,
+              false,
+              true
+            ],
+            [
+              false,
+              false,
+              false,
+              true
+            ],
+            [
+              false,
+              false,
+              false,
+              true
+            ],
+            [
+              false,
+              false,
+              false,
+              true
+            ],
+            [
+              false,
+              true,
+              false,
+              true
+            ],
+            [
+              false,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              false,
+              true,
+              true
+            ],
+            [
+              true,
+              false,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          [
+            [
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              false,
+              true,
+              true,
+              true
+            ],
+            [
+              false,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          [
+            [
+              false,
+              false,
+              true,
+              true
+            ],
+            [
+              false,
+              false,
+              true,
+              true
+            ],
+            [
+              false,
+              false,
+              true,
+              true
+            ],
+            [
+              false,
+              false,
+              true,
+              true
+            ],
+            [
+              false,
+              true,
+              true,
+              true
+            ],
+            [
+              false,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              false,
+              true,
+              true
+            ],
+            [
+              true,
+              false,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ]
+          ]
+        ]
+      }
+    }
   },
   "actorFit": {
     "_note": "Per-look placement, set in tools/sprite-picker.html: size (x actorLook.scale), lift (tiles the creature is raised, its shadow staying on the ground: a bat flies; negative lowers), shadow (x the shadow's size), shadowLift (tiles the shadow is raised), shift (tiles to the right; negative left), facesLeft (1: the picture looks left; the game mirrors creatures to face the way they move; a look with its own picture never borrows it). A special look uses its monster's value for anything else it doesn't set.",
@@ -3902,13 +4300,30 @@
     }
   },
   "variantWeights": {
-    "_note": "How often each picture of a thing is used, by variant number (_01, _02, ...); missing ones count 1. Floor (Eric 2026-12-15): the plain tile (floor_01) about 70%, the others now and then (the 30% split evenly: Claude).",
+    "_note": "How often each picture of a thing is used, by variant number (_01, _02, ...); missing ones count 1. Floor (Eric 2026-12-15): the plain tile (floor_01) about 70%, the others now and then (the 30% split evenly: Claude). floor.mine (Claude 2026-12-20, Eric to tune): the plain dirt (_01) about half, the pebbles (_02.._05) about a third, each boulder, gravel, crack or patch (_06.._15) about 1 in 50.",
     "floor": [
       70,
       7.5,
       7.5,
       7.5,
       7.5
+    ],
+    "floor.mine": [
+      24,
+      4,
+      4,
+      4,
+      3,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
     ]
   },
   "overWater": {
@@ -3994,12 +4409,14 @@
     ]
   },
   "terrainByDungeon": {
-    "_note": "A dungeon's own pictures for some terrain (dungeon id -> terrain -> look; 'default' for any other dungeon). Pictures: terrain/<look>_01... Stairs (Eric 2026-12-17: the new stairs replace the old): from environments/bridges.png row 3, col 3 rubble steps = stairs.cave, col 1 broken wooden steps = stairs.wood, col 2 stone steps = entrance. The way out (exit) and the mine's shaft use the same stairs.",
+    "_note": "A dungeon's own pictures for some terrain (dungeon id -> terrain -> look; 'default' for any other dungeon). Pictures: terrain/<look>_01... Stairs (Eric 2026-12-17: the new stairs replace the old): from environments/bridges.png row 3, col 3 rubble steps = stairs.cave, col 1 broken wooden steps = stairs.wood, col 2 stone steps = entrance. The way out (exit) and the mine's shaft use the same stairs. Mine floor (Eric 2026-12-20): environments/tiles_mines_floor_01.png, 15 of its 16 squares (row 4 col 2, the big dark one, is left out: it reads as a pit). Mine carts (both ways along the track) use mine-cart_01 (empty) and _02 (ore). ",
     "default": {
       "chest": "chest-wooden",
       "stairs-down": "stairs.cave",
       "stairs-up": "stairs.cave",
-      "exit": "stairs.cave"
+      "exit": "stairs.cave",
+      "mine-cart-ew": "mine-cart",
+      "mine-cart-ns": "mine-cart"
     },
     "black-warren": {
       "stairs-down": "stairs.cave",
@@ -4010,7 +4427,8 @@
       "stairs-down": "stairs.wood",
       "stairs-up": "stairs.wood",
       "exit": "stairs.wood",
-      "mine-shaft": "stairs.wood"
+      "mine-shaft": "stairs.wood",
+      "floor": "floor.mine"
     },
     "test-sewer": {
       "stairs-down": "stairs.cave",
@@ -4079,5 +4497,27 @@
     "black-obelisk": 2,
     "crocodile": 2,
     "goblin-spider-rider": 2
+  },
+  "rails": {
+    "_note": "Mine track (Eric 2026-12-20: tiles_mines_tracks.png). Each track square's terrain says which way it runs (axis: ew, ns, or x for a crossing); its picture comes from its neighbours: a line that stops gets a buffer at that end (end-w = the line's west end). joins: terrain that carries a line on without rails of its own (broken track keeps the buffers away). A cart is drawn standing on its rails. Missing art (Claude): the south, east and west ends are the north end flipped and turned; no T-junction pieces yet.",
+    "axis": {
+      "track-ew": "ew",
+      "track-ns": "ns",
+      "track-x": "x",
+      "mine-cart-ew": "ew",
+      "mine-cart-ns": "ns"
+    },
+    "joins": [
+      "broken-track"
+    ],
+    "looks": {
+      "ew": "track.ew",
+      "ns": "track.ns",
+      "x": "track.x",
+      "end-n": "track.end-n",
+      "end-s": "track.end-s",
+      "end-e": "track.end-e",
+      "end-w": "track.end-w"
+    }
   }
 }

@@ -4,7 +4,7 @@
 // v: live getters ctx (settable: the cache is drawn through it), state, dpr, camera; and the renderer's
 // shared pieces (sprites, walls, water, data, glyph helpers, light, effect modules).
 
-import { getCell, key } from '../game/grid.js?v=0.19.72';
+import { getCell, key } from '../game/grid.js?v=0.19.73';
 
 export function createMapLayer(v) {
   const { sprites, walls, water, spriteData, visuals, terrainDefs, tile, mainFont, spritesOn, wallsOn, waterOn,
@@ -48,6 +48,22 @@ export function createMapLayer(v) {
     for (const ch of floorKey()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     return looks[h % looks.length];
   };
+  // The floor under things (and under water, rails, standing things): the dungeon's own floor if it has one.
+  const floorSprite = (x, y) => { const own = dungeonLook('floor'); return (own && sprites.terrain(own, x, y)) || sprites.terrain('floor', x, y); };
+  // Mine track (sprites.json rails): each track square's terrain says which way it runs; its picture
+  // comes from its neighbours: where the line stops, a buffer at that end. A cart stands on its rails.
+  const rails = spriteData?.rails;
+  function railSprite(cell, x, y) {
+    const axis = rails?.axis?.[cell];
+    if (!axis) return null;
+    let name = axis;
+    if (axis !== 'x') {
+      const along = (dx, dy) => { const c = getCell(v.state.grid, x + dx, y + dy); const a = rails.axis[c]; return a === axis || a === 'x' || rails.joins?.includes(c); };
+      const [a, b] = axis === 'ew' ? [along(-1, 0), along(1, 0)] : [along(0, -1), along(0, 1)];
+      if (a !== b) name = axis === 'ew' ? (a ? 'end-e' : 'end-w') : (a ? 'end-s' : 'end-n');
+    }
+    return sprites.terrain(rails.looks?.[name], x, y) ?? sprites.terrain(rails.looks?.[axis], x, y);
+  }
   const terrainSprite = (cell, x, y) => {
     const type = cell === 'chest' ? chestLookAt(x, y) : null;
     // An opened chest keeps its kind's look (v.state.openChests, game/chests.js), else the plain one.
@@ -70,7 +86,7 @@ export function createMapLayer(v) {
     const across = spansAcross(cell, x, y);
     const own = across && ow.across ? sprites.terrain(ow.across, x, y) : null; // its own east-west picture
     const spr = own ?? sprites.terrain(cell, x, y);
-    const floor = sprites.terrain('floor', x, y);
+    const floor = floorSprite(x, y);
     if (!spr || !floor || !waterOn()) return false;
     sprites.drawTile(v.ctx, floor, px, py, tile, v.dpr);
     water.drawAt(v.ctx, x, y, px, py, tile, v.dpr);
@@ -109,7 +125,7 @@ export function createMapLayer(v) {
   function drawTerrain(cell, px, py, visible, light, x, y, grey = false) {
     if (wallsOn() && walls.isRock(cell)) cell = 'floor'; // the rock itself is drawn by walls.js, over this
     if (waterOn() && water.isWater(cell)) {
-      const under = sprites.terrain('floor', x, y);
+      const under = floorSprite(x, y);
       if (under) {
         sprites.drawTile(v.ctx, under, px, py, tile, v.dpr);
         water.drawAt(v.ctx, x, y, px, py, tile, v.dpr);
@@ -121,12 +137,26 @@ export function createMapLayer(v) {
       }
     }
     if (spritesOn() && spriteData?.overWater?.[cell] && drawOverWater(cell, px, py, visible, light, x, y)) return;
+    // Rails on the floor (a cart's are drawn here too, the cart itself after the walls: drawStanding).
+    const rail = spritesOn() ? railSprite(cell, x, y) : null;
+    const railFloor = rail && floorSprite(x, y);
+    if (railFloor) {
+      sprites.drawTile(v.ctx, railFloor, px, py, tile, v.dpr);
+      sprites.drawTile(v.ctx, rail, px, py, tile, v.dpr);
+      const cart = stands(cell) && !wallsOn() ? terrainSprite(cell, x, y) : null; // with the walls: drawStanding
+      if (cart) sprites.drawTile(v.ctx, cart, px, py, tile, v.dpr);
+      v.ctx.globalAlpha = 1 - shadeFor(visible, light);
+      v.ctx.fillStyle = '#000';
+      v.ctx.fillRect(px, py, tile, tile);
+      v.ctx.globalAlpha = 1;
+      return;
+    }
     let spr = spritesOn() ? terrainSprite(cell, x, y) : null;
     // Glyph-only terrain (webs, stairs) sits on a floor sprite instead of a black square.
     let glyphOnFloor = glyphOnFloorFor(cell, spr);
     if (wallsOn() && (glyphOnFloor || (spr && standsInFront(cell)))) { spr = null; glyphOnFloor = true; cell = 'floor'; }
-    if (glyphOnFloor) spr = sprites.terrain('floor', x, y);
-    else if (spr && stands(cell)) { const under = sprites.terrain('floor', x, y); if (under) sprites.drawTile(v.ctx, under, px, py, tile, v.dpr); }
+    if (glyphOnFloor) spr = floorSprite(x, y);
+    else if (spr && stands(cell)) { const under = floorSprite(x, y); if (under) sprites.drawTile(v.ctx, under, px, py, tile, v.dpr); }
     if (spr) {
       // Same fade as the glyph look: remembered tiles are dark, lit tiles brighten toward full.
       const under = spriteData.terrainUnderlay?.[cell];
@@ -166,6 +196,7 @@ export function createMapLayer(v) {
   // After the walls (Sprites mode with dual-grid walls): what stands on the floor, over the rims.
   function drawStanding(cell, px, py, visible, light, x, y) {
     if (walls.isRock(cell) || cell === 'floor') return;
+    if (spritesOn() && rails?.axis?.[cell] && !stands(cell) && railSprite(cell, x, y)) return; // bare rails: drawn with the floor
     const spr = terrainSprite(cell, x, y);
     if (spr && standsInFront(cell)) {
       // Only the picture's own pixels are shaded: the floor under it was shaded already (drawTerrain),
@@ -387,6 +418,7 @@ export function createMapLayer(v) {
 
   function drawMap() {
     const { grid } = v.state;
+    walls.useDungeon(v.state.run?.dungeon); // the mines have their own walls
     // A square still drawn as it was until its moment in the turn's playback (renderer.js heldCells:
     // a statue stands until the Basilisk's blow lands), else the real one.
     const cellAt = (x, y) => v.heldCell?.(x, y) ?? getCell(grid, x, y);

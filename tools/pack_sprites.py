@@ -25,6 +25,9 @@ each covering the point where 4 map squares meet. Columns are the top two corner
 rows the bottom two (WALL_BOTTOMS): W = rock, . = floor, o = floor with rock right above it (cliff
 drips hang into it). It's copied as app/assets/sprites/walls.png; sprites.json dualWalls gets the
 layout and which quarters of each piece are solid (the game shades those the cheap way).
+Other wall styles (walls/mine.png ...) are the same layout, copied as walls-<style>.png; sprites.json
+dualWalls.styles[<style>] gets its sheet and solid quarters (its 'rock' list and which dungeons use
+it, dualWalls.byDungeon, are set by hand).
 
 Water: art/sprites/water/<name>.png, square pictures all the same size, kept at their own pixel size
 (drawn at the floor's pixel density). Packed side by side as app/assets/sprites/water.png; sprites.json
@@ -116,6 +119,8 @@ def game_names():
         names["terrain"] |= {e["look"] for e in ow.get("ends", {}).values() if isinstance(e, dict)}
     # Ammo lying on the floor (sprites.json ammoLooks: ammo.bundle, ammo.quiver).
     names["items"] |= {l["look"] for k, ls in sd.get("ammoLooks", {}).items() if isinstance(ls, list) for l in ls}
+    # Lines of track drawn by their neighbours (sprites.json rails looks: track.ew, track.end-n ...).
+    names["terrain"] |= {v for k, v in sd.get("rails", {}).get("looks", {}).items() if not k.startswith("_")}
     # One style per floor (sprites.json lookPerFloor: brazier, brazier.cage).
     names["terrain"] |= {v for k, vs in sd.get("lookPerFloor", {}).items() if isinstance(vs, list) for v in vs}
     # Decoration drawn over some squares, with no effect on play (sprites.json decor: grass by water).
@@ -201,15 +206,15 @@ def body_mid(cell_im):
         if run * 2 >= total: return round((x + 0.5) / w, 3)
     return 0.5
 
-def pack_walls():
+def pack_walls(style=WALL_STYLE):
     """The dual-grid wall pieces: (image at 64px a piece, dualWalls data) or None if there's no sheet."""
-    path = os.path.join(ART, WALLS, f"{WALL_STYLE}.png")
+    path = os.path.join(ART, WALLS, f"{style}.png")
     if not os.path.exists(path): return None
     im = Image.open(path).convert("RGBA")
     cols, rows = len(WALL_TOPS), len(WALL_BOTTOMS)
     w, h = im.size
     if w * rows != h * cols or w % cols:
-        errors.append(f"{WALLS}/{WALL_STYLE}.png is {w}x{h}; it must be {cols} x {rows} square pieces (e.g. {cols * CELL}x{rows * CELL})")
+        errors.append(f"{WALLS}/{style}.png is {w}x{h}; it must be {cols} x {rows} square pieces (e.g. {cols * CELL}x{rows * CELL})")
         return None
     if w != cols * CELL:
         im = im.resize((cols * CELL, rows * CELL), Image.BOX if w > cols * CELL else Image.NEAREST)
@@ -218,7 +223,7 @@ def pack_walls():
     solid = [[[alpha.crop((c * CELL + q % 2 * half, r * CELL + q // 2 * half, c * CELL + q % 2 * half + half,
                                r * CELL + q // 2 * half + half)).getextrema()[0] == 255 for q in range(4)]
               for c in range(cols)] for r in range(rows)]
-    return im, {"sheet": WALLS, "tops": WALL_TOPS, "bottoms": WALL_BOTTOMS, "solid": solid}
+    return im, {"sheet": WALLS if style == WALL_STYLE else f"{WALLS}-{style}", "tops": WALL_TOPS, "bottoms": WALL_BOTTOMS, "solid": solid}
 
 def pack_fx():
     """The effect strips: {name: image}. Each is a row of square frames as tall as the picture."""
@@ -307,6 +312,8 @@ def main():
         if not any(game in known[g] for g in known): errors.append(f"assign.txt: '{game}' isn't a game name")
 
     walls = pack_walls()
+    wall_dir = os.path.join(ART, WALLS)
+    styles = {s: pack_walls(s) for s in sorted(f[:-4] for f in os.listdir(wall_dir) if f.endswith(".png") and f[:-4] != WALL_STYLE)} if os.path.isdir(wall_dir) else {}
     water = pack_water()
     fx = pack_fx()
     if errors:
@@ -330,6 +337,14 @@ def main():
         walls[0].save(os.path.join(OUT, f"{WALLS}.png"), optimize=True)
         data["sheets"][WALLS] = {"file": tagged(WALLS), "cell": CELL, "spacing": 0}
         data["dualWalls"] = {**data.get("dualWalls", {}), **walls[1]}
+        kept = data["dualWalls"].get("styles", {})
+        data["dualWalls"]["styles"] = {k: v for k, v in kept.items() if k.startswith("_")}
+        for style, packed in styles.items():
+            if not packed: continue
+            sheet = packed[1]["sheet"]
+            packed[0].save(os.path.join(OUT, f"{sheet}.png"), optimize=True)
+            data["sheets"][sheet] = {"file": tagged(sheet), "cell": CELL, "spacing": 0}
+            data["dualWalls"]["styles"][style] = {**kept.get(style, {}), "sheet": sheet, "solid": packed[1]["solid"]}
     else:
         data.pop("dualWalls", None)
     data["fxStrips"] = {}
@@ -356,7 +371,7 @@ def main():
 
     kb = sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT)) // 1024
     print(f"Built {len(sheets) + bool(walls)} sheet(s), {kb} KB: " + ", ".join(f"{g} {len(m)}" for g, m in maps.items() if m)
-          + (f", walls ({WALL_STYLE})" if walls else "") + (f", water {len(water[1]['pictures'])}" if water else "") + (f", fx {len(fx)}" if fx else ""))
+          + (f", walls ({', '.join([WALL_STYLE, *(s for s, p in styles.items() if p)])})" if walls else "") + (f", water {len(water[1]['pictures'])}" if water else "") + (f", fx {len(fx)}" if fx else ""))
     for e in errors: print("  ERROR:", e)
     for w in warnings: print("  note:", w)
     missing = sorted(k for k in known["actors"] - set(maps["actors"]) if "." not in k)  # special looks are optional

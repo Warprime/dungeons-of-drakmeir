@@ -1,23 +1,23 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.19.72';
-import RotRNG from '../../vendor/rot/rng.js?v=0.19.72';
-import { createGrid, setCell, getCell, floodDistances, key, chebyshev, DIRS_8 } from './grid.js?v=0.19.72';
-import { placeFeatures, placeStairsLight, placeArrival, rockBehind, openWayToExit } from './floor-features.js?v=0.19.72';
-import { placeLoot } from './loot.js?v=0.19.72';
-import { placeMonsters, buildLair, settleBig } from './floor-monsters.js?v=0.19.72';
-import { placeTraps } from './floor-traps.js?v=0.19.72';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.19.72';
-import { placeChests, placeBossChest } from './floor-chests.js?v=0.19.72';
-import { buildMine } from './floor-mine.js?v=0.19.72';
-import { buildSewer } from './floor-sewer.js?v=0.19.72';
-import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.19.72';
-import { styleConfig } from './water-plan.js?v=0.19.72';
-import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.72';
-import { placeCourt } from './floor-court.js?v=0.19.72';
-import { placeBlob } from './blob.js?v=0.19.72';
-import { placeSecrets } from './floor-secrets.js?v=0.19.72';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.19.73';
+import RotRNG from '../../vendor/rot/rng.js?v=0.19.73';
+import { createGrid, setCell, getCell, floodDistances, key, chebyshev, DIRS_8 } from './grid.js?v=0.19.73';
+import { placeFeatures, placeStairsLight, placeArrival, rockBehind, openWayToExit } from './floor-features.js?v=0.19.73';
+import { placeLoot } from './loot.js?v=0.19.73';
+import { placeMonsters, buildLair, settleBig } from './floor-monsters.js?v=0.19.73';
+import { placeTraps } from './floor-traps.js?v=0.19.73';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.19.73';
+import { placeChests, placeBossChest } from './floor-chests.js?v=0.19.73';
+import { buildMine, layTracks } from './floor-mine.js?v=0.19.73';
+import { buildSewer } from './floor-sewer.js?v=0.19.73';
+import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.19.73';
+import { styleConfig } from './water-plan.js?v=0.19.73';
+import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.73';
+import { placeCourt } from './floor-court.js?v=0.19.73';
+import { placeBlob } from './blob.js?v=0.19.73';
+import { placeSecrets } from './floor-secrets.js?v=0.19.73';
 
 const MAX_ATTEMPTS = 20;
 
@@ -174,8 +174,9 @@ export function generateFloor(data, rng) {
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     let grid;
     let start;
+    let lines = null; // mines: straight stretches where track can go (layTracks, below)
     if (gen.type === 'mine') {
-      ({ grid, start } = buildMine(width, height, gen, rng));
+      ({ grid, start, lines } = buildMine(width, height, gen, rng));
       keepLargestArea(grid);
     } else if (gen.type === 'sewer') {
       ({ grid, start } = buildSewer(width, height, gen, rng, data.floorNumber ?? 1, !!data.foulWater));
@@ -297,6 +298,16 @@ export function generateFloor(data, rng) {
     placedChests.chests.push(...secrets.chests);
     // Big creatures (2×2, set in the Sprite Picker) only in open ground: moved there or left out.
     settleBig(data, grid, monsters, new Set([...placedChests.chests.map((ch) => key(ch.x, ch.y)), key(start[0], start[1]), key(stairs[0], stairs[1])]));
+    // Mine track, last and on its own stream (generator.tracks): floor that stays floor to walk on.
+    // Kept out of the boss lair and the chamber; carts never on anyone, anything lying there, or the start.
+    if (lines && gen.tracks) {
+      const busy = new Set([key(start[0], start[1]), ...loot.map((l) => key(l.x, l.y)), ...traps.map((t) => key(t.x, t.y)),
+        ...corpses.map((b) => key(b.x, b.y))]);
+      for (const m of monsters) for (let dy = 0; dy < (m.size ?? 1); dy++) for (let dx = 0; dx < (m.size ?? 1); dx++) busy.add(key(m.x + dx, m.y + dy));
+      const rock = (c) => c == null || c === 'wall' || c === gen.pillar;
+      layTracks(grid, rng.fork('tracks'), lines, gen.tracks, rock,
+        (x, y) => busy.has(key(x, y)), (x, y) => inLair(x, y) || inChamber(x, y));
+    }
     return {
       grid, start, stairs: isFinal ? null : stairs, monsters, loot, traps, lair: lair?.room ?? null, wandering: placed.wandering,
       gasVents, chests: placedChests.chests, corpses, elev, water, secretDoors: secrets.doors, chamber: chamber && { room: chamber.room, entrance: chamber.entrance, vent: chamber.vent },

@@ -161,7 +161,28 @@
     ],
     "veinTurn": 0.35,
     "minFloorTiles": 300,
-    "exitTerrain": "mine-shaft"
+    "exitTerrain": "mine-shaft",
+    "tracks": {
+      "_note": "Mine track (Eric 2026-12-20: long straight lines like the sewer channels; floor-mine.js layTracks). Eric: the main shaft always gets a line and about half the straight side cuts. Claude's numbers, Eric to tune: minRun (shortest stretch worth laying), cartsPerLine [min, max] carts on each stretch, brokenChance per square of a torn-up stretch.",
+      "shaftChance": 1,
+      "cutChance": 0.5,
+      "minRun": 3,
+      "cartsPerLine": [
+        0,
+        1
+      ],
+      "brokenChance": 0.03,
+      "track": {
+        "ew": "track-ew",
+        "ns": "track-ns",
+        "x": "track-x"
+      },
+      "cart": {
+        "ew": "mine-cart-ew",
+        "ns": "mine-cart-ns"
+      },
+      "broken": "broken-track"
+    }
   },
   "water": {
     "_note": "Rivers, lakes and flooding (Eric 2026-12-13; docs/balance.md §15). Planned for the whole run from the seed (water-plan.js), built per floor (floor-water.js). Ranges are [min, max].",

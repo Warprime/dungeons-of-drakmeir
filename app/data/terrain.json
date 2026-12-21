@@ -475,5 +475,57 @@
     "material": "stone",
     "light": "grate-daylight",
     "_note": "A sewer walkway under a grate in the street above: daylight falls on it (Eric 2026-12-19: sewer life). Otherwise plain floor; nothing is placed on it."
+  },
+  "track-ew": {
+    "name": "Mine track",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "stone",
+    "_note": "Mine-cart rails running east-west (Eric 2026-12-20: long straight lines, like the sewer channels; generator 'mine' tracks). Plain floor to walk on. Material stone (Claude): iron rails, so fire doesn't run down a line. Its picture comes from its neighbours (sprites.json rails)."
+  },
+  "track-ns": {
+    "name": "Mine track",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "stone",
+    "_note": "Mine-cart rails running north-south. As track-ew."
+  },
+  "track-x": {
+    "name": "Mine track",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "stone",
+    "_note": "Where two lines of track cross. As track-ew."
+  },
+  "mine-cart-ew": {
+    "name": "Mine cart",
+    "blocksMove": true,
+    "blocksSight": false,
+    "material": "wood",
+    "origin": "made",
+    "hp": 12,
+    "smashNoise": 8,
+    "brokenTo": "track-ew",
+    "burnsTo": "track-ew",
+    "_note": "A cart left on the track (Eric 2026-12-20: only ever on track, and breakable, in case it's in a 1-wide tunnel). Blocks the way, not sight. hp 12 (Claude: twice a crate's; Eric to tune); no loot. Smashed or burnt, the track is left."
+  },
+  "mine-cart-ns": {
+    "name": "Mine cart",
+    "blocksMove": true,
+    "blocksSight": false,
+    "material": "wood",
+    "origin": "made",
+    "hp": 12,
+    "smashNoise": 8,
+    "brokenTo": "track-ns",
+    "burnsTo": "track-ns",
+    "_note": "A cart on a north-south track. As mine-cart-ew."
+  },
+  "broken-track": {
+    "name": "Broken track",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "stone",
+    "_note": "A torn-up stretch of a line of track (Eric's art: broken rails and planks). Walkable; the line carries on past it (sprites.json rails joins)."
   }
 }

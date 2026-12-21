@@ -4,21 +4,28 @@
 // pieces sheet's layout (columns = top two corners, rows = bottom two; W rock, . floor,
 // o floor with rock right above it, where cliff drips hang). Each quarter of a piece belongs to
 // one square and takes that square's light and memory; squares never seen stay black.
+// A dungeon can have its own style (dualWalls.byDungeon -> styles: the mines' timber-faced walls,
+// whose rock pillars are drawn as rock too): same layout, its own sheet and rock list.
 
 export function createWalls(spriteData, sprites) {
-  const look = spriteData?.dualWalls;
-  const rock = new Set(look?.rock ?? []);
-  const col = new Map((look?.tops ?? []).map((t, i) => [t, i]));
-  const row = new Map((look?.bottoms ?? []).map((b, i) => [b, i]));
+  const base = spriteData?.dualWalls;
+  const col = new Map((base?.tops ?? []).map((t, i) => [t, i]));
+  const row = new Map((base?.bottoms ?? []).map((b, i) => [b, i]));
+  const styleOf = (s) => ({ sheet: s?.sheet ?? base?.sheet, solid: s?.solid ?? base?.solid, rock: new Set(s?.rock ?? base?.rock ?? []) });
+  const plain = styleOf(null);
+  const styles = new Map(Object.entries(base?.styles ?? {}).filter(([k]) => !k.startsWith('_')).map(([k, s]) => [k, styleOf(s)]));
+  let look = plain;
+  // The dungeon being drawn (renderer.js, each frame): its style, else the cave's.
+  const useDungeon = (id) => { look = styles.get(base?.byDungeon?.[id]) ?? plain; };
 
   // Usable once the sheet has loaded (until then wall squares keep their own sprites).
-  const ready = () => !!look && !!sprites.at({ sheet: look.sheet, col: 0, row: 0 });
-  const isRock = (cell) => rock.has(cell);
+  const ready = () => !!base && !!sprites.at({ sheet: look.sheet, col: 0, row: 0 });
+  const isRock = (cell) => look.rock.has(cell);
 
   // cellAt(x, y) -> terrain id (null off the map, which counts as rock).
   // shadeAt(x, y) -> null (never seen: leave black) or the brightness to draw that square at.
   function draw(ctx, { x0, y0, x1, y1 }, originX, originY, tile, dpr, cellAt, shadeAt) {
-    const solidRock = (x, y) => { const c = cellAt(x, y); return c == null || rock.has(c); };
+    const solidRock = (x, y) => { const c = cellAt(x, y); return c == null || look.rock.has(c); };
     const half = tile / 2;
     for (let j = y0 - 1; j <= y1; j++) {
       for (let i = x0 - 1; i <= x1; i++) {
@@ -56,5 +63,5 @@ export function createWalls(spriteData, sprites) {
     }
   }
 
-  return { ready, isRock, draw };
+  return { ready, isRock, draw, useDungeon };
 }

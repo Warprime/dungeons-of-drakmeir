@@ -3,7 +3,7 @@
 // a vein was dug out. All sizes come from dungeon.generator (see the test mine for the fields).
 // Deterministic: everything comes from the floor's seeded rng.
 
-import { createGrid, setCell, getCell } from './grid.js?v=0.19.72';
+import { createGrid, setCell, getCell } from './grid.js?v=0.19.73';
 
 // Carve a rectangle of floor, kept 1 tile inside the map edge.
 function carve(grid, x0, y0, x1, y1) {
@@ -17,8 +17,10 @@ function carve(grid, x0, y0, x1, y1) {
 const inside = (grid, x, y) => x >= 1 && y >= 1 && x <= grid.width - 2 && y <= grid.height - 2;
 
 // A straight cut of the given width from (x, y) going (dx, dy) for `length` tiles.
-// Returns the tile where it ended (clipped at the map edge).
-function cut(grid, x, y, dx, dy, length, width) {
+// Returns the tile where it ended (clipped at the map edge). Each cut is recorded in `lines` (a lane
+// down it where track could run: layTracks): an east-west cut 2 wide uses its lower row, so the
+// track isn't hidden under the rock face above it.
+function cut(grid, x, y, dx, dy, length, width, lines) {
   const lo = -Math.floor((width - 1) / 2);
   const hi = lo + width - 1;
   let ex = x;
@@ -32,6 +34,8 @@ function cut(grid, x, y, dx, dy, length, width) {
     ex = cx;
     ey = cy;
   }
+  const lane = dx && width === 2 ? hi : 0;
+  lines?.push({ x: dx ? x : x + lane, y: dx ? y + lane : y, dx, dy, length: Math.abs(ex - x) + Math.abs(ey - y) + 1 });
   return [ex, ey];
 }
 
@@ -66,27 +70,29 @@ function endOfCut(grid, rng, x, y, g) {
 }
 
 // A side cut: straight out from the shaft, maybe turning once, maybe sprouting a smaller cut.
-function branch(grid, rng, x, y, dx, dy, g) {
+function branch(grid, rng, x, y, dx, dy, g, lines) {
   const width = rng.weighted(g.branchWidth).value;
-  let [ex, ey] = cut(grid, x, y, dx, dy, rng.range(g.branchLength), width);
+  let [ex, ey] = cut(grid, x, y, dx, dy, rng.range(g.branchLength), width, lines);
   if (rng.chance(g.subBranchChance)) {
     // An exploration cut off the side of this one: narrow, short.
     const along = rng.int(2, Math.max(2, Math.abs(ex - x) + Math.abs(ey - y)));
     const [sx, sy] = [x + dx * along, y + dy * along];
     const side = rng.chance(0.5) ? 1 : -1;
-    const [tx, ty] = cut(grid, sx, sy, dy * side, dx * side, rng.range(g.subBranchLength), rng.weighted(g.subBranchWidth).value);
+    const [tx, ty] = cut(grid, sx, sy, dy * side, dx * side, rng.range(g.subBranchLength), rng.weighted(g.subBranchWidth).value, lines);
     endOfCut(grid, rng, tx, ty, g);
   }
   if (rng.chance(g.turnChance)) {
     const side = rng.chance(0.5) ? 1 : -1;
-    [ex, ey] = cut(grid, ex, ey, dy * side, dx * side, rng.range(g.turnLength), width);
+    [ex, ey] = cut(grid, ex, ey, dy * side, dx * side, rng.range(g.turnLength), width, lines);
   }
   endOfCut(grid, rng, ex, ey, g);
 }
 
-// Returns { grid, start }: the start is the head of the main shaft (where you come in).
+// Returns { grid, start, lines }: the start is the head of the main shaft (where you come in); lines
+// are the straight stretches dug, where track can be laid (layTracks), the main shaft's first.
 export function buildMine(width, height, g, rng) {
   const grid = createGrid(width, height, 'wall');
+  const lines = [];
   const vertical = rng.chance(g.verticalChance);
   const along = vertical ? height : width; // the main shaft's long axis
   const across = vertical ? width : height;
@@ -115,7 +121,7 @@ export function buildMine(width, height, g, rng) {
         const a = headAt + step * i;
         const [bx, by] = at(a, side < 0 ? lo - 1 : hi + 1);
         const [dx, dy] = at(0, side);
-        branch(grid, rng, bx, by, dx, dy, g);
+        branch(grid, rng, bx, by, dx, dy, g, lines);
       }
       i += rng.range(g.branchSpacing);
     }
@@ -130,5 +136,62 @@ export function buildMine(width, height, g, rng) {
     const [px, py] = at(headAt + step * i, centre);
     if (getCell(grid, px, py) === 'floor') setCell(grid, px, py, g.pillar);
   }
-  return { grid, start: at(headAt, centre) };
+  // The shaft's track runs beside the pillars, on the side away from the rock face (north or west).
+  const [lx, ly] = at(fromStart ? headAt : headAt + step * (length - 1), centre - 1);
+  const [ldx, ldy] = at(1, 0);
+  lines.unshift({ x: lx, y: ly, dx: ldx, dy: ldy, length, shaft: true });
+  return { grid, start: at(headAt, centre), lines };
+}
+
+// Mine track (Eric 2026-12-20: long straight lines, like the sewer channels), laid last on its own
+// stream so nothing else on the floor changes: down the main shaft and some of the straight cuts
+// (generator.tracks). Track goes only on plain floor with no rock right above it (the rock's face
+// would hide it); a line stops (with a buffer) wherever that fails, and stretches shorter than minRun
+// are left bare. Two lines passing through each other make a crossing; where one line ends on another
+// (no T-junction pieces), the ending line stops a square short, with its buffer. Then carts (only ever on track, never on a
+// crossing or a busy square) and now and then a broken stretch. busy(x, y): something is there;
+// avoid(x, y): no track here (the boss lair).
+export function layTracks(grid, rng, lines, t, isRock, busy, avoid) {
+  if (!t || !lines?.length) return;
+  const kind = (c) => (c === t.track.ew ? 'ew' : c === t.track.ns ? 'ns' : c === t.track.x ? 'x' : null);
+  const runs = [];
+  for (const line of lines) {
+    if (!rng.chance(line.shaft ? t.shaftChance : t.cutChance)) continue;
+    const axis = line.dx ? 'ew' : 'ns';
+    let run = [];
+    const finish = () => { if (run.length >= t.minRun) runs.push({ axis, cells: run }); run = []; };
+    for (let i = 0; i < line.length; i++) {
+      const x = line.x + line.dx * i;
+      const y = line.y + line.dy * i;
+      const c = getCell(grid, x, y);
+      const ok = c === 'floor' && !isRock(getCell(grid, x, y - 1)) && !avoid(x, y);
+      if (ok) run.push([x, y]); else finish();
+    }
+    finish();
+  }
+  const ends = new Set(); // squares where a line stops
+  for (const { cells } of runs) for (const [x, y] of [cells[0], cells[cells.length - 1]]) ends.add(`${x},${y}`);
+  const isEnd = (run, x, y) => [run.cells[0], run.cells[run.cells.length - 1]].some(([ex, ey]) => ex === x && ey === y);
+  for (const run of runs) {
+    for (const [x, y] of run.cells) {
+      const k = kind(getCell(grid, x, y));
+      if (!k || k === run.axis) { setCell(grid, x, y, t.track[run.axis]); continue; }
+      const mine = isEnd(run, x, y);
+      const theirs = ends.has(`${x},${y}`) && !mine;
+      if (!mine && !theirs) setCell(grid, x, y, t.track.x); // both pass through: a crossing
+      else if (!mine) setCell(grid, x, y, t.track[run.axis]); // the other line ended here: it stops short
+      // this line ends here: leave the other line's track (this one stops a square short)
+    }
+  }
+  for (const { axis, cells } of runs) {
+    const free = cells.filter(([x, y]) => getCell(grid, x, y) === t.track[axis] && !busy(x, y));
+    for (let n = rng.range(t.cartsPerLine); n > 0 && free.length; n--) {
+      const [x, y] = free.splice(rng.int(0, free.length - 1), 1)[0];
+      setCell(grid, x, y, t.cart[axis]);
+    }
+    // A broken stretch: never a line's end square (the buffers stay where the line stops).
+    for (const [x, y] of cells.slice(1, -1)) {
+      if (getCell(grid, x, y) === t.track[axis] && !busy(x, y) && rng.chance(t.brokenChance)) setCell(grid, x, y, t.broken);
+    }
+  }
 }

@@ -187,6 +187,36 @@
       "color": "#c0603a",
       "memoryColor": "#3e2a1e"
     },
+    "track-ew": {
+      "glyph": "=",
+      "color": "#8a7a62",
+      "memoryColor": "#2e2920"
+    },
+    "track-ns": {
+      "glyph": "‖",
+      "color": "#8a7a62",
+      "memoryColor": "#2e2920"
+    },
+    "track-x": {
+      "glyph": "#",
+      "color": "#8a7a62",
+      "memoryColor": "#2e2920"
+    },
+    "mine-cart-ew": {
+      "glyph": "▣",
+      "color": "#a8865a",
+      "memoryColor": "#3a2e20"
+    },
+    "mine-cart-ns": {
+      "glyph": "▣",
+      "color": "#a8865a",
+      "memoryColor": "#3a2e20"
+    },
+    "broken-track": {
+      "glyph": "∷",
+      "color": "#7a6a52",
+      "memoryColor": "#2a241c"
+    },
     "wreckage": {
       "glyph": "\u2237",
       "color": "#8a6a48",
