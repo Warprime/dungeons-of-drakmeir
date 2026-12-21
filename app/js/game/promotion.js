@@ -3,9 +3,9 @@
 // so every log line, attack and behaviour check picks up the boosted stats and the new name.
 // All rolls use the seeded promotion stream: same seed, same champions, same boss name.
 
-import { generateName, titleFor } from './names.js?v=0.19.77';
-import { format, markProper } from '../util/format.js?v=0.19.77';
-import { isUndead } from './undead-profile.js?v=0.19.77';
+import { generateName, titleFor } from './names.js?v=0.19.78';
+import { format, markProper } from '../util/format.js?v=0.19.78';
+import { isUndead } from './undead-profile.js?v=0.19.78';
 
 const scale = (n, mult) => Math.max(1, Math.round(n * mult));
 
@@ -131,10 +131,12 @@ export function promoteFloor(ctx, dungeon, monsters, rng, floor) {
   for (const m of monsters) if (m.boss) promote(ctx, m, m.bossBase ? { ...defOf(m), ...m.bossBase } : defOf(m), m.promoteTo ?? 'boss', rng, m.bossTrait ?? null, floor);
   for (const m of monsters) if (m.roleTrait) promote(ctx, m, defOf(m), 'role', rng, m.roleTrait); // camp Shamans
   for (const m of monsters) if (m.championTrait) promote(ctx, m, defOf(m), 'champion', rng, m.championTrait, floor); // a court's champions (the Rat Lord's)
-  // Depth variants (monsters.json depthMods): deeper Mimics are Armored, Spider, Venomous or Hungry.
+  // Depth variants (monsters.json depthMods): deeper Mimics are Armored, Spider, Venomous or Hungry;
+  // with a chance, only some are (1 in 3 Alligators is Swift, Protected, Tough or Strong).
   for (const m of monsters) {
     const mods = defOf(m)?.depthMods;
     if (!mods || m.promo || floor < mods.fromFloor) continue;
+    if (mods.chance != null && !rng.chance(mods.chance)) continue;
     const mod = rng.weighted(mods.mods);
     promote(ctx, m, defOf(m), 'mod', rng, mod.trait);
     m.depthMod = true;

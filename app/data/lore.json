@@ -268,6 +268,11 @@
       "Hunters say {he} can't hit what {he} can't see. Stone is your shield.",
       "Get close, the old soldiers say. Run, and {he} will crush you from afar."
     ],
+    "alligator": [
+      "Nobody sees {him} coming. The water just moves, and then someone is gone.",
+      "Stay off the low walkways. On dry stone {he} is slow, and slower when wounded.",
+      "The sewer men say {boss} hides where the water is darkest. Fight {him} on dry ground, or not at all."
+    ],
     "crocodile": [
       "Nobody sees {him} coming. The water just moves, and then someone is gone.",
       "Stay out of the deep water. On dry rock {he} is slow, and slower when wounded.",

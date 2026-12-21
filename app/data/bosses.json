@@ -239,6 +239,40 @@
       ],
       "shape": {}
     },
+    "alligator": {
+      "monster": "alligator",
+      "kind": "brute",
+      "tier": "boss",
+      "leash": "chase",
+      "bossBase": {
+        "hp": 22,
+        "damage": [5, 8],
+        "armor": 2,
+        "sizeClass": "large",
+        "knockback": "immune",
+        "feed": { "turns": 3, "healPerTurn": 3 },
+        "submerge": { "minDepth": 4, "surfacedTurns": 2 },
+        "_note": "The Crocodile boss's stats, and like it hides only in chest-deep water or deeper (the lair's middle) (Eric 2026-12-21: one alligator boss, 2x2, replaces the Crocodile in the sewers): about 40 HP, 6-10 as a boss."
+      },
+      "lair": {
+        "width": 11,
+        "height": 9,
+        "braziers": 4,
+        "oilPatches": 0,
+        "pool": {
+          "rings": ["water-deep", "water-deep", "water-chest", "water-knee", "water-foot"],
+          "_note": "As the Crocodile's: deep in the middle, shallow at the edge."
+        },
+        "wet": true
+      },
+      "lairText": "The water ahead is black and very still. Bubbles rise, then stop.",
+      "omens": [
+        "Half a ratman floats past. The other half isn't anywhere.",
+        "Long drag marks lead from the walkway into the channel.",
+        "Something heavy slides off the ledge and into the dark water. Then nothing."
+      ],
+      "shape": {}
+    },
     "crocodile": {
       "monster": "crocodile",
       "kind": "brute",

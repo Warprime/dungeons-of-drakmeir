@@ -1,12 +1,12 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { hypot } from '../core/exact-math.js?v=0.19.77';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.77';
-import { disguiseAsChest } from './treasure.js?v=0.19.77';
-import { PLAYER } from './behaviour.js?v=0.19.77';
-import { placeProps } from './floor-props.js?v=0.19.77';
-import { isUndead, makeUndead } from './undead-profile.js?v=0.19.77';
+import { hypot } from '../core/exact-math.js?v=0.19.78';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.78';
+import { disguiseAsChest } from './treasure.js?v=0.19.78';
+import { PLAYER } from './behaviour.js?v=0.19.78';
+import { placeProps } from './floor-props.js?v=0.19.78';
+import { isUndead, makeUndead } from './undead-profile.js?v=0.19.78';
 
 export function makeMonster(def, id, x, y, habitats) {
   return {
@@ -102,8 +102,9 @@ export function placeMonsters(data, rng, grid, open, distances, blocked) {
   const take = (x, y) => { used.add(key(x, y)); };
   const free = (x, y) => !used.has(key(x, y)) && candidates.some(([cx, cy]) => cx === x && cy === y);
   const defOf = (id) => monsters.find((m) => m.id === id);
-  // Habitat: a land animal is never placed in water (and so on).
-  const habitatsOf = (def) => def.habitats ?? config.monsterHabitats.default;
+  // Habitat: a land animal is never placed in water (and so on). spawnHabitats: where it starts,
+  // if narrower than where it can go (Alligators start in the water).
+  const habitatsOf = (def) => def.spawnHabitats ?? def.habitats ?? config.monsterHabitats.default;
   const fits = (def, x, y) => habitatsOf(def).includes(data.terrain[getCell(grid, x, y)]?.habitat ?? 'land');
   const make = (def, id, x, y) => makeMonster(def, id, x, y, config.monsterHabitats.default);
 

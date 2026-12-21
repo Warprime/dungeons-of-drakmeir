@@ -5,6 +5,14 @@
 # Raised by a Necromancer: goblin.risen (without one, risen goblins are the goblin greyed out).
 # Library images: goblin.shaman = library/monsters/goblin_01_c_2
 # Written by tools/sprite-picker.html (lines can still be edited by hand).
+alligator = library/monsters/alligator_01_b
+alligator.armored = library/monsters/alligator_01_c
+alligator.boss = library/monsters/alligaor_02_d
+alligator.brutal = library/monsters/alligaor_02_a
+alligator.hulking = library/monsters/alligator_01_d
+alligator.risen = library/monsters/alligaor_02_c
+alligator.swift = library/monsters/alligator_01_a
+alligator.unique = library/monsters/alligaor_02_b
 basilisk = library/monsters/monsters_06_a
 bat = library/monsters/bats_01_a_1
 bat.risen = library/monsters/bats_01_c_4

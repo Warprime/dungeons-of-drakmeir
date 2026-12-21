@@ -523,6 +523,10 @@
       "glyph": "C",
       "color": "#6a8a50"
     },
+    "alligator": {
+      "glyph": "A",
+      "color": "#5f7d3c"
+    },
     "rat": {
       "glyph": "r",
       "color": "#9a8a7a",

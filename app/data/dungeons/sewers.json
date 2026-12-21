@@ -25,7 +25,8 @@
     "ratman-skulker",
     "plague-ratman",
     "white-rat-seer",
-    "kobold"
+    "kobold",
+    "alligator"
   ],
   "wanderingMonstrosities": [
     "glass-ooze",
@@ -53,8 +54,9 @@
           "weight": 3
         },
         {
-          "id": "crocodile",
-          "weight": 3
+          "id": "alligator",
+          "weight": 3,
+          "_note": "Eric 2026-12-21: the one alligator boss (2x2), in place of the Crocodile."
         },
         {
           "id": "blob",
@@ -375,6 +377,16 @@
         3
       ],
       "_note": "Eric 2026-12-20: kobolds in the mines and the sewers (weight Claude's)."
+    },
+    {
+      "id": "alligator",
+      "weight": 2,
+      "minFloor": 2,
+      "pack": [
+        1,
+        2
+      ],
+      "_note": "Eric 2026-12-21: alligators in the channels (always placed in water). From floor 2, where the channels get knee-deep; weight and pack Claude's."
     }
   ],
   "_activeRosterNote": "Ratmen are the sewers' own beastkin and its main fighters (Eric 2026-12-19): weaker than goblins and in packs (a swarm); goblins rare. Bats and spiders lowered to make room. Weights and pack sizes are Claude's for Eric to judge. Eric 2026-12-20: ordinary monsters cross over at lower weights (full at home, about half next door, a quarter or none further). Numbers Claude's, Eric approved the table.",

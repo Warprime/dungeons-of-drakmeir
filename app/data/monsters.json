@@ -842,6 +842,75 @@
     "_note": "Flooded-run boss (Eric 2026-12-13). Swims through deep water you can't enter; slow on land (moves every other turn). Numbers are Claude's starting point. As a boss: ~40 HP, 6-10, armor 2."
   },
   {
+    "id": "alligator",
+    "name": "Alligator",
+    "family": "animals",
+    "hp": 12,
+    "damage": [
+      3,
+      6
+    ],
+    "armor": 1,
+    "material": "flesh",
+    "faction": "beasts",
+    "sizeClass": "medium",
+    "behavior": "melee",
+    "light": "neutral",
+    "habitats": [
+      "water",
+      "land"
+    ],
+    "spawnHabitats": [
+      "water"
+    ],
+    "movement": [
+      "walk",
+      "swim"
+    ],
+    "diet": "any",
+    "eatsCorpses": "wounded",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "senses": {
+      "sight": 5
+    },
+    "submerge": {
+      "minDepth": 3,
+      "surfacedTurns": 2,
+      "_note": "Unseen in waist-deep water or deeper (the Crocodile needs chest-deep; sewer channels are waist-deep until floor 7); a bite shows it for 2 turns."
+    },
+    "drag": {
+      "_note": "As the Crocodile: a bite that hurts drags you one tile toward deeper water."
+    },
+    "landMoveEvery": 2,
+    "depthMods": {
+      "_note": "Eric 2026-12-21: the alligator's kinds are variants, not monsters of their own: 1 in 3 alligators is one of these (promotions.json traits; each has its own picture, alligator.swift etc. in the Sprite Picker). Swift moves at full speed on land. chance and weights Claude's.",
+      "fromFloor": 1,
+      "chance": 0.33,
+      "mods": [
+        {
+          "trait": "swift",
+          "weight": 1
+        },
+        {
+          "trait": "armored",
+          "weight": 1
+        },
+        {
+          "trait": "hulking",
+          "weight": 1
+        },
+        {
+          "trait": "brutal",
+          "weight": 1
+        }
+      ]
+    },
+    "_note": "The sewers' channel hunter (Eric 2026-12-21; docs/sewer-plan.md phase 4). Built on the Crocodile: swims, hides in deep enough water, drags, slow on land. Always placed in water (spawnHabitats). Numbers Claude's: between a Wolf (10) and a Bear (20). Its boss (bosses.json alligator) replaced the Crocodile in the sewers."
+  },
+  {
     "id": "basilisk",
     "name": "Basilisk",
     "family": "animals",
