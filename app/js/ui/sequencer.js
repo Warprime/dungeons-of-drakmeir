@@ -6,8 +6,8 @@
 // ('turn:begin', e.g. from a menu action) still plays anything pending at once.
 // Timing: data/config.json "turnPlayback", divided by the Speed setting (☰ menu).
 
-import { EventBus } from '../core/event-bus.js?v=0.19.74';
-import { getSettings } from '../core/settings.js?v=0.19.74';
+import { EventBus } from '../core/event-bus.js?v=0.19.75';
+import { getSettings } from '../core/settings.js?v=0.19.75';
 
 export function installSequencer() {
   let pending = []; // { at, event, payload, timer }

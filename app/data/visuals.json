@@ -202,6 +202,26 @@
       "color": "#8a7a62",
       "memoryColor": "#2e2920"
     },
+    "track-ne": {
+      "glyph": "╚",
+      "color": "#8a7a62",
+      "memoryColor": "#2e2920"
+    },
+    "track-nw": {
+      "glyph": "╝",
+      "color": "#8a7a62",
+      "memoryColor": "#2e2920"
+    },
+    "track-se": {
+      "glyph": "╔",
+      "color": "#8a7a62",
+      "memoryColor": "#2e2920"
+    },
+    "track-sw": {
+      "glyph": "╗",
+      "color": "#8a7a62",
+      "memoryColor": "#2e2920"
+    },
     "mine-cart-ew": {
       "glyph": "▣",
       "color": "#a8865a",

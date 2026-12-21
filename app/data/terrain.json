@@ -497,6 +497,34 @@
     "material": "stone",
     "_note": "Where two lines of track cross. As track-ew."
   },
+  "track-ne": {
+    "name": "Mine track",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "stone",
+    "_note": "A curve where a line of track turns a corner (north and east). As track-ew."
+  },
+  "track-nw": {
+    "name": "Mine track",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "stone",
+    "_note": "A curve where a line of track turns a corner (north and west). As track-ew."
+  },
+  "track-se": {
+    "name": "Mine track",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "stone",
+    "_note": "A curve where a line of track turns a corner (south and east). As track-ew."
+  },
+  "track-sw": {
+    "name": "Mine track",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "stone",
+    "_note": "A curve where a line of track turns a corner (south and west). As track-ew."
+  },
   "mine-cart-ew": {
     "name": "Mine cart",
     "blocksMove": true,

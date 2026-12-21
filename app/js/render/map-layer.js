@@ -4,7 +4,7 @@
 // v: live getters ctx (settable: the cache is drawn through it), state, dpr, camera; and the renderer's
 // shared pieces (sprites, walls, water, data, glyph helpers, light, effect modules).
 
-import { getCell, key } from '../game/grid.js?v=0.19.74';
+import { getCell, key } from '../game/grid.js?v=0.19.75';
 
 export function createMapLayer(v) {
   const { sprites, walls, water, spriteData, visuals, terrainDefs, tile, mainFont, spritesOn, wallsOn, waterOn,
@@ -50,19 +50,36 @@ export function createMapLayer(v) {
   };
   // The floor under things (and under water, rails, standing things): the dungeon's own floor if it has one.
   const floorSprite = (x, y) => { const own = dungeonLook('floor'); return (own && sprites.terrain(own, x, y)) || sprites.terrain('floor', x, y); };
-  // Mine track (sprites.json rails): each track square's terrain says which way it runs; its picture
-  // comes from its neighbours: where the line stops, a buffer at that end. A cart stands on its rails.
+  // Mine track (sprites.json rails): each track square's terrain says which sides its rails open to
+  // (opens: ew, ns, nsew for a crossing, or a curve's two sides); a straight piece's picture comes from its
+  // neighbours: where the line stops, its end piece on that side (end-n = the line's north end). A torn-up
+  // square (rails.broken) shows a broken stub from one side. A cart stands on its rails.
   const rails = spriteData?.rails;
+  const SIDE = { n: [0, -1, 's'], s: [0, 1, 'n'], e: [1, 0, 'w'], w: [-1, 0, 'e'] };
+  const isRail = (cell) => !!(rails?.opens?.[cell] || (rails?.broken && cell === rails.broken));
+  // Does the square on side s of (x, y) carry rails into this one?
+  const railsFrom = (x, y, s) => {
+    const [dx, dy, back] = SIDE[s];
+    const c = getCell(v.state.grid, x + dx, y + dy);
+    return !!rails.opens?.[c]?.includes(back) || c === rails.broken;
+  };
   function railSprite(cell, x, y) {
-    const axis = rails?.axis?.[cell];
-    if (!axis) return null;
-    let name = axis;
-    if (axis !== 'x') {
-      const along = (dx, dy) => { const c = getCell(v.state.grid, x + dx, y + dy); const a = rails.axis[c]; return a === axis || a === 'x' || rails.joins?.includes(c); };
-      const [a, b] = axis === 'ew' ? [along(-1, 0), along(1, 0)] : [along(0, -1), along(0, 1)];
-      if (a !== b) name = axis === 'ew' ? (a ? 'end-e' : 'end-w') : (a ? 'end-s' : 'end-n');
+    const look = (name) => sprites.terrain(rails.looks?.[name], x, y);
+    if (rails?.broken && cell === rails.broken) {
+      const ew = railsFrom(x, y, 'e') || railsFrom(x, y, 'w');
+      const [a, b] = ew ? ['e', 'w'] : ['s', 'n'];       // stub from the a side breaks off toward b, or the other way
+      return (x + y) % 2 ? look(`broken-${b}`) : look(`broken-${a}`);
     }
-    return sprites.terrain(rails.looks?.[name], x, y) ?? sprites.terrain(rails.looks?.[axis], x, y);
+    const opens = rails?.opens?.[cell];
+    if (!opens) return null;
+    let name = opens;
+    if (opens === 'ew' || opens === 'ns') {
+      const [a, b] = opens;
+      const ja = railsFrom(x, y, a);
+      const jb = railsFrom(x, y, b);
+      if (ja !== jb) name = `end-${ja ? b : a}`;
+    }
+    return look(name) ?? look(opens);
   }
   const terrainSprite = (cell, x, y) => {
     const type = cell === 'chest' ? chestLookAt(x, y) : null;
@@ -198,7 +215,7 @@ export function createMapLayer(v) {
   // After the walls (Sprites mode with dual-grid walls): what stands on the floor, over the rims.
   function drawStanding(cell, px, py, visible, light, x, y) {
     if (walls.isRock(cell) || cell === 'floor') return;
-    if (spritesOn() && rails?.axis?.[cell] && !stands(cell) && railSprite(cell, x, y)) return; // bare rails: drawn with the floor
+    if (spritesOn() && isRail(cell) && !stands(cell) && railSprite(cell, x, y)) return; // bare rails: drawn with the floor
     const spr = terrainSprite(cell, x, y);
     if (spr && standsInFront(cell)) {
       // Only the picture's own pixels are shaded: the floor under it was shaded already (drawTerrain),
