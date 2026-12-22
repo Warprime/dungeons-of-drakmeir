@@ -269,6 +269,11 @@
     "breathDraw": "The {monster} draws a deep breath. Get out of the way!",
     "breathDrawUnseen": "Somewhere close, something draws a deep, rattling breath.",
     "breath": "The {monster} unleashes {breath}!",
+    "breathPoisons": "The venom gets into you. You are poisoned.",
+    "breathCorrodes": "Acid eats at you! Find water to wash it off.",
+    "acidPool": "You step into acid. It burns!",
+    "acidHurts": "Acid: {damage} damage.",
+    "acidWashed": "The water washes the acid off.",
     "necroRaise": "The {monster} raises the dead: a {risen} gets up.",
     "shamanMend": "The {monster} mends {target} (+{amount}).",
     "shamanChant": "The {monster} howls a War Chant. Its allies hit harder!",
@@ -307,7 +312,8 @@
     "gasExplosion": "gas explosion",
     "toxicGas": "cloud of toxic gas",
     "mainMenu": "Main menu",
-    "poison": "poison"
+    "poison": "poison",
+    "acid": "splash of acid"
   },
   "terrainEnter": {
     "glowing-fungus": "You step into glowing fungus. Its cold light shows you more, and shows you to others.",

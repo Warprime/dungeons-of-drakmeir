@@ -56,6 +56,26 @@
           "_note": "The kobolds' lord (Eric 2026-12-21). Weight Claude's."
         },
         {
+          "id": "fire-drake",
+          "weight": 1,
+          "_note": "The Drakes share Eric's weight of 4 (2026-12-21), one each."
+        },
+        {
+          "id": "frost-drake",
+          "weight": 1,
+          "_note": "The Drakes share Eric's weight of 4 (2026-12-21), one each."
+        },
+        {
+          "id": "venom-drake",
+          "weight": 1,
+          "_note": "The Drakes share Eric's weight of 4 (2026-12-21), one each."
+        },
+        {
+          "id": "acid-drake",
+          "weight": 1,
+          "_note": "The Drakes share Eric's weight of 4 (2026-12-21), one each."
+        },
+        {
           "id": "goblin-warlord",
           "weight": 2,
           "_note": "Down from 4 now the kobolds have their own boss (Eric 2026-12-21)."

@@ -12,6 +12,10 @@
   },
   "byMonster": {
     "crocodile": "reptile",
+    "fire-drake": "drake",
+    "frost-drake": "drake",
+    "venom-drake": "drake",
+    "acid-drake": "drake",
     "alligator": "reptile",
     "basilisk": "reptile",
     "kobold": "kobold",
@@ -848,6 +852,15 @@
       "second": ["jaw", "scale", "maw", "tongue", "claw", "horn"],
       "epithet": ["Ashen", "Burning", "Scaled", "Kobold-King", "Wyrmblood", "Smoke-Breather", "Twice-Horned"]
     },
+    "drake": {
+      "_note": "Drakes (Claude's draft, 2026-12-21): the names their kobold keepers give them, 'Gorefang' or 'Old Cinderhide'.",
+      "formats": [
+        { "format": "{first}{second}", "weight": 3 },
+        { "format": "Old {first}{second}", "weight": 1 }
+      ],
+      "first": ["Gore", "Grim", "Iron", "Black", "Bone", "Storm", "Ash", "Rot", "Gloom", "Doom"],
+      "second": ["fang", "hide", "claw", "maw", "scale", "tail", "horn", "belly"]
+    },
     "ratman": {
       "_note": "Ratmen champions and bosses (Claude's draft, 2026-12-19): a chittering name and a ratty byname, 'Skrit Gnawtail' or 'Vesk the Mangy'.",
       "formats": [
@@ -1003,7 +1016,11 @@
       "rat-king": "Lord of Rats",
       "giant-rat": "Lord of Rats",
       "bear": "Lord of the Den",
-      "draken": "Draken Warlord"
+      "draken": "Draken Warlord",
+      "fire-drake": "Fire Drake",
+      "frost-drake": "Frost Drake",
+      "venom-drake": "Venom Drake",
+      "acid-drake": "Acid Drake"
     },
     "byFaction": {
       "slimes": "Hunger Below",

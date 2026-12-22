@@ -44,6 +44,10 @@
       "skeleton-archer": 5,
       "ghoul": 7,
       "alligator": 8,
+      "fire-drake": 20,
+      "frost-drake": 20,
+      "venom-drake": 20,
+      "acid-drake": 20,
       "basilisk": 20,
       "blob": 20,
       "ooze-cell": 0

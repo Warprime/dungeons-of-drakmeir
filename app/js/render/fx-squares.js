@@ -1,6 +1,6 @@
 // Square states in Sprites mode (effects phase 5): frozen water as an ice sheet, electrified water
 // crackling, steam rising, gas clouds drifting (drawGas, over the creatures), and waterfalls
-// churning where water drops from the floor above (drawFalls: a bright splash, ripples, spray). Frozen is still (drawn with the map, drawFrozen); sparks and steam move
+// churning where water drops from the floor above (drawFalls: Eric's falling water, a bright splash, ripples, spray). Frozen is still (drawn with the map, drawFrozen); sparks and steam move
 // (drawSparks under the creatures, drawSteam over them) at fx.squares.fps, like the fire.
 // Pictures: sprites.json fxSquares (Eric's spells_small); steam's look: visuals.json fx.squares.
 // Looks only: the flicker comes from a hash of the square and the time, never the game's randomness.
@@ -147,6 +147,40 @@ export function createFxSquares(spriteData, sprites, look, now) {
 
   // Water falling from the floor above into its pool, seen from above: a bright churning splash,
   // ripples spreading out, and spray flying off. Looks: visuals.json fx.squares.falls.
+  // Eric's waterfall (sprites.json fxStrips.waterfall, visuals fx.squares.falls.art): a column of
+  // falling water art.height squares tall standing on the waterfall's square, the lip at its top
+  // (where the water pours over the edge of the hole above; the lip pieces take turns every lipMs, so
+  // the foam churns) and the falling water below it, scrolling down one square every scrollMs. Which
+  // pieces a waterfall starts on comes from its square. Returns false without the art.
+  function drawFallArt(ctx, a, x, y, left, bottom, tile) {
+    const info = a && spriteData?.fxStrips?.[a.strip];
+    const src = info && sprites.at({ sheet: info.sheet, col: 0, row: 0 });
+    if (!src) return false;
+    const t = now();
+    const n = info.size;
+    const h = a.height ?? 2;
+    const top = bottom - h * tile;
+    const lips = a.lips ?? [0], bodies = a.bodies ?? [1];
+    const lip = lips[(Math.floor(t / (a.lipMs ?? 250)) + Math.floor(hash(x, y, 21) * lips.length)) % lips.length];
+    const body = bodies[Math.floor(hash(x, y, 22) * bodies.length)];
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.globalAlpha = a.alpha ?? 1;
+    // The falling water: the body piece over and over down the column, moving down.
+    ctx.beginPath();
+    ctx.rect(left, top + tile, tile, (h - 1) * tile);
+    ctx.clip();
+    const off = ((t / (a.scrollMs ?? 600)) % 1) * tile;
+    for (let py = top + off; py < bottom; py += tile) ctx.drawImage(src.img, body * n, 0, n, n, left, Math.round(py), tile, tile);
+    ctx.restore();
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.globalAlpha = a.alpha ?? 1;
+    ctx.drawImage(src.img, lip * n, 0, n, n, left, top, tile, tile);
+    ctx.restore();
+    return true;
+  }
+
   function drawFalls(ctx, camera, tile, visible) {
     const f = look?.falls;
     if (!f) return;
@@ -154,6 +188,7 @@ export function createFxSquares(spriteData, sprites, look, now) {
     for (const [x, y] of falls) {
       if (!visible(x, y)) continue;
       const cx = camera.originX + (x + 0.5) * tile, cy = camera.originY + (y + 0.5) * tile;
+      const art = drawFallArt(ctx, f.art, x, y, camera.originX + x * tile, camera.originY + (y + 1) * tile - tile * (f.art?.sink ?? 0.35), tile);
       ctx.save();
       // Ripples spreading out over the pool.
       ctx.strokeStyle = f.ripple ?? '#d8f0ff';
@@ -166,13 +201,13 @@ export function createFxSquares(spriteData, sprites, look, now) {
         ctx.ellipse(cx, cy, tile * (0.25 + k * (f.rippleReach ?? 0.9)), tile * (0.2 + k * (f.rippleReach ?? 0.9)) * 0.8, 0, 0, Math.PI * 2);
         ctx.stroke();
       }
-      // The falling water: a bright churn that never sits still.
+      // The falling water: a bright churn that never sits still (over the art: the splash at its foot).
       const step = Math.floor(t / frameMs());
       const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, tile * (f.size ?? 0.45));
       g.addColorStop(0, f.core ?? '#ffffff');
       g.addColorStop(0.55, f.color ?? '#a8d8f8');
       g.addColorStop(1, 'rgba(120,180,230,0)');
-      ctx.globalAlpha = 0.85 + 0.15 * hash(x, y, step, 11);
+      ctx.globalAlpha = (0.85 + 0.15 * hash(x, y, step, 11)) * (art ? f.art.churnAlpha ?? 0.6 : 1);
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.arc(cx, cy, tile * (f.size ?? 0.45) * (0.92 + 0.12 * hash(x, y, step, 12)), 0, Math.PI * 2);

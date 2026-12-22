@@ -848,6 +848,500 @@
       },
       "deathText": "With the Draken dead, its kobolds scatter!"
     },
+    "fire-drake": {
+      "monster": "fire-drake",
+      "kind": "court",
+      "tier": "boss",
+      "leash": "chase",
+      "bossBase": {
+        "hp": 22,
+        "armor": 3,
+        "sizeClass": "large",
+        "knockback": "immune",
+        "breath": {
+          "name": "Fire Breath",
+          "element": "fire",
+          "damage": [
+            5,
+            9
+          ],
+          "length": 5,
+          "every": 5,
+          "angle": 90,
+          "_note": "Eric 2026-12-21: cone 5 long, every 5 turns, after a turn's warning (game/breath.js). Damage 5-9 (Eric: 'looks good'). Lights oil, webs, banners."
+        },
+        "group": {
+          "role": "leader",
+          "recruits": [
+            "kobold",
+            "kobold-guard",
+            "kobold-slinger",
+            "kobold-shieldbearer"
+          ],
+          "recruitRadius": 6,
+          "leash": 4,
+          "onDeath": "rout",
+          "routTurns": 20
+        },
+        "_note": "A harnessed drake with its kobold keepers (Eric 2026-12-21), 2x2 (sprites actorSpan). Base 22 HP, 4-7, armor 3 (Claude's) -> as boss about 40 HP, 5-9."
+      },
+      "lair": {
+        "width": 11,
+        "height": 9,
+        "braziers": 2,
+        "oilPatches": 0,
+        "court": {
+          "name": "drake pen",
+          "side": "fire-drake-court",
+          "radius": 5,
+          "regroupTurns": 5,
+          "centre": "campfire",
+          "banner": "kobold-banner",
+          "chests": [
+            1,
+            1
+          ],
+          "members": [
+            {
+              "id": "kobold",
+              "count": [
+                2,
+                3
+              ]
+            },
+            {
+              "id": "kobold-guard",
+              "count": [
+                1,
+                2
+              ]
+            }
+          ],
+          "props": {
+            "count": [
+              4,
+              6
+            ],
+            "types": [
+              {
+                "id": "crate",
+                "weight": 2
+              },
+              {
+                "id": "barrel",
+                "weight": 2
+              },
+              {
+                "id": "junk-pile",
+                "weight": 2
+              },
+              {
+                "id": "cage",
+                "weight": 1
+              }
+            ]
+          },
+          "sizeByFloor": [
+            [
+              3,
+              0.5
+            ],
+            [
+              5,
+              1
+            ]
+          ],
+          "_note": "The drake's pen (floor-court.js): its kobold keepers round a fire under their banner. Counts Claude's."
+        }
+      },
+      "lairText": "Chains as thick as your arm run to a great harness. Kobold keepers shout and crack their whips, and the Fire Drake turns its head toward you.",
+      "omens": [
+        "Scorched bones, licked clean, in a heap by the tunnel.",
+        "The air down here is hot, and smells of smoke.",
+        "Kobolds in the tunnels, carrying whole carcasses deeper down."
+      ],
+      "shape": {
+        "homeWeights": {
+          "kobold-camp": 4,
+          "goblin-camp": 1
+        },
+        "_note": "More kobold camps on Drake days (Claude's)."
+      },
+      "deathText": "With the drake dead, its keepers flee!"
+    },
+    "frost-drake": {
+      "monster": "frost-drake",
+      "kind": "court",
+      "tier": "boss",
+      "leash": "chase",
+      "bossBase": {
+        "hp": 22,
+        "armor": 3,
+        "sizeClass": "large",
+        "knockback": "immune",
+        "breath": {
+          "name": "Frost Breath",
+          "element": "cold",
+          "damage": [
+            5,
+            9
+          ],
+          "length": 5,
+          "every": 5,
+          "angle": 90,
+          "_note": "Eric 2026-12-21: cone 5 long, every 5 turns, after a turn's warning (game/breath.js). Damage 5-9 (Claude's). Freezes water and puts out fires (interactions.json cold)."
+        },
+        "group": {
+          "role": "leader",
+          "recruits": [
+            "kobold",
+            "kobold-guard",
+            "kobold-slinger",
+            "kobold-shieldbearer"
+          ],
+          "recruitRadius": 6,
+          "leash": 4,
+          "onDeath": "rout",
+          "routTurns": 20
+        },
+        "_note": "A harnessed drake with its kobold keepers (Eric 2026-12-21), 2x2 (sprites actorSpan). Base 22 HP, 4-7, armor 3 (Claude's) -> as boss about 40 HP, 5-9."
+      },
+      "lair": {
+        "width": 11,
+        "height": 9,
+        "braziers": 2,
+        "oilPatches": 0,
+        "court": {
+          "name": "drake pen",
+          "side": "frost-drake-court",
+          "radius": 5,
+          "regroupTurns": 5,
+          "centre": "campfire",
+          "banner": "kobold-banner",
+          "chests": [
+            1,
+            1
+          ],
+          "members": [
+            {
+              "id": "kobold",
+              "count": [
+                2,
+                3
+              ]
+            },
+            {
+              "id": "kobold-guard",
+              "count": [
+                1,
+                2
+              ]
+            }
+          ],
+          "props": {
+            "count": [
+              4,
+              6
+            ],
+            "types": [
+              {
+                "id": "crate",
+                "weight": 2
+              },
+              {
+                "id": "barrel",
+                "weight": 2
+              },
+              {
+                "id": "junk-pile",
+                "weight": 2
+              },
+              {
+                "id": "cage",
+                "weight": 1
+              }
+            ]
+          },
+          "sizeByFloor": [
+            [
+              3,
+              0.5
+            ],
+            [
+              5,
+              1
+            ]
+          ],
+          "_note": "The drake's pen (floor-court.js): its kobold keepers round a fire under their banner. Counts Claude's."
+        }
+      },
+      "lairText": "Chains as thick as your arm run to a great harness. Kobold keepers shout and crack their whips, and the Frost Drake turns its head toward you.",
+      "omens": [
+        "Frost on the walls, deep underground, where no frost should be.",
+        "A kobold frozen solid, still holding a whip.",
+        "Kobolds in the tunnels, carrying whole carcasses deeper down."
+      ],
+      "shape": {
+        "homeWeights": {
+          "kobold-camp": 4,
+          "goblin-camp": 1
+        },
+        "_note": "More kobold camps on Drake days (Claude's)."
+      },
+      "deathText": "With the drake dead, its keepers flee!"
+    },
+    "venom-drake": {
+      "monster": "venom-drake",
+      "kind": "court",
+      "tier": "boss",
+      "leash": "chase",
+      "bossBase": {
+        "hp": 22,
+        "armor": 3,
+        "sizeClass": "large",
+        "knockback": "immune",
+        "breath": {
+          "name": "Venom Breath",
+          "element": "poison",
+          "damage": [
+            3,
+            6
+          ],
+          "length": 5,
+          "every": 5,
+          "angle": 90,
+          "poison": {
+            "perTurn": 1,
+            "turns": 5
+          },
+          "gas": 2,
+          "_note": "Eric 2026-12-21: cone 5 long, every 5 turns, after a turn's warning (game/breath.js). Damage 3-6, poisons what it hits (1 a turn for 5) and leaves a thin gas cloud (density 2: you cough in it and are poisoned, but too thin to burn; thick gas set off the lair's braziers every time). Claude's numbers."
+        },
+        "group": {
+          "role": "leader",
+          "recruits": [
+            "kobold",
+            "kobold-guard",
+            "kobold-slinger",
+            "kobold-shieldbearer"
+          ],
+          "recruitRadius": 6,
+          "leash": 4,
+          "onDeath": "rout",
+          "routTurns": 20
+        },
+        "_note": "A harnessed drake with its kobold keepers (Eric 2026-12-21), 2x2 (sprites actorSpan). Base 22 HP, 4-7, armor 3 (Claude's) -> as boss about 40 HP, 5-9."
+      },
+      "lair": {
+        "width": 11,
+        "height": 9,
+        "braziers": 2,
+        "oilPatches": 0,
+        "court": {
+          "name": "drake pen",
+          "side": "venom-drake-court",
+          "radius": 5,
+          "regroupTurns": 5,
+          "centre": "campfire",
+          "banner": "kobold-banner",
+          "chests": [
+            1,
+            1
+          ],
+          "members": [
+            {
+              "id": "kobold",
+              "count": [
+                2,
+                3
+              ]
+            },
+            {
+              "id": "kobold-guard",
+              "count": [
+                1,
+                2
+              ]
+            }
+          ],
+          "props": {
+            "count": [
+              4,
+              6
+            ],
+            "types": [
+              {
+                "id": "crate",
+                "weight": 2
+              },
+              {
+                "id": "barrel",
+                "weight": 2
+              },
+              {
+                "id": "junk-pile",
+                "weight": 2
+              },
+              {
+                "id": "cage",
+                "weight": 1
+              }
+            ]
+          },
+          "sizeByFloor": [
+            [
+              3,
+              0.5
+            ],
+            [
+              5,
+              1
+            ]
+          ],
+          "_note": "The drake's pen (floor-court.js): its kobold keepers round a fire under their banner. Counts Claude's."
+        }
+      },
+      "lairText": "Chains as thick as your arm run to a great harness. Kobold keepers shout and crack their whips, and the Venom Drake turns its head toward you.",
+      "omens": [
+        "A green haze hangs in the low tunnels. Rats lie dead in it.",
+        "Something has been sick here. The stone is pitted and green.",
+        "Kobolds in the tunnels, carrying whole carcasses deeper down."
+      ],
+      "shape": {
+        "homeWeights": {
+          "kobold-camp": 4,
+          "goblin-camp": 1
+        },
+        "_note": "More kobold camps on Drake days (Claude's)."
+      },
+      "deathText": "With the drake dead, its keepers flee!"
+    },
+    "acid-drake": {
+      "monster": "acid-drake",
+      "kind": "court",
+      "tier": "boss",
+      "leash": "chase",
+      "bossBase": {
+        "hp": 22,
+        "armor": 3,
+        "sizeClass": "large",
+        "knockback": "immune",
+        "breath": {
+          "name": "Acid Breath",
+          "element": "acid",
+          "damage": [
+            3,
+            6
+          ],
+          "length": 5,
+          "every": 5,
+          "angle": 90,
+          "corrode": {
+            "perTurn": 1,
+            "turns": 4
+          },
+          "pools": 8,
+          "_note": "Eric 2026-12-21: cone 5 long, every 5 turns, after a turn's warning (game/breath.js). Damage 3-6, Corroded (1 a turn for 4; water washes it off), acid pools on dry squares for 8 turns (game/acid.js). Rules: Claude's suggestion, Eric approved."
+        },
+        "group": {
+          "role": "leader",
+          "recruits": [
+            "kobold",
+            "kobold-guard",
+            "kobold-slinger",
+            "kobold-shieldbearer"
+          ],
+          "recruitRadius": 6,
+          "leash": 4,
+          "onDeath": "rout",
+          "routTurns": 20
+        },
+        "_note": "A harnessed drake with its kobold keepers (Eric 2026-12-21), 2x2 (sprites actorSpan). Base 22 HP, 4-7, armor 3 (Claude's) -> as boss about 40 HP, 5-9."
+      },
+      "lair": {
+        "width": 11,
+        "height": 9,
+        "braziers": 2,
+        "oilPatches": 0,
+        "court": {
+          "name": "drake pen",
+          "side": "acid-drake-court",
+          "radius": 5,
+          "regroupTurns": 5,
+          "centre": "campfire",
+          "banner": "kobold-banner",
+          "chests": [
+            1,
+            1
+          ],
+          "members": [
+            {
+              "id": "kobold",
+              "count": [
+                2,
+                3
+              ]
+            },
+            {
+              "id": "kobold-guard",
+              "count": [
+                1,
+                2
+              ]
+            }
+          ],
+          "props": {
+            "count": [
+              4,
+              6
+            ],
+            "types": [
+              {
+                "id": "crate",
+                "weight": 2
+              },
+              {
+                "id": "barrel",
+                "weight": 2
+              },
+              {
+                "id": "junk-pile",
+                "weight": 2
+              },
+              {
+                "id": "cage",
+                "weight": 1
+              }
+            ]
+          },
+          "sizeByFloor": [
+            [
+              3,
+              0.5
+            ],
+            [
+              5,
+              1
+            ]
+          ],
+          "_note": "The drake's pen (floor-court.js): its kobold keepers round a fire under their banner. Counts Claude's."
+        }
+      },
+      "lairText": "Chains as thick as your arm run to a great harness. Kobold keepers shout and crack their whips, and the Acid Drake turns its head toward you.",
+      "omens": [
+        "The stone floor is eaten away in pits and runnels.",
+        "A dropped sword, half dissolved, still smoking.",
+        "Kobolds in the tunnels, carrying whole carcasses deeper down."
+      ],
+      "shape": {
+        "homeWeights": {
+          "kobold-camp": 4,
+          "goblin-camp": 1
+        },
+        "_note": "More kobold camps on Drake days (Claude's)."
+      },
+      "deathText": "With the drake dead, its keepers flee!"
+    },
     "brood-mother": {
       "size": [
         2,

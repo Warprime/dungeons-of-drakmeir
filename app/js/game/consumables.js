@@ -2,12 +2,13 @@
 // ctx: { state, data, catalog, text, log, refreshStats, applyElement, killMonster, damagePlayer,
 //        monsterDef, eqConfig }
 
-import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.80';
-import { trace } from './projectiles.js?v=0.19.80';
-import { monsterAt } from './creatures.js?v=0.19.80';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.80';
+import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.81';
+import { trace } from './projectiles.js?v=0.19.81';
+import { monsterAt } from './creatures.js?v=0.19.81';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.81';
 
-import { isUndead } from './undead-profile.js?v=0.19.80'; // healing hurts every undead, the risen too
+import { isUndead } from './undead-profile.js?v=0.19.81'; // healing hurts every undead, the risen too
+import { tickCorrodedPlayer } from './acid.js?v=0.19.81';
 
 function takeFromPack(state, uid) {
   const item = state.player.pack.find((i) => i.uid === uid);
@@ -195,6 +196,7 @@ export function tickPlayerConditions(ctx) {
     ctx.damagePlayer(c.poison.perTurn, text.death.poison, 'poison');
     if (--c.poison.turns <= 0) delete c.poison;
   }
+  tickCorrodedPlayer(ctx); // acid (the Acid Drake): water washes it off
   if (c.burning) {
     const cell = getCell(state.grid, p.x, p.y);
     if (state.terrain[cell].material === 'water') {

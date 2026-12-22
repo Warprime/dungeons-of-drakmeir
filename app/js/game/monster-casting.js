@@ -3,12 +3,12 @@
 // War Chant). Choosing happens in monster-ai.js (chooseCast, supportActions); this file also
 // resolves the events in game.js (resolveCast) and keeps the risen tied to their master (sweepRisen).
 
-import { key, chebyshev } from './grid.js?v=0.19.80';
-import { distanceTo, monsterAt } from './creatures.js?v=0.19.80';
-import { canEnter, depthAt, isDangerous } from './movement.js?v=0.19.80';
-import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.80';
-import { PLAYER } from './behaviour.js?v=0.19.80';
-import { isUndead } from './undead-profile.js?v=0.19.80';
+import { key, chebyshev } from './grid.js?v=0.19.81';
+import { distanceTo, monsterAt } from './creatures.js?v=0.19.81';
+import { canEnter, depthAt, isDangerous } from './movement.js?v=0.19.81';
+import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.81';
+import { PLAYER } from './behaviour.js?v=0.19.81';
+import { isUndead } from './undead-profile.js?v=0.19.81';
 
 // What a caster does this turn, or null to fall back to its normal behaviour (melee, moving).
 // stepAway(): tries to back off; returns true if it moved.

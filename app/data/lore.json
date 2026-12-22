@@ -318,6 +318,22 @@
       "Hurt {him} and {he} only gets faster, the scavengers say. Finish what you start.",
       "The ratmen keep {boss} chained in the deep drains. The chain is broken now."
     ],
+    "fire-drake": [
+      "When {boss} draws breath, get behind something, or get out of the way.",
+      "Burning oil will not hurt {him}. It will hurt you."
+    ],
+    "frost-drake": [
+      "When {boss} draws breath, get out of the way. The cold stops hearts.",
+      "{boss}'s breath freezes the very water. Nothing down there stays warm for long."
+    ],
+    "venom-drake": [
+      "When {boss} draws breath, run. The green cloud lingers, and every breath of it poisons you.",
+      "Bring an antidote, the old miners say."
+    ],
+    "acid-drake": [
+      "{boss} spits acid. If it burns you, find water and wash it off.",
+      "Do not stand in the yellow pools {he} leaves behind."
+    ],
     "draken-warlord": [
       "When {boss} draws breath, the kobolds scatter. Do the same.",
       "{boss} lets {his} kobolds die first. Thin them out, and {he} comes to you.",

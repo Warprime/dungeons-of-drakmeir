@@ -34,7 +34,7 @@ export function createFxAuras(spriteData, sprites, visuals, now) {
       const pulse = 0.5 + 0.5 * Math.sin((t / (cone.pulseMs ?? 500)) * Math.PI * 2);
       for (const m of channeling(state, visible)) {
         if (!m.breathCone) continue;
-        ctx.fillStyle = visuals.fx.dotColors?.[kinds.get(m.id) ?? 'fire'] ?? '#ff9a30';
+        ctx.fillStyle = visuals.fx.dotColors?.[m.breathKind ?? 'fire'] ?? '#ff9a30';
         ctx.globalAlpha = (cone.alphaMin ?? 0.18) + ((cone.alphaMax ?? 0.4) - (cone.alphaMin ?? 0.18)) * pulse;
         for (const [x, y] of m.breathCone) {
           if (!visible(x, y)) continue;
@@ -47,7 +47,7 @@ export function createFxAuras(spriteData, sprites, visuals, now) {
       for (const m of channeling(state, visible)) {
         const [dx, dy] = pos(m.id, m.x, m.y);
         const s = m.size ?? 1;
-        drawChannel(ctx, ch, visuals.fx.dotColors?.[kinds.get(m.id) ?? 'death'] ?? '#b070f0',
+        drawChannel(ctx, ch, visuals.fx.dotColors?.[m.breathCone ? m.breathKind : kinds.get(m.id) ?? 'death'] ?? '#b070f0',
           camera.originX + (dx + s / 2) * tile, camera.originY + (dy + s / 2) * tile, tile * s, t, hash(m.id));
       }
     }

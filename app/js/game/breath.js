@@ -1,15 +1,22 @@
-// Breath (monsters.json / bossBase breath: the Draken Warlord's fire; later the Drakes; Eric 2026-12-21).
+// Breath (monsters.json / bossBase breath: the Draken Warlord's fire, the Drakes' fire, frost, venom
+// and acid; Eric 2026-12-21).
 // Every few turns, when you're within reach and in its sight, it draws a deep breath: a turn's warning,
 // with the cone it will breathe over shown on the floor (render/fx-auras.js). The cone is fixed then,
 // aimed at where you stood, so you can step out of it. Next turn it breathes: everything in the cone
 // is hurt (you, and its own side too) and the breath's element lands on every square (fire lights
 // oil, webs, banners...).
 //   breath: { name, element, damage: [min, max], length (squares, counted from its nearest square),
-//             every (turns from one breath to the next), angle (the cone's full width in degrees, 90) }
+//             every (turns from one breath to the next), angle (the cone's full width in degrees, 90),
+//             poison: { perTurn, turns } (what it does to anything living it hits; poison.js),
+//             corrode: { perTurn, turns } (acid on anything it hits; acid.js),
+//             gas: density (a cloud left over the cone; gas.js), pools: turns (acid left on dry squares) }
 // No Math.cos or atan2 here: the cone is worked out with whole-number sums so replays agree everywhere.
 
-import { getCell } from './grid.js?v=0.19.80';
-import { sizeOf, occupies, distanceTo, monsterAt } from './creatures.js?v=0.19.80';
+import { getCell } from './grid.js?v=0.19.81';
+import { sizeOf, occupies, distanceTo, monsterAt } from './creatures.js?v=0.19.81';
+import { poisonPlayer, poisonMonster } from './poison.js?v=0.19.81';
+import { puffGas } from './gas.js?v=0.19.81';
+import { corrodePlayer, corrodeMonster, splashAcid } from './acid.js?v=0.19.81';
 
 // The squares a breath covers: within length of the breather (from its nearest square), inside the
 // cone round the line from its middle to (tx, ty), not rock, and with a clear line from its middle.
@@ -64,6 +71,7 @@ export function breathTurn(state, m, def, vision, events) {
   const squares = breathCone(state, m, b, player.x, player.y, vision);
   if (!squares.some(([x, y]) => x === player.x && y === player.y)) return false;
   m.breathCone = squares;
+  m.breathKind = b.element ?? 'fire'; // its colour on the floor (render/fx-auras.js)
   events.push({ type: 'breathDraw', monster: m });
   return true;
 }
@@ -87,11 +95,26 @@ export function resolveBreath(ctx, m, def, event) {
   sound('trap');
   show('fx:area', { kind: `${b.element ?? 'fire'}-breath`, squares: event.squares, from: [m.x, m.y] });
   const hurt = new Set(); // a big creature is hit once, not once a square
+  let youHit = false;
   for (const [x, y] of event.squares) {
     if (b.element) ctx.applyElement(b.element, x, y);
+    if (b.gas) puffGas(state, ctx.data, x, y, b.gas, 0);
+    if (b.pools) splashAcid(state, x, y, b.pools, b.corrode);
     const dmg = ctx.rollDamage(b.damage);
-    if (p.x === x && p.y === y && !state.dead) ctx.damagePlayer(b.ignoresArmor ? dmg : ctx.applyArmor(dmg), def.name, b.element);
+    if (p.x === x && p.y === y && !state.dead) {
+      youHit = true;
+      ctx.damagePlayer(b.ignoresArmor ? dmg : ctx.applyArmor(dmg), def.name, b.element);
+    }
     const other = monsterAt(state, x, y);
-    if (other && other !== m && !hurt.has(other)) { hurt.add(other); ctx.hurtMonster(other, dmg); }
+    if (other && other !== m && !hurt.has(other)) {
+      hurt.add(other);
+      if (b.poison) poisonMonster(other, other.def ?? state.rules.defs.get(other.type), b.poison);
+      if (b.corrode) corrodeMonster(other, b.corrode);
+      ctx.hurtMonster(other, dmg);
+    }
+  }
+  if (youHit && !state.dead) {
+    if (b.poison && poisonPlayer(state, b.poison) !== 'immune') log(text.log.breathPoisons);
+    if (b.corrode) { corrodePlayer(state, b.corrode); log(text.log.breathCorrodes); }
   }
 }

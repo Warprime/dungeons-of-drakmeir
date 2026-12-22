@@ -1761,6 +1761,124 @@
     "_note": "Draken (Eric 2026-12-21): dragon-blooded lords the kobolds serve. Only as the Draken Warlord for now (bosses.json draken-warlord); may appear elsewhere later. Numbers Claude's."
   },
   {
+    "id": "fire-drake",
+    "name": "Fire Drake",
+    "family": "animals",
+    "faction": "beasts",
+    "sizeClass": "large",
+    "hp": 20,
+    "damage": [
+      4,
+      7
+    ],
+    "armor": 3,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "flesh",
+    "diet": "any",
+    "eatsCorpses": "wounded",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "senses": {
+      "sight": 6
+    },
+    "movement": [
+      "walk"
+    ],
+    "fireTaken": 0,
+    "_note": "The red drake (Eric 2026-12-21: Drakes are the kobolds' bosses, harnessed, with kobold keepers; breath by colour). Only as a boss for now (bosses.json fire-drake). Numbers Claude's."
+  },
+  {
+    "id": "frost-drake",
+    "name": "Frost Drake",
+    "family": "animals",
+    "faction": "beasts",
+    "sizeClass": "large",
+    "hp": 20,
+    "damage": [
+      4,
+      7
+    ],
+    "armor": 3,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "flesh",
+    "diet": "any",
+    "eatsCorpses": "wounded",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "senses": {
+      "sight": 6
+    },
+    "movement": [
+      "walk"
+    ],
+    "_note": "The blue drake (Eric 2026-12-21: Drakes are the kobolds' bosses, harnessed, with kobold keepers; breath by colour). Only as a boss for now (bosses.json frost-drake). Numbers Claude's."
+  },
+  {
+    "id": "venom-drake",
+    "name": "Venom Drake",
+    "family": "animals",
+    "faction": "beasts",
+    "sizeClass": "large",
+    "hp": 20,
+    "damage": [
+      4,
+      7
+    ],
+    "armor": 3,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "flesh",
+    "diet": "any",
+    "eatsCorpses": "wounded",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "senses": {
+      "sight": 6
+    },
+    "movement": [
+      "walk"
+    ],
+    "_note": "The green drake (Eric 2026-12-21: Drakes are the kobolds' bosses, harnessed, with kobold keepers; breath by colour). Only as a boss for now (bosses.json venom-drake). Numbers Claude's."
+  },
+  {
+    "id": "acid-drake",
+    "name": "Acid Drake",
+    "family": "animals",
+    "faction": "beasts",
+    "sizeClass": "large",
+    "hp": 20,
+    "damage": [
+      4,
+      7
+    ],
+    "armor": 3,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "flesh",
+    "diet": "any",
+    "eatsCorpses": "wounded",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "senses": {
+      "sight": 6
+    },
+    "movement": [
+      "walk"
+    ],
+    "acidProof": true,
+    "_note": "The black drake (Eric 2026-12-21: Drakes are the kobolds' bosses, harnessed, with kobold keepers; breath by colour). Only as a boss for now (bosses.json acid-drake). Numbers Claude's."
+  },
+  {
     "id": "blob",
     "neverRises": true,
     "name": "Blob",

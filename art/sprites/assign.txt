@@ -5,6 +5,8 @@
 # Raised by a Necromancer: goblin.risen (without one, risen goblins are the goblin greyed out).
 # Library images: goblin.shaman = library/monsters/goblin_01_c_2
 # Written by tools/sprite-picker.html (lines can still be edited by hand).
+acid-drake = library/monsters/drakes_01_a
+acid-drake.boss = library/monsters/drakes_02_a
 alligator = library/monsters/alligator_01_b
 alligator.armored = library/monsters/alligator_01_c
 alligator.boss = library/monsters/alligaor_02_d
@@ -31,6 +33,10 @@ drowned-zombie.armored = library/monsters/undead_02_a_1
 drowned-zombie.bloated = library/monsters/undead_01_a_4
 drowned-zombie.brutal = library/monsters/undead_02_b_2
 drowned-zombie.unique = library/monsters/undead_02_b_1
+fire-drake = library/monsters/drakes_01_b
+fire-drake.boss = library/monsters/drakes_02_b
+frost-drake = library/monsters/drakes_01_c
+frost-drake.boss = library/monsters/drakes_02_c
 ghoul = library/monsters/undead_01_c_1
 ghoul.2 = library/monsters/undead_01_c_2
 ghoul.3 = library/monsters/undead_01_d_1
@@ -200,6 +206,8 @@ troll.brutal = library/monsters/giants_troll_03_d
 troll.hulking = library/monsters/goblin_riders_chieftain_d
 troll.risen = library/monsters/giants_ogres_01_d
 troll.shaman = library/monsters/giants_troll_03_c
+venom-drake = library/monsters/drakes_01_d
+venom-drake.boss = library/monsters/drakes_02_d
 white-rat-seer = library/monsters/ratmen_c_4
 white-rat-seer.risen = library/monsters/rats_b_4
 wolf = library/monsters/wolves_b_1
