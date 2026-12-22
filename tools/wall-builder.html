@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wall Builder · Dungeons of Drakmeir</title>
+<!--
+  Wall Builder (Claude, 2026-12-22, for Eric): open this file in a browser (double-click). Load texture
+  pictures, pick tiles for each part of a wall (face, ledge, rim, top), adjust them, and watch the
+  sample level redraw. Save the level to touch up by hand, and save the wall sheet (81 pieces, the
+  9 x 9 tall-face layout walls.js reads) to art/sprites/walls/<style>.png, then run tools/pack_sprites.py.
+  The level, the sizes and the cutting rules match tools/wall_template.py (keep the two in step).
+  Nothing is sent anywhere: pictures stay on this computer (the last setup is kept in this browser).
+-->
+<style>
+  :root { --bg: #16181d; --panel: #20232a; --line: #343842; --text: #d8d4cc; --dim: #8b8a86; --accent: #d79a46; }
+  * { box-sizing: border-box; }
+  body { margin: 0; display: flex; height: 100vh; background: var(--bg); color: var(--text); font: 13px/1.4 system-ui, sans-serif; }
+  aside { width: 430px; flex: none; overflow-y: auto; background: var(--panel); border-right: 1px solid var(--line); padding: 10px 14px 40px; }
+  main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  h1 { font-size: 17px; margin: 4px 0 2px; color: var(--accent); }
+  h2 { font-size: 13px; margin: 16px 0 6px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); }
+  p.hint { color: var(--dim); margin: 2px 0 8px; }
+  button, select, input[type=number] { background: #2c3039; color: var(--text); border: 1px solid #4a4f5c; border-radius: 4px; padding: 4px 8px; font: inherit; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: #4a3720; border-color: var(--accent); }
+  input[type=number] { width: 62px; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+  .file { display: inline-block; }
+  .file input { display: none; }
+  #sheetWrap { max-height: 420px; overflow: auto; border: 1px solid var(--line); background: #0c0d10; margin-top: 6px; }
+  #sheetCv { display: block; image-rendering: pixelated; cursor: crosshair; }
+  .part { border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin: 8px 0; }
+  .part.active { border-color: var(--accent); }
+  .part header { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .part header .sw { width: 16px; height: 16px; border: 1px solid #fff5; border-radius: 3px; }
+  .part header small { font-weight: 400; color: var(--dim); }
+  .vars { display: flex; gap: 4px; flex-wrap: wrap; margin: 6px 0; min-height: 34px; }
+  .vars canvas { width: 32px; height: 32px; image-rendering: pixelated; border: 1px solid #555; cursor: pointer; }
+  .vars canvas:hover { border-color: #e55; }
+  .vars .none { color: var(--dim); align-self: center; }
+  .slider { display: grid; grid-template-columns: 84px 1fr 40px; gap: 6px; align-items: center; margin: 2px 0; }
+  .slider input { width: 100%; }
+  .slider output { text-align: right; color: var(--dim); }
+  .toolbar { display: flex; gap: 12px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
+  #viewWrap { flex: 1; overflow: auto; padding: 12px; }
+  #view { image-rendering: pixelated; display: block; }
+  #status { color: var(--dim); }
+  .drop { outline: 3px dashed var(--accent); outline-offset: -6px; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Wall Builder</h1>
+  <p class="hint">Dungeons of Drakmeir · tall-face walls (64px squares)</p>
+
+  <h2>1 · Textures</h2>
+  <p class="hint">Load a picture (or drop it on the page), click a tile, then add it to a part. A part with several tiles mixes them.</p>
+  <div class="row">
+    <label class="file"><button type="button" onclick="this.nextElementSibling.click()">Load picture…</button><input type="file" id="fileIn" accept="image/*" multiple></label>
+    <select id="sheetSel"></select>
+  </div>
+  <div class="row">Tile size <input type="number" id="tileSize" value="64" min="4" max="512"> px
+    &nbsp;View <select id="sheetZoom"><option value="fit">fit</option><option value="1">100%</option><option value="2">200%</option></select></div>
+  <div id="sheetWrap"><canvas id="sheetCv" width="400" height="60"></canvas></div>
+  <div class="row">Picked: <span id="selInfo">none</span></div>
+  <div class="row" id="addRow">Add to:</div>
+
+  <h2>2 · Parts</h2>
+  <div id="parts"></div>
+
+  <h2>3 · Sizes</h2>
+  <p class="hint">Pixels inside a 64px wall square. The face gets what's left.</p>
+  <div id="sizes"></div>
+
+  <h2>4 · Save</h2>
+  <div class="row"><button class="primary" id="saveSheet">Save wall sheet (81 pieces)</button></div>
+  <p class="hint">For the game: put it in art/sprites/walls/&lt;style&gt;.png (or send it to Claude).</p>
+  <div class="row"><button id="saveLevel">Save level picture</button>
+    <label class="file"><button type="button" onclick="this.nextElementSibling.click()">Cut a painted level…</button><input type="file" id="paintedIn" accept="image/png"></label></div>
+  <p class="hint">Touch the level up in your paint program (same size, walls where they are), then "Cut a painted level" makes the wall sheet from it. The floor comes out see-through.</p>
+  <div class="row"><button id="saveSetup">Save setup…</button>
+    <label class="file"><button type="button" onclick="this.nextElementSibling.click()">Load setup…</button><input type="file" id="setupIn" accept=".json,application/json"></label>
+    <button id="resetAll">Start over</button></div>
+</aside>
+
+<main>
+  <div class="toolbar">
+    <label>Zoom <select id="zoom"><option>1</option><option selected>2</option><option>3</option><option value="0.5">½</option></select></label>
+    <label><input type="checkbox" id="showGrid"> map grid</label>
+    <label><input type="checkbox" id="showExit" checked> exit mark</label>
+    <label><input type="checkbox" id="flatOnly"> flat colours</label>
+    <span id="status"></span>
+  </div>
+  <div id="viewWrap"><canvas id="view"></canvas></div>
+</main>
+
+<script>
+'use strict';
+// ---- the layout (same as tools/wall_template.py) ----
+const P = 64;
+const LEVEL = [
+  '################',
+  '################',
+  '###......#######',
+  '#....##..#.....#',
+  '#.####.#.#.##..#',
+  '#.#..#.#.#.##..#',
+  '#.####.......#.#',
+  '#......#.#.#...#',
+  '###.#####..#.###',
+  '#.......#.#..#.#',
+  '#.##..#..#...#.#',
+  '#.##.###..####.#',
+  '#....#X....###.#',
+  '################',
+];
+const W = LEVEL[0].length, H = LEVEL.length, WP = W * P, HP = H * P;
+const TOPS = ['..', '.o', 'o.', 'oo', '.W', 'oW', 'W.', 'Wo', 'WW'];
+const BOTTOMS = ['..', '.W', '.w', 'W.', 'w.', 'WW', 'Ww', 'wW', 'ww'];
+const rock = (x, y) => x < 0 || y < 0 || x >= W || y >= H || LEVEL[y][x] === '#';
+
+const PARTS = [
+  { id: 'face', name: 'Face', note: 'the wall seen from the front', flat: '#3c3a3c' },
+  { id: 'ledge', name: 'Ledge', note: 'the cap above the face', flat: '#4a5a80' },
+  { id: 'rim', name: 'Rim', note: 'border along every edge (turned on the sides)', flat: '#323c52' },
+  { id: 'top', name: 'Top', note: 'the wall seen from above', flat: '#161a22' },
+  { id: 'floor', name: 'Floor', note: 'preview only: never saved in the sheet', flat: '#70787c' },
+];
+const CODE = { floor: 0, top: 1, rim: 2, ledge: 3, face: 4 };
+const BY_CODE = ['floor', 'top', 'rim', 'ledge', 'face'];
+
+// ---- state (kept in this browser between visits) ----
+const defaults = () => ({
+  sizes: { edge: 4, rim: 12, ledge: 10 },
+  parts: Object.fromEntries(PARTS.map((p) => [p.id, { tiles: [], flat: p.flat, bright: 100, contrast: 100, tint: '#ffffff', tintAmt: 0, offX: 0, offY: 0 }])),
+});
+let S = load() ?? defaults();
+const sheets = []; // { name, img }
+let pick = null;   // { sheet, col, row }
+let activePart = 'face';
+
+function load() {
+  try { const s = JSON.parse(localStorage.getItem('drakmeir-wall-builder')); return s?.parts ? fixUp(s) : null; } catch { return null; }
+}
+function fixUp(s) { const d = defaults(); s.sizes = { ...d.sizes, ...s.sizes }; for (const p of PARTS) s.parts[p.id] = { ...d.parts[p.id], ...s.parts[p.id] }; return s; }
+let saveTimer = 0;
+function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem('drakmeir-wall-builder', JSON.stringify(S)); } catch { status('Setup too big to keep in the browser: use Save setup.'); } }, 300); }
+const $ = (id) => document.getElementById(id);
+const status = (t) => { $('status').textContent = t; };
+
+// ---- which part each pixel of the level is, and where in its texture (u along, v across) ----
+let partMap, uMap, vMap;
+function partUV(x, y, px, py) {
+  const { edge: EDGE, rim: RIM, ledge: LEDGE } = S.sizes;
+  const X = x * P + px, Y = y * P + py;
+  if (!rock(x, y)) return [0, X, Y];
+  const n = !rock(x, y - 1), s = !rock(x, y + 1), w = !rock(x - 1, y), e = !rock(x + 1, y);
+  const dxw = px, dxe = P - 1 - px, dyn = py, dys = P - 1 - py;
+  if ((n && dyn < EDGE) || (s && dys < EDGE) || (w && dxw < EDGE) || (e && dxe < EDGE)) return [0, X, Y];
+  if (s) {
+    if (py >= RIM + LEDGE) return [4, X, py - RIM - LEDGE];
+    if (py >= RIM) return [3, X, py - RIM];
+    return [2, X, py];
+  }
+  let best = null;
+  for (const [on, d, u] of [[n, dyn, X], [w, dxw, Y], [e, dxe, Y]]) if (on && d < EDGE + RIM && (!best || d - EDGE < best[0])) best = [d - EDGE, u];
+  if (best) return [2, best[1], best[0]];
+  for (const [fx, fy, ax, ay] of [[-1, -1, dxw, dyn], [1, -1, dxe, dyn], [-1, 1, dxw, dys], [1, 1, dxe, dys]]) {
+    if (!rock(x + fx, y + fy) && ax < EDGE + RIM && ay < EDGE + RIM) {
+      if (ax < EDGE && ay < EDGE) return [0, X, Y];
+      return ay >= ax ? [2, X, ay - EDGE] : [2, Y, ax - EDGE];
+    }
+  }
+  return [1, X, Y];
+}
+function buildMap() {
+  partMap = new Uint8Array(WP * HP); uMap = new Int32Array(WP * HP); vMap = new Int32Array(WP * HP);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (let py = 0; py < P; py++) for (let px = 0; px < P; px++) {
+    const i = (y * P + py) * WP + x * P + px; const r = partUV(x, y, px, py);
+    partMap[i] = r[0]; uMap[i] = r[1]; vMap[i] = r[2];
+  }
+}
+
+// ---- textures: each tile kept as a 64x64 PNG data URL; adjusted copies made for drawing ----
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const tileCache = new Map(); // dataURL -> ImageData (unadjusted)
+function tileData(url) {
+  return tileCache.get(url) ?? null;
+}
+function loadTileURL(url) {
+  return new Promise((res) => {
+    if (tileCache.has(url)) return res();
+    const img = new Image();
+    img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = P; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0, P, P); tileCache.set(url, g.getImageData(0, 0, P, P)); res(); };
+    img.onerror = res; img.src = url;
+  });
+}
+function adjusted(partId) {
+  const p = S.parts[partId];
+  const [tr, tg, tb] = hex(p.tint); const t = p.tintAmt / 100, b = p.bright / 100, k = p.contrast / 100;
+  const f = (c, tc) => { let v = ((c - 128) * k + 128) * b; v = v * (1 - t) + (v * tc / 255) * t; return v < 0 ? 0 : v > 255 ? 255 : v; };
+  return p.tiles.map(tileData).filter(Boolean).map((src) => {
+    const d = new Uint8ClampedArray(src.data.length);
+    for (let i = 0; i < d.length; i += 4) { d[i] = f(src.data[i], tr); d[i + 1] = f(src.data[i + 1], tg); d[i + 2] = f(src.data[i + 2], tb); d[i + 3] = 255; }
+    return d;
+  });
+}
+const hash = (a, b, c) => { let h = (a * 374761393 + b * 668265263 + c * 2246822519) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return (h ^ (h >>> 16)) >>> 0; };
+
+// ---- drawing the level ----
+const levelCv = document.createElement('canvas'); levelCv.width = WP; levelCv.height = HP;
+function renderLevel() {
+  const g = levelCv.getContext('2d');
+  const out = g.createImageData(WP, HP); const o = out.data;
+  const flat = $('flatOnly').checked;
+  const tex = BY_CODE.map((id) => (flat ? [] : adjusted(id)));
+  const flats = BY_CODE.map((id) => hex(S.parts[id].flat));
+  const offs = BY_CODE.map((id) => [S.parts[id].offX, S.parts[id].offY]);
+  for (let i = 0, n = WP * HP; i < n; i++) {
+    const c = partMap[i]; const t = tex[c]; const j = i * 4;
+    if (!t.length) { const f = flats[c]; o[j] = f[0]; o[j + 1] = f[1]; o[j + 2] = f[2]; o[j + 3] = 255; continue; }
+    const X = i % WP, Y = (i / WP) | 0;
+    const d = t.length === 1 ? t[0] : t[hash(Math.floor(X / P), Math.floor(Y / P), c) % t.length];
+    const u = ((uMap[i] + offs[c][0]) % P + P) % P, v = ((vMap[i] + offs[c][1]) % P + P) % P;
+    const s = (v * P + u) * 4; o[j] = d[s]; o[j + 1] = d[s + 1]; o[j + 2] = d[s + 2]; o[j + 3] = 255;
+  }
+  g.putImageData(out, 0, 0);
+  if ($('showExit').checked) {
+    g.fillStyle = '#fff';
+    LEVEL.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === 'X') g.fillRect(x * P + 12, y * P + 12, P - 24, P - 24); }));
+  }
+  drawView();
+}
+function drawView() {
+  const z = parseFloat($('zoom').value); const v = $('view');
+  v.width = WP * z; v.height = HP * z;
+  const g = v.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.drawImage(levelCv, 0, 0, v.width, v.height);
+  if ($('showGrid').checked) {
+    g.strokeStyle = 'rgba(180,60,255,.7)'; g.lineWidth = 1; g.beginPath();
+    for (let x = 0; x <= W; x++) { g.moveTo(x * P * z + .5, 0); g.lineTo(x * P * z + .5, v.height); }
+    for (let y = 0; y <= H; y++) { g.moveTo(0, y * P * z + .5); g.lineTo(v.width, y * P * z + .5); }
+    g.stroke();
+  }
+}
+let renderQueued = false;
+function rerender() { if (renderQueued) return; renderQueued = true; requestAnimationFrame(() => { renderQueued = false; renderLevel(); }); persist(); }
+
+// ---- cutting: the level picture -> the 9 x 9 pieces sheet ----
+function cutSheet(srcData) {
+  const found = new Map();
+  for (let j = 0; j < H - 1; j++) for (let i = 0; i < W - 1; i++) {
+    const t = [0, 1].map((k) => (rock(i + k, j) ? 'W' : '.')).join('');
+    const b = [0, 1].map((k) => (rock(i + k, j + 1) ? (rock(i + k, j + 2) ? 'W' : 'w') : '.')).join('');
+    if (!found.has(t + '|' + b)) found.set(t + '|' + b, [i, j]);
+  }
+  const sheet = document.createElement('canvas'); sheet.width = TOPS.length * P; sheet.height = BOTTOMS.length * P;
+  const g = sheet.getContext('2d'); const out = g.createImageData(sheet.width, sheet.height);
+  BOTTOMS.forEach((b, r) => TOPS.forEach((t, c) => {
+    const at = found.get(t.replace(/o/g, '.') + '|' + b);
+    if (!at) throw new Error(`the level has no piece ${t}/${b}`);
+    for (let qy = 0; qy < P; qy++) for (let qx = 0; qx < P; qx++) {
+      const X = at[0] * P + P / 2 + qx, Y = at[1] * P + P / 2 + qy, i = Y * WP + X;
+      if (partMap[i] === 0) continue;
+      const s = i * 4, d = ((r * P + qy) * sheet.width + c * P + qx) * 4;
+      out.data[d] = srcData[s]; out.data[d + 1] = srcData[s + 1]; out.data[d + 2] = srcData[s + 2]; out.data[d + 3] = srcData[s + 3];
+    }
+  }));
+  g.putImageData(out, 0, 0);
+  return sheet;
+}
+function download(canvas, name) {
+  canvas.toBlob((blob) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }, 'image/png');
+}
+
+// ---- texture pictures and picking tiles ----
+function addSheet(file) {
+  const img = new Image();
+  img.onload = () => { sheets.push({ name: file.name, img }); refreshSheets(sheets.length - 1); status(`Loaded ${file.name} (${img.width} × ${img.height})`); };
+  img.src = URL.createObjectURL(file);
+}
+function refreshSheets(sel) {
+  $('sheetSel').replaceChildren(...sheets.map((s, i) => new Option(s.name, i)));
+  if (sel != null) $('sheetSel').value = sel;
+  drawSheet();
+}
+function sheetScale(img) {
+  const z = $('sheetZoom').value;
+  return z === 'fit' ? Math.min(4, ($('sheetWrap').clientWidth - 2) / img.width) : parseFloat(z);
+}
+function drawSheet() {
+  const cv = $('sheetCv'); const sh = sheets[$('sheetSel').value];
+  if (!sh) { cv.width = 400; cv.height = 60; const g = cv.getContext('2d'); g.fillStyle = '#8b8a86'; g.font = '13px system-ui'; g.fillText('No picture loaded yet.', 12, 34); return; }
+  const T = +$('tileSize').value || P; const s = sheetScale(sh.img);
+  cv.width = Math.round(sh.img.width * s); cv.height = Math.round(sh.img.height * s);
+  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(sh.img, 0, 0, cv.width, cv.height);
+  g.strokeStyle = 'rgba(255,255,255,.18)'; g.beginPath();
+  for (let x = 0; x <= sh.img.width; x += T) { g.moveTo(x * s + .5, 0); g.lineTo(x * s + .5, cv.height); }
+  for (let y = 0; y <= sh.img.height; y += T) { g.moveTo(0, y * s + .5); g.lineTo(cv.width, y * s + .5); }
+  g.stroke();
+  if (pick && pick.sheet === sh) { g.strokeStyle = '#ffb347'; g.lineWidth = 2; g.strokeRect(pick.col * T * s + 1, pick.row * T * s + 1, T * s - 2, T * s - 2); g.lineWidth = 1; }
+}
+function pickedTileURL() {
+  if (!pick) return null;
+  const T = +$('tileSize').value || P;
+  const c = document.createElement('canvas'); c.width = c.height = P; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.drawImage(pick.sheet.img, pick.col * T, pick.row * T, T, T, 0, 0, P, P);
+  return c.toDataURL('image/png');
+}
+async function addPickTo(partId) {
+  const url = pickedTileURL(); if (!url) { status('Click a tile on the picture first.'); return; }
+  await loadTileURL(url); S.parts[partId].tiles.push(url); activePart = partId; buildParts(); rerender();
+}
+
+// ---- the parts panel ----
+const SLIDERS = [['bright', 'Brightness', 0, 200, '%'], ['contrast', 'Contrast', 0, 200, '%'], ['tintAmt', 'Tint', 0, 100, '%'], ['offX', 'Shift across', 0, 63, ''], ['offY', 'Shift down', 0, 63, '']];
+function buildParts() {
+  $('parts').replaceChildren(...PARTS.map((def) => {
+    const p = S.parts[def.id]; const box = document.createElement('div');
+    box.className = 'part' + (def.id === activePart ? ' active' : '');
+    box.addEventListener('pointerdown', () => { if (activePart !== def.id) { activePart = def.id; document.querySelectorAll('.part').forEach((b) => b.classList.toggle('active', b === box)); } });
+    const head = document.createElement('header');
+    head.innerHTML = `<span class="sw" style="background:${p.flat}"></span>${def.name} <small>${def.note}</small>`;
+    const vars = document.createElement('div'); vars.className = 'vars';
+    if (!p.tiles.length) vars.innerHTML = '<span class="none">No tiles: drawn in its flat colour.</span>';
+    p.tiles.forEach((url, i) => {
+      const c = document.createElement('canvas'); c.width = c.height = P; c.title = 'Click to remove';
+      const d = tileData(url); if (d) c.getContext('2d').putImageData(d, 0, 0);
+      c.onclick = () => { p.tiles.splice(i, 1); buildParts(); rerender(); };
+      vars.append(c);
+    });
+    const tools = document.createElement('div'); tools.className = 'row';
+    const flat = document.createElement('input'); flat.type = 'color'; flat.value = p.flat; flat.title = 'Flat colour (used with no tiles)';
+    flat.oninput = () => { p.flat = flat.value; head.querySelector('.sw').style.background = flat.value; rerender(); };
+    const tint = document.createElement('input'); tint.type = 'color'; tint.value = p.tint; tint.title = 'Tint colour';
+    tint.oninput = () => { p.tint = tint.value; rerender(); };
+    const reset = document.createElement('button'); reset.textContent = 'Reset sliders';
+    reset.onclick = () => { Object.assign(p, { bright: 100, contrast: 100, tintAmt: 0, offX: 0, offY: 0 }); buildParts(); rerender(); };
+    tools.append('Flat', flat, 'Tint', tint, reset);
+    const sliders = SLIDERS.map(([key, label, min, max, unit]) => {
+      const row = document.createElement('div'); row.className = 'slider';
+      const inp = document.createElement('input'); inp.type = 'range'; inp.min = min; inp.max = max; inp.value = p[key];
+      const out = document.createElement('output'); out.textContent = p[key] + unit;
+      inp.oninput = () => { p[key] = +inp.value; out.textContent = inp.value + unit; rerender(); };
+      row.append(label, inp, out); return row;
+    });
+    box.append(head, vars, tools, ...sliders);
+    return box;
+  }));
+}
+function buildSizes() {
+  const rows = [['edge', 'Floor edge', 0, 12], ['rim', 'Rim', 2, 24], ['ledge', 'Ledge', 0, 24]].map(([key, label, min, max]) => {
+    const row = document.createElement('div'); row.className = 'slider';
+    const inp = document.createElement('input'); inp.type = 'range'; inp.min = min; inp.max = max; inp.value = S.sizes[key];
+    const out = document.createElement('output'); out.textContent = S.sizes[key];
+    inp.oninput = () => { S.sizes[key] = +inp.value; out.textContent = inp.value; faceOut.textContent = faceSize(); buildMap(); rerender(); };
+    row.append(label, inp, out); return row;
+  });
+  const faceRow = document.createElement('div'); faceRow.className = 'slider';
+  const faceOut = document.createElement('output'); faceOut.textContent = faceSize();
+  faceRow.append('Face', document.createElement('span'), faceOut);
+  $('sizes').replaceChildren(...rows, faceRow);
+}
+const faceSize = () => P - S.sizes.edge - S.sizes.rim - S.sizes.ledge;
+
+// ---- wiring ----
+$('addRow').append(...PARTS.map((def) => { const b = document.createElement('button'); b.textContent = def.name; b.onclick = () => addPickTo(def.id); return b; }));
+$('fileIn').onchange = (e) => { [...e.target.files].forEach(addSheet); e.target.value = ''; };
+$('sheetSel').onchange = () => drawSheet();
+$('tileSize').oninput = () => { pick = null; $('selInfo').textContent = 'none'; drawSheet(); };
+$('sheetZoom').onchange = drawSheet;
+$('sheetCv').onclick = (e) => {
+  const sh = sheets[$('sheetSel').value]; if (!sh) return;
+  const T = +$('tileSize').value || P; const s = sheetScale(sh.img); const r = e.target.getBoundingClientRect();
+  const col = Math.floor((e.clientX - r.left) / s / T), row = Math.floor((e.clientY - r.top) / s / T);
+  if (col < 0 || row < 0 || (col + 1) * T > sh.img.width || (row + 1) * T > sh.img.height) return;
+  pick = { sheet: sh, col, row }; $('selInfo').textContent = `${sh.name}: column ${col + 1}, row ${row + 1}`; drawSheet();
+};
+$('sheetCv').ondblclick = () => addPickTo(activePart);
+for (const id of ['zoom', 'showGrid']) $(id).onchange = drawView;
+for (const id of ['showExit', 'flatOnly']) $(id).onchange = renderLevel;
+$('saveLevel').onclick = () => download(levelCv, 'wall-level.png');
+$('saveSheet').onclick = () => {
+  const g = levelCv.getContext('2d');
+  // the exit mark is drawn on the floor, which the cut leaves out
+  download(cutSheet(g.getImageData(0, 0, WP, HP).data), 'walls.png'); status('Saved the wall sheet (9 × 9 pieces, 576 × 576).');
+};
+$('paintedIn').onchange = (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    if (img.width !== WP || img.height !== HP) { status(`That picture is ${img.width} × ${img.height}; it must be ${WP} × ${HP} like the level.`); return; }
+    const c = document.createElement('canvas'); c.width = WP; c.height = HP; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    download(cutSheet(g.getImageData(0, 0, WP, HP).data), f.name.replace(/\.png$/i, '') + '-sheet.png'); status(`Cut ${f.name} into a wall sheet.`);
+  };
+  img.src = URL.createObjectURL(f);
+};
+$('saveSetup').onclick = () => {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' }));
+  a.download = 'wall-setup.json'; a.click();
+};
+$('setupIn').onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { S = fixUp(JSON.parse(await f.text())); await start(); status(`Loaded ${f.name}`); } catch { status('That file is not a wall setup.'); }
+};
+$('resetAll').onclick = async () => { if (confirm('Clear all parts and sizes?')) { S = defaults(); await start(); } };
+document.addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('drop'); });
+document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('drop'); });
+document.addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('drop'); [...e.dataTransfer.files].filter((f) => f.type.startsWith('image/')).forEach(addSheet); });
+window.addEventListener('resize', drawSheet);
+
+async function start() {
+  await Promise.all(PARTS.flatMap((p) => S.parts[p.id].tiles.map(loadTileURL)));
+  buildSizes(); buildParts(); buildMap(); refreshSheets(); renderLevel(); persist();
+}
+start();
+</script>
+</body>
+</html>
