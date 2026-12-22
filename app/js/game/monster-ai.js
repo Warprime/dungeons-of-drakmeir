@@ -5,18 +5,18 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.19.84';
-import { findPath } from './pathing.js?v=0.19.84';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.84';
-import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.19.84';
-import { hypot } from '../core/exact-math.js?v=0.19.84';
-import { trapAt } from './traps.js?v=0.19.84';
-import { isUndead } from './undead-profile.js?v=0.19.84';
-import { leaveTrail } from './poison.js?v=0.19.84';
-import { feed, findFood } from './hunting.js?v=0.19.84';
-import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.19.84';
-import { breathTurn } from './breath.js?v=0.19.84';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.84';
+import { key, DIRS_8, getCell } from './grid.js?v=0.19.85';
+import { findPath } from './pathing.js?v=0.19.85';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.85';
+import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.19.85';
+import { hypot } from '../core/exact-math.js?v=0.19.85';
+import { trapAt } from './traps.js?v=0.19.85';
+import { isUndead } from './undead-profile.js?v=0.19.85';
+import { leaveTrail } from './poison.js?v=0.19.85';
+import { feed, findFood } from './hunting.js?v=0.19.85';
+import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.19.85';
+import { breathTurn } from './breath.js?v=0.19.85';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.85';
 
 const isPassable = canEnter;
 
@@ -316,11 +316,17 @@ function engage(state, m, def, vision, rng, target, playerDist, sees, events) {
   // Teleport away when you close in (the Fell Wizard: monster-casting.js chooseBlink).
   const blink = chooseBlink(state, m, def, playerDist, rng);
   if (blink) { events.push({ ...blink, monster: m }); return events; }
+  // A big spell around itself (the Banshee's Wail): it can come up close too, so it's chosen before biting.
+  const selfCast = def.caster?.big?.centre === 'self';
+  if (selfCast) {
+    const cast = chooseCast(state, m, def, vision, playerDist, () => false);
+    if (cast) { events.push({ ...cast, monster: m }); return events; }
+  }
   if (playerDist === 1) { if (!m.noBite) events.push({ type: 'attack', monster: m }); return events; } // groggy: no bite this turn
   // Spears (monsters.json reach 2): it strikes from two squares away, in a straight line over an open, empty square.
   if (def.reach >= 2 && playerDist === 2 && reachesYou(state, m)) { if (!m.noBite) events.push({ type: 'attack', monster: m }); return events; }
   // Spellcasters and Necromancers (promotion traits): bolts, big spells, raising the dead.
-  const cast = chooseCast(state, m, def, vision, playerDist, () => stepAwayFrom(state, m, player.x, player.y));
+  const cast = selfCast ? null : chooseCast(state, m, def, vision, playerDist, () => stepAwayFrom(state, m, player.x, player.y));
   if (cast) { if (cast.type !== 'moved') events.push({ ...cast, monster: m }); return events; }
   // Trappers (the Kobold Trapper): while it has traps left to set it hangs back, def.trapper.keepAway
   // squares off, so you follow it over the traps it sets (the trapper block in monsterTurn). Standing on
@@ -363,7 +369,7 @@ export function runMonsterTurn(state, m, vision, def, rng) {
   const before = [m.x, m.y];
   const events = monsterTurn(state, m, vision, def, rng);
   if (def.frenzy && !m.frenzied && m.hp > 0 && m.hp <= m.maxHp * def.frenzy.below) { m.frenzied = true; events.push({ type: 'frenzy', monster: m }); }
-  if ((def.swift || m.frenzied) && m.hp > 0 && m.aware && m.lastKnown && !m.legsResting && !(m.held > 0) && !m.broken
+  if ((def.swift || m.frenzied) && m.hp > 0 && m.aware && m.lastKnown && !m.legsResting && !(m.held > 0) && !m.broken && !m.fleeing && !(m.lurk > 0)
     && (m.x !== before[0] || m.y !== before[1]) && !events.some((e) => e.type !== 'notice')
     && distanceTo(m, state.player.x, state.player.y) > 1) stepToward(state, m, ...m.lastKnown);
   return events;
@@ -396,6 +402,40 @@ function startGroggy(m, def) {
   m.groggy = { stage: 0, left: first.turns, tick: 0, mark: first.mark };
 }
 
+// Hit and run (monsters.json hitAndRun: the Bone Weaver, Eric 2026-12-22): it waits unseen on the
+// ceiling (visibleBrightness above any light: hidden unless surfaced) and drops on you; its strike
+// from hiding is an ambush (monster-turns.js). Each time it loses another 'every' share of its health
+// it runs (shown for runTurns turns, never fighting unless cornered), climbs out of sight, and waits
+// lurkTurns turns, or until you come within ambushRadius, before it hunts you again. It never heals.
+// Returns true when that took its turn.
+function hitAndRun(state, m, def) {
+  const h = def.hitAndRun;
+  const step = Math.max(1, Math.round(m.maxHp * h.every));
+  m.runAt ??= m.maxHp - step;
+  if (m.hp > 0 && m.hp <= m.runAt) {
+    while (m.runAt >= m.hp) m.runAt -= step;
+    m.fleeing = true;
+    m.surfaced = h.runTurns;
+  }
+  const { player } = state;
+  // Its silk runs all over its lair: while you're in there it always knows where you are.
+  if (m.boss && state.lairAnnounced && state.lair && player.x >= state.lair.x0 && player.x <= state.lair.x1 && player.y >= state.lair.y0 && player.y <= state.lair.y1) {
+    m.aware = true;
+    m.lastKnown = [player.x, player.y];
+  }
+  if (m.fleeing) {
+    if (m.surfaced > 0) return stepAwayFrom(state, m, player.x, player.y); // cornered: it fights
+    m.fleeing = false;
+    m.lurk = h.lurkTurns;
+  }
+  if (m.lurk > 0) {
+    m.lurk -= 1;
+    if (distanceTo(m, player.x, player.y) > h.ambushRadius) return true;
+    m.lurk = 0;
+  }
+  return false;
+}
+
 function monsterTurn(state, m, vision, def, rng) {
   const events = [];
   tickCasting(m);
@@ -418,6 +458,8 @@ function monsterTurn(state, m, vision, def, rng) {
   }
   // Breath (the Draken Warlord): a turn drawing breath, then out it comes (breath.js).
   if (breathTurn(state, m, def, vision, events)) return events;
+  // Hit and run (the Bone Weaver): running away, or lying in wait up on the ceiling.
+  if (def.hitAndRun && hitAndRun(state, m, def)) return events;
   const { player } = state;
   const dist = distanceTo(m, player.x, player.y);
   const ranges = state.rules.factions.ranges;
@@ -425,7 +467,8 @@ function monsterTurn(state, m, vision, def, rng) {
   // Mimic: an item on the floor until you (or something it ambushes) are next to it.
   if (m.disguised) {
     const prey = dist === 1 && stanceToward(state, m, PLAYER) === 'ambush' ? PLAYER
-      : state.monsters.find((o) => o !== m && o.hp > 0 && distanceTo(m, o.x, o.y) === 1 && stanceToward(state, m, o) === 'ambush');
+      : state.monsters.find((o) => o !== m && o.hp > 0 && distanceTo(m, o.x, o.y) === 1 && stanceToward(state, m, o) === 'ambush')
+      ?? (m.hp < m.maxHp && m.disguisedAs === 'statue' ? PLAYER : null); // a statue that's been hurt (an arrow) gives up the pretence
     if (prey) {
       m.disguised = false;
       events.push({ type: 'reveal', monster: m });

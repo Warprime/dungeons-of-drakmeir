@@ -6,14 +6,14 @@
 // ability, at a share of its damage (stats.offHandStrike); from rank 2 as a second attack you aim
 // yourself (game.js). Every swing is a noise (weapons.json attackNoise).
 
-import { getCell, key } from './grid.js?v=0.19.84';
-import { rollDamage, applyArmor, throughIncorporeal } from './combat.js?v=0.19.84';
-import { canEnter } from './movement.js?v=0.19.84';
-import { monsterAt, distanceTo, nearestTile, sizeOf } from './creatures.js?v=0.19.84';
-import { sneakDamage, sneakHand } from './stealth.js?v=0.19.84';
-import { breakLoot } from './camp-loot.js?v=0.19.84';
-import { alert } from './traps.js?v=0.19.84';
-import { isUndead } from './undead-profile.js?v=0.19.84';
+import { getCell, key } from './grid.js?v=0.19.85';
+import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow } from './combat.js?v=0.19.85';
+import { canEnter } from './movement.js?v=0.19.85';
+import { monsterAt, distanceTo, nearestTile, sizeOf } from './creatures.js?v=0.19.85';
+import { sneakDamage, sneakHand } from './stealth.js?v=0.19.85';
+import { breakLoot } from './camp-loot.js?v=0.19.85';
+import { alert } from './traps.js?v=0.19.85';
+import { isUndead } from './undead-profile.js?v=0.19.85';
 
 const sign = (n) => Math.sign(n);
 
@@ -103,7 +103,7 @@ function hitMonster(ctx, monster, raw, { primary, dx, dy, hand = 'main', share =
   if (bonus) amount *= bonus;
 
   const weapon = hand === 'off' ? state.player.equip.leftHand : state.player.equip.rightHand;
-  let dealt = throughIncorporeal(def, applyArmor(amount, def.armor, data.config.combat, ctx.rng), (weapon?.upgrade ?? 0) > 0); // a Ghost: half from ordinary weapons
+  let dealt = weakenedBlow(state.player, throughIncorporeal(def, applyArmor(amount, def.armor, data.config.combat, ctx.rng), (weapon?.upgrade ?? 0) > 0)); // a Ghost: half from ordinary weapons; Weakened: half again
   monster.struck = true; // only the first hit can be a sneak hit
   let outcome = null;
   if (primary && traits.has('knockback')) {

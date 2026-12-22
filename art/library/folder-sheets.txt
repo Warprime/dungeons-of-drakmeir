@@ -112,6 +112,7 @@ monsters/monstercamp_draken
 monsters/monstercamp_goatmen
 monsters/monstercamp_goblin
 monsters/monstercamp_hivelings
+monsters/monstercamp_kobold
 monsters/monstercamp_lizardmen
 monsters/monstercamp_ratlings
 monsters/monstercamp_wolfkin
@@ -137,6 +138,9 @@ monsters/small_monsters_0
 monsters/small_monsters_02
 monsters/spider_boss
 monsters/spiders_01
+monsters/tomb_robber_boss_01
+monsters/tomb_robber_boss_02
+monsters/tomb_robbers_01
 monsters/undead_01
 monsters/undead_02
 monsters/undead_03
@@ -144,8 +148,15 @@ monsters/undead_boss_01
 monsters/undead_boss_02
 monsters/undead_boss_03
 monsters/undead_boss_04
+monsters/undead_boss_05
+monsters/undead_boss_06
+monsters/undead_boss_07
+monsters/undead_boss_08
+monsters/undead_champions
 monsters/undead_necromancer_01
 monsters/undead_races
+monsters/undead_specials
+monsters/undead_uniques
 monsters/wasps_01
 monsters/wolfkin_01
 monsters/wolfkin_02

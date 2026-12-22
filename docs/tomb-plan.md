@@ -21,9 +21,28 @@ The fourth dungeon: the tombs and catacombs under Drakmeir (docs/world.md). Join
 - **Bosses:** Eric likes the Ghoul King, Banshee, Crypt Lord and Lich (he is redoing the boss art);
   a Vampire boss doesn't fit a tomb (they prefer nicer rooms): the Vampire Lord waits for a later
   dungeon. Boss_04 sheet: dungeon rares, not bosses. undead_necromancer_01: art style doesn't fit.
-  Still to decide: which picture the Crypt Lord is, which ghoul the Ghoul King, the Banshee common or
-  rare, any non-undead (Gargoyle Guardian, Carrion Beetle Queen, Grave Worm, Tomb Robber Captain,
-  Sarcophagus Mimic). Until then the test dungeon uses the Goblin Necromancer and the Gloomcrawler.
+  2026-12-22: plus the Bone Weaver, Gargoyle Guardian and Plague Priest from his new sheets (the rest
+  of undead_boss_05-08 may go to other dungeons). "Get these working first and see where the gaps
+  are" before picking normal monsters from the leftovers. No boss Draining. All seven seal you in
+  (leash lockIn). The Tomb Robber (art coming) can join later.
+
+## Bosses (v0.19.85; Eric's picks and rules, numbers Claude's)
+
+Boss stats are the base below x1.8 health, x1.25 damage (the boss tier), plus floor depth.
+
+| Boss | Picture | Base HP / damage / armor | How it fights | Weight |
+|---|---|---|---|---|
+| Lich | undead_boss_06_b | 14 / 2-3 / 1 | keeps back; Grave Bolt every turn (2-3, through armor); Death Wave every 5 turns (3x3, 3-6, a turn's warning); raises a body every 3 turns; bone pit with bodies, 2-4 rise as you enter; a few skeletons | 4 |
+| Crypt Lord | undead_boss_08_c | 22 / 3-6 / 3 | heavy fighter; holds back while 3+ of his zombies and skeletons stand; statues stand in for the sarcophagi to come | 4 |
+| Ghoul King | undead_boss_03_c | 20 / 3-5 / 1 | leads 4-6 ghouls; heals 3 a turn for 2 turns by eating a body (the pit is full of them: burn them with the oil) | 4 |
+| Plague Priest | undead_boss_08_d | 18 / 2-4 / 1 | keeps back; Plague Bolt every turn (2-3, poisons); Plague Cloud every 5 turns (3x3, 3-5, poisons, leaves thin gas); 4-5 zombies, up to 2 Bloated | 4 |
+| Bone Weaver | undead_boss_08_a | 22 / 4-6 / 1 | (Eric) a fast ambusher, not a swarm: unseen on the ceiling, knows where you are in its lair; a strike from hiding does double; runs each time it loses a quarter of its health (3 turns), hides, waits 4 turns (or till you're within 2), ambushes again; never heals | 4 |
+| Gargoyle Guardian | undead_boss_05_d | 22 / 3-6 / 2 | (Eric) a statue among 6-7 gargoyle statues, in place of one picked at random; wakes when you step next to it, hit it, or Search sees through it; ordinary weapons do half (magic weapons and spells full) | 4 |
+| Banshee | undead_boss_01_b | 20 / 2-4 / 0 | a Ghost's rules (through walls, half from ordinary weapons, her touch ignores armor); Wail every 3 turns when you're within 3: a turn's warning (the ring shown on the floor), then 4-6 through armor to everything within 2 and you're Weakened (Eric) for 1-2 turns: your blows and shots do half | 2 (Eric: medium rare) |
+
+Fights (tools/boss_fights.mjs, typical hero, 20 seeds, win %, short/standard/long): Lich 95/85/90,
+Crypt Lord 75/75/80, Ghoul King 90/85/90, Plague Priest 90/90/100, Bone Weaver 80/95/70, Gargoyle
+Guardian 80/90/75, Banshee 95/90/100. The caves' bosses for comparison: 50-100.
 
 ## Monsters (v0.19.84; Eric's rules, numbers Claude's)
 

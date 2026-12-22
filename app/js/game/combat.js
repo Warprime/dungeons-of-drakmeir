@@ -13,6 +13,14 @@ export function throughIncorporeal(def, dealt, magic = false) {
   return Math.max(1, Math.floor(dealt * def.incorporeal.mundaneMult));
 }
 
+// Weakened (the Banshee's Wail, Eric 2026-12-22): while it lasts your blows and shots do part of their
+// damage (player.conditions.weakened: { turns, mult }; mult 0.5 is Claude's), at least 1.
+export function weakenedBlow(player, dealt) {
+  const w = player?.conditions?.weakened;
+  if (!w || dealt <= 0) return dealt;
+  return Math.max(1, Math.floor(dealt * w.mult));
+}
+
 export function rollDamage(rng, damageRange, upgrade = 0) {
   return rng.range(damageRange) + upgrade;
 }

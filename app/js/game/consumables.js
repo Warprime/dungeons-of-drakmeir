@@ -2,13 +2,13 @@
 // ctx: { state, data, catalog, text, log, refreshStats, applyElement, killMonster, damagePlayer,
 //        monsterDef, eqConfig }
 
-import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.84';
-import { trace } from './projectiles.js?v=0.19.84';
-import { monsterAt } from './creatures.js?v=0.19.84';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.84';
+import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.85';
+import { trace } from './projectiles.js?v=0.19.85';
+import { monsterAt } from './creatures.js?v=0.19.85';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.85';
 
-import { isUndead } from './undead-profile.js?v=0.19.84'; // healing hurts every undead, the risen too
-import { tickCorrodedPlayer } from './acid.js?v=0.19.84';
+import { isUndead } from './undead-profile.js?v=0.19.85'; // healing hurts every undead, the risen too
+import { tickCorrodedPlayer } from './acid.js?v=0.19.85';
 
 function takeFromPack(state, uid) {
   const item = state.player.pack.find((i) => i.uid === uid);
@@ -191,6 +191,7 @@ export function tickPlayerConditions(ctx) {
     log(text.log.glowFades);
   }
   if (c.poisonImmune && --c.poisonImmune.turns <= 0) { delete c.poisonImmune; log(text.log.antidoteOff); }
+  if (c.weakened && --c.weakened.turns <= 0) { delete c.weakened; log(text.log.weakenedOff); } // the Banshee's Wail
   if (c.poison) { // Venomous bites
     log(text.log.poisonHurts, { damage: c.poison.perTurn });
     ctx.damagePlayer(c.poison.perTurn, text.death.poison, 'poison');

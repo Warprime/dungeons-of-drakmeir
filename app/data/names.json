@@ -1002,6 +1002,13 @@
   "titles": {
     "_note": "Bosses get a title after their name: byMonster, else byFaction, else default ({monster} = the monster's name).",
     "byMonster": {
+      "lich": "the Lich",
+      "crypt-lord": "Crypt Lord",
+      "ghoul-king": "Ghoul King",
+      "plague-priest": "Plague Priest",
+      "banshee": "the Banshee",
+      "bone-weaver": "Bone Weaver",
+      "gargoyle-guardian": "Gargoyle Guardian",
       "troll": "Troll Chieftain",
       "ogre": "Ogre Tyrant",
       "rat-brute": "Rat Brute",

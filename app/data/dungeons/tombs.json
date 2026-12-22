@@ -30,17 +30,38 @@
     "mimic",
     "gloomcrawler"
   ],
-  "_bossPoolsNote": "Stand-ins until the tomb bosses (Lich, Crypt Lord, Ghoul King, Banshee: Eric 2026-12-21, art coming).",
+  "_bossPoolsNote": "Tomb bosses (Eric 2026-12-21/22): Lich, Crypt Lord, Ghoul King, Plague Priest, Bone Weaver, Gargoyle Guardian, and the Banshee (medium rare). Weights Claude's.",
   "bossPools": [
     {
       "bosses": [
         {
-          "id": "goblin-necromancer",
+          "id": "lich",
           "weight": 4
         },
         {
-          "id": "monstrous-gloomcrawler",
-          "weight": 1
+          "id": "crypt-lord",
+          "weight": 4
+        },
+        {
+          "id": "ghoul-king",
+          "weight": 4
+        },
+        {
+          "id": "plague-priest",
+          "weight": 4
+        },
+        {
+          "id": "bone-weaver",
+          "weight": 4
+        },
+        {
+          "id": "gargoyle-guardian",
+          "weight": 4
+        },
+        {
+          "id": "banshee",
+          "weight": 2,
+          "_note": "Eric: medium rare."
         }
       ]
     }

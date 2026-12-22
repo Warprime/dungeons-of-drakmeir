@@ -4620,6 +4620,70 @@
 "sheet": "monstercamp_hivelings",
 "group": ""
 },
+"monsters/monstercamp_kobold_a_1": {
+"sheet": "monstercamp_kobold",
+"group": ""
+},
+"monsters/monstercamp_kobold_a_2": {
+"sheet": "monstercamp_kobold",
+"group": ""
+},
+"monsters/monstercamp_kobold_a_3": {
+"sheet": "monstercamp_kobold",
+"group": ""
+},
+"monsters/monstercamp_kobold_a_4": {
+"sheet": "monstercamp_kobold",
+"group": ""
+},
+"monsters/monstercamp_kobold_b_1": {
+"sheet": "monstercamp_kobold",
+"group": ""
+},
+"monsters/monstercamp_kobold_b_2": {
+"sheet": "monstercamp_kobold",
+"group": ""
+},
+"monsters/monstercamp_kobold_b_3": {
+"sheet": "monstercamp_kobold",
+"group": ""
+},
+"monsters/monstercamp_kobold_b_4": {
+"sheet": "monstercamp_kobold",
+"group": ""
+},
+"monsters/monstercamp_kobold_c_1": {
+"sheet": "monstercamp_kobold",
+"group": ""
+},
+"monsters/monstercamp_kobold_c_2": {
+"sheet": "monstercamp_kobold",
+"group": ""
+},
+"monsters/monstercamp_kobold_c_3": {
+"sheet": "monstercamp_kobold",
+"group": ""
+},
+"monsters/monstercamp_kobold_c_4": {
+"sheet": "monstercamp_kobold",
+"group": ""
+},
+"monsters/monstercamp_kobold_d_1": {
+"sheet": "monstercamp_kobold",
+"group": ""
+},
+"monsters/monstercamp_kobold_d_2": {
+"sheet": "monstercamp_kobold",
+"group": ""
+},
+"monsters/monstercamp_kobold_d_3": {
+"sheet": "monstercamp_kobold",
+"group": ""
+},
+"monsters/monstercamp_kobold_d_4": {
+"sheet": "monstercamp_kobold",
+"group": ""
+},
 "monsters/monstercamp_lizardmen_a_1": {
 "sheet": "monstercamp_lizardmen",
 "group": ""
@@ -5168,6 +5232,102 @@
 "sheet": "spider_boss",
 "group": ""
 },
+"monsters/tomb_robber_boss_01_a": {
+"sheet": "tomb_robber_boss_01",
+"group": ""
+},
+"monsters/tomb_robber_boss_01_b": {
+"sheet": "tomb_robber_boss_01",
+"group": ""
+},
+"monsters/tomb_robber_boss_01_c": {
+"sheet": "tomb_robber_boss_01",
+"group": ""
+},
+"monsters/tomb_robber_boss_01_d": {
+"sheet": "tomb_robber_boss_01",
+"group": ""
+},
+"monsters/tomb_robber_boss_02_a": {
+"sheet": "tomb_robber_boss_02",
+"group": ""
+},
+"monsters/tomb_robber_boss_02_b": {
+"sheet": "tomb_robber_boss_02",
+"group": ""
+},
+"monsters/tomb_robber_boss_02_c": {
+"sheet": "tomb_robber_boss_02",
+"group": ""
+},
+"monsters/tomb_robber_boss_02_d": {
+"sheet": "tomb_robber_boss_02",
+"group": ""
+},
+"monsters/tomb_robbers_01_a_1": {
+"sheet": "tomb_robbers_01",
+"group": ""
+},
+"monsters/tomb_robbers_01_a_2": {
+"sheet": "tomb_robbers_01",
+"group": ""
+},
+"monsters/tomb_robbers_01_a_3": {
+"sheet": "tomb_robbers_01",
+"group": ""
+},
+"monsters/tomb_robbers_01_a_4": {
+"sheet": "tomb_robbers_01",
+"group": ""
+},
+"monsters/tomb_robbers_01_b_1": {
+"sheet": "tomb_robbers_01",
+"group": ""
+},
+"monsters/tomb_robbers_01_b_2": {
+"sheet": "tomb_robbers_01",
+"group": ""
+},
+"monsters/tomb_robbers_01_b_3": {
+"sheet": "tomb_robbers_01",
+"group": ""
+},
+"monsters/tomb_robbers_01_b_4": {
+"sheet": "tomb_robbers_01",
+"group": ""
+},
+"monsters/tomb_robbers_01_c_1": {
+"sheet": "tomb_robbers_01",
+"group": ""
+},
+"monsters/tomb_robbers_01_c_2": {
+"sheet": "tomb_robbers_01",
+"group": ""
+},
+"monsters/tomb_robbers_01_c_3": {
+"sheet": "tomb_robbers_01",
+"group": ""
+},
+"monsters/tomb_robbers_01_c_4": {
+"sheet": "tomb_robbers_01",
+"group": ""
+},
+"monsters/tomb_robbers_01_d_1": {
+"sheet": "tomb_robbers_01",
+"group": ""
+},
+"monsters/tomb_robbers_01_d_2": {
+"sheet": "tomb_robbers_01",
+"group": ""
+},
+"monsters/tomb_robbers_01_d_3": {
+"sheet": "tomb_robbers_01",
+"group": ""
+},
+"monsters/tomb_robbers_01_d_4": {
+"sheet": "tomb_robbers_01",
+"group": ""
+},
 "monsters/undead_01_a_1": {
 "sheet": "undead_01",
 "group": ""
@@ -5360,8 +5520,132 @@
 "sheet": "undead_boss_04",
 "group": ""
 },
-"monsters/undead_necromancer_01": {
-"sheet": "undead_necromancer_01",
+"monsters/undead_boss_05_a": {
+"sheet": "undead_boss_05",
+"group": ""
+},
+"monsters/undead_boss_05_b": {
+"sheet": "undead_boss_05",
+"group": ""
+},
+"monsters/undead_boss_05_c": {
+"sheet": "undead_boss_05",
+"group": ""
+},
+"monsters/undead_boss_05_d": {
+"sheet": "undead_boss_05",
+"group": ""
+},
+"monsters/undead_boss_06_a": {
+"sheet": "undead_boss_06",
+"group": ""
+},
+"monsters/undead_boss_06_b": {
+"sheet": "undead_boss_06",
+"group": ""
+},
+"monsters/undead_boss_06_c": {
+"sheet": "undead_boss_06",
+"group": ""
+},
+"monsters/undead_boss_06_d": {
+"sheet": "undead_boss_06",
+"group": ""
+},
+"monsters/undead_boss_07_a": {
+"sheet": "undead_boss_07",
+"group": ""
+},
+"monsters/undead_boss_07_b": {
+"sheet": "undead_boss_07",
+"group": ""
+},
+"monsters/undead_boss_07_c": {
+"sheet": "undead_boss_07",
+"group": ""
+},
+"monsters/undead_boss_07_d": {
+"sheet": "undead_boss_07",
+"group": ""
+},
+"monsters/undead_boss_08_a": {
+"sheet": "undead_boss_08",
+"group": ""
+},
+"monsters/undead_boss_08_b": {
+"sheet": "undead_boss_08",
+"group": ""
+},
+"monsters/undead_boss_08_c": {
+"sheet": "undead_boss_08",
+"group": ""
+},
+"monsters/undead_boss_08_d": {
+"sheet": "undead_boss_08",
+"group": ""
+},
+"monsters/undead_champions_1": {
+"sheet": "undead_champions",
+"group": ""
+},
+"monsters/undead_champions_10": {
+"sheet": "undead_champions",
+"group": ""
+},
+"monsters/undead_champions_11": {
+"sheet": "undead_champions",
+"group": ""
+},
+"monsters/undead_champions_12": {
+"sheet": "undead_champions",
+"group": ""
+},
+"monsters/undead_champions_13": {
+"sheet": "undead_champions",
+"group": ""
+},
+"monsters/undead_champions_14": {
+"sheet": "undead_champions",
+"group": ""
+},
+"monsters/undead_champions_15": {
+"sheet": "undead_champions",
+"group": ""
+},
+"monsters/undead_champions_16": {
+"sheet": "undead_champions",
+"group": ""
+},
+"monsters/undead_champions_2": {
+"sheet": "undead_champions",
+"group": ""
+},
+"monsters/undead_champions_3": {
+"sheet": "undead_champions",
+"group": ""
+},
+"monsters/undead_champions_4": {
+"sheet": "undead_champions",
+"group": ""
+},
+"monsters/undead_champions_5": {
+"sheet": "undead_champions",
+"group": ""
+},
+"monsters/undead_champions_6": {
+"sheet": "undead_champions",
+"group": ""
+},
+"monsters/undead_champions_7": {
+"sheet": "undead_champions",
+"group": ""
+},
+"monsters/undead_champions_8": {
+"sheet": "undead_champions",
+"group": ""
+},
+"monsters/undead_champions_9": {
+"sheet": "undead_champions",
 "group": ""
 },
 "monsters/undead_races_a_1": {
@@ -5422,6 +5706,70 @@
 },
 "monsters/undead_races_d_4": {
 "sheet": "undead_races",
+"group": ""
+},
+"monsters/undead_specials_a_1": {
+"sheet": "undead_specials",
+"group": ""
+},
+"monsters/undead_specials_a_2": {
+"sheet": "undead_specials",
+"group": ""
+},
+"monsters/undead_specials_a_3": {
+"sheet": "undead_specials",
+"group": ""
+},
+"monsters/undead_specials_a_4": {
+"sheet": "undead_specials",
+"group": ""
+},
+"monsters/undead_specials_b_1": {
+"sheet": "undead_specials",
+"group": ""
+},
+"monsters/undead_specials_b_2": {
+"sheet": "undead_specials",
+"group": ""
+},
+"monsters/undead_specials_b_3": {
+"sheet": "undead_specials",
+"group": ""
+},
+"monsters/undead_specials_b_4": {
+"sheet": "undead_specials",
+"group": ""
+},
+"monsters/undead_specials_c_1": {
+"sheet": "undead_specials",
+"group": ""
+},
+"monsters/undead_specials_c_2": {
+"sheet": "undead_specials",
+"group": ""
+},
+"monsters/undead_specials_c_3": {
+"sheet": "undead_specials",
+"group": ""
+},
+"monsters/undead_specials_c_4": {
+"sheet": "undead_specials",
+"group": ""
+},
+"monsters/undead_specials_d_1": {
+"sheet": "undead_specials",
+"group": ""
+},
+"monsters/undead_specials_d_2": {
+"sheet": "undead_specials",
+"group": ""
+},
+"monsters/undead_specials_d_3": {
+"sheet": "undead_specials",
+"group": ""
+},
+"monsters/undead_specials_d_4": {
+"sheet": "undead_specials",
 "group": ""
 },
 "monsters/wasps_01_1": {

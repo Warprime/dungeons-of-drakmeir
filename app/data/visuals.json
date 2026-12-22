@@ -135,6 +135,15 @@
       "fillInset": 0,
       "_note": "Distinct glyph (not ~) so oil never relies on color alone"
     },
+    "gargoyle-statue": {
+      "glyph": "&",
+      "color": "#9a9a90",
+      "memoryColor": "#3a3a38",
+      "figures": ["gargoyle-guardian"],
+      "stone": "#c9c5b8",
+      "stoneLift": 0.35,
+      "_note": "The Gargoyle Guardian's lair: the Guardian's own picture in stone, so it can hide among them (renderer.js drawDisguisedStatue). Claude's look."
+    },
     "statue": {
       "glyph": "&",
       "color": "#b8b8b0",
@@ -452,6 +461,13 @@
     "wraith": { "glyph": "W", "color": "#6a7a9a" },
     "ghost": { "glyph": "G", "color": "#bfe6e0" },
     "vampire": { "glyph": "V", "color": "#c03040" },
+    "lich": { "glyph": "L", "color": "#b070f0", "_note": "Tomb boss (Claude's glyph)." },
+    "crypt-lord": { "glyph": "K", "color": "#a0a8b0", "_note": "Tomb boss (Claude's glyph)." },
+    "ghoul-king": { "glyph": "G", "color": "#c0a070", "_note": "Tomb boss (Claude's glyph)." },
+    "plague-priest": { "glyph": "P", "color": "#8ad040", "_note": "Tomb boss (Claude's glyph)." },
+    "banshee": { "glyph": "B", "color": "#a8d8e8", "_note": "Tomb boss (Claude's glyph)." },
+    "bone-weaver": { "glyph": "X", "color": "#d8d0b8", "_note": "Tomb boss (Claude's glyph)." },
+    "gargoyle-guardian": { "glyph": "&", "color": "#9a9a90", "_note": "Tomb boss: the same glyph as its statues (Claude's)." },
     "skeleton": { "glyph": "S", "color": "#d8d0b8" },
     "skeleton-archer": { "glyph": "S", "color": "#b8b090" },
     "ghoul": { "glyph": "U", "color": "#a08a70" },
@@ -795,7 +811,7 @@
       "channel": { "glowSize": 0.95, "glowAlpha": 0.85, "pulseMs": 700, "sparks": 12, "sparkSize": 0.09, "sparkCore": "#ffffff", "radius": 0.8, "spiralMs": 900, "turns": 1.2 },
       "burning": { "frames": [3, 0], "size": 0.7, "alpha": 0.85, "flicker": 0.06, "sink": 0.02 }
     },
-    "dotColors": { "fire": "#ff9a30", "cold": "#a8e0ff", "lightning": "#fff070", "death": "#b070f0", "flask": "#d0c8e0", "poison": "#8ad040", "acid": "#d0e030" },
+    "dotColors": { "fire": "#ff9a30", "cold": "#a8e0ff", "lightning": "#fff070", "death": "#b070f0", "wail": "#a8d8e8", "flask": "#d0c8e0", "poison": "#8ad040", "acid": "#d0e030" },
     "_missilesNote": "render/fx-missiles.js. dotColors: the dot for a bolt or flask (ASCII, or no picture). popMs: how long a still burst plays (sprites.json fxHits); it grows from popFrom of its size over the first popGrow of that time. lightning (Sprites): a jagged bolt along the shot, a new shape every jumpMs, kinksPerSquare bends, jag: how far a bend strays (squares), a glow line under a core line (widths in squares), lingerMs after it lands, fading over fadeMs. arrowLine: an arrow in flight (Sprites; ASCII keeps the dot). Claude's numbers and colours (2026-12-16).",
     "popMs": 340,
     "popFrom": 0.4,

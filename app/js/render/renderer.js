@@ -1,22 +1,23 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.84';
-import { getSettings } from '../core/settings.js?v=0.19.84';
-import { getCell, key } from '../game/grid.js?v=0.19.84';
-import { createSprites } from './sprites.js?v=0.19.84';
-import { createWalls } from './walls.js?v=0.19.84';
-import { createWater } from './water.js?v=0.19.84';
-import { createMass } from './mass.js?v=0.19.84';
-import { createHeard } from './heard.js?v=0.19.84';
-import { createFxAnims } from './fx-anims.js?v=0.19.84';
-import { createFxFire } from './fx-fire.js?v=0.19.84';
-import { createFxMissiles } from './fx-missiles.js?v=0.19.84';
-import { createFxTraps } from './fx-traps.js?v=0.19.84';
-import { createFxAuras } from './fx-auras.js?v=0.19.84';
-import { createFxSquares } from './fx-squares.js?v=0.19.84';
-import { createLevelUpFx } from './fx-levelup.js?v=0.19.84';
-import { createMapLayer } from './map-layer.js?v=0.19.84';
+import { EventBus } from '../core/event-bus.js?v=0.19.85';
+import { getSettings } from '../core/settings.js?v=0.19.85';
+import { getCell, key } from '../game/grid.js?v=0.19.85';
+import { createSprites } from './sprites.js?v=0.19.85';
+import { createWalls } from './walls.js?v=0.19.85';
+import { createWater } from './water.js?v=0.19.85';
+import { createMass } from './mass.js?v=0.19.85';
+import { createHeard } from './heard.js?v=0.19.85';
+import { createFxAnims } from './fx-anims.js?v=0.19.85';
+import { createFxFire } from './fx-fire.js?v=0.19.85';
+import { createFxMissiles } from './fx-missiles.js?v=0.19.85';
+import { createFxTraps } from './fx-traps.js?v=0.19.85';
+import { createFxAuras } from './fx-auras.js?v=0.19.85';
+import { createFxSquares } from './fx-squares.js?v=0.19.85';
+import { createLevelUpFx } from './fx-levelup.js?v=0.19.85';
+import { createMapLayer } from './map-layer.js?v=0.19.85';
+import { createStatues } from './statues.js?v=0.19.85';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -417,6 +418,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   // Squares drawn as they were until their moment in the playback (fx:cellHold, sent at once, then
   // fx:cellRelease in its beat): the Basilisk lunges at a statue, and only then does it break.
   const heldCells = new Map();
+  const { statuesToDraw, drawStatue, drawDisguisedStatue } = createStatues({ state: () => state, visuals, sprites, spritesOn, drawLit, flipFor, heldCell: (x, y) => heldCells.get(key(x, y)) });
   EventBus.on('fx:cellHold', ({ x, y, cell }) => { heldCells.set(key(x, y), cell); invalidateMap(); });
   EventBus.on('fx:cellRelease', ({ x, y, afterMs = 0, cast = null, sfx = null }) => {
     setTimeout(() => {
@@ -741,6 +743,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     for (const m of order) {
       if (m === null) { drawPlayer(); continue; }
       if (m.statue) { drawStatue(m); continue; }
+      if (m.disguised && m.disguisedAs === 'statue') { drawDisguisedStatue(m); continue; } // the Gargoyle Guardian
       if (m.hidden) continue; // Glass Ooze in poor light
       const size = m.size ?? 1;
       const seen = size > 1
@@ -793,32 +796,6 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       if (m.held > 0 && !stoned && isVisibleTile(m.x, m.y) && !fxTraps.covering(m.id)) drawHeld(m.heldBy, dx, dy);
       drawAwareness(m, dx, dy);
     }
-  }
-
-  // Statues (the Basilisk's lair): in Sprites mode a hero or monster picture turned to stone
-  // (visuals.json terrain.statue: figures, stone, stoneLift), standing in its square like a creature.
-  // The squares are found once per floor; seen ones are lit, remembered ones dim.
-  let statueSpots = { grid: null, list: [] };
-  function statuesToDraw() {
-    const look = visuals.terrain.statue;
-    if (!spritesOn() || !look?.figures) return [];
-    if (statueSpots.grid !== state.grid) {
-      const list = [];
-      for (let y = 0; y < state.grid.height; y++) for (let x = 0; x < state.grid.width; x++) {
-        if (getCell(state.grid, x, y) === 'statue') list.push({ statue: true, x, y });
-      }
-      statueSpots = { grid: state.grid, list };
-    }
-    return statueSpots.list.filter((s) => (heldCells.get(key(s.x, s.y)) ?? getCell(state.grid, s.x, s.y)) === 'statue' // not one the Basilisk smashed
-      && (state.visible.has(key(s.x, s.y)) || state.memory.has(key(s.x, s.y))));
-  }
-  function drawStatue(s) {
-    const look = visuals.terrain.statue;
-    const spriteId = sprites.figureFor(look.figures, s.x, s.y);
-    if (!spriteId) return;
-    const seen = state.visible.has(key(s.x, s.y));
-    drawLit({ ...look, stone: look.stone ?? '#c9c5b8', remembered: !seen }, s.x, s.y, undefined, s.x, s.y, spriteId, null, 1,
-      flipFor(spriteId, sprites.flipAt(s.x, s.y) ? -1 : 1));
   }
 
   // Sprites mode: a light lying on the floor. A dropped torch is its lit picture (embers rise from it:

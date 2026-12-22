@@ -3,21 +3,21 @@
 // Split out of game.js (v0.16.0). game.js passes its helpers in; state and vision change every
 // floor, so they are fetched fresh each turn.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.84';
-import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.84';
-import { line } from './projectiles.js?v=0.19.84';
-import { isVisible, removeDead, monsterAt, tilesOf, distanceTo, nearestTile } from './creatures.js?v=0.19.84';
-import { makeMonster } from './floor-monsters.js?v=0.19.84';
-import { knowsTraps } from './traps.js?v=0.19.84';
-import { runMonsterTurn } from './monster-ai.js?v=0.19.84';
-import { rollDamage, applyArmor, throughIncorporeal } from './combat.js?v=0.19.84';
-import { canEnter, depthAt } from './movement.js?v=0.19.84';
-import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.84';
-import { BREATH_EVENTS, resolveBreath } from './breath.js?v=0.19.84';
-import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.84';
-import { rollNewBodies, riseBodies } from './undead.js?v=0.19.84';
-import { poisonPlayer } from './poison.js?v=0.19.84';
-import { corrodedDamage } from './acid.js?v=0.19.84';
+import { EventBus } from '../core/event-bus.js?v=0.19.85';
+import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.85';
+import { line } from './projectiles.js?v=0.19.85';
+import { isVisible, removeDead, monsterAt, tilesOf, distanceTo, nearestTile } from './creatures.js?v=0.19.85';
+import { makeMonster } from './floor-monsters.js?v=0.19.85';
+import { knowsTraps } from './traps.js?v=0.19.85';
+import { runMonsterTurn } from './monster-ai.js?v=0.19.85';
+import { rollDamage, applyArmor, throughIncorporeal } from './combat.js?v=0.19.85';
+import { canEnter, depthAt } from './movement.js?v=0.19.85';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.85';
+import { BREATH_EVENTS, resolveBreath } from './breath.js?v=0.19.85';
+import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.85';
+import { rollNewBodies, riseBodies } from './undead.js?v=0.19.85';
+import { poisonPlayer } from './poison.js?v=0.19.85';
+import { corrodedDamage } from './acid.js?v=0.19.85';
 
 export function createMonsterTurns(deps) {
   const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer } = deps;
@@ -210,7 +210,7 @@ export function createMonsterTurns(deps) {
         if (event.type === 'obeliskChange') obeliskChange(monster, def, event.target);
         if (event.type === 'grow') grow(monster, def);
         if (event.type === 'reveal') sound('ambush');
-        if (event.type === 'reveal') log(text.log.mimicReveal, { item: disguiseName(monster) ?? name });
+        if (event.type === 'reveal') log(text.log[def.revealLine] ?? text.log.mimicReveal, { item: disguiseName(monster) ?? name, monster: name });
         if (event.type === 'attack') monsterAttacks(monster);
         if (CAST_EVENTS.has(event.type)) resolveCast(castCtx(), monster, def, event);
         if (BREATH_EVENTS.has(event.type)) resolveBreath(castCtx(), monster, def, event);

@@ -435,6 +435,15 @@
     "blocksGas": true,
     "_note": "Rock left standing to hold up a mine's main shaft (generator 'mine': pillarEvery)."
   },
+  "gargoyle-statue": {
+    "name": "Gargoyle statue",
+    "blocksMove": true,
+    "blocksSight": true,
+    "shotsPass": true,
+    "material": "stone",
+    "blocksGas": true,
+    "_note": "The Gargoyle Guardian's lair (Eric 2026-12-22: a statue among statues): a stone gargoyle on its plinth, drawn like a statue (visuals.json figures: the Guardian's own picture, in stone). As the statue: blocks the way and sight, shots fly past."
+  },
   "statue": {
     "name": "Stone figure",
     "blocksMove": true,

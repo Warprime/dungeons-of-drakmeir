@@ -1,12 +1,12 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { hypot } from '../core/exact-math.js?v=0.19.84';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.84';
-import { disguiseAsChest } from './treasure.js?v=0.19.84';
-import { PLAYER } from './behaviour.js?v=0.19.84';
-import { placeProps } from './floor-props.js?v=0.19.84';
-import { isUndead, makeUndead } from './undead-profile.js?v=0.19.84';
+import { hypot } from '../core/exact-math.js?v=0.19.85';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.85';
+import { disguiseAsChest } from './treasure.js?v=0.19.85';
+import { PLAYER } from './behaviour.js?v=0.19.85';
+import { placeProps } from './floor-props.js?v=0.19.85';
+import { isUndead, makeUndead } from './undead-profile.js?v=0.19.85';
 
 export function makeMonster(def, id, x, y, habitats) {
   return {
@@ -255,6 +255,7 @@ export function buildLair(data, rng, grid, cx, cy) {
   // Water bosses wait in the middle of their pool; the rest a step up and left of it.
   const [px, py] = setup.lair.pool ? [Math.round(mx), Math.round(my)] : [bx, by];
   const troll = makeMonster(boss, 'boss', px, py, data.config.monsterHabitats.default);
+  if (boss.disguise === 'statue') Object.assign(troll, { disguised: true, disguisedAs: 'statue', statueLook: boss.statueLook }); // the Gargoyle Guardian: looks like its lair's statues
   // 'room' keeps it in its lair; 'chase' lets it hunt you anywhere; 'lockIn' seals the lair instead (game.js).
   if (setup.leash === 'room' || setup.roomBound) troll.room = room;
   troll.promoteTo = setup.tier ?? 'boss'; // promotion.js turns it into a named boss
@@ -291,6 +292,17 @@ export function buildLair(data, rng, grid, cx, cy) {
       for (let x = room.x0; x <= room.x1; x++) if (getCell(grid, x, y) === 'floor' && !edge(x, y) && Math.max(Math.abs(x - px), Math.abs(y - py)) > 1) spots.push([x, y]);
     }
     placeProps(data, rng, grid, { count: d.count, types: [{ id: d.terrain, weight: 1 }] }, spots, [px, py]);
+  }
+  // lair.bossAmong (the Gargoyle Guardian, Eric 2026-12-22: a statue among statues): the boss stands
+  // in place of one of that decor, picked at random, so where it waits gives nothing away.
+  if (setup.lair.bossAmong) {
+    const among = [];
+    for (let y = room.y0; y <= room.y1; y++) for (let x = room.x0; x <= room.x1; x++) if (getCell(grid, x, y) === setup.lair.bossAmong) among.push([x, y]);
+    if (among.length) {
+      const [sx, sy] = rng.pick(among);
+      setCell(grid, sx, sy, 'floor');
+      Object.assign(troll, { x: sx, y: sy, den: [sx, sy] });
+    }
   }
   return { room, boss: troll, corpses };
 }

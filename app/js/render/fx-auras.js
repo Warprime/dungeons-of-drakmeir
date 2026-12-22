@@ -33,10 +33,12 @@ export function createFxAuras(spriteData, sprites, visuals, now) {
     if (cone) {
       const pulse = 0.5 + 0.5 * Math.sin((t / (cone.pulseMs ?? 500)) * Math.PI * 2);
       for (const m of channeling(state, visible)) {
-        if (!m.breathCone) continue;
-        ctx.fillStyle = visuals.fx.dotColors?.[m.breathKind ?? 'fire'] ?? '#ff9a30';
+        // m.warnArea: the squares a big spell around its caster will hit (the Banshee's Wail, game/monster-casting.js).
+        const squares = m.breathCone ?? m.warnArea;
+        if (!squares) continue;
+        ctx.fillStyle = visuals.fx.dotColors?.[m.breathCone ? m.breathKind ?? 'fire' : kinds.get(m.id) ?? 'death'] ?? '#ff9a30';
         ctx.globalAlpha = (cone.alphaMin ?? 0.18) + ((cone.alphaMax ?? 0.4) - (cone.alphaMin ?? 0.18)) * pulse;
-        for (const [x, y] of m.breathCone) {
+        for (const [x, y] of squares) {
           if (!visible(x, y)) continue;
           ctx.fillRect(camera.originX + x * tile + 1, camera.originY + y * tile + 1, tile - 2, tile - 2);
         }

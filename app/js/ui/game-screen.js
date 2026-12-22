@@ -1,16 +1,16 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.84';
-import { format } from '../util/format.js?v=0.19.84';
-import { copyText } from '../util/copy.js?v=0.19.84';
-import { getCell, key } from '../game/grid.js?v=0.19.84';
-import { itemName } from '../game/items.js?v=0.19.84';
-import { monsterAt } from '../game/creatures.js?v=0.19.84';
-import { gasLevel } from '../game/gas.js?v=0.19.84';
-import { fullName } from '../game/promotion.js?v=0.19.84';
-import { offGuard, sneakPreview } from '../game/stealth.js?v=0.19.84';
-import { chestType } from '../game/treasure.js?v=0.19.84';
-import { createLowHealth } from './low-health.js?v=0.19.84';
+import { EventBus } from '../core/event-bus.js?v=0.19.85';
+import { format } from '../util/format.js?v=0.19.85';
+import { copyText } from '../util/copy.js?v=0.19.85';
+import { getCell, key } from '../game/grid.js?v=0.19.85';
+import { itemName } from '../game/items.js?v=0.19.85';
+import { monsterAt } from '../game/creatures.js?v=0.19.85';
+import { gasLevel } from '../game/gas.js?v=0.19.85';
+import { fullName } from '../game/promotion.js?v=0.19.85';
+import { offGuard, sneakPreview } from '../game/stealth.js?v=0.19.85';
+import { chestType } from '../game/treasure.js?v=0.19.85';
+import { createLowHealth } from './low-health.js?v=0.19.85';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -61,8 +61,11 @@ function inspectLines(state, data, x, y) {
   if (state.player.x === x && state.player.y === y) lines.unshift(text.inspect.you);
   const disguised = monsterAt(state, x, y);
   // A Mimic seen in disguise reads like a chest, even once its square is dark.
-  const looksLike = (m) => (m.chestLook && chestType(data, m.chestLook)?.name) || text.inspect.mimicChest;
-  if (disguised?.disguised && !state.visible.has(k) && disguised.disguiseSeen) lines.splice(1, 0, looksLike(disguised), text.inspect.chest);
+  // The Gargoyle Guardian reads like the statues round it (its lair's statue terrain).
+  const statueName = (m) => m.disguisedAs === 'statue' && (data.terrain[m.statueLook]?.name ?? data.terrain.statue.name);
+  const looksLike = (m) => statueName(m) || (m.chestLook && chestType(data, m.chestLook)?.name) || text.inspect.mimicChest;
+  const disguiseLines = (m) => (statueName(m) ? [statueName(m)] : [looksLike(m), text.inspect.chest]);
+  if (disguised?.disguised && !state.visible.has(k) && disguised.disguiseSeen) lines.splice(1, 0, ...disguiseLines(disguised));
   if (state.visible.has(k)) {
     const monster = monsterAt(state, x, y);
     if (monster?.disguised && monster.seenThrough) { // Detection saw through it: it's a Mimic, still waiting
@@ -71,7 +74,7 @@ function inspectLines(state, data, x, y) {
       const sneak = sneakPreview(state, data.weapons, monster);
       if (sneak) lines.splice(2, 0, format(text.inspect.sneakChance, { damage: sneak }));
     } else if (monster?.disguised) {
-      lines.splice(1, 0, looksLike(monster), text.inspect.chest);
+      lines.splice(1, 0, ...disguiseLines(monster));
     } else if (monster && !monster.hidden) {
       const def = monster.def ?? data.monsters.find((d) => d.id === monster.type);
       lines.unshift(`${fullName(monster, def)} — ${format(text.inspect.hp, { hp: monster.hp, max: monster.maxHp })}`);

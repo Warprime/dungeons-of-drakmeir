@@ -2,6 +2,537 @@
   "_note": "Boss setups (docs/creatures.md §7, the Boss Plan approved by Eric 2026-12-13). A dungeon's 'bossPools' picks one of these per run from the seed, by the run's water style. Each boss: which monster, its promotion tier, its lair, how the fight is held (leash), and how it shapes the whole dungeon ('shape'). Numbers are Claude's starting points (Eric delegated numbers).",
   "_shapeNote": "shape (all optional): rosterWeights {monsterId: weight} replaces that monster's weight in activeRoster (0 removes it); homeWeights {homeId: weight} the same for homes.types; corpsesPerFloor [min, max] replaces features.corpses.perFloor; wanderingChance replaces wanderingChancePerFloor; wanderingWeights {monsterId: weight} picks the wandering monstrosity by weight. omens: one line is logged on arriving at each middle floor (not floor 1, not the boss floor), so you can work out what waits at the bottom. lairText replaces the generic 'Something huge breathes' line. homeMembersAdd {homeId: [members]} adds members to that home type for this run (same fields as homes.json members, plus maxFloor).",
   "bosses": {
+    "banshee": {
+      "monster": "banshee",
+      "kind": "brute",
+      "tier": "boss",
+      "leash": "lockIn",
+      "lair": {
+        "width": 11,
+        "height": 9,
+        "braziers": 2,
+        "oilPatches": 0,
+        "decor": [
+          {
+            "terrain": "bone-pile",
+            "count": [
+              3,
+              5
+            ]
+          }
+        ],
+        "_note": "Claude's setup: an empty, cold hall. She drifts through its walls. Seals behind you."
+      },
+      "lairText": "The torches gutter and the air turns to ice. A pale woman drifts above the floor, her hair moving in a wind you can't feel. She opens her mouth.",
+      "omens": [
+        "A faint keening rises from somewhere below, then stops when you listen for it.",
+        "Frost on the stones in the shape of a hand.",
+        "A dead goblin with its hands over its ears and its eyes squeezed shut."
+      ],
+      "shape": {
+        "rosterWeights": {
+          "ghost": 4
+        }
+      },
+      "deathText": "The Banshee's wail rises to a shriek, and breaks, and is gone."
+    },
+    "bone-weaver": {
+      "monster": "bone-weaver",
+      "kind": "brute",
+      "tier": "boss",
+      "leash": "lockIn",
+      "lair": {
+        "width": 11,
+        "height": 9,
+        "braziers": 0,
+        "oilPatches": 2,
+        "decor": [
+          {
+            "terrain": "cocoon",
+            "count": [
+              3,
+              5
+            ]
+          },
+          {
+            "terrain": "bone-pile",
+            "count": [
+              4,
+              6
+            ]
+          }
+        ],
+        "prey": {
+          "count": [
+            2,
+            3
+          ],
+          "types": [
+            {
+              "id": "goblin",
+              "weight": 2
+            },
+            {
+              "id": "giant-rat",
+              "weight": 2
+            },
+            {
+              "id": "wolf",
+              "weight": 1
+            }
+          ]
+        },
+        "_note": "Claude's setup: a dark hall of cocooned bodies and bones (Eric: no swarm). It hides overhead. Seals behind you."
+      },
+      "lairText": "Bodies hang wrapped in grey silk, and bones click softly somewhere above your head. Nothing moves. Nothing you can see.",
+      "omens": [
+        "Thin threads of silk, studded with tiny bones, brush your face in the dark.",
+        "A tomb robber's lamp lies smashed on the floor. Its owner hangs from the ceiling above, wrapped tight.",
+        "Something taps on the stones overhead, quick and light, like many fingers."
+      ],
+      "shape": {},
+      "deathText": "The Bone Weaver crashes to the floor in a heap of clattering legs, and lies still."
+    },
+    "gargoyle-guardian": {
+      "monster": "gargoyle-guardian",
+      "kind": "brute",
+      "tier": "boss",
+      "leash": "lockIn",
+      "lair": {
+        "width": 11,
+        "height": 9,
+        "braziers": 4,
+        "oilPatches": 0,
+        "decor": [
+          {
+            "terrain": "gargoyle-statue",
+            "inner": true,
+            "count": [
+              6,
+              7
+            ]
+          }
+        ],
+        "bossAmong": "gargoyle-statue",
+        "_note": "Eric 2026-12-22: a statue among statues. 6-7 gargoyle statues stand in the hall; the Guardian takes the place of one (picked at random). Lit, so you can look at them. Counts Claude's. Seals behind you."
+      },
+      "lairText": "Stone gargoyles crouch about the hall on their plinths, wings folded, watching the door. One of them is a little less dusty than the rest.",
+      "omens": [
+        "Claw marks in the stone floor, deep and fresh, though nothing here has claws.",
+        "A statue at the top of the stairs. On your way back past, it is facing the other way.",
+        "Grit trickles from the ceiling, as if something heavy shifted its weight up there."
+      ],
+      "shape": {},
+      "deathText": "The Gargoyle Guardian shatters into rubble, and the hall goes quiet."
+    },
+    "lich": {
+      "monster": "lich",
+      "kind": "court",
+      "tier": "boss",
+      "leash": "lockIn",
+      "bossBase": {
+        "group": {
+          "role": "leader",
+          "recruits": [
+            "skeleton",
+            "skeleton-archer"
+          ],
+          "recruitRadius": 6,
+          "leash": 4,
+          "onDeath": "rout",
+          "routTurns": 20
+        }
+      },
+      "lair": {
+        "width": 11,
+        "height": 9,
+        "braziers": 2,
+        "oilPatches": 2,
+        "prey": {
+          "count": [
+            5,
+            7
+          ],
+          "types": [
+            {
+              "id": "goblin",
+              "weight": 3
+            },
+            {
+              "id": "giant-rat",
+              "weight": 2
+            },
+            {
+              "id": "rat",
+              "weight": 2
+            },
+            {
+              "id": "wolf",
+              "weight": 1
+            }
+          ]
+        },
+        "startRisen": [
+          [
+            3,
+            2
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            8,
+            4
+          ]
+        ],
+        "decor": [
+          {
+            "terrain": "bone-pile",
+            "count": [
+              6,
+              9
+            ]
+          }
+        ],
+        "court": {
+          "name": "ossuary",
+          "side": "lich-court",
+          "radius": 5,
+          "regroupTurns": 4,
+          "chests": [
+            1,
+            1
+          ],
+          "members": [
+            {
+              "id": "skeleton",
+              "count": [
+                1,
+                2
+              ]
+            },
+            {
+              "id": "skeleton-archer",
+              "count": [
+                1,
+                1
+              ]
+            }
+          ],
+          "sizeByFloor": [
+            [
+              3,
+              0.5
+            ],
+            [
+              5,
+              1
+            ]
+          ]
+        },
+        "_note": "Claude's setup (2026-12-21): the Goblin Necromancer's bone pit (bodies to raise, bone piles; braziers and oil to burn the bodies) plus a small guard of skeletons. Seals behind you (tomb-plan.md)."
+      },
+      "lairText": "Bones are heaped to the ceiling. In the middle of them, something in a rotten crown lifts its staff, and every skull in the room turns toward you.",
+      "omens": [
+        "The bones in a wall niche have been rearranged into words you can't read.",
+        "A skeleton stands in the corridor, perfectly still, facing downward. It wasn't there a moment ago.",
+        "The cold down here has a voice, and it is counting."
+      ],
+      "shape": {},
+      "deathText": "The Lich's crown hits the floor, and every skeleton in the room collapses with it."
+    },
+    "crypt-lord": {
+      "monster": "crypt-lord",
+      "kind": "court",
+      "tier": "boss",
+      "leash": "lockIn",
+      "bossBase": {
+        "group": {
+          "role": "leader",
+          "recruits": [
+            "zombie",
+            "skeleton",
+            "skeleton-archer"
+          ],
+          "recruitRadius": 6,
+          "leash": 4,
+          "onDeath": "rout",
+          "routTurns": 20
+        },
+        "holdsBack": {
+          "radius": 2,
+          "untilCourtBelow": 3,
+          "_note": "Like the Warlord: sends his dead in first and stays by his throne while at least 3 of them stand, or until you come close."
+        }
+      },
+      "lair": {
+        "width": 11,
+        "height": 9,
+        "braziers": 4,
+        "oilPatches": 0,
+        "decor": [
+          {
+            "terrain": "statue",
+            "inner": true,
+            "count": [
+              4,
+              4
+            ],
+            "_note": "Stand-ins for Eric's sarcophagi (coming)."
+          }
+        ],
+        "court": {
+          "name": "burial hall",
+          "side": "crypt-lord-court",
+          "radius": 5,
+          "regroupTurns": 4,
+          "chests": [
+            1,
+            1
+          ],
+          "members": [
+            {
+              "id": "zombie",
+              "count": [
+                2,
+                3
+              ]
+            },
+            {
+              "id": "skeleton",
+              "count": [
+                2,
+                3
+              ]
+            }
+          ],
+          "sizeByFloor": [
+            [
+              3,
+              0.5
+            ],
+            [
+              5,
+              1
+            ]
+          ]
+        },
+        "_note": "Claude's setup: a lit burial hall, his court of zombies and skeletons. Seals behind you."
+      },
+      "lairText": "Torches burn in a long hall of the dead. At its end, on a throne of coffin lids, a crowned corpse in black armor rises and draws its sword.",
+      "omens": [
+        "Every coffin in this hall has been opened from the inside.",
+        "Heavy iron boots have worn a path in the stone, back and forth, back and forth.",
+        "A tomb guard's helmet, crushed flat. The head is still in it."
+      ],
+      "shape": {
+        "rosterWeights": {
+          "zombie": 6,
+          "skeleton": 6
+        }
+      },
+      "deathText": "The Crypt Lord falls to one knee, then to dust. His dead stagger without him."
+    },
+    "ghoul-king": {
+      "monster": "ghoul-king",
+      "kind": "court",
+      "tier": "boss",
+      "leash": "lockIn",
+      "bossBase": {
+        "group": {
+          "role": "leader",
+          "recruits": [
+            "ghoul"
+          ],
+          "recruitRadius": 6,
+          "leash": 4,
+          "onDeath": "rout",
+          "routTurns": 20
+        }
+      },
+      "lair": {
+        "width": 11,
+        "height": 9,
+        "braziers": 0,
+        "oilPatches": 2,
+        "prey": {
+          "count": [
+            6,
+            8
+          ],
+          "types": [
+            {
+              "id": "goblin",
+              "weight": 3
+            },
+            {
+              "id": "giant-rat",
+              "weight": 2
+            },
+            {
+              "id": "rat",
+              "weight": 2
+            },
+            {
+              "id": "wolf",
+              "weight": 1
+            }
+          ]
+        },
+        "decor": [
+          {
+            "terrain": "bone-pile",
+            "count": [
+              4,
+              6
+            ]
+          }
+        ],
+        "court": {
+          "name": "feeding pit",
+          "side": "ghoul-king-court",
+          "radius": 5,
+          "regroupTurns": 4,
+          "chests": [
+            1,
+            1
+          ],
+          "members": [
+            {
+              "id": "ghoul",
+              "count": [
+                4,
+                6
+              ]
+            }
+          ],
+          "sizeByFloor": [
+            [
+              3,
+              0.5
+            ],
+            [
+              5,
+              1
+            ]
+          ]
+        },
+        "_note": "Claude's setup: a dark feeding pit full of bodies (the King and his ghouls eat them to heal: burn them with the oil). Seals behind you."
+      },
+      "lairText": "The smell hits first. Then the sound: chewing, many mouths. Something big looks up from its meal and grins.",
+      "omens": [
+        "A body in the passage, gnawed down to the bone, and fresh.",
+        "Claw marks lead downward, dragging something heavy.",
+        "Far below, something laughs with its mouth full."
+      ],
+      "shape": {
+        "rosterWeights": {
+          "ghoul": 7
+        }
+      },
+      "deathText": "The Ghoul King topples into his own feast. His pack scatters into the dark."
+    },
+    "plague-priest": {
+      "monster": "plague-priest",
+      "kind": "court",
+      "tier": "boss",
+      "leash": "lockIn",
+      "bossBase": {
+        "group": {
+          "role": "leader",
+          "recruits": [
+            "zombie"
+          ],
+          "recruitRadius": 6,
+          "leash": 4,
+          "onDeath": "rout",
+          "routTurns": 20
+        }
+      },
+      "lair": {
+        "width": 11,
+        "height": 9,
+        "braziers": 2,
+        "oilPatches": 0,
+        "prey": {
+          "count": [
+            2,
+            3
+          ],
+          "types": [
+            {
+              "id": "goblin",
+              "weight": 3
+            },
+            {
+              "id": "giant-rat",
+              "weight": 2
+            },
+            {
+              "id": "rat",
+              "weight": 2
+            },
+            {
+              "id": "wolf",
+              "weight": 1
+            }
+          ]
+        },
+        "court": {
+          "name": "plague chapel",
+          "side": "plague-priest-court",
+          "radius": 5,
+          "regroupTurns": 4,
+          "chests": [
+            1,
+            1
+          ],
+          "members": [
+            {
+              "id": "zombie",
+              "count": [
+                4,
+                5
+              ]
+            }
+          ],
+          "sizeByFloor": [
+            [
+              3,
+              0.5
+            ],
+            [
+              5,
+              1
+            ]
+          ],
+          "roles": [
+            {
+              "trait": "bloated",
+              "monsters": [
+                "zombie"
+              ],
+              "chance": 0.5,
+              "max": 2
+            }
+          ]
+        },
+        "_note": "Claude's setup: his congregation of zombies, some of them Bloated (they burst into gas). Seals behind you."
+      },
+      "lairText": "Green smoke curls from a swinging censer. A hooded figure chants over a congregation of the dead, and they all turn to face you.",
+      "omens": [
+        "A sweet, sick smell drifts up the stairs.",
+        "Bodies laid out in rows, every one with a coin on its tongue and a green stain on its lips.",
+        "Somewhere below, a bell rings, slow, for a funeral."
+      ],
+      "shape": {
+        "rosterWeights": {
+          "zombie": 6
+        }
+      },
+      "deathText": "The censer clangs to the floor and the green smoke thins. The Plague Priest's congregation stands, lost."
+    },
     "troll": {
       "monster": "troll",
       "kind": "brute",

@@ -1237,6 +1237,339 @@
     "_note": "Tombs monsters (Eric 2026-12-21, docs/tomb-plan.md). Undead family (game/undead-profile.js). Numbers Claude's. Eric: rare in the tombs (the Vampire Lord waits for a nicer dungeon). Fast, Life Drain bite. From floor 4 (no Draining before floor 4), at most one a floor."
   },
   {
+    "id": "lich",
+    "name": "Lich",
+    "family": "undead",
+    "faction": "undead",
+    "undead": true,
+    "material": "flesh",
+    "light": "neutral",
+    "sizeClass": "medium",
+    "movement": [
+      "walk"
+    ],
+    "death": {
+      "body": false
+    },
+    "behavior": "melee",
+    "noTraits": true,
+    "neverRises": true,
+    "senses": {
+      "sight": 7
+    },
+    "hp": 14,
+    "damage": [
+      2,
+      3
+    ],
+    "armor": 1,
+    "caster": {
+      "keepAway": [
+        3,
+        6
+      ],
+      "bolt": {
+        "name": "Grave Bolt",
+        "element": null,
+        "damage": [
+          2,
+          3
+        ],
+        "range": 6,
+        "ignoresArmor": true
+      },
+      "big": {
+        "name": "Death Wave",
+        "element": null,
+        "damage": [
+          3,
+          6
+        ],
+        "radius": 1,
+        "every": 5,
+        "ignoresArmor": true
+      }
+    },
+    "raiseDead": {
+      "every": 3,
+      "range": 6,
+      "hpMult": 0.5
+    },
+    "_note": "Tomb boss only (Eric 2026-12-21; picture undead_boss_06_b). A Necromancer's spells, stronger: Grave Bolt every turn (ignores armor), a Death Wave every 5 turns after a turn's warning, raises a body every 3 turns; keeps back from you. Its risen fall when it dies. No Draining (Eric: no boss Draining). Numbers Claude's."
+  },
+  {
+    "id": "crypt-lord",
+    "name": "Crypt Lord",
+    "family": "undead",
+    "faction": "undead",
+    "undead": true,
+    "material": "flesh",
+    "light": "neutral",
+    "sizeClass": "large",
+    "movement": [
+      "walk"
+    ],
+    "death": {
+      "body": false
+    },
+    "behavior": "melee",
+    "noTraits": true,
+    "neverRises": true,
+    "knockback": "immune",
+    "senses": {
+      "sight": 6
+    },
+    "hp": 22,
+    "damage": [
+      3,
+      6
+    ],
+    "armor": 3,
+    "_note": "Tomb boss only (Eric 2026-12-21; picture undead_boss_08_c). A heavy fighter in armor who leads the tomb's zombies and skeletons. No Draining. Numbers Claude's."
+  },
+  {
+    "id": "ghoul-king",
+    "name": "Ghoul King",
+    "family": "undead",
+    "faction": "undead",
+    "undead": true,
+    "material": "flesh",
+    "light": "neutral",
+    "sizeClass": "large",
+    "movement": [
+      "walk"
+    ],
+    "death": {
+      "body": false
+    },
+    "behavior": "melee",
+    "noTraits": true,
+    "neverRises": true,
+    "knockback": "immune",
+    "senses": {
+      "sight": 6,
+      "smell": 12
+    },
+    "hp": 20,
+    "damage": [
+      3,
+      5
+    ],
+    "armor": 1,
+    "diet": "any",
+    "eatsCorpses": "wounded",
+    "feed": {
+      "turns": 2,
+      "healPerTurn": 3
+    },
+    "_note": "Tomb boss only (Eric 2026-12-21; picture undead_boss_03_c). Leads a ghoul pack; heals only by eating bodies (3 a turn for 2 turns), when hurt. No Draining. Numbers Claude's."
+  },
+  {
+    "id": "plague-priest",
+    "name": "Plague Priest",
+    "family": "undead",
+    "faction": "undead",
+    "undead": true,
+    "material": "flesh",
+    "light": "neutral",
+    "sizeClass": "medium",
+    "movement": [
+      "walk"
+    ],
+    "death": {
+      "body": false
+    },
+    "behavior": "melee",
+    "noTraits": true,
+    "neverRises": true,
+    "senses": {
+      "sight": 6
+    },
+    "hp": 18,
+    "damage": [
+      2,
+      4
+    ],
+    "armor": 1,
+    "caster": {
+      "keepAway": [
+        3,
+        6
+      ],
+      "bolt": {
+        "name": "Plague Bolt",
+        "element": "poison",
+        "damage": [
+          2,
+          3
+        ],
+        "range": 6,
+        "poison": {
+          "perTurn": 1,
+          "turns": 3
+        }
+      },
+      "big": {
+        "name": "Plague Cloud",
+        "element": "poison",
+        "damage": [
+          3,
+          5
+        ],
+        "radius": 1,
+        "every": 5,
+        "ignoresArmor": true,
+        "poison": {
+          "perTurn": 1,
+          "turns": 4
+        },
+        "gas": 2
+      }
+    },
+    "_note": "Tomb boss only (Eric 2026-12-21; picture undead_boss_08_d). Swings a censer: Plague Bolt every turn (poisons, 1 a turn for 3); every 5 turns, after a turn's warning, a Plague Cloud over 3x3 (poisons 1 a turn for 4, and leaves a thin gas cloud: density 2, too thin to burn). Undead: poison and gas don't hurt it or its zombies. No Draining. Numbers Claude's."
+  },
+  {
+    "id": "banshee",
+    "name": "Banshee",
+    "family": "undead",
+    "faction": "undead",
+    "undead": true,
+    "material": "flesh",
+    "light": "neutral",
+    "sizeClass": "medium",
+    "movement": [
+      "fly",
+      "phase"
+    ],
+    "death": {
+      "body": false
+    },
+    "behavior": "melee",
+    "noTraits": true,
+    "neverRises": true,
+    "senses": {
+      "sight": 6
+    },
+    "hp": 20,
+    "damage": [
+      2,
+      4
+    ],
+    "armor": 0,
+    "silent": true,
+    "ignoresArmor": true,
+    "incorporeal": {
+      "mundaneMult": 0.5
+    },
+    "caster": {
+      "big": {
+        "name": "Wail",
+        "element": null,
+        "fx": "wail",
+        "damage": [
+          4,
+          6
+        ],
+        "radius": 2,
+        "range": 3,
+        "every": 3,
+        "centre": "self",
+        "ignoresArmor": true,
+        "weakens": {
+          "turns": [
+            1,
+            2
+          ],
+          "mult": 0.5
+        },
+        "channelLine": "wailChannel"
+      }
+    },
+    "_note": "Tomb boss only, medium rare (Eric 2026-12-22; picture undead_boss_01_b). A Ghost's rules (through walls, ordinary weapons half, her chill ignores armor, silent). Wail (Eric: Weakened for 1-2 turns): when you're within 3 she draws breath for a turn (the squares shown on the floor), then everything within 2 of her takes 2-4 (through armor) and you are Weakened (your blows and shots do half) for 1-2 turns. Step out of the ring to dodge it. Every 4 turns. Numbers Claude's."
+  },
+  {
+    "id": "bone-weaver",
+    "name": "Bone Weaver",
+    "family": "undead",
+    "faction": "undead",
+    "undead": true,
+    "material": "flesh",
+    "light": "neutral",
+    "sizeClass": "large",
+    "movement": [
+      "walk"
+    ],
+    "death": {
+      "body": false
+    },
+    "behavior": "melee",
+    "noTraits": true,
+    "neverRises": true,
+    "knockback": "immune",
+    "senses": {
+      "sight": 7
+    },
+    "hp": 22,
+    "damage": [
+      4,
+      6
+    ],
+    "armor": 1,
+    "swift": true,
+    "silent": true,
+    "visibleBrightness": 99,
+    "ambush": {
+      "mult": 2,
+      "shownTurns": 99
+    },
+    "hitAndRun": {
+      "every": 0.25,
+      "runTurns": 3,
+      "lurkTurns": 4,
+      "ambushRadius": 2
+    },
+    "_note": "Tomb boss only (Eric 2026-12-22; picture undead_boss_08_a): a fast ambusher, not a swarm boss. Waits unseen on the ceiling (visibleBrightness above any light) and drops on you: its first strike from hiding does double. Each time it loses a quarter of its health it runs for 3 turns, climbs out of sight and waits (4 turns, or until you come within 2), then hunts you again. It never heals. Swift (two steps a move). Numbers Claude's."
+  },
+  {
+    "id": "gargoyle-guardian",
+    "name": "Gargoyle Guardian",
+    "family": "constructs",
+    "faction": "undead",
+    "material": "stone",
+    "light": "neutral",
+    "sizeClass": "large",
+    "movement": [
+      "walk"
+    ],
+    "death": {
+      "body": false
+    },
+    "behavior": "disguised",
+    "disguise": "statue",
+    "statueLook": "gargoyle-statue",
+    "revealLine": "statueReveal",
+    "stances": {
+      "player": "ambush",
+      "*": "ignores"
+    },
+    "noTraits": true,
+    "neverRises": true,
+    "knockback": "immune",
+    "senses": {
+      "sight": 6
+    },
+    "hp": 22,
+    "damage": [
+      3,
+      6
+    ],
+    "armor": 2,
+    "incorporeal": {
+      "mundaneMult": 0.5
+    },
+    "_note": "Tomb boss only (Eric 2026-12-22; picture undead_boss_05_d): a statue among statues. It stands in place of one of its lair's gargoyle statues (bosses.json lair.bossAmong) and looks just like them until you step next to it, hit it, or Search sees through it (as a Mimic). Stone hide (Eric chose: 'ordinary weapons do half'): incorporeal.mundaneMult 0.5 (magic weapons and spells full), armor 2. Not undead. Numbers Claude's."
+  },
+  {
     "id": "basilisk",
     "name": "Basilisk",
     "family": "animals",
