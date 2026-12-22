@@ -30,6 +30,7 @@ The fourth dungeon: the tombs and catacombs under Drakmeir (docs/world.md). Join
 | Monster | Pictures | HP | Damage | Rules | From floor |
 |---|---|---|---|---|---|
 | Zombie | the Drowned Zombie's | 12 | 2-4 | moves every other turn; 1 in 3 Bloated / Protected / Strong | 1, packs 2-3 |
+| Ghoul | the Sewer Ghoul's | 9 | 2-4 | eats bodies to heal; a staple: weight 4, groups of 1-3 | 1 |
 | Grave Crawler | undead_02_c_3/c_4/d_3/d_4 | 6 | 2-3 | fast (two steps a move) | 1, packs 2-4 |
 | Ghost | undead_01_c_3/c_4/d_4 | 10 | 2-4 | through walls; ordinary weapons half (magic weapons, spells full); chill ignores armor; silent | 2 |
 | Wraith | undead_01_d_3 | 7 | 3-5 | unseen below 0.9 light (a torch doesn't show it); ambush: x2 from unseen, then seen 2 turns; Life Drain 2; silent; drifts | 4 (no Draining before 4) |

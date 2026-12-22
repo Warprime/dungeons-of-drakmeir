@@ -320,12 +320,13 @@
     },
     {
       "id": "ghoul",
-      "weight": 2,
-      "minFloor": 2,
+      "weight": 4,
+      "minFloor": 1,
       "pack": [
         1,
-        2
-      ]
+        3
+      ],
+      "_note": "Eric 2026-12-21: ghouls are a tomb staple (numbers Claude's)."
     },
     {
       "id": "ghost",
