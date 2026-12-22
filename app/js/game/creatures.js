@@ -1,9 +1,9 @@
 // Creature footprint helpers. Most creatures fill one tile; bosses can be size 2 (2×2).
 // Every "is there a monster here?" check goes through these so big creatures work everywhere.
 
-import { key } from './grid.js?v=0.19.82';
-import { makeMonster } from './floor-monsters.js?v=0.19.82';
-import { isUndead } from './undead-profile.js?v=0.19.82';
+import { key } from './grid.js?v=0.19.83';
+import { makeMonster } from './floor-monsters.js?v=0.19.83';
+import { isUndead } from './undead-profile.js?v=0.19.83';
 
 export const sizeOf = (m) => m.size ?? 1;
 
@@ -60,7 +60,7 @@ function splitRider(state, m) {
   state.corpses.push({ x: m.x, y: m.y, type: s.falls, side: m.side ?? null });
   const fresh = makeMonster(survivor, m.id, m.x, m.y, m.habitats);
   const hp = m.hp;
-  const keep = { side: m.side, home: m.home, aware: m.aware, lastKnown: m.lastKnown, foe: m.foe, leader: m.leader, attackedBy: m.attackedBy, attackedTurn: m.attackedTurn };
+  const keep = { drop: m.drop, side: m.side, home: m.home, aware: m.aware, lastKnown: m.lastKnown, foe: m.foe, leader: m.leader, attackedBy: m.attackedBy, attackedTurn: m.attackedTurn };
   for (const k of Object.keys(m)) delete m[k];
   Object.assign(m, fresh, keep, { hp: Math.min(fresh.hp, hp) });
   (state.splits ??= []).push({ fell: s.falls, survivor: s.survivor, x: m.x, y: m.y, monster: m });
@@ -72,6 +72,8 @@ export function removeDead(state) {
     if (m.def?.split || state.rules?.defs.get(m.type)?.split) splitRider(state, m);
     if (m.hp > 0) continue;
     // A key carrier drops its key however it died (keys.js dropKeys puts it on the floor).
+    // What it carried (drops.js) falls where it died, unless it fell down a hole.
+    if (m.drop && !m.fell) { (state.lootDrops ??= []).push({ x: m.x, y: m.y, drop: m.drop, monster: m.def?.name ?? state.rules?.defs.get(m.type)?.name }); m.drop = null; }
     if (m.keyItem) { (state.keyDrops ??= []).push({ x: m.x, y: m.y, id: m.keyItem, monster: m.def?.name ?? state.rules?.defs.get(m.type)?.name }); m.keyItem = null; }
     if (m.group?.onDeath === 'rout') {
       const followers = state.monsters.filter((o) => o.hp > 0 && o.leader === m.id);

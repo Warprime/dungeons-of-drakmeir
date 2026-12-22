@@ -1,9 +1,9 @@
 // Inventory actions: pick up, drop, equip, unequip. Each returns true if it used a turn.
 // ctx: { state, data, catalog, eqConfig, log, text, refreshStats }
 
-import { equip, unequip, planEquip, slotsFor } from './equipment.js?v=0.19.82';
-import { itemName, isMagical } from './items.js?v=0.19.82';
-import { onPutOn } from './jewelry.js?v=0.19.82';
+import { equip, unequip, planEquip, slotsFor } from './equipment.js?v=0.19.83';
+import { itemName, isMagical } from './items.js?v=0.19.83';
+import { onPutOn } from './jewelry.js?v=0.19.83';
 
 export function itemsAt(state, x, y) {
   return state.items.filter((i) => i.x === x && i.y === y);
@@ -93,7 +93,7 @@ export function drop(ctx, uid, slot = null, litLine = null) {
   return true;
 }
 
-export function equipItem(ctx, uid, slot) {
+export function equipItem(ctx, uid, slot, quiet = false) {
   const { state, catalog, eqConfig, log, text } = ctx;
   const item = state.player.pack.find((i) => i.uid === uid);
   if (!item) return false;
@@ -118,12 +118,30 @@ export function equipItem(ctx, uid, slot) {
   }
   equip(state.player, catalog, eqConfig, uid, slot);
   ctx.refreshStats();
-  log(text.log.equip, { item: itemName(catalog, item, state) });
+  if (!quiet) log(text.log.equip, { item: itemName(catalog, item, state) });
   ctx.sound?.('equip');
   // Equipping a magical item shows what it is.
   if (item.hidden) { item.hidden = false; log(text.log.enchantRevealed, { item: itemName(catalog, item, state) }); }
   onPutOn(ctx, item); // rings and amulets: what it is, any curse, duplicates cancelling
   return true;
+}
+
+// Holding a bow, crossbow or sling and stepping into a monster: you put it away and draw the best
+// melee weapon in your pack as part of the attack, no turn lost (Eric 2026-12-21: players with a sling
+// in hand were punching for 1-2). Nothing happens with no melee weapon in the pack, or no room for the
+// ranged one (a two-handed weapon would also push out a shield).
+export function drawMeleeWeapon(ctx) {
+  const { state, catalog, log, text } = ctx;
+  const p = state.player;
+  if (catalog.get(p.equip.rightHand?.id)?.kind !== 'ranged') return false;
+  const score = (i) => { const d = catalog.get(i.id).def.damage; return (d[0] + d[1]) / 2 + (i.hidden ? 0 : i.upgrade ?? 0); };
+  const best = p.pack.filter((i) => catalog.get(i.id)?.kind === 'weapon').sort((a, b) => score(b) - score(a))[0];
+  if (!best) return false;
+  const ranged = p.equip.rightHand;
+  const plan = planEquip(p, catalog, ctx.eqConfig, best, 'rightHand');
+  if (!plan.ok) return false;
+  log(text.log.drawWeapon, { ranged: itemName(catalog, ranged, state), item: itemName(catalog, best, state) });
+  return equipItem(ctx, best.uid, 'rightHand', true);
 }
 
 export function unequipSlot(ctx, slot) {

@@ -1,15 +1,16 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.82';
-import { format } from '../util/format.js?v=0.19.82';
-import { copyText } from '../util/copy.js?v=0.19.82';
-import { getCell, key } from '../game/grid.js?v=0.19.82';
-import { itemName } from '../game/items.js?v=0.19.82';
-import { monsterAt } from '../game/creatures.js?v=0.19.82';
-import { gasLevel } from '../game/gas.js?v=0.19.82';
-import { fullName } from '../game/promotion.js?v=0.19.82';
-import { offGuard, sneakPreview } from '../game/stealth.js?v=0.19.82';
-import { chestType } from '../game/treasure.js?v=0.19.82';
+import { EventBus } from '../core/event-bus.js?v=0.19.83';
+import { format } from '../util/format.js?v=0.19.83';
+import { copyText } from '../util/copy.js?v=0.19.83';
+import { getCell, key } from '../game/grid.js?v=0.19.83';
+import { itemName } from '../game/items.js?v=0.19.83';
+import { monsterAt } from '../game/creatures.js?v=0.19.83';
+import { gasLevel } from '../game/gas.js?v=0.19.83';
+import { fullName } from '../game/promotion.js?v=0.19.83';
+import { offGuard, sneakPreview } from '../game/stealth.js?v=0.19.83';
+import { chestType } from '../game/treasure.js?v=0.19.83';
+import { createLowHealth } from './low-health.js?v=0.19.83';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -121,7 +122,9 @@ export function buildGameScreen(root, data) {
   const stairsBtn = el('button', 'stairs-float hidden', text.actions.descend);
   stairsBtn.dataset.key = '>';
   stairsBtn.addEventListener('click', () => EventBus.emit('command', { t: 'descend' }));
-  mapWrap.append(canvas, tooltip, stairsBtn, death);
+  mapWrap.append(canvas);
+  const lowHealth = createLowHealth(mapWrap, data.visuals.hud?.lowHealth); // red closing in as health falls
+  mapWrap.append(tooltip, stairsBtn, death);
   actions.append(waitBtn, torchBtn, packBtn, descendBtn);
   // Hotkeys (shown on PC only, via CSS): T and I press the buttons; S, R and F are handled in input.js.
   EventBus.on('hotkey', (k) => { if (k === 'torch' && !torchBtn.disabled) torchBtn.click(); if (k === 'pack') packBtn.click(); });
@@ -265,6 +268,7 @@ export function buildGameScreen(root, data) {
       keysStat(player.keys ?? []),
     ].filter(Boolean));
     hud.classList.toggle('low', player.hp <= player.maxHp / 3);
+    lowHealth(player.hp, player.maxHp, !!state.won);
   }
 
   // The result, shown whole (Eric: no scrolling box), with a Copy button (copy.js works in the Rool

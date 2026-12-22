@@ -33,6 +33,25 @@
     { "id": "key", "name": "Key", "description": "Opens a locked chest; used up when it does." },
     { "id": "gold-key", "name": "Gold Key", "description": "Opens the Dragon Chest." }
   ],
+  "monsterDrops": {
+    "_note": "Eric 2026-12-21: the tougher monsters drop an item when they die (game/drops.js; decided when the floor is made, so dailies match). tiers: chance it carries something; good: chance that it is a good item. boss and unique (Eric): always, good. champion (Eric): 80%, good 20-30% (0.25 is Claude's middle). special (Eric: depth variants, tribe roles, the wandering monsters): 30%. The risen carry nothing. Good items (Eric: magic gear): a kind by weight, then an item from the floor's loot table of that kind; jewelry is never cursed; enchanted gear gets enchantedPlus. Weights Claude's.",
+    "tiers": {
+      "boss": { "chance": 1, "good": 1 },
+      "unique": { "chance": 1, "good": 1 },
+      "champion": { "chance": 0.8, "good": 0.25 },
+      "special": { "chance": 0.3, "good": 0 }
+    },
+    "good": [
+      { "kind": "jewelry", "weight": 4 },
+      { "kind": "wand", "weight": 3 },
+      { "kind": "enchanted", "weight": 3 },
+      { "id": "scroll-upgrade", "weight": 2 }
+    ],
+    "enchantedPlus": [
+      { "value": 1, "weight": 3 },
+      { "value": 2, "weight": 1 }
+    ]
+  },
   "keyCarriers": {
     "_note": "Eric: a locked chest's key is carried by a Unique or Champion on that floor (one is made a Champion if there's none), and dropped when it dies. On floor 1 (before fromFloor), or with no monster to carry it, the key is in another chest instead, or lying on the floor (js/game/keys.js).",
     "tiers": ["unique", "champion"],

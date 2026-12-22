@@ -102,9 +102,9 @@
     "_note": "Raised from 2 so 32x32 art stays crisp on 3x phone screens."
   },
   "inventory": {
-    "backpackSize": 6,
+    "backpackSize": 8,
     "autoPickup": true,
-    "_note": "6 slots (Eric 2026-12-13); Pack Mule +2 per rank.",
+    "_note": "8 slots (Eric 2026-12-21, was 6: monsters drop items now); Pack Mule +2 per rank.",
     "sortOrder": [
       "weapon",
       "ranged",
@@ -271,7 +271,7 @@
     "nameKey": "drakmeir.playerName",
     "nameMaxLength": 12
   },
-  "version": "0.19.82",
+  "version": "0.19.83",
   "activeDungeon": "caves",
   "_activeDungeonNote": "The tools' default dungeon (check_bosses, sim, arena), and the boards shown when none is asked for. The game itself plays the daily pool below.",
   "daily": {

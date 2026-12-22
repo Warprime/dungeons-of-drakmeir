@@ -5,11 +5,11 @@
 // ctx is game.js's context: { state, data, text, log, rng, damagePlayer, killMonster,
 //   monsterDef, dropToNextFloor, vision }
 
-import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.19.82';
-import { canEnter } from './movement.js?v=0.19.82';
-import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.19.82';
-import { rollDamage } from './combat.js?v=0.19.82';
-import { puffGas } from './gas.js?v=0.19.82';
+import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.19.83';
+import { canEnter } from './movement.js?v=0.19.83';
+import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.19.83';
+import { rollDamage } from './combat.js?v=0.19.83';
+import { puffGas } from './gas.js?v=0.19.83';
 
 export const trapAt = (state, x, y) => state.traps?.find((t) => t.x === x && t.y === y) ?? null;
 export const isKnownTrap = (state, x, y) => !!trapAt(state, x, y)?.known;

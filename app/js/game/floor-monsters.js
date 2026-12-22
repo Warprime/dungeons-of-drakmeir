@@ -1,12 +1,12 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { hypot } from '../core/exact-math.js?v=0.19.82';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.82';
-import { disguiseAsChest } from './treasure.js?v=0.19.82';
-import { PLAYER } from './behaviour.js?v=0.19.82';
-import { placeProps } from './floor-props.js?v=0.19.82';
-import { isUndead, makeUndead } from './undead-profile.js?v=0.19.82';
+import { hypot } from '../core/exact-math.js?v=0.19.83';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.83';
+import { disguiseAsChest } from './treasure.js?v=0.19.83';
+import { PLAYER } from './behaviour.js?v=0.19.83';
+import { placeProps } from './floor-props.js?v=0.19.83';
+import { isUndead, makeUndead } from './undead-profile.js?v=0.19.83';
 
 export function makeMonster(def, id, x, y, habitats) {
   return {
@@ -170,6 +170,7 @@ export function placeMonsters(data, rng, grid, open, distances, blocked) {
     const spot = candidates.find(([x, y]) => !used.has(key(x, y)) && fits(def, x, y));
     if (spot) {
       const m = make(def, `w${n++}`, spot[0], spot[1]);
+      m.wandering = true; // the run's wandering monster (drops.js)
       if (def.disguise) disguiseAsChest(rng, data, m, data.floorNumber ?? 1); // Mimics look like a chest from this floor (Eric)
       placed.push(m);
       wandering = def.id;
