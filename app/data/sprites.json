@@ -3737,6 +3737,7 @@
       "exit",
       "entrance",
       "mine-shaft",
+      "drain-shaft",
       "scorched-floor",
       "oil",
       "mine-cart-ew",
@@ -5748,6 +5749,15 @@
           ]
         }
       }
+    },
+    "_sewerNote": "Sewer bridges (v0.19.82): as: drawn like that entry (its pictures and posts); depth around: the water under it matches the channel beside it (its depth, and foul if that is), not a set depth.",
+    "stone-bridge": {
+      "as": "bridge",
+      "depth": "around"
+    },
+    "plank-bridge": {
+      "as": "bridge",
+      "depth": "around"
     }
   },
   "ammoLooks": {

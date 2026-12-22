@@ -4,7 +4,7 @@
 // v: live getters ctx (settable: the cache is drawn through it), state, dpr, camera; and the renderer's
 // shared pieces (sprites, walls, water, data, glyph helpers, light, effect modules).
 
-import { getCell, key } from '../game/grid.js?v=0.19.81';
+import { getCell, key } from '../game/grid.js?v=0.19.82';
 
 export function createMapLayer(v) {
   const { sprites, walls, water, spriteData, visuals, terrainDefs, tile, mainFont, spritesOn, wallsOn, waterOn,
@@ -100,8 +100,13 @@ export function createMapLayer(v) {
     const wet = (dx, dy) => !!terrainDefs[at(dx, dy)]?.waterDepth;
     return at(-1, 0) === cell || at(1, 0) === cell || ((wet(0, -1) || wet(0, 1)) && !(wet(-1, 0) || wet(1, 0)));
   }
+  // sprites.json overWater: an entry with 'as' is drawn like that one (the sewer bridges like the goblin bridge).
+  function overWaterOf(cell) {
+    const ow = spriteData?.overWater?.[cell];
+    return ow?.as ? { ...spriteData.overWater[ow.as], ...ow } : ow;
+  }
   function drawOverWater(cell, px, py, visible, light, x, y) {
-    const ow = spriteData.overWater[cell];
+    const ow = overWaterOf(cell);
     const across = spansAcross(cell, x, y);
     const own = across && ow.across ? sprites.terrain(ow.across, x, y) : null; // its own east-west picture
     const spr = own ?? sprites.terrain(cell, x, y);
@@ -122,7 +127,7 @@ export function createMapLayer(v) {
   }
   // The posts at a span's ends (sprites.json overWater ends), drawn after all the ground: they reach over the land.
   function drawSpanEnds(cell, px, py, visible, light, x, y) {
-    const ends = spriteData?.overWater?.[cell]?.ends;
+    const ends = overWaterOf(cell)?.ends;
     if (!ends || !waterOn()) return;
     const across = spansAcross(cell, x, y);
     const sides = across ? [['w', -1, 0], ['e', 1, 0]] : [['n', 0, -1], ['s', 0, 1]];
@@ -155,7 +160,7 @@ export function createMapLayer(v) {
         return;
       }
     }
-    if (spritesOn() && spriteData?.overWater?.[cell] && drawOverWater(cell, px, py, visible, light, x, y)) return;
+    if (spritesOn() && overWaterOf(cell) && drawOverWater(cell, px, py, visible, light, x, y)) return;
     // Rails on the floor (a cart's are drawn here too, the cart itself after the walls: drawStanding).
     const rail = spritesOn() ? railSprite(cell, x, y) : null;
     const railFloor = rail && floorSprite(x, y);

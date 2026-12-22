@@ -3,9 +3,9 @@
 // so every log line, attack and behaviour check picks up the boosted stats and the new name.
 // All rolls use the seeded promotion stream: same seed, same champions, same boss name.
 
-import { generateName, titleFor } from './names.js?v=0.19.81';
-import { format, markProper } from '../util/format.js?v=0.19.81';
-import { isUndead } from './undead-profile.js?v=0.19.81';
+import { generateName, titleFor } from './names.js?v=0.19.82';
+import { format, markProper } from '../util/format.js?v=0.19.82';
+import { isUndead } from './undead-profile.js?v=0.19.82';
 
 const scale = (n, mult) => Math.max(1, Math.round(n * mult));
 
@@ -16,7 +16,11 @@ function packOf(ctx, def) {
   return ctx.monsters.filter((d) => d.faction === def.faction && rank(d) <= rank(def)).map((d) => d.id);
 }
 
-function traitFits(ctx, def, trait, tierId) {
+// floor: a trait with minFloor is never given on a shallower floor (Draining: floor 4, Eric).
+export const traitAllowedOn = (trait, floor) => !trait?.minFloor || floor >= trait.minFloor;
+
+function traitFits(ctx, def, trait, tierId, floor) {
+  if (!traitAllowedOn(trait, floor)) return false;
   if (trait.factions && !trait.factions.includes(def.faction)) return false;
   if (trait.materials && !trait.materials.includes(def.material)) return false;
   if ((trait.notMonsters ?? []).includes(def.id)) return false;
@@ -34,10 +38,10 @@ function pickVariant(rng, [id, t]) {
   return [id, { ...t, ...v, set: { ...(t.set ?? {}), ...(v.set ?? {}) }, variant: v.id }];
 }
 
-function rollTraits(ctx, rng, def, tier, tierId) {
+function rollTraits(ctx, rng, def, tier, tierId, floor) {
   const count = tier.traits ?? 0;
   const pool = Object.entries(ctx.promotions.traits)
-    .filter(([id, t]) => !id.startsWith('_') && !t.roleOnly && !(tier.excludeTraits ?? []).includes(id) && traitFits(ctx, def, t, tierId));
+    .filter(([id, t]) => !id.startsWith('_') && !t.roleOnly && !(tier.excludeTraits ?? []).includes(id) && traitFits(ctx, def, t, tierId, floor));
   const chosen = [];
   while (chosen.length < count && pool.length) {
     const pick = pickVariant(rng, pool.splice(Math.floor(rng.next() * pool.length), 1)[0]);
@@ -45,17 +49,17 @@ function rollTraits(ctx, rng, def, tier, tierId) {
     // Traits that clash (conflictsWith: Regenerating and Draining) leave the pool once one is in.
     for (let i = pool.length - 1; i >= 0; i--) if (clashes(pool[i], [pick])) pool.splice(i, 1);
   }
-  return addPowers(ctx, rng, def, tierId, chosen);
+  return addPowers(ctx, rng, def, tierId, chosen, floor);
 }
 
 // A trait with powers (Undead) brings one of them, picked at random among those that fit and
 // don't clash with a trait it already has (Regenerating and Draining; Shambling and Swift).
-function addPowers(ctx, rng, def, tierId, chosen) {
+function addPowers(ctx, rng, def, tierId, chosen, floor) {
   for (const [, t] of [...chosen]) {
     if (!t.powers) continue;
     const have = new Set(chosen.map(([id]) => id));
     const fits = t.powers.map((id) => [id, ctx.promotions.traits[id]])
-      .filter(([id, p]) => p && !have.has(id) && !clashes([id, p], chosen) && traitFits(ctx, def, { ...p, tiers: null }, tierId));
+      .filter(([id, p]) => p && !have.has(id) && !clashes([id, p], chosen) && traitFits(ctx, def, { ...p, tiers: null }, tierId, floor));
     if (fits.length) chosen.push(pickVariant(rng, fits[Math.floor(rng.next() * fits.length)]));
   }
   return chosen;
@@ -107,7 +111,7 @@ export function promote(ctx, m, base, tierId, rng, fixedTrait = null, floor = 1)
   if (!tierData) return;
   const tier = bonus ? { ...tierData, hpMult: (tierData.hpMult ?? 1) + bonus, damageMult: (tierData.damageMult ?? 1) + bonus } : tierData;
   const fixed = fixedTrait && ctx.promotions.traits[fixedTrait];
-  const traits = base.noTraits ? [] : fixed ? addPowers(ctx, rng, base, tierId, [pickVariant(rng, [fixedTrait, fixed])]) : rollTraits(ctx, rng, base, tier, tierId);
+  const traits = base.noTraits ? [] : fixed ? addPowers(ctx, rng, base, tierId, [pickVariant(rng, [fixedTrait, fixed])], floor) : rollTraits(ctx, rng, base, tier, tierId, floor);
   const d = derive(ctx, base, tier, traits);
   const personal = tier.named ? generateName(rng, ctx.names, base) : null;
   const title = tier.titled ? titleFor(ctx.names, base) : null;
@@ -137,8 +141,10 @@ export function promoteFloor(ctx, dungeon, monsters, rng, floor) {
     const mods = defOf(m)?.depthMods;
     if (!mods || m.promo || floor < mods.fromFloor) continue;
     if (mods.chance != null && !rng.chance(mods.chance)) continue;
-    const mod = rng.weighted(mods.mods);
-    promote(ctx, m, defOf(m), 'mod', rng, mod.trait);
+    const allowed = mods.mods.filter((x) => traitAllowedOn(ctx.promotions.traits[x.trait], floor)); // Hungry Mimics from floor 4
+    if (!allowed.length) continue;
+    const mod = rng.weighted(allowed);
+    promote(ctx, m, defOf(m), 'mod', rng, mod.trait, floor);
     m.depthMod = true;
   }
 

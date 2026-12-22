@@ -8,7 +8,7 @@
 // planks). Water is never deeper than chest-high. Sizes: dungeon.generator (dungeons/sewers.json).
 // Deterministic: everything comes from the floor's seeded rng.
 
-import { createGrid, setCell, getCell } from './grid.js?v=0.19.81';
+import { createGrid, setCell, getCell } from './grid.js?v=0.19.82';
 
 const STRAIGHT = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const ALL8 = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
@@ -86,7 +86,10 @@ export function buildSewer(width, height, g, rng, floor = 1, foul = false) {
         }
       }
     }
-    found.sort((a, b) => a.len - b.len || rng.int(-1, 1));
+    // Ties broken by a roll made beforehand, never inside the sort: a sort that rolls as it compares
+    // rolls a different number of times in different browsers, and the floor (and replays) would differ.
+    const roll = new Map(found.map((f) => [f, rng.next()]));
+    found.sort((a, b) => a.len - b.len || roll.get(a) - roll.get(b));
     const picked = [];
     for (const f of found) {
       if (picked.every((p) => Math.max(Math.abs(p.from[0] - f.from[0]), Math.abs(p.from[1] - f.from[1])) >= apart)) picked.push(f);

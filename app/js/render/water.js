@@ -35,9 +35,18 @@ export function createWater(spriteData, sprites, depthOf, isFoul = () => false) 
   function build(grid, getCell) {
     let bx = Infinity, by = Infinity, ex = -1, ey = -1;
     const depth = new Float32Array(grid.width * grid.height);
+    const cellAt = (x, y) => (x >= 0 && y >= 0 && x < grid.width && y < grid.height ? getCell(grid, x, y) : null);
+    // A square whose depth is 'around' (a sewer bridge, sprites.json overWater) has the water of the
+    // squares beside it under it: the deepest of them, foul if any of them is.
+    const around = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => cellAt(x + dx, y + dy)).filter((c) => c && depthOf(c) !== 'around');
+    const depthHere = (x, y) => {
+      const d = depthOf(getCell(grid, x, y));
+      return d === 'around' ? Math.max(0, ...around(x, y).map((c) => depthOf(c) ?? 0)) : d ?? 0;
+    };
+    const foulHere = (x, y) => (depthOf(getCell(grid, x, y)) === 'around' ? around(x, y).some(isFoul) : isFoul(getCell(grid, x, y)));
     for (let y = 0; y < grid.height; y++) {
       for (let x = 0; x < grid.width; x++) {
-        const d = Math.min(maxDepth, depthOf(getCell(grid, x, y)) ?? 0);
+        const d = Math.min(maxDepth, depthHere(x, y));
         depth[y * grid.width + x] = d;
         if (d >= 1) { bx = Math.min(bx, x); by = Math.min(by, y); ex = Math.max(ex, x); ey = Math.max(ey, y); }
       }
@@ -101,7 +110,7 @@ export function createWater(spriteData, sprites, depthOf, isFoul = () => false) 
     if (look.foulTint) {
       g.globalCompositeOperation = 'source-atop';
       g.fillStyle = look.foulTint;
-      for (let y = by; y <= ey; y++) for (let x = bx; x <= ex; x++) if (isFoul(getCell(grid, x, y))) g.fillRect((x - bx) * S, (y - by) * S, S, S);
+      for (let y = by; y <= ey; y++) for (let x = bx; x <= ex; x++) if (foulHere(x, y)) g.fillRect((x - bx) * S, (y - by) * S, S, S);
       g.globalCompositeOperation = 'source-over';
     }
     return { canvas, bx, by, bw, bh };

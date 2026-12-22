@@ -5,10 +5,11 @@
 // there). The boss leads them: his 'group' (bosses.json bossBase) recruits them on his first turn.
 // Settings: bosses.json lair.court.
 
-import { getCell, setCell, chebyshev } from './grid.js?v=0.19.81';
-import { makeMonster } from './floor-monsters.js?v=0.19.81';
-import { makeChest, addExtras } from './floor-chests.js?v=0.19.81';
-import { placeProps } from './floor-props.js?v=0.19.81';
+import { getCell, setCell, chebyshev } from './grid.js?v=0.19.82';
+import { makeMonster } from './floor-monsters.js?v=0.19.82';
+import { makeChest, addExtras } from './floor-chests.js?v=0.19.82';
+import { placeProps } from './floor-props.js?v=0.19.82';
+import { traitAllowedOn } from './promotion.js?v=0.19.82';
 
 // lair: { room, boss } from buildLair. Returns { monsters, chests }.
 // How much of a court turns up on this floor (bosses.json court.sizeByFloor: [[floor, share], ...],
@@ -91,7 +92,7 @@ export function placeCourt(data, rng, grid, lair) {
   // made a champion with its own trait from court.champions.traits (promotion.js promoteFloor).
   const ch = court.champions;
   if (ch) {
-    const traits = [...ch.traits];
+    const traits = ch.traits.filter((id) => traitAllowedOn(data.promotions?.traits?.[id], floor)); // no Draining before floor 4
     for (let k = rng.range(ch.count); k > 0 && traits.length; k--) {
       const id = rng.pick(ch.monsters);
       const def = data.monsters.find((d) => d.id === id);

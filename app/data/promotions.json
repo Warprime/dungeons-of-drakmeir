@@ -133,6 +133,8 @@
       "name": "Draining",
       "adjective": "Draining",
       "description": "Draining: heals 2 HP with each hit that draws blood.",
+      "minFloor": 4,
+      "_minFloorNote": "Eric 2026-12-21: no Draining before floor 4 (a floor-2 unique Drowned Zombie that drained 2 a hit out-healed a level 3 hero's sword). minFloor on any trait: never given on a shallower floor, rolled, as an undead power, a court champion's or a depth variant (promotion.js, floor-court.js); short runs and a floor-3 boss never have it.",
       "set": {
         "lifeDrain": {
           "heal": 2
@@ -478,6 +480,7 @@
       "adjective": "Draining",
       "description": "Draining: heals 2 HP with each hit that draws blood.",
       "roleOnly": true,
+      "minFloor": 4,
       "set": {
         "lifeDrain": {
           "heal": 2
