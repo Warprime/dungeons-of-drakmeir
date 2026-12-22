@@ -220,8 +220,9 @@ export function buildGameScreen(root, data) {
     canShoot = !!state.player.stats.ranged;
     descendBtn.textContent = canShoot ? text.actions.fire : text.actions.rock;
     descendBtn.dataset.key = canShoot ? 'F' : 'R';
-    stairsBtn.textContent = state.terrain[cell].win ? text.actions.leave : text.actions.descend;
-    stairsBtn.classList.toggle('hidden', !onStairs || !!state.dead || !!state.won);
+    // The boss dead: Exit Dungeon shows wherever you are (Eric), not only on the way out.
+    stairsBtn.textContent = state.bossSlain ? text.actions.exitDungeon : state.terrain[cell].win ? text.actions.leave : text.actions.descend;
+    stairsBtn.classList.toggle('hidden', !(onStairs || state.bossSlain) || !!state.dead || !!state.won);
     setTorchEnabled();
     if (!state.dead && !state.won) death.classList.add('hidden'); // the end screen stays up once the run is over (won or lost)
   });

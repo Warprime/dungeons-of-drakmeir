@@ -732,6 +732,8 @@ export function createGame(data, baseDungeon) {
       return afterMainAttack(playerAttack(ctx(), target));
     }
     if (cmd.t === 'descend') {
+      // Eric: once the boss is dead you can leave from anywhere (the Exit Dungeon button), no hunting for the way out.
+      if (state.bossSlain) { state.won = true; return 'left'; }
       const cell = getCell(state.grid, player.x, player.y);
       if (state.terrain[cell].action !== 'descend') return false;
       if (state.terrain[cell].win) { state.won = true; return 'left'; } // the way out of the boss's lair: nothing else moves
