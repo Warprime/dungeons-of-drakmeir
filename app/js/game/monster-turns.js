@@ -3,21 +3,21 @@
 // Split out of game.js (v0.16.0). game.js passes its helpers in; state and vision change every
 // floor, so they are fetched fresh each turn.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.83';
-import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.83';
-import { line } from './projectiles.js?v=0.19.83';
-import { isVisible, removeDead, monsterAt, tilesOf, distanceTo, nearestTile } from './creatures.js?v=0.19.83';
-import { makeMonster } from './floor-monsters.js?v=0.19.83';
-import { knowsTraps } from './traps.js?v=0.19.83';
-import { runMonsterTurn } from './monster-ai.js?v=0.19.83';
-import { rollDamage, applyArmor } from './combat.js?v=0.19.83';
-import { canEnter, depthAt } from './movement.js?v=0.19.83';
-import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.83';
-import { BREATH_EVENTS, resolveBreath } from './breath.js?v=0.19.83';
-import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.83';
-import { rollNewBodies, riseBodies } from './undead.js?v=0.19.83';
-import { poisonPlayer } from './poison.js?v=0.19.83';
-import { corrodedDamage } from './acid.js?v=0.19.83';
+import { EventBus } from '../core/event-bus.js?v=0.19.84';
+import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.84';
+import { line } from './projectiles.js?v=0.19.84';
+import { isVisible, removeDead, monsterAt, tilesOf, distanceTo, nearestTile } from './creatures.js?v=0.19.84';
+import { makeMonster } from './floor-monsters.js?v=0.19.84';
+import { knowsTraps } from './traps.js?v=0.19.84';
+import { runMonsterTurn } from './monster-ai.js?v=0.19.84';
+import { rollDamage, applyArmor, throughIncorporeal } from './combat.js?v=0.19.84';
+import { canEnter, depthAt } from './movement.js?v=0.19.84';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.84';
+import { BREATH_EVENTS, resolveBreath } from './breath.js?v=0.19.84';
+import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.84';
+import { rollNewBodies, riseBodies } from './undead.js?v=0.19.84';
+import { poisonPlayer } from './poison.js?v=0.19.84';
+import { corrodedDamage } from './acid.js?v=0.19.84';
 
 export function createMonsterTurns(deps) {
   const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer } = deps;
@@ -43,9 +43,16 @@ export function createMonsterTurns(deps) {
       monster.surfaced = def.submerge.surfacedTurns;
       monster.hidden = false;
     }
-    if (!ranged) { bump(monster.id, monster.x, monster.y, state.player.x, state.player.y); sound('bite'); }
-    const raw = rollDamage(state.combatRng, def.damage) + chantBonus(monster, data); // a Shaman's War Chant
-    const taken = applyArmor(raw, state.player.stats.armor, config.combat, state.combatRng);
+    // Ambush (the Wraith): a strike from where you can't see it does more, and shows it for a while.
+    const ambush = !!def.ambush && !ranged && monster.hidden;
+    if (ambush) {
+      log(text.log.ambushStrike, { monster: def.name });
+      monster.surfaced = def.ambush.shownTurns;
+      monster.hidden = false;
+    }
+    if (!ranged) { bump(monster.id, monster.x, monster.y, state.player.x, state.player.y); sound(ambush ? 'ambush' : 'bite'); }
+    const raw = (rollDamage(state.combatRng, def.damage) + chantBonus(monster, data)) * (ambush ? def.ambush.mult : 1); // a Shaman's War Chant
+    const taken = def.ignoresArmor ? raw : applyArmor(raw, state.player.stats.armor, config.combat, state.combatRng); // a Ghost's chill goes through armor
     log(ranged ? text.log.slingHits : text.log.monsterHits, { attacker: def.name, monster: def.name, damage: taken });
     damagePlayer(taken, def.name);
     drainLife(monster, def, taken);
@@ -403,7 +410,7 @@ export function createMonsterTurns(deps) {
   // out of sight but close by is heard as a shriek.
   function monsterFights(attacker, def, target) {
     const tdef = monsterDef(target);
-    const damage = applyArmor(rollDamage(state.combatRng, def.damage) + chantBonus(attacker, data), tdef.armor, config.combat, state.combatRng);
+    const damage = throughIncorporeal(tdef, applyArmor(rollDamage(state.combatRng, def.damage) + chantBonus(attacker, data), tdef.armor, config.combat, state.combatRng));
     target.hp -= damage;
     target.foe = attacker.id; // it fights back
     target.attackedBy = attacker.id; // its friends may join in (stance: defends)

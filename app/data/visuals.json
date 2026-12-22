@@ -447,6 +447,11 @@
       "color": "#a0d070"
     },
     "drowned-zombie": { "glyph": "Z", "color": "#7f9a6a", "_note": "The undead (Claude's glyphs and colours, 2026-12-21)." },
+    "zombie": { "glyph": "Z", "color": "#9a8a6a" },
+    "grave-crawler": { "glyph": "c", "color": "#b07a6a" },
+    "wraith": { "glyph": "W", "color": "#6a7a9a" },
+    "ghost": { "glyph": "G", "color": "#bfe6e0" },
+    "vampire": { "glyph": "V", "color": "#c03040" },
     "skeleton": { "glyph": "S", "color": "#d8d0b8" },
     "skeleton-archer": { "glyph": "S", "color": "#b8b090" },
     "ghoul": { "glyph": "U", "color": "#a08a70" },

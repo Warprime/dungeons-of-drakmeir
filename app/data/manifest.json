@@ -19,6 +19,7 @@
   "dungeons/caves.json",
   "dungeons/mines.json",
   "dungeons/sewers.json",
+  "dungeons/tombs.json",
   "terrain.json",
   "traps.json",
   "visuals.json",

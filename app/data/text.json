@@ -5,7 +5,8 @@
     "_note": "Each dungeon's plain name (Eric 2026-12-21), by dungeon id: the title, the Continue button, the leaderboards. Each seed still rolls its own story name (lore.json).",
     "caves": "Caves",
     "mines": "Mines",
-    "sewers": "Sewers"
+    "sewers": "Sewers",
+    "tombs": "Tombs"
   },
   "tapToBegin": "Tap to begin",
   "loadFailed": "Some game data failed to load",
@@ -113,6 +114,7 @@
     "smashNoise": "The racket echoes through the caves.",
     "keyDropped": "The {monster} drops a {key}.",
     "monsterDrops": "The {monster} drops something.",
+    "ambushStrike": "The {monster} strikes from the dark!",
     "rummageGold": "You dig through the {target} and find {gold} gold.",
     "rummageNothing": "You dig through the {target}: nothing worth taking.",
     "rummageItem": "You dig through the {target} and turn up {item}.",

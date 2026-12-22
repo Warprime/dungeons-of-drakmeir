@@ -5,18 +5,18 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.19.83';
-import { findPath } from './pathing.js?v=0.19.83';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.83';
-import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.19.83';
-import { hypot } from '../core/exact-math.js?v=0.19.83';
-import { trapAt } from './traps.js?v=0.19.83';
-import { isUndead } from './undead-profile.js?v=0.19.83';
-import { leaveTrail } from './poison.js?v=0.19.83';
-import { feed, findFood } from './hunting.js?v=0.19.83';
-import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.19.83';
-import { breathTurn } from './breath.js?v=0.19.83';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.83';
+import { key, DIRS_8, getCell } from './grid.js?v=0.19.84';
+import { findPath } from './pathing.js?v=0.19.84';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.84';
+import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.19.84';
+import { hypot } from '../core/exact-math.js?v=0.19.84';
+import { trapAt } from './traps.js?v=0.19.84';
+import { isUndead } from './undead-profile.js?v=0.19.84';
+import { leaveTrail } from './poison.js?v=0.19.84';
+import { feed, findFood } from './hunting.js?v=0.19.84';
+import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.19.84';
+import { breathTurn } from './breath.js?v=0.19.84';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.84';
 
 const isPassable = canEnter;
 

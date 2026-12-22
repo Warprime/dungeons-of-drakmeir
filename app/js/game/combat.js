@@ -5,6 +5,14 @@
 //   'flat'    armor blocks its full value every hit (the old rule: 4 armor made most monsters do 1)
 //   'percent' damage × 10 / (10 + armor)
 
+// Incorporeal (the Ghost: monsters.json incorporeal.mundaneMult): ordinary weapons and claws do part
+// of their damage (Eric 2026-12-21: half). magic: a weapon with a bonus; spells, fire and holy water
+// don't come through here and always do full damage.
+export function throughIncorporeal(def, dealt, magic = false) {
+  if (!def?.incorporeal || magic || dealt <= 0) return dealt;
+  return Math.max(1, Math.floor(dealt * def.incorporeal.mundaneMult));
+}
+
 export function rollDamage(rng, damageRange, upgrade = 0) {
   return rng.range(damageRange) + upgrade;
 }

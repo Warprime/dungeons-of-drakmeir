@@ -1,14 +1,14 @@
 // Wands and staffs (bolts of fire, frost, lightning) and ranged weapons (sling, bow, crossbow).
 // ctx: same as consumables.js plus env.
 
-import { trace } from './projectiles.js?v=0.19.83';
-import { itemName } from './items.js?v=0.19.83';
-import { rollDamage, applyArmor } from './combat.js?v=0.19.83';
-import { getCell, key } from './grid.js?v=0.19.83';
+import { trace } from './projectiles.js?v=0.19.84';
+import { itemName } from './items.js?v=0.19.84';
+import { rollDamage, applyArmor, throughIncorporeal } from './combat.js?v=0.19.84';
+import { getCell, key } from './grid.js?v=0.19.84';
 
-import { monsterAt, distanceTo } from './creatures.js?v=0.19.83';
-import { DIRS_8 } from './grid.js?v=0.19.83';
-import { canEnter } from './movement.js?v=0.19.83';
+import { monsterAt, distanceTo } from './creatures.js?v=0.19.84';
+import { DIRS_8 } from './grid.js?v=0.19.84';
+import { canEnter } from './movement.js?v=0.19.84';
 
 // Cosmetic: where a sling stone skips to after it hits (deterministic, no RNG use).
 function bounceTile(state, [x, y]) {
@@ -124,7 +124,7 @@ export function shoot(ctx, x, y) {
     // Slings are weak point-blank: no room to swing.
     const pointBlank = r.pointBlankDamage !== undefined && distanceTo(m, p.x, p.y) <= 1;
     const raw = pointBlank ? r.pointBlankDamage : rollDamage(ctx.rng, r.damage, weapon.upgrade ?? 0);
-    const dealt = pointBlank ? raw : applyArmor(raw, mdef.armor, data.config.combat, ctx.rng);
+    const dealt = throughIncorporeal(mdef, pointBlank ? raw : applyArmor(raw, mdef.armor, data.config.combat, ctx.rng), (weapon.upgrade ?? 0) > 0);
     m.hp -= dealt;
     m.aware = true;
     m.lastKnown = [p.x, p.y];

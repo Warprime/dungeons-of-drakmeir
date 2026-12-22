@@ -1062,6 +1062,181 @@
     "_note": "Sewer phase 5 (Eric 2026-12-21): the drowned dead. Undead family: everything in game/undead-profile.js (healing hurts, no poison or gas, no bleeding, never flees or sleeps, wades deep water, drifts to the dark). Faction undead: fights the living (factions.json). No body when destroyed. Numbers Claude's. Eric: rare in the sewers. Normal speed; eats bodies to heal. Four plain pictures; the cloaked one is its named (unique) look."
   },
   {
+    "id": "zombie",
+    "name": "Zombie",
+    "family": "undead",
+    "faction": "undead",
+    "undead": true,
+    "material": "flesh",
+    "light": "neutral",
+    "sizeClass": "medium",
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "death": {
+      "body": false
+    },
+    "hp": 12,
+    "damage": [
+      2,
+      4
+    ],
+    "armor": 0,
+    "behavior": "melee",
+    "moveEvery": 2,
+    "depthMods": {
+      "_note": "Eric 2026-12-21: 1 in 3 is a variant: Bloated (the fat one: Tough, and bursts into gas in a + when it dies), Protected (armored), Strong (the club). chance Claude's.",
+      "fromFloor": 1,
+      "chance": 0.33,
+      "mods": [
+        {
+          "trait": "bloated",
+          "weight": 1
+        },
+        {
+          "trait": "armored",
+          "weight": 1
+        },
+        {
+          "trait": "brutal",
+          "weight": 1
+        }
+      ]
+    },
+    "_note": "Tombs monsters (Eric 2026-12-21, docs/tomb-plan.md). Undead family (game/undead-profile.js). Numbers Claude's. The tombs' plain zombie: the Drowned Zombie's rules (moves every other turn, hits as hard; 1 in 3 Bloated, Protected or Strong) and pictures."
+  },
+  {
+    "id": "grave-crawler",
+    "name": "Grave Crawler",
+    "family": "undead",
+    "faction": "undead",
+    "undead": true,
+    "material": "flesh",
+    "death": {
+      "body": false
+    },
+    "light": "neutral",
+    "sizeClass": "small",
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "hp": 6,
+    "damage": [
+      2,
+      3
+    ],
+    "armor": 0,
+    "behavior": "melee",
+    "swift": true,
+    "_note": "Tombs monsters (Eric 2026-12-21, docs/tomb-plan.md). Undead family (game/undead-profile.js). Numbers Claude's. Eric: the skinless four-legged crawlers. Fast (two steps a move, as Swift), weak, in packs."
+  },
+  {
+    "id": "wraith",
+    "name": "Wraith",
+    "family": "undead",
+    "faction": "undead",
+    "undead": true,
+    "material": "flesh",
+    "death": {
+      "body": false
+    },
+    "light": "averse",
+    "sizeClass": "medium",
+    "senses": {
+      "sight": 6
+    },
+    "movement": [
+      "fly"
+    ],
+    "hp": 7,
+    "damage": [
+      3,
+      5
+    ],
+    "armor": 0,
+    "behavior": "melee",
+    "silent": true,
+    "visibleBrightness": 0.9,
+    "lifeDrain": {
+      "heal": 2
+    },
+    "ambush": {
+      "mult": 2,
+      "shownTurns": 2
+    },
+    "_note": "Tombs monsters (Eric 2026-12-21, docs/tomb-plan.md). Undead family (game/undead-profile.js). Numbers Claude's. Eric: invisible in darkness (visibleBrightness 0.9, Claude's: a torch or lantern lights the squares beside you to 0.67-0.82, so it stays unseen even next to you; only bright light shows it), low health, ambush attacks and Life Drain, no sound or tracks when it moves (silent). Ambush: a strike while unseen does double damage and shows it for 2 turns (ambush, monster-turns.js). Drifts (fly: no webs or floor traps). From floor 4 (Eric: no Draining before floor 4)."
+  },
+  {
+    "id": "ghost",
+    "name": "Ghost",
+    "family": "undead",
+    "faction": "undead",
+    "undead": true,
+    "material": "flesh",
+    "death": {
+      "body": false
+    },
+    "light": "neutral",
+    "sizeClass": "medium",
+    "senses": {
+      "sight": 6
+    },
+    "movement": [
+      "fly",
+      "phase"
+    ],
+    "hp": 10,
+    "damage": [
+      2,
+      4
+    ],
+    "armor": 0,
+    "behavior": "melee",
+    "silent": true,
+    "ignoresArmor": true,
+    "incorporeal": {
+      "mundaneMult": 0.5
+    },
+    "_note": "Tombs monsters (Eric 2026-12-21, docs/tomb-plan.md). Undead family (game/undead-profile.js). Numbers Claude's. Eric: drifts through walls (movement phase: rock is no bar to it, movement.js), ordinary weapons do half damage (incorporeal; magic weapons, i.e. with a bonus, spells, fire and holy water full; incorporeal.js), no sound or tracks (silent). Its touch is a chill that armor doesn't stop (ignoresArmor)."
+  },
+  {
+    "id": "vampire",
+    "name": "Vampire",
+    "family": "undead",
+    "faction": "undead",
+    "undead": true,
+    "material": "flesh",
+    "death": {
+      "body": false
+    },
+    "light": "averse",
+    "sizeClass": "medium",
+    "senses": {
+      "sight": 7
+    },
+    "movement": [
+      "walk"
+    ],
+    "hp": 16,
+    "damage": [
+      3,
+      6
+    ],
+    "armor": 1,
+    "behavior": "melee",
+    "swift": true,
+    "lifeDrain": {
+      "heal": 3
+    },
+    "_note": "Tombs monsters (Eric 2026-12-21, docs/tomb-plan.md). Undead family (game/undead-profile.js). Numbers Claude's. Eric: rare in the tombs (the Vampire Lord waits for a nicer dungeon). Fast, Life Drain bite. From floor 4 (no Draining before floor 4), at most one a floor."
+  },
+  {
     "id": "basilisk",
     "name": "Basilisk",
     "family": "animals",

@@ -1,12 +1,12 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { hypot } from '../core/exact-math.js?v=0.19.83';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.83';
-import { disguiseAsChest } from './treasure.js?v=0.19.83';
-import { PLAYER } from './behaviour.js?v=0.19.83';
-import { placeProps } from './floor-props.js?v=0.19.83';
-import { isUndead, makeUndead } from './undead-profile.js?v=0.19.83';
+import { hypot } from '../core/exact-math.js?v=0.19.84';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.84';
+import { disguiseAsChest } from './treasure.js?v=0.19.84';
+import { PLAYER } from './behaviour.js?v=0.19.84';
+import { placeProps } from './floor-props.js?v=0.19.84';
+import { isUndead, makeUndead } from './undead-profile.js?v=0.19.84';
 
 export function makeMonster(def, id, x, y, habitats) {
   return {
@@ -14,6 +14,7 @@ export function makeMonster(def, id, x, y, habitats) {
     staysInHabitat: !!def.staysInHabitat,
     ignoresWebs: !!def.ignoresWebs,
     flies: (def.movement ?? []).includes('fly'), // flyers skip webs and floor traps
+    phases: (def.movement ?? []).includes('phase'), // through walls (the Ghost)
     swims: (def.movement ?? []).includes('swim'), // swimmers cross deep water (the Crocodile)
     wades: (def.movement ?? []).includes('wade') || isUndead(def), // big creatures (and all undead) wade through deep water, slowly (wadeMoveEvery)
     leavesCorpse: def.death?.body !== false,
