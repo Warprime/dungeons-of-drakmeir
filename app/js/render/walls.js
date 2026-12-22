@@ -6,12 +6,19 @@
 // one square and takes that square's light and memory; squares never seen stay black.
 // A dungeon can have its own style (dualWalls.byDungeon -> styles: the mines' timber-faced walls,
 // whose rock pillars are drawn as rock too): same layout, its own sheet and rock list.
+// Tall-face sheets (9 x 9: a style whose bottoms include 'w') also tell a bottom corner that is rock
+// with floor right below it (w) from one with rock below (W): a wall's face can then start in the
+// top half of its own square (Eric's 2026-12-22 layout: 12 rim, 10 ledge, 38 face, 4 floor edge),
+// so no wall art ever hangs over the floor. Other sheets read w as W.
 
 export function createWalls(spriteData, sprites) {
   const base = spriteData?.dualWalls;
-  const col = new Map((base?.tops ?? []).map((t, i) => [t, i]));
-  const row = new Map((base?.bottoms ?? []).map((b, i) => [b, i]));
-  const styleOf = (s) => ({ sheet: s?.sheet ?? base?.sheet, solid: s?.solid ?? base?.solid, rock: new Set(s?.rock ?? base?.rock ?? []) });
+  const indexOf = (list) => new Map((list ?? []).map((t, i) => [t, i]));
+  const styleOf = (s) => {
+    const bottoms = s?.bottoms ?? base?.bottoms;
+    return { sheet: s?.sheet ?? base?.sheet, solid: s?.solid ?? base?.solid, rock: new Set(s?.rock ?? base?.rock ?? []),
+      col: indexOf(s?.tops ?? base?.tops), row: indexOf(bottoms), tall: (bottoms ?? []).some((b) => b.includes('w')) };
+  };
   const plain = styleOf(null);
   const styles = new Map(Object.entries(base?.styles ?? {}).filter(([k]) => !k.startsWith('_')).map(([k, s]) => [k, styleOf(s)]));
   let look = plain;
@@ -33,7 +40,8 @@ export function createWalls(spriteData, sprites) {
         const sw = solidRock(i, j + 1); const se = solidRock(i + 1, j + 1);
         const top = (nw ? 'W' : solidRock(i, j - 1) ? 'o' : '.') + (ne ? 'W' : solidRock(i + 1, j - 1) ? 'o' : '.');
         if (top === '..' && !sw && !se) continue; // plain floor: no piece
-        const c = col.get(top); const r = row.get((sw ? 'W' : '.') + (se ? 'W' : '.'));
+        const low = (rock, x) => (!rock ? '.' : look.tall && !solidRock(x, j + 2) ? 'w' : 'W');
+        const c = look.col.get(top); const r = look.row.get(low(sw, i) + low(se, i + 1));
         const src = sprites.at({ sheet: look.sheet, col: c, row: r });
         if (!src) continue;
         const qs = src.size / 2;

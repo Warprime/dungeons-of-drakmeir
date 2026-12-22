@@ -57,6 +57,9 @@ WATER = "water"     # art/sprites/water/<name>.png: water pictures laid over the
 FX = "fx"           # art/sprites/fx/<name>.png: animation strips (hits, blood, fire...)
 WALL_TOPS = ["..", ".o", "o.", "oo", ".W", "oW", "W.", "Wo", "WW"]
 WALL_BOTTOMS = ["..", ".W", "W.", "WW"]
+# Tall-face sheets (9 x 9): w = rock with floor right below it, so the wall's face can start in the
+# top half of its square (walls.js). A sheet 9 pieces tall is read this way.
+WALL_BOTTOMS_TALL = ["..", ".W", ".w", "W.", "w.", "WW", "Ww", "wW", "ww"]
 VARIANT = re.compile(r"^(.*)_(\d+)$")
 FEET_ALPHA = 64    # a pixel at least this opaque counts as part of the creature when finding its feet
 RISEN = "risen"    # the special look of a creature raised by a Necromancer (game: monster.risen)
@@ -211,10 +214,11 @@ def pack_walls(style=WALL_STYLE):
     path = os.path.join(ART, WALLS, f"{style}.png")
     if not os.path.exists(path): return None
     im = Image.open(path).convert("RGBA")
-    cols, rows = len(WALL_TOPS), len(WALL_BOTTOMS)
     w, h = im.size
+    bottoms = WALL_BOTTOMS_TALL if w * len(WALL_BOTTOMS_TALL) == h * len(WALL_TOPS) else WALL_BOTTOMS
+    cols, rows = len(WALL_TOPS), len(bottoms)
     if w * rows != h * cols or w % cols:
-        errors.append(f"{WALLS}/{style}.png is {w}x{h}; it must be {cols} x {rows} square pieces (e.g. {cols * CELL}x{rows * CELL})")
+        errors.append(f"{WALLS}/{style}.png is {w}x{h}; it must be {cols} x {len(WALL_BOTTOMS)} square pieces, or {cols} x {len(WALL_BOTTOMS_TALL)} for tall faces (e.g. {cols * CELL}x{rows * CELL})")
         return None
     if w != cols * CELL:
         im = im.resize((cols * CELL, rows * CELL), Image.BOX if w > cols * CELL else Image.NEAREST)
@@ -223,7 +227,7 @@ def pack_walls(style=WALL_STYLE):
     solid = [[[alpha.crop((c * CELL + q % 2 * half, r * CELL + q // 2 * half, c * CELL + q % 2 * half + half,
                                r * CELL + q // 2 * half + half)).getextrema()[0] == 255 for q in range(4)]
               for c in range(cols)] for r in range(rows)]
-    return im, {"sheet": WALLS if style == WALL_STYLE else f"{WALLS}-{style}", "tops": WALL_TOPS, "bottoms": WALL_BOTTOMS, "solid": solid}
+    return im, {"sheet": WALLS if style == WALL_STYLE else f"{WALLS}-{style}", "tops": WALL_TOPS, "bottoms": bottoms, "solid": solid}
 
 def pack_fx():
     """The effect strips: {name: image}. Each is a row of square frames as tall as the picture."""
@@ -344,7 +348,10 @@ def main():
             sheet = packed[1]["sheet"]
             packed[0].save(os.path.join(OUT, f"{sheet}.png"), optimize=True)
             data["sheets"][sheet] = {"file": tagged(sheet), "cell": CELL, "spacing": 0}
-            data["dualWalls"]["styles"][style] = {**kept.get(style, {}), "sheet": sheet, "solid": packed[1]["solid"]}
+            entry = {**kept.get(style, {}), "sheet": sheet, "solid": packed[1]["solid"]}
+            entry.pop("bottoms", None)
+            if packed[1]["bottoms"] != WALL_BOTTOMS: entry["bottoms"] = packed[1]["bottoms"]
+            data["dualWalls"]["styles"][style] = entry
     else:
         data.pop("dualWalls", None)
     data["fxStrips"] = {}

@@ -3,9 +3,9 @@
 // Free play and continued runs only see the board.
 // Listens: 'leaderboard:show' { slot, run } from game-screen.js. Wording: text.json "leaderboard".
 
-import { EventBus } from '../core/event-bus.js?v=0.19.85';
-import { format } from '../util/format.js?v=0.19.85';
-import { createLeaderboardApi } from '../core/leaderboard-api.js?v=0.19.85';
+import { EventBus } from '../core/event-bus.js?v=0.19.86';
+import { format } from '../util/format.js?v=0.19.86';
+import { createLeaderboardApi } from '../core/leaderboard-api.js?v=0.19.86';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
