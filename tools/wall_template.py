@@ -4,6 +4,11 @@ turns the painted level into a dual-grid pieces sheet (9 x 9, walls.js 'w' rows)
     python tools/wall_template.py template <out-folder>
         writes wall-level.png (flat colours, to paint over) and wall-level-guide.png (same, with the
         64px map grid and a colour key). The level holds every wall shape the game needs.
+    python tools/wall_template.py fill <out-folder> face=<png>[@col,row][*k] ledge=... rim=... top=...
+        fills the level's bands with textures instead of flat colours (each a 64 x 64 swatch: a whole
+        picture, or the tile at col,row of a 64px sheet; *k darkens or brightens it), so AI-made or
+        hand-made textures become a starting level: writes wall-level-filled.png, ready to touch up
+        and cut. Rims run along each edge (turned on the sides); bands start at the swatch's top row.
     python tools/wall_template.py cut <painted wall-level.png> art/sprites/walls/<style>.png
         cuts the painted level into the 81 pieces; then run tools/pack_sprites.py and point a dungeon
         at the style (sprites.json dualWalls.byDungeon, and the style's rock list, by hand).
@@ -51,21 +56,30 @@ def rock(x, y):
 
 def part_at(x, y, px, py):
     """What pixel (px, py) of map square (x, y) is: a COLOURS key."""
-    if not rock(x, y): return 'floor'
+    return part_uv(x, y, px, py)[0]
+
+
+def part_uv(x, y, px, py):
+    """(part, u, v): the part, and where in its texture: u along the band (world x, or world y for a
+    side rim), v across it (0 at the band's first row)."""
+    X, Y = x * P + px, y * P + py
+    if not rock(x, y): return ('floor', X, Y)
     n, s, w, e = not rock(x, y - 1), not rock(x, y + 1), not rock(x - 1, y), not rock(x + 1, y)
     dx_w, dx_e, dy_n, dy_s = px, P - 1 - px, py, P - 1 - py
     # the floor edge on every side that touches floor
-    if (n and dy_n < EDGE) or (s and dy_s < EDGE) or (w and dx_w < EDGE) or (e and dx_e < EDGE): return 'floor'
+    if (n and dy_n < EDGE) or (s and dy_s < EDGE) or (w and dx_w < EDGE) or (e and dx_e < EDGE): return ('floor', X, Y)
     if s:  # floor below: rim, ledge, face from the top of the square down
-        if py >= RIM + LEDGE: return 'face'
-        if py >= RIM: return 'ledge'
-        return 'rim'
-    if (n and dy_n < EDGE + RIM) or (w and dx_w < EDGE + RIM) or (e and dx_e < EDGE + RIM): return 'rim'
+        if py >= RIM + LEDGE: return ('face', X, py - RIM - LEDGE)
+        if py >= RIM: return ('ledge', X, py - RIM)
+        return ('rim', X, py)
+    sides = [(d - EDGE, u) for on, d, u in ((n, dy_n, X), (w, dx_w, Y), (e, dx_e, Y)) if on and d < EDGE + RIM]
+    if sides: v, u = min(sides); return ('rim', u, v)
     # inner corners: floor only diagonally
     for fx, fy, ax, ay in ((-1, -1, dx_w, dy_n), (1, -1, dx_e, dy_n), (-1, 1, dx_w, dy_s), (1, 1, dx_e, dy_s)):
         if not rock(x + fx, y + fy) and ax < EDGE + RIM and ay < EDGE + RIM:
-            return 'floor' if ax < EDGE and ay < EDGE else 'rim'
-    return 'top'
+            if ax < EDGE and ay < EDGE: return ('floor', X, Y)
+            return ('rim', X, ay - EDGE) if ay >= ax else ('rim', Y, ax - EDGE)
+    return ('top', X, Y)
 
 
 def template(out):
@@ -87,6 +101,37 @@ def template(out):
         d.rectangle([x0, y0, x0 + 18, y0 + 18], COLOURS[name], outline=(255, 255, 255))
         d.text((x0 + 26, y0 + 2), name, fill=(255, 255, 255), font_size=14)
     g.save(f"{out}/wall-level-guide.png")
+
+
+def swatch(spec):
+    """'path[@col,row][*k]' -> a 64 x 64 RGB picture."""
+    k = 1.0
+    if '*' in spec: spec, k = spec.rsplit('*', 1); k = float(k)
+    cell = None
+    if '@' in spec: spec, cell = spec.rsplit('@', 1); cell = [int(n) for n in cell.split(',')]
+    im = Image.open(spec).convert('RGB')
+    if cell: im = im.crop((cell[0] * P, cell[1] * P, cell[0] * P + P, cell[1] * P + P))
+    if im.size != (P, P): im = im.resize((P, P), Image.NEAREST)
+    if k != 1.0: im = im.point(lambda c: max(0, min(255, round(c * k))))
+    return im.load()
+
+
+def fill(out, specs):
+    tex = {name: swatch(spec) for name, spec in (a.split('=', 1) for a in specs)}
+    missing = {'face', 'ledge', 'rim', 'top'} - set(tex)
+    if missing: sys.exit(f"fill needs a swatch for: {', '.join(sorted(missing))}")
+    im = Image.new('RGB', (W * P, H * P))
+    px = im.load()
+    for y in range(H):
+        for x in range(W):
+            for py in range(P):
+                for qx in range(P):
+                    part, u, v = part_uv(x, y, qx, py)
+                    px[x * P + qx, y * P + py] = COLOURS['floor'] if part == 'floor' else tex[part][u % P, v % P]
+            if LEVEL[y][x] == 'X':
+                ImageDraw.Draw(im).rectangle([x * P + 12, y * P + 12, x * P + P - 13, y * P + P - 13], (255, 255, 255))
+    im.save(f"{out}/wall-level-filled.png")
+    print(f"wrote {out}/wall-level-filled.png")
 
 
 def cut(painted, out):
@@ -120,4 +165,5 @@ def cut(painted, out):
 if __name__ == '__main__':
     if len(sys.argv) == 3 and sys.argv[1] == 'template': template(sys.argv[2])
     elif len(sys.argv) == 4 and sys.argv[1] == 'cut': cut(sys.argv[2], sys.argv[3])
+    elif len(sys.argv) >= 3 and sys.argv[1] == 'fill': fill(sys.argv[2], sys.argv[3:])
     else: sys.exit(__doc__)
