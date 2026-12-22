@@ -1,8 +1,8 @@
 // Field of view and line of sight, using rot.js precise shadowcasting.
 
-import { hypot } from '../core/exact-math.js?v=0.19.79';
-import PreciseShadowcasting from '../../vendor/rot/fov/precise-shadowcasting.js?v=0.19.79';
-import { key, getCell } from './grid.js?v=0.19.79';
+import { hypot } from '../core/exact-math.js?v=0.19.80';
+import PreciseShadowcasting from '../../vendor/rot/fov/precise-shadowcasting.js?v=0.19.80';
+import { key, getCell } from './grid.js?v=0.19.80';
 
 // env: the floor's tile-state map (steam blocks sight).
 export function createVision(grid, terrain, env) {

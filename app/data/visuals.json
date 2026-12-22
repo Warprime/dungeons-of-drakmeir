@@ -332,6 +332,18 @@
       "memoryColor": "#4a2a24",
       "_note": "¶ reads as a flag on a pole (Eric suggested Ü, Ï or ÿ; any works, just change the glyph)."
     },
+    "kobold-banner": {
+      "glyph": "¶",
+      "color": "#c0703c",
+      "memoryColor": "#45301f",
+      "_note": "The kobolds' banner (Claude's colour: the kobold's)."
+    },
+    "draken-banner": {
+      "glyph": "¶",
+      "color": "#e04020",
+      "memoryColor": "#4a2018",
+      "_note": "The Draken's banner (Claude's colour)."
+    },
     "ratling-banner": {
       "glyph": "¶",
       "color": "#b89a6a",
@@ -445,6 +457,7 @@
     "kobold-firecaller": { "glyph": "k", "color": "#ff7040" },
     "kobold-shaman": { "glyph": "k", "color": "#e0d8c0" },
     "kobold-guard": { "glyph": "K", "color": "#9a9aa8" },
+    "draken": { "glyph": "D", "color": "#c0503a", "_note": "Draken: D (Claude's)." },
     "ratman": { "glyph": "ʀ", "color": "#a08468", "_note": "Ratmen: a small capital R (Claude's), told apart by colour; rats are r, the Rat King R." },
     "ratman-skulker": { "glyph": "ʀ", "color": "#5a5a68" },
     "ratman-spearman": { "glyph": "ʀ", "color": "#b8a070" },
@@ -757,6 +770,7 @@
     "auras": {
       "_note": "render/fx-auras.js: effects that stay on a creature. channel: a caster charging its big spell (both display modes), a glow in the spell's colour (fx.dotColors) pulsing every pulseMs, sparks spiralling in from radius (squares) over spiralMs, turning turns times. burning: flames over you while a drunk Potion of Flame burns you (Sprites), frames of the fire strip (fx.fire), size in squares, standing sink up from the bottom. fps: how often they move. Eric 2026-12-16 (effects with no new art); the numbers and colours are Claude's.",
       "fps": 8,
+      "breathCone": { "pulseMs": 500, "alphaMin": 0.18, "alphaMax": 0.42, "_note": "A breath being drawn (game/breath.js): its cone tinted on the floor in the breath's colour (fx.dotColors), pulsing. Claude's numbers." },
       "channel": { "glowSize": 0.95, "glowAlpha": 0.85, "pulseMs": 700, "sparks": 12, "sparkSize": 0.09, "sparkCore": "#ffffff", "radius": 0.8, "spiralMs": 900, "turns": 1.2 },
       "burning": { "frames": [3, 0], "size": 0.7, "alpha": 0.85, "flicker": 0.06, "sink": 0.02 }
     },

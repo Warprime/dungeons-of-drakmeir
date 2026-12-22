@@ -51,8 +51,14 @@
           "weight": 4
         },
         {
+          "id": "draken-warlord",
+          "weight": 4,
+          "_note": "The kobolds' lord (Eric 2026-12-21). Weight Claude's."
+        },
+        {
           "id": "goblin-warlord",
-          "weight": 4
+          "weight": 2,
+          "_note": "Down from 4 now the kobolds have their own boss (Eric 2026-12-21)."
         },
         {
           "id": "brood-mother",

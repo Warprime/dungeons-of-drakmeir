@@ -20,7 +20,7 @@ export function createFxAuras(spriteData, sprites, visuals, now) {
   function channel({ id, kind }) { kinds.set(id, kind ?? 'death'); }
 
   // o: { state, visible(x, y), sprites (on) }
-  const channeling = (state, visible) => state.monsters.filter((m) => m.channeling && m.hp > 0 && !m.hidden && visible(m.x, m.y));
+  const channeling = (state, visible) => state.monsters.filter((m) => (m.channeling || m.breathCone) && m.hp > 0 && !m.hidden && visible(m.x, m.y));
   const burning = (state, spritesOn) => spritesOn && state.player.conditions?.burning?.turns > 0 && !!spriteData?.fxStrips?.fire;
   const active = (state, visible, spritesOn) => channeling(state, visible).length > 0 || burning(state, spritesOn);
 
@@ -28,6 +28,21 @@ export function createFxAuras(spriteData, sprites, visuals, now) {
   function draw({ ctx, camera, tile, state, visible, spritesOn, pos }) {
     const t = now();
     const ch = look().channel;
+    // A breath being drawn (game/breath.js): its cone shown on the floor, pulsing in its colour.
+    const cone = look().breathCone;
+    if (cone) {
+      const pulse = 0.5 + 0.5 * Math.sin((t / (cone.pulseMs ?? 500)) * Math.PI * 2);
+      for (const m of channeling(state, visible)) {
+        if (!m.breathCone) continue;
+        ctx.fillStyle = visuals.fx.dotColors?.[kinds.get(m.id) ?? 'fire'] ?? '#ff9a30';
+        ctx.globalAlpha = (cone.alphaMin ?? 0.18) + ((cone.alphaMax ?? 0.4) - (cone.alphaMin ?? 0.18)) * pulse;
+        for (const [x, y] of m.breathCone) {
+          if (!visible(x, y)) continue;
+          ctx.fillRect(camera.originX + x * tile + 1, camera.originY + y * tile + 1, tile - 2, tile - 2);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
     if (ch) {
       for (const m of channeling(state, visible)) {
         const [dx, dy] = pos(m.id, m.x, m.y);

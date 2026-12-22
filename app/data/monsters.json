@@ -1728,6 +1728,39 @@
     "_note": "Kobolds (Eric 2026-12-20: the mines' own people; table approved as 'a good start'). Numbers Claude's. Between ratmen (5 HP) and goblins (8 HP); traps and fire. Armoured, with a shield. Guards the camp: only in kobold camps."
   },
   {
+    "id": "draken",
+    "name": "Draken",
+    "family": "beastkin",
+    "faction": "beastkin",
+    "sizeClass": "medium",
+    "hp": 16,
+    "damage": [
+      3,
+      5
+    ],
+    "armor": 3,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "flesh",
+    "feed": {
+      "turns": 3,
+      "healPerTurn": 2
+    },
+    "diet": [
+      "giant-rat",
+      "bat",
+      "giant-spider"
+    ],
+    "eatsCorpses": "wounded",
+    "senses": {
+      "sight": 6
+    },
+    "movement": [
+      "walk"
+    ],
+    "_note": "Draken (Eric 2026-12-21): dragon-blooded lords the kobolds serve. Only as the Draken Warlord for now (bosses.json draken-warlord); may appear elsewhere later. Numbers Claude's."
+  },
+  {
     "id": "blob",
     "neverRises": true,
     "name": "Blob",

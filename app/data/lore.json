@@ -318,6 +318,11 @@
       "Hurt {him} and {he} only gets faster, the scavengers say. Finish what you start.",
       "The ratmen keep {boss} chained in the deep drains. The chain is broken now."
     ],
+    "draken-warlord": [
+      "When {boss} draws breath, the kobolds scatter. Do the same.",
+      "{boss} lets {his} kobolds die first. Thin them out, and {he} comes to you.",
+      "Burnt kobolds in the tunnels. {boss} doesn't care who stands in front of {him}."
+    ],
     "basilisk": [
       "When {boss}'s eyes glow green, get something solid between you and {him}. Fast.",
       "The statues down there aren't carvings. Look at their faces.",

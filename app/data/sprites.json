@@ -4,7 +4,7 @@
   "memoryDarkness": 0.85,
   "sheets": {
     "actors": {
-      "file": "assets/sprites/actors.png?h=9daddb0e7f",
+      "file": "assets/sprites/actors.png?h=d58a8a0521",
       "cell": 96,
       "spacing": 0
     },
@@ -14,7 +14,7 @@
       "spacing": 0
     },
     "terrain": {
-      "file": "assets/sprites/terrain.png?h=6720f746aa",
+      "file": "assets/sprites/terrain.png?h=051abb5b74",
       "cell": 64,
       "spacing": 0
     },
@@ -185,17 +185,57 @@
       "mid": 0.464,
       "head": 0.281
     },
-    "drowned-zombie": {
+    "draken": {
       "sheet": "actors",
       "col": 7,
       "row": 1,
+      "feet": 1.0,
+      "mid": 0.505,
+      "head": 0.031
+    },
+    "draken.boss": {
+      "sheet": "actors",
+      "col": 0,
+      "row": 2,
+      "feet": 1.0,
+      "mid": 0.505,
+      "head": 0.0
+    },
+    "draken.boss.2": {
+      "sheet": "actors",
+      "col": 1,
+      "row": 2,
+      "feet": 1.0,
+      "mid": 0.484,
+      "head": 0.01
+    },
+    "draken.boss.3": {
+      "sheet": "actors",
+      "col": 2,
+      "row": 2,
+      "feet": 1.0,
+      "mid": 0.495,
+      "head": 0.031
+    },
+    "draken.boss.4": {
+      "sheet": "actors",
+      "col": 3,
+      "row": 2,
+      "feet": 1.0,
+      "mid": 0.484,
+      "head": 0.052
+    },
+    "drowned-zombie": {
+      "sheet": "actors",
+      "col": 4,
+      "row": 2,
       "feet": 0.99,
       "mid": 0.536,
       "head": 0.062
     },
     "drowned-zombie.2": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 2,
       "feet": 0.99,
       "mid": 0.568,
@@ -203,7 +243,7 @@
     },
     "drowned-zombie.3": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 2,
       "feet": 1.0,
       "mid": 0.536,
@@ -211,7 +251,7 @@
     },
     "drowned-zombie.armored": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 2,
       "feet": 0.99,
       "mid": 0.547,
@@ -219,47 +259,47 @@
     },
     "drowned-zombie.bloated": {
       "sheet": "actors",
-      "col": 3,
-      "row": 2,
+      "col": 0,
+      "row": 3,
       "feet": 0.99,
       "mid": 0.526,
       "head": 0.052
     },
     "drowned-zombie.brutal": {
       "sheet": "actors",
-      "col": 4,
-      "row": 2,
+      "col": 1,
+      "row": 3,
       "feet": 0.99,
       "mid": 0.568,
       "head": 0.125
     },
     "drowned-zombie.unique": {
       "sheet": "actors",
-      "col": 5,
-      "row": 2,
+      "col": 2,
+      "row": 3,
       "feet": 0.99,
       "mid": 0.547,
       "head": 0.135
     },
     "ghoul": {
       "sheet": "actors",
-      "col": 6,
-      "row": 2,
+      "col": 3,
+      "row": 3,
       "feet": 0.99,
       "mid": 0.547,
       "head": 0.094
     },
     "ghoul.2": {
       "sheet": "actors",
-      "col": 7,
-      "row": 2,
+      "col": 4,
+      "row": 3,
       "feet": 0.969,
       "mid": 0.557,
       "head": 0.125
     },
     "ghoul.3": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 3,
       "feet": 0.99,
       "mid": 0.526,
@@ -267,7 +307,7 @@
     },
     "ghoul.4": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 3,
       "feet": 0.99,
       "mid": 0.536,
@@ -275,7 +315,7 @@
     },
     "ghoul.champion": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 3,
       "feet": 0.99,
       "mid": 0.578,
@@ -283,47 +323,47 @@
     },
     "ghoul.unique": {
       "sheet": "actors",
-      "col": 3,
-      "row": 3,
+      "col": 0,
+      "row": 4,
       "feet": 0.99,
       "mid": 0.547,
       "head": 0.177
     },
     "giant-bat": {
       "sheet": "actors",
-      "col": 4,
-      "row": 3,
+      "col": 1,
+      "row": 4,
       "feet": 0.906,
       "mid": 0.557,
       "head": 0.052
     },
     "giant-bat.boss": {
       "sheet": "actors",
-      "col": 5,
-      "row": 3,
+      "col": 2,
+      "row": 4,
       "feet": 0.906,
       "mid": 0.526,
       "head": 0.094
     },
     "giant-bat.champion": {
       "sheet": "actors",
-      "col": 6,
-      "row": 3,
+      "col": 3,
+      "row": 4,
       "feet": 0.927,
       "mid": 0.589,
       "head": 0.031
     },
     "giant-bat.hulking": {
       "sheet": "actors",
-      "col": 7,
-      "row": 3,
+      "col": 4,
+      "row": 4,
       "feet": 0.958,
       "mid": 0.547,
       "head": 0.052
     },
     "giant-bat.undead": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 4,
       "feet": 0.958,
       "mid": 0.568,
@@ -331,7 +371,7 @@
     },
     "giant-bat.unique": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 4,
       "feet": 0.969,
       "mid": 0.568,
@@ -339,7 +379,7 @@
     },
     "giant-rat": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 4,
       "feet": 0.99,
       "mid": 0.547,
@@ -347,47 +387,47 @@
     },
     "giant-rat.hulking": {
       "sheet": "actors",
-      "col": 3,
-      "row": 4,
+      "col": 0,
+      "row": 5,
       "feet": 0.99,
       "mid": 0.536,
       "head": 0.031
     },
     "giant-rat.mimic-hungry": {
       "sheet": "actors",
-      "col": 4,
-      "row": 4,
+      "col": 1,
+      "row": 5,
       "feet": 0.99,
       "mid": 0.536,
       "head": 0.104
     },
     "giant-rat.mimic-venomous": {
       "sheet": "actors",
-      "col": 5,
-      "row": 4,
+      "col": 2,
+      "row": 5,
       "feet": 0.99,
       "mid": 0.526,
       "head": 0.156
     },
     "giant-rat.regenerating": {
       "sheet": "actors",
-      "col": 6,
-      "row": 4,
+      "col": 3,
+      "row": 5,
       "feet": 0.99,
       "mid": 0.526,
       "head": 0.156
     },
     "giant-rat.risen": {
       "sheet": "actors",
-      "col": 7,
-      "row": 4,
+      "col": 4,
+      "row": 5,
       "feet": 0.99,
       "mid": 0.536,
       "head": 0.24
     },
     "giant-spider": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 5,
       "feet": 0.927,
       "mid": 0.589,
@@ -395,7 +435,7 @@
     },
     "giant-spider.boss": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 5,
       "feet": 0.865,
       "mid": 0.411,
@@ -403,7 +443,7 @@
     },
     "giant-spider.champion": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 5,
       "feet": 0.896,
       "mid": 0.568,
@@ -411,47 +451,47 @@
     },
     "giant-spider.risen": {
       "sheet": "actors",
-      "col": 3,
-      "row": 5,
+      "col": 0,
+      "row": 6,
       "feet": 0.917,
       "mid": 0.557,
       "head": 0.135
     },
     "giant-spider.venomous": {
       "sheet": "actors",
-      "col": 4,
-      "row": 5,
+      "col": 1,
+      "row": 6,
       "feet": 0.896,
       "mid": 0.536,
       "head": 0.135
     },
     "glass-ooze": {
       "sheet": "actors",
-      "col": 5,
-      "row": 5,
+      "col": 2,
+      "row": 6,
       "feet": 0.833,
       "mid": 0.505,
       "head": 0.177
     },
     "glass-ooze.boss": {
       "sheet": "actors",
-      "col": 6,
-      "row": 5,
+      "col": 3,
+      "row": 6,
       "feet": 0.938,
       "mid": 0.495,
       "head": 0.052
     },
     "glass-ooze.champion": {
       "sheet": "actors",
-      "col": 7,
-      "row": 5,
+      "col": 4,
+      "row": 6,
       "feet": 0.938,
       "mid": 0.516,
       "head": 0.073
     },
     "glass-ooze.venomous": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 6,
       "feet": 0.958,
       "mid": 0.443,
@@ -459,7 +499,7 @@
     },
     "gloomcrawler": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 6,
       "feet": 0.917,
       "mid": 0.557,
@@ -467,7 +507,7 @@
     },
     "gloomcrawler.boss": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 6,
       "feet": 0.99,
       "mid": 0.516,
@@ -475,47 +515,47 @@
     },
     "gloomcrawler.champion": {
       "sheet": "actors",
-      "col": 3,
-      "row": 6,
+      "col": 0,
+      "row": 7,
       "feet": 0.885,
       "mid": 0.536,
       "head": 0.094
     },
     "gloomcrawler.risen": {
       "sheet": "actors",
-      "col": 4,
-      "row": 6,
+      "col": 1,
+      "row": 7,
       "feet": 0.906,
       "mid": 0.505,
       "head": 0.167
     },
     "gloomcrawler.unique": {
       "sheet": "actors",
-      "col": 5,
-      "row": 6,
+      "col": 2,
+      "row": 7,
       "feet": 0.927,
       "mid": 0.505,
       "head": 0.229
     },
     "gloomcrawler.venomous": {
       "sheet": "actors",
-      "col": 6,
-      "row": 6,
+      "col": 3,
+      "row": 7,
       "feet": 0.896,
       "mid": 0.526,
       "head": 0.135
     },
     "goblin": {
       "sheet": "actors",
-      "col": 7,
-      "row": 6,
+      "col": 4,
+      "row": 7,
       "feet": 0.99,
       "mid": 0.536,
       "head": 0.104
     },
     "goblin-drummer": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 7,
       "feet": 0.99,
       "mid": 0.578,
@@ -523,7 +563,7 @@
     },
     "goblin-drummer.brutal": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 7,
       "feet": 0.99,
       "mid": 0.547,
@@ -531,7 +571,7 @@
     },
     "goblin-drummer.champion": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 7,
       "feet": 0.99,
       "mid": 0.568,
@@ -539,47 +579,47 @@
     },
     "goblin-drummer.hulking": {
       "sheet": "actors",
-      "col": 3,
-      "row": 7,
+      "col": 0,
+      "row": 8,
       "feet": 0.99,
       "mid": 0.536,
       "head": 0.01
     },
     "goblin-slinger": {
       "sheet": "actors",
-      "col": 4,
-      "row": 7,
+      "col": 1,
+      "row": 8,
       "feet": 0.99,
       "mid": 0.526,
       "head": 0.094
     },
     "goblin-slinger.boss": {
       "sheet": "actors",
-      "col": 5,
-      "row": 7,
+      "col": 2,
+      "row": 8,
       "feet": 0.99,
       "mid": 0.547,
       "head": 0.104
     },
     "goblin-slinger.brutal": {
       "sheet": "actors",
-      "col": 6,
-      "row": 7,
+      "col": 3,
+      "row": 8,
       "feet": 0.99,
       "mid": 0.557,
       "head": 0.073
     },
     "goblin-slinger.champion": {
       "sheet": "actors",
-      "col": 7,
-      "row": 7,
+      "col": 4,
+      "row": 8,
       "feet": 0.99,
       "mid": 0.422,
       "head": 0.094
     },
     "goblin-slinger.risen": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 8,
       "feet": 0.99,
       "mid": 0.547,
@@ -587,7 +627,7 @@
     },
     "goblin-slinger.unique": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 8,
       "feet": 0.99,
       "mid": 0.526,
@@ -595,7 +635,7 @@
     },
     "goblin-spider-rider": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 8,
       "feet": 0.99,
       "mid": 0.516,
@@ -603,47 +643,47 @@
     },
     "goblin-torchbearer": {
       "sheet": "actors",
-      "col": 3,
-      "row": 8,
+      "col": 0,
+      "row": 9,
       "feet": 0.99,
       "mid": 0.557,
       "head": 0.031
     },
     "goblin-torchbearer.armored": {
       "sheet": "actors",
-      "col": 4,
-      "row": 8,
+      "col": 1,
+      "row": 9,
       "feet": 0.99,
       "mid": 0.557,
       "head": 0.031
     },
     "goblin-torchbearer.boss": {
       "sheet": "actors",
-      "col": 5,
-      "row": 8,
+      "col": 2,
+      "row": 9,
       "feet": 0.99,
       "mid": 0.568,
       "head": 0.208
     },
     "goblin-torchbearer.brutal": {
       "sheet": "actors",
-      "col": 6,
-      "row": 8,
+      "col": 3,
+      "row": 9,
       "feet": 0.99,
       "mid": 0.578,
       "head": 0.031
     },
     "goblin-torchbearer.hulking": {
       "sheet": "actors",
-      "col": 7,
-      "row": 8,
+      "col": 4,
+      "row": 9,
       "feet": 0.99,
       "mid": 0.568,
       "head": 0.031
     },
     "goblin-torchbearer.risen": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 9,
       "feet": 0.99,
       "mid": 0.547,
@@ -651,7 +691,7 @@
     },
     "goblin-wolf-rider": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 9,
       "feet": 0.99,
       "mid": 0.557,
@@ -659,7 +699,7 @@
     },
     "goblin-wolf-rider.boss": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 9,
       "feet": 0.99,
       "mid": 0.526,
@@ -667,47 +707,47 @@
     },
     "goblin-wolf-rider.champion": {
       "sheet": "actors",
-      "col": 3,
-      "row": 9,
+      "col": 0,
+      "row": 10,
       "feet": 0.979,
       "mid": 0.505,
       "head": 0.125
     },
     "goblin-wolf-rider.packmaster": {
       "sheet": "actors",
-      "col": 4,
-      "row": 9,
+      "col": 1,
+      "row": 10,
       "feet": 0.99,
       "mid": 0.536,
       "head": 0.021
     },
     "goblin-wolf-rider.unique": {
       "sheet": "actors",
-      "col": 5,
-      "row": 9,
+      "col": 2,
+      "row": 10,
       "feet": 0.99,
       "mid": 0.547,
       "head": 0.01
     },
     "goblin.boss": {
       "sheet": "actors",
-      "col": 6,
-      "row": 9,
+      "col": 3,
+      "row": 10,
       "feet": 0.969,
       "mid": 0.547,
       "head": 0.073
     },
     "goblin.brutal": {
       "sheet": "actors",
-      "col": 7,
-      "row": 9,
+      "col": 4,
+      "row": 10,
       "feet": 0.969,
       "mid": 0.495,
       "head": 0.156
     },
     "goblin.champion": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 10,
       "feet": 0.99,
       "mid": 0.557,
@@ -715,7 +755,7 @@
     },
     "goblin.hulking": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 10,
       "feet": 0.99,
       "mid": 0.568,
@@ -723,7 +763,7 @@
     },
     "goblin.necromancer": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 10,
       "feet": 0.99,
       "mid": 0.547,
@@ -731,47 +771,47 @@
     },
     "goblin.risen": {
       "sheet": "actors",
-      "col": 3,
-      "row": 10,
+      "col": 0,
+      "row": 11,
       "feet": 0.99,
       "mid": 0.547,
       "head": 0.104
     },
     "goblin.shaman": {
       "sheet": "actors",
-      "col": 4,
-      "row": 10,
+      "col": 1,
+      "row": 11,
       "feet": 0.99,
       "mid": 0.557,
       "head": 0.031
     },
     "goblin.spellcaster": {
       "sheet": "actors",
-      "col": 5,
-      "row": 10,
+      "col": 2,
+      "row": 11,
       "feet": 0.99,
       "mid": 0.547,
       "head": 0.01
     },
     "kobold": {
       "sheet": "actors",
-      "col": 6,
-      "row": 10,
+      "col": 3,
+      "row": 11,
       "feet": 1.0,
       "mid": 0.526,
       "head": 0.104
     },
     "kobold-firecaller": {
       "sheet": "actors",
-      "col": 7,
-      "row": 10,
+      "col": 4,
+      "row": 11,
       "feet": 1.0,
       "mid": 0.568,
       "head": 0.031
     },
     "kobold-firecaller.boss": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 11,
       "feet": 1.0,
       "mid": 0.547,
@@ -779,7 +819,7 @@
     },
     "kobold-firecaller.champion": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 11,
       "feet": 1.0,
       "mid": 0.526,
@@ -787,7 +827,7 @@
     },
     "kobold-firecaller.risen": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 11,
       "feet": 0.99,
       "mid": 0.557,
@@ -795,47 +835,47 @@
     },
     "kobold-firecaller.undead": {
       "sheet": "actors",
-      "col": 3,
-      "row": 11,
+      "col": 0,
+      "row": 12,
       "feet": 0.99,
       "mid": 0.557,
       "head": 0.052
     },
     "kobold-guard": {
       "sheet": "actors",
-      "col": 4,
-      "row": 11,
+      "col": 1,
+      "row": 12,
       "feet": 1.0,
       "mid": 0.547,
       "head": 0.094
     },
     "kobold-guard.champion": {
       "sheet": "actors",
-      "col": 5,
-      "row": 11,
+      "col": 2,
+      "row": 12,
       "feet": 1.0,
       "mid": 0.495,
       "head": 0.073
     },
     "kobold-guard.hulking": {
       "sheet": "actors",
-      "col": 6,
-      "row": 11,
+      "col": 3,
+      "row": 12,
       "feet": 1.0,
       "mid": 0.516,
       "head": 0.052
     },
     "kobold-guard.risen": {
       "sheet": "actors",
-      "col": 7,
-      "row": 11,
+      "col": 4,
+      "row": 12,
       "feet": 0.99,
       "mid": 0.557,
       "head": 0.094
     },
     "kobold-guard.undead": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 12,
       "feet": 0.99,
       "mid": 0.557,
@@ -843,7 +883,7 @@
     },
     "kobold-shaman": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 12,
       "feet": 1.0,
       "mid": 0.578,
@@ -851,7 +891,7 @@
     },
     "kobold-shaman.boss": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 12,
       "feet": 1.0,
       "mid": 0.547,
@@ -859,47 +899,47 @@
     },
     "kobold-shaman.champion": {
       "sheet": "actors",
-      "col": 3,
-      "row": 12,
+      "col": 0,
+      "row": 13,
       "feet": 1.0,
       "mid": 0.516,
       "head": 0.031
     },
     "kobold-shaman.risen": {
       "sheet": "actors",
-      "col": 4,
-      "row": 12,
+      "col": 1,
+      "row": 13,
       "feet": 0.99,
       "mid": 0.557,
       "head": 0.052
     },
     "kobold-shaman.undead": {
       "sheet": "actors",
-      "col": 5,
-      "row": 12,
+      "col": 2,
+      "row": 13,
       "feet": 0.99,
       "mid": 0.557,
       "head": 0.052
     },
     "kobold-shieldbearer": {
       "sheet": "actors",
-      "col": 6,
-      "row": 12,
+      "col": 3,
+      "row": 13,
       "feet": 1.0,
       "mid": 0.547,
       "head": 0.104
     },
     "kobold-shieldbearer.boss": {
       "sheet": "actors",
-      "col": 7,
-      "row": 12,
+      "col": 4,
+      "row": 13,
       "feet": 1.0,
       "mid": 0.568,
       "head": 0.01
     },
     "kobold-shieldbearer.champion": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 13,
       "feet": 1.0,
       "mid": 0.526,
@@ -907,7 +947,7 @@
     },
     "kobold-shieldbearer.risen": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 13,
       "feet": 0.99,
       "mid": 0.557,
@@ -915,7 +955,7 @@
     },
     "kobold-shieldbearer.undead": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 13,
       "feet": 0.99,
       "mid": 0.557,
@@ -923,47 +963,47 @@
     },
     "kobold-slinger": {
       "sheet": "actors",
-      "col": 3,
-      "row": 13,
+      "col": 0,
+      "row": 14,
       "feet": 1.0,
       "mid": 0.536,
       "head": 0.094
     },
     "kobold-slinger.champion": {
       "sheet": "actors",
-      "col": 4,
-      "row": 13,
+      "col": 1,
+      "row": 14,
       "feet": 1.0,
       "mid": 0.505,
       "head": 0.073
     },
     "kobold-slinger.hulking": {
       "sheet": "actors",
-      "col": 5,
-      "row": 13,
+      "col": 2,
+      "row": 14,
       "feet": 1.0,
       "mid": 0.526,
       "head": 0.01
     },
     "kobold-slinger.risen": {
       "sheet": "actors",
-      "col": 6,
-      "row": 13,
+      "col": 3,
+      "row": 14,
       "feet": 0.99,
       "mid": 0.557,
       "head": 0.052
     },
     "kobold-slinger.undead": {
       "sheet": "actors",
-      "col": 7,
-      "row": 13,
+      "col": 4,
+      "row": 14,
       "feet": 0.99,
       "mid": 0.557,
       "head": 0.094
     },
     "kobold-trapper": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 14,
       "feet": 1.0,
       "mid": 0.516,
@@ -971,7 +1011,7 @@
     },
     "kobold-trapper.champion": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 14,
       "feet": 1.0,
       "mid": 0.505,
@@ -979,7 +1019,7 @@
     },
     "kobold-trapper.risen": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 14,
       "feet": 0.99,
       "mid": 0.557,
@@ -987,47 +1027,47 @@
     },
     "kobold-trapper.undead": {
       "sheet": "actors",
-      "col": 3,
-      "row": 14,
+      "col": 0,
+      "row": 15,
       "feet": 0.99,
       "mid": 0.557,
       "head": 0.094
     },
     "kobold.boss": {
       "sheet": "actors",
-      "col": 4,
-      "row": 14,
+      "col": 1,
+      "row": 15,
       "feet": 1.0,
       "mid": 0.495,
       "head": 0.073
     },
     "kobold.champion": {
       "sheet": "actors",
-      "col": 5,
-      "row": 14,
+      "col": 2,
+      "row": 15,
       "feet": 1.0,
       "mid": 0.516,
       "head": 0.052
     },
     "kobold.risen": {
       "sheet": "actors",
-      "col": 6,
-      "row": 14,
+      "col": 3,
+      "row": 15,
       "feet": 0.99,
       "mid": 0.557,
       "head": 0.052
     },
     "kobold.sneaky": {
       "sheet": "actors",
-      "col": 7,
-      "row": 14,
+      "col": 4,
+      "row": 15,
       "feet": 1.0,
       "mid": 0.495,
       "head": 0.052
     },
     "kobold.unique": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 15,
       "feet": 0.99,
       "mid": 0.547,
@@ -1035,7 +1075,7 @@
     },
     "mimic": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 15,
       "feet": 0.896,
       "mid": 0.505,
@@ -1043,7 +1083,7 @@
     },
     "mimic.boss": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 15,
       "feet": 0.99,
       "mid": 0.505,
@@ -1051,47 +1091,47 @@
     },
     "mimic.brutal": {
       "sheet": "actors",
-      "col": 3,
-      "row": 15,
+      "col": 0,
+      "row": 16,
       "feet": 0.896,
       "mid": 0.516,
       "head": 0.135
     },
     "mimic.champion": {
       "sheet": "actors",
-      "col": 4,
-      "row": 15,
+      "col": 1,
+      "row": 16,
       "feet": 0.948,
       "mid": 0.495,
       "head": 0.104
     },
     "mimic.copper": {
       "sheet": "actors",
-      "col": 5,
-      "row": 15,
+      "col": 2,
+      "row": 16,
       "feet": 0.906,
       "mid": 0.526,
       "head": 0.156
     },
     "mimic.crate": {
       "sheet": "actors",
-      "col": 6,
-      "row": 15,
+      "col": 3,
+      "row": 16,
       "feet": 0.896,
       "mid": 0.505,
       "head": 0.125
     },
     "mimic.gold": {
       "sheet": "actors",
-      "col": 7,
-      "row": 15,
+      "col": 4,
+      "row": 16,
       "feet": 0.938,
       "mid": 0.536,
       "head": 0.177
     },
     "mimic.hulking": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 16,
       "feet": 0.938,
       "mid": 0.484,
@@ -1099,7 +1139,7 @@
     },
     "mimic.iron": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 16,
       "feet": 0.896,
       "mid": 0.516,
@@ -1107,7 +1147,7 @@
     },
     "mimic.keen": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 16,
       "feet": 0.906,
       "mid": 0.526,
@@ -1115,47 +1155,47 @@
     },
     "mimic.rusted": {
       "sheet": "actors",
-      "col": 3,
-      "row": 16,
+      "col": 0,
+      "row": 17,
       "feet": 0.927,
       "mid": 0.526,
       "head": 0.177
     },
     "mimic.silver": {
       "sheet": "actors",
-      "col": 4,
-      "row": 16,
+      "col": 1,
+      "row": 17,
       "feet": 0.938,
       "mid": 0.526,
       "head": 0.135
     },
     "mimic.small": {
       "sheet": "actors",
-      "col": 5,
-      "row": 16,
+      "col": 2,
+      "row": 17,
       "feet": 0.938,
       "mid": 0.495,
       "head": 0.156
     },
     "mimic.unique": {
       "sheet": "actors",
-      "col": 6,
-      "row": 16,
+      "col": 3,
+      "row": 17,
       "feet": 0.927,
       "mid": 0.516,
       "head": 0.167
     },
     "mimic.wooden": {
       "sheet": "actors",
-      "col": 7,
-      "row": 16,
+      "col": 4,
+      "row": 17,
       "feet": 0.896,
       "mid": 0.505,
       "head": 0.135
     },
     "ogre": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 17,
       "feet": 0.958,
       "mid": 0.505,
@@ -1163,7 +1203,7 @@
     },
     "ogre.boss": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 17,
       "feet": 0.958,
       "mid": 0.516,
@@ -1171,7 +1211,7 @@
     },
     "ogre.champion": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 17,
       "feet": 0.958,
       "mid": 0.505,
@@ -1179,47 +1219,47 @@
     },
     "ogre.risen": {
       "sheet": "actors",
-      "col": 3,
-      "row": 17,
+      "col": 0,
+      "row": 18,
       "feet": 0.958,
       "mid": 0.547,
       "head": 0.115
     },
     "ooze-cell": {
       "sheet": "actors",
-      "col": 4,
-      "row": 17,
+      "col": 1,
+      "row": 18,
       "feet": 0.927,
       "mid": 0.505,
       "head": 0.104
     },
     "ooze-cell.2": {
       "sheet": "actors",
-      "col": 5,
-      "row": 17,
+      "col": 2,
+      "row": 18,
       "feet": 0.958,
       "mid": 0.516,
       "head": 0.104
     },
     "ooze-cell.3": {
       "sheet": "actors",
-      "col": 6,
-      "row": 17,
+      "col": 3,
+      "row": 18,
       "feet": 0.958,
       "mid": 0.443,
       "head": 0.094
     },
     "plague-ratman": {
       "sheet": "actors",
-      "col": 7,
-      "row": 17,
+      "col": 4,
+      "row": 18,
       "feet": 0.99,
       "mid": 0.547,
       "head": 0.104
     },
     "plague-ratman.risen": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 18,
       "feet": 0.99,
       "mid": 0.536,
@@ -1227,7 +1267,7 @@
     },
     "player": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 18,
       "feet": 0.99,
       "mid": 0.516,
@@ -1235,7 +1275,7 @@
     },
     "player.heavy": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 18,
       "feet": 0.99,
       "mid": 0.557,
@@ -1243,47 +1283,47 @@
     },
     "player.heavy-axe": {
       "sheet": "actors",
-      "col": 3,
-      "row": 18,
+      "col": 0,
+      "row": 19,
       "feet": 0.99,
       "mid": 0.464,
       "head": 0.094
     },
     "player.heavy-bow": {
       "sheet": "actors",
-      "col": 4,
-      "row": 18,
+      "col": 1,
+      "row": 19,
       "feet": 0.99,
       "mid": 0.547,
       "head": 0.01
     },
     "player.heavy-dagger": {
       "sheet": "actors",
-      "col": 5,
-      "row": 18,
+      "col": 2,
+      "row": 19,
       "feet": 0.99,
       "mid": 0.453,
       "head": 0.094
     },
     "player.heavy-mace": {
       "sheet": "actors",
-      "col": 6,
-      "row": 18,
+      "col": 3,
+      "row": 19,
       "feet": 0.99,
       "mid": 0.464,
       "head": 0.104
     },
     "player.heavy-spear": {
       "sheet": "actors",
-      "col": 7,
-      "row": 18,
+      "col": 4,
+      "row": 19,
       "feet": 0.99,
       "mid": 0.432,
       "head": 0.031
     },
     "player.heavy-sword": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 19,
       "feet": 0.99,
       "mid": 0.578,
@@ -1291,7 +1331,7 @@
     },
     "player.light": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 19,
       "feet": 0.99,
       "mid": 0.568,
@@ -1299,7 +1339,7 @@
     },
     "player.light-axe": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 19,
       "feet": 0.99,
       "mid": 0.547,
@@ -1307,47 +1347,47 @@
     },
     "player.light-bow": {
       "sheet": "actors",
-      "col": 3,
-      "row": 19,
+      "col": 0,
+      "row": 20,
       "feet": 0.99,
       "mid": 0.536,
       "head": 0.01
     },
     "player.light-dagger": {
       "sheet": "actors",
-      "col": 4,
-      "row": 19,
+      "col": 1,
+      "row": 20,
       "feet": 0.99,
       "mid": 0.536,
       "head": 0.073
     },
     "player.light-mace": {
       "sheet": "actors",
-      "col": 5,
-      "row": 19,
+      "col": 2,
+      "row": 20,
       "feet": 0.99,
       "mid": 0.557,
       "head": 0.094
     },
     "player.light-spear": {
       "sheet": "actors",
-      "col": 6,
-      "row": 19,
+      "col": 3,
+      "row": 20,
       "feet": 0.99,
       "mid": 0.526,
       "head": 0.094
     },
     "player.light-sword": {
       "sheet": "actors",
-      "col": 7,
-      "row": 19,
+      "col": 4,
+      "row": 20,
       "feet": 0.99,
       "mid": 0.568,
       "head": 0.073
     },
     "player.medium": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 20,
       "feet": 0.99,
       "mid": 0.505,
@@ -1355,7 +1395,7 @@
     },
     "player.medium-axe": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 20,
       "feet": 0.99,
       "mid": 0.578,
@@ -1363,7 +1403,7 @@
     },
     "player.medium-bow": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 20,
       "feet": 0.99,
       "mid": 0.526,
@@ -1371,47 +1411,47 @@
     },
     "player.medium-dagger": {
       "sheet": "actors",
-      "col": 3,
-      "row": 20,
+      "col": 0,
+      "row": 21,
       "feet": 0.99,
       "mid": 0.516,
       "head": 0.073
     },
     "player.medium-mace": {
       "sheet": "actors",
-      "col": 4,
-      "row": 20,
+      "col": 1,
+      "row": 21,
       "feet": 0.99,
       "mid": 0.526,
       "head": 0.094
     },
     "player.medium-spear": {
       "sheet": "actors",
-      "col": 5,
-      "row": 20,
+      "col": 2,
+      "row": 21,
       "feet": 0.99,
       "mid": 0.557,
       "head": 0.094
     },
     "player.medium-sword": {
       "sheet": "actors",
-      "col": 6,
-      "row": 20,
+      "col": 3,
+      "row": 21,
       "feet": 0.99,
       "mid": 0.557,
       "head": 0.073
     },
     "poison-slime": {
       "sheet": "actors",
-      "col": 7,
-      "row": 20,
+      "col": 4,
+      "row": 21,
       "feet": 0.927,
       "mid": 0.505,
       "head": 0.073
     },
     "rat": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 21,
       "feet": 0.844,
       "mid": 0.484,
@@ -1419,7 +1459,7 @@
     },
     "rat-brute": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 21,
       "feet": 0.969,
       "mid": 0.495,
@@ -1427,7 +1467,7 @@
     },
     "rat-king": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 21,
       "feet": 0.99,
       "mid": 0.536,
@@ -1435,47 +1475,47 @@
     },
     "rat-king.risen": {
       "sheet": "actors",
-      "col": 3,
-      "row": 21,
+      "col": 0,
+      "row": 22,
       "feet": 0.99,
       "mid": 0.536,
       "head": 0.104
     },
     "ratman": {
       "sheet": "actors",
-      "col": 4,
-      "row": 21,
+      "col": 1,
+      "row": 22,
       "feet": 0.99,
       "mid": 0.526,
       "head": 0.125
     },
     "ratman-skulker": {
       "sheet": "actors",
-      "col": 5,
-      "row": 21,
+      "col": 2,
+      "row": 22,
       "feet": 0.99,
       "mid": 0.516,
       "head": 0.104
     },
     "ratman-skulker.champion": {
       "sheet": "actors",
-      "col": 6,
-      "row": 21,
+      "col": 3,
+      "row": 22,
       "feet": 0.99,
       "mid": 0.536,
       "head": 0.104
     },
     "ratman-skulker.unique": {
       "sheet": "actors",
-      "col": 7,
-      "row": 21,
+      "col": 4,
+      "row": 22,
       "feet": 0.99,
       "mid": 0.526,
       "head": 0.135
     },
     "ratman-spearman": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 22,
       "feet": 0.99,
       "mid": 0.495,
@@ -1483,7 +1523,7 @@
     },
     "ratman-spearman.risen": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 22,
       "feet": 0.99,
       "mid": 0.526,
@@ -1491,7 +1531,7 @@
     },
     "ratman.champion": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 22,
       "feet": 0.99,
       "mid": 0.547,
@@ -1499,47 +1539,47 @@
     },
     "ratman.risen": {
       "sheet": "actors",
-      "col": 3,
-      "row": 22,
+      "col": 0,
+      "row": 23,
       "feet": 0.99,
       "mid": 0.526,
       "head": 0.135
     },
     "ratman.undead": {
       "sheet": "actors",
-      "col": 4,
-      "row": 22,
+      "col": 1,
+      "row": 23,
       "feet": 0.99,
       "mid": 0.536,
       "head": 0.104
     },
     "ratman.unique": {
       "sheet": "actors",
-      "col": 5,
-      "row": 22,
+      "col": 2,
+      "row": 23,
       "feet": 0.99,
       "mid": 0.516,
       "head": 0.125
     },
     "skeleton": {
       "sheet": "actors",
-      "col": 6,
-      "row": 22,
+      "col": 3,
+      "row": 23,
       "feet": 1.0,
       "mid": 0.557,
       "head": 0.094
     },
     "skeleton-archer": {
       "sheet": "actors",
-      "col": 7,
-      "row": 22,
+      "col": 4,
+      "row": 23,
       "feet": 1.0,
       "mid": 0.536,
       "head": 0.073
     },
     "skeleton.2": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 23,
       "feet": 0.99,
       "mid": 0.578,
@@ -1547,7 +1587,7 @@
     },
     "skeleton.armored": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 23,
       "feet": 1.0,
       "mid": 0.568,
@@ -1555,7 +1595,7 @@
     },
     "skeleton.brutal": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 23,
       "feet": 0.99,
       "mid": 0.557,
@@ -1563,47 +1603,47 @@
     },
     "spiderling": {
       "sheet": "actors",
-      "col": 3,
-      "row": 23,
+      "col": 0,
+      "row": 24,
       "feet": 0.938,
       "mid": 0.505,
       "head": 0.094
     },
     "troll": {
       "sheet": "actors",
-      "col": 4,
-      "row": 23,
+      "col": 1,
+      "row": 24,
       "feet": 0.854,
       "mid": 0.495,
       "head": 0.198
     },
     "troll.boss": {
       "sheet": "actors",
-      "col": 5,
-      "row": 23,
+      "col": 2,
+      "row": 24,
       "feet": 0.969,
       "mid": 0.526,
       "head": 0.167
     },
     "troll.brutal": {
       "sheet": "actors",
-      "col": 6,
-      "row": 23,
+      "col": 3,
+      "row": 24,
       "feet": 0.885,
       "mid": 0.526,
       "head": 0.229
     },
     "troll.hulking": {
       "sheet": "actors",
-      "col": 7,
-      "row": 23,
+      "col": 4,
+      "row": 24,
       "feet": 0.99,
       "mid": 0.547,
       "head": 0.01
     },
     "troll.risen": {
       "sheet": "actors",
-      "col": 0,
+      "col": 5,
       "row": 24,
       "feet": 0.958,
       "mid": 0.547,
@@ -1611,7 +1651,7 @@
     },
     "troll.shaman": {
       "sheet": "actors",
-      "col": 1,
+      "col": 6,
       "row": 24,
       "feet": 0.885,
       "mid": 0.526,
@@ -1619,7 +1659,7 @@
     },
     "white-rat-seer": {
       "sheet": "actors",
-      "col": 2,
+      "col": 7,
       "row": 24,
       "feet": 0.99,
       "mid": 0.568,
@@ -1627,32 +1667,32 @@
     },
     "white-rat-seer.risen": {
       "sheet": "actors",
-      "col": 3,
-      "row": 24,
+      "col": 0,
+      "row": 25,
       "feet": 0.99,
       "mid": 0.536,
       "head": 0.24
     },
     "wolf": {
       "sheet": "actors",
-      "col": 4,
-      "row": 24,
+      "col": 1,
+      "row": 25,
       "feet": 0.99,
       "mid": 0.547,
       "head": 0.104
     },
     "wolf.boss": {
       "sheet": "actors",
-      "col": 5,
-      "row": 24,
+      "col": 2,
+      "row": 25,
       "feet": 0.99,
       "mid": 0.568,
       "head": 0.094
     },
     "wolf.champion": {
       "sheet": "actors",
-      "col": 6,
-      "row": 24,
+      "col": 3,
+      "row": 25,
       "feet": 0.99,
       "mid": 0.589,
       "head": 0.073
@@ -2066,297 +2106,299 @@
         "row": 8
       }
     ],
-    "egg-sac": [
+    "draken-banner": [
       {
         "sheet": "terrain",
         "col": 3,
         "row": 8
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 8
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 8
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 8
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 8
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 9
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 9
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 9
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 9
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 9
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 9
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 9
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 9
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 10
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 10
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 10
+      }
+    ],
+    "egg-sac": [
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 10
       }
     ],
     "entrance": [
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 8
+        "row": 10
       }
     ],
     "floor": [
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 8
+        "row": 10
       },
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 8
+        "row": 10
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 8
+        "row": 10
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 9
+        "row": 11
       },
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 9
+        "row": 11
       }
     ],
     "floor.mine": [
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 9
+        "row": 11
       },
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 9
+        "row": 11
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 9
+        "row": 11
       },
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 9
+        "row": 11
       },
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 9
+        "row": 11
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 9
+        "row": 11
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 10
+        "row": 12
       },
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 10
+        "row": 12
       },
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 10
+        "row": 12
       },
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 10
+        "row": 12
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 10
+        "row": 12
       },
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 10
+        "row": 12
       },
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 10
+        "row": 12
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 10
+        "row": 12
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 11
+        "row": 13
       }
     ],
     "floor.sewer": [
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 11
+        "row": 13
       },
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 11
+        "row": 13
       },
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 11
+        "row": 13
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 11
+        "row": 13
       },
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 11
+        "row": 13
       },
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 11
+        "row": 13
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 11
+        "row": 13
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 12
+        "row": 14
       },
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 12
+        "row": 14
       },
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 12
+        "row": 14
       },
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 12
+        "row": 14
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 12
+        "row": 14
       },
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 12
+        "row": 14
       },
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 12
+        "row": 14
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 12
+        "row": 14
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 13
+        "row": 15
       }
     ],
     "gas-vent": [
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 13
+        "row": 15
       }
     ],
     "glowing-fungus": [
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 13
-      },
-      {
-        "sheet": "terrain",
-        "col": 3,
-        "row": 13
-      },
-      {
-        "sheet": "terrain",
-        "col": 4,
-        "row": 13
-      },
-      {
-        "sheet": "terrain",
-        "col": 5,
-        "row": 13
-      },
-      {
-        "sheet": "terrain",
-        "col": 6,
-        "row": 13
-      },
-      {
-        "sheet": "terrain",
-        "col": 7,
-        "row": 13
-      },
-      {
-        "sheet": "terrain",
-        "col": 0,
-        "row": 14
-      },
-      {
-        "sheet": "terrain",
-        "col": 1,
-        "row": 14
-      },
-      {
-        "sheet": "terrain",
-        "col": 2,
-        "row": 14
-      },
-      {
-        "sheet": "terrain",
-        "col": 3,
-        "row": 14
-      },
-      {
-        "sheet": "terrain",
-        "col": 4,
-        "row": 14
-      },
-      {
-        "sheet": "terrain",
-        "col": 5,
-        "row": 14
-      },
-      {
-        "sheet": "terrain",
-        "col": 6,
-        "row": 14
-      },
-      {
-        "sheet": "terrain",
-        "col": 7,
-        "row": 14
-      },
-      {
-        "sheet": "terrain",
-        "col": 0,
-        "row": 15
-      },
-      {
-        "sheet": "terrain",
-        "col": 1,
-        "row": 15
-      },
-      {
-        "sheet": "terrain",
-        "col": 2,
         "row": 15
       },
       {
@@ -2393,456 +2435,618 @@
         "sheet": "terrain",
         "col": 1,
         "row": 16
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 16
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 16
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 16
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 16
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 16
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 16
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 17
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 17
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 17
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 17
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 17
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 17
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 17
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 17
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 18
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 18
       }
     ],
     "grass": [
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 16
+        "row": 18
       },
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 16
+        "row": 18
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 16
+        "row": 18
       },
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 16
+        "row": 18
       },
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 16
+        "row": 18
       }
     ],
     "junk-pile": [
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 16
+        "row": 18
+      }
+    ],
+    "kobold-banner": [
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 19
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 19
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 19
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 19
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 19
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 19
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 19
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 19
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 20
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 20
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 20
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 20
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 20
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 20
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 20
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 20
       }
     ],
     "lair-seal": [
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 17
+        "row": 21
       },
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 17
+        "row": 21
       }
     ],
     "lean-to": [
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 17
+        "row": 21
       }
     ],
     "mine-cart": [
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 17
+        "row": 21
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 17
+        "row": 21
       }
     ],
     "nest": [
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 17
+        "row": 21
       },
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 17
+        "row": 21
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 17
+        "row": 21
       }
     ],
     "net": [
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 18
+        "row": 22
       }
     ],
     "oil": [
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 18
+        "row": 22
       },
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 18
+        "row": 22
       },
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 18
+        "row": 22
       }
     ],
     "pillar": [
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 18
+        "row": 22
       }
     ],
     "plunder-pile": [
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 18
+        "row": 22
       }
     ],
     "rubble": [
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 18
+        "row": 22
       }
     ],
     "scorched-floor": [
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 18
+        "row": 22
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 19
+        "row": 23
       },
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 19
+        "row": 23
       },
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 19
+        "row": 23
       }
     ],
     "sinkhole": [
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 19
+        "row": 23
       }
     ],
     "stairs.cave": [
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 19
+        "row": 23
       }
     ],
     "stairs.wood": [
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 19
+        "row": 23
       }
     ],
     "tools-pile": [
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 19
+        "row": 23
       }
     ],
     "track.broken-e": [
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 19
+        "row": 23
       }
     ],
     "track.broken-n": [
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 20
+        "row": 24
       }
     ],
     "track.broken-s": [
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 20
+        "row": 24
       }
     ],
     "track.broken-w": [
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 20
+        "row": 24
       }
     ],
     "track.end-n": [
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 20
+        "row": 24
       }
     ],
     "track.end-s": [
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 20
+        "row": 24
       }
     ],
     "track.ew": [
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 20
+        "row": 24
       }
     ],
     "track.ne": [
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 20
+        "row": 24
       }
     ],
     "track.ns": [
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 20
+        "row": 24
       }
     ],
     "track.nw": [
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 21
+        "row": 25
       }
     ],
     "track.se": [
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 21
+        "row": 25
       }
     ],
     "track.sw": [
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 21
+        "row": 25
       }
     ],
     "track.x": [
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 21
+        "row": 25
       }
     ],
     "trap.drain-grate": [
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 21
+        "row": 25
       }
     ],
     "trap.rockfall": [
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 21
+        "row": 25
       }
     ],
     "trap.sinkhole": [
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 21
+        "row": 25
       }
     ],
     "trap.snare": [
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 21
+        "row": 25
       }
     ],
     "trap.spiked-pit": [
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 22
+        "row": 26
       }
     ],
     "trap.swinging-log": [
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 22
+        "row": 26
       }
     ],
     "trap.tripwire": [
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 22
+        "row": 26
       }
     ],
     "wall": [
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 22
+        "row": 26
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 22
+        "row": 26
       },
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 22
+        "row": 26
       },
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 22
+        "row": 26
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 22
+        "row": 26
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 23
+        "row": 27
       },
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 23
+        "row": 27
       },
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 23
+        "row": 27
       },
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 23
+        "row": 27
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 23
+        "row": 27
       }
     ],
     "water-foot": [
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 23
+        "row": 27
       }
     ],
     "web": [
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 23
+        "row": 27
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 23
+        "row": 27
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 24
+        "row": 28
       },
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 24
+        "row": 28
       }
     ],
     "web.corner-ne": [
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 24
+        "row": 28
       }
     ],
     "web.corner-nw": [
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 24
+        "row": 28
       }
     ],
     "web.drape": [
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 24
+        "row": 28
       }
     ],
     "wet-floor": [
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 24
+        "row": 28
       }
     ],
     "wreckage": [
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 24
+        "row": 28
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 24
+        "row": 28
       }
     ],
     "wreckage-heap": [
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 25
+        "row": 29
       },
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 25
+        "row": 29
       }
     ]
   },
@@ -3430,6 +3634,9 @@
     ],
     "inFront": [
       "banner",
+      "kobold-banner",
+      "draken-banner",
+      "ratling-banner",
       "barricade",
       "campfire",
       "brazier",
@@ -4724,6 +4931,13 @@
     }
   },
   "fxAreas": {
+    "fire-breath": {
+      "strip": "explosion",
+      "frameMs": 30,
+      "size": 0.9,
+      "stagger": 70,
+      "_note": "A fire breath's cone (game/breath.js): a burst on every square it covers, the further from the breather the later. Claude's numbers."
+    },
     "_note": "Sprites mode: a caster's big spell over its square area (Fireball, Chain Lightning, Ice Storm), by element (death: none yet). whole: one burst over all of it (size: squares per square of the area across); else one on every square (size each), the further from the middle the later (stagger ms a square); chain: lightning from the middle to each square. As fxHits for strip/look/turn.",
     "fire": {
       "strip": "explosion",
@@ -5555,6 +5769,12 @@
     "ratling-banner": "banner"
   },
   "actorVariants": {
+    "draken.boss": [
+      "draken.boss",
+      "draken.boss.2",
+      "draken.boss.3",
+      "draken.boss.4"
+    ],
     "_note": "A creature with several pictures: each one keeps the picture picked from its id (render/sprites.js variantFor). Pictures come from art/sprites/assign.txt (ooze-cell.2 = ...). Eric 2026-12-15: the Blob's cells use three slimes, the core (blob) the fourth.",
     "ooze-cell": [
       "ooze-cell",

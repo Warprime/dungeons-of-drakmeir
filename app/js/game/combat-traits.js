@@ -6,14 +6,14 @@
 // ability, at a share of its damage (stats.offHandStrike); from rank 2 as a second attack you aim
 // yourself (game.js). Every swing is a noise (weapons.json attackNoise).
 
-import { getCell, key } from './grid.js?v=0.19.79';
-import { rollDamage, applyArmor } from './combat.js?v=0.19.79';
-import { canEnter } from './movement.js?v=0.19.79';
-import { monsterAt, distanceTo, nearestTile, sizeOf } from './creatures.js?v=0.19.79';
-import { sneakDamage, sneakHand } from './stealth.js?v=0.19.79';
-import { breakLoot } from './camp-loot.js?v=0.19.79';
-import { alert } from './traps.js?v=0.19.79';
-import { isUndead } from './undead-profile.js?v=0.19.79';
+import { getCell, key } from './grid.js?v=0.19.80';
+import { rollDamage, applyArmor } from './combat.js?v=0.19.80';
+import { canEnter } from './movement.js?v=0.19.80';
+import { monsterAt, distanceTo, nearestTile, sizeOf } from './creatures.js?v=0.19.80';
+import { sneakDamage, sneakHand } from './stealth.js?v=0.19.80';
+import { breakLoot } from './camp-loot.js?v=0.19.80';
+import { alert } from './traps.js?v=0.19.80';
+import { isUndead } from './undead-profile.js?v=0.19.80';
 
 const sign = (n) => Math.sign(n);
 

@@ -21,6 +21,7 @@
     "kobold-firecaller": "kobold",
     "kobold-shaman": "kobold",
     "kobold-guard": "kobold",
+    "draken": "draken",
     "ratman": "ratman",
     "ratman-skulker": "ratman",
     "ratman-spearman": "ratman",
@@ -836,6 +837,17 @@
       "second": ["snout", "tail", "claw", "scale", "fang", "eye", "horn"],
       "epithet": ["Trapmaker", "Twice-Burned", "Coal-Eater", "Pit-Digger", "Lamp-Thief", "Little Drake", "Spark-Tongue"]
     },
+    "draken": {
+      "_note": "The Draken Warlord (Claude's draft, 2026-12-21): a hard, hissing name and a fiery byname, 'Vharzax the Ashen' or 'Skarr Emberjaw'.",
+      "formats": [
+        { "format": "{given} the {epithet}", "weight": 1 },
+        { "format": "{given} {first}{second}", "weight": 1 }
+      ],
+      "given": ["Vharzax", "Skarr", "Ixathrek", "Zorrath", "Kesh", "Thraxis", "Vorn", "Azhrak", "Syrrex", "Drazh"],
+      "first": ["Ember", "Ash", "Cinder", "Smoke", "Flame", "Scorch", "Char"],
+      "second": ["jaw", "scale", "maw", "tongue", "claw", "horn"],
+      "epithet": ["Ashen", "Burning", "Scaled", "Kobold-King", "Wyrmblood", "Smoke-Breather", "Twice-Horned"]
+    },
     "ratman": {
       "_note": "Ratmen champions and bosses (Claude's draft, 2026-12-19): a chittering name and a ratty byname, 'Skrit Gnawtail' or 'Vesk the Mangy'.",
       "formats": [
@@ -990,7 +1002,8 @@
       "giant-spider": "Brood Mother",
       "rat-king": "Lord of Rats",
       "giant-rat": "Lord of Rats",
-      "bear": "Lord of the Den"
+      "bear": "Lord of the Den",
+      "draken": "Draken Warlord"
     },
     "byFaction": {
       "slimes": "Hunger Below",

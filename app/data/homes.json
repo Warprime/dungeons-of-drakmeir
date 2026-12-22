@@ -149,7 +149,7 @@
         { "id": "kobold-shaman", "count": [1, 1], "minFloor": 2, "chance": 0.35, "_note": "rare" }
       ],
       "chest": { "chance": 0.6 },
-      "banner": true,
+      "banner": "kobold-banner",
       "props": {
         "count": [2, 4],
         "types": [
@@ -158,7 +158,7 @@
           { "id": "junk-pile", "weight": 2 },
           { "id": "plunder-pile", "weight": 1 }
         ],
-        "_note": "Camp clutter (Claude's pick); the goblin banner until the kobolds have their own."
+        "_note": "Camp clutter (Claude's pick); under their own banner (Eric's monstercamp_kobold, 2026-12-21)."
       }
     },
     "rat-nest": {

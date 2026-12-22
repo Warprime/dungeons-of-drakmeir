@@ -36,10 +36,19 @@ export function createFxMissiles(spriteData, sprites, look, now) {
   // A big spell over the squares within radius of at: one big burst (fxAreas size: squares across)
   // or one on every square, the further out the later (stagger ms a square), with lightning between
   // the middle and each square for Chain Lightning.
-  function area({ kind, at, radius = 1 }) {
+  // squares + from (a breath's cone, game/breath.js): one on each of those squares, the further
+  // from the breather the later.
+  function area({ kind, at, radius = 1, squares, from }) {
     const a = spriteData?.fxAreas?.[kind];
     if (!a) return;
     const t = now();
+    if (squares) {
+      for (const [x, y] of squares) {
+        const d = Math.max(Math.abs(x - from[0]), Math.abs(y - from[1]));
+        bursts.push({ start: t + d * (a.stagger ?? 60), x, y, hit: a, size: a.size ?? 1 });
+      }
+      return;
+    }
     const [cx, cy] = at;
     if (a.whole) { bursts.push({ start: t, x: cx, y: cy, hit: a, size: (a.size ?? 1) * (2 * radius + 1) }); return; }
     for (let y = cy - radius; y <= cy + radius; y++) {

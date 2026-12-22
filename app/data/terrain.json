@@ -380,6 +380,22 @@
     "burnsTo": "scorched-floor",
     "_note": "Planted by humanoid camps (Eric). Burns."
   },
+  "kobold-banner": {
+    "name": "Kobold banner",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "wood",
+    "burnsTo": "scorched-floor",
+    "_note": "The kobolds' camp banner (homes.json kobold-camp; Eric's monstercamp_kobold art, 2026-12-21). Burns."
+  },
+  "draken-banner": {
+    "name": "Draken banner",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "wood",
+    "burnsTo": "scorched-floor",
+    "_note": "The Draken Warlord's war camp banner (bosses.json draken-warlord; Eric's monstercamp_draken art). Burns."
+  },
   "ratling-banner": {
     "name": "Ratling banner",
     "blocksMove": false,
