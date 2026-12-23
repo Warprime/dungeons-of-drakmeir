@@ -2626,10 +2626,10 @@
         "channelUnseenLine": "bombFuseUnseen",
         "spellLine": "bombThrown",
         "centre": "marked",
-        "fuse": 1
+        "shape": "plus"
       }
     },
-    "_note": "Tomb Robbers (Eric 2026-12-22: hostile to you, and the undead fight them too; they carry what they've stolen). People: faction robbers (factions.json). stolen: a chance they carry gold (drops.js). Numbers Claude's. Keeps back and throws a bomb every 3 turns: it lights the fuse (two turns' warning, big.fuse 1: the 3x3 where you stood marked on the floor), then the bomb lands there, so two steps take you clear (big.centre 'marked'). 3-5 and fire (lights oil, burns bodies)."
+    "_note": "Tomb Robbers (Eric 2026-12-22: hostile to you, and the undead fight them too; they carry what they've stolen). People: faction robbers (factions.json). stolen: a chance they carry gold (drops.js). Numbers Claude's. Keeps back and throws a bomb every 3 turns: it lights the fuse (a turn's warning, the squares marked on the floor), then the bomb lands where you stood (big.centre 'marked'), in a + (Eric 2026-12-22: 3x3 is too much for an ordinary bomber, keep it for a bomber leader or boss): one diagonal step clears it. 3-5 and fire (lights oil, burns bodies)."
   },
   {
     "id": "robber-alchemist",

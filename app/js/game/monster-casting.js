@@ -15,6 +15,21 @@ import { corrodePlayer, splashAcid } from './acid.js?v=0.19.89';
 
 // What a caster does this turn, or null to fall back to its normal behaviour (melee, moving).
 // stepAway(): tries to back off; returns true if it moved.
+// The squares a big spell hits around (cx, cy): the square within big.radius, or big.shape 'plus'
+// (a + : the middle and straight out) or 'x' (the middle and the diagonals). Eric 2026-12-22: the
+// ordinary Bomber's bomb is a +, so one diagonal step clears it.
+export function bigSquares(cx, cy, big) {
+  const out = [];
+  for (let dy = -big.radius; dy <= big.radius; dy++) {
+    for (let dx = -big.radius; dx <= big.radius; dx++) {
+      if (big.shape === 'plus' && dx && dy) continue;
+      if (big.shape === 'x' && Math.abs(dx) !== Math.abs(dy)) continue;
+      out.push([cx + dx, cy + dy]);
+    }
+  }
+  return out;
+}
+
 export function chooseCast(state, m, def, vision, playerDist, stepAway) {
   const c = def.caster;
   if (!c) return null;
@@ -51,8 +66,7 @@ export function chooseCast(state, m, def, vision, playerDist, stepAway) {
     if (c.big.centre === 'self' || c.big.centre === 'marked') { // its squares are shown on the floor while it charges (render/fx-auras.js)
       const [ax, ay] = c.big.centre === 'self' ? [m.x, m.y] : [player.x, player.y];
       if (c.big.centre === 'marked') { m.bigAt = [ax, ay]; m.fuseLeft = c.big.fuse ?? 0; }
-      m.warnArea = [];
-      for (let y = ay - c.big.radius; y <= ay + c.big.radius; y++) for (let x = ax - c.big.radius; x <= ax + c.big.radius; x++) m.warnArea.push([x, y]);
+      m.warnArea = bigSquares(ax, ay, c.big);
     }
     return { type: 'channel' };
   }
@@ -157,29 +171,28 @@ export function resolveCast(ctx, m, def, event) {
     const [cx, cy] = event.at;
     log(text.log[big.spellLine] ?? text.log.casterSpell, { monster: def.name, spell: big.name });
     sound('trap');
-    show('fx:area', { kind: big.fx ?? big.element ?? 'death', at: [cx, cy], radius: big.radius });
+    const area = bigSquares(cx, cy, big);
+    show('fx:area', big.shape ? { kind: big.fx ?? big.element ?? 'death', squares: area, from: [cx, cy] } : { kind: big.fx ?? big.element ?? 'death', at: [cx, cy], radius: big.radius });
     const hurt = new Set(); // a big creature is hit once, not once a square
-    for (let y = cy - big.radius; y <= cy + big.radius; y++) {
-      for (let x = cx - big.radius; x <= cx + big.radius; x++) {
-        if (big.element) ctx.applyElement(big.element, x, y); // fire lights oil and webs, cold freezes water, lightning runs through it
-        // big.gas (the Plague Cloud): a cloud of that density left over the area (gas.js).
-        if (big.gas && ctx.data) puffGas(state, ctx.data, x, y, big.gas, 0);
-        const dmg = ctx.rollDamage(big.damage);
-        if (p.x === x && p.y === y) {
-          ctx.damagePlayer(big.ignoresArmor ? dmg : ctx.applyArmor(dmg), def.name, big.element);
-          if (big.poison && !state.dead && poisonPlayer(state, big.poison) === 'new') log(text.log.spellPoisons);
-          // big.weakens (the Banshee's Wail): Weakened for that many of your turns (combat.js weakenedBlow).
-          if (big.weakens && !state.dead) {
-            p.conditions.weakened = { turns: ctx.rollDamage(big.weakens.turns), mult: big.weakens.mult };
-            log(text.log.weakened);
-            show('fx:popup', { x: p.x, y: p.y, text: text.popups.weakened, kind: 'status', id: 'player' });
-          }
+    for (const [x, y] of area) {
+      if (big.element) ctx.applyElement(big.element, x, y); // fire lights oil and webs, cold freezes water, lightning runs through it
+      // big.gas (the Plague Cloud): a cloud of that density left over the area (gas.js).
+      if (big.gas && ctx.data) puffGas(state, ctx.data, x, y, big.gas, 0);
+      const dmg = ctx.rollDamage(big.damage);
+      if (p.x === x && p.y === y) {
+        ctx.damagePlayer(big.ignoresArmor ? dmg : ctx.applyArmor(dmg), def.name, big.element);
+        if (big.poison && !state.dead && poisonPlayer(state, big.poison) === 'new') log(text.log.spellPoisons);
+        // big.weakens (the Banshee's Wail): Weakened for that many of your turns (combat.js weakenedBlow).
+        if (big.weakens && !state.dead) {
+          p.conditions.weakened = { turns: ctx.rollDamage(big.weakens.turns), mult: big.weakens.mult };
+          log(text.log.weakened);
+          show('fx:popup', { x: p.x, y: p.y, text: text.popups.weakened, kind: 'status', id: 'player' });
         }
-        const other = monsterAt(state, x, y);
-        if (other && other !== m && !hurt.has(other)) {
-          hurt.add(other); ctx.hurtMonster(other, dmg);
-          if (big.poison && other.hp > 0) poisonMonster(other, other.def ?? state.rules.defs.get(other.type), big.poison);
-        }
+      }
+      const other = monsterAt(state, x, y);
+      if (other && other !== m && !hurt.has(other)) {
+        hurt.add(other); ctx.hurtMonster(other, dmg);
+        if (big.poison && other.hp > 0) poisonMonster(other, other.def ?? state.rules.defs.get(other.type), big.poison);
       }
     }
   } else if (event.type === 'raise') {
