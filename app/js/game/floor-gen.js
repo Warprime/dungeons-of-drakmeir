@@ -1,23 +1,24 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.19.87';
-import RotRNG from '../../vendor/rot/rng.js?v=0.19.87';
-import { createGrid, setCell, getCell, floodDistances, key, chebyshev, DIRS_8 } from './grid.js?v=0.19.87';
-import { placeFeatures, placeStairsLight, placeArrival, rockBehind, openWayToExit } from './floor-features.js?v=0.19.87';
-import { placeLoot } from './loot.js?v=0.19.87';
-import { placeMonsters, buildLair, settleBig } from './floor-monsters.js?v=0.19.87';
-import { placeTraps } from './floor-traps.js?v=0.19.87';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.19.87';
-import { placeChests, placeBossChest } from './floor-chests.js?v=0.19.87';
-import { buildMine, layTracks } from './floor-mine.js?v=0.19.87';
-import { buildSewer } from './floor-sewer.js?v=0.19.87';
-import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.19.87';
-import { styleConfig } from './water-plan.js?v=0.19.87';
-import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.87';
-import { placeCourt } from './floor-court.js?v=0.19.87';
-import { placeBlob } from './blob.js?v=0.19.87';
-import { placeSecrets } from './floor-secrets.js?v=0.19.87';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.19.88';
+import RotRNG from '../../vendor/rot/rng.js?v=0.19.88';
+import { createGrid, setCell, getCell, floodDistances, key, chebyshev, DIRS_8 } from './grid.js?v=0.19.88';
+import { placeFeatures, placeStairsLight, placeArrival, rockBehind, openWayToExit } from './floor-features.js?v=0.19.88';
+import { placeLoot } from './loot.js?v=0.19.88';
+import { placeMonsters, buildLair, settleBig } from './floor-monsters.js?v=0.19.88';
+import { placeTraps } from './floor-traps.js?v=0.19.88';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.19.88';
+import { placeChests, placeBossChest } from './floor-chests.js?v=0.19.88';
+import { buildMine, layTracks } from './floor-mine.js?v=0.19.88';
+import { buildSewer } from './floor-sewer.js?v=0.19.88';
+import { buildTomb } from './floor-tomb.js?v=0.19.88';
+import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.19.88';
+import { styleConfig } from './water-plan.js?v=0.19.88';
+import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.88';
+import { placeCourt } from './floor-court.js?v=0.19.88';
+import { placeBlob } from './blob.js?v=0.19.88';
+import { placeSecrets } from './floor-secrets.js?v=0.19.88';
 
 const MAX_ATTEMPTS = 20;
 
@@ -174,12 +175,16 @@ export function generateFloor(data, rng) {
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     let grid;
     let start;
+    let niches = null; // tombs: wall niches for bodies (floor-tomb.js)
     let lines = null; // mines: straight stretches where track can go (layTracks, below)
     if (gen.type === 'mine') {
       ({ grid, start, lines } = buildMine(width, height, gen, rng));
       keepLargestArea(grid);
     } else if (gen.type === 'sewer') {
       ({ grid, start } = buildSewer(width, height, gen, rng, data.floorNumber ?? 1, !!data.foulWater));
+      keepLargestArea(grid, (x, y) => { const c = getCell(grid, x, y); return c !== null && !data.terrain[c].blocksMove; });
+    } else if (gen.type === 'tomb') {
+      ({ grid, start, niches } = buildTomb(width, height, gen, rng));
       keepLargestArea(grid, (x, y) => { const c = getCell(grid, x, y); return c !== null && !data.terrain[c].blocksMove; });
     } else {
       RotRNG.setSeed(rng.int(1, 2147483646));
@@ -273,6 +278,17 @@ export function generateFloor(data, rng) {
     placedChests.chests.push(...homes.chests);
     corpses.push(...homes.corpses);
     if (lair) corpses.push(...lair.corpses);
+    // Tombs: bodies laid in the wall niches, which may wake as you pass (undead.js wakeEntombed). Own stream.
+    const nb = data.dungeon.features?.nicheBodies;
+    if (niches && nb) {
+      const nrng = rng.fork('niche-bodies');
+      const busy = new Set([...used, ...homes.chests.map((ch) => key(ch.x, ch.y)), ...homes.corpses.map((b) => key(b.x, b.y))]);
+      for (const [x, y] of niches) {
+        if (!nrng.chance(nb.chance) || getCell(grid, x, y) !== 'floor' || inLair(x, y) || busy.has(key(x, y))) continue;
+        if ((x === start[0] && y === start[1]) || (x === stairs[0] && y === stairs[1])) continue;
+        corpses.push({ x, y, type: nrng.weighted(nb.types).id, wake: { radius: nb.wake.radius, chance: nb.wake.chance } });
+      }
+    }
     if (court) placedChests.chests.push(...court.chests);
     if (bossChest) placedChests.chests.push(bossChest);
     if (chamber) {

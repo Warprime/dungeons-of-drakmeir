@@ -7,10 +7,10 @@
 // with no master: reduced health, hunt only you, never flee, don't bleed, leave no body, give no XP.
 // Rolls: the floor's own stream (state.undeadRng).
 
-import { key } from './grid.js?v=0.19.87';
-import { monsterAt } from './creatures.js?v=0.19.87';
-import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.87';
-import { PLAYER } from './behaviour.js?v=0.19.87';
+import { key } from './grid.js?v=0.19.88';
+import { monsterAt } from './creatures.js?v=0.19.88';
+import { makeMonster, risenDef } from './floor-monsters.js?v=0.19.88';
+import { PLAYER } from './behaviour.js?v=0.19.88';
 
 // New bodies get their one roll: those that will rise get riseAt (the turn they get up), counted from the
 // turn the body fell (fellTurn): a body you kill falls after this turn's roll, and would otherwise rise a turn late.
@@ -28,6 +28,20 @@ export function rollNewBodies(state, data) {
   }
 }
 
+// Tomb niches (floor-gen.js, dungeon features.nicheBodies): a body laid in a wall niche has
+// wake: { radius, chance }. The first turn you come within radius it gets one roll; if it wakes it gets
+// up next turn (the motes show meanwhile) as the plain monster it was (full health, gives XP, knows
+// where you are). Burned, it stays down.
+export function wakeEntombed(state) {
+  const p = state.player;
+  for (const b of state.corpses ?? []) {
+    if (!b.wake || b.wakeRolled || b.riseAt != null || b.burned) continue;
+    if (Math.max(Math.abs(b.x - p.x), Math.abs(b.y - p.y)) > b.wake.radius) continue;
+    b.wakeRolled = true;
+    if (state.undeadRng.next() < b.wake.chance) b.riseAt = state.run.turn + 1;
+  }
+}
+
 // Bodies whose time has come get up, once their square is free. Returns the new risen.
 export function riseBodies(state, data) {
   const s = state.undeadRising;
@@ -39,6 +53,12 @@ export function riseBodies(state, data) {
     if (b.again) { rise(state, data, b, againMonster(data, b), risen); continue; }
     const base = data.monsters.find((d) => d.id === b.type);
     if (!base) { delete b.riseAt; continue; }
+    if (b.wake) { // entombed: the monster itself
+      const m = makeMonster(base, `entombed-${b.x}-${b.y}`, b.x, b.y, data.config.monsterHabitats.default);
+      Object.assign(m, { aware: true, lastKnown: [state.player.x, state.player.y], faceX: b.faceX ?? null });
+      rise(state, data, b, m, risen);
+      continue;
+    }
     const def = risenDef(base, s.hpMult, data.text.risenName);
     def.wanders = true; // drifts about when it hasn't found you (monster-ai.js), like the shamblers
     const m = makeMonster(def, `undead-${b.x}-${b.y}-${state.run.turn}`, b.x, b.y, data.config.monsterHabitats.default);

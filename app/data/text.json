@@ -108,6 +108,8 @@
     "chop": "You hack at the {target} ({hp} left).",
     "barricadeBroken": "The {target} breaks apart.",
     "breakLoot": "Something tumbles out of the broken {target}.",
+    "coffinOpened": "The {target} cracks open.",
+    "coffinStirs": "Something stirs inside the broken {target}!",
     "chestLocked": "The {chest} is locked. You hammer at it ({hp} to go); the noise carries.",
     "chestNeedsKey": "The {chest} is locked. It needs a {key}.",
     "chestUnlocked": "You unlock the {chest} with your {key}.",

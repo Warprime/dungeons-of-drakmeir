@@ -815,6 +815,98 @@
           "the old Bridgewater"
         ]
       }
+    },
+    "tomb": {
+      "_note": "The catacombs beneath the wizards' towers (docs/world.md: 'the dead no longer stay where they are buried'). Claude's draft (2026-12-22, tombs layout), for Eric to rewrite.",
+      "names": [
+        "The #tombAdj# #tombNoun#",
+        "The #tombAdj# #tombNoun#",
+        "The #tombNoun# of the #tombOf#",
+        "@name's #tombNoun#",
+        "The #tombNoun# of @place"
+      ],
+      "history": [
+        "#age#, #entombers# laid the dead of Eldameir in {dungeon}, #tombWho#. #tombFall.cap#. #tombAfter#",
+        "The wizards dug {dungeon} beneath their towers so they could keep their dead close. #tombFall.cap#. #rumor#",
+        "During {war}, #defenders# sealed themselves in these vaults for #duration#. #battleEnd# #rumor#",
+        "Every great house of Eldameir bought a niche in {dungeon}, and paid the bone-wardens to watch it. #tombFall.cap#. #tombAfter#"
+      ],
+      "symbols": {
+        "tombAdj": [
+          "Silent",
+          "Hollow",
+          "Forgotten",
+          "Sealed",
+          "Nameless",
+          "Weeping",
+          "Sleepless",
+          "Ashen",
+          "Restless"
+        ],
+        "tombNoun": [
+          "Catacombs",
+          "Crypts",
+          "Ossuary",
+          "Vaults",
+          "Tombs",
+          "Charnel House",
+          "Barrows",
+          "Sepulchre"
+        ],
+        "tombOf": [
+          "Unquiet Dead",
+          "Last Magisters",
+          "Lost Houses",
+          "Silent Choir",
+          "Hundred Niches",
+          "Broken Seal"
+        ],
+        "entombers": [
+          "the bone-wardens",
+          "the priests of the old city",
+          "the wizards' own servants",
+          "the Council's gravediggers"
+        ],
+        "tombWho": [
+          "each in a niche with a name cut above it",
+          "magisters and beggars side by side",
+          "the great houses in stone, the rest in pine",
+          "row on row, deeper every year"
+        ],
+        "tombFall": [
+          "the bone-wardens stopped coming up",
+          "the seals on the lowest vaults cracked from the inside",
+          "the dead began to knock on their coffin lids",
+          "the wizards' experiments seeped down into the graves",
+          "the bells above the crypts rang one night with no one pulling them",
+          "the tomb robbers who went down came back wrong, or not at all"
+        ],
+        "tombAfter": [
+          "The bone-wardens' lanterns still hang by the gate, unlit.",
+          "No one has been buried there since.",
+          "The names above the niches have been scratched out, one by one.",
+          "On quiet nights the city's dogs all face the same way and howl.",
+          "The great houses still pay for the watch, though no one has seen a warden in years."
+        ],
+        "mouth": [
+          "the crypt gate",
+          "the ossuary steps"
+        ],
+        "spoil": [
+          "the old gravediggers' yard"
+        ],
+        "ruin": [
+          "the bone-wardens' chapel"
+        ],
+        "deep": [
+          "The lowest vaults"
+        ],
+        "rumorKind": [
+          "Tomb robbers have been working the upper vaults. Fewer come back each week.",
+          "Fresh earth turns up outside the crypt gate every morning, though no one has dug there.",
+          "A gravedigger swears the coffins he nailed shut last spring are open again."
+        ]
+      }
     }
   },
   "world": {

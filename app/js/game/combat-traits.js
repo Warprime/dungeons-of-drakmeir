@@ -6,14 +6,14 @@
 // ability, at a share of its damage (stats.offHandStrike); from rank 2 as a second attack you aim
 // yourself (game.js). Every swing is a noise (weapons.json attackNoise).
 
-import { getCell, key } from './grid.js?v=0.19.87';
-import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow } from './combat.js?v=0.19.87';
-import { canEnter } from './movement.js?v=0.19.87';
-import { monsterAt, distanceTo, nearestTile, sizeOf } from './creatures.js?v=0.19.87';
-import { sneakDamage, sneakHand } from './stealth.js?v=0.19.87';
-import { breakLoot } from './camp-loot.js?v=0.19.87';
-import { alert } from './traps.js?v=0.19.87';
-import { isUndead } from './undead-profile.js?v=0.19.87';
+import { getCell, key } from './grid.js?v=0.19.88';
+import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow } from './combat.js?v=0.19.88';
+import { canEnter } from './movement.js?v=0.19.88';
+import { monsterAt, distanceTo, nearestTile, sizeOf } from './creatures.js?v=0.19.88';
+import { sneakDamage, sneakHand } from './stealth.js?v=0.19.88';
+import { breakLoot } from './camp-loot.js?v=0.19.88';
+import { alert } from './traps.js?v=0.19.88';
+import { isUndead } from './undead-profile.js?v=0.19.88';
 
 const sign = (n) => Math.sign(n);
 
@@ -224,6 +224,12 @@ export function hitTerrain(ctx, x, y) {
     state.grid.cells[y * state.grid.width + x] = t.brokenTo ?? 'floor';
     log(text.log[t.brokenLine] ?? text.log.barricadeBroken, { target: t.name.toLowerCase() });
     breakLoot(ctx, t, x, y); // a smashed crate or barrel may hold something (camp-loot.js)
+    // A tomb's coffin: the body inside may get up next turn (undead.js riseBodies, as a woken niche body).
+    if (t.riser && rng.chance(t.riser.chance)) {
+      state.corpses ??= [];
+      state.corpses.push({ x, y, type: rng.weighted(t.riser.types).id, wake: { radius: 0, chance: 1 }, wakeRolled: true, riseChecked: true, riseAt: state.run.turn + 1 });
+      log(text.log.coffinStirs, { target: t.name.toLowerCase() });
+    }
   } else {
     state.tileHp.set(k, hp);
     log(text.log.chop, { target: t.name.toLowerCase(), hp });

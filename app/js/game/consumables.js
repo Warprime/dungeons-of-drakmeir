@@ -2,13 +2,13 @@
 // ctx: { state, data, catalog, text, log, refreshStats, applyElement, killMonster, damagePlayer,
 //        monsterDef, eqConfig }
 
-import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.87';
-import { trace } from './projectiles.js?v=0.19.87';
-import { monsterAt } from './creatures.js?v=0.19.87';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.87';
+import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.88';
+import { trace } from './projectiles.js?v=0.19.88';
+import { monsterAt } from './creatures.js?v=0.19.88';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.88';
 
-import { isUndead } from './undead-profile.js?v=0.19.87'; // healing hurts every undead, the risen too
-import { tickCorrodedPlayer } from './acid.js?v=0.19.87';
+import { isUndead } from './undead-profile.js?v=0.19.88'; // healing hurts every undead, the risen too
+import { tickCorrodedPlayer } from './acid.js?v=0.19.88';
 
 function takeFromPack(state, uid) {
   const item = state.player.pack.find((i) => i.uid === uid);

@@ -291,6 +291,37 @@
     "breakLoot": { "goldChance": 0.2, "goldScale": 0.5, "itemChance": 0.05, "itemFloorBonus": 1 },
     "_note": "Goblin camp clutter. Blocks the way, not sight; smash it (6 HP) or burn it. breakLoot as the crate."
   },
+  "coffin": {
+    "name": "Coffin",
+    "blocksMove": true,
+    "blocksSight": false,
+    "shotsPass": true,
+    "material": "wood",
+    "burnsTo": "scorched-floor",
+    "brokenTo": "bone-pile",
+    "brokenLine": "coffinOpened",
+    "origin": "made",
+    "smashNoise": 8,
+    "hp": 6,
+    "breakLoot": { "goldChance": 0.3, "goldScale": 0.5, "itemChance": 0.08, "itemFloorBonus": 1 },
+    "riser": { "chance": 0.25, "types": [{ "id": "skeleton", "weight": 2 }, { "id": "zombie", "weight": 1 }] },
+    "_note": "Tombs (Eric 2026-12-22: loot, sometimes a riser; floor-tomb.js). Blocks the way, not sight; smash it or burn it. Smashed: bones left (bone-pile), maybe gold or an item (breakLoot), and riser.chance that the body inside gets up next turn (combat-traits.js hitTerrain). Burnt: nothing, and nothing rises. Numbers Claude's. Stand-in picture until Eric's art."
+  },
+  "sarcophagus": {
+    "name": "Sarcophagus",
+    "blocksMove": true,
+    "blocksSight": false,
+    "shotsPass": true,
+    "material": "stone",
+    "brokenTo": "bone-pile",
+    "brokenLine": "coffinOpened",
+    "origin": "made",
+    "smashNoise": 8,
+    "hp": 14,
+    "breakLoot": { "goldChance": 0.5, "goldScale": 1, "itemChance": 0.2, "itemFloorBonus": 1 },
+    "riser": { "chance": 0.35, "types": [{ "id": "skeleton", "weight": 1 }, { "id": "zombie", "weight": 1 }] },
+    "_note": "Tombs: a stone coffin, slower to break (14 HP) and not burnable, with better loot and a likelier riser than the wooden coffin. Numbers Claude's. Stand-in picture until Eric's art."
+  },
   "junk-pile": {
     "name": "Pile of junk and bones",
     "blocksMove": false,

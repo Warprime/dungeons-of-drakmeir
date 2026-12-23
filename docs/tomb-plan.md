@@ -57,7 +57,31 @@ Guardian 80/90/75, Banshee 95/90/100. The caves' bosses for comparison: 50-100.
 
 Test with ?dungeon=tombs (cave layout as a stand-in; not in the daily pool).
 
-## Layout (Claude's plan, Eric: "looks good")
+## Decisions (Eric, 2026-12-22)
+
+- **Coffins:** smash for loot (like crates), and sometimes the body inside rises. Eric is drawing the art.
+- **Tomb Robbers:** hostile to you, and the undead fight them too (let the two sides wear each other
+  down); they carry what they've stolen.
+- **The 8 big robber figures:** one or two become a Robber Chief boss in the Tombs pool; the rest rare
+  named robber leaders on normal floors.
+- **Order:** layout first, then coffins, story text, robbers, normal monsters, the daily pool.
+
+## Layout (v0.19.88; Claude's plan, Eric: "looks good"; numbers Claude's)
+
+floor-tomb.js (generator type "tomb"): square-cut rooms in solid rock, 2 squares of rock apart, joined
+by corridors 1 wide (sometimes 2): a spanning tree so nothing is cut off, plus 1-3 loops. Per floor:
+1-2 pillared halls (9-13 by 5-7), 1-2 sarcophagus rooms (5-7 by 5, a row of sarcophagi and coffins down
+the middle), 4-6 burial chambers (5-8 by 4-6, 2-4 body niches in their walls, up to 1 coffin), 2-4
+crypts (3 by 3-4, 1-2 niches, half with a sarcophagus in the middle). 2-3 secret doors a floor.
+- **Niche bodies:** 3 in 4 niches hold a skeleton or zombie (2:1). The first time you come within 2
+  squares it rolls once: 30% it gets up next turn, the plain monster at full health. Burn it first and
+  it stays down.
+- **Coffin** (wood, 6 HP, burns): smashed, 30% gold (half a pile), 8% an item a floor better, 25% the
+  body rises (skeleton or zombie 2:1). **Sarcophagus** (stone, 14 HP): 50% gold (a pile), 20% an item,
+  35% a riser (1:1). Both leave bones. Stand-in pictures until Eric's.
+- Story text: lore.json kinds.tomb (Claude's draft for Eric to rewrite).
+
+## Layout (first plan, Claude's, Eric: "looks good")
 
 Stone halls and burial chambers joined by narrow corridors; wall niches holding bodies that can
 rise; sarcophagus rooms; more secret doors than elsewhere (the Ancient: revealed by bright light or

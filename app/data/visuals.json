@@ -292,6 +292,16 @@
       "color": "#9a6a3a",
       "memoryColor": "#36281a"
     },
+    "coffin": {
+      "glyph": "▬",
+      "color": "#a8784a",
+      "memoryColor": "#3a2c1e"
+    },
+    "sarcophagus": {
+      "glyph": "▬",
+      "color": "#b0aca0",
+      "memoryColor": "#3a3a3a"
+    },
     "junk-pile": {
       "glyph": "∴",
       "color": "#b0a080",
