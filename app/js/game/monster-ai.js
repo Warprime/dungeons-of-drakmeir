@@ -5,18 +5,18 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.19.89';
-import { findPath } from './pathing.js?v=0.19.89';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.89';
-import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.19.89';
-import { hypot } from '../core/exact-math.js?v=0.19.89';
-import { trapAt } from './traps.js?v=0.19.89';
-import { isUndead } from './undead-profile.js?v=0.19.89';
-import { leaveTrail } from './poison.js?v=0.19.89';
-import { feed, findFood } from './hunting.js?v=0.19.89';
-import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.19.89';
-import { breathTurn } from './breath.js?v=0.19.89';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.89';
+import { key, DIRS_8, getCell } from './grid.js?v=0.19.90';
+import { findPath } from './pathing.js?v=0.19.90';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.90';
+import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.19.90';
+import { hypot } from '../core/exact-math.js?v=0.19.90';
+import { trapAt } from './traps.js?v=0.19.90';
+import { isUndead } from './undead-profile.js?v=0.19.90';
+import { leaveTrail } from './poison.js?v=0.19.90';
+import { feed, findFood } from './hunting.js?v=0.19.90';
+import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.19.90';
+import { breathTurn } from './breath.js?v=0.19.90';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.90';
 
 const isPassable = canEnter;
 
@@ -497,6 +497,19 @@ function monsterTurn(state, m, vision, def, rng) {
   if (def.drum && (m.aware || state.monsters.some((o) => o.side && o.side === m.side && o.hp > 0 && o.aware))) {
     if (m.drumCooldown > 0) m.drumCooldown -= 1;
     else { m.drumCooldown = def.drum.every - 1; events.push({ type: 'drum', monster: m }); }
+  }
+
+  // Rallying (the Robber Captain, def.rallies): any of his side within radius that broke and ran
+  // turns and fights again. A free action.
+  if (def.rallies && m.aware && !m.broken) {
+    let rallied = 0;
+    for (const o of state.monsters) {
+      if (o === m || o.hp <= 0 || !o.broken || distanceTo(o, m.x, m.y) > def.rallies.radius) continue;
+      if ((o.def ?? state.rules?.defs?.get(o.type))?.faction !== def.faction) continue;
+      o.broken = false; o.routed = false; o.regrouping = 0; o.moraleHp = o.hp;
+      rallied++;
+    }
+    if (rallied) events.push({ type: 'rallyCall', monster: m });
   }
 
   // Hatching (the Brood Mother): from the moment you enter her lair, an egg sac hatches every few

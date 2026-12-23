@@ -1,12 +1,12 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { hypot } from '../core/exact-math.js?v=0.19.89';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.89';
-import { disguiseAsChest } from './treasure.js?v=0.19.89';
-import { PLAYER } from './behaviour.js?v=0.19.89';
-import { placeProps } from './floor-props.js?v=0.19.89';
-import { isUndead, makeUndead } from './undead-profile.js?v=0.19.89';
+import { hypot } from '../core/exact-math.js?v=0.19.90';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.90';
+import { disguiseAsChest } from './treasure.js?v=0.19.90';
+import { PLAYER } from './behaviour.js?v=0.19.90';
+import { placeProps } from './floor-props.js?v=0.19.90';
+import { isUndead, makeUndead } from './undead-profile.js?v=0.19.90';
 
 export function makeMonster(def, id, x, y, habitats) {
   return {
@@ -136,14 +136,16 @@ export function placeMonsters(data, rng, grid, open, distances, blocked) {
       placed.push(make(def, `m${n++}`, spot[0], spot[1]));
     }
 
-    // Leaders arrive with an escort (the Rat King's rats).
+    // Leaders arrive with an escort (the Rat King's rats). escort.types: a mixed band, each one picked
+    // by weight (the robber leaders).
     if (entry.escort) {
-      const escortDef = defOf(entry.escort.id);
+      const fixed = entry.escort.id ? defOf(entry.escort.id) : null;
       const head = placed.find((p) => p.x === x && p.y === y);
       const around = DIRS_8.map(([dx, dy]) => [x + dx, y + dy]).concat(DIRS_8.map(([dx, dy]) => [x + 2 * dx, y + 2 * dy]));
       let left = rng.range(entry.escort.count);
       for (const [ex, ey] of around) {
         if (!left) break;
+        const escortDef = fixed ?? defOf(rng.weighted(entry.escort.types).id);
         if (!free(ex, ey) || !fits(escortDef, ex, ey)) continue;
         take(ex, ey);
         const f = make(escortDef, `m${n++}`, ex, ey);

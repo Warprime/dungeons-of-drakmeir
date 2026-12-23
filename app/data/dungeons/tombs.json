@@ -28,7 +28,12 @@
     "robber-archer",
     "robber-bomber",
     "robber-bruiser",
-    "robber-alchemist"
+    "robber-alchemist",
+    "powder-master",
+    "ballista-crew",
+    "lantern-scout",
+    "robber-captain",
+    "torch-bomber"
   ],
   "wanderingMonstrosities": [
     "glass-ooze",
@@ -67,6 +72,11 @@
           "id": "banshee",
           "weight": 2,
           "_note": "Eric: medium rare."
+        },
+        {
+          "id": "robber-chief",
+          "weight": 4,
+          "_note": "Eric 2026-12-22: the robbers' boss."
         }
       ]
     }
@@ -526,6 +536,137 @@
       "weight": 1,
       "minFloor": 3,
       "maxPerFloor": 1
+    },
+    {
+      "id": "powder-master",
+      "weight": 0.25,
+      "minFloor": 3,
+      "maxPerFloor": 1,
+      "escort": {
+        "types": [
+          {
+            "id": "grave-robber",
+            "weight": 3
+          },
+          {
+            "id": "cutthroat",
+            "weight": 2
+          },
+          {
+            "id": "robber-archer",
+            "weight": 2
+          }
+        ],
+        "count": [
+          2,
+          3
+        ]
+      },
+      "_note": "Robber leaders (Eric 2026-12-22): rare, from floor 3, each with a band of 2-3 robbers. Weights Claude's (about 1 floor in 4 or 5 has one)."
+    },
+    {
+      "id": "ballista-crew",
+      "weight": 0.25,
+      "minFloor": 3,
+      "maxPerFloor": 1,
+      "escort": {
+        "types": [
+          {
+            "id": "grave-robber",
+            "weight": 3
+          },
+          {
+            "id": "cutthroat",
+            "weight": 2
+          },
+          {
+            "id": "robber-archer",
+            "weight": 2
+          }
+        ],
+        "count": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "lantern-scout",
+      "weight": 0.25,
+      "minFloor": 3,
+      "maxPerFloor": 1,
+      "escort": {
+        "types": [
+          {
+            "id": "grave-robber",
+            "weight": 3
+          },
+          {
+            "id": "cutthroat",
+            "weight": 2
+          },
+          {
+            "id": "robber-archer",
+            "weight": 2
+          }
+        ],
+        "count": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "robber-captain",
+      "weight": 0.25,
+      "minFloor": 3,
+      "maxPerFloor": 1,
+      "escort": {
+        "types": [
+          {
+            "id": "grave-robber",
+            "weight": 3
+          },
+          {
+            "id": "cutthroat",
+            "weight": 2
+          },
+          {
+            "id": "robber-archer",
+            "weight": 2
+          }
+        ],
+        "count": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "torch-bomber",
+      "weight": 0.25,
+      "minFloor": 3,
+      "maxPerFloor": 1,
+      "escort": {
+        "types": [
+          {
+            "id": "grave-robber",
+            "weight": 3
+          },
+          {
+            "id": "cutthroat",
+            "weight": 2
+          },
+          {
+            "id": "robber-archer",
+            "weight": 2
+          }
+        ],
+        "count": [
+          2,
+          3
+        ]
+      }
     }
   ],
   "_activeRosterNote": "Tombs monsters (Eric 2026-12-21: reuse skeletons, archers, zombies, ghouls; new Ghost, Wraith, Grave Crawler; Vampire rare). Weights, packs and first floors Claude's. Wraith and Vampire from floor 4 (Eric: no Draining before floor 4).",

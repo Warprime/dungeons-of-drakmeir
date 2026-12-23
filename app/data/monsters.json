@@ -2685,5 +2685,314 @@
     "moveEvery": 2,
     "knockback": "immune",
     "_note": "Tomb Robbers (Eric 2026-12-22: hostile to you, and the undead fight them too; they carry what they've stolen). People: faction robbers (factions.json). stolen: a chance they carry gold (drops.js). Numbers Claude's. Slow (moves every other turn) and tough, the band's pack mule: likelier to carry gold, and more of it."
+  },
+  {
+    "id": "powder-master",
+    "name": "Powder Master",
+    "family": "humans",
+    "faction": "robbers",
+    "sizeClass": "medium",
+    "material": "flesh",
+    "light": "neutral",
+    "senses": {
+      "sight": 6
+    },
+    "movement": [
+      "walk"
+    ],
+    "noTraits": true,
+    "hp": 16,
+    "damage": [
+      2,
+      4
+    ],
+    "armor": 1,
+    "behavior": "melee",
+    "group": {
+      "role": "leader",
+      "recruits": [
+        "grave-robber",
+        "cutthroat",
+        "robber-archer",
+        "robber-bomber",
+        "robber-alchemist",
+        "robber-bruiser"
+      ],
+      "recruitRadius": 6,
+      "leash": 4,
+      "onDeath": "rout",
+      "routTurns": 10
+    },
+    "stolen": {
+      "goldChance": 1,
+      "goldScale": 1.5
+    },
+    "caster": {
+      "keepAway": [
+        3,
+        5
+      ],
+      "big": {
+        "name": "Powder Keg",
+        "element": "fire",
+        "damage": [
+          4,
+          7
+        ],
+        "radius": 1,
+        "every": 4,
+        "range": 5,
+        "fx": "fire",
+        "centre": "marked",
+        "fuse": 1,
+        "channelLine": "bombFuse",
+        "channelUnseenLine": "bombFuseUnseen",
+        "spellLine": "bombThrown"
+      }
+    },
+    "_note": "Tomb Robber leader (Eric 2026-12-22: the big figures as rare leaders on normal floors; tomb_robber_boss art). Arrives with a band (dungeon activeRoster escort); every robber near it follows it, and they scatter when it dies (group leader, rout). Carries the band's takings. Numbers Claude's. Eric: the big 3x3 bomb. Every 4 turns a Powder Keg: the 3x3 where you stood marked for two turns (big.fuse 1), then 4-7 and fire, so two steps clear it."
+  },
+  {
+    "id": "ballista-crew",
+    "name": "Ballista Crew",
+    "family": "humans",
+    "faction": "robbers",
+    "sizeClass": "medium",
+    "material": "flesh",
+    "light": "neutral",
+    "senses": {
+      "sight": 8
+    },
+    "movement": [
+      "walk"
+    ],
+    "noTraits": true,
+    "hp": 18,
+    "damage": [
+      2,
+      4
+    ],
+    "armor": 2,
+    "behavior": "ranged",
+    "group": {
+      "role": "leader",
+      "recruits": [
+        "grave-robber",
+        "cutthroat",
+        "robber-archer",
+        "robber-bomber",
+        "robber-alchemist",
+        "robber-bruiser"
+      ],
+      "recruitRadius": 6,
+      "leash": 4,
+      "onDeath": "rout",
+      "routTurns": 10
+    },
+    "stolen": {
+      "goldChance": 1,
+      "goldScale": 1.5
+    },
+    "range": 8,
+    "shot": "quarrel",
+    "shotDamage": [
+      4,
+      7
+    ],
+    "rooted": true,
+    "knockback": "immune",
+    "_note": "Tomb Robber leader (Eric 2026-12-22: the big figures as rare leaders on normal floors; tomb_robber_boss art). Arrives with a band (dungeon activeRoster escort); every robber near it follows it, and they scatter when it dies (group leader, rout). Carries the band's takings. Numbers Claude's. Never moves (rooted): a heavy bolt from up to 8 squares, 4-7 (shotDamage), 2-4 up close. Get behind cover, or get in close."
+  },
+  {
+    "id": "lantern-scout",
+    "name": "Lantern Scout",
+    "family": "humans",
+    "faction": "robbers",
+    "sizeClass": "medium",
+    "material": "flesh",
+    "light": "carries-light",
+    "senses": {
+      "sight": 9
+    },
+    "movement": [
+      "walk"
+    ],
+    "noTraits": true,
+    "hp": 12,
+    "damage": [
+      2,
+      4
+    ],
+    "armor": 0,
+    "behavior": "melee",
+    "group": {
+      "role": "leader",
+      "recruits": [
+        "grave-robber",
+        "cutthroat",
+        "robber-archer",
+        "robber-bomber",
+        "robber-alchemist",
+        "robber-bruiser"
+      ],
+      "recruitRadius": 6,
+      "leash": 4,
+      "onDeath": "rout",
+      "routTurns": 10
+    },
+    "stolen": {
+      "goldChance": 1,
+      "goldScale": 1.5
+    },
+    "carries": "lantern",
+    "dropsLightOnDeath": true,
+    "drum": {
+      "every": 4,
+      "calls": [
+        "grave-robber",
+        "cutthroat",
+        "robber-archer",
+        "robber-bomber",
+        "robber-alchemist",
+        "robber-bruiser"
+      ],
+      "firstLine": "whistleFirst",
+      "againLine": "whistleAgain"
+    },
+    "_note": "Tomb Robber leader (Eric 2026-12-22: the big figures as rare leaders on normal floors; tomb_robber_boss art). Arrives with a band (dungeon activeRoster escort); every robber near it follows it, and they scatter when it dies (group leader, rout). Carries the band's takings. Numbers Claude's. Carries a lantern and sees far (9). Once it knows you're there it whistles every 4 turns, and every robber on the floor comes for you (the goblin drum's rule)."
+  },
+  {
+    "id": "robber-captain",
+    "name": "Robber Captain",
+    "family": "humans",
+    "faction": "robbers",
+    "sizeClass": "medium",
+    "material": "flesh",
+    "light": "neutral",
+    "senses": {
+      "sight": 6
+    },
+    "movement": [
+      "walk"
+    ],
+    "noTraits": true,
+    "hp": 18,
+    "damage": [
+      3,
+      5
+    ],
+    "armor": 2,
+    "behavior": "melee",
+    "group": {
+      "role": "leader",
+      "recruits": [
+        "grave-robber",
+        "cutthroat",
+        "robber-archer",
+        "robber-bomber",
+        "robber-alchemist",
+        "robber-bruiser"
+      ],
+      "recruitRadius": 6,
+      "leash": 4,
+      "onDeath": "rout",
+      "routTurns": 10
+    },
+    "stolen": {
+      "goldChance": 1,
+      "goldScale": 1.5
+    },
+    "rallies": {
+      "radius": 4
+    },
+    "_note": "Tomb Robber leader (Eric 2026-12-22: the big figures as rare leaders on normal floors; tomb_robber_boss art). Arrives with a band (dungeon activeRoster escort); every robber near it follows it, and they scatter when it dies (group leader, rout). Carries the band's takings. Numbers Claude's. Rallies: a robber within 4 of him that has broken and run turns and fights again (monster-ai.js)."
+  },
+  {
+    "id": "torch-bomber",
+    "name": "Torch Bomber",
+    "family": "humans",
+    "faction": "robbers",
+    "sizeClass": "medium",
+    "material": "flesh",
+    "light": "carries-light",
+    "senses": {
+      "sight": 6
+    },
+    "movement": [
+      "walk"
+    ],
+    "noTraits": true,
+    "hp": 14,
+    "damage": [
+      3,
+      5
+    ],
+    "armor": 1,
+    "behavior": "melee",
+    "group": {
+      "role": "leader",
+      "recruits": [
+        "grave-robber",
+        "cutthroat",
+        "robber-archer",
+        "robber-bomber",
+        "robber-alchemist",
+        "robber-bruiser"
+      ],
+      "recruitRadius": 6,
+      "leash": 4,
+      "onDeath": "rout",
+      "routTurns": 10
+    },
+    "stolen": {
+      "goldChance": 1,
+      "goldScale": 1.5
+    },
+    "carries": "small-torch",
+    "dropsLightOnDeath": true,
+    "caster": {
+      "keepAway": [
+        2,
+        4
+      ],
+      "bolt": {
+        "name": "Firebomb",
+        "element": "fire",
+        "damage": [
+          2,
+          4
+        ],
+        "range": 5,
+        "applies": true,
+        "line": "firebombThrown"
+      }
+    },
+    "_note": "Tomb Robber leader (Eric 2026-12-22: the big figures as rare leaders on normal floors; tomb_robber_boss art). Arrives with a band (dungeon activeRoster escort); every robber near it follows it, and they scatter when it dies (group leader, rout). Carries the band's takings. Numbers Claude's. Carries a torch and throws a Firebomb every turn it can (2-4, fire on your square: it lights oil, webs and bodies)."
+  },
+  {
+    "id": "robber-chief",
+    "name": "Robber Chief",
+    "family": "humans",
+    "faction": "robbers",
+    "sizeClass": "medium",
+    "material": "flesh",
+    "light": "neutral",
+    "senses": {
+      "sight": 6
+    },
+    "movement": [
+      "walk"
+    ],
+    "noTraits": true,
+    "neverRises": true,
+    "behavior": "melee",
+    "hp": 22,
+    "damage": [
+      3,
+      6
+    ],
+    "armor": 2,
+    "knockback": "immune",
+    "_note": "Tomb boss (Eric 2026-12-22: keep the Chief; picture tomb_robber_boss_01_a). The robbers' chief in his camp of stolen loot, leading his band (bosses.json robber-chief). A heavy fighter with a big curved sword. Numbers Claude's."
   }
 ]

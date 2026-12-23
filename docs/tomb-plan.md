@@ -103,7 +103,32 @@ slimes and horrors. Morale breaks at 40%. Each carries stolen gold: 35% half a p
 
 One picture per monster (Eric 2026-12-22: tell a monster at a glance; spare pictures go to other types). Spare robber figures: 01_a_2, a_4, b_1, c_1, c_2, c_4, d_1, d_2, d_3, d_4.
 
-Still to do: the rare named leaders (the big figures) and the Robber Chief boss. Eric 2026-12-22: keep the Chief as the one boss; the hammer brute (boss_01_b) was a failed picture, not used.
+Eric 2026-12-22: keep the Chief as the one boss; the hammer brute (boss_01_b) was a failed picture, not used; no Crossbow Captain.
+
+## Robber leaders and the Robber Chief (v0.19.90; Eric's picks, numbers Claude's)
+
+Leaders: rare (each weight 0.25 in the roster, from floor 3, at most 1 a floor), each with a band of 2-3
+(Grave Robbers, Cutthroats, Archers) that follows it and breaks and runs when it dies (routs 10 turns).
+Each carries a full pile of gold and a half (stolen 100%, x1.5). Pictures are the big figures (tomb_robber_boss).
+
+| Leader | Picture | HP | Damage | Armour | Rules |
+|---|---|---|---|---|---|
+| Powder Master | 01_c | 16 | 2-4 | 1 | Powder Keg every 4 turns: a 3x3, 4-7 fire, two turns' warning (marked, fuse 1) |
+| Ballista Crew | 01_d | 18 | 2-4 | 2 | stays put (rooted), bolts from 8 for 4-7 |
+| Lantern Scout | 02_a | 12 | 2-4 | 0 | lantern (sight 9); whistles every 4 turns once it sees you: robbers on the floor come running |
+| Robber Captain | 02_b | 18 | 3-5 | 2 | rallies: robbers within 4 that broke turn and fight again (a roar you hear from 10 even unseen) |
+| Torch Bomber | 02_c | 14 | 3-5 | 1 | small torch; keeps 2-4 back, Firebomb 2-4 fire from 5, sets you alight |
+
+**Robber Chief** (boss, picture 01_a; 48 HP at boss tier, 5-10, armour 2, can't be knocked back): the robbers'
+camp, 11x9 round a fire, braziers, 2-3 chests of their takings, heaped with plunder piles, crates, barrels,
+junk and coffins they dragged in. His band: Grave Robbers 1-2, a Cutthroat, an Archer, an Alchemist (0-1) and
+always the Bruiser; half of it on floor 3, all from floor 5. He holds back by his fire while 3 of them stand.
+When he dies the band scatters (routs 20 turns). Chief days bring more robbers on the floors.
+
+Unused: 01_b (the hammer brute) and 02_d.
+
+Measured (typical hero, boss_fights, 20 seeds): the Chief 80-85% on floor 3, 65-85% on floor 5, 45-65% on
+floor 8 (first try with a band of 8-10: 20-60%, too hard). The leaders alone 95-100% (their bands are the danger).
 
 ## Layout (first plan, Claude's, Eric: "looks good")
 

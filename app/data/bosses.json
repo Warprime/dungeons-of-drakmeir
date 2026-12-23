@@ -242,6 +242,144 @@
       "shape": {},
       "deathText": "The Lich's crown hits the floor, and every skeleton in the room collapses with it."
     },
+    "robber-chief": {
+      "monster": "robber-chief",
+      "kind": "court",
+      "tier": "boss",
+      "leash": "lockIn",
+      "bossBase": {
+        "group": {
+          "role": "leader",
+          "recruits": [
+            "grave-robber",
+            "cutthroat",
+            "robber-archer",
+            "robber-bomber",
+            "robber-alchemist",
+            "robber-bruiser"
+          ],
+          "recruitRadius": 6,
+          "leash": 4,
+          "onDeath": "rout",
+          "routTurns": 20
+        },
+        "holdsBack": {
+          "radius": 2,
+          "untilCourtBelow": 3,
+          "_note": "Like the Warlord: sends his band in first and stays by his fire while at least 3 of them stand, or until you come close."
+        }
+      },
+      "lair": {
+        "width": 11,
+        "height": 9,
+        "braziers": 2,
+        "oilPatches": 0,
+        "court": {
+          "name": "robbers' camp",
+          "side": "robber-chief-court",
+          "radius": 5,
+          "regroupTurns": 4,
+          "centre": "campfire",
+          "chests": [
+            2,
+            3
+          ],
+          "members": [
+            {
+              "id": "grave-robber",
+              "count": [
+                1,
+                2
+              ]
+            },
+            {
+              "id": "cutthroat",
+              "count": [
+                1,
+                1
+              ]
+            },
+            {
+              "id": "robber-archer",
+              "count": [
+                1,
+                1
+              ]
+            },
+            {
+              "id": "robber-alchemist",
+              "count": [
+                0,
+                1
+              ]
+            },
+            {
+              "id": "robber-bruiser",
+              "count": [
+                1,
+                1
+              ],
+              "always": true
+            }
+          ],
+          "props": {
+            "count": [
+              6,
+              9
+            ],
+            "types": [
+              {
+                "id": "plunder-pile",
+                "weight": 3
+              },
+              {
+                "id": "crate",
+                "weight": 2
+              },
+              {
+                "id": "barrel",
+                "weight": 2
+              },
+              {
+                "id": "junk-pile",
+                "weight": 2
+              },
+              {
+                "id": "coffin",
+                "weight": 2
+              }
+            ]
+          },
+          "sizeByFloor": [
+            [
+              3,
+              0.5
+            ],
+            [
+              5,
+              1
+            ]
+          ],
+          "_note": "Claude's setup: the band's camp round a fire, heaped with what they've dug up (plunder piles, crates, coffins dragged in), 2-3 chests of their takings. Half the band on floor 3, all of it from floor 5, the Bruiser always. v0.19.90: band cut from 8-10 to about 5 (typical hero won only 20-30%)."
+        },
+        "_note": "Seals behind you, like the other tomb bosses."
+      },
+      "lairText": "Firelight, and the clink of stolen gold. Grave goods are heaped around a camp of tomb robbers, and their chief rises from a throne of coffin lids, drawing a sword as long as a man.",
+      "omens": [
+        "Fresh pick marks on a tomb door, and the seal broken.",
+        "A coffin dragged out of its niche and emptied. Footprints in the dust, many of them, all going down.",
+        "A dead robber, stripped of his boots. His friends took them."
+      ],
+      "shape": {
+        "rosterWeights": {
+          "grave-robber": 5,
+          "cutthroat": 3,
+          "robber-archer": 4
+        },
+        "_note": "More robbers on Chief runs."
+      },
+      "deathText": "The Chief goes down, and his band scatters into the dark with whatever they can carry!"
+    },
     "crypt-lord": {
       "monster": "crypt-lord",
       "kind": "court",
@@ -273,13 +411,13 @@
         "oilPatches": 0,
         "decor": [
           {
-            "terrain": "statue",
+            "terrain": "sarcophagus",
             "inner": true,
             "count": [
               4,
               4
             ],
-            "_note": "Stand-ins for Eric's sarcophagi (coming)."
+            "_note": "Eric's sarcophagi (v0.19.90: were statues, standing in for them). Breakable, and a body may rise."
           }
         ],
         "court": {

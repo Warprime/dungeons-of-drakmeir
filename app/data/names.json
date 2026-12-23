@@ -8,7 +8,8 @@
     "insects": "insect",
     "slimes": "horror",
     "horrors": "horror",
-    "undead": "horror"
+    "undead": "horror",
+    "robbers": "human"
   },
   "byMonster": {
     "crocodile": "reptile",
@@ -1004,6 +1005,7 @@
     "byMonster": {
       "lich": "the Lich",
       "crypt-lord": "Crypt Lord",
+      "robber-chief": "Robber Chief",
       "ghoul-king": "Ghoul King",
       "plague-priest": "Plague Priest",
       "banshee": "the Banshee",

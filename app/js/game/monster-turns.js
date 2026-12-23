@@ -3,21 +3,21 @@
 // Split out of game.js (v0.16.0). game.js passes its helpers in; state and vision change every
 // floor, so they are fetched fresh each turn.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.89';
-import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.89';
-import { line } from './projectiles.js?v=0.19.89';
-import { isVisible, removeDead, monsterAt, tilesOf, distanceTo, nearestTile } from './creatures.js?v=0.19.89';
-import { makeMonster } from './floor-monsters.js?v=0.19.89';
-import { knowsTraps } from './traps.js?v=0.19.89';
-import { runMonsterTurn } from './monster-ai.js?v=0.19.89';
-import { rollDamage, applyArmor, throughIncorporeal } from './combat.js?v=0.19.89';
-import { canEnter, depthAt } from './movement.js?v=0.19.89';
-import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.89';
-import { BREATH_EVENTS, resolveBreath } from './breath.js?v=0.19.89';
-import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.89';
-import { rollNewBodies, riseBodies, wakeEntombed } from './undead.js?v=0.19.89';
-import { poisonPlayer } from './poison.js?v=0.19.89';
-import { corrodedDamage } from './acid.js?v=0.19.89';
+import { EventBus } from '../core/event-bus.js?v=0.19.90';
+import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.90';
+import { line } from './projectiles.js?v=0.19.90';
+import { isVisible, removeDead, monsterAt, tilesOf, distanceTo, nearestTile } from './creatures.js?v=0.19.90';
+import { makeMonster } from './floor-monsters.js?v=0.19.90';
+import { knowsTraps } from './traps.js?v=0.19.90';
+import { runMonsterTurn } from './monster-ai.js?v=0.19.90';
+import { rollDamage, applyArmor, throughIncorporeal } from './combat.js?v=0.19.90';
+import { canEnter, depthAt } from './movement.js?v=0.19.90';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.90';
+import { BREATH_EVENTS, resolveBreath } from './breath.js?v=0.19.90';
+import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.90';
+import { rollNewBodies, riseBodies, wakeEntombed } from './undead.js?v=0.19.90';
+import { poisonPlayer } from './poison.js?v=0.19.90';
+import { corrodedDamage } from './acid.js?v=0.19.90';
 
 export function createMonsterTurns(deps) {
   const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer } = deps;
@@ -51,9 +51,10 @@ export function createMonsterTurns(deps) {
       monster.hidden = false;
     }
     if (!ranged) { bump(monster.id, monster.x, monster.y, state.player.x, state.player.y); sound(ambush ? 'ambush' : 'bite'); }
-    const raw = (rollDamage(state.combatRng, def.damage) + chantBonus(monster, data)) * (ambush ? def.ambush.mult : 1); // a Shaman's War Chant
+    const raw = (rollDamage(state.combatRng, ranged && def.shotDamage ? def.shotDamage : def.damage) + chantBonus(monster, data)) * (ambush ? def.ambush.mult : 1); // a Shaman's War Chant; shotDamage: its shots hit harder (the Ballista)
     const taken = def.ignoresArmor ? raw : applyArmor(raw, state.player.stats.armor, config.combat, state.combatRng); // a Ghost's chill goes through armor
-    log(ranged ? text.log.slingHits : text.log.monsterHits, { attacker: def.name, monster: def.name, damage: taken });
+    log(ranged ? (text.log.shotHits?.[def.shot] ?? text.log.slingHits) : text.log.monsterHits, // the shot's own line: arrow, quarrel (v0.19.90)
+        { attacker: def.name, monster: def.name, damage: taken });
     damagePlayer(taken, def.name);
     drainLife(monster, def, taken);
     if (ranged) return;
@@ -199,6 +200,12 @@ export function createMonsterTurns(deps) {
         if (event.type === 'regroup' && isVisible(state, monster)) log(text.log.homeRegroup, { monster: name });
         if (event.type === 'frenzy' && isVisible(state, monster)) log(text.log.frenzy, { monster: name });
         if (event.type === 'drum') answerDrum(def);
+        if (event.type === 'rallyCall' && isVisible(state, monster)) {
+          log(text.log.captainRallies, { monster: name });
+          show('fx:popup', { x: monster.x, y: monster.y, text: text.popups.rallied, kind: 'status', id: monster.id });
+        } else if (event.type === 'rallyCall' && distanceTo(monster, state.player.x, state.player.y) <= (def.rallies.heard ?? 10)) {
+          log(text.log.captainRalliesUnseen); // out of sight, but a roar carries
+        }
         if (event.type === 'hatch') hatch(monster, def);
         if (event.type === 'gazeCharge' && isVisible(state, monster)) { // a green pulse, bigger each turn: the warning
           show('fx:cast', { id: `gazeCharge${event.level}`, x: monster.x, y: monster.y });
@@ -403,8 +410,12 @@ export function createMonsterTurns(deps) {
       o.aware = true;
       o.lastKnown = [player.x, player.y];
     }
-    log(state.drummed ? text.log.drumAgain : text.log.drumFirst);
-    state.drummed = true;
+    // drum.firstLine / againLine: its own sound (the Lantern Scout's whistle), counted on its own.
+    const flag = def.drum.firstLine ? `called:${def.id}` : 'drummed';
+    const again = flag === 'drummed' ? state.drummed : !!state.calls?.[flag];
+    log(text.log[again ? def.drum.againLine : def.drum.firstLine] ?? (again ? text.log.drumAgain : text.log.drumFirst));
+    if (flag === 'drummed') state.drummed = true;
+    else (state.calls ??= {})[flag] = true;
   }
 
   // One monster attacks another (see hunting.js). You see it if either is in view; a kill

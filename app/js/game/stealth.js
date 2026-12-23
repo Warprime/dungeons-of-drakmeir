@@ -8,7 +8,7 @@
 // (Eric 2026-12-16: "you can only achieve the max effect of the off hand"): its damage, its x3, and
 // only its ability (no bleed from the sword).
 
-import { PLAYER } from './behaviour.js?v=0.19.89';
+import { PLAYER } from './behaviour.js?v=0.19.90';
 
 // What each busy state looks like on a creature.
 const BUSY = {
