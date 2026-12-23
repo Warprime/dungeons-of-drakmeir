@@ -39,6 +39,27 @@ LOGIC_SKIP = {"js/core/exact-math.js"}
 SKIP_SUFFIXES = {".png", ".jpg", ".webp", ".ogg", ".mp3", ".wav"}
 
 
+def duplicate_keys():
+    """A key written twice in one JSON object: the second silently replaces the first (v0.19.90's
+    text.log shotHits broke every player shot that didn't kill). Returns the number found."""
+    import json
+    found = 0
+    for path in sorted((APP / "data").rglob("*.json")):
+        dups = []
+        def hook(pairs):
+            seen = set()
+            for k, _ in pairs:
+                if k in seen:
+                    dups.append(k)
+                seen.add(k)
+            return dict(pairs)
+        json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=hook)
+        for k in dups:
+            found += 1
+            print(f"{path.relative_to(APP.parent)}: key \"{k}\" is written twice in one object; the second replaces the first")
+    return found
+
+
 def main():
     hits = 0
     for path in sorted(APP.rglob("*")):
@@ -53,6 +74,7 @@ def main():
                 if re.search(pattern, line):
                     hits += 1
                     print(f"{path.relative_to(APP.parent)}:{lineno}: {why}\n    {line.strip()}")
+    hits += duplicate_keys()
     if hits:
         print(f"\n{hits} sandbox problem(s) found.")
         return 1

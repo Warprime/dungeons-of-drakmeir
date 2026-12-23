@@ -53,7 +53,7 @@ export function createMonsterTurns(deps) {
     if (!ranged) { bump(monster.id, monster.x, monster.y, state.player.x, state.player.y); sound(ambush ? 'ambush' : 'bite'); }
     const raw = (rollDamage(state.combatRng, ranged && def.shotDamage ? def.shotDamage : def.damage) + chantBonus(monster, data)) * (ambush ? def.ambush.mult : 1); // a Shaman's War Chant; shotDamage: its shots hit harder (the Ballista)
     const taken = def.ignoresArmor ? raw : applyArmor(raw, state.player.stats.armor, config.combat, state.combatRng); // a Ghost's chill goes through armor
-    log(ranged ? (text.log.shotHits?.[def.shot] ?? text.log.slingHits) : text.log.monsterHits, // the shot's own line: arrow, quarrel (v0.19.90)
+    log(ranged ? (text.log.shotHitsYou?.[def.shot] ?? text.log.slingHits) : text.log.monsterHits, // the shot's own line: arrow, quarrel (v0.19.90)
         { attacker: def.name, monster: def.name, damage: taken });
     damagePlayer(taken, def.name);
     drainLife(monster, def, taken);

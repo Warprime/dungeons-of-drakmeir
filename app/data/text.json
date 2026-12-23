@@ -158,7 +158,7 @@
     "noLine": "No clear line of fire.",
     "aimHint": "Tap a target, then tap it again to confirm.",
     "slingHits": "A sling stone from the {monster} hits you for {damage}.",
-    "shotHits": {
+    "shotHitsYou": {
       "arrow": "An arrow from the {monster} hits you for {damage}.",
       "quarrel": "A ballista bolt from the {monster} slams into you for {damage}!"
     },
