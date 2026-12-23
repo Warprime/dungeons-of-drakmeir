@@ -4,7 +4,7 @@
 // v: live getters ctx (settable: the cache is drawn through it), state, dpr, camera; and the renderer's
 // shared pieces (sprites, walls, water, data, glyph helpers, light, effect modules).
 
-import { getCell, key } from '../game/grid.js?v=0.19.86';
+import { getCell, key } from '../game/grid.js?v=0.19.87';
 
 export function createMapLayer(v) {
   const { sprites, walls, water, spriteData, visuals, terrainDefs, tile, mainFont, spritesOn, wallsOn, waterOn,
@@ -482,7 +482,7 @@ export function createMapLayer(v) {
         const s = seen(x, y);
         return s && shadeFor(s.visible, s.light);
       };
-      walls.draw(v.ctx, { x0, y0, x1, y1 }, v.camera.originX, v.camera.originY, tile, v.dpr, cellAt, shadeAt);
+      walls.draw(v.ctx, { x0, y0, x1, y1 }, v.camera.originX, v.camera.originY, tile, v.dpr, cellAt, shadeAt, floorKey());
       each((x, y, px, py, s) => drawStanding(cellAt(x, y), px, py, s.visible, s.light, x, y));
     }
     if (spritesOn()) each((x, y, px, py, s) => drawSpanEnds(cellAt(x, y), px, py, s.visible, s.light, x, y));

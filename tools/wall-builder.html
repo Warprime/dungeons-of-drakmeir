@@ -54,6 +54,10 @@
   #viewWrap { flex: 1; overflow: auto; padding: 12px; }
   #view { image-rendering: pixelated; display: block; }
   #status { color: var(--dim); }
+  .decal { display: grid; grid-template-columns: 40px 1fr; gap: 8px; border: 1px solid var(--line); border-radius: 6px; padding: 6px; margin: 6px 0; }
+  .decal canvas { width: 32px; height: 64px; image-rendering: pixelated; background: #3a3f48; border: 1px solid #555; }
+  .decal .slider { grid-template-columns: 70px 1fr 40px; }
+  .decal .top { display: flex; justify-content: space-between; align-items: center; color: var(--dim); }
   .drop { outline: 3px dashed var(--accent); outline-offset: -6px; }
 </style>
 </head>
@@ -85,9 +89,20 @@
   <div id="sizes"></div>
   </details>
 
-  <details open><summary><h2>4 · Save</h2></summary>
+  <details open><summary><h2>4 · Decals</h2></summary>
+  <p class="hint">Pictures shown now and then on a wall face: statues, plaques, alcoves. Transparent PNGs work best. A tall one can rise over the wall top; the game only puts it where there's wall above, so it never covers floor. Decals go on walls with floor below and wall on both sides.</p>
+  <div class="row"><label class="file"><button type="button" onclick="this.nextElementSibling.click()">Load decal picture…</button><input type="file" id="decalIn" accept="image/*" multiple></label>
+    <button id="decalFromTile">Use picked tile</button></div>
+  <div class="slider">How often<input type="range" id="oneIn" min="2" max="40"><output id="oneInOut"></output></div>
+  <div class="row"><button id="shuffle">Shuffle preview</button><label><input type="checkbox" id="showDecals" checked> show in preview</label></div>
+  <div id="decals"></div>
+  </details>
+
+  <details open><summary><h2>5 · Save</h2></summary>
   <div class="row"><button class="primary" id="saveSheet">Save wall sheet (81 pieces)</button></div>
   <p class="hint">For the game: put it in art/sprites/walls/&lt;style&gt;.png (or send it to Claude).</p>
+  <div class="row"><button id="saveDecals">Save decals (picture + settings)</button></div>
+  <p class="hint">Two files: decals.png and decals.json. For the game: art/sprites/walls/decals/&lt;style&gt;.png and .json (or send them to Claude). The level picture and the wall sheet never include decals.</p>
   <div class="row"><button id="saveLevel">Save level picture</button>
     <label class="file"><button type="button" onclick="this.nextElementSibling.click()">Cut a painted level…</button><input type="file" id="paintedIn" accept="image/png"></label></div>
   <p class="hint">Touch the level up in your paint program (same size, walls where they are), then "Cut a painted level" makes the wall sheet from it. The floor comes out see-through.</p>
@@ -146,6 +161,7 @@ const BY_CODE = ['floor', 'top', 'rim', 'ledge', 'face'];
 // ---- state (kept in this browser between visits) ----
 const defaults = () => ({
   sizes: { edge: 4, rim: 12, ledge: 10 },
+  decals: { oneIn: 12, seed: 1, items: [] }, // items: { url (the picture), name, scale %, offX, offY, weight }
   parts: Object.fromEntries(PARTS.map((p) => [p.id, { tiles: [], flat: p.flat, bright: 100, contrast: 100, tint: '#ffffff', tintAmt: 0, offX: 0, offY: 0, scale: 1, closed: false }])),
 });
 let S = load() ?? defaults();
@@ -156,7 +172,7 @@ let activePart = 'face';
 function load() {
   try { const s = JSON.parse(localStorage.getItem('drakmeir-wall-builder')); return s?.parts ? fixUp(s) : null; } catch { return null; }
 }
-function fixUp(s) { const d = defaults(); s.sizes = { ...d.sizes, ...s.sizes }; for (const p of PARTS) s.parts[p.id] = { ...d.parts[p.id], ...s.parts[p.id] }; return s; }
+function fixUp(s) { const d = defaults(); s.sizes = { ...d.sizes, ...s.sizes }; s.decals = { ...d.decals, ...s.decals }; for (const p of PARTS) s.parts[p.id] = { ...d.parts[p.id], ...s.parts[p.id] }; return s; }
 let saveTimer = 0;
 function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem('drakmeir-wall-builder', JSON.stringify(S)); } catch { status('Setup too big to keep in the browser: use Save setup.'); } }, 300); }
 const $ = (id) => document.getElementById(id);
@@ -265,6 +281,9 @@ function drawView() {
     for (let y = 0; y <= H; y++) { g.moveTo(0, y * P * z + .5); g.lineTo(v.width, y * P * z + .5); }
     g.stroke();
   }
+  if ($('showDecals').checked) {
+    for (const [x, y, frame] of decalSpots()) g.drawImage(frame.canvas, x * P * z, (y - 1) * P * z, P * z, 2 * P * z);
+  }
 }
 let renderQueued = false;
 function rerender() { if (renderQueued) return; renderQueued = true; requestAnimationFrame(() => { renderQueued = false; renderLevel(); }); persist(); }
@@ -336,7 +355,7 @@ async function addPickTo(partId) {
 }
 
 // ---- the parts panel ----
-const SLIDERS = [['bright', 'Brightness', 0, 200, '%'], ['contrast', 'Contrast', 0, 200, '%'], ['tintAmt', 'Tint', 0, 100, '%'], ['offX', 'Shift across', 0, 63, ''], ['offY', 'Shift down', 0, 63, '']];
+const SLIDERS = [['bright', 'Brightness', 0, 200, '%'], ['contrast', 'Contrast', 0, 200, '%'], ['tintAmt', 'Tint amount', 0, 100, '%'], ['offX', 'Shift across', 0, 63, ''], ['offY', 'Shift down', 0, 63, '']];
 function buildParts() {
   $('parts').replaceChildren(...PARTS.map((def) => {
     const p = S.parts[def.id]; const box = document.createElement('div');
@@ -358,7 +377,8 @@ function buildParts() {
     const flat = document.createElement('input'); flat.type = 'color'; flat.value = p.flat; flat.title = 'Flat colour (used with no tiles)';
     flat.oninput = () => { p.flat = flat.value; rerender(); };
     const tint = document.createElement('input'); tint.type = 'color'; tint.value = p.tint; tint.title = 'Tint colour';
-    tint.oninput = () => { p.tint = tint.value; rerender(); };
+    // Picking a tint colour turns the tint on (Eric found it did nothing at 0%).
+    tint.oninput = () => { p.tint = tint.value; if (!p.tintAmt) { p.tintAmt = 50; const s = box.querySelector('[data-key=tintAmt]'); if (s) { s.value = 50; s.nextElementSibling.textContent = '50%'; } } rerender(); };
     const reset = document.createElement('button'); reset.textContent = 'Reset sliders';
     reset.onclick = () => { Object.assign(p, { bright: 100, contrast: 100, tintAmt: 0, offX: 0, offY: 0, scale: 1 }); buildParts(); rerender(); };
     tools.append('Flat', flat, 'Tint', tint, reset);
@@ -370,7 +390,7 @@ function buildParts() {
     scaleRow.append('Scale', scale, document.createElement('span'));
     const sliders = SLIDERS.map(([key, label, min, max, unit]) => {
       const row = document.createElement('div'); row.className = 'slider';
-      const inp = document.createElement('input'); inp.type = 'range'; inp.min = min; inp.max = max; inp.value = p[key];
+      const inp = document.createElement('input'); inp.type = 'range'; inp.min = min; inp.max = max; inp.value = p[key]; inp.dataset.key = key;
       const out = document.createElement('output'); out.textContent = p[key] + unit;
       inp.oninput = () => { p[key] = +inp.value; out.textContent = inp.value + unit; rerender(); };
       row.append(label, inp, out); return row;
@@ -442,9 +462,104 @@ document.addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.b
 document.addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('drop'); [...e.dataTransfer.files].filter((f) => f.type.startsWith('image/')).forEach(addSheet); });
 window.addEventListener('resize', drawSheet);
 
+// ---- decals: each made into a frame 64 wide, 2 squares tall (the bottom square is the wall's) ----
+const FACE_FOOT = P + P - 4; // the frame row the picture stands on: the face's foot, above the 4px floor edge
+const imgCache = new Map();
+function loadImg(url) {
+  return new Promise((res) => {
+    if (imgCache.has(url)) return res(imgCache.get(url));
+    const img = new Image(); img.onload = () => { imgCache.set(url, img); res(img); }; img.onerror = () => res(null); img.src = url;
+  });
+}
+function decalFrame(item) {
+  const c = document.createElement('canvas'); c.width = P; c.height = 2 * P;
+  const img = imgCache.get(item.url); if (!img) return { canvas: c, tall: false };
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  const w = Math.max(1, Math.round(img.width * item.scale / 100)), h = Math.max(1, Math.round(img.height * item.scale / 100));
+  g.drawImage(img, Math.round(P / 2 - w / 2 + item.offX), FACE_FOOT - h - item.offY, w, h);
+  const top = g.getImageData(0, 0, P, P).data; let tall = false;
+  for (let i = 3; i < top.length; i += 4) if (top[i]) { tall = true; break; }
+  return { canvas: c, tall };
+}
+let frames = [];
+function rebuildFrames() { frames = S.decals.items.map(decalFrame); }
+const mix = (h) => { h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0; h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0; return (h ^ (h >>> 16)) >>> 0; };
+// Same rule as the game (walls.js drawDecals); the seed stands in for the floor.
+function decalSpots() {
+  const out = []; const d = S.decals; if (!frames.length) return out;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!rock(x, y) || rock(x, y + 1) || !rock(x - 1, y) || !rock(x + 1, y)) continue;
+    const h = mix((d.seed * 2654435761) ^ mix((x * 73856093) ^ (y * 19349663)));
+    if (h % d.oneIn !== 0) continue;
+    const roomAbove = rock(x, y - 1);
+    const pool = d.items.map((it, i) => (frames[i]?.tall && !roomAbove ? 0 : it.weight));
+    const total = pool.reduce((a, b) => a + b, 0); if (!total) continue;
+    let r = mix(h + 1) % total; let i = 0; while (r >= pool[i]) r -= pool[i++];
+    out.push([x, y, frames[i]]);
+  }
+  return out;
+}
+function decalsChanged() { rebuildFrames(); buildDecals(); drawView(); persist(); }
+const DECAL_SLIDERS = [['scale', 'Scale', 10, 400, '%'], ['offX', 'Across', -32, 32, ''], ['offY', 'Up', -24, 120, ''], ['weight', 'How common', 1, 10, '']];
+function buildDecals() {
+  $('oneIn').value = S.decals.oneIn; $('oneInOut').textContent = `1 in ${S.decals.oneIn}`;
+  $('decals').replaceChildren(...S.decals.items.map((item, i) => {
+    const box = document.createElement('div'); box.className = 'decal';
+    const thumb = document.createElement('canvas'); thumb.width = P; thumb.height = 2 * P;
+    const tg = thumb.getContext('2d'); tg.fillStyle = '#5a5458'; tg.fillRect(0, P + 22, P, 38); // the face, for reference
+    if (frames[i]) tg.drawImage(frames[i].canvas, 0, 0);
+    const right = document.createElement('div');
+    const top = document.createElement('div'); top.className = 'top';
+    const rm = document.createElement('button'); rm.textContent = 'Remove';
+    rm.onclick = () => { S.decals.items.splice(i, 1); decalsChanged(); };
+    top.append(`${item.name}${frames[i]?.tall ? ' · tall' : ''}`, rm);
+    right.append(top, ...DECAL_SLIDERS.map(([key, label, min, max, unit]) => {
+      const row = document.createElement('div'); row.className = 'slider';
+      const inp = document.createElement('input'); inp.type = 'range'; inp.min = min; inp.max = max; inp.value = item[key];
+      const out = document.createElement('output'); out.textContent = item[key] + unit;
+      inp.oninput = () => {
+        item[key] = +inp.value; out.textContent = inp.value + unit;
+        frames[i] = decalFrame(item); tg.clearRect(0, 0, P, 2 * P); tg.fillStyle = '#5a5458'; tg.fillRect(0, P + 22, P, 38); tg.drawImage(frames[i].canvas, 0, 0);
+        top.firstChild.textContent = `${item.name}${frames[i].tall ? ' · tall' : ''}`;
+        drawView(); persist();
+      };
+      row.append(label, inp, out); return row;
+    }));
+    box.append(thumb, right);
+    return box;
+  }));
+}
+async function addDecal(url, name) {
+  const img = await loadImg(url); if (!img) { status(`Couldn't read ${name}.`); return; }
+  // start at a size that fits the face (about 56 x 48) unless it's small already
+  const scale = Math.min(100, Math.floor(100 * Math.min(56 / img.width, 48 / img.height)));
+  S.decals.items.push({ url, name, scale: Math.max(10, scale), offX: 0, offY: 0, weight: 1 });
+  decalsChanged(); status(`Added decal ${name}.`);
+}
+$('decalIn').onchange = (e) => {
+  [...e.target.files].forEach((f) => { const r = new FileReader(); r.onload = () => addDecal(r.result, f.name.replace(/\.[a-z]+$/i, '')); r.readAsDataURL(f); });
+  e.target.value = '';
+};
+$('decalFromTile').onclick = () => { const url = pickedTileURL(); if (!url) { status('Click a tile on the picture first.'); return; } addDecal(url, `tile ${pick.col + 1},${pick.row + 1}`); };
+$('oneIn').oninput = () => { S.decals.oneIn = +$('oneIn').value; $('oneInOut').textContent = `1 in ${S.decals.oneIn}`; drawView(); persist(); };
+$('shuffle').onclick = () => { S.decals.seed = (S.decals.seed % 9999) + 1; drawView(); persist(); };
+$('showDecals').onchange = drawView;
+$('saveDecals').onclick = () => {
+  if (!frames.length) { status('No decals to save.'); return; }
+  const strip = document.createElement('canvas'); strip.width = frames.length * P; strip.height = 2 * P;
+  frames.forEach((f, i) => strip.getContext('2d').drawImage(f.canvas, i * P, 0));
+  download(strip, 'decals.png');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ oneIn: S.decals.oneIn, weights: S.decals.items.map((it) => it.weight), names: S.decals.items.map((it) => it.name) }, null, 2)], { type: 'application/json' }));
+  a.download = 'decals.json'; setTimeout(() => a.click(), 300);
+  status(`Saved ${frames.length} decal${frames.length > 1 ? 's' : ''}.`);
+};
+
 async function start() {
   await Promise.all(PARTS.flatMap((p) => S.parts[p.id].tiles.map(loadTileURL)));
-  buildSizes(); buildParts(); buildMap(); refreshSheets(); renderLevel(); persist();
+  await Promise.all(S.decals.items.map((it) => loadImg(it.url)));
+  rebuildFrames();
+  buildSizes(); buildParts(); buildDecals(); buildMap(); refreshSheets(); renderLevel(); persist();
 }
 start();
 </script>

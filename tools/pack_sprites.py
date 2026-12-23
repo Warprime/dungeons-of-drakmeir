@@ -29,6 +29,11 @@ Other wall styles (walls/mine.png ...) are the same layout, copied as walls-<sty
 dualWalls.styles[<style>] gets its sheet and solid quarters (its 'rock' list and which dungeons use
 it, dualWalls.byDungeon, are set by hand).
 
+Wall decals: art/sprites/walls/decals/<style>.png (from tools/wall-builder.html: frames 64 wide and
+128 tall side by side, the bottom square being the wall's) and <style>.json ({oneIn, weights}); copied
+as decals-<style>.png; dualWalls (or the style) gets decals {sheet, oneIn, weights, tall} (tall: the
+frame reaches the square above). walls.js draws them.
+
 Water: art/sprites/water/<name>.png, square pictures all the same size, kept at their own pixel size
 (drawn at the floor's pixel density). Packed side by side as app/assets/sprites/water.png; sprites.json
 water.pictures lists their order. Which picture and how see-through each depth is: water.stops (by hand).
@@ -229,6 +234,26 @@ def pack_walls(style=WALL_STYLE):
               for c in range(cols)] for r in range(rows)]
     return im, {"sheet": WALLS if style == WALL_STYLE else f"{WALLS}-{style}", "tops": WALL_TOPS, "bottoms": bottoms, "solid": solid}
 
+def pack_decals(style):
+    """A wall style's decals: (sheet image, decals data) or None."""
+    path = os.path.join(ART, WALLS, "decals", f"{style}.png")
+    if not os.path.exists(path): return None
+    im = Image.open(path).convert("RGBA")
+    w, h = im.size
+    if h != 2 * CELL or w % CELL or not w:
+        errors.append(f"{WALLS}/decals/{style}.png is {w}x{h}; it must be frames {CELL} wide and {2 * CELL} tall side by side")
+        return None
+    n = w // CELL
+    settings = {}
+    jpath = path[:-4] + ".json"
+    if os.path.exists(jpath):
+        with open(jpath, encoding="utf-8") as fh: settings = json.load(fh)
+    weights = [max(0, int(x)) for x in settings.get("weights", [1] * n)][:n]
+    weights += [1] * (n - len(weights))
+    alpha = im.getchannel("A")
+    tall = [alpha.crop((i * CELL, 0, i * CELL + CELL, CELL)).getextrema()[1] > 0 for i in range(n)]
+    return im, {"sheet": f"decals-{style}", "oneIn": max(1, int(settings.get("oneIn", 12))), "weights": weights, "tall": tall}
+
 def pack_fx():
     """The effect strips: {name: image}. Each is a row of square frames as tall as the picture."""
     d = os.path.join(ART, FX)
@@ -316,6 +341,8 @@ def main():
         if not any(game in known[g] for g in known): errors.append(f"assign.txt: '{game}' isn't a game name")
 
     walls = pack_walls()
+    decal_dir = os.path.join(ART, WALLS, "decals")
+    decals = {f[:-4]: pack_decals(f[:-4]) for f in os.listdir(decal_dir) if f.endswith(".png")} if os.path.isdir(decal_dir) else {}
     wall_dir = os.path.join(ART, WALLS)
     styles = {s: pack_walls(s) for s in sorted(f[:-4] for f in os.listdir(wall_dir) if f.endswith(".png") and f[:-4] != WALL_STYLE)} if os.path.isdir(wall_dir) else {}
     water = pack_water()
@@ -341,6 +368,14 @@ def main():
         walls[0].save(os.path.join(OUT, f"{WALLS}.png"), optimize=True)
         data["sheets"][WALLS] = {"file": tagged(WALLS), "cell": CELL, "spacing": 0}
         data["dualWalls"] = {**data.get("dualWalls", {}), **walls[1]}
+        def put_decals(entry, style):
+            entry.pop("decals", None)
+            packed = decals.get(style)
+            if not packed: return
+            packed[0].save(os.path.join(OUT, f"{packed[1]['sheet']}.png"), optimize=True)
+            data["sheets"][packed[1]["sheet"]] = {"file": tagged(packed[1]["sheet"]), "cell": CELL, "spacing": 0}
+            entry["decals"] = packed[1]
+        put_decals(data["dualWalls"], WALL_STYLE)
         kept = data["dualWalls"].get("styles", {})
         data["dualWalls"]["styles"] = {k: v for k, v in kept.items() if k.startswith("_")}
         for style, packed in styles.items():
@@ -351,6 +386,7 @@ def main():
             entry = {**kept.get(style, {}), "sheet": sheet, "solid": packed[1]["solid"]}
             entry.pop("bottoms", None)
             if packed[1]["bottoms"] != WALL_BOTTOMS: entry["bottoms"] = packed[1]["bottoms"]
+            put_decals(entry, style)
             data["dualWalls"]["styles"][style] = entry
     else:
         data.pop("dualWalls", None)

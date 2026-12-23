@@ -4,8 +4,8 @@
 // (falloff: the source's own, else config.light.falloffExponent; higher drops off sooner).
 // tint: how strongly the source's colour shows (x visuals.light.tintStrength; default 1).
 
-import { atan2, pow } from '../core/exact-math.js?v=0.19.86';
-import { key, getCell } from './grid.js?v=0.19.86';
+import { atan2, pow } from '../core/exact-math.js?v=0.19.87';
+import { key, getCell } from './grid.js?v=0.19.87';
 
 function hexToRgb(hex) {
   const n = parseInt(hex.slice(1), 16);
