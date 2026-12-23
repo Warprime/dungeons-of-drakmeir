@@ -63,7 +63,9 @@ Test with ?dungeon=tombs (cave layout as a stand-in; not in the daily pool).
 - **Tomb Robbers:** hostile to you, and the undead fight them too (let the two sides wear each other
   down); they carry what they've stolen.
 - **The 8 big robber figures:** one or two become a Robber Chief boss in the Tombs pool; the rest rare
-  named robber leaders on normal floors.
+  named robber leaders on normal floors. Later: the Chief is the one boss; no hammer brute (a failed
+  picture) and no Crossbow Captain (Eric: the Ballista Crew covers it). Leaders: Powder Master (the 3x3
+  bomb), Ballista Crew, Lantern Scout, Captain, Torch Bomber.
 - **Order:** layout first, then coffins, story text, robbers, normal monsters, the daily pool.
 
 ## Layout (v0.19.88; Claude's plan, Eric: "looks good"; numbers Claude's)
