@@ -3,9 +3,9 @@
 // Free play and continued runs only see the board.
 // Listens: 'leaderboard:show' { slot, run } from game-screen.js. Wording: text.json "leaderboard".
 
-import { EventBus } from '../core/event-bus.js?v=0.19.92';
-import { format } from '../util/format.js?v=0.19.92';
-import { createLeaderboardApi } from '../core/leaderboard-api.js?v=0.19.92';
+import { EventBus } from '../core/event-bus.js?v=0.19.93';
+import { format } from '../util/format.js?v=0.19.93';
+import { createLeaderboardApi } from '../core/leaderboard-api.js?v=0.19.93';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -38,7 +38,7 @@ export function boardList(rows, t, isMine = () => false) {
       el('span', 'board-rank', `#${row.rank}`),
       name,
       el('span', 'board-result', row.won ? t.rowWin : format(t.rowFloor, { floor: row.floor })),
-      el('span', 'board-gold', format(t.rowGold, { gold: row.gold })),
+      el('span', 'board-gold', row.turns != null ? format(t.rowGoldTurns, { gold: row.gold, turns: row.turns.toLocaleString('en-US') }) : format(t.rowGold, { gold: row.gold })),
     );
     list.append(li);
   }

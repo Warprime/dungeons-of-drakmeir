@@ -24,7 +24,7 @@ export function createLeaderboardApi(config) {
   return {
     // run: { won, floor, gold, replay } from the end of a run (game.js shareInfo).
     submit(run, name, saveVersion) {
-      const body = JSON.stringify({ name, won: run.won, floor: run.floor, gold: run.gold, saveVersion, replay: run.replay });
+      const body = JSON.stringify({ name, won: run.won, floor: run.floor, gold: run.gold, turns: run.turns, saveVersion, replay: run.replay });
       return call('score', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body });
     },
     // { today: { day, rows }, yesterday: { day, rows }, allTime: { rows } }; rows: { rank, name, won, floor, gold }.

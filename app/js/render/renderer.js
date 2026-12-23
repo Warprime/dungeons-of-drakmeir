@@ -1,24 +1,26 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.92';
-import { getSettings } from '../core/settings.js?v=0.19.92';
-import { getCell, key } from '../game/grid.js?v=0.19.92';
-import { createSprites } from './sprites.js?v=0.19.92';
-import { createWalls } from './walls.js?v=0.19.92';
-import { createWater } from './water.js?v=0.19.92';
-import { createMass } from './mass.js?v=0.19.92';
-import { createHeard } from './heard.js?v=0.19.92';
-import { createFxAnims } from './fx-anims.js?v=0.19.92';
-import { createFxFire } from './fx-fire.js?v=0.19.92';
-import { createFxMissiles } from './fx-missiles.js?v=0.19.92';
-import { createFxTraps } from './fx-traps.js?v=0.19.92';
-import { createFxAuras } from './fx-auras.js?v=0.19.92';
-import { createSquish } from './squish.js?v=0.19.92';
-import { createFxSquares } from './fx-squares.js?v=0.19.92';
-import { createLevelUpFx } from './fx-levelup.js?v=0.19.92';
-import { createMapLayer } from './map-layer.js?v=0.19.92';
-import { createStatues } from './statues.js?v=0.19.92';
+import { EventBus } from '../core/event-bus.js?v=0.19.93';
+import { getSettings } from '../core/settings.js?v=0.19.93';
+import { getCell, key } from '../game/grid.js?v=0.19.93';
+import { createSprites } from './sprites.js?v=0.19.93';
+import { createWalls } from './walls.js?v=0.19.93';
+import { createWater } from './water.js?v=0.19.93';
+import { createMass } from './mass.js?v=0.19.93';
+import { createHeard } from './heard.js?v=0.19.93';
+import { createFxAnims } from './fx-anims.js?v=0.19.93';
+import { createFxFire } from './fx-fire.js?v=0.19.93';
+import { createFxMissiles } from './fx-missiles.js?v=0.19.93';
+import { createFxTraps } from './fx-traps.js?v=0.19.93';
+import { createFxAuras } from './fx-auras.js?v=0.19.93';
+import { createSquish } from './squish.js?v=0.19.93';
+import { createFxSquares } from './fx-squares.js?v=0.19.93';
+import { createLevelUpFx } from './fx-levelup.js?v=0.19.93';
+import { createMapLayer } from './map-layer.js?v=0.19.93';
+import { createStatues } from './statues.js?v=0.19.93';
+import { createHeld } from './held.js?v=0.19.93';
+import { createRings } from './rings.js?v=0.19.93';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -78,6 +80,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   const fxMissiles = createFxMissiles(spriteData, sprites, visuals.fx, now); // things in flight, bursts where they land
   const fxTraps = createFxTraps(spriteData, sprites, now); // traps going off, monster spells
   const fxAuras = createFxAuras(spriteData, sprites, visuals, realNow); // a caster charging, you on fire
+  const held = createHeld(visuals.held, spriteData, sprites, spritesOn);
   const fxSquares = createFxSquares(spriteData, sprites, visuals.fx.squares, realNow); // ice, sparks, steam
   const trapHits = new Map(); // who a trap just caught -> { dir, start }: its damage sprays blood
   let lastDrawn = -Infinity; // when the screen was last drawn (fire alone redraws at its own pace)
@@ -94,6 +97,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   }
 
   // Squash and stretch (render/squish.js): breathing, steps, lunges, hits, falls.
+  const rings = createRings(visuals, now); // search and step rings
   const squish = createSquish(visuals.squish, motion, bumps, now, realNow, visuals.animation.bumpMs);
   let squishNext = null; // { sx, sy, lift } for the next creature picture drawLit draws
 
@@ -131,8 +135,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   // Floating damage numbers and effect words (Settings: Damage numbers).
   const popups = []; // { x, y, text, kind, start, stack }
   const impacts = []; // ASCII: a quick red X where a blow lands on a thing that breaks { x, y, start }
-  const searches = []; // Wait = Search: a faint ring spreading out from you { x, y, start }
-  EventBus.on('run:starting', () => { popups.length = 0; impacts.length = 0; searches.length = 0; bumps.clear(); waitingMoves.clear(); heard.clear(); fxAnims.clear(); fxFire.clear(); fxMissiles.clear(); fxTraps.clear(); trapHits.clear(); fxSquares.clear(); fxAuras.clear(); levelUpFx.clear(); });
+  EventBus.on('run:starting', () => { popups.length = 0; impacts.length = 0; rings.clear(); bumps.clear(); waitingMoves.clear(); heard.clear(); fxAnims.clear(); fxFire.clear(); fxMissiles.clear(); fxTraps.clear(); trapHits.clear(); fxSquares.clear(); fxAuras.clear(); levelUpFx.clear(); });
   // Which way the blow that hit (x, y) travelled: the attacker's lunge just now, else a shot that just
   // landed there; null if neither (the spray then goes any way).
   const floorKey = () => `${state.run.seed}:${state.run.floor}`;
@@ -208,25 +211,6 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     ctx.globalAlpha = 1;
   }
 
-  // Search: a thin ring growing from the hero's square out over the squares round them, fading.
-  function drawSearches() {
-    const look = visuals.searchRing;
-    if (!look) { searches.length = 0; return; }
-    for (const p of [...searches]) {
-      // At least 0: a redraw outside a frame (a setting changed) reads the last frame's time, which can be before the start.
-      const t = Math.max(0, (now() - p.start) / look.ms);
-      if (t >= 1) { searches.splice(searches.indexOf(p), 1); continue; }
-      const k = 1 - (1 - t) * (1 - t); // fast, then slowing
-      ctx.globalAlpha = look.alpha * (1 - t);
-      ctx.strokeStyle = look.color;
-      ctx.lineWidth = Math.max(1, tile * 0.04);
-      ctx.beginPath();
-      ctx.arc(camera.originX + (p.x + 0.5) * tile, camera.originY + (p.y + 0.5) * tile, tile * (0.3 + k * (look.radius + (p.reach - 1) - 0.3)), 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-  }
-
   // A quick red X over a struck thing (ASCII; visuals.json impactMark): full, then fading out.
   function drawImpacts() {
     const look = visuals.impactMark;
@@ -276,7 +260,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   function animating() { return busy() || fireInSight() || risingInSight() || (!!state && squish.idleFrameMs() != null); }
   function busy() {
     const t = now();
-    if (squish.busy() || fxMissiles.active() || fxTraps.active() || bumps.size || popups.length || impacts.length || searches.length || heard.active() || fxAnims.active() || levelUpFx.active()) return true;
+    if (squish.busy() || fxMissiles.active() || fxTraps.active() || bumps.size || popups.length || impacts.length || rings.active() || heard.active() || fxAnims.active() || levelUpFx.active()) return true;
     for (const m of motion.values()) if (t - m.start < m.ms) return true;
     for (const start of fireStart.values()) if (t - start < visuals.animation.fireFadeMs) return true;
     return mapLayer.fading(); // the light gliding to the new turn's (map-layer.js)
@@ -813,7 +797,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       drawLit(look, m.x, m.y, undefined, dx, dy, spriteId, visuals.actorTiers?.[m.tier], 1, flipFor(spriteId, m.faceX));
       outlineNext = null;
       if (lastBox) camera.picks.push({ id: m.id, ...lastBox });
-      if (m.held > 0 && !stoned && isVisibleTile(m.x, m.y) && !fxTraps.covering(m.id)) drawHeld(m.heldBy, dx, dy);
+      if (m.held > 0 && !stoned && isVisibleTile(m.x, m.y) && !fxTraps.covering(m.id)) held.draw(ctx, camera, tile, dpr, m.heldBy, dx, dy, heldLight);
       drawAwareness(m, dx, dy);
     }
   }
@@ -877,7 +861,12 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     ctx.restore();
   }
 
-  // Over its head: what your sneak hit would do if you struck it now (next to you, off guard), else a groggy creature's mark, 'z' asleep, '!!!' spotted, '!' alerted, '?' unaware. Looks: visuals.awareness.
+  // Over its head: what your sneak hit would do if you struck it now (next to you, off guard), else a groggy
+  // creature's mark, 'z' asleep, '!!!' for spottedTurns turns once it knows where you are, '?' while it checks
+  // out a sound or a glimpse of light (not after you yet); else nothing (Eric 2026-12-23). Looks: visuals.awareness.
+  // Knowing you: aware and its last idea of where you are isn't just the noise it heard (heardAt).
+  const knowsSince = new Map(); // id -> the turn it came to know where you are
+  const knowsYou = (m) => m.aware && !(m.heardAt && m.lastKnown && m.lastKnown[0] === m.heardAt[0] && m.lastKnown[1] === m.heardAt[1]);
   // In Sprites mode the mark sits centred just above the creature's head (its picture stands taller
   // than its square, so the square's corner is its face); in ASCII, in the square's top-right corner.
   function drawAwareness(m, dx, dy) {
@@ -891,9 +880,14 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     if (sneak) mark(look.sneak.text.replace('{damage}', sneak), look.sneak.color, look.size);
     else if (m.groggy?.mark) mark(m.groggy.mark, visuals.groggy.color, visuals.groggy.size);
     else if (m.asleep) mark(look.asleep.text, look.asleep.color, look.size);
-    else if (m.aware) mark(look.spotted.text, look.spotted.color, look.size);
-    else if (m.alerted > 0) mark(look.alerted.text, look.alerted.color, look.size);
-    else mark(look.unaware.text, look.unaware.color, look.size);
+    else {
+      const turn = state.run?.turn ?? 0;
+      const knows = knowsYou(m);
+      if (!knows) knowsSince.delete(m.id);
+      else if (!knowsSince.has(m.id)) knowsSince.set(m.id, turn);
+      if (knows && turn - knowsSince.get(m.id) < (look.spottedTurns ?? 2)) mark(look.spotted.text, look.spotted.color, look.size);
+      else if (!knows && (m.aware || m.alerted > 0)) mark(look.investigating.text, look.investigating.color, look.size);
+    }
   }
 
   // A Mimic seen through by Detection: its chest keeps a warning mark, or your sneak hit's number when
@@ -926,7 +920,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     const look = stoned ? { ...visuals.actors.player, stone: statue?.stone ?? '#c9c5b8', stoneLift: statue?.stoneLift } : visuals.actors.player;
     squishNext = stoned ? null : squish.of('player', 'player');
     drawLit(look, state.player.x, state.player.y, 1, px, py, heroId, null, 1, flipFor(heroId, state.player.faceX));
-    if (state.player.held > 0 && !stoned && !fxTraps.covering('player')) drawHeld(state.player.heldBy, px, py); // a net still falling: not yet
+    if (state.player.held > 0 && !stoned && !fxTraps.covering('player')) held.draw(ctx, camera, tile, dpr, state.player.heldBy, px, py, heldLight); // a net still falling: not yet
   }
 
   // A word over a creature's head (a waking bear's 'ZZZ'). Look: visuals.groggy.
@@ -940,59 +934,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     ctx.restore();
   }
 
+  const heldLight = (x, y) => Math.max(brightness(x, y), darkSightAt(x, y));
   const isVisibleTile = (x, y) => !!state.visible?.has(`${x},${y}`);
-
-  // Something is holding this creature: a web is drawn as a web over it; anything else
-  // (snare, bite, paralysis) as a ring. Shapes, not just colors. Looks: visuals.held.
-  function drawHeld(kind, dx, dy) {
-    const held = spritesOn() && spriteData?.heldLooks?.[kind];
-    const heldSpr = held && sprites.item(held.look);
-    if (heldSpr) { // a picture over the creature (sprites.json heldLooks), lit like its square
-      const [x, y] = [Math.round(dx), Math.round(dy)];
-      const s = tile * (held.size ?? 1);
-      ctx.globalAlpha = held.alpha ?? 1;
-      sprites.drawShaded(ctx, heldSpr, camera.originX + (dx + 0.5) * tile - s / 2, camera.originY + (dy + 0.5 - (held.lift ?? 0)) * tile - s / 2, s, s,
-        1 - sprites.memoryDarkness * (1 - Math.max(brightness(x, y), darkSightAt(x, y))), null, 0, dpr);
-      ctx.globalAlpha = 1;
-      return;
-    }
-    const look = visuals.held[kind] ?? visuals.held.default;
-    const cx = camera.originX + (dx + 0.5) * tile;
-    const cy = camera.originY + (dy + 0.5) * tile;
-    if (look.style === 'stone') { // turned to stone: a grey wash over the square
-      ctx.save();
-      ctx.globalAlpha = look.alpha;
-      ctx.fillStyle = look.color;
-      ctx.fillRect(camera.originX + dx * tile, camera.originY + dy * tile, tile, tile);
-      ctx.restore();
-      return;
-    }
-    const r = tile * 0.46;
-    ctx.save();
-    ctx.globalAlpha = look.alpha;
-    ctx.strokeStyle = look.color;
-    ctx.lineWidth = Math.max(1, tile * look.lineWidth);
-    ctx.beginPath();
-    if (look.style === 'web') {
-      for (let i = 0; i < 8; i++) { // spokes
-        const a = (Math.PI / 4) * i + Math.PI / 8;
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-      }
-      for (const ring of [0.45, 0.8]) { // two rings of thread
-        for (let i = 0; i <= 8; i++) {
-          const a = (Math.PI / 4) * i + Math.PI / 8;
-          const [x, y] = [cx + Math.cos(a) * r * ring, cy + Math.sin(a) * r * ring];
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-      }
-    } else {
-      ctx.setLineDash([tile * 0.08, tile * 0.06]);
-      ctx.arc(cx, cy, r * 0.9, 0, Math.PI * 2);
-    }
-    ctx.stroke();
-    ctx.restore();
-  }
 
   function draw() {
     ctx.fillStyle = visuals.background;
@@ -1023,7 +966,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     drawKnockback();
     fxMissiles.draw({ ctx, camera, tile, sprites: spritesOn(), visible: isVisibleTile });
     drawRisingMotes();
-    drawSearches();
+    rings.draw(ctx, camera, tile);
     drawImpacts();
     levelUpFx.draw(ctx, camera, tile, () => displayPos('player', state.player.x, state.player.y), fontAt);
     drawPopups();
@@ -1058,7 +1001,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     draw();
     setTimeout(() => draw(), visuals.targetHighlight.flashMs + 20);
   });
-  EventBus.on('fx:search', (e) => { searches.push({ x: e.x, y: e.y, reach: e.reach ?? 1, start: now() }); if (!frame) loop(); });
+  EventBus.on('fx:search', (e) => { rings.add(e.x, e.y, e.reach ?? 1); if (!frame) loop(); });
+  EventBus.on('fx:step', (e) => { if (rings.step(e.x, e.y, e.noise)) { if (!frame) loop(); } });
   EventBus.on('fx:cast', (e) => {
     if (!spritesOn() && /^(hit|break)(:|$)/.test(e.id)) impacts.push({ x: e.x, y: e.y, start: now() }); // Sprites mode has its chips and spark
     fxTraps.cast(e);

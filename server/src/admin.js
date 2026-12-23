@@ -42,8 +42,10 @@ export async function saveVerdicts(request, env) {
       ? env.DB.prepare(`UPDATE scores SET check_tries = check_tries + 1, check_note = ?2, checked_at = ?3,
           check_status = CASE WHEN check_tries + 1 >= ?4 THEN 'unchecked' ELSE 'pending' END
           WHERE id = ?1 AND check_status = 'pending'`).bind(v.id, note, now, R.maxTries)
-      : env.DB.prepare(`UPDATE scores SET check_status = ?2, check_note = ?3, checked_at = ?4
-          WHERE id = ?1 AND check_status = 'pending'`).bind(v.id, v.result, note, now));
+      // ok: the replay's own turn count replaces the one the game sent (the tie-breaker, boards.js).
+      : env.DB.prepare(`UPDATE scores SET check_status = ?2, check_note = ?3, checked_at = ?4,
+          turns = CASE WHEN ?2 = 'ok' AND ?5 IS NOT NULL THEN ?5 ELSE turns END
+          WHERE id = ?1 AND check_status = 'pending'`).bind(v.id, v.result, note, now, Number.isInteger(v.found?.turn) ? v.found.turn : null));
   }
   const results = statements.length ? await env.DB.batch(statements) : [];
   return { ok: true, updated: results.reduce((n, r) => n + (r.meta?.changes ?? 0), 0) };

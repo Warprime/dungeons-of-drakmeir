@@ -190,6 +190,7 @@
     "trapSpotted": "You spot a {trap}.",
     "searchFound": "Searching, you find a {trap}.",
     "secretDoorFound": "A section of the wall is not what it seems: a secret door!",
+    "secretDoorOpened": "You push the secret door open.",
     "trapYou": "You trigger a {trap}!",
     "trapMonster": "The {monster} triggers a {trap}!",
     "trapRemote": "The {trap} goes off.",
@@ -370,6 +371,15 @@
       "embers": "embers"
     },
     "hp": "{hp}/{max} HP",
+    "youNoise": "You · {noise}",
+    "noiseWords": [
+      { "atLeast": -99, "word": "Silent" },
+      { "atLeast": -1, "word": "Quiet" },
+      { "atLeast": 0, "word": "Normal noise" },
+      { "atLeast": 1, "word": "Loud" },
+      { "atLeast": 3, "word": "Very loud" }
+    ],
+    "_noiseWordsNote": "Eric 2026-12-23: how noisy you are, shown as a word on your own square's mouse-over, never a number. Your Noise (armour adds, Silent takes away) from atLeast up; words and steps Claude's. Your steps also send out a faint ring that far (visuals stepRing).",
     "acid": "acid",
     "slimeTrail": "poison slime",
     "unknown": "Unexplored",
@@ -444,7 +454,7 @@
     "stats": {
       "damage": "Damage {lo}–{hi}",
       "armor": "Armor {armor}",
-      "noise": "Noise {noise}",
+      "noise": "Louder: +{noise} Noise",
       "attackNoise": "Heard {noise} squares away",
       "glow": "Glow {glow}",
       "hands": "{hands}-handed",
@@ -672,6 +682,7 @@
     "rowWin": "Victory",
     "rowFloor": "Floor {floor}",
     "rowGold": "{gold} gold",
+    "rowGoldTurns": "{gold} gold · {turns} turns",
     "checkedMark": "✓",
     "checkedLabel": "Replay checked",
     "checkingMark": "⏳",

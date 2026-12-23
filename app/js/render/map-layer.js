@@ -4,7 +4,7 @@
 // v: live getters ctx (settable: the cache is drawn through it), state, dpr, camera; and the renderer's
 // shared pieces (sprites, walls, water, data, glyph helpers, light, effect modules).
 
-import { getCell, key } from '../game/grid.js?v=0.19.92';
+import { getCell, key } from '../game/grid.js?v=0.19.93';
 
 export function createMapLayer(v) {
   const { sprites, walls, water, spriteData, visuals, terrainDefs, tile, mainFont, spritesOn, wallsOn, waterOn,
@@ -308,6 +308,15 @@ export function createMapLayer(v) {
     v.ctx.globalAlpha = 1;
   }
 
+  // A secret door you've found but not opened: the wall keeps its own look, with this mark on it
+  // (visuals.secretDoor; Eric 2026-12-23). Opened, it's a plain doorway.
+  function drawSecretDoor(x, y, px, py, visible, light, grey) {
+    const look = visuals.secretDoor;
+    if (!look || !v.state.secretDoors?.some((d) => d.found && !d.opened && d.x === x && d.y === y)) return;
+    const color = grey ? toGrey(look.color) : look.color;
+    drawGlyph(look.glyph, color, px, py, visible ? Math.max(visuals.traps.memoryAlpha, light) : visuals.traps.memoryAlpha);
+  }
+
   // Known traps replace the floor glyph. Remembered ones draw faint.
   function drawTrap(x, y, px, py, visible, light, grey) {
     const trap = knownTrapAt(x, y);
@@ -491,6 +500,7 @@ export function createMapLayer(v) {
     each((x, y, px, py, s) => {
       if (s.visible && !s.grey && !smooth) tintTile(x, y, px, py, s.light);
       drawTrap(x, y, px, py, s.visible, s.light, s.grey);
+      drawSecretDoor(x, y, px, py, s.visible, s.light, s.grey);
       drawStates(x, y, px, py, s.visible, s.light);
     });
   }

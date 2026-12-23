@@ -171,10 +171,10 @@
       "memoryFill": "#1e140c"
     },
     "secret-doorway": {
-      "_note": "A found secret door (Eric 2026-12-18): drawn as this glyph on floor in both modes until it has a picture. Claude's look.",
-      "glyph": "\u2229",
-      "color": "#c8a860",
-      "memoryColor": "#4a3e24"
+      "_note": "An opened secret door (Eric 2026-12-23): a plain passage, drawn as floor in both modes (sprites drawAs). Found but not yet opened, it's a wall with the secretDoor mark.",
+      "glyph": "·",
+      "color": "#8a7f6a",
+      "memoryColor": "#2e2b26"
     },
     "scorched-floor": {
       "glyph": ",",
@@ -1075,6 +1075,16 @@
     "delayMs": 900,
     "armMs": 450
   },
+  "secretDoor": {
+    "_note": "The mark on a secret door you've found but not opened (Eric 2026-12-23: it stays a wall with this mark until you walk into it). Both display modes. Claude's look.",
+    "glyph": "\u2229",
+    "color": "#e8c870"
+  },
+  "stepRing": {
+    "_note": "Eric 2026-12-23: a very faint ring from each of your steps, a quarter as strong as the search ring (alphaScale), out as far as a sleeper hears you: baseReach (a sleeper's usual wake distance, monsters.json wakeNoiseRadius 2) + your Noise (armour adds, Silent perks take away). Same colour and timing as searchRing.",
+    "alphaScale": 0.25,
+    "baseReach": 2
+  },
   "searchRing": {
     "_note": "Wait = Search: a faint ring spreading out from you over the squares searched (Eric 2026-12-17), in both display modes. radius in squares; Claude's look.",
     "color": "#e8e0c0",
@@ -1143,18 +1153,15 @@
       "text": "z",
       "color": "#c8d4ff"
     },
-    "unaware": {
+    "investigating": {
       "text": "?",
       "color": "#e8e0a0"
-    },
-    "alerted": {
-      "text": "!",
-      "color": "#ffa040"
     },
     "spotted": {
       "text": "!!!",
       "color": "#ff5040"
     },
+    "spottedTurns": 2,
     "sneak": {
       "text": "{damage}!",
       "color": "#ffcc33"
@@ -1164,7 +1171,7 @@
       "text": "!?",
       "color": "#ff5040"
     },
-    "_note": "Marks over a creature's head (Eric): z asleep, ? unaware, ! alerted (saw something, still off guard), !!! spotted (it knows where you are). A creature next to you that's off guard shows what your sneak hit would do instead (any weapon, Eric 2026-12-16)."
+    "_note": "Marks over a creature's head (Eric; 2026-12-23: no mark on a creature that hasn't noticed anything): z asleep, ? checking out a sound or a glimpse of light (not after you yet), !!! for spottedTurns turns once it knows where you are, then nothing. A creature next to you that's off guard shows what your sneak hit would do instead (any weapon, Eric 2026-12-16)."
   },
   "mapView": {
     "_note": "The floor map (Eric 2026-12-18; ui/map-screen.js): the whole floor, squares you've seen only. terrain: which colour a terrain draws as (anything not listed is floor). Colours and sizes are Claude's picks.",

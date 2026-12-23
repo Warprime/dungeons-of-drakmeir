@@ -6499,6 +6499,7 @@
     "stone-bridge": "bridge",
     "plank-bridge": "bridge",
     "grate-light": "floor",
+    "secret-doorway": "floor",
     "ratling-banner": "banner"
   },
   "actorVariants": {

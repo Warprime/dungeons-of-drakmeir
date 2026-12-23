@@ -5,11 +5,11 @@
 // ctx is game.js's context: { state, data, text, log, rng, damagePlayer, killMonster,
 //   monsterDef, dropToNextFloor, vision }
 
-import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.19.92';
-import { canEnter } from './movement.js?v=0.19.92';
-import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.19.92';
-import { rollDamage } from './combat.js?v=0.19.92';
-import { puffGas } from './gas.js?v=0.19.92';
+import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.19.93';
+import { canEnter } from './movement.js?v=0.19.93';
+import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.19.93';
+import { rollDamage } from './combat.js?v=0.19.93';
+import { puffGas } from './gas.js?v=0.19.93';
 
 export const trapAt = (state, x, y) => state.traps?.find((t) => t.x === x && t.y === y) ?? null;
 export const isKnownTrap = (state, x, y) => !!trapAt(state, x, y)?.known;
@@ -53,7 +53,8 @@ export function revealByLight(ctx) {
     if (state.spotRng.next() < chance) found = reveal(ctx, trap, searched ? text.log.searchFound : text.log.trapSpotted) || found;
   }
   // Secret doors (floor-secrets.js): a wall square you can see in light, found at the same odds as a
-  // trap; it opens into a doorway (state.secretOpened: game.js looks again).
+  // trap. Found, it stays a wall with the secret door mark (map-layer.js) until you walk into it,
+  // which opens it into a doorway (game.js; state.secretOpened: it looks again).
   for (const d of state.secretDoors ?? []) {
     if (d.found) continue;
     const k = key(d.x, d.y);
@@ -64,9 +65,7 @@ export function revealByLight(ctx) {
     const searched = searching && chebyshev(d.x, d.y, state.player.x, state.player.y) <= Math.max(searchReach(state, data), spotReach(state, data));
     const chance = Math.min(1, brightness * r.spotChance * (1 + (state.player.spotBonus ?? 0)) * (searched ? r.searchMultiplier : 1));
     if (state.spotRng.next() >= chance) continue;
-    d.found = true;
-    setCell(state.grid, d.x, d.y, 'secret-doorway');
-    state.secretOpened = true;
+    d.found = true; // Eric 2026-12-23: it stays a wall, marked, until you open it (walk into it: game.js)
     ctx.log(text.log.secretDoorFound);
     found = true;
   }
@@ -104,6 +103,7 @@ export function alert(state, x, y, radius) {
   for (const m of state.monsters) {
     if (m.hp <= 0 || m.disguised || chebyshev(m.x, m.y, x, y) > radius) continue;
     m.asleep = false;
+    if (!m.aware) m.heardAt = [x, y]; // checking out a sound, not after you yet (the '?' mark)
     m.aware = true;
     m.lastKnown = [x, y];
   }

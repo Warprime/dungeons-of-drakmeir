@@ -1,5 +1,6 @@
 // POST /drakmeir/score: checks a finished run and stores it (docs/leaderboard-plan.md, "Server checks").
-// Body (text/plain, JSON): { name, won, floor, gold, saveVersion, replay }.
+// Body (text/plain, JSON): { name, won, floor, gold, turns, saveVersion, replay }. turns (v0.19.93+) is
+// the tie-breaker; the replay checker replaces it with the replay's own count.
 // Dungeon, run length, mode, seed and "continued" come from the replay code, not from the claims.
 
 import rules from '../data/rules.json';
@@ -55,7 +56,7 @@ async function check(request, env) {
   if (isBlocked(name)) throw new Reject('name-blocked');
 
   return {
-    dungeon, preset: run.p, day, name, won: won ? 1 : 0, floor, gold,
+    dungeon, preset: run.p, day, name, won: won ? 1 : 0, floor, gold, turns: isWhole(body.turns) ? body.turns : null,
     gameVersion: String(run.v ?? ''), saveVersion: isWhole(body.saveVersion) ? body.saveVersion : null,
     replay: body.replay.replace(/\s+/g, ''),
   };
@@ -78,11 +79,11 @@ export async function submitScore(request, env) {
   // runs on the same seed can) both get on the board.
   const replayHash = await sha256(`${device}:${row.replay}`);
   const inserted = await env.DB.prepare(
-    `INSERT INTO scores (dungeon, preset, day, name, won, floor, gold, game_version, save_version, replay, replay_hash, device, created_at)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
+    `INSERT INTO scores (dungeon, preset, day, name, won, floor, gold, game_version, save_version, replay, replay_hash, device, created_at, turns)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)
      ON CONFLICT (replay_hash) DO NOTHING RETURNING id`,
   ).bind(row.dungeon, row.preset, row.day, row.name, row.won, row.floor, row.gold, row.gameVersion, row.saveVersion,
-    row.replay, replayHash, device, new Date().toISOString()).first('id');
+    row.replay, replayHash, device, new Date().toISOString(), row.turns).first('id');
   if (inserted == null) return { status: 409, body: { ok: false, error: 'duplicate' } };
 
   const rank = await rankOf(env.DB, { ...row, id: inserted });

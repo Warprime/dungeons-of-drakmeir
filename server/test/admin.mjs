@@ -84,6 +84,7 @@ try {
   const rows = await today();
   const byName = Object.fromEntries(rows.map((r) => [r.name, r]));
   ok(byName.ALICE?.checked === true, 'a passed score shows checked');
+  ok(byName.ALICE?.turns === 812, "an ok verdict stores the replay's turn count", JSON.stringify(byName.ALICE));
   ok(!byName.BORIS, 'a mismatched score is hidden from the board');
   ok(byName.CARLA && byName.CARLA.checked === false, 'an uncheckable score stays on the board, unmarked');
   ok(byName.DMITRI && byName.DMITRI.rank === 3, 'ranks close the gap left by the hidden score', JSON.stringify(rows));

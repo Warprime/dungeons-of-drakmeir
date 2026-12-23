@@ -126,10 +126,16 @@ try {
   ok(shortBoards.today.rows.length === 0, 'run lengths have separate boards');
   ok((await fetch(`${BASE}/drakmeir/boards?dungeon=nowhere`)).status === 400, 'board for an unknown dungeon rejected');
 
-  // Rate limit: 10 stored per 5 minutes from one device; 7 so far
+  // Turns break ties on gold (Eric 2026-12-23): fewer first; a score sent without turns goes after (short board).
+  for (const [name, turns] of [['SLOWPOKE', 900], ['QUICK', 400], ['OLDTIMER', undefined]]) await run({ name, won: false, floor: 2, gold: 77, turns }, { p: 'short' });
+  const tie = (await (await fetch(`${BASE}/drakmeir/boards?dungeon=${DUNGEON}&preset=short`)).json()).today.rows;
+  ok(tie.map((r) => r.name).join(',') === 'QUICK,SLOWPOKE,OLDTIMER', 'equal gold: fewer turns first, no turns last', tie.map((r) => `${r.name}:${r.turns}`).join(','));
+  ok(tie[0].turns === 400, 'boards show turns');
+
+  // Rate limit: 10 stored per 5 minutes from one device; 10 so far
   const more = [];
-  for (let i = 0; i < 4; i++) more.push((await run({ name: `FILL ${i}` })).status);
-  ok(more.slice(0, 3).every((s) => s === 200) && more[3] === 429, '11th score in 5 minutes refused', more.join(','));
+  for (let i = 0; i < 1; i++) more.push((await run({ name: `FILL ${i}` })).status);
+  ok(more[0] === 429, '11th score in 5 minutes refused', more.join(','));
 } catch (e) {
   failures++;
   console.error('ERROR', e);
