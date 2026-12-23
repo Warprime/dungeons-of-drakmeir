@@ -2540,41 +2540,7 @@
     "behavior": "ranged",
     "range": 6,
     "shot": "arrow",
-    "_note": "Tomb Robbers (Eric 2026-12-22: hostile to you, and the undead fight them too; they carry what they've stolen). People: faction robbers (factions.json). stolen: a chance they carry gold (drops.js). Numbers Claude's. Shoots arrows from 6 squares (behavior ranged)."
-  },
-  {
-    "id": "robber-crossbowman",
-    "name": "Robber Crossbowman",
-    "family": "humans",
-    "faction": "robbers",
-    "sizeClass": "medium",
-    "material": "flesh",
-    "light": "neutral",
-    "senses": {
-      "sight": 5
-    },
-    "movement": [
-      "walk"
-    ],
-    "morale": {
-      "breakAt": 0.4,
-      "breakChance": 0.5,
-      "_note": "As goblins, but they hold a little longer (40%: Claude's)."
-    },
-    "stolen": {
-      "goldChance": 0.35,
-      "goldScale": 0.5
-    },
-    "hp": 9,
-    "damage": [
-      3,
-      5
-    ],
-    "armor": 1,
-    "behavior": "ranged",
-    "range": 6,
-    "shot": "quarrel",
-    "_note": "Tomb Robbers (Eric 2026-12-22: hostile to you, and the undead fight them too; they carry what they've stolen). People: faction robbers (factions.json). stolen: a chance they carry gold (drops.js). Numbers Claude's. Heavier shots than the archer, and some armour."
+    "_note": "Tomb Robbers (Eric 2026-12-22: hostile to you, and the undead fight them too; they carry what they've stolen). People: faction robbers (factions.json). stolen: a chance they carry gold (drops.js). Numbers Claude's. Shoots arrows from 6 squares (behavior ranged). Bows or a crossbow (Eric 2026-12-22: archers and crossbowmen are the same thing, so one type; the crossbow figure is one of its looks)."
   },
   {
     "id": "robber-bomber",

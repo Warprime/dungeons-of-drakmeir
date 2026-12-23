@@ -28,7 +28,6 @@
     "robber-archer",
     "robber-bomber",
     "robber-bruiser",
-    "robber-crossbowman",
     "robber-alchemist"
   ],
   "wanderingMonstrosities": [
@@ -495,7 +494,7 @@
     },
     {
       "id": "robber-archer",
-      "weight": 2,
+      "weight": 3,
       "minFloor": 1,
       "pack": [
         1,
@@ -515,11 +514,6 @@
       "id": "robber-alchemist",
       "weight": 1,
       "minFloor": 2
-    },
-    {
-      "id": "robber-crossbowman",
-      "weight": 1,
-      "minFloor": 3
     },
     {
       "id": "robber-bomber",

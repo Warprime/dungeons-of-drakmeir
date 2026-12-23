@@ -484,7 +484,6 @@
     "grave-robber": { "glyph": "h", "color": "#c8a070", "_note": "Tomb Robbers: h (people; Claude's), told apart by colour." },
     "cutthroat": { "glyph": "h", "color": "#8a8a9a" },
     "robber-archer": { "glyph": "h", "color": "#8ab070" },
-    "robber-crossbowman": { "glyph": "h", "color": "#a0a0b8" },
     "robber-bomber": { "glyph": "h", "color": "#ff7040" },
     "robber-alchemist": { "glyph": "h", "color": "#d0e030" },
     "robber-bruiser": { "glyph": "H", "color": "#b08860" },

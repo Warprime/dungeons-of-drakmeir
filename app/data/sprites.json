@@ -4,7 +4,7 @@
   "memoryDarkness": 0.85,
   "sheets": {
     "actors": {
-      "file": "assets/sprites/actors.png?h=a359d82d07",
+      "file": "assets/sprites/actors.png?h=add8db832a",
       "cell": 96,
       "spacing": 0
     },
@@ -1814,9 +1814,17 @@
       "mid": 0.557,
       "head": 0.104
     },
-    "robber-bomber": {
+    "robber-archer.5": {
       "sheet": "actors",
       "col": 2,
+      "row": 27,
+      "feet": 0.99,
+      "mid": 0.557,
+      "head": 0.094
+    },
+    "robber-bomber": {
+      "sheet": "actors",
+      "col": 3,
       "row": 27,
       "feet": 0.99,
       "mid": 0.536,
@@ -1824,7 +1832,7 @@
     },
     "robber-bomber.2": {
       "sheet": "actors",
-      "col": 3,
+      "col": 4,
       "row": 27,
       "feet": 0.99,
       "mid": 0.547,
@@ -1832,19 +1840,11 @@
     },
     "robber-bruiser": {
       "sheet": "actors",
-      "col": 4,
+      "col": 5,
       "row": 27,
       "feet": 0.99,
       "mid": 0.505,
       "head": 0.031
-    },
-    "robber-crossbowman": {
-      "sheet": "actors",
-      "col": 5,
-      "row": 27,
-      "feet": 0.99,
-      "mid": 0.557,
-      "head": 0.094
     },
     "skeleton": {
       "sheet": "actors",
@@ -6269,7 +6269,8 @@
       "robber-archer",
       "robber-archer.2",
       "robber-archer.3",
-      "robber-archer.4"
+      "robber-archer.4",
+      "robber-archer.5"
     ],
     "robber-bomber": [
       "robber-bomber",
