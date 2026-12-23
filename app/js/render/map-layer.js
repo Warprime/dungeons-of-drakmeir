@@ -4,7 +4,7 @@
 // v: live getters ctx (settable: the cache is drawn through it), state, dpr, camera; and the renderer's
 // shared pieces (sprites, walls, water, data, glyph helpers, light, effect modules).
 
-import { getCell, key } from '../game/grid.js?v=0.19.90';
+import { getCell, key } from '../game/grid.js?v=0.19.91';
 
 export function createMapLayer(v) {
   const { sprites, walls, water, spriteData, visuals, terrainDefs, tile, mainFont, spritesOn, wallsOn, waterOn,
@@ -296,7 +296,7 @@ export function createMapLayer(v) {
   const trapSprite = (trap, x, y) => (trap && spritesOn() ? sprites.terrain(`trap.${trap.id}`, x, y) : null);
   function drawTrapSprite(x, y, px, py, visible, light, grey) {
     const shade = smoothOn() ? 1 : 1 - sprites.memoryDarkness * (visible && !grey ? 1 - light : 1);
-    const spr = trapSprite(knownTrapAt(x, y), x, y) || (spritesOn() && sprites.decor(getCell(v.state.grid, x, y), x, y));
+    const spr = trapSprite(knownTrapAt(x, y), x, y) || (spritesOn() && sprites.decor(getCell(v.state.grid, x, y), x, y, v.state.run?.dungeon));
     if (spr) { sprites.drawShaded(v.ctx, spr, px, py, tile, tile, shade, null, 0, v.dpr); return; }
     // A trap that went off and left something behind (a snapped tripwire): sprites.json spentTraps.
     const spent = spritesOn() && v.state.spentTraps?.find((t) => t.x === x && t.y === y);

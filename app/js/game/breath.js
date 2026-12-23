@@ -12,11 +12,11 @@
 //             gas: density (a cloud left over the cone; gas.js), pools: turns (acid left on dry squares) }
 // No Math.cos or atan2 here: the cone is worked out with whole-number sums so replays agree everywhere.
 
-import { getCell } from './grid.js?v=0.19.90';
-import { sizeOf, occupies, distanceTo, monsterAt } from './creatures.js?v=0.19.90';
-import { poisonPlayer, poisonMonster } from './poison.js?v=0.19.90';
-import { puffGas } from './gas.js?v=0.19.90';
-import { corrodePlayer, corrodeMonster, splashAcid } from './acid.js?v=0.19.90';
+import { getCell } from './grid.js?v=0.19.91';
+import { sizeOf, occupies, distanceTo, monsterAt } from './creatures.js?v=0.19.91';
+import { poisonPlayer, poisonMonster } from './poison.js?v=0.19.91';
+import { puffGas } from './gas.js?v=0.19.91';
+import { corrodePlayer, corrodeMonster, splashAcid } from './acid.js?v=0.19.91';
 
 // The squares a breath covers: within length of the breather (from its nearest square), inside the
 // cone round the line from its middle to (tx, ty), not rock, and with a clear line from its middle.

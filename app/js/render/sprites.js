@@ -219,9 +219,11 @@ export function createSprites(spriteData, onLoad) {
     // Decoration (sprites.json decor: grass on the wet ring round water): the picture for this
     // square, or null. Squares group into patch x patch blocks; patchChance of the blocks get any,
     // and chance of the squares in those. Seeded by position, so it never shimmers. Looks only.
-    decor(cell, x, y) {
+    // dungeons / notDungeons: only in (or never in) those dungeons (the bones: v0.19.91).
+    decor(cell, x, y, dungeon) {
       for (const [name, d] of Object.entries(spriteData?.decor ?? {})) {
         if (name.startsWith('_') || !d.on?.includes(cell)) continue;
+        if ((d.dungeons && !d.dungeons.includes(dungeon)) || d.notDungeons?.includes(dungeon)) continue;
         const p = d.patch ?? 1;
         if (roll(Math.floor(x / p) + 7919, Math.floor(y / p) + 104729) >= (d.patchChance ?? 1)) continue;
         if (roll(x, y + 31337) >= (d.chance ?? 1)) continue;

@@ -3,21 +3,21 @@
 // Split out of game.js (v0.16.0). game.js passes its helpers in; state and vision change every
 // floor, so they are fetched fresh each turn.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.90';
-import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.90';
-import { line } from './projectiles.js?v=0.19.90';
-import { isVisible, removeDead, monsterAt, tilesOf, distanceTo, nearestTile } from './creatures.js?v=0.19.90';
-import { makeMonster } from './floor-monsters.js?v=0.19.90';
-import { knowsTraps } from './traps.js?v=0.19.90';
-import { runMonsterTurn } from './monster-ai.js?v=0.19.90';
-import { rollDamage, applyArmor, throughIncorporeal } from './combat.js?v=0.19.90';
-import { canEnter, depthAt } from './movement.js?v=0.19.90';
-import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.90';
-import { BREATH_EVENTS, resolveBreath } from './breath.js?v=0.19.90';
-import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.90';
-import { rollNewBodies, riseBodies, wakeEntombed } from './undead.js?v=0.19.90';
-import { poisonPlayer } from './poison.js?v=0.19.90';
-import { corrodedDamage } from './acid.js?v=0.19.90';
+import { EventBus } from '../core/event-bus.js?v=0.19.91';
+import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.91';
+import { line } from './projectiles.js?v=0.19.91';
+import { isVisible, removeDead, monsterAt, tilesOf, distanceTo, nearestTile } from './creatures.js?v=0.19.91';
+import { makeMonster } from './floor-monsters.js?v=0.19.91';
+import { knowsTraps } from './traps.js?v=0.19.91';
+import { runMonsterTurn } from './monster-ai.js?v=0.19.91';
+import { rollDamage, applyArmor, throughIncorporeal } from './combat.js?v=0.19.91';
+import { canEnter, depthAt } from './movement.js?v=0.19.91';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.91';
+import { BREATH_EVENTS, resolveBreath } from './breath.js?v=0.19.91';
+import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.91';
+import { rollNewBodies, riseBodies, wakeEntombed } from './undead.js?v=0.19.91';
+import { poisonPlayer } from './poison.js?v=0.19.91';
+import { corrodedDamage } from './acid.js?v=0.19.91';
 
 export function createMonsterTurns(deps) {
   const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer } = deps;

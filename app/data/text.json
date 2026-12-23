@@ -268,6 +268,7 @@
     "mimicSeenThrough": "Something about that {item} is wrong. It's a {monster}, waiting!",
     "enchantRevealed": "It's {item}!",
     "lairSealed": "Rocks crash down behind you. There's no way out but through it!",
+    "lairSealedGate": "An iron gate slams down behind you. There's no way out but through it!",
     "lairOpens": "The rocks blocking the way shift and fall away.",
     "wayOut": "{boss} is dead. Tap Exit Dungeon whenever you're ready to leave.",
     "monsterHurls": "The {monster} hurls a boulder at you for {damage}!",
