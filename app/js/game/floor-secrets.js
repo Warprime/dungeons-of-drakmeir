@@ -71,3 +71,73 @@ export function placeSecrets(data, rng, grid, reach, avoid) {
   }
   return { doors, chests };
 }
+
+// Secret shortcuts (Eric 2026-12-22: long dead ends are fine, but a secret door at the end means a
+// player who searches needn't walk all the way back). A short straight passage through the rock
+// between two open squares, wherever walking round between them is much longer: a secret door at
+// each end (one, if the rock is a single square thick), the squares between hidden floor (rock on
+// both sides, so nothing gives it away). Biggest saving first, up to cfg.perFloor; each must save at
+// least cfg.minSaving steps. Settings: a dungeon's own secretShortcuts. Own stream, after the stashes.
+// walkable(x, y): open ground you can walk to (not the stashes). Returns the doors made.
+export function placeShortcuts(data, rng, grid, walkable, avoid) {
+  const cfg = data.dungeon.secretShortcuts;
+  if (!cfg) return [];
+  const W = grid.width;
+  const inside = (x, y) => x >= 1 && y >= 1 && x <= W - 2 && y <= grid.height - 2;
+  const rock = (x, y) => inside(x, y) && getCell(grid, x, y) === 'wall';
+  const open = (x, y) => inside(x, y) && walkable(x, y) && !avoid(x, y);
+  const steps = (x, y) => { // walking distances from (x, y), 8-way
+    const d = new Map([[key(x, y), 0]]);
+    const q = [[x, y]];
+    for (let i = 0; i < q.length; i++) {
+      const [px, py] = q[i];
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const nx = px + dx;
+        const ny = py + dy;
+        if ((!dx && !dy) || !inside(nx, ny) || !walk(nx, ny) || d.has(key(nx, ny))) continue;
+        d.set(key(nx, ny), d.get(key(px, py)) + 1);
+        q.push([nx, ny]);
+      }
+    }
+    return d;
+  };
+  const doors = [];
+  const through = new Set(); // shortcut doors already made: walked through when measuring the next
+  const walk = (x, y) => walkable(x, y) || through.has(key(x, y));
+  for (let n = rng.range(cfg.perFloor); n > 0; n--) {
+    let best = null;
+    for (let y = 1; y < grid.height - 1; y++) {
+      for (let x = 1; x < W - 1; x++) {
+        if (!open(x, y)) continue;
+        let dist = null;
+        for (const [dx, dy] of DIRS_4) {
+          const cells = [];
+          let end = null;
+          for (let i = 1; i <= cfg.maxLength + 1; i++) {
+            const cx = x + dx * i;
+            const cy = y + dy * i;
+            if (open(cx, cy)) { end = [cx, cy]; break; }
+            // Rock all the way, rock both sides of it (hidden), never where something must stay as it is.
+            if (!rock(cx, cy) || avoid(cx, cy) || !rock(cx + dy, cy + dx) || !rock(cx - dy, cy - dx)) break;
+            cells.push([cx, cy]);
+          }
+          if (!end || !cells.length) continue;
+          dist ??= steps(x, y);
+          const round = dist.get(key(...end)) ?? Infinity;
+          const saving = round - (cells.length + 1);
+          if (round === Infinity || saving < cfg.minSaving) continue;
+          if (!best || saving > best.saving) best = { saving, cells };
+        }
+      }
+    }
+    if (!best) break;
+    const { cells } = best;
+    const ends = cells.length === 1 ? [cells[0]] : [cells[0], cells[cells.length - 1]];
+    for (const [cx, cy] of cells.slice(1, -1)) { setCell(grid, cx, cy, 'floor'); through.add(key(cx, cy)); }
+    for (const [cx, cy] of ends) { doors.push({ x: cx, y: cy, found: false }); through.add(key(cx, cy)); }
+    const before = avoid; // no other shortcut through these squares
+    const taken = new Set(cells.map(([cx, cy]) => key(cx, cy)));
+    avoid = (x, y) => taken.has(key(x, y)) || before(x, y);
+  }
+  return doors;
+}

@@ -73,6 +73,10 @@ by corridors 1 wide (sometimes 2): a spanning tree so nothing is cut off, plus 1
 1-2 pillared halls (9-13 by 5-7), 1-2 sarcophagus rooms (5-7 by 5, a row of sarcophagi and coffins down
 the middle), 4-6 burial chambers (5-8 by 4-6, 2-4 body niches in their walls, up to 1 coffin), 2-4
 crypts (3 by 3-4, 1-2 niches, half with a sarcophagus in the middle). 2-3 secret doors a floor.
+- **Secret shortcuts** (Eric 2026-12-22): long dead ends are fine, but a secret door at the end means
+  searching saves the walk back. 2-3 a floor: a hidden passage through up to 5 squares of rock, a secret
+  door at each end, wherever it saves 20+ steps of walking round.
+- **Water** (Eric 2026-12-22): some tombs flooded, rarely (20-30%): dry 3, flooded 1.
 - **Niche bodies:** 3 in 4 niches hold a skeleton or zombie (2:1). The first time you come within 2
   squares it rolls once: 30% it gets up next turn, the plain monster at full health. Burn it first and
   it stays down.

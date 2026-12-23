@@ -18,7 +18,7 @@ import { styleConfig } from './water-plan.js?v=0.19.88';
 import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.19.88';
 import { placeCourt } from './floor-court.js?v=0.19.88';
 import { placeBlob } from './blob.js?v=0.19.88';
-import { placeSecrets } from './floor-secrets.js?v=0.19.88';
+import { placeSecrets, placeShortcuts } from './floor-secrets.js?v=0.19.88';
 
 const MAX_ATTEMPTS = 20;
 
@@ -312,6 +312,9 @@ export function generateFloor(data, rng) {
     const secrets = placeSecrets(data, rng.fork('secrets'), grid, reach, (x, y) => inLair(x, y) || inChamber(x, y) || chestAt.has(key(x, y))
       || (x === start[0] && y === start[1]) || (x === stairs[0] && y === stairs[1]));
     placedChests.chests.push(...secrets.chests);
+    // Secret shortcuts out of long dead ends (dungeons that have them), on their own stream.
+    const walkTo = (x, y) => reach.has(key(x, y)) && walkable(x, y);
+    secrets.doors.push(...placeShortcuts(data, rng.fork('shortcuts'), grid, walkTo, (x, y) => inLair(x, y) || inChamber(x, y) || chestAt.has(key(x, y))));
     // Big creatures (2×2, set in the Sprite Picker) only in open ground: moved there or left out.
     settleBig(data, grid, monsters, new Set([...placedChests.chests.map((ch) => key(ch.x, ch.y)), key(start[0], start[1]), key(stairs[0], stairs[1])]));
     // Mine track, last and on its own stream (generator.tracks): floor that stays floor to walk on.
