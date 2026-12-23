@@ -67,7 +67,7 @@
   <p class="hint">Dungeons of Drakmeir · tall-face walls (64px squares)</p>
 
   <details open><summary><h2>1 · Textures</h2></summary>
-  <p class="hint">Load a picture (or drop it on the page), click a tile, then add it to a part. A part with several tiles mixes them.</p>
+  <p class="hint">Load a picture (or drop it on the page), click a tile, then add it to a part. A part with several tiles mixes them. Drag (or shift-click) to pick a block of tiles: a part gets each of them, a decal gets the whole block as one picture (two tiles stacked make a tall one).</p>
   <div class="row">
     <label class="file"><button type="button" onclick="this.nextElementSibling.click()">Load picture…</button><input type="file" id="fileIn" accept="image/*" multiple></label>
     <select id="sheetSel"></select>
@@ -92,7 +92,7 @@
   <details open><summary><h2>4 · Decals</h2></summary>
   <p class="hint">Pictures shown now and then on a wall face: statues, plaques, alcoves. Transparent PNGs work best. A tall one can rise over the wall top; the game only puts it where there's wall above, so it never covers floor. Decals go on walls with floor below and wall on both sides.</p>
   <div class="row"><label class="file"><button type="button" onclick="this.nextElementSibling.click()">Load decal picture…</button><input type="file" id="decalIn" accept="image/*" multiple></label>
-    <button id="decalFromTile">Use picked tile</button></div>
+    <button id="decalFromTile">Use picked area</button></div>
   <div class="slider">How often<input type="range" id="oneIn" min="2" max="40"><output id="oneInOut"></output></div>
   <div class="row"><button id="shuffle">Shuffle preview</button><label><input type="checkbox" id="showDecals" checked> show in preview</label></div>
   <div id="decals"></div>
@@ -166,7 +166,7 @@ const defaults = () => ({
 });
 let S = load() ?? defaults();
 const sheets = []; // { name, img }
-let pick = null;   // { sheet, col, row }
+let pick = null;   // { sheet, c0, r0, c1, r1 (the block, inclusive), ac, ar (where the pick started) }
 let activePart = 'face';
 
 function load() {
@@ -340,18 +340,31 @@ function drawSheet() {
   for (let x = 0; x <= sh.img.width; x += T) { g.moveTo(x * s + .5, 0); g.lineTo(x * s + .5, cv.height); }
   for (let y = 0; y <= sh.img.height; y += T) { g.moveTo(0, y * s + .5); g.lineTo(cv.width, y * s + .5); }
   g.stroke();
-  if (pick && pick.sheet === sh) { g.strokeStyle = '#ffb347'; g.lineWidth = 2; g.strokeRect(pick.col * T * s + 1, pick.row * T * s + 1, T * s - 2, T * s - 2); g.lineWidth = 1; }
+  if (pick && pick.sheet === sh) {
+    g.strokeStyle = '#ffb347'; g.lineWidth = 2;
+    g.strokeRect(pick.c0 * T * s + 1, pick.r0 * T * s + 1, (pick.c1 - pick.c0 + 1) * T * s - 2, (pick.r1 - pick.r0 + 1) * T * s - 2); g.lineWidth = 1;
+  }
 }
-function pickedTileURL() {
+// The picked block as one picture (each tile at 64px): a tile for a part, or a decal.
+function pickedAreaURL(c0, r0, c1, r1) {
   if (!pick) return null;
-  const T = +$('tileSize').value || P;
-  const c = document.createElement('canvas'); c.width = c.height = P; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-  g.drawImage(pick.sheet.img, pick.col * T, pick.row * T, T, T, 0, 0, P, P);
+  const T = +$('tileSize').value || P; const cols = c1 - c0 + 1, rows = r1 - r0 + 1;
+  const c = document.createElement('canvas'); c.width = cols * P; c.height = rows * P; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.drawImage(pick.sheet.img, c0 * T, r0 * T, cols * T, rows * T, 0, 0, cols * P, rows * P);
   return c.toDataURL('image/png');
 }
+const pickedTileURLs = () => {
+  if (!pick) return [];
+  const out = [];
+  for (let r = pick.r0; r <= pick.r1; r++) for (let c = pick.c0; c <= pick.c1; c++) out.push(pickedAreaURL(c, r, c, r));
+  return out;
+};
+const pickName = () => (pick.c0 === pick.c1 && pick.r0 === pick.r1 ? `tile ${pick.c0 + 1},${pick.r0 + 1}` : `tiles ${pick.c0 + 1},${pick.r0 + 1}–${pick.c1 + 1},${pick.r1 + 1}`);
 async function addPickTo(partId) {
-  const url = pickedTileURL(); if (!url) { status('Click a tile on the picture first.'); return; }
-  await loadTileURL(url); S.parts[partId].tiles.push(url); S.parts[partId].closed = false; activePart = partId; buildParts(); rerender();
+  const urls = pickedTileURLs(); if (!urls.length) { status('Click a tile on the picture first.'); return; }
+  for (const url of urls) { await loadTileURL(url); S.parts[partId].tiles.push(url); }
+  S.parts[partId].closed = false; activePart = partId; buildParts(); rerender();
+  status(`Added ${urls.length} tile${urls.length > 1 ? 's' : ''} to ${partId}.`);
 }
 
 // ---- the parts panel ----
@@ -422,13 +435,29 @@ $('fileIn').onchange = (e) => { [...e.target.files].forEach(addSheet); e.target.
 $('sheetSel').onchange = () => drawSheet();
 $('tileSize').oninput = () => { pick = null; $('selInfo').textContent = 'none'; drawSheet(); };
 $('sheetZoom').onchange = drawSheet;
-$('sheetCv').onclick = (e) => {
-  const sh = sheets[$('sheetSel').value]; if (!sh) return;
-  const T = +$('tileSize').value || P; const s = sheetScale(sh.img); const r = e.target.getBoundingClientRect();
+// Click a tile, drag across tiles, or shift-click to stretch the pick from where it started.
+let dragging = false;
+function tileAt(e) {
+  const sh = sheets[$('sheetSel').value]; if (!sh) return null;
+  const T = +$('tileSize').value || P; const s = sheetScale(sh.img); const r = $('sheetCv').getBoundingClientRect();
+  const maxC = Math.floor(sh.img.width / T) - 1, maxR = Math.floor(sh.img.height / T) - 1;
   const col = Math.floor((e.clientX - r.left) / s / T), row = Math.floor((e.clientY - r.top) / s / T);
-  if (col < 0 || row < 0 || (col + 1) * T > sh.img.width || (row + 1) * T > sh.img.height) return;
-  pick = { sheet: sh, col, row }; $('selInfo').textContent = `${sh.name}: column ${col + 1}, row ${row + 1}`; drawSheet();
-};
+  return { sh, col: Math.max(0, Math.min(maxC, col)), row: Math.max(0, Math.min(maxR, row)), inside: col >= 0 && row >= 0 && col <= maxC && row <= maxR };
+}
+function stretchTo(t) {
+  Object.assign(pick, { c0: Math.min(pick.ac, t.col), c1: Math.max(pick.ac, t.col), r0: Math.min(pick.ar, t.row), r1: Math.max(pick.ar, t.row) });
+  const n = (pick.c1 - pick.c0 + 1) * (pick.r1 - pick.r0 + 1);
+  $('selInfo').textContent = n === 1 ? `${t.sh.name}: column ${pick.c0 + 1}, row ${pick.r0 + 1}`
+    : `${t.sh.name}: ${pick.c1 - pick.c0 + 1} × ${pick.r1 - pick.r0 + 1} tiles (columns ${pick.c0 + 1}–${pick.c1 + 1}, rows ${pick.r0 + 1}–${pick.r1 + 1})`;
+  drawSheet();
+}
+$('sheetCv').addEventListener('pointerdown', (e) => {
+  const t = tileAt(e); if (!t || !t.inside) return;
+  if (!(e.shiftKey && pick && pick.sheet === t.sh)) pick = { sheet: t.sh, ac: t.col, ar: t.row };
+  dragging = true; $('sheetCv').setPointerCapture(e.pointerId); stretchTo(t);
+});
+$('sheetCv').addEventListener('pointermove', (e) => { if (dragging) { const t = tileAt(e); if (t) stretchTo(t); } });
+$('sheetCv').addEventListener('pointerup', () => { dragging = false; });
 $('sheetCv').ondblclick = () => addPickTo(activePart);
 for (const id of ['zoom', 'showGrid']) $(id).onchange = drawView;
 for (const id of ['showExit', 'flatOnly']) $(id).onchange = renderLevel;
@@ -531,8 +560,9 @@ function buildDecals() {
 }
 async function addDecal(url, name) {
   const img = await loadImg(url); if (!img) { status(`Couldn't read ${name}.`); return; }
-  // start at a size that fits the face (about 56 x 48) unless it's small already
-  const scale = Math.min(100, Math.floor(100 * Math.min(56 / img.width, 48 / img.height)));
+  // start at a size that fits the face (about 56 x 48), or for a tall picture the whole frame (60 x 120)
+  const [fw, fh] = img.height > img.width * 1.3 ? [60, 120] : [56, 48];
+  const scale = Math.min(100, Math.floor(100 * Math.min(fw / img.width, fh / img.height)));
   S.decals.items.push({ url, name, scale: Math.max(10, scale), offX: 0, offY: 0, weight: 1 });
   decalsChanged(); status(`Added decal ${name}.`);
 }
@@ -540,7 +570,7 @@ $('decalIn').onchange = (e) => {
   [...e.target.files].forEach((f) => { const r = new FileReader(); r.onload = () => addDecal(r.result, f.name.replace(/\.[a-z]+$/i, '')); r.readAsDataURL(f); });
   e.target.value = '';
 };
-$('decalFromTile').onclick = () => { const url = pickedTileURL(); if (!url) { status('Click a tile on the picture first.'); return; } addDecal(url, `tile ${pick.col + 1},${pick.row + 1}`); };
+$('decalFromTile').onclick = () => { if (!pick) { status('Click a tile on the picture first.'); return; } addDecal(pickedAreaURL(pick.c0, pick.r0, pick.c1, pick.r1), pickName()); };
 $('oneIn').oninput = () => { S.decals.oneIn = +$('oneIn').value; $('oneInOut').textContent = `1 in ${S.decals.oneIn}`; drawView(); persist(); };
 $('shuffle').onclick = () => { S.decals.seed = (S.decals.seed % 9999) + 1; drawView(); persist(); };
 $('showDecals').onchange = drawView;
