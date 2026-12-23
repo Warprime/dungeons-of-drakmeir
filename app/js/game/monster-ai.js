@@ -550,7 +550,8 @@ function monsterTurn(state, m, vision, def, rng) {
     const youKnown = (m.aware || (m.boss && state.lairAnnounced)) && distanceTo(m, player.x, player.y) <= reach;
     const foe = m.intent && m.intent !== PLAYER
       ? state.monsters.find((o) => o.id === m.intent && o.hp > 0 && !(o.held > 0 && o.heldBy === 'stone') && distanceTo(m, o.x, o.y) <= reach) : null;
-    const target = youKnown ? PLAYER : foe;
+    // The nearer of you and the creature it is fighting (Eric 2026-12-23: a pack lured in gets stared at).
+    const target = youKnown && !(foe && distanceTo(m, foe.x, foe.y) < distanceTo(m, player.x, player.y)) ? PLAYER : foe;
     const youHeld = target === PLAYER && player.held > 0;
     if (!target) {
       if (m.gazeCharge) { m.gazeCharge = 0; m.carries = def.carries ?? null; }
@@ -718,8 +719,11 @@ function monsterTurn(state, m, vision, def, rng) {
   const targets = [];
   for (const { c, d } of seen) {
     const st = c === PLAYER ? towardYou : m.foe === c.id ? 'hunts' : stanceOf(c);
-    // Bosses only come out for you: other creatures they fight just when they're right next to it.
-    if (m.boss && c !== PLAYER && d > 1 && m.foe !== c.id) continue;
+    // A lair's boss goes for whoever is nearest in its lair, you or anything you lured in (Eric
+    // 2026-12-23); it doesn't leave the lair after other creatures, only fights them right next to it.
+    const L = state.lair;
+    const inLair = L && c.x >= L.x0 && c.x <= L.x1 && c.y >= L.y0 && c.y <= L.y1;
+    if (m.boss && c !== PLAYER && d > 1 && m.foe !== c.id && !inLair) continue;
     if (chases(st, wounded) || (d === 1 && isHostile(st))) targets.push({ t: c, d });
   }
   if (m.foe === PLAYER || (m.aware && chases(towardYou, wounded))) {

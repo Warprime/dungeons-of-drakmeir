@@ -59,16 +59,26 @@ export function stanceToward(state, m, target) {
   if (m.side && target !== PLAYER && target?.side === m.side) return 'defends';
   const def = defOf(state, m);
   const t = who(state, target);
+  // Lone predators (monsters.json lonePredator: the Basilisk, Bears, Spiders...; Eric 2026-12-23): allied
+  // with no one. Any other creature its size or smaller it hunts; a bigger one it fights if it comes close.
+  // Its own kind it leaves alone (kin: the Giant Spider's spiderlings). Its own exceptions still count.
+  if (def.lonePredator && t.id !== PLAYER) {
+    if (t.id === def.id || def.kin?.includes(t.id)) return 'ignores';
+    if (def.stances?.[t.id]) return def.stances[t.id];
+    return sizeRank(state, t.size) > sizeRank(state, def.sizeClass) ? 'attacksAdjacent' : 'hunts';
+  }
   let [stance, exception] = baseStance(state, def, t);
   if (stance === 'ambush' && m.disguised === false) stance = 'hunts'; // a sprung mimic comes after you (slowly)
   if (t.id === PLAYER) return stance;
+  // The same kind never fights (Eric 2026-12-23: not even two goblin tribes); helping each other still counts.
+  if (t.id === def.id && HOSTILE.has(stance)) return 'ignores';
   const rules = state.rules.factions.sizeRules;
   const bigger = sizeRank(state, t.size) > sizeRank(state, def.sizeClass);
   // sizeRules.skip: factions that go for another faction whatever its size (beastkin -> the undead).
   if (rules.skip?.[def.faction]?.includes(t.faction)) exception = true;
   if (bigger && !exception && rules.huntOnlySameSizeOrSmaller && (CHASES.has(stance) || stance === 'ambush')) stance = 'avoids';
   if (bigger && rules.fleeBiggerHunters && (stance === 'ignores' || stance === 'avoids')) {
-    const [theirs] = baseStance(state, defOf(state, target), who(state, m));
+    const theirs = stanceToward(state, target, m); // its full stance (a lone predator's own rule too); it is the bigger one, so this never loops
     if (CHASES.has(theirs)) stance = 'flees';
   }
   return stance;
