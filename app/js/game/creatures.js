@@ -60,7 +60,7 @@ function splitRider(state, m) {
   state.corpses.push({ x: m.x, y: m.y, type: s.falls, side: m.side ?? null });
   const fresh = makeMonster(survivor, m.id, m.x, m.y, m.habitats);
   const hp = m.hp;
-  const keep = { drop: m.drop, side: m.side, home: m.home, aware: m.aware, lastKnown: m.lastKnown, foe: m.foe, leader: m.leader, attackedBy: m.attackedBy, attackedTurn: m.attackedTurn };
+  const keep = { drop: m.drop, side: m.side, home: m.home, nest: m.nest, aware: m.aware, lastKnown: m.lastKnown, foe: m.foe, leader: m.leader, attackedBy: m.attackedBy, attackedTurn: m.attackedTurn };
   for (const k of Object.keys(m)) delete m[k];
   Object.assign(m, fresh, keep, { hp: Math.min(fresh.hp, hp) });
   (state.splits ??= []).push({ fell: s.falls, survivor: s.survivor, x: m.x, y: m.y, monster: m });

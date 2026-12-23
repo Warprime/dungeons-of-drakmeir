@@ -242,6 +242,15 @@ function braveEnough(state, m, c) {
 // Homes (floor-homes.js): a monster that runs goes home instead of just away.
 const atHome = (m) => m.home && distanceTo(m, m.home.x, m.home.y) <= m.home.radius;
 
+// Home ground (Eric 2026-12-23; factions.json ranges chaseLeash, huntLeash): where it gives up and goes
+// back to. Its camp or nest, else where it first stood. None for roamers, a lair's boss or a follower.
+function leashAnchor(m, def) {
+  if (def.wanders || def.eatsCorpses === 'always' || m.wandering || m.den || m.boss || m.leader) return null;
+  if (m.home) return [m.home.x, m.home.y];
+  m.nest ??= [m.x, m.y];
+  return m.nest;
+}
+
 // Holding its ground at home, or cornered, a runner fights what is next to it, or charges what hurt it
 // since its last turn from out of its reach (a spear, a bow, a thrown rock): Eric 2026-12-18, a broken
 // goblin stood in its camp while a spear poked it to death.
@@ -482,9 +491,12 @@ function monsterTurn(state, m, vision, def, rng) {
     return events;
   }
 
-  // Sleeping bear: wakes when your light reaches it or you get close.
+  // Sleeping bear: wakes when your light reaches it, you get close, or something hostile is right next to it.
   if (m.asleep) {
     const lit = tilesOf(m).some(([x, y]) => state.visible?.has(key(x, y)) && brightnessAt(state, x, y) > 0);
+    const nudged = state.monsters.some((o) => o !== m && o.hp > 0 && !o.disguised && distanceTo(m, o.x, o.y) <= 1
+      && (isHostile(stanceToward(state, m, o)) || isHostile(stanceToward(state, o, m))));
+    if (nudged) { m.asleep = false; events.push({ type: 'wake', monster: m }); return events; }
     if (lit || dist <= (def.wakeNoiseRadius ?? 2) + (player.stats.noise ?? 0)) {
       m.asleep = false;
       m.aware = true;
@@ -705,6 +717,23 @@ function monsterTurn(state, m, vision, def, rng) {
   const avoid = seen.filter(({ c, d }) => stanceOf(c) === 'avoids' && d <= ranges.avoidRadius).sort((a, b) => a.d - b.d)[0];
   if (avoid) { stepAwayFrom(state, m, ...posOf(state, avoid.c)); return events; }
 
+  // Home ground: too far from home, it gives up and walks back, fighting only what's next to it.
+  const anchor = leashAnchor(m, def);
+  const fromHome = (x, y) => (anchor ? distanceTo({ x: anchor[0], y: anchor[1] }, x, y) : 0);
+  if (anchor && !m.returning && fromHome(m.x, m.y) > ranges.chaseLeash) {
+    m.returning = true; m.aware = false; m.lastKnown = null; m.foe = null; m.alerted = 0;
+  }
+  if (m.returning) {
+    if (!anchor || fromHome(m.x, m.y) <= 1) m.returning = false;
+    else {
+      m.intent = null;
+      const next = seen.find(({ c, d }) => d === 1 && isHostile(stanceOf(c)));
+      if (next) return engage(state, m, def, vision, rng, next.c, dist, sees, events);
+      stepToward(state, m, anchor[0], anchor[1]);
+      return events;
+    }
+  }
+
   // Defends: an ally of its own kind under attack makes the attacker its foe.
   const turn = state.run?.turn ?? 0;
   for (const { c } of seen) {
@@ -724,6 +753,7 @@ function monsterTurn(state, m, vision, def, rng) {
     const L = state.lair;
     const inLair = L && c.x >= L.x0 && c.x <= L.x1 && c.y >= L.y0 && c.y <= L.y1;
     if (m.boss && c !== PLAYER && d > 1 && m.foe !== c.id && !inLair) continue;
+    if (anchor && c !== PLAYER && d > 1 && m.foe !== c.id && fromHome(c.x, c.y) > ranges.huntLeash) continue;
     if (chases(st, wounded) || (d === 1 && isHostile(st))) targets.push({ t: c, d });
   }
   if (m.foe === PLAYER || (m.aware && chases(towardYou, wounded))) {
@@ -752,10 +782,11 @@ function monsterTurn(state, m, vision, def, rng) {
   }
   m.intent = null;
 
-  // Idle: homebodies drift back home; light-averse creatures drift out of the light; scavengers wander, sniffing.
+  // Idle: homebodies drift back home; a predator back from a hunt returns to its nest; light-averse creatures drift out of the light; scavengers wander, sniffing.
   if (m.home && !atHome(m)) { stepToward(state, m, m.home.x, m.home.y); return events; }
   // A boss that lost you goes back to its lair.
   if (m.den && distanceTo(m, m.den[0], m.den[1]) > 1) { stepToward(state, m, m.den[0], m.den[1]); return events; }
+  if (def.lonePredator && anchor && fromHome(m.x, m.y) > 2) { stepToward(state, m, anchor[0], anchor[1]); return events; }
   if (isUndead(def)) driftToDark(state, m, def, rng);
   else if (def.light === 'averse' && brightnessOn(state, m) > 0.3) stepAwayFromLight(state, m, rng);
   else if (def.eatsCorpses === 'always' || def.wanders) randomStep(state, m, rng); // shamblers drift too

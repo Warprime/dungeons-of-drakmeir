@@ -37,7 +37,10 @@
     "defendRadius": 6,
     "attackedMemoryTurns": 3,
     "regroupTurns": 5,
-    "_regroupNote": "A broken monster with no home lies low this many turns out of sight, then fights again. Homes set their own (homes.json)."
+    "_regroupNote": "A broken monster with no home lies low this many turns out of sight, then fights again. Homes set their own (homes.json).",
+    "chaseLeash": 12,
+    "huntLeash": 6,
+    "_leashNote": "Home ground (Eric 2026-12-23: kiting is fine, but monsters give up and go home; numbers Claude's). Home is its camp or nest, else where it first stood. Chasing you, a monster gives up once it is more than chaseLeash tiles from home and walks back, fighting only what is next to it on the way. It hunts other creatures only within huntLeash tiles of home. No leash: wanderers (the Gloomcrawler, scavengers, the wandering monstrosity), a lair's boss (it keeps to its lair) and followers (they keep to their leader)."
   },
   "factions": {
     "player": {

@@ -459,7 +459,7 @@
     "faction": "beasts",
     "sizeClass": "large",
     "senses": {
-      "sight": 1
+      "sight": 5
     },
     "movement": [
       "walk",
@@ -486,7 +486,8 @@
       "_note": "Eric 2026-12-14: slow to wake. 'ZZZ': moves or attacks only every other turn. 'zz': moves every turn, attacks every other. Then full speed. Turns per stage are Claude's starting point."
     },
     "lonePredator": true,
-    "_lonePredatorNote": "Eric 2026-12-23: not allied with anyone. Hunts any other creature it sees its size or smaller, and attacks bigger ones that come next to it; leaves its own kind alone (kin: others counted as its kind). behaviour.js stanceToward."
+    "_lonePredatorNote": "Eric 2026-12-23: not allied with anyone. Hunts any other creature it sees its size or smaller, and attacks bigger ones that come next to it; leaves its own kind alone (kin: others counted as its kind). behaviour.js stanceToward.",
+    "_sightNote": "Awake it sees like the others (Eric 2026-12-23: 4-6; 5 is Claude's). Asleep it notices only what is right next to it, your light, or you coming close (wakeNoiseRadius)."
   },
   {
     "id": "glass-ooze",
