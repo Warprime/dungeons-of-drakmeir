@@ -685,6 +685,10 @@
       "fill": "#2a0e05",
       "spriteFill": 0.6
     },
+    "oilCoat": {
+      "alpha": 0.6,
+      "_note": "Oil splashed on a square that stays what it is (track, rubble, a banner: environment.js coatOil). Sprites: the oil puddle drawn over it. ASCII: the oil square's fill (terrain oil) washed over at this alpha, under the square's own glyph."
+    },
     "gas": {
       "fill": "#b8c850",
       "alphaPerDensity": 0.05,

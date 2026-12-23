@@ -5,11 +5,11 @@
 //   Bursting (def.burstGas): when it dies, gas puffs over the squares round it (creatures.js
 //     removeDead queues state.bursts); thick gas can be lit like any other.
 
-import { puffGas } from './gas.js?v=0.19.93';
-import { makeMonster } from './floor-monsters.js?v=0.19.93';
-import { DIRS_8 } from './grid.js?v=0.19.93';
-import { monsterAt, isVisible } from './creatures.js?v=0.19.93';
-import { canEnter } from './movement.js?v=0.19.93';
+import { puffGas } from './gas.js?v=0.19.94';
+import { makeMonster } from './floor-monsters.js?v=0.19.94';
+import { DIRS_8 } from './grid.js?v=0.19.94';
+import { monsterAt, isVisible } from './creatures.js?v=0.19.94';
+import { canEnter } from './movement.js?v=0.19.94';
 
 // ctx: { state, data, text, log, monsterDef }
 export function splitSlimes(ctx) {

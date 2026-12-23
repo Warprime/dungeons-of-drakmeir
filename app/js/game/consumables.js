@@ -2,13 +2,13 @@
 // ctx: { state, data, catalog, text, log, refreshStats, applyElement, killMonster, damagePlayer,
 //        monsterDef, eqConfig }
 
-import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.93';
-import { trace } from './projectiles.js?v=0.19.93';
-import { monsterAt } from './creatures.js?v=0.19.93';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.93';
+import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.94';
+import { trace } from './projectiles.js?v=0.19.94';
+import { monsterAt } from './creatures.js?v=0.19.94';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.94';
 
-import { isUndead } from './undead-profile.js?v=0.19.93'; // healing hurts every undead, the risen too
-import { tickCorrodedPlayer } from './acid.js?v=0.19.93';
+import { isUndead } from './undead-profile.js?v=0.19.94'; // healing hurts every undead, the risen too
+import { tickCorrodedPlayer } from './acid.js?v=0.19.94';
 
 function takeFromPack(state, uid) {
   const item = state.player.pack.find((i) => i.uid === uid);
@@ -121,13 +121,33 @@ export function throwItem(ctx, uid, x, y) {
     ctx.env.flame(state, ix, iy, { intensity: t.centerIntensity, turns: t.turns });
     for (const [dx, dy] of DIRS_8) ctx.env.flame(state, ix + dx, iy + dy, { intensity: t.ringIntensity, turns: t.turns });
   }
-  if (t.oilSplash) {
-    // Oil Flask: oil-soaked floor where it lands. It doesn't light itself.
-    for (const [dx, dy] of t.oilSplash) if (t.onto.includes(getCell(state.grid, ix + dx, iy + dy))) setCell(state.grid, ix + dx, iy + dy, 'oil');
-    log(text.log.oilSplash);
-  }
+  if (t.oilSplash) oilSplash(ctx, t, ix, iy);
   ctx.landed?.(ix, iy); // a flask can set off a trap
   return true;
+}
+
+// Oil Flask: oil where it lands. Plain, scorched and wet floor become oil; other squares you can walk
+// on get a coat (environment.js coatOil). It doesn't light itself, unless the splash touches a fire:
+// a square of it on or next to a campfire, a brazier (t.lightsFrom) or a burning square (Eric 2026-12-23).
+function oilSplash(ctx, t, ix, iy) {
+  const { state, log, text, env } = ctx;
+  const squares = t.oilSplash.map(([dx, dy]) => [ix + dx, iy + dy]);
+  const soaked = [];
+  for (const [x, y] of squares) {
+    const cell = getCell(state.grid, x, y);
+    if (t.onto.includes(cell)) {
+      setCell(state.grid, x, y, 'oil');
+      const s = state.env.get(key(x, y));
+      if (s?.wet) delete s.wet; // oil over the wet
+    }
+    if (getCell(state.grid, x, y) === 'oil' || env.coatOil(state, x, y, t)) soaked.push([x, y]);
+  }
+  log(text.log.oilSplash);
+  const fire = (x, y) => (t.lightsFrom ?? []).includes(getCell(state.grid, x, y)) || env.isBurning(state, x, y);
+  const touches = squares.some(([x, y]) => [[0, 0], ...DIRS_8].some(([dx, dy]) => fire(x + dx, y + dy)));
+  if (!touches || !soaked.length) return;
+  for (const [x, y] of soaked) env.flame(state, x, y, { intensity: 1, turns: 2 });
+  log(text.log.oilCatches);
 }
 
 function hurtMonster(ctx, m, damage, template) {

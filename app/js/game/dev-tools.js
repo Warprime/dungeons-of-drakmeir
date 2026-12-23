@@ -3,21 +3,21 @@
 // calls these, so players never see them. They change the run freely (a run touched by them
 // can't be replayed from its commands).
 
-import { hypot } from '../core/exact-math.js?v=0.19.93';
-import { EventBus } from '../core/event-bus.js?v=0.19.93';
-import { createRng, hashString } from '../core/rng.js?v=0.19.93';
-import { getCell, key } from './grid.js?v=0.19.93';
-import { makeMonster } from './floor-monsters.js?v=0.19.93';
-import { promote } from './promotion.js?v=0.19.93';
-import { pickBoss } from './boss-plan.js?v=0.19.93';
-import { newItem } from './items.js?v=0.19.93';
-import { slotsFor } from './equipment.js?v=0.19.93';
-import { equipItem } from './player-actions.js?v=0.19.93';
-import { xpToReach, maxHpFor } from './progression.js?v=0.19.93';
-import { knowsTraps } from './traps.js?v=0.19.93';
-import { monsterAt } from './creatures.js?v=0.19.93';
-import { disguiseAsChest } from './treasure.js?v=0.19.93';
-import { placeSecrets } from './floor-secrets.js?v=0.19.93';
+import { hypot } from '../core/exact-math.js?v=0.19.94';
+import { EventBus } from '../core/event-bus.js?v=0.19.94';
+import { createRng, hashString } from '../core/rng.js?v=0.19.94';
+import { getCell, key } from './grid.js?v=0.19.94';
+import { makeMonster } from './floor-monsters.js?v=0.19.94';
+import { promote } from './promotion.js?v=0.19.94';
+import { pickBoss } from './boss-plan.js?v=0.19.94';
+import { newItem } from './items.js?v=0.19.94';
+import { slotsFor } from './equipment.js?v=0.19.94';
+import { equipItem } from './player-actions.js?v=0.19.94';
+import { xpToReach, maxHpFor } from './progression.js?v=0.19.94';
+import { knowsTraps } from './traps.js?v=0.19.94';
+import { monsterAt } from './creatures.js?v=0.19.94';
+import { disguiseAsChest } from './treasure.js?v=0.19.94';
+import { placeSecrets } from './floor-secrets.js?v=0.19.94';
 
 // g: { data, baseDungeon, catalog, factory, eqConfig, promoCtx, getState, enterFloor, refreshStats,
 //      updateVisibility, monsterDef, fillQuiver, ctx }

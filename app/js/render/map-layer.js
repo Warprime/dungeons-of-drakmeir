@@ -4,7 +4,7 @@
 // v: live getters ctx (settable: the cache is drawn through it), state, dpr, camera; and the renderer's
 // shared pieces (sprites, walls, water, data, glyph helpers, light, effect modules).
 
-import { getCell, key } from '../game/grid.js?v=0.19.93';
+import { getCell, key } from '../game/grid.js?v=0.19.94';
 
 export function createMapLayer(v) {
   const { sprites, walls, water, spriteData, visuals, terrainDefs, tile, mainFont, spritesOn, wallsOn, waterOn,
@@ -290,6 +290,26 @@ export function createMapLayer(v) {
     if (s.gas) drawGas(s.gas, px, py);
   }
 
+  // An oil coat (environment.js coatOil: an Oil Flask's splash on track, rubble, a banner...): the oil
+  // square's puddle drawn over the square, or in ASCII its colour washed over it (visuals.states.oilCoat).
+  // ASCII: called before the square's own glyph (under: true), Sprites: after its picture.
+  function drawOilCoat(x, y, px, py, visible, light, grey, under) {
+    if (!v.state.env.get(key(x, y))?.oiled) return;
+    const spr = spritesOn() ? terrainSprite('oil', x, y) : null;
+    if (!!spr === under) return;
+    if (spr) {
+      const shade = smoothOn() ? 1 : 1 - sprites.memoryDarkness * (visible && !grey ? 1 - light : 1);
+      sprites.drawShaded(v.ctx, spr, px, py, tile, tile, shade, null, 0, v.dpr);
+      return;
+    }
+    const look = visuals.states.oilCoat ?? {};
+    const oil = visuals.terrain.oil;
+    v.ctx.globalAlpha = (look.alpha ?? 0.5) * (visible ? light : 1);
+    v.ctx.fillStyle = visible && !grey ? oil.fill : oil.memoryFill;
+    v.ctx.fillRect(px, py, tile, tile);
+    v.ctx.globalAlpha = 1;
+  }
+
   const knownTrapAt = (x, y) => v.state.traps?.find((t) => t.known && t.x === x && t.y === y);
   // Sprites mode: a known trap with a picture (terrain trap.<id>) lies on the floor, drawn with the
   // floor so wall rims stay over it. Shaded like the floor: remembered ones dark.
@@ -477,7 +497,12 @@ export function createMapLayer(v) {
       }
     };
     if (waterOn()) water.update(grid, getCell);
-    each((x, y, px, py, s) => { drawTerrain(cellAt(x, y), px, py, s.visible, s.light, x, y, s.grey); drawTrapSprite(x, y, px, py, s.visible, s.light, s.grey); });
+    each((x, y, px, py, s) => {
+      drawOilCoat(x, y, px, py, s.visible, s.light, s.grey, true);
+      drawTerrain(cellAt(x, y), px, py, s.visible, s.light, x, y, s.grey);
+      drawOilCoat(x, y, px, py, s.visible, s.light, s.grey, false);
+      drawTrapSprite(x, y, px, py, s.visible, s.light, s.grey);
+    });
     // Blood stains (fx-anims.js): on the floor, under wall rims and creatures; remembered squares dim.
     if (spritesOn()) {
       fxAnims.drawStains(v.ctx, v.camera.originX, v.camera.originY, tile, v.state.run.turn, floorKey(), (x, y) => {

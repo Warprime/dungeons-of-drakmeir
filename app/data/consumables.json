@@ -96,8 +96,12 @@
     "look": "oil-flask",
     "throw": {
       "oilSplash": [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]],
-      "onto": ["floor", "scorched-floor"]
+      "onto": ["floor", "scorched-floor", "wet-floor"],
+      "notCoated": ["stairs-down", "entrance", "exit", "mine-shaft", "drain-shaft"],
+      "notCoatedMaterials": ["water"],
+      "lightsFrom": ["campfire", "brazier"]
     },
-    "_note": "Boss Plan (Eric): thrown like a potion (range config.throwRange, a turn). Soaks a plus of 5 squares in oil where it lands (only plain or scorched floor); it doesn't light itself: add fire (a brazier, a torch, a Fire wand or a Potion of Flame)."
+    "_note": "Boss Plan (Eric): thrown like a potion (range config.throwRange, a turn). Soaks a plus of 5 squares in oil where it lands; it doesn't light itself: add fire (a brazier, a torch, a Fire wand or a Potion of Flame).",
+    "_splashNote": "Where the oil goes (Eric 2026-12-23: it seemed to vanish on wet floor and beside a campfire). onto: these squares become oil (wet floor too: wet ground gets oil). Any other square you can walk on gets a coat of oil (environment.js coatOil: track, rubble, bridges, banners, junk, webs), which burns like oil and leaves the square as it was, except notCoated (stairs, exits, shafts) and water (notCoatedMaterials). Walls and things in the way (crates, barrels, the campfire) shed it. lightsFrom: a splash with any square on or next to one of these (or a burning square) bursts into flame at once."
   }
 ]

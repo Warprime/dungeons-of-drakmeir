@@ -133,6 +133,7 @@
     "throw": "You throw the {item}.",
     "shatter": "The flask shatters.",
     "oilSplash": "Oil splashes across the ground.",
+    "oilCatches": "The oil catches the flames and bursts alight!",
     "identified": "It was a {item}!",
     "heal": "You feel better (+{amount} HP).",
     "regen": "Warmth spreads through you.",

@@ -4,7 +4,7 @@
 //
 // state.env = Map key -> { burning?, exposure?, frozen?, electrified?, steam?, wet? }
 
-import { key, getCell, setCell, DIRS_8, inBounds } from './grid.js?v=0.19.93';
+import { key, getCell, setCell, DIRS_8, inBounds } from './grid.js?v=0.19.94';
 
 export function createEnvironment(data) {
   const { terrain, materials, elements, interactions } = data;
@@ -33,7 +33,8 @@ export function createEnvironment(data) {
     return {
       burning: !!s.burning,
       frozen: !!s.frozen,
-      flammable: !!mat.flammable && !s.burning && !s.frozen && !s.wet,
+      // An oil coat (coatOil) burns whatever it's on, wet or not.
+      flammable: (!!mat.flammable || !!s.oiled) && !s.burning && !s.frozen && (!s.wet || !!s.oiled),
       freezable: !!mat.freezes && !s.frozen,
       conductive: !!mat.conductsLightning || !!s.wet,
       dry: !mat.conductsLightning && !t?.blocksMove,
@@ -41,7 +42,20 @@ export function createEnvironment(data) {
   }
 
   function flammableOf(state, x, y) {
+    if (cellState(state, x, y)?.oiled) return materials.oil.flammable;
     return materialOf(terrainAt(state, x, y)).flammable ?? null;
+  }
+
+  // An Oil Flask's splash on a square that can't become an oil square (track, rubble, a banner, a web):
+  // a coat of oil that burns like oil (its numbers, materials.json oil) and leaves the square as it was.
+  // Not on walls or anything in the way, nor on water or the squares rules.notCoated names. true if coated.
+  function coatOil(state, x, y, rules = {}) {
+    const cell = getCell(state.grid, x, y);
+    const t = terrain[cell];
+    if (!t || t.blocksMove || t.blocksSight || cell === 'oil' || cellState(state, x, y)?.burning) return false; // on a fire: it burns there
+    if ((rules.notCoated ?? []).includes(cell) || (rules.notCoatedMaterials ?? []).includes(t.material)) return false;
+    ensure(state, x, y).oiled = true;
+    return true;
   }
 
   // ---- results ----
@@ -50,6 +64,7 @@ export function createEnvironment(data) {
       const f = flammableOf(state, x, y);
       const s = ensure(state, x, y);
       delete s.exposure;
+      delete s.oiled; // the coat burns away
       // age 0: a fire can't spread on the turn it starts, so every hop takes at least one turn.
       s.burning = { turnsLeft: f.burnTurns, total: f.burnTurns, glow: f.glow, age: 0 };
       return 'ignited';
@@ -201,6 +216,7 @@ export function createEnvironment(data) {
       if (s.burning.turnsLeft <= 0) {
         const surface = s.burning.surface;
         delete s.burning;
+        delete s.oiled;
         const into = terrainAt(state, x, y).burnsTo;
         if (into && !surface) setCell(state.grid, x, y, into);
         if (elements.fire.emberTurns > 0) s.embers = elements.fire.emberTurns + 1; // +1: decremented below this turn
@@ -238,7 +254,7 @@ export function createEnvironment(data) {
   }
 
   return {
-    applyElement, tick, burnRegion, conductiveRegion, fireLights, props, flame,
+    applyElement, tick, burnRegion, conductiveRegion, fireLights, props, flame, coatOil,
     // Fire damage on a tile scales with its flame intensity.
     fireDamageAt: (state, x, y) => {
       const b = cellState(state, x, y)?.burning;
