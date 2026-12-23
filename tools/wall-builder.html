@@ -32,9 +32,17 @@
   #sheetCv { display: block; image-rendering: pixelated; cursor: crosshair; }
   .part { border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin: 8px 0; }
   .part.active { border-color: var(--accent); }
-  .part header { display: flex; align-items: center; gap: 8px; font-weight: 600; }
-  .part header .sw { width: 16px; height: 16px; border: 1px solid #fff5; border-radius: 3px; }
+  .part header { display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; user-select: none; }
+  .part header .arrow { width: 12px; color: var(--accent); }
   .part header small { font-weight: 400; color: var(--dim); }
+  .part header .count { margin-left: auto; font-weight: 400; color: var(--dim); }
+  .part.closed > :not(header) { display: none; }
+  details > summary { cursor: pointer; list-style: none; user-select: none; }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary h2 { display: inline; }
+  details > summary::before { content: '▸ '; color: var(--accent); }
+  details[open] > summary::before { content: '▾ '; }
+  details > summary { margin: 16px 0 6px; }
   .vars { display: flex; gap: 4px; flex-wrap: wrap; margin: 6px 0; min-height: 34px; }
   .vars canvas { width: 32px; height: 32px; image-rendering: pixelated; border: 1px solid #555; cursor: pointer; }
   .vars canvas:hover { border-color: #e55; }
@@ -54,7 +62,7 @@
   <h1>Wall Builder</h1>
   <p class="hint">Dungeons of Drakmeir · tall-face walls (64px squares)</p>
 
-  <h2>1 · Textures</h2>
+  <details open><summary><h2>1 · Textures</h2></summary>
   <p class="hint">Load a picture (or drop it on the page), click a tile, then add it to a part. A part with several tiles mixes them.</p>
   <div class="row">
     <label class="file"><button type="button" onclick="this.nextElementSibling.click()">Load picture…</button><input type="file" id="fileIn" accept="image/*" multiple></label>
@@ -65,15 +73,19 @@
   <div id="sheetWrap"><canvas id="sheetCv" width="400" height="60"></canvas></div>
   <div class="row">Picked: <span id="selInfo">none</span></div>
   <div class="row" id="addRow">Add to:</div>
+  </details>
 
-  <h2>2 · Parts</h2>
+  <details open><summary><h2>2 · Parts</h2></summary>
+  <div class="row"><button id="openAll">Open all</button><button id="closeAll">Close all</button></div>
   <div id="parts"></div>
+  </details>
 
-  <h2>3 · Sizes</h2>
+  <details open><summary><h2>3 · Sizes</h2></summary>
   <p class="hint">Pixels inside a 64px wall square. The face gets what's left.</p>
   <div id="sizes"></div>
+  </details>
 
-  <h2>4 · Save</h2>
+  <details open><summary><h2>4 · Save</h2></summary>
   <div class="row"><button class="primary" id="saveSheet">Save wall sheet (81 pieces)</button></div>
   <p class="hint">For the game: put it in art/sprites/walls/&lt;style&gt;.png (or send it to Claude).</p>
   <div class="row"><button id="saveLevel">Save level picture</button>
@@ -82,6 +94,7 @@
   <div class="row"><button id="saveSetup">Save setup…</button>
     <label class="file"><button type="button" onclick="this.nextElementSibling.click()">Load setup…</button><input type="file" id="setupIn" accept=".json,application/json"></label>
     <button id="resetAll">Start over</button></div>
+  </details>
 </aside>
 
 <main>
@@ -133,7 +146,7 @@ const BY_CODE = ['floor', 'top', 'rim', 'ledge', 'face'];
 // ---- state (kept in this browser between visits) ----
 const defaults = () => ({
   sizes: { edge: 4, rim: 12, ledge: 10 },
-  parts: Object.fromEntries(PARTS.map((p) => [p.id, { tiles: [], flat: p.flat, bright: 100, contrast: 100, tint: '#ffffff', tintAmt: 0, offX: 0, offY: 0 }])),
+  parts: Object.fromEntries(PARTS.map((p) => [p.id, { tiles: [], flat: p.flat, bright: 100, contrast: 100, tint: '#ffffff', tintAmt: 0, offX: 0, offY: 0, scale: 1, closed: false }])),
 });
 let S = load() ?? defaults();
 const sheets = []; // { name, img }
@@ -200,9 +213,17 @@ function adjusted(partId) {
   const p = S.parts[partId];
   const [tr, tg, tb] = hex(p.tint); const t = p.tintAmt / 100, b = p.bright / 100, k = p.contrast / 100;
   const f = (c, tc) => { let v = ((c - 128) * k + 128) * b; v = v * (1 - t) + (v * tc / 255) * t; return v < 0 ? 0 : v > 255 ? 255 : v; };
+  // Scale 1/n (n = 1, 2, 4): each tile shrunk to 64/n (each n x n block averaged) and repeated n x n
+  // times, so the texture still repeats exactly every 64px and wall pieces keep lining up in the game.
+  const n = p.scale || 1, sz = P / n;
   return p.tiles.map(tileData).filter(Boolean).map((src) => {
     const d = new Uint8ClampedArray(src.data.length);
-    for (let i = 0; i < d.length; i += 4) { d[i] = f(src.data[i], tr); d[i + 1] = f(src.data[i + 1], tg); d[i + 2] = f(src.data[i + 2], tb); d[i + 3] = 255; }
+    for (let y = 0; y < P; y++) for (let x = 0; x < P; x++) {
+      const sx = (x % sz) * n, sy = (y % sz) * n; let r = 0, g = 0, b = 0;
+      for (let by = 0; by < n; by++) for (let bx = 0; bx < n; bx++) { const s = ((sy + by) * P + sx + bx) * 4; r += src.data[s]; g += src.data[s + 1]; b += src.data[s + 2]; }
+      const i = (y * P + x) * 4, k2 = n * n;
+      d[i] = f(r / k2, tr); d[i + 1] = f(g / k2, tg); d[i + 2] = f(b / k2, tb); d[i + 3] = 255;
+    }
     return d;
   });
 }
@@ -217,11 +238,12 @@ function renderLevel() {
   const tex = BY_CODE.map((id) => (flat ? [] : adjusted(id)));
   const flats = BY_CODE.map((id) => hex(S.parts[id].flat));
   const offs = BY_CODE.map((id) => [S.parts[id].offX, S.parts[id].offY]);
+  const pers = BY_CODE.map((id) => P / (S.parts[id].scale || 1)); // one tile's repeat: tiles mix per repeat
   for (let i = 0, n = WP * HP; i < n; i++) {
     const c = partMap[i]; const t = tex[c]; const j = i * 4;
     if (!t.length) { const f = flats[c]; o[j] = f[0]; o[j + 1] = f[1]; o[j + 2] = f[2]; o[j + 3] = 255; continue; }
     const X = i % WP, Y = (i / WP) | 0;
-    const d = t.length === 1 ? t[0] : t[hash(Math.floor(X / P), Math.floor(Y / P), c) % t.length];
+    const d = t.length === 1 ? t[0] : t[hash(Math.floor(X / pers[c]), Math.floor(Y / pers[c]), c) % t.length];
     const u = ((uMap[i] + offs[c][0]) % P + P) % P, v = ((vMap[i] + offs[c][1]) % P + P) % P;
     const s = (v * P + u) * 4; o[j] = d[s]; o[j + 1] = d[s + 1]; o[j + 2] = d[s + 2]; o[j + 3] = 255;
   }
@@ -310,7 +332,7 @@ function pickedTileURL() {
 }
 async function addPickTo(partId) {
   const url = pickedTileURL(); if (!url) { status('Click a tile on the picture first.'); return; }
-  await loadTileURL(url); S.parts[partId].tiles.push(url); activePart = partId; buildParts(); rerender();
+  await loadTileURL(url); S.parts[partId].tiles.push(url); S.parts[partId].closed = false; activePart = partId; buildParts(); rerender();
 }
 
 // ---- the parts panel ----
@@ -321,7 +343,9 @@ function buildParts() {
     box.className = 'part' + (def.id === activePart ? ' active' : '');
     box.addEventListener('pointerdown', () => { if (activePart !== def.id) { activePart = def.id; document.querySelectorAll('.part').forEach((b) => b.classList.toggle('active', b === box)); } });
     const head = document.createElement('header');
-    head.innerHTML = `<span class="sw" style="background:${p.flat}"></span>${def.name} <small>${def.note}</small>`;
+    if (p.closed) box.classList.add('closed');
+    head.innerHTML = `<span class="arrow">${p.closed ? '▸' : '▾'}</span>${def.name} <small>${def.note}</small><span class="count">${p.tiles.length ? p.tiles.length + ' tile' + (p.tiles.length > 1 ? 's' : '') : 'flat'}</span>`;
+    head.onclick = () => { p.closed = !p.closed; box.classList.toggle('closed', p.closed); head.querySelector('.arrow').textContent = p.closed ? '▸' : '▾'; persist(); };
     const vars = document.createElement('div'); vars.className = 'vars';
     if (!p.tiles.length) vars.innerHTML = '<span class="none">No tiles: drawn in its flat colour.</span>';
     p.tiles.forEach((url, i) => {
@@ -332,12 +356,18 @@ function buildParts() {
     });
     const tools = document.createElement('div'); tools.className = 'row';
     const flat = document.createElement('input'); flat.type = 'color'; flat.value = p.flat; flat.title = 'Flat colour (used with no tiles)';
-    flat.oninput = () => { p.flat = flat.value; head.querySelector('.sw').style.background = flat.value; rerender(); };
+    flat.oninput = () => { p.flat = flat.value; rerender(); };
     const tint = document.createElement('input'); tint.type = 'color'; tint.value = p.tint; tint.title = 'Tint colour';
     tint.oninput = () => { p.tint = tint.value; rerender(); };
     const reset = document.createElement('button'); reset.textContent = 'Reset sliders';
-    reset.onclick = () => { Object.assign(p, { bright: 100, contrast: 100, tintAmt: 0, offX: 0, offY: 0 }); buildParts(); rerender(); };
+    reset.onclick = () => { Object.assign(p, { bright: 100, contrast: 100, tintAmt: 0, offX: 0, offY: 0, scale: 1 }); buildParts(); rerender(); };
     tools.append('Flat', flat, 'Tint', tint, reset);
+    const scaleRow = document.createElement('div'); scaleRow.className = 'slider';
+    const scale = document.createElement('select');
+    for (const [v, label] of [[1, '100%'], [2, '50% (blocks half size)'], [4, '25% (quarter size)']]) scale.add(new Option(label, v));
+    scale.value = p.scale || 1; scale.title = 'Only sizes that repeat exactly every 64px, so the walls line up in the game';
+    scale.onchange = () => { p.scale = +scale.value; rerender(); };
+    scaleRow.append('Scale', scale, document.createElement('span'));
     const sliders = SLIDERS.map(([key, label, min, max, unit]) => {
       const row = document.createElement('div'); row.className = 'slider';
       const inp = document.createElement('input'); inp.type = 'range'; inp.min = min; inp.max = max; inp.value = p[key];
@@ -345,7 +375,7 @@ function buildParts() {
       inp.oninput = () => { p[key] = +inp.value; out.textContent = inp.value + unit; rerender(); };
       row.append(label, inp, out); return row;
     });
-    box.append(head, vars, tools, ...sliders);
+    box.append(head, vars, tools, scaleRow, ...sliders);
     return box;
   }));
 }
@@ -365,6 +395,8 @@ function buildSizes() {
 const faceSize = () => P - S.sizes.edge - S.sizes.rim - S.sizes.ledge;
 
 // ---- wiring ----
+$('openAll').onclick = () => { PARTS.forEach((d) => { S.parts[d.id].closed = false; }); buildParts(); persist(); };
+$('closeAll').onclick = () => { PARTS.forEach((d) => { S.parts[d.id].closed = true; }); buildParts(); persist(); };
 $('addRow').append(...PARTS.map((def) => { const b = document.createElement('button'); b.textContent = def.name; b.onclick = () => addPickTo(def.id); return b; }));
 $('fileIn').onchange = (e) => { [...e.target.files].forEach(addSheet); e.target.value = ''; };
 $('sheetSel').onchange = () => drawSheet();
