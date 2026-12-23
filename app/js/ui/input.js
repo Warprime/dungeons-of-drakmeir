@@ -301,9 +301,15 @@ export function createInput(canvas, visuals) {
 
   function onKey(event) {
     if (event.key === 'F8') { event.preventDefault(); EventBus.emit('perf:toggle'); return; } // speed readout (renderer.js)
+    // Keys (Eric 2026-12-23): M the map, Tab or Escape the menu.
+    if ((event.key === 'm' || event.key === 'M') && (mapOpen || (!modal && state && !state.dead && !state.won))) {
+      stopTravel(); EventBus.emit('map:toggle'); return;
+    }
     if (event.key === 'Tab') {
       event.preventDefault(); // not the browser's move-focus
-      if (mapOpen || (!modal && state && !state.dead && !state.won)) { stopTravel(); EventBus.emit('map:toggle'); }
+      if (modal) EventBus.emit('ui:back'); // closes the menu (or whatever is open over the map)
+      else if (mapOpen) EventBus.emit('map:toggle');
+      else if (state && !state.dead) { stopTravel(); EventBus.emit('menu:toggle'); }
       return;
     }
     if (modal) {
@@ -311,7 +317,8 @@ export function createInput(canvas, visuals) {
       return;
     }
     if (!state || state.dead) return;
-    if (event.key === 'm' || event.key === 'M') { stopTravel(); EventBus.emit('menu:toggle'); return; }
+    if (event.key === 'Escape' && mapOpen) { EventBus.emit('map:toggle'); return; }
+    if (event.key === 'Escape' && mode === 'normal' && !packOpen) { stopTravel(); EventBus.emit('menu:toggle'); return; }
     const dir = KEYS[event.key] ?? KEYS[event.key.toLowerCase()];
     if (event.key === 'Escape' && mode === 'aim') { endAim(); return; }
     if (event.key === 'Escape' && mode === 'normal') { EventBus.emit('ui:back'); return; } // closes the Pack

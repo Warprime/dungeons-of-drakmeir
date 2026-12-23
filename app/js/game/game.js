@@ -39,7 +39,7 @@ import { createDevTools } from './dev-tools.js?v=0.19.92';
 import { BUILD, isStale } from '../core/build.js?v=0.19.92';
 import { applyPerks, grantXp, firstTime, killXp, takePerk, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.19.92';
 import { tickGas, onPlayerMoved, drainChamber, gasAt, gasRegion, coughInGas } from './gas.js?v=0.19.92';
-import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps, searchReach } from './traps.js?v=0.19.92';
+import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps, searchReach, spotReach } from './traps.js?v=0.19.92';
 import { chestType } from './treasure.js?v=0.19.92';
 import { rummage } from './camp-loot.js?v=0.19.92';
 import { placeKeys, dropKeys as dropKeysOnly } from './keys.js?v=0.19.92';
@@ -702,7 +702,7 @@ export function createGame(data, baseDungeon) {
     }
     const confirming = player.confirmTrap;
     player.confirmTrap = null; // stepping onto a known trap needs two moves in a row
-    if (cmd.t === 'wait') { search(ctx()); show('fx:search', { x: player.x, y: player.y, reach: searchReach(state, data) }); rummage(ctx()); return true; }
+    if (cmd.t === 'wait') { search(ctx()); show('fx:search', { x: player.x, y: player.y, reach: Math.max(searchReach(state, data), spotReach(state, data)) }); rummage(ctx()); return true; }
     if (cmd.t === 'pickup') return pickUp(ctx(), false);
     if (cmd.t === 'drink') return drink(ctx(), cmd.uid);
     if (cmd.t === 'throw') return throwItem(ctx(), cmd.uid, cmd.x, cmd.y);

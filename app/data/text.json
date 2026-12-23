@@ -370,6 +370,8 @@
       "embers": "embers"
     },
     "hp": "{hp}/{max} HP",
+    "acid": "acid",
+    "slimeTrail": "poison slime",
     "unknown": "Unexplored",
     "fireName": "Fire",
     "you": "You",

@@ -610,7 +610,8 @@
     "smashNoise": 8,
     "brokenTo": "track-ew",
     "burnsTo": "track-ew",
-    "_note": "A cart left on the track (Eric 2026-12-20: only ever on track, and breakable, in case it's in a 1-wide tunnel). Blocks the way, not sight. hp 12 (Claude: twice a crate's; Eric to tune); no loot. Smashed or burnt, the track is left."
+    "breakLoot": { "goldChance": 0.2, "goldScale": 0.5, "itemChance": 0.05, "itemFloorBonus": 1 },
+    "_note": "A cart left on the track (Eric 2026-12-20: only ever on track, and breakable, in case it's in a 1-wide tunnel). Blocks the way, not sight. hp 12 (Claude: twice a crate's; Eric to tune). breakLoot as crates and barrels (Eric 2026-12-23: carts can block your way and make you break them noisily): smashed, a 20% chance of gold (half a pile) and 5% of an item one floor better; burnt, nothing. Smashed or burnt, the track is left."
   },
   "mine-cart-ns": {
     "name": "Mine cart",
@@ -622,6 +623,7 @@
     "smashNoise": 8,
     "brokenTo": "track-ns",
     "burnsTo": "track-ns",
+    "breakLoot": { "goldChance": 0.2, "goldScale": 0.5, "itemChance": 0.05, "itemFloorBonus": 1 },
     "_note": "A cart on a north-south track. As mine-cart-ew."
   },
   "broken-track": {

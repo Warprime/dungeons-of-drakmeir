@@ -33,6 +33,9 @@ function inspectLines(state, data, x, y) {
     if (tileState.gas) names.push(text.inspect.gasLevels[gasLevel(data, tileState.gas)]);
     if (names.length) lines[0] += ` (${names.join(', ')})`;
   }
+  // Acid pools and poison slime trails (Eric 2026-12-23: acid on the floor should show).
+  const spill = [state.acid?.has(k) && text.inspect.acid, state.trails?.has(k) && text.inspect.slimeTrail].filter(Boolean);
+  if (spill.length) lines[0] += ` (${spill.join(', ')})`;
   for (const g of state.items.filter((i) => i.x === x && i.y === y)) {
     lines.splice(1, 0, g.gold
       ? format(text.inspect.gold, { amount: g.gold })
@@ -102,9 +105,10 @@ export function buildGameScreen(root, data) {
   const hudText = el('span', 'hud-text');
   const menuBtn = el('button', 'menu-button', text.menu.button);
   menuBtn.addEventListener('click', () => EventBus.emit('menu:toggle'));
-  // The floor map (ui/map-screen.js; Eric 2026-12-18: in the top bar). Tab on PC.
+  // The floor map (ui/map-screen.js; Eric 2026-12-18: in the top bar). M on PC; the menu is Tab or Escape.
   const mapBtn = el('button', 'menu-button map-button', text.map.button);
-  mapBtn.dataset.key = 'Tab';
+  mapBtn.dataset.key = 'M';
+  menuBtn.dataset.key = 'Tab';
   mapBtn.addEventListener('click', () => EventBus.emit('map:toggle'));
   hud.append(hudText, mapBtn, menuBtn);
   const mapWrap = el('div', 'map-wrap');

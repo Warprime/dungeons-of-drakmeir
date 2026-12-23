@@ -8,7 +8,7 @@ import { isUndead } from './undead-profile.js?v=0.19.92';
 // Keeps the stronger and the longer of two poisons (a cough never shortens a bite's poison).
 export const longer = (was, p) => ({ perTurn: Math.max(p.perTurn, was?.perTurn ?? 0), turns: Math.max(p.turns, was?.turns ?? 0) });
 
-export const canBePoisoned = (def) => def?.material === 'flesh' && !isUndead(def);
+export const canBePoisoned = (def) => def?.material === 'flesh' && !isUndead(def) && !def.poisonImmune; // poisonImmune: the Venom Drake
 
 // how: 'restart' (a bite: its poison starts again) or 'longer' (a cough, a trail). Returns 'immune', 'new' or 'again'.
 export function poisonPlayer(state, p, how = 'restart') {

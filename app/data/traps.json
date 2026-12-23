@@ -19,6 +19,8 @@
     "spotChance": 0.3,
     "searchMultiplier": 2,
     "searchRadius": 1,
+    "spotRange": 2,
+    "_spotRangeNote": "Eric 2026-12-23: a trap was spotted 4-5 squares away in a brazier's full light, too easy. Traps and secret doors are only ever spotted within spotRange squares of you (plus Detection's searchReach); Wait (Search) doubles the odds on those squares.",
     "_searchNote": "Wait = Search (Eric): that turn's chance is doubled on the squares next to you (searchRadius 1), shown by a faint ring spreading from you (visuals.json searchRing). It still needs light. Later: an Advanced Detection ability that searches farther and spots better, and finds secret doors."
   },
   "knownByFamilies": [

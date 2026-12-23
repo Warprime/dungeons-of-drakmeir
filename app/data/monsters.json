@@ -2370,7 +2370,9 @@
     "movement": [
       "walk"
     ],
-    "_note": "The green drake (Eric 2026-12-21: Drakes are the kobolds' bosses, harnessed, with kobold keepers; breath by colour). Only as a boss for now (bosses.json venom-drake). Numbers Claude's."
+    "_note": "The green drake (Eric 2026-12-21: Drakes are the kobolds' bosses, harnessed, with kobold keepers; breath by colour). Only as a boss for now (bosses.json venom-drake). Numbers Claude's.",
+    "poisonImmune": true,
+    "_poisonImmuneNote": "Eric 2026-12-23: a drake that breathes poison is immune to poison: no poisoning, no coughing in gas, no toxic gas damage (poison.js canBePoisoned, hazards.js)."
   },
   {
     "id": "acid-drake",

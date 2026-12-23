@@ -47,7 +47,8 @@ export function revealByLight(ctx) {
     if (!state.visible?.has(k) || state.darkSeen?.has(k)) continue;
     const brightness = state.light?.get(k)?.brightness ?? 0;
     if (brightness <= 0) continue;
-    const searched = searching && chebyshev(trap.x, trap.y, state.player.x, state.player.y) <= searchReach(state, data);
+    if (chebyshev(trap.x, trap.y, state.player.x, state.player.y) > spotReach(state, data)) continue;
+    const searched = searching && chebyshev(trap.x, trap.y, state.player.x, state.player.y) <= Math.max(searchReach(state, data), spotReach(state, data));
     const chance = Math.min(1, brightness * r.spotChance * (1 + (state.player.spotBonus ?? 0)) * (searched ? r.searchMultiplier : 1));
     if (state.spotRng.next() < chance) found = reveal(ctx, trap, searched ? text.log.searchFound : text.log.trapSpotted) || found;
   }
@@ -59,7 +60,8 @@ export function revealByLight(ctx) {
     if (!state.visible?.has(k) || state.darkSeen?.has(k)) continue;
     const brightness = state.light?.get(k)?.brightness ?? 0;
     if (brightness <= 0) continue;
-    const searched = searching && chebyshev(d.x, d.y, state.player.x, state.player.y) <= searchReach(state, data);
+    if (chebyshev(d.x, d.y, state.player.x, state.player.y) > spotReach(state, data)) continue;
+    const searched = searching && chebyshev(d.x, d.y, state.player.x, state.player.y) <= Math.max(searchReach(state, data), spotReach(state, data));
     const chance = Math.min(1, brightness * r.spotChance * (1 + (state.player.spotBonus ?? 0)) * (searched ? r.searchMultiplier : 1));
     if (state.spotRng.next() >= chance) continue;
     d.found = true;
@@ -89,6 +91,8 @@ export function revealByLight(ctx) {
 
 // How far Search reaches: everyone's reveal.searchRadius, + Detection.
 export const searchReach = (state, data) => data.traps.reveal.searchRadius + (state.player.searchReach ?? 0);
+// How far away anything can be spotted at all (Eric 2026-12-23: 2; Detection reaches farther).
+export const spotReach = (state, data) => Math.max(data.traps.reveal.spotRange ?? 99, 0) + (state.player.searchReach ?? 0);
 
 // Search (the Wait action): better odds on this turn's spotting roll next to you (revealByLight).
 export function search(ctx) {

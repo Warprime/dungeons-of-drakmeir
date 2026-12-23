@@ -62,7 +62,7 @@ export function createHazards(deps) {
       const fire = Math.max(0, ...tiles.map(([tx, ty]) => env.fireDamageAt(state, tx, ty)));
       if (fire) { dmg += Math.round(fire * (monsterDef(m).fireTaken ?? 1)); markBurned(m); } // Kindling: fire hurts it more
       if (tiles.some(([tx, ty]) => shocked.has(key(tx, ty)))) dmg += env.lightningDamage;
-      dmg += Math.max(0, ...tiles.map(([tx, ty]) => toxicDamageAt(state, data, tx, ty)));
+      if (!monsterDef(m).poisonImmune) dmg += Math.max(0, ...tiles.map(([tx, ty]) => toxicDamageAt(state, data, tx, ty)));
       if (!dmg) continue;
       m.hp -= dmg;
       m.aware = true;
