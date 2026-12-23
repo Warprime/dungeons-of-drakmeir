@@ -50,10 +50,10 @@ Guardian 80/90/75, Banshee 95/90/100. The caves' bosses for comparison: 50-100.
 |---|---|---|---|---|---|
 | Zombie | the Drowned Zombie's | 12 | 2-4 | moves every other turn; 1 in 3 Bloated / Protected / Strong | 1, packs 2-3 |
 | Ghoul | the Sewer Ghoul's | 9 | 2-4 | eats bodies to heal; a staple: weight 4, groups of 1-3 | 1 |
-| Grave Crawler | undead_02_c_3/c_4/d_3/d_4 | 6 | 2-3 | fast (two steps a move) | 1, packs 2-4 |
-| Ghost | undead_01_c_3/c_4/d_4 | 10 | 2-4 | through walls; ordinary weapons half (magic weapons, spells full); chill ignores armor; silent | 2 |
+| Grave Crawler | undead_02_c_3 | 6 | 2-3 | fast (two steps a move) | 1, packs 2-4 |
+| Ghost | undead_01_c_3 | 10 | 2-4 | through walls; ordinary weapons half (magic weapons, spells full); chill ignores armor; silent | 2 |
 | Wraith | undead_01_d_3 | 7 | 3-5 | unseen below 0.9 light (a torch doesn't show it); ambush: x2 from unseen, then seen 2 turns; Life Drain 2; silent; drifts | 4 (no Draining before 4) |
-| Vampire | undead_02_b_3/b_4 | 16 | 3-6 | fast; Life Drain 3; rare, 1 a floor at most | 4 |
+| Vampire | undead_02_b_3 | 16 | 3-6 | fast; Life Drain 3; rare, 1 a floor at most | 4 |
 
 Test with ?dungeon=tombs (cave layout as a stand-in; not in the daily pool).
 
@@ -95,11 +95,13 @@ slimes and horrors. Morale breaks at 40%. Each carries stolen gold: 35% half a p
 | Robber | Picture | HP | Damage | Armour | Rules | From floor |
 |---|---|---|---|---|---|---|
 | Grave Robber | 01_a_1 | 9 | 2-4 | 0 | carries a torch (its light shows it coming) | 1, packs 1-3 |
-| Cutthroat | 01_b_2, b_1, c_1, c_2, d_1 | 7 | 2-4 | 0 | fast | 2, packs 1-2 |
-| Robber Archer | 01_c_3, c_4, d_2, d_3, d_4 (crossbow) | 6 | 2-3 | 0 | arrows from 6 (Eric: archers and crossbowmen are the same thing, one type) | 1, packs 1-2 |
-| Robber Bomber | 01_a_3, a_4 | 8 | 1-3 | 0 | keeps back; Bomb every 3 turns (a +, 3-5, fire; Eric: 3x3 only for a bomber leader or boss): lands where you stood when the fuse was lit, marked for a turn, so one diagonal step dodges it | 3, 1 a floor |
+| Cutthroat | 01_b_2 | 7 | 2-4 | 0 | fast | 2, packs 1-2 |
+| Robber Archer | 01_c_3 | 6 | 2-3 | 0 | arrows from 6 (Eric: archers and crossbowmen are the same thing, one type) | 1, packs 1-2 |
+| Robber Bomber | 01_a_3 | 8 | 1-3 | 0 | keeps back; Bomb every 3 turns (a +, 3-5, fire; Eric: 3x3 only for a bomber leader or boss): lands where you stood when the fuse was lit, marked for a turn, so one diagonal step dodges it | 3, 1 a floor |
 | Robber Alchemist | 01_b_4 | 7 | 1-3 | 0 | (Eric: not poison, useless against the undead; acid) keeps back; Acid Flask 1-3, Corroded 1 a turn for 3, acid left on your square 3 turns | 2 |
 | Robber Bruiser | 01_b_3 | 18 | 3-6 | 2 | slow (every other turn), torch, can't be knocked back | 3, 1 a floor |
+
+One picture per monster (Eric 2026-12-22: tell a monster at a glance; spare pictures go to other types). Spare robber figures: 01_a_2, a_4, b_1, c_1, c_2, c_4, d_1, d_2, d_3, d_4.
 
 Still to do: the rare named leaders (the big figures) and the Robber Chief boss. Eric 2026-12-22: keep the Chief as the one boss; the hammer brute (boss_01_b) was a failed picture, not used.
 

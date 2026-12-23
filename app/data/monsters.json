@@ -955,7 +955,7 @@
         }
       ]
     },
-    "_note": "Sewer phase 5 (Eric 2026-12-21): the drowned dead. Undead family: everything in game/undead-profile.js (healing hurts, no poison or gas, no bleeding, never flees or sleeps, wades deep water, drifts to the dark). Faction undead: fights the living (factions.json). No body when destroyed. Numbers Claude's. Moves only every other turn but hits as hard. Plain ones wear one of three pictures (sprites.json actorVariants)."
+    "_note": "Sewer phase 5 (Eric 2026-12-21): the drowned dead. Undead family: everything in game/undead-profile.js (healing hurts, no poison or gas, no bleeding, never flees or sleeps, wades deep water, drifts to the dark). Faction undead: fights the living (factions.json). No body when destroyed. Numbers Claude's. Moves only every other turn but hits as hard. Plain ones have one picture (Eric 2026-12-22: no extra looks for ordinary monsters)."
   },
   {
     "id": "skeleton",
