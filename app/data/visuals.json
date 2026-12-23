@@ -724,6 +724,42 @@
     "bumpDistance": 0.3,
     "_bumpNote": "Attacks and blocked moves lunge bumpDistance tiles toward the target and snap back."
   },
+  "squish": {
+    "_note": "Squash and stretch, Sprites mode (Eric 2026-12-23: a little squish since there are no animations; subtle; render/squish.js). Every picture scales about its feet. Profiles (idle motion, the menu can turn it off): amp = how much taller/shorter (0.02 = 2%), period = one breath in ms, bob = how high a flier hovers (tiles), wide = spreads as it sinks (slimes), hitScale = a bigger wobble when hit. Which profile: byType, else asleep -> sleep, flying -> hover, 2x2 or a boss -> big, else breathe; the hero has its own. step/land: the stretch mid-step and squash on landing; attack: the stretch toward a lunge's target; hitMin/hitMax: the squash when hit (a blow of half its HP or more gets hitMax); fall: a body thudding flat. idleFrameMs: how often the breathing redraws (66 = about 15 a second, kind to phones). All numbers Claude's.",
+    "idleFrameMs": 66,
+    "profiles": {
+      "breathe": { "amp": 0.02, "period": 2600 },
+      "hero": { "amp": 0.012, "period": 2900 },
+      "big": { "amp": 0.025, "period": 3800 },
+      "sleep": { "amp": 0.035, "period": 4400 },
+      "hover": { "amp": 0.012, "period": 1300, "bob": 0.07 },
+      "jelly": { "amp": 0.045, "period": 1700, "wide": true, "hitScale": 1.7 },
+      "stiff": { "amp": 0.005, "period": 3200 },
+      "still": { "amp": 0, "period": 1000 }
+    },
+    "byType": {
+      "skeleton": "stiff",
+      "skeleton-archer": "stiff",
+      "bone-weaver": "stiff",
+      "lich": "stiff",
+      "gargoyle-guardian": "stiff",
+      "black-obelisk": "still",
+      "ballista-crew": "stiff",
+      "glass-ooze": "jelly",
+      "poison-slime": "jelly",
+      "blob": "jelly",
+      "ooze-cell": "jelly"
+    },
+    "step": 0.06,
+    "land": 0.07,
+    "landMs": 120,
+    "attack": 0.08,
+    "hitMin": 0.06,
+    "hitMax": 0.15,
+    "hitMs": 180,
+    "fall": 0.45,
+    "fallMs": 200
+  },
   "items": {
     "key": {
       "glyph": "-",

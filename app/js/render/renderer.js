@@ -1,23 +1,24 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.91';
-import { getSettings } from '../core/settings.js?v=0.19.91';
-import { getCell, key } from '../game/grid.js?v=0.19.91';
-import { createSprites } from './sprites.js?v=0.19.91';
-import { createWalls } from './walls.js?v=0.19.91';
-import { createWater } from './water.js?v=0.19.91';
-import { createMass } from './mass.js?v=0.19.91';
-import { createHeard } from './heard.js?v=0.19.91';
-import { createFxAnims } from './fx-anims.js?v=0.19.91';
-import { createFxFire } from './fx-fire.js?v=0.19.91';
-import { createFxMissiles } from './fx-missiles.js?v=0.19.91';
-import { createFxTraps } from './fx-traps.js?v=0.19.91';
-import { createFxAuras } from './fx-auras.js?v=0.19.91';
-import { createFxSquares } from './fx-squares.js?v=0.19.91';
-import { createLevelUpFx } from './fx-levelup.js?v=0.19.91';
-import { createMapLayer } from './map-layer.js?v=0.19.91';
-import { createStatues } from './statues.js?v=0.19.91';
+import { EventBus } from '../core/event-bus.js?v=0.19.92';
+import { getSettings } from '../core/settings.js?v=0.19.92';
+import { getCell, key } from '../game/grid.js?v=0.19.92';
+import { createSprites } from './sprites.js?v=0.19.92';
+import { createWalls } from './walls.js?v=0.19.92';
+import { createWater } from './water.js?v=0.19.92';
+import { createMass } from './mass.js?v=0.19.92';
+import { createHeard } from './heard.js?v=0.19.92';
+import { createFxAnims } from './fx-anims.js?v=0.19.92';
+import { createFxFire } from './fx-fire.js?v=0.19.92';
+import { createFxMissiles } from './fx-missiles.js?v=0.19.92';
+import { createFxTraps } from './fx-traps.js?v=0.19.92';
+import { createFxAuras } from './fx-auras.js?v=0.19.92';
+import { createSquish } from './squish.js?v=0.19.92';
+import { createFxSquares } from './fx-squares.js?v=0.19.92';
+import { createLevelUpFx } from './fx-levelup.js?v=0.19.92';
+import { createMapLayer } from './map-layer.js?v=0.19.92';
+import { createStatues } from './statues.js?v=0.19.92';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -92,6 +93,10 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     return [b.dx * k, b.dy * k];
   }
 
+  // Squash and stretch (render/squish.js): breathing, steps, lunges, hits, falls.
+  const squish = createSquish(visuals.squish, motion, bumps, now, realNow, visuals.animation.bumpMs);
+  let squishNext = null; // { sx, sy, lift } for the next creature picture drawLit draws
+
   function displayPos(id, x, y) {
     const [ox, oy] = bumpOffset(id);
     const m = motion.get(id);
@@ -141,6 +146,10 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   EventBus.on('fx:popup', (p) => {
     // Blood comes with the damage number, timed to the same beat (shown even with numbers turned off),
     // only for a blow (a lunge or a shot landing): burning, poison and bleeding ticks don't spray.
+    if (p.kind === 'damage' && state) { // the one hit squashes (squish.js)
+      const c = p.id === 'player' ? state.player : state.monsters.find((m) => m.id === p.id);
+      if (c) { squish.hit(p.id, Math.abs(parseInt(p.text, 10)) || 1, c.maxHp); if (!frame) loop(); }
+    }
     let dir = p.kind === 'damage' && p.blood && spritesOn() ? blowDir(p.x, p.y) : null;
     if (!dir && p.kind === 'damage' && p.blood && spritesOn()) { // a trap's damage: the way it pushed, else any way
       const hit = trapHits.get(p.id);
@@ -264,10 +273,10 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   const fireInSight = () => !!state && ((spritesOn() && (fxFire.active(isVisibleTile) || fxSquares.active(isVisibleTile))) || fxAuras.active(state, isVisibleTile, spritesOn()));
   // A body about to rise (undead.js riseAt) in sight: its dark motes keep drifting.
   const risingInSight = () => !!state?.corpses?.some((b) => b.riseAt != null && isVisibleTile(b.x, b.y));
-  function animating() { return busy() || fireInSight() || risingInSight(); }
+  function animating() { return busy() || fireInSight() || risingInSight() || (!!state && squish.idleFrameMs() != null); }
   function busy() {
     const t = now();
-    if (fxMissiles.active() || fxTraps.active() || bumps.size || popups.length || impacts.length || searches.length || heard.active() || fxAnims.active() || levelUpFx.active()) return true;
+    if (squish.busy() || fxMissiles.active() || fxTraps.active() || bumps.size || popups.length || impacts.length || searches.length || heard.active() || fxAnims.active() || levelUpFx.active()) return true;
     for (const m of motion.values()) if (t - m.start < m.ms) return true;
     for (const start of fireStart.values()) if (t - start < visuals.animation.fireFadeMs) return true;
     return mapLayer.fading(); // the light gliding to the new turn's (map-layer.js)
@@ -302,7 +311,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
 
   function loop(t) {
     frameTime = t ?? null;
-    if (t == null || busy() || t - lastDrawn >= fxFire.frameMs() - 2) { timedDraw(); lastDrawn = t ?? performance.now(); }
+    const gap = Math.min(fxFire.frameMs(), squish.idleFrameMs() ?? Infinity); // fire and breathing redraw at their own slower pace
+    if (t == null || busy() || t - lastDrawn >= gap - 2) { timedDraw(); lastDrawn = t ?? performance.now(); }
     const more = animating(); // judged at the frame's time too, or the last frame of a slide could stop short
     frameTime = null;
     frame = more ? requestAnimationFrame(loop) : null;
@@ -479,6 +489,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   function drawLit(look, x, y, minBrightness = visuals.light.actorMinBrightness, dx = x, dy = y, spriteId = null, tier = null, span = 1, flip = false) {
     lastHead = null;
     lastBox = null;
+    const squishIn = squishNext; // used only by a creature picture, never left for the next one
+    squishNext = null;
     const cell = lightAt(x, y);
     const lit = look.remembered ? 1 - sprites.memoryDarkness : Math.max(minBrightness, cell?.brightness ?? 0, darkSightAt(x, y));
     const darkSeen = state.darkSeen?.has(key(x, y)); // seen only through Dark Vision: grey
@@ -501,8 +513,10 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       const size = tile * (look2.scale ?? 1) * grow * span;
       const left = camera.originX + dx * tile;
       const top = camera.originY + dy * tile;
+      const sq = squishIn ?? { sx: 1, sy: 1, lift: 0 }; // squash and stretch about the feet (squish.js)
       const groundY = top + tile * (span - 1 + (look2.feetAt ?? 1)); // where the feet stand (its bottom row)
-      const feetY = groundY - tile * fit.lift; // lift raises only the creature (a bat flies over its shadow)
+      const feetY = groundY - tile * (fit.lift + sq.lift); // lift raises only the creature (a bat flies over its shadow)
+      const w = size * sq.sx, h = size * sq.sy;
       const midX = left + tile * (span / 2 + fit.shift);
       const sh = look2.shadow;
       if (sh) {
@@ -510,7 +524,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
         ctx.globalAlpha = sh.alpha * lit;
         ctx.fillStyle = '#000';
         ctx.beginPath();
-        const shGrow = grow * fit.shadow * span;
+        const shGrow = grow * fit.shadow * span * sq.sx * (1 - Math.min(0.4, sq.lift * 2)); // wider when squashed, smaller when it bobs up
         ctx.ellipse(midX, groundY - tile * ((sh.aboveFeet ?? 0) * grow * span + fit.shadowLift), tile * sh.width * shGrow / 2, tile * sh.height * shGrow / 2, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
@@ -522,17 +536,17 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       const blend = darkSeen ? 'saturation' : look.greyed ? 'source-over' : visuals.light.spriteTintBlend;
       if (flip) { ctx.save(); ctx.translate(midX * 2, 0); ctx.scale(-1, 1); } // mirrored about its middle
       // Where its head is drawn, for the awareness mark above it (actors[id].head, measured by the packer).
-      lastHead = { x: midX, y: feetY - size * ((ref.feet ?? 1) - (ref.head ?? 0)) };
+      lastHead = { x: midX, y: feetY - h * ((ref.feet ?? 1) - (ref.head ?? 0)) };
       const halfW = Math.max(tile * 0.35, size * 0.3);
       lastBox = { left: midX - halfW, right: midX + halfW, top: lastHead.y, bottom: feetY };
       const hl = outlineNext;
       if (hl) { // the target outline
         ctx.globalAlpha = hl.alpha ?? 1;
-        sprites.drawOutline(ctx, spr, midX - size * (ref.mid ?? 0.5), feetY - size * (ref.feet ?? 1), size, size, hl.color, hl.width, dpr);
+        sprites.drawOutline(ctx, spr, midX - w * (ref.mid ?? 0.5), feetY - h * (ref.feet ?? 1), w, h, hl.color, hl.width, dpr);
         ctx.globalAlpha = 1;
       }
-      if (look.stone) sprites.drawStone(ctx, spr, midX - size * (ref.mid ?? 0.5), feetY - size * (ref.feet ?? 1), size, size, lit, hexRgb(look.stone), look.stoneLift ?? 0.35, dpr);
-      else sprites.drawShaded(ctx, spr, midX - size * (ref.mid ?? 0.5), feetY - size * (ref.feet ?? 1), size, size,
+      if (look.stone) sprites.drawStone(ctx, spr, midX - w * (ref.mid ?? 0.5), feetY - h * (ref.feet ?? 1), w, h, lit, hexRgb(look.stone), look.stoneLift ?? 0.35, dpr);
+      else sprites.drawShaded(ctx, spr, midX - w * (ref.mid ?? 0.5), feetY - h * (ref.feet ?? 1), w, h,
         darkSeen ? darkSightAt(x, y) + 0.2 : lit, wash, washAmount, dpr, blend);
       if (flip) ctx.restore();
       return;
@@ -643,6 +657,8 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     const flip = flipFor(spriteId, c.faceX);
     ctx.save();
     ctx.translate(cx, cy);
+    const thud = squish.body(c, state.run.turn); // it just fell: flat for a moment (squish.js)
+    if (thud) ctx.scale(thud.sx, thud.sy);
     if (span === 1) ctx.rotate((flip ? -1 : 1) * Math.PI / 2); // falls forward, the way it faced
     if (flip) ctx.scale(-1, 1);
     sprites.drawShaded(ctx, spr, -size * (ref.mid ?? 0.5), -size / 2, size, size, lit, null, 0, dpr);
@@ -778,6 +794,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
           if (brightness(m.x + ox, m.y + oy) > brightness(lx, ly)) { lx = m.x + ox; ly = m.y + oy; }
         }
         outlineNext = highlighted(m) ? visuals.targetHighlight : null; // only under the mouse (Eric)
+        squishNext = squish.of(m.id, m);
         drawLit(visuals.actors[m.type], lx, ly, undefined, dx, dy, spriteId, visuals.actorTiers?.[m.tier], size, flipFor(spriteId, m.faceX));
         outlineNext = null;
         if (lastBox) camera.picks.push({ id: m.id, ...lastBox });
@@ -790,6 +807,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       const look = stoned ? { ...visuals.actors[m.type], stone: visuals.terrain.statue?.stone ?? '#c9c5b8', stoneLift: visuals.terrain.statue?.stoneLift }
         : grey ? { ...visuals.actors[m.type], color: visuals.risenColor, greyed: !/\.(risen|undead)$/.test(spriteId) } : visuals.actors[m.type];
       outlineNext = highlighted(m) ? visuals.targetHighlight : null; // only under the mouse (Eric)
+      squishNext = stoned || m.held > 0 ? null : squish.of(m.id, m); // stone and held things keep still
       drawLit(look, m.x, m.y, undefined, dx, dy, spriteId, visuals.actorTiers?.[m.tier], 1, flipFor(spriteId, m.faceX));
       outlineNext = null;
       if (lastBox) camera.picks.push({ id: m.id, ...lastBox });
@@ -904,6 +922,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     const statue = visuals.terrain.statue;
     const stoned = state.player.held > 0 && state.player.heldBy === 'stone' && spritesOn() && sprites.actor(heroId);
     const look = stoned ? { ...visuals.actors.player, stone: statue?.stone ?? '#c9c5b8', stoneLift: statue?.stoneLift } : visuals.actors.player;
+    squishNext = stoned ? null : squish.of('player', 'player');
     drawLit(look, state.player.x, state.player.y, 1, px, py, heroId, null, 1, flipFor(heroId, state.player.faceX));
     if (state.player.held > 0 && !stoned && !fxTraps.covering('player')) drawHeld(state.player.heldBy, px, py); // a net still falling: not yet
   }
@@ -1057,7 +1076,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   };
   applyDisplay(getSettings());
   setPace({ speed: getSettings()?.speed || 1 });
-  EventBus.on('settings:changed', (s) => { applyDisplay(s); if ((s?.speed || 1) !== pace.speed) setPace({ speed: s?.speed || 1 }); invalidateMap(); draw(); });
+  EventBus.on('settings:changed', (s) => { applyDisplay(s); if ((s?.speed || 1) !== pace.speed) setPace({ speed: s?.speed || 1 }); invalidateMap(); draw(); if (!frame && animating()) loop(); }); // idle motion turned back on
   new ResizeObserver(resize).observe(canvas);
   resize();
 

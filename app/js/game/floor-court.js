@@ -5,11 +5,11 @@
 // there). The boss leads them: his 'group' (bosses.json bossBase) recruits them on his first turn.
 // Settings: bosses.json lair.court.
 
-import { getCell, setCell, chebyshev } from './grid.js?v=0.19.91';
-import { makeMonster } from './floor-monsters.js?v=0.19.91';
-import { makeChest, addExtras } from './floor-chests.js?v=0.19.91';
-import { placeProps } from './floor-props.js?v=0.19.91';
-import { traitAllowedOn } from './promotion.js?v=0.19.91';
+import { getCell, setCell, chebyshev } from './grid.js?v=0.19.92';
+import { makeMonster } from './floor-monsters.js?v=0.19.92';
+import { makeChest, addExtras } from './floor-chests.js?v=0.19.92';
+import { placeProps } from './floor-props.js?v=0.19.92';
+import { traitAllowedOn } from './promotion.js?v=0.19.92';
 
 // lair: { room, boss } from buildLair. Returns { monsters, chests }.
 // How much of a court turns up on this floor (bosses.json court.sizeByFloor: [[floor, share], ...],

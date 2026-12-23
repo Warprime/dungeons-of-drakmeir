@@ -5,10 +5,10 @@
 //   'cloud:pending', 'cloud:saved', 'cloud:failed' (core/cloud-save.js).
 // Emits: 'ui:mainMenu', 'overlay:opened/closed', 'modal:changed'.
 
-import { format } from '../util/format.js?v=0.19.91';
-import { copyText } from '../util/copy.js?v=0.19.91';
-import { EventBus } from '../core/event-bus.js?v=0.19.91';
-import { getSettings, setSetting } from '../core/settings.js?v=0.19.91';
+import { format } from '../util/format.js?v=0.19.92';
+import { copyText } from '../util/copy.js?v=0.19.92';
+import { EventBus } from '../core/event-bus.js?v=0.19.92';
+import { getSettings, setSetting } from '../core/settings.js?v=0.19.92';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -94,7 +94,7 @@ export function createMenuScreen(parent, data) {
       r.append(el('span', null, label), b);
       rows.push(r);
     };
-    for (const [name, label] of [['popups', t.popupsSetting], ['sound', t.soundSetting]]) {
+    for (const [name, label] of [['popups', t.popupsSetting], ['sound', t.soundSetting], ...(data.sprites?.enabled ? [['idleMotion', t.idleMotionSetting]] : [])]) { // idle motion: render/squish.js
       const on = getSettings()?.[name] !== false;
       toggle(name, label, { on, text: on ? t.on : t.off }, () => { setSetting(name, !on); render(); });
     }
