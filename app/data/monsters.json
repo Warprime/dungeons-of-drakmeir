@@ -2621,14 +2621,19 @@
         "radius": 1,
         "every": 3,
         "range": 5,
-        "fx": "fire"
+        "fx": "fire",
+        "channelLine": "bombFuse",
+        "channelUnseenLine": "bombFuseUnseen",
+        "spellLine": "bombThrown",
+        "centre": "marked",
+        "fuse": 1
       }
     },
-    "_note": "Tomb Robbers (Eric 2026-12-22: hostile to you, and the undead fight them too; they carry what they've stolen). People: faction robbers (factions.json). stolen: a chance they carry gold (drops.js). Numbers Claude's. Keeps back and throws a bomb every 3 turns, after a turn's warning: 3x3, fire (lights oil, burns bodies)."
+    "_note": "Tomb Robbers (Eric 2026-12-22: hostile to you, and the undead fight them too; they carry what they've stolen). People: faction robbers (factions.json). stolen: a chance they carry gold (drops.js). Numbers Claude's. Keeps back and throws a bomb every 3 turns: it lights the fuse (two turns' warning, big.fuse 1: the 3x3 where you stood marked on the floor), then the bomb lands there, so two steps take you clear (big.centre 'marked'). 3-5 and fire (lights oil, burns bodies)."
   },
   {
-    "id": "robber-poisoner",
-    "name": "Robber Poisoner",
+    "id": "robber-alchemist",
+    "name": "Robber Alchemist",
     "family": "humans",
     "faction": "robbers",
     "sizeClass": "medium",
@@ -2662,20 +2667,22 @@
         5
       ],
       "bolt": {
-        "name": "Poison Flask",
-        "element": "poison",
+        "name": "Acid Flask",
+        "element": "acid",
         "damage": [
           1,
-          2
+          3
         ],
         "range": 5,
-        "poison": {
+        "corrode": {
           "perTurn": 1,
           "turns": 3
-        }
+        },
+        "pools": 3,
+        "line": "flaskThrown"
       }
     },
-    "_note": "Tomb Robbers (Eric 2026-12-22: hostile to you, and the undead fight them too; they carry what they've stolen). People: faction robbers (factions.json). stolen: a chance they carry gold (drops.js). Numbers Claude's. Keeps back and throws poison (1 a turn for 3). The undead shrug the poison off."
+    "_note": "Tomb Robbers (Eric 2026-12-22: hostile to you, and the undead fight them too; they carry what they've stolen). People: faction robbers (factions.json). stolen: a chance they carry gold (drops.js). Numbers Claude's. Was the Poisoner (Eric 2026-12-22: poison is no use against the undead; an Alchemist throwing acid instead). Keeps back and throws an Acid Flask: 1-3, then Corroded (1 a turn for 3, water washes it off), and acid left on your square for 3 turns."
   },
   {
     "id": "robber-bruiser",

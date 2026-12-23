@@ -11,6 +11,7 @@ import { PLAYER } from './behaviour.js?v=0.19.89';
 import { isUndead } from './undead-profile.js?v=0.19.89';
 import { poisonPlayer, poisonMonster } from './poison.js?v=0.19.89';
 import { puffGas } from './gas.js?v=0.19.89';
+import { corrodePlayer, splashAcid } from './acid.js?v=0.19.89';
 
 // What a caster does this turn, or null to fall back to its normal behaviour (melee, moving).
 // stepAway(): tries to back off; returns true if it moved.
@@ -23,9 +24,17 @@ export function chooseCast(state, m, def, vision, playerDist, stepAway) {
   const range = c.bolt?.range ?? c.big.range; // a caster with no bolt (the Banshee) has only its big spell
   // A big spell is coming: it casts as soon as it sees you again. big.centre 'self' (the Banshee's
   // Wail): it goes off around the caster whether or not you're still near, so you can step out of it.
+  // big.centre 'marked' (the Robber Bomber's Bomb): it lands where you stood when the fuse was lit
+  // (m.bigAt, shown on the floor meanwhile), seen or not, so stepping away dodges it.
   if (m.channeling) {
     const self = c.big.centre === 'self';
-    if (self || sees(range)) { m.channeling = false; m.warnArea = null; m.bigTimer = c.big.every; return { type: 'spell', at: self ? [m.x, m.y] : [player.x, player.y] }; }
+    const marked = c.big.centre === 'marked' && m.bigAt;
+    if (marked && m.fuseLeft > 0) { m.fuseLeft--; return { type: 'moved' }; } // big.fuse: more turns of warning (it waits)
+    if (self || marked || sees(range)) {
+      const at = self ? [m.x, m.y] : marked ? m.bigAt : [player.x, player.y];
+      m.channeling = false; m.warnArea = null; m.bigAt = null; m.bigTimer = c.big.every;
+      return { type: 'spell', at };
+    }
     return null;
   }
   // Raise Dead: the nearest unburned body in reach.
@@ -39,9 +48,11 @@ export function chooseCast(state, m, def, vision, playerDist, stepAway) {
   m.bigTimer ??= c.big?.every; // the first big spell comes a few turns into the fight
   if (c.big && !(m.bigTimer > 0)) {
     m.channeling = true;
-    if (c.big.centre === 'self') { // its squares are shown on the floor while it charges (render/fx-auras.js)
+    if (c.big.centre === 'self' || c.big.centre === 'marked') { // its squares are shown on the floor while it charges (render/fx-auras.js)
+      const [ax, ay] = c.big.centre === 'self' ? [m.x, m.y] : [player.x, player.y];
+      if (c.big.centre === 'marked') { m.bigAt = [ax, ay]; m.fuseLeft = c.big.fuse ?? 0; }
       m.warnArea = [];
-      for (let y = m.y - c.big.radius; y <= m.y + c.big.radius; y++) for (let x = m.x - c.big.radius; x <= m.x + c.big.radius; x++) m.warnArea.push([x, y]);
+      for (let y = ay - c.big.radius; y <= ay + c.big.radius; y++) for (let x = ax - c.big.radius; x <= ax + c.big.radius; x++) m.warnArea.push([x, y]);
     }
     return { type: 'channel' };
   }
@@ -116,13 +127,19 @@ export function resolveCast(ctx, m, def, event) {
     sound('shoot');
     const raw = ctx.rollDamage(b.damage);
     const taken = b.ignoresArmor ? raw : ctx.applyArmor(raw);
-    log(text.log.casterBolt, { monster: def.name, spell: b.name, damage: taken });
+    log(text.log[b.line] ?? text.log.casterBolt, { monster: def.name, spell: b.name, damage: taken }); // bolt.line: its own wording (a thrown flask)
     ctx.damagePlayer(taken, def.name, b.element);
     // bolt.applies (the Fell Wizard's Spark): the bolt's element lands on your square too, so lightning
     // runs through the water you stand in (and hurts everything else in it).
     if (b.applies && b.element && !state.dead) ctx.applyElement(b.element, p.x, p.y);
     // bolt.poison (the Plague Priest's Plague Bolt): poisons you as it hits.
     if (b.poison && !state.dead && poisonPlayer(state, b.poison) === 'new') log(text.log.spellPoisons);
+    // bolt.corrode (the Alchemist's Acid Flask; acid.js): Corroded as it hits, and bolt.pools turns of
+    // acid left on your square (water washes it off).
+    if (b.corrode && !state.dead) {
+      if (corrodePlayer(state, b.corrode) === 'new') log(text.log.breathCorrodes);
+      if (b.pools) splashAcid(state, p.x, p.y, b.pools, b.corrode);
+    }
   } else if (event.type === 'blink') {
     show('fx:teleport', { id: m.id }); // render: no slide across the room
     show('fx:cast', { id: 'blink', x: event.from[0], y: event.from[1] });
@@ -131,14 +148,14 @@ export function resolveCast(ctx, m, def, event) {
     if (seen || state.visible?.has(key(...event.from))) log(text.log.blink, { monster: def.name });
   } else if (event.type === 'channel') {
     // big.channelLine: its own warning (the Banshee's Wail: get away from her, not out of her sight).
-    log(seen ? text.log[c.big.channelLine] ?? text.log.casterChannel : text.log.casterChannelUnseen, { monster: def.name, spell: c.big.name });
+    log(seen ? text.log[c.big.channelLine] ?? text.log.casterChannel : text.log[c.big.channelUnseenLine] ?? text.log.casterChannelUnseen, { monster: def.name, spell: c.big.name });
     show('fx:popup', { x: m.x, y: m.y, text: text.popups.channel, kind: 'status', id: m.id });
     show('fx:channel', { id: m.id, kind: c.big.fx ?? c.big.element ?? 'death' }); // the charging glow (render/fx-auras.js)
     sound('ambush');
   } else if (event.type === 'spell') {
     const big = c.big;
     const [cx, cy] = event.at;
-    log(text.log.casterSpell, { monster: def.name, spell: big.name });
+    log(text.log[big.spellLine] ?? text.log.casterSpell, { monster: def.name, spell: big.name });
     sound('trap');
     show('fx:area', { kind: big.fx ?? big.element ?? 'death', at: [cx, cy], radius: big.radius });
     const hurt = new Set(); // a big creature is hit once, not once a square

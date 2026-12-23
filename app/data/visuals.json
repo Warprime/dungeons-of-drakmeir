@@ -486,7 +486,7 @@
     "robber-archer": { "glyph": "h", "color": "#8ab070" },
     "robber-crossbowman": { "glyph": "h", "color": "#a0a0b8" },
     "robber-bomber": { "glyph": "h", "color": "#ff7040" },
-    "robber-poisoner": { "glyph": "h", "color": "#90d060" },
+    "robber-alchemist": { "glyph": "h", "color": "#d0e030" },
     "robber-bruiser": { "glyph": "H", "color": "#b08860" },
     "kobold": { "glyph": "k", "color": "#c0703c", "_note": "Kobolds: k (Claude's), told apart by colour." },
     "kobold-slinger": { "glyph": "k", "color": "#c8a070" },

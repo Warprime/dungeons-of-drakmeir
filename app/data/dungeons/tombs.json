@@ -29,7 +29,7 @@
     "robber-bomber",
     "robber-bruiser",
     "robber-crossbowman",
-    "robber-poisoner"
+    "robber-alchemist"
   ],
   "wanderingMonstrosities": [
     "glass-ooze",
@@ -512,7 +512,7 @@
       ]
     },
     {
-      "id": "robber-poisoner",
+      "id": "robber-alchemist",
       "weight": 1,
       "minFloor": 2
     },

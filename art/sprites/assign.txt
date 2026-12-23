@@ -250,5 +250,5 @@ robber-archer.4 = library/monsters/tomb_robbers_01_d_3
 robber-crossbowman = library/monsters/tomb_robbers_01_d_4
 robber-bomber = library/monsters/tomb_robbers_01_a_3
 robber-bomber.2 = library/monsters/tomb_robbers_01_a_4
-robber-poisoner = library/monsters/tomb_robbers_01_b_4
+robber-alchemist = library/monsters/tomb_robbers_01_b_4
 robber-bruiser = library/monsters/tomb_robbers_01_b_3
