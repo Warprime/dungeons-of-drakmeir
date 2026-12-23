@@ -278,8 +278,16 @@
     "_note": "Eric 2026-12-21: the daily draws its dungeon from a pool. Every dungeon in the pool is played once, in a random order, then the pool is reshuffled; the same dungeon never comes two days running (also across reshuffles). Same order for everyone (core/daily.js; the server checks it too). Free Play picks any pool dungeon at random. To add a dungeon (Tombs...), add a NEW era starting tomorrow with the longer pool, and keep the old eras: they say which dungeon past days had, for the leaderboard checks.",
     "resetTimezone": "UTC",
     "eras": [
-      { "from": "2026-12-21", "pool": ["caves", "mines", "sewers"] }
-    ]
+      { "from": "2026-12-21", "pool": ["caves", "mines", "sewers"] },
+      { "from": "2027-01-06", "pool": ["caves", "mines", "sewers", "tombs"], "debut": "tombs" }
+    ],
+    "_erasNote": "Releases (Eric 2026-12-23): a new dungeon every other Wednesday (2027-01-06, 01-20, 02-03 ...), at midnight UTC. Add its era ahead of time with debut: its id. Until then it is unreleased: not in the daily, not in Free Play, and ?dungeon= won't open it except in preview (config release). On release day it is the daily (core/daily.js). An era's date can still be moved before it starts, never after (past days' leaderboards depend on it)."
+  },
+  "release": {
+    "_note": "Preview of unreleased dungeons (Eric 2026-12-23): on your own computer (localhost) always; in any other browser after visiting the game once with ?preview=<the word> (Eric has it; only its hash is here); ?preview=off turns it off. In preview, ?dungeon=<id> opens any dungeon. The 'new dungeon' card (ui/release-card.js; its text: the dungeon file's release) shows once per browser for the newest release, until the next one comes out; seenSetting remembers it.",
+    "previewHash": 3648472953,
+    "previewKey": "drakmeir.preview",
+    "seenSetting": "seenRelease"
   },
   "dungeonAliases": {
     "_note": "Old dungeon ids (before v0.19.77) -> today's, so old save codes and cloud saves still load.",

@@ -358,6 +358,12 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
 .lore p { margin: 0; font-size: 12px; line-height: 1.4; max-width: 560px; }
 .lore p + p { margin-top: 6px; } /* the world prologue: paragraphs without headings */
 @media (min-width: 600px) { .lore { justify-content: center; align-items: center; padding: 18px; } .lore p { font-size: 14px; line-height: 1.55; } .lore h3, .lore p { width: 100%; max-width: 560px; } }
+.release-card { position: fixed; z-index: 40; } /* the "new dungeon" card, over the title screen */
+.release-card .release-kicker { text-align: center; color: var(--torch); margin: 0; }
+.release-monsters { display: flex; justify-content: center; gap: 4px; margin: 4px 0 6px; flex-shrink: 0; }
+.release-monster { width: 72px; height: 72px; image-rendering: pixelated; }
+@media (min-width: 600px) { .release-monster { width: 96px; height: 96px; } }
+.release-card .release-when { color: var(--torch); text-align: center; margin-top: 10px; }
 .lore button {
   align-self: center; margin-top: 8px; min-height: 44px; min-width: 160px; flex-shrink: 0; font: inherit; font-size: 14px; color: var(--ink);
 }

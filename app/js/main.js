@@ -5,7 +5,9 @@ import { EventBus } from './core/event-bus.js?v=0.19.91';
 import { loadGameData } from './core/data-loader.js?v=0.19.91';
 import { detectPlatform, cameFromPixelCrown } from './core/platform.js?v=0.19.91';
 import { dailySeed } from './core/rng.js?v=0.19.91';
-import { dailyDungeon, dailyPool } from './core/daily.js?v=0.19.91';
+import { dailyDungeon, dailyPool, isReleased, latestRelease } from './core/daily.js?v=0.19.91';
+import { previewOn } from './core/preview.js?v=0.19.91';
+import { showReleaseCard } from './ui/release-card.js?v=0.19.91';
 import { createSaveStore } from './core/save-store.js?v=0.19.91';
 import { createCloudSave } from './core/cloud-save.js?v=0.19.91';
 import { showTitleScreen, showLoadError } from './ui/title-screen.js?v=0.19.91';
@@ -55,10 +57,15 @@ function dungeonFinder(data) {
 }
 
 // Today's daily dungeon: drawn from the pool (core/daily.js, config.daily). ?dungeon=<id> plays
-// that one instead, daily and free, for testing (e.g. ?dungeon=mines).
-function pickDungeon(data, find) {
-  const asked = new URLSearchParams(location.search).get('dungeon');
-  return (asked && find.byId(asked)) || find.byId(dailyDungeon(data.config.daily)) || find.byId(data.config.activeDungeon) || find.all[0];
+// that one instead, daily and free, for testing (e.g. ?dungeon=mines); an unreleased one only in
+// preview (core/preview.js).
+function askedDungeon(data, find, preview) {
+  const d = find.byId(new URLSearchParams(location.search).get('dungeon'));
+  return d && (preview || isReleased(data.config.daily, d.id)) ? d : null;
+}
+function pickDungeon(data, find, preview) {
+  const asked = askedDungeon(data, find, preview);
+  return asked || find.byId(dailyDungeon(data.config.daily)) || find.byId(data.config.activeDungeon) || find.all[0];
 }
 
 async function boot({ data, files }) {
@@ -68,8 +75,9 @@ async function boot({ data, files }) {
   installAmbience(data.sounds);
   installSequencer();
   const find = dungeonFinder(data);
-  const dungeon = pickDungeon(data, find); // today's daily
-  const forced = new URLSearchParams(location.search).has('dungeon'); // testing: Free Play keeps it too
+  const preview = previewOn(data.config.release, platform.host);
+  const dungeon = pickDungeon(data, find, preview); // today's daily
+  const forced = !!askedDungeon(data, find, preview); // testing: Free Play keeps it too
   // Boards for every dungeon in today's pool (the Leaderboards screen switches between them).
   const boardDungeons = [...new Set([dungeon.id, ...dailyPool(data.config.daily).filter((id) => find.byId(id))])];
   const boardPanel = createLeaderboardPanel(data); // end-screen leaderboard (docs/leaderboard-plan.md)
@@ -184,6 +192,9 @@ async function boot({ data, files }) {
   EventBus.on('ui:mainMenu', showTitle);
 
   showTitle();
+  // A new dungeon is out (Eric 2026-12-23): its card, once per browser, until the next release.
+  const release = latestRelease(data.config.daily);
+  if (release) showReleaseCard(root, data, find.byId(release.id), dailyDungeon(data.config.daily) === release.id);
   window.__drakmeirCloud = cloud; // tests
   window.__drakmeirBoot = { ok: true, files: files.length, host: platform.host };
 }

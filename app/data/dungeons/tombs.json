@@ -1110,5 +1110,23 @@
     "_note": "Floor 1: the start tile is the entrance, lit by daylight in a cone."
   },
   "lairSealLine": "lairSealedGate",
-  "_lairSealLineNote": "The lair's seal is drawn as an iron gate here (sprites.json terrainByDungeon, Eric's tile_tomb_deco_01), so its log line says so."
+  "_lairSealLineNote": "The lair's seal is drawn as an iron gate here (sprites.json terrainByDungeon, Eric's tile_tomb_deco_01), so its log line says so.",
+  "release": {
+    "_note": "The 'new dungeon' card (ui/release-card.js), shown from the release (config.json daily eras, 2027-01-06) until the next one. Claude's draft text for Eric to rewrite. {type}: the dungeon's plain name (text.json dungeonTypes). showcase: monsters whose pictures are shown.",
+    "kicker": "A new dungeon",
+    "title": "The Tombs",
+    "lines": [
+      "Beneath the old burial grounds of Eldameir lie the Tombs, where the great houses laid their dead. The dead are not resting.",
+      "Skeletons and worse climb out of the wall niches and sarcophagi. Tomb Robbers loot the halls, fighting the dead, and you, for every coin.",
+      "Smash coffins for grave goods if you dare, search the dead ends for hidden passages, and face the masters of the crypts."
+    ],
+    "todayLine": "Today's daily is in the {type}.",
+    "laterLine": "The {type} have joined the daily and Free Play.",
+    "showcase": [
+      "skeleton",
+      "grave-robber",
+      "robber-chief",
+      "zombie"
+    ]
+  }
 }

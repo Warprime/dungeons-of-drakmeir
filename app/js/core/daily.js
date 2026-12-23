@@ -4,8 +4,10 @@
 // is played two days running. Everyone gets the same order: the shuffles are seeded by the era and
 // the round number. Used by the game (main.js) and the leaderboard server (server/src/submit.js).
 //
-// daily: { eras: [{ from: 'YYYY-MM-DD', pool: [dungeon ids] }] }. A day uses the latest era that
-// has started; to add a dungeon, add a new era (old eras keep past days' dungeons as they were).
+// daily: { eras: [{ from: 'YYYY-MM-DD', pool: [dungeon ids], debut? }] }. A day uses the latest era
+// that has started; to add a dungeon, add a new era (old eras keep past days' dungeons as they were).
+// Releases (Eric 2026-12-23: a new dungeon every other Wednesday): an era's debut is the dungeon it
+// releases; its first day is always that dungeon's. A dungeon in no started era is unreleased.
 
 import { createRng, hashString } from './rng.js?v=0.19.91';
 
@@ -27,6 +29,12 @@ function roundOrder(era, round, avoid) {
   for (let i = order.length - 1; i > 0; i--) { // Fisher-Yates
     const j = rng.int(0, i);
     [order[i], order[j]] = [order[j], order[i]];
+  }
+  // Release day is the new dungeon's day (the rest of the first round stays shuffled).
+  if (round === 0 && era.debut && order.includes(era.debut)) {
+    const j = order.indexOf(era.debut);
+    [order[0], order[j]] = [order[j], order[0]];
+    return order;
   }
   if (order.length > 1 && order[0] === avoid) {
     const j = rng.int(1, order.length - 1);
@@ -64,6 +72,20 @@ export function dailyPool(daily, day = new Date()) {
   const target = typeof day === 'string' ? day : utcDay(day);
   const started = erasOf(daily).filter((e) => e.from <= target);
   return (started[started.length - 1] ?? erasOf(daily)[0])?.pool.slice() ?? [];
+}
+
+// Has this dungeon been released by that day (is it in the pool of an era that has started)?
+export function isReleased(daily, id, day = new Date()) {
+  const target = typeof day === 'string' ? day : utcDay(day);
+  return erasOf(daily).some((e) => e.from <= target && e.pool.includes(id));
+}
+
+// The newest release by that day: { id, from } of the latest started era with a debut, or null.
+// The game's "new dungeon" card shows it until the next one comes out.
+export function latestRelease(daily, day = new Date()) {
+  const target = typeof day === 'string' ? day : utcDay(day);
+  const era = erasOf(daily).filter((e) => e.from <= target && e.debut).pop();
+  return era ? { id: era.debut, from: era.from } : null;
 }
 
 // Every day's dungeon from one day to another (inclusive), for checks and tools.

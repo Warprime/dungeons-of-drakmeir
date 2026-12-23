@@ -1,6 +1,10 @@
 {
   "title": "Dungeons of Drakmeir",
   "subtitle": "Today: {type} · {dungeon}",
+  "release": {
+    "_note": "The 'new dungeon' card's button (ui/release-card.js). The card's own words are in the dungeon's file (release).",
+    "button": "Enter"
+  },
   "dungeonTypes": {
     "_note": "Each dungeon's plain name (Eric 2026-12-21), by dungeon id: the title, the Continue button, the leaderboards. Each seed still rolls its own story name (lore.json).",
     "caves": "Caves",
