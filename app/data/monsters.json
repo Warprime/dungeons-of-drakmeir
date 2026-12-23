@@ -2440,5 +2440,277 @@
       "walk"
     ],
     "_note": "Boss Plan (Eric): one cell of the Blob (blob.js). 4 HP, 1-2 (Eric 2026-12-15; was 1-3), never moves, bites what's next to it. Gives no XP (it regrows)."
+  },
+  {
+    "id": "grave-robber",
+    "name": "Grave Robber",
+    "family": "humans",
+    "faction": "robbers",
+    "sizeClass": "medium",
+    "material": "flesh",
+    "light": "carries-light",
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "morale": {
+      "breakAt": 0.4,
+      "breakChance": 0.5,
+      "_note": "As goblins, but they hold a little longer (40%: Claude's)."
+    },
+    "stolen": {
+      "goldChance": 0.35,
+      "goldScale": 0.5
+    },
+    "hp": 9,
+    "damage": [
+      2,
+      4
+    ],
+    "armor": 0,
+    "behavior": "melee",
+    "carries": "small-torch",
+    "dropsLightOnDeath": true,
+    "_note": "Tomb Robbers (Eric 2026-12-22: hostile to you, and the undead fight them too; they carry what they've stolen). People: faction robbers (factions.json). stolen: a chance they carry gold (drops.js). Numbers Claude's. The common robber, crowbar and torch: you see its light coming from afar."
+  },
+  {
+    "id": "cutthroat",
+    "name": "Cutthroat",
+    "family": "humans",
+    "faction": "robbers",
+    "sizeClass": "medium",
+    "material": "flesh",
+    "light": "neutral",
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "morale": {
+      "breakAt": 0.4,
+      "breakChance": 0.5,
+      "_note": "As goblins, but they hold a little longer (40%: Claude's)."
+    },
+    "stolen": {
+      "goldChance": 0.35,
+      "goldScale": 0.5
+    },
+    "hp": 7,
+    "damage": [
+      2,
+      4
+    ],
+    "armor": 0,
+    "behavior": "melee",
+    "swift": true,
+    "_note": "Tomb Robbers (Eric 2026-12-22: hostile to you, and the undead fight them too; they carry what they've stolen). People: faction robbers (factions.json). stolen: a chance they carry gold (drops.js). Numbers Claude's. Knives, and fast (two steps a move, like the Grave Crawler)."
+  },
+  {
+    "id": "robber-archer",
+    "name": "Robber Archer",
+    "family": "humans",
+    "faction": "robbers",
+    "sizeClass": "medium",
+    "material": "flesh",
+    "light": "neutral",
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "morale": {
+      "breakAt": 0.4,
+      "breakChance": 0.5,
+      "_note": "As goblins, but they hold a little longer (40%: Claude's)."
+    },
+    "stolen": {
+      "goldChance": 0.35,
+      "goldScale": 0.5
+    },
+    "hp": 6,
+    "damage": [
+      2,
+      3
+    ],
+    "armor": 0,
+    "behavior": "ranged",
+    "range": 6,
+    "shot": "arrow",
+    "_note": "Tomb Robbers (Eric 2026-12-22: hostile to you, and the undead fight them too; they carry what they've stolen). People: faction robbers (factions.json). stolen: a chance they carry gold (drops.js). Numbers Claude's. Shoots arrows from 6 squares (behavior ranged)."
+  },
+  {
+    "id": "robber-crossbowman",
+    "name": "Robber Crossbowman",
+    "family": "humans",
+    "faction": "robbers",
+    "sizeClass": "medium",
+    "material": "flesh",
+    "light": "neutral",
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "morale": {
+      "breakAt": 0.4,
+      "breakChance": 0.5,
+      "_note": "As goblins, but they hold a little longer (40%: Claude's)."
+    },
+    "stolen": {
+      "goldChance": 0.35,
+      "goldScale": 0.5
+    },
+    "hp": 9,
+    "damage": [
+      3,
+      5
+    ],
+    "armor": 1,
+    "behavior": "ranged",
+    "range": 6,
+    "shot": "quarrel",
+    "_note": "Tomb Robbers (Eric 2026-12-22: hostile to you, and the undead fight them too; they carry what they've stolen). People: faction robbers (factions.json). stolen: a chance they carry gold (drops.js). Numbers Claude's. Heavier shots than the archer, and some armour."
+  },
+  {
+    "id": "robber-bomber",
+    "name": "Robber Bomber",
+    "family": "humans",
+    "faction": "robbers",
+    "sizeClass": "medium",
+    "material": "flesh",
+    "light": "neutral",
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "morale": {
+      "breakAt": 0.4,
+      "breakChance": 0.5,
+      "_note": "As goblins, but they hold a little longer (40%: Claude's)."
+    },
+    "stolen": {
+      "goldChance": 0.35,
+      "goldScale": 0.5
+    },
+    "hp": 8,
+    "damage": [
+      1,
+      3
+    ],
+    "armor": 0,
+    "behavior": "melee",
+    "caster": {
+      "keepAway": [
+        3,
+        5
+      ],
+      "big": {
+        "name": "Bomb",
+        "element": "fire",
+        "damage": [
+          3,
+          5
+        ],
+        "radius": 1,
+        "every": 3,
+        "range": 5,
+        "fx": "fire"
+      }
+    },
+    "_note": "Tomb Robbers (Eric 2026-12-22: hostile to you, and the undead fight them too; they carry what they've stolen). People: faction robbers (factions.json). stolen: a chance they carry gold (drops.js). Numbers Claude's. Keeps back and throws a bomb every 3 turns, after a turn's warning: 3x3, fire (lights oil, burns bodies)."
+  },
+  {
+    "id": "robber-poisoner",
+    "name": "Robber Poisoner",
+    "family": "humans",
+    "faction": "robbers",
+    "sizeClass": "medium",
+    "material": "flesh",
+    "light": "neutral",
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "morale": {
+      "breakAt": 0.4,
+      "breakChance": 0.5,
+      "_note": "As goblins, but they hold a little longer (40%: Claude's)."
+    },
+    "stolen": {
+      "goldChance": 0.35,
+      "goldScale": 0.5
+    },
+    "hp": 7,
+    "damage": [
+      1,
+      2
+    ],
+    "armor": 0,
+    "behavior": "melee",
+    "caster": {
+      "keepAway": [
+        3,
+        5
+      ],
+      "bolt": {
+        "name": "Poison Flask",
+        "element": "poison",
+        "damage": [
+          1,
+          2
+        ],
+        "range": 5,
+        "poison": {
+          "perTurn": 1,
+          "turns": 3
+        }
+      }
+    },
+    "_note": "Tomb Robbers (Eric 2026-12-22: hostile to you, and the undead fight them too; they carry what they've stolen). People: faction robbers (factions.json). stolen: a chance they carry gold (drops.js). Numbers Claude's. Keeps back and throws poison (1 a turn for 3). The undead shrug the poison off."
+  },
+  {
+    "id": "robber-bruiser",
+    "name": "Robber Bruiser",
+    "family": "humans",
+    "faction": "robbers",
+    "sizeClass": "medium",
+    "material": "flesh",
+    "light": "carries-light",
+    "senses": {
+      "sight": 5
+    },
+    "movement": [
+      "walk"
+    ],
+    "morale": {
+      "breakAt": 0.4,
+      "breakChance": 0.5,
+      "_note": "As goblins, but they hold a little longer (40%: Claude's)."
+    },
+    "stolen": {
+      "goldChance": 0.6,
+      "goldScale": 1
+    },
+    "hp": 18,
+    "damage": [
+      3,
+      6
+    ],
+    "armor": 2,
+    "behavior": "melee",
+    "carries": "small-torch",
+    "dropsLightOnDeath": true,
+    "moveEvery": 2,
+    "knockback": "immune",
+    "_note": "Tomb Robbers (Eric 2026-12-22: hostile to you, and the undead fight them too; they carry what they've stolen). People: faction robbers (factions.json). stolen: a chance they carry gold (drops.js). Numbers Claude's. Slow (moves every other turn) and tough, the band's pack mule: likelier to carry gold, and more of it."
   }
 ]

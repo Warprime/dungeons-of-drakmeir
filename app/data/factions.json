@@ -68,13 +68,18 @@
     "undead": {
       "name": "The Undead",
       "_note": "Eric 2026-12-21: the undead and the living fight. Skeletons, zombies, ghouls (monsters.json family undead). The risen (a Necromancer's) keep their own faction and hunt only you."
+    },
+    "robbers": {
+      "name": "Tomb Robbers",
+      "_note": "Eric 2026-12-22: people looting the tombs. Hostile to you, and the undead fight them too, so you can let the two wear each other down. They fight the undead and beastkin back, and keep clear of things bigger and stranger than them (stances Claude's)."
     }
   },
   "grid": {
     "vermin": {
       "player": "hunts",
       "vermin": "defends",
-      "undead": "avoids"
+      "undead": "avoids",
+      "robbers": "avoids"
     },
     "beastkin": {
       "player": "hunts",
@@ -84,7 +89,8 @@
       "slimes": "avoids",
       "horrors": "avoids",
       "giants": "avoids",
-      "undead": "hunts"
+      "undead": "hunts",
+      "robbers": "hunts"
     },
     "insects": {
       "player": "hunts",
@@ -94,7 +100,8 @@
       "slimes": "flees",
       "horrors": "flees",
       "giants": "flees",
-      "undead": "flees"
+      "undead": "flees",
+      "robbers": "hunts"
     },
     "beasts": {
       "player": "hunts",
@@ -105,7 +112,8 @@
       "slimes": "attacksAdjacent",
       "horrors": "attacksAdjacent",
       "giants": "attacksAdjacent",
-      "undead": "attacksAdjacent"
+      "undead": "attacksAdjacent",
+      "robbers": "attacksAdjacent"
     },
     "slimes": {
       "player": "hunts"
@@ -118,7 +126,8 @@
       "beasts": "attacksAdjacent",
       "slimes": "attacksAdjacent",
       "giants": "attacksAdjacent",
-      "undead": "attacksAdjacent"
+      "undead": "attacksAdjacent",
+      "robbers": "attacksAdjacent"
     },
     "giants": {
       "player": "hunts",
@@ -128,7 +137,8 @@
       "beasts": "hunts",
       "slimes": "hunts",
       "horrors": "hunts",
-      "undead": "hunts"
+      "undead": "hunts",
+      "robbers": "hunts"
     },
     "undead": {
       "player": "hunts",
@@ -138,7 +148,20 @@
       "beasts": "hunts",
       "giants": "hunts",
       "horrors": "attacksAdjacent",
-      "undead": "defends"
+      "undead": "defends",
+      "robbers": "hunts"
+    },
+    "robbers": {
+      "player": "hunts",
+      "robbers": "defends",
+      "undead": "hunts",
+      "beastkin": "hunts",
+      "vermin": "attacksAdjacent",
+      "insects": "attacksAdjacent",
+      "beasts": "avoids",
+      "slimes": "avoids",
+      "horrors": "avoids",
+      "giants": "avoids"
     }
   }
 }

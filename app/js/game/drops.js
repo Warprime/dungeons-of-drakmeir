@@ -4,7 +4,8 @@
 // a wand or staff, a weapon or armor with a bonus, or an Upgrade scroll; others roll on the floor's
 // ordinary loot table.
 
-import { lootTable, rollEnchant, rollCurse, isGear } from './loot.js?v=0.19.88';
+import { lootTable, rollEnchant, rollCurse, isGear } from './loot.js?v=0.19.89';
+import { rollGold } from './treasure.js?v=0.19.89';
 
 // Which drop rule a monster falls under (the strongest that fits), or null.
 function dropKind(m) {
@@ -44,7 +45,12 @@ export function assignDrops(monsters, data, rng, floor) {
   if (!rules || !table.length) return;
   for (const m of monsters) {
     const rule = rules.tiers[dropKind(m)];
-    if (!rule || !rng.chance(rule.chance)) continue;
+    if (!rule || !rng.chance(rule.chance)) {
+      // Tomb Robbers (monsters.json stolen): no item, but a chance of the gold they've lifted.
+      const stolen = !m.risen && data.monsters.find((d) => d.id === m.type)?.stolen;
+      if (stolen && rng.chance(stolen.goldChance)) m.drop = rollGold(rng, data, floor, stolen.goldScale ?? 1);
+      continue;
+    }
     m.drop = rng.chance(rule.good ?? 0) ? goodItem(data, rng, table, rules) : ordinaryItem(data, rng, table);
   }
 }

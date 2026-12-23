@@ -22,7 +22,14 @@
     "giant-rat",
     "bat",
     "giant-bat",
-    "giant-spider"
+    "giant-spider",
+    "cutthroat",
+    "grave-robber",
+    "robber-archer",
+    "robber-bomber",
+    "robber-bruiser",
+    "robber-crossbowman",
+    "robber-poisoner"
   ],
   "wanderingMonstrosities": [
     "glass-ooze",
@@ -475,6 +482,56 @@
       "id": "giant-spider",
       "weight": 1,
       "minFloor": 1
+    },
+    {
+      "id": "grave-robber",
+      "weight": 3,
+      "minFloor": 1,
+      "pack": [
+        1,
+        3
+      ],
+      "_note": "Tomb Robbers (Eric 2026-12-22). Weights, packs and first floors Claude's."
+    },
+    {
+      "id": "robber-archer",
+      "weight": 2,
+      "minFloor": 1,
+      "pack": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "cutthroat",
+      "weight": 2,
+      "minFloor": 2,
+      "pack": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "robber-poisoner",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "robber-crossbowman",
+      "weight": 1,
+      "minFloor": 3
+    },
+    {
+      "id": "robber-bomber",
+      "weight": 1,
+      "minFloor": 3,
+      "maxPerFloor": 1
+    },
+    {
+      "id": "robber-bruiser",
+      "weight": 1,
+      "minFloor": 3,
+      "maxPerFloor": 1
     }
   ],
   "_activeRosterNote": "Tombs monsters (Eric 2026-12-21: reuse skeletons, archers, zombies, ghouls; new Ghost, Wraith, Grave Crawler; Vampire rare). Weights, packs and first floors Claude's. Wraith and Vampire from floor 4 (Eric: no Draining before floor 4).",

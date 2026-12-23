@@ -85,6 +85,23 @@ crypts (3 by 3-4, 1-2 niches, half with a sarcophagus in the middle). 2-3 secret
   35% a riser (1:1). Both leave bones. Stand-in pictures until Eric's.
 - Story text: lore.json kinds.tomb (Claude's draft for Eric to rewrite).
 
+## Tomb Robbers (v0.19.89; Eric's rules, numbers Claude's)
+
+Faction robbers: hunt you and the undead; the undead hunt them; they keep clear of giants, beasts,
+slimes and horrors. Morale breaks at 40%. Each carries stolen gold: 35% half a pile (Bruiser 60%, a pile).
+
+| Robber | Picture | HP | Damage | Armour | Rules | From floor |
+|---|---|---|---|---|---|---|
+| Grave Robber | 01_a_1 | 9 | 2-4 | 0 | carries a torch (its light shows it coming) | 1, packs 1-3 |
+| Cutthroat | 01_b_2, b_1, c_1, c_2, d_1 | 7 | 2-4 | 0 | fast | 2, packs 1-2 |
+| Robber Archer | 01_c_3, c_4, d_2, d_3 | 6 | 2-3 | 0 | arrows from 6 | 1, packs 1-2 |
+| Robber Crossbowman | 01_d_4 | 9 | 3-5 | 1 | quarrels from 6 | 3 |
+| Robber Bomber | 01_a_3, a_4 | 8 | 1-3 | 0 | keeps back; Bomb every 3 turns (3x3, 3-5, fire, a turn's warning) | 3, 1 a floor |
+| Robber Poisoner | 01_b_4 | 7 | 1-2 | 0 | keeps back; Poison Flask (1-2, then 1 a turn for 3) | 2 |
+| Robber Bruiser | 01_b_3 | 18 | 3-6 | 2 | slow (every other turn), torch, can't be knocked back | 3, 1 a floor |
+
+Still to do: the rare named leaders (the big figures) and the Robber Chief boss.
+
 ## Layout (first plan, Claude's, Eric: "looks good")
 
 Stone halls and burial chambers joined by narrow corridors; wall niches holding bodies that can
