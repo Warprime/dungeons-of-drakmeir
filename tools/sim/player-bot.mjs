@@ -4,19 +4,25 @@
 //           everything, wears only what goes on by itself (plain gear), never reads, zaps or shoots.
 //   medium  knows every trick below but remembers each one on a floor only half the time.
 //   pro     never forgets.
+// Picking fights: on the boss floor it fights only what comes and goes for the boss; elsewhere, hurt
+// (below 60%) with no Healing left, it stops hunting and takes the stairs (a new floor heals half of
+// what's missing).
 // Tricks: heal before a blow could kill; Regeneration early in a fight; wear the best weapon and armour,
 // and unknown rings, amulets and magic gear (Eric: curses can be removed, so it's worth the risk); read
 // Upgrade (on the weapon) and Identify; shoot a bow or sling at what's coming; zap wands and throw Flame
 // at dangerous foes or groups; toss a rock at items and chests first (Mimics flinch); walk round webs,
 // fire, gas, acid, slime trails, foul water and known traps, and step out of them to fight; search
 // before opening a chest and now and then while exploring; fight a crowd from a corridor; kill
-// shooters and casters first. No stealth (Eric: a play style, not skill). The bot knows the floor's
+// shooters and casters first. Eric's own tricks: a rock at one monster of a group pulls it out alone
+// (only the one it hits notices you); a rock landing between two monsters that hate each other draws
+// both to it to fight; foes lured across oil or webs, then set alight. No stealth (Eric: a play style, not skill). The bot knows the floor's
 // map, so it never explores blind; that makes it quicker than a person, not stronger in a fight.
 
 import { loadModule } from './load.mjs';
 
+
 export const PLAYERS = { poor: 0, medium: 0.5, pro: 1 };
-const TRICKS = ['heal', 'regen', 'gear', 'jewelry', 'scrolls', 'shoot', 'zap', 'flame', 'rocks', 'hazards', 'search', 'corridor', 'priority'];
+const TRICKS = ['pickfights', 'pull', 'infight', 'firetrap', 'heal', 'regen', 'gear', 'jewelry', 'scrolls', 'shoot', 'zap', 'flame', 'rocks', 'hazards', 'search', 'corridor', 'priority'];
 const DIRS = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
 const PERK_ORDER = ['strong', 'tough', 'hardy', 'bloodthirsty', 'alchemist'];
 const GOOD_JEWELRY = ['ring-protection', 'ring-regeneration', 'amulet-life', 'amulet-warding'];
@@ -27,13 +33,14 @@ export async function botTools(data) {
   const { createGame } = await loadModule(data, 'game/game.js');
   const { EventBus } = await loadModule(data, 'core/event-bus.js');
   const { canEnter } = await loadModule(data, 'game/movement.js');
-  const { monsterAt, distanceTo } = await loadModule(data, 'game/creatures.js');
+  const { monsterAt, distanceTo, tilesOf } = await loadModule(data, 'game/creatures.js');
   const { pendingOffer } = await loadModule(data, 'game/progression.js');
   const { createRng, hashString } = await loadModule(data, 'core/rng.js');
   const { gasAt, gasLevel } = await loadModule(data, 'game/gas.js');
   const { slotsFor } = await loadModule(data, 'game/equipment.js');
   const vision = await loadModule(data, 'game/vision.js');
-  return { createGame, EventBus, canEnter, monsterAt, distanceTo, pendingOffer, createRng, hashString, gasAt, gasLevel, slotsFor, vision };
+  const { stanceToward, isHostile } = await loadModule(data, 'game/behaviour.js');
+  return { tilesOf, stanceToward, isHostile, createGame, EventBus, canEnter, monsterAt, distanceTo, pendingOffer, createRng, hashString, gasAt, gasLevel, slotsFor, vision };
 }
 
 // One run. Returns { seed, won, died (floor), by, boss, level, turns }.
@@ -45,6 +52,10 @@ export function playRun(game, data, T, player, preset, seed) {
   const cat = game.catalog;
   const send = (cmd) => T.EventBus.emit('command', cmd);
   const rng = T.createRng(T.hashString(`bot:${player}:${seed}`));
+  const stats = { infightRocks: 0, infightFought: 0, pulls: 0, pulledAlone: 0, ignites: 0, foesBurned: 0 };
+  let arrival = null; // reaching the boss floor
+  let tries = {}; // this floor: how often each thing was tried
+  const bump = (k, n) => (tries[k] = (tries[k] ?? 0) + 1) > n;
   const refused = new Set(); // equips and reads the game refused (pack full, wrong slot)
   let knows = {}; // this floor: which tricks it remembers
   const off = (process.env.BOT_OFF ?? '').split(','), on = (process.env.BOT_ON ?? '').split(',');
@@ -121,7 +132,8 @@ export function playRun(game, data, T, player, preset, seed) {
   const item = (test) => p.pack.find((i) => test(i.id, i));
   const foeDamage = (m) => (def(m).damage?.[1] ?? 3) + (m.promo ? 2 : 0);
   const isShooter = (m) => { const d = def(m); return !!(d.range || d.caster || d.shaman); };
-  const clear = (m) => T.vision.clearLine?.(p.x, p.y, m.x, m.y) ?? true;
+  let V = null; // this floor's sight (vision.js createVision)
+  const clear = (m) => V.clearLine(p.x, p.y, m.x, m.y);
 
   // Below 35% (poor), or (heal trick) when the foes next to it could take what's left this turn.
   function healCommand(adjacent) {
@@ -184,16 +196,117 @@ export function playRun(game, data, T, player, preset, seed) {
     return best ? { t: 'move', dx: best[1], dy: best[2] } : null;
   }
 
+  const burnable = (x, y) => cell(x, y) === 'oil' || cell(x, y) === 'web';
+  const hasTorch = () => p.light?.element === 'fire';
+  const gasClose = (x, y, r = 3) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (T.gasAt(s, x + dx, y + dy) > 0) return true; return false; };
+  const throwReach = () => data.config.throwRange ?? 6;
+  const asleepOrUnaware = (m) => m.hp > 0 && !m.disguised && !m.aware && !m.boss && !m.leader;
+
+  // Firetrap: a foe on oil or a web: light it (torch next to it, else Flame or a fire wand from afar).
+  function fireCommand(foes) {
+    if (!knows.firetrap || burnable(p.x, p.y)) return null;
+    for (const m of foes) {
+      const on = T.tilesOf(m).find(([x, y]) => burnable(x, y));
+      if (!on || gasClose(on[0], on[1]) || gasClose(p.x, p.y)) continue;
+      const d = cheb(on[0], on[1], p.x, p.y);
+      if (d === 1 && hasTorch()) return { t: 'ignite', x: on[0], y: on[1] };
+      // Next to it (on our side) a lit tile would burn us only if we stood on oil: we don't.
+      const adjBurn = DIRS.map(([dx, dy]) => [p.x + dx, p.y + dy]).find(([x, y]) => burnable(x, y) && connected(x, y, on));
+      if (adjBurn && hasTorch()) return { t: 'ignite', x: adjBurn[0], y: adjBurn[1] };
+      if (d >= 2 && d <= throwReach() && visible(on[0], on[1])) {
+        const flame = item((id) => id === 'potion-flame');
+        if (flame) return { t: 'throw', uid: flame.uid, x: on[0], y: on[1] };
+        const wand = item((id, i) => /^(wand|staff)-fire/.test(id) && (i.charges ?? 1) > 0);
+        if (wand) return { t: 'zap', uid: wand.uid, x: on[0], y: on[1] };
+      }
+    }
+    return null;
+  }
+  // Oil or web squares joined to `to` (fire spreads along them), within 6 steps.
+  function connected(x, y, to) {
+    const seen = new Set([`${x},${y}`]); const q = [[x, y]];
+    while (q.length) { const [cx, cy] = q.shift(); if (cx === to[0] && cy === to[1]) return true; if (seen.size > 40) break;
+      for (const [dx, dy] of DIRS) { const k = `${cx + dx},${cy + dy}`; if (!seen.has(k) && burnable(cx + dx, cy + dy)) { seen.add(k); q.push([cx + dx, cy + dy]); } } }
+    return false;
+  }
+  // Firetrap lure: foes coming and a patch of oil or web near: stand just past it, so they cross it.
+  function lureStep(coming) {
+    if (!knows.firetrap || !hasTorch() && !item((id) => id === 'potion-flame')) return null;
+    const m = coming[0]; if (!m || T.distanceTo(m, p.x, p.y) < 3) return null;
+    let best = null;
+    for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+      const ox = p.x + dx, oy = p.y + dy;
+      if (!burnable(ox, oy) || gasClose(ox, oy)) continue;
+      for (const [ex, ey] of DIRS) {
+        const sx = ox + ex, sy = oy + ey;
+        if (!T.canEnter(s, sx, sy) || burnable(sx, sy) || T.monsterAt(s, sx, sy) || bad(sx, sy)) continue;
+        if (T.distanceTo(m, ox, oy) >= T.distanceTo(m, sx, sy)) continue; // the oil must be on its side
+        const cost = cheb(sx, sy, p.x, p.y);
+        if (!best || cost < best[0]) best = [cost, sx, sy];
+      }
+    }
+    if (!best) return null;
+    if (best[0] === 0) return { t: 'wait' }; // in place: let it come across
+    const st = stepTo(best[1], best[2], false, { safe: true });
+    return st && (st[0] || st[1]) ? { t: 'move', dx: st[0], dy: st[1] } : null;
+  }
+  // Pull: a rock at one monster of a group that doesn't know you're here; only that one comes.
+  function pullCommand(pulled) {
+    if (!knows.pull) return null;
+    const idle = s.monsters.filter((m) => asleepOrUnaware(m) && visible(m.x, m.y));
+    const groups = idle.filter((m) => idle.some((o) => o !== m && T.distanceTo(o, m.x, m.y) <= 3 && !T.isHostile(T.stanceToward(s, m, o))));
+    const pick = groups.filter((m) => { const d = T.distanceTo(m, p.x, p.y); return d >= 3 && d <= throwReach() && V.clearLine(p.x, p.y, m.x, m.y); })
+      .sort((a, b) => T.distanceTo(a, p.x, p.y) - T.distanceTo(b, p.x, p.y))[0];
+    if (!pick) {
+      // A group in sight but out of rock range: edge closer (it hasn't seen you yet).
+      const far = groups.filter((m) => !pulled.has(m.id) && T.distanceTo(m, p.x, p.y) > throwReach() && T.distanceTo(m, p.x, p.y) <= 10)
+        .sort((a, b) => T.distanceTo(a, p.x, p.y) - T.distanceTo(b, p.x, p.y))[0];
+      if (!far || bump(`edge${far.id}`, 8)) return null;
+      const st = route(far.x, far.y, 'mon', { mon: far });
+      return st && (st[0] || st[1]) ? { t: 'move', dx: st[0], dy: st[1], edge: true } : null;
+    }
+    if (pulled.has(pick.id)) return null;
+    pulled.add(pick.id);
+    return { t: 'rock', x: pick.x, y: pick.y };
+  }
+  // Infight: a rock landing where two monsters that hate each other both hear it (within 6 of each).
+  function infightCommand(tried) {
+    if (!knows.infight) return null;
+    const idle = s.monsters.filter((m) => asleepOrUnaware(m) && T.distanceTo(m, p.x, p.y) <= 14);
+    const R = data.config.throwRock?.noiseRadius ?? 6;
+    for (const a of idle) for (const b of idle) {
+      if (a.id >= b.id || tried.has(`${a.id}|${b.id}`) || T.distanceTo(a, b.x, b.y) > 2 * R) continue;
+      const ab = T.stanceToward(s, a, b), ba = T.stanceToward(s, b, a);
+      if ((ab !== 'hunts' && ba !== 'hunts') || ab === 'flees' || ba === 'flees') continue; // one goes after the other, neither runs
+      const mx = Math.round((a.x + b.x) / 2), my = Math.round((a.y + b.y) / 2);
+      // A floor square near the middle we can see and throw to, that both hear, away from us.
+      for (const [dx, dy] of [[0, 0], ...DIRS]) {
+        const x = mx + dx, y = my + dy;
+        if (!T.canEnter(s, x, y) || T.monsterAt(s, x, y) || !visible(x, y)) continue;
+        const d = cheb(x, y, p.x, p.y);
+        if (d < 4 || d > throwReach() || cheb(x, y, a.x, a.y) > R || cheb(x, y, b.x, b.y) > R) continue;
+        if (!V.clearLine(p.x, p.y, x, y)) continue;
+        tried.add(`${a.id}|${b.id}`);
+        return { t: 'rock', x, y, pair: [a.id, b.id] };
+      }
+    }
+    return null;
+  }
+
   function playFloor() {
     rollFloor();
+    V = T.vision.createVision(s.grid, s.terrain, s.env);
+    if (s.run.floor === s.run.totalFloors) {
+      const b = s.lairBoss ?? s.monsters.find((m) => m.boss);
+      arrival = { hp: p.hp, maxHp: p.maxHp, healing: p.pack.filter((i) => i.id === 'potion-healing').length, boss: b?.name ?? b?.type, bossHp: b?.hp, court: s.monsters.filter((m) => m.hp > 0 && m.side && m.side === b?.side && m !== b).length };
+    }
     const w = W();
     const final = s.run.floor === s.run.totalFloors;
     let stairs = null;
     for (let i = 0; i < s.grid.cells.length; i++) { const t = s.terrain[s.grid.cells[i]]; if (t?.action === 'descend' && !t.win) { stairs = [i % w, Math.floor(i / w)]; break; } }
     const floor = s.run.floor; const start = s.run.turn;
-    const done = new Set(); const tries = {}; const progress = {}; const rocked = new Set(); const searched = new Set();
+    const done = new Set(); tries = {}; const progress = {}; const pulled = new Set(); const pairs = new Set(); let truceUntil = -1; let feuding = []; let feudSeen = true; const rocked = new Set(); const searched = new Set();
     let stuck = 0; let steps = 0;
-    const bump = (k, n) => (tries[k] = (tries[k] ?? 0) + 1) > n;
     while (!s.dead && !s.bossSlain && s.run.floor === floor && s.run.turn - start < 3000) {
       while (p.pendingPerks) {
         const offer = T.pendingOffer(s, data.progression);
@@ -201,7 +314,8 @@ export function playRun(game, data, T, player, preset, seed) {
         T.EventBus.emit('perk:choose', PERK_ORDER.find((id) => offer.perks.includes(id)) ?? offer.perks[0]);
       }
       const before = s.run.turn;
-      const foes = s.monsters.filter((m) => m.hp > 0 && !m.disguised && (m.aware || m.boss && final && T.distanceTo(m, p.x, p.y) <= 6));
+      const feud = (m) => s.run.turn < truceUntil + 10 && feuding.includes(m.id) && T.distanceTo(m, p.x, p.y) > 1 && !(m.lastKnown && cheb(m.lastKnown[0], m.lastKnown[1], p.x, p.y) <= 1);
+      const foes = s.monsters.filter((m) => m.hp > 0 && !m.disguised && (m.aware || m.boss && final && T.distanceTo(m, p.x, p.y) <= 6) && !feud(m));
       const adjacent = foes.filter((m) => T.distanceTo(m, p.x, p.y) <= 1);
       const coming = foes.filter((m) => T.distanceTo(m, p.x, p.y) <= 6 && visible(m.x, m.y) && !bump(`c${m.id}`, 60));
       let cmd = healCommand(adjacent);
@@ -210,12 +324,22 @@ export function playRun(game, data, T, player, preset, seed) {
         const out = DIRS.find(([dx, dy]) => T.canEnter(s, p.x + dx, p.y + dy) && !T.monsterAt(s, p.x + dx, p.y + dy) && !bad(p.x + dx, p.y + dy));
         if (out) cmd = { t: 'move', dx: out[0], dy: out[1] };
       }
+      if (!cmd) cmd = fireCommand(foes.filter((m) => T.distanceTo(m, p.x, p.y) <= 6));
+      // The Blob (priority trick): cut the shortest way in to its core; its cells grow back.
+      const blob = final && knows.priority && s.monsters.find((m) => m.boss && m.hp > 0 && s.monsters.some((o) => o.hp > 0 && o.blobCore === m.id));
+      if (!cmd && blob && T.distanceTo(blob, p.x, p.y) <= 8) {
+        const st = T.distanceTo(blob, p.x, p.y) <= 1 ? [Math.sign(blob.x - p.x), Math.sign(blob.y - p.y)] : stepTo(blob.x, blob.y, 'mon', { mon: blob, through: true });
+        if (st && (st[0] || st[1])) cmd = { t: 'move', dx: st[0], dy: st[1] };
+      }
       if (!cmd && adjacent.length) {
         const order = (a, b) => (knows.priority ? (a.boss ? -1 : 0) - (b.boss ? -1 : 0) || isShooter(b) - isShooter(a) : 0) || a.hp - b.hp;
         const t = adjacent.sort(order)[0];
         const tx = Math.max(t.x, Math.min(p.x, t.x + (t.size ?? 1) - 1)), ty = Math.max(t.y, Math.min(p.y, t.y + (t.size ?? 1) - 1));
         cmd = { t: 'move', dx: Math.sign(tx - p.x), dy: Math.sign(ty - p.y) };
       }
+      if (!cmd && coming.length) cmd = lureStep(coming.slice().sort((a, b) => T.distanceTo(a, p.x, p.y) - T.distanceTo(b, p.x, p.y)));
+      // A pulled monster: let it come away from its group to us, don't walk into the group.
+      if (!cmd && coming.length && coming.every((m) => pulled.has(m.id)) && !bump(`pw${floor}`, 20)) cmd = rangedCommand(coming) ?? { t: 'wait' };
       if (!cmd && coming.length) cmd = rangedCommand(coming) ?? (knows.corridor && coming.length >= 2 && !coming.some(isShooter) ? corridorStep(coming) : null);
       if (!cmd && coming.length && knows.corridor && coming.length >= 2 && !coming.some(isShooter) && !bump(`hold${floor}`, 25)) {
         // In a good spot: let them come to it.
@@ -228,6 +352,11 @@ export function playRun(game, data, T, player, preset, seed) {
         if (st && (st[0] || st[1])) cmd = { t: 'move', dx: st[0], dy: st[1] };
       }
       if (!cmd) cmd = gearCommand() ?? bowInHand(adjacent);
+      if (!cmd && !coming.length) {
+        const inf = infightCommand(pairs);
+        if (inf) { feuding = inf.pair; feudSeen = false; truceUntil = s.run.turn + 12; delete inf.pair; cmd = inf; stats.infightRocks++; }
+        else { cmd = pullCommand(pulled); if (cmd?.t === 'rock') stats.pulls++; if (cmd?.edge) delete cmd.edge; }
+      }
       if (!cmd) {
         // Loot and monsters on the floor (nearest first), then the stairs (or the boss).
         const here = s.items.find((i) => i.x === p.x && i.y === p.y);
@@ -237,7 +366,8 @@ export function playRun(game, data, T, player, preset, seed) {
         const goals = [
           ...s.items.filter((i) => !done.has(`i${i.x},${i.y}`)).map((i) => ({ x: i.x, y: i.y, k: `i${i.x},${i.y}` })),
           ...(s.chests ?? []).filter((c) => !done.has(`c${c.x},${c.y}`)).map((c) => ({ x: c.x, y: c.y, adj: true, chest: true, k: `c${c.x},${c.y}` })),
-          ...s.monsters.filter((m) => m.hp > 0 && !m.disguised && !done.has(`m${m.id}`) && (!m.boss || final)).map((m) => ({ x: m.x, y: m.y, adj: 'mon', mon: m, k: `m${m.id}` })),
+          ...s.monsters.filter((m) => m.hp > 0 && !m.disguised && !done.has(`m${m.id}`) && (!m.boss || final)
+            && !(knows.pickfights && !m.boss && (final || (p.hp < 0.6 * p.maxHp && !item((id) => id === 'potion-healing')))) && !(s.run.turn < truceUntil + 10 && feuding.includes(m.id))).map((m) => ({ x: m.x, y: m.y, adj: 'mon', mon: m, k: `m${m.id}` })),
         ].sort((a, b) => cheb(a.x, a.y, p.x, p.y) - cheb(b.x, b.y, p.x, p.y));
         let st = null;
         for (const g of goals) {
@@ -271,6 +401,13 @@ export function playRun(game, data, T, player, preset, seed) {
         if (!cmd) cmd = st && (st[0] || st[1]) ? { t: 'move', dx: st[0], dy: st[1] } : { t: 'wait' };
       }
       send(cmd);
+      if (cmd.t === 'ignite') stats.ignites++;
+      if (!feudSeen && s.run.turn < truceUntil + 10) {
+        const [a, b] = feuding.map((id) => s.monsters.find((m) => m.id === id));
+        if ((a && a.attackedBy === feuding[1]) || (b && b.attackedBy === feuding[0]) || (a?.foe === feuding[1]) || (b?.foe === feuding[0])) { feudSeen = true; stats.infightFought++; }
+      }
+      for (const m of foes) if (m.hp > 0 && T.tilesOf(m).some(([x, y]) => s.env.get(`${x},${y}`)?.burning) && !m._burnCounted) { m._burnCounted = true; stats.foesBurned++; }
+      for (const m of adjacent) if (pulled.has(m.id) && !m._pullCounted) { m._pullCounted = true; if (foes.filter((o) => T.distanceTo(o, p.x, p.y) <= 3).length === 1) stats.pulledAlone++; }
       if (s.run.turn === before && s.run.floor === floor && !s.dead && !s.bossSlain) {
         if (cmd.t === 'move') send(cmd); // a known trap needs the same step twice
         if (s.run.turn === before) {
@@ -289,5 +426,5 @@ export function playRun(game, data, T, player, preset, seed) {
   const won = !!s.bossSlain && !s.dead;
   const killer = s.killer?.name ?? s.killer ?? null;
   const bossFloor = s.run.floor === s.run.totalFloors;
-  return { seed, won, ...(s.dead ? { died: s.run.floor, by: killer ?? '?', boss: bossFloor } : won ? {} : { stuckOn: s.run.floor }), level: p.level, turns: s.run.turn };
+  return { seed, won, ...(s.dead ? { died: s.run.floor, by: killer ?? '?', boss: bossFloor } : won ? {} : { stuckOn: s.run.floor }), level: p.level, turns: s.run.turn, stats, arrival, bossLeft: (() => { const b = s.lairBoss ?? s.monsters.find((m) => m.boss); return b ? Math.max(0, b.hp) : null; })() };
 }
