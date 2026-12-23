@@ -22,6 +22,7 @@ export function line(x0, y0, x1, y1) {
 }
 
 import { monsterAt } from './creatures.js?v=0.19.92';
+import { lineBlockWith } from './vision.js?v=0.19.92';
 
 // Traces a projectile from the player toward (tx, ty).
 // opts: { range, pierce, intoWalls, seenOnly }
@@ -41,10 +42,25 @@ export function trace(state, tx, ty, opts) {
   const path = [];
   const hits = [];
   let impact = null;
+  // Shots fly straight: one stops where the straight line to its target first crosses a wall (the rule
+  // monsters' shots at you follow too; Eric 2026-12-23: cover behind a corner works both ways).
+  // Aiming (seenOnly): only walls you know of stop it.
+  const stops = (x, y) => {
+    const c = getCell(state.grid, x, y);
+    return c === null || (state.terrain[c].blocksSight && !state.terrain[c].shotsPass && (!opts.seenOnly || state.memory?.has(key(x, y))));
+  };
+  // One straight line, to the target (or as far as a piercing shot goes): where it first crosses a wall.
+  const end = points[points.length - 1] ?? [tx, ty];
+  const corner = lineBlockWith((cx, cy) => !stops(cx, cy), player.x, player.y, end[0], end[1]);
+  const cornerAt = corner ? chebyshev(player.x, player.y, corner[0], corner[1]) : Infinity;
   for (const [x, y] of points) {
     if (chebyshev(player.x, player.y, x, y) > opts.range) break;
     const cell = getCell(state.grid, x, y);
     if (cell === null) break;
+    if (chebyshev(player.x, player.y, x, y) >= cornerAt && !(x === corner[0] && y === corner[1] && stops(x, y))) {
+      if (opts.intoWalls) { path.push(corner); impact = corner; }
+      return { path, impact: impact ?? path[path.length - 1] ?? null, hits, blocked: true };
+    }
     // Solid terrain (walls, barricades) stops projectiles; deep water does not, and shots fly past
     // a statue (terrain shotsPass).
     const k = key(x, y);

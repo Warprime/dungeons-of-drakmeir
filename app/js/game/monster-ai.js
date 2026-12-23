@@ -341,7 +341,11 @@ function engage(state, m, def, vision, rng, target, playerDist, sees, events) {
   if (def.erraticChance && rng.chance(def.erraticChance)) { randomStep(state, m, rng); return events; }
   // Rock throwers (trolls): every few turns, a rock at you from a distance, so you can't shoot them from safety.
   const h = def.hurl;
-  if (h && !m.hurlCooldown && playerDist >= (h.minRange ?? 2) && playerDist <= h.range && vision.canSee(m.x, m.y, player.x, player.y, h.range)) {
+  // A shot at you (arrow, stone, web, rock) needs a clear straight line, not just a glimpse of you
+  // (Eric 2026-12-23: cover behind a wall corner must work); grazing a corner diagonally is fine.
+  const mid = ((m.size ?? 1) - 1) / 2;
+  const clearShot = () => vision.clearLine(m.x + mid, m.y + mid, player.x, player.y);
+  if (h && !m.hurlCooldown && playerDist >= (h.minRange ?? 2) && playerDist <= h.range && vision.canSee(m.x, m.y, player.x, player.y, h.range) && clearShot()) {
     m.hurlCooldown = h.cooldown;
     events.push({ type: 'hurl', monster: m });
     return events;
@@ -349,8 +353,9 @@ function engage(state, m, def, vision, rng, target, playerDist, sees, events) {
   // Ranged attackers and web-spitters act from a distance when they can see you.
   const reach = Math.max(def.range ?? 0, def.webShot?.range ?? 0);
   const inSight = reach > 0 && vision.canSee(m.x, m.y, player.x, player.y, reach);
-  if (def.behavior === 'ranged' && inSight && playerDist <= def.range) { events.push({ type: 'ranged', monster: m }); return events; }
-  if (def.webShot && inSight && playerDist <= def.webShot.range && !m.cooldown && !player.held) {
+  const canShoot = inSight && clearShot();
+  if (def.behavior === 'ranged' && canShoot && playerDist <= def.range) { events.push({ type: 'ranged', monster: m }); return events; }
+  if (def.webShot && canShoot && playerDist <= def.webShot.range && !m.cooldown && !player.held) {
     m.cooldown = def.webShot.cooldown;
     events.push({ type: 'web', monster: m });
     return events;

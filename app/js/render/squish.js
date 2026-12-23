@@ -1,7 +1,9 @@
 // Squash and stretch (Eric 2026-12-23: "a little squish movement, since we don't have animations").
 // Sprites mode only. Every creature picture is scaled about its feet, so nothing floats or sinks:
-//   idle    a slow breath, each creature on its own rhythm; fliers hover and bob, slimes jiggle,
-//           big ones breathe slower and deeper, sleepers slow and deep, skeletons hardly at all
+//   idle    a slow breath, each creature on its own rhythm: the upper body rises a pixel or two and
+//           settles (never resized: that sent a line of doubled pixels through them, Eric
+//           2026-12-23); fliers hover and bob by whole pixels; big ones and sleepers breathe slower
+//           and deeper; skeletons not at all
 //   step    a little stretch mid-step and a squash on landing
 //   attack  a stretch toward the target while it lunges
 //   hit     a squash when struck, bigger for a bigger blow (slimes wobble more)
@@ -47,11 +49,11 @@ export function createSquish(cfg, motion, bumps, now, realNow, bumpMs) {
       if (!on()) return null;
       let sx = 1, sy = 1, lift = 0;
       const prof = profileOf(m);
-      if (prof && idleOn()) {
-        const s = Math.sin((realNow() / prof.period + phase(id)) * Math.PI * 2);
-        sy *= 1 + prof.amp * s;
-        sx *= 1 - prof.amp * (prof.wide ? 1 : 0.5) * s; // slimes spread as they sink
-        if (prof.bob) lift += prof.bob * (0.5 + 0.5 * s);
+      let rise = 0;
+      if (prof && idleOn()) { // not resized (that sent a line of doubled pixels through them): the upper body rises whole pixels
+        const s = 0.5 + 0.5 * Math.sin((realNow() / prof.period + phase(id)) * Math.PI * 2);
+        rise = (prof.rise ?? 0) * s;
+        lift += (prof.bob ?? 0) * s;
       }
       const t = now();
       const mv = motion.get(id);
@@ -77,7 +79,7 @@ export function createSquish(cfg, motion, bumps, now, realNow, bumpMs) {
           sy *= 1 - k; sx *= 1 + k * 0.6;
         }
       }
-      return sx === 1 && sy === 1 && lift === 0 ? null : { sx, sy, lift };
+      return sx === 1 && sy === 1 && lift === 0 && rise === 0 ? null : { sx, sy, lift, rise, cut: prof?.cut ?? 0.55 };
     },
 
     // A body that fell this turn thuds down: { sx, sy } for its first moments, else null.

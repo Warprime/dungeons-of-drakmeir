@@ -515,7 +515,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       const top = camera.originY + dy * tile;
       const sq = squishIn ?? { sx: 1, sy: 1, lift: 0 }; // squash and stretch about the feet (squish.js)
       const groundY = top + tile * (span - 1 + (look2.feetAt ?? 1)); // where the feet stand (its bottom row)
-      const feetY = groundY - tile * (fit.lift + sq.lift); // lift raises only the creature (a bat flies over its shadow)
+      const feetY = groundY - tile * fit.lift - (sq.lift ? Math.round(tile * sq.lift * dpr) / dpr : 0); // lift raises only the creature (a bat flies over its shadow; bobbing by whole pixels)
       const w = size * sq.sx, h = size * sq.sy;
       const midX = left + tile * (span / 2 + fit.shift);
       const sh = look2.shadow;
@@ -539,15 +539,17 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       lastHead = { x: midX, y: feetY - h * ((ref.feet ?? 1) - (ref.head ?? 0)) };
       const halfW = Math.max(tile * 0.35, size * 0.3);
       lastBox = { left: midX - halfW, right: midX + halfW, top: lastHead.y, bottom: feetY };
+      // Breathing (squish.js): the body above the waist rises whole screen pixels.
+      const breathe = sq.rise ? { cut: (ref.head ?? 0) + ((ref.feet ?? 1) - (ref.head ?? 0)) * sq.cut, up: Math.round(sq.rise * tile * dpr) } : null;
       const hl = outlineNext;
       if (hl) { // the target outline
         ctx.globalAlpha = hl.alpha ?? 1;
-        sprites.drawOutline(ctx, spr, midX - w * (ref.mid ?? 0.5), feetY - h * (ref.feet ?? 1), w, h, hl.color, hl.width, dpr);
+        sprites.drawOutline(ctx, spr, midX - w * (ref.mid ?? 0.5), feetY - h * (ref.feet ?? 1), w, h, hl.color, hl.width, dpr, breathe);
         ctx.globalAlpha = 1;
       }
       if (look.stone) sprites.drawStone(ctx, spr, midX - w * (ref.mid ?? 0.5), feetY - h * (ref.feet ?? 1), w, h, lit, hexRgb(look.stone), look.stoneLift ?? 0.35, dpr);
       else sprites.drawShaded(ctx, spr, midX - w * (ref.mid ?? 0.5), feetY - h * (ref.feet ?? 1), w, h,
-        darkSeen ? darkSightAt(x, y) + 0.2 : lit, wash, washAmount, dpr, blend);
+        darkSeen ? darkSightAt(x, y) + 0.2 : lit, wash, washAmount, dpr, blend, breathe);
       if (flip) ctx.restore();
       return;
     }

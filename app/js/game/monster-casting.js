@@ -70,7 +70,10 @@ export function chooseCast(state, m, def, vision, playerDist, stepAway) {
     }
     return { type: 'channel' };
   }
-  return c.bolt ? { type: 'bolt' } : null;
+  // A bolt (a firebomb, an acid flask, a spell) flies straight: it needs a clear line to you, like an
+  // arrow (Eric 2026-12-23: cover behind a corner). Big spells are areas, and stay as they were.
+  const mid = ((m.size ?? 1) - 1) / 2;
+  return c.bolt && vision.clearLine(m.x + mid, m.y + mid, player.x, player.y) ? { type: 'bolt' } : null;
 }
 
 // Teleport (monsters.json / bossBase blink: the Fell Wizard; Eric 2026-12-19): when you get next to

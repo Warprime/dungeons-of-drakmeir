@@ -66,7 +66,25 @@ export function createSprites(spriteData, onLoad) {
   // Actors use a scratch canvas so only the sprite's own pixels are shaded, not the floor under it.
   // A creature's outline (the creature under the mouse, Diablo-style): its shape filled with color,
   // drawn `width` css pixels out each way, under the picture itself.
-  function drawOutline(ctx, src, px, py, w, h, color, width, dpr) {
+  // Puts a finished scratch picture on screen. A squashed one (w != h: a step, a hit) is drawn
+  // smoothed, so no row of pixels doubles up and slides through it. breathe { cut, up } (render/
+  // squish.js): the part above cut (0-1 down the picture) is drawn up whole screen pixels and the
+  // rows at the cut fill the gap, so a creature breathes without being resized (Eric 2026-12-23).
+  function blit(ctx, c, devW, px, py, w, h, dpr, breathe) {
+    const was = ctx.imageSmoothingEnabled;
+    if (Math.abs(w - h) > 0.01) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }
+    const up = breathe ? Math.min(breathe.up, Math.round(breathe.cut * devW)) : 0;
+    if (!up) ctx.drawImage(c, 0, 0, devW, devW, px, py, w, h);
+    else {
+      const cut = Math.round(breathe.cut * devW);
+      const k = h / devW; // css pixels per scratch row
+      ctx.drawImage(c, 0, cut - up, devW, devW - cut + up, px, py + (cut - up) * k, w, (devW - cut + up) * k); // legs, in place
+      ctx.drawImage(c, 0, 0, devW, cut, px, py - up / dpr, w, cut * k); // the body above, raised
+    }
+    ctx.imageSmoothingEnabled = was;
+  }
+
+  function drawOutline(ctx, src, px, py, w, h, color, width, dpr, breathe = null) {
     const devW = Math.max(1, Math.round(w * dpr));
     const c = scratchCanvas(devW);
     const g = c.getContext('2d');
@@ -79,11 +97,11 @@ export function createSprites(spriteData, onLoad) {
     g.fillStyle = color;
     g.fillRect(0, 0, devW, devW);
     for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-      ctx.drawImage(c, 0, 0, devW, devW, px + ox * width, py + oy * width, w, h);
+      blit(ctx, c, devW, px + ox * width, py + oy * width, w, h, dpr, breathe);
     }
   }
 
-  function drawShaded(ctx, src, px, py, w, h, light, rgb, tintAmount, dpr, blend = 'source-over') {
+  function drawShaded(ctx, src, px, py, w, h, light, rgb, tintAmount, dpr, blend = 'source-over', breathe = null) {
     const devW = Math.max(1, Math.round(w * dpr));
     const c = scratchCanvas(devW);
     const g = c.getContext('2d');
@@ -112,7 +130,7 @@ export function createSprites(spriteData, onLoad) {
       g.fillRect(0, 0, devW, devW);
     }
     g.globalAlpha = 1;
-    ctx.drawImage(c, 0, 0, devW, devW, px, py, w, h);
+    blit(ctx, c, devW, px, py, w, h, dpr, breathe);
   }
 
   // A creature's picture turned to stone (the Basilisk's statues): its colour taken out, then
