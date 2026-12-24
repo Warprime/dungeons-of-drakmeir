@@ -52,6 +52,11 @@ export function isMagical(catalog, item) {
   return MAGIC_KINDS.has(catalog.get(item.id)?.kind) || (item.upgrade ?? 0) > 0;
 }
 
+// Shown red (Eric): a curse you know of, or Arcane Knowledge sensed something wrong with it.
+export function looksBad(item) {
+  return item.sensed === 'harmful' || (!!item.curse && !item.curseHidden);
+}
+
 // Anything an Identify scroll can teach you: unknown potions, wands and jewelry, gear with a
 // hidden enchantment, or jewelry whose curse you haven't seen yet.
 export function needsIdentify(state, catalog, item) {

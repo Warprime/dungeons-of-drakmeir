@@ -9,7 +9,7 @@
 
 import { EventBus } from '../core/event-bus.js?v=0.19.95';
 import { format } from '../util/format.js?v=0.19.95';
-import { itemName, isMagical } from '../game/items.js?v=0.19.95';
+import { itemName, isMagical, looksBad } from '../game/items.js?v=0.19.95';
 import { slotsFor } from '../game/equipment.js?v=0.19.95';
 
 function el(tag, className, text) {
@@ -69,7 +69,7 @@ export function createQuickMenu(parent, data, catalog) {
       const slots = slotsFor(catalog, eqConfig, item, state.player);
       if (!uses.length && slots.length) uses.push([t.equip, () => send({ t: 'equip', uid: item.uid, slot: slots[0] })]);
 
-      const magic = isMagical(catalog, item) ? 'magic' : ''; // blue: worth identifying
+      const magic = looksBad(item) ? 'cursed' : isMagical(catalog, item) ? 'magic' : ''; // red: cursed or feels wrong; blue: worth identifying
       if (uses.length === 1) { rows.push(choice(`${label} · ${uses[0][0]}`, uses[0][1], magic)); continue; }
       const row = el('div', 'quick-row split');
       row.append(el('span', `quick-label ${magic}`.trim(), label));

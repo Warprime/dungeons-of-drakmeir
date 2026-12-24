@@ -5,7 +5,7 @@
 import { EventBus } from '../core/event-bus.js?v=0.19.95';
 import { format } from '../util/format.js?v=0.19.95';
 import { SLOTS, slotsFor } from '../game/equipment.js?v=0.19.95';
-import { itemName, isUnknown, needsIdentify, isMagical } from '../game/items.js?v=0.19.95';
+import { itemName, isUnknown, needsIdentify, isMagical, looksBad } from '../game/items.js?v=0.19.95';
 import { rankOf } from '../game/progression.js?v=0.19.95';
 
 function el(tag, className, text) {
@@ -109,7 +109,7 @@ export function createInventoryScreen(container, data, catalog) {
     const main = el('div', 'pack-main');
     if (label) main.append(el('span', 'slot', label));
     if (item) {
-      main.append(glyphFor(item), el('span', `name${isMagical(catalog, item) ? ' magic' : ''}`, itemName(catalog, item, state)));
+      main.append(glyphFor(item), el('span', `name${looksBad(item) ? ' cursed' : isMagical(catalog, item) ? ' magic' : ''}`, itemName(catalog, item, state)));
     } else {
       main.append(el('span', 'empty', t.empty));
     }

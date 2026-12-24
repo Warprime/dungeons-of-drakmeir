@@ -338,6 +338,7 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
 .pack-backpack { display: flex; align-items: center; justify-content: space-between; }
 .pack-backpack button { text-transform: none; letter-spacing: 0; min-height: 28px; }
 .name.magic, .quick-menu .magic { color: #5aa2ff; }
+.name.cursed, .quick-menu .cursed { color: #ff5a4f; } /* known curse or Arcane Knowledge 'feels wrong' (items.js looksBad) */
 .death .report-button { flex: 0; min-height: 34px; font-size: 12px; color: var(--dim); }
 
 /* Dungeon story card (before floor 1, and from the menu) */

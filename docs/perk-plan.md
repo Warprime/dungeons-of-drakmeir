@@ -43,7 +43,7 @@ Rules agreed so far:
 | Marksman | 3 | +1 damage per rank with bows, crossbows, slings and thrown rocks. |
 | Piercing Shot | 2 | Shots and thrown things ignore 2 armor per rank. |
 | Poison Master | 2 | Your melee hits poison living targets: 1 damage a turn for 3 turns (rank 2: 5 turns). Not undead, slimes or the poison-immune. |
-| Dodge | 3 | 10% chance per rank that a hit on you misses. Not in half-plate or full-plate. *New system: a dodge roll.* |
+| Dodge | 3 | 20% / 30% / 40% chance that a hit on you misses (Eric 2026-12-23). Not in half-plate or full-plate. *New system: a dodge roll.* |
 | Shadow Walker | 1 | In darkness, every second step is free (monsters don't get a turn). *New system: free steps.* |
 | Shadow | 2 | Your light gives you away less: monsters see you as if your glow were 1 lower per rank (you still see as far). |
 | Trap Expert | 2 | Traps you set off do half damage; rank 2: they hold you (nets, snares, bear traps) half as long too. |
@@ -59,7 +59,7 @@ Rules agreed so far:
 | Elementalist | 3 | +1 damage per rank from fire you start: a thrown Potion of Flame (each turn a monster stands in it) and Fire Brand (each hit). Not wands or staffs (Wand Mastery), not fire that spreads on its own or that you light with a torch. *As built: the player has no fire bombs, frost or lightning flasks, so this is all it covers for now.* |
 | Mana Charge | 2 | Rank 1: wands regain 1 charge every 40 turns (like staffs). Rank 2: staffs recharge twice as fast (every 10 turns instead of 20). |
 | Attunement | 3 | Wands and staffs hold +1 charge per rank. |
-| Arcane Knowledge | 2 | Rank 1: on pick-up you sense whether an unknown item is safe or harmful (a drink-harmful potion, a cursed ring or amulet); the name gets "(feels safe)" / "(feels wrong)". Rank 2: unknown items are fully identified on pick-up, hidden enchantments and curses too. |
+| Arcane Knowledge | 2 | Rank 1: on pick-up you sense whether an unknown item is safe or harmful (a drink-harmful potion, a cursed ring or amulet); the name gets "(feels safe)" / "(feels wrong)", and a harmful one shows red (Eric), as does any item whose curse you know. Rank 2: unknown items are fully identified on pick-up, hidden enchantments and curses too. |
 | Poison Resistance | 2 | Poison wears off twice as fast; rank 2: you can't be poisoned. (Built this way: poison almost always does 1 a turn, and half of 1 rounds back to 1.) |
 | Fire Brand | 1 | Your melee weapon burns: +2 fire damage, sets webs and oil you hit alight, and gives light like a torch (monsters see you sooner). |
 | Scholar | 2 | 25% chance per rank that a scroll isn't used up when you read it. |
