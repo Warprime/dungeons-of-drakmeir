@@ -34,7 +34,17 @@ brightest thing on screen (darken 0.3; try more); no menu entry yet (only 'B'); 
 Windows 125%/150% (80/96 device px); touch tile 32 CSS px -> 96 device px on a 3x phone (1.5x, blurred).
 Fix: choose the on-screen tile so `tile * dpr` is a whole multiple of 64 (nearest to the current size),
 e.g. 125% -> 51.2 CSS px (64 device) or 102.4 (128); 3x phone -> 21.3 CSS (64 device, small) or 42.7 (128,
-fewer squares on screen). Ask Eric which way on phones. Re-snap on resize / zoom change.
+fewer squares on screen).
+
+**Phase 2 built (2026-12-24, not yet pushed).** Eric: bigger, not smaller (phones were zoomed out too far; his PC is
+at 100%). visuals.json `tileSize.crisp` / `art` 64: renderer.js picks the square once at start, rounded UP to the next
+whole multiple of 64 screen pixels (3x phone 32 -> 42.7, 2.625x phone -> 48.8, Windows 125% -> 102.4, 150% -> 85.3;
+100% and 2x keep 64 / 32). Camera origin rounded to screen pixels. A browser zoom after start keeps the size (works,
+not crisp). Creatures can't be crisp (1.4x a square, per-look sizes from the Sprite Picker), but they were resized
+twice: pack_sprites.py stretched 64px art to 96 unevenly (pixel columns 1,2,1,2 wide). Actors now pack at 128 (64px
+art doubled evenly, 128px bosses 1:1), so the only resize left is one smooth one on screen.
+Screenshots (headless Edge): `art/pixellab-tests/crisp_phone_3x.png`, `crisp_pc_125.png`. Not yet on Eric's phone;
+2x phones keep 32px squares (raise tileSize.touch if those feel too far out too).
 
 ## Check
 - Edge, PC at 100% and at 125% Windows scaling; Eric's phone.

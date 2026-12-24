@@ -40,7 +40,14 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   const mass = createMass(); // the Blob's cells as one soft mass (mass.js)
   // Bigger tiles with a mouse (PC), smaller on touch screens.
   const touch = matchMedia('(pointer: coarse)').matches;
-  const tile = touch ? visuals.tileSize.touch : visuals.tileSize.desktop;
+  // Crisp squares (docs/readability-plan.md phase 2): the art is ts.art pixels a square, sharp only when a square
+  // is a whole multiple of that in screen pixels. Where the base size isn't, it grows to the next one that is
+  // (Eric 2026-12-24: bigger, not smaller): a 3x phone 32 -> 42.7 css px, Windows at 125% 64 -> 102.4. 100% and 2x
+  // screens keep the base. Picked once at start; a later browser zoom keeps it (still works, just not crisp).
+  const ts = visuals.tileSize;
+  const baseTile = touch ? ts.touch : ts.desktop;
+  const startDpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+  const tile = ts.crisp && ts.art ? (Math.ceil((baseTile * startDpr) / ts.art - 1e-6) * ts.art) / startDpr : baseTile;
   const fontAt = (size) => visuals.font.replace('{size}', Math.round(size));
   const mainFont = fontAt(tile * visuals.fontScale);
   let state = null;
@@ -329,8 +336,9 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     const [bx, by] = bumpOffset('player');
     const [dpx, dpy] = displayPos('player', player.x, player.y);
     const [px, py] = [dpx - bx, dpy - by];
-    camera.originX = Math.round(camera.cssWidth / 2 - (px + 0.5) * tile);
-    camera.originY = Math.round(camera.cssHeight / 2 - (py + 0.5) * tile);
+    // On whole screen pixels (not css pixels), so squares land on the pixel grid at any screen scale.
+    camera.originX = Math.round((camera.cssWidth / 2 - (px + 0.5) * tile) * dpr) / dpr;
+    camera.originY = Math.round((camera.cssHeight / 2 - (py + 0.5) * tile) * dpr) / dpr;
     EventBus.emit('camera:changed', { ...camera });
   }
 

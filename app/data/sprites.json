@@ -4,8 +4,8 @@
   "memoryDarkness": 0.85,
   "sheets": {
     "actors": {
-      "file": "assets/sprites/actors.png?h=e5480592ec",
-      "cell": 96,
+      "file": "assets/sprites/actors.png?h=61022c677a",
+      "cell": 128,
       "spacing": 0
     },
     "items": {
@@ -74,184 +74,184 @@
       "sheet": "actors",
       "col": 0,
       "row": 0,
-      "feet": 0.979,
-      "mid": 0.547,
-      "head": 0.104
+      "feet": 0.977,
+      "mid": 0.543,
+      "head": 0.102
     },
     "acid-drake.boss": {
       "sheet": "actors",
       "col": 1,
       "row": 0,
-      "feet": 0.99,
-      "mid": 0.505,
+      "feet": 0.984,
+      "mid": 0.512,
       "head": 0.094
     },
     "alligator": {
       "sheet": "actors",
       "col": 2,
       "row": 0,
-      "feet": 0.771,
-      "mid": 0.453,
-      "head": 0.323
+      "feet": 0.766,
+      "mid": 0.457,
+      "head": 0.32
     },
     "alligator.armored": {
       "sheet": "actors",
       "col": 3,
       "row": 0,
-      "feet": 0.771,
-      "mid": 0.474,
-      "head": 0.271
+      "feet": 0.773,
+      "mid": 0.48,
+      "head": 0.273
     },
     "alligator.boss": {
       "sheet": "actors",
       "col": 4,
       "row": 0,
-      "feet": 0.802,
-      "mid": 0.474,
-      "head": 0.198
+      "feet": 0.805,
+      "mid": 0.48,
+      "head": 0.195
     },
     "alligator.brutal": {
       "sheet": "actors",
       "col": 5,
       "row": 0,
-      "feet": 0.771,
-      "mid": 0.474,
-      "head": 0.24
+      "feet": 0.773,
+      "mid": 0.48,
+      "head": 0.242
     },
     "alligator.hulking": {
       "sheet": "actors",
       "col": 6,
       "row": 0,
-      "feet": 0.771,
-      "mid": 0.474,
-      "head": 0.292
+      "feet": 0.773,
+      "mid": 0.473,
+      "head": 0.289
     },
     "alligator.risen": {
       "sheet": "actors",
       "col": 7,
       "row": 0,
-      "feet": 0.802,
-      "mid": 0.474,
-      "head": 0.198
+      "feet": 0.805,
+      "mid": 0.473,
+      "head": 0.203
     },
     "alligator.swift": {
       "sheet": "actors",
       "col": 0,
       "row": 1,
       "feet": 0.719,
-      "mid": 0.474,
-      "head": 0.323
+      "mid": 0.48,
+      "head": 0.32
     },
     "alligator.unique": {
       "sheet": "actors",
       "col": 1,
       "row": 1,
-      "feet": 0.771,
-      "mid": 0.474,
-      "head": 0.229
+      "feet": 0.773,
+      "mid": 0.48,
+      "head": 0.227
     },
     "ballista-crew": {
       "sheet": "actors",
       "col": 2,
       "row": 1,
-      "feet": 0.958,
-      "mid": 0.453,
-      "head": 0.167
+      "feet": 0.961,
+      "mid": 0.449,
+      "head": 0.164
     },
     "banshee": {
       "sheet": "actors",
       "col": 3,
       "row": 1,
       "feet": 0.969,
-      "mid": 0.505,
-      "head": 0.052
+      "mid": 0.512,
+      "head": 0.055
     },
     "basilisk": {
       "sheet": "actors",
       "col": 4,
       "row": 1,
       "feet": 0.812,
-      "mid": 0.516,
-      "head": 0.26
+      "mid": 0.512,
+      "head": 0.258
     },
     "bat": {
       "sheet": "actors",
       "col": 5,
       "row": 1,
       "feet": 1.0,
-      "mid": 0.609,
-      "head": 0.01
+      "mid": 0.613,
+      "head": 0.016
     },
     "bat.risen": {
       "sheet": "actors",
       "col": 6,
       "row": 1,
       "feet": 0.969,
-      "mid": 0.557,
-      "head": 0.052
+      "mid": 0.551,
+      "head": 0.047
     },
     "bear": {
       "sheet": "actors",
       "col": 7,
       "row": 1,
-      "feet": 0.885,
-      "mid": 0.536,
-      "head": 0.073
+      "feet": 0.883,
+      "mid": 0.535,
+      "head": 0.07
     },
     "black-obelisk": {
       "sheet": "actors",
       "col": 0,
       "row": 2,
-      "feet": 0.99,
-      "mid": 0.547,
-      "head": 0.042
+      "feet": 0.984,
+      "mid": 0.543,
+      "head": 0.039
     },
     "blob": {
       "sheet": "actors",
       "col": 1,
       "row": 2,
-      "feet": 0.99,
-      "mid": 0.516,
-      "head": 0.104
+      "feet": 0.984,
+      "mid": 0.512,
+      "head": 0.109
     },
     "bone-weaver": {
       "sheet": "actors",
       "col": 2,
       "row": 2,
-      "feet": 0.99,
-      "mid": 0.495,
-      "head": 0.177
+      "feet": 0.984,
+      "mid": 0.488,
+      "head": 0.18
     },
     "crocodile": {
       "sheet": "actors",
       "col": 3,
       "row": 2,
       "feet": 0.812,
-      "mid": 0.464,
+      "mid": 0.465,
       "head": 0.281
     },
     "crypt-lord": {
       "sheet": "actors",
       "col": 4,
       "row": 2,
-      "feet": 0.99,
-      "mid": 0.505,
-      "head": 0.042
+      "feet": 0.984,
+      "mid": 0.504,
+      "head": 0.047
     },
     "cutthroat": {
       "sheet": "actors",
       "col": 5,
       "row": 2,
-      "feet": 0.99,
-      "mid": 0.547,
-      "head": 0.073
+      "feet": 0.984,
+      "mid": 0.543,
+      "head": 0.078
     },
     "draken": {
       "sheet": "actors",
       "col": 6,
       "row": 2,
       "feet": 1.0,
-      "mid": 0.505,
+      "mid": 0.504,
       "head": 0.031
     },
     "draken.boss": {
@@ -259,87 +259,87 @@
       "col": 7,
       "row": 2,
       "feet": 1.0,
-      "mid": 0.505,
+      "mid": 0.504,
       "head": 0.0
     },
     "drowned-zombie": {
       "sheet": "actors",
       "col": 0,
       "row": 3,
-      "feet": 0.99,
-      "mid": 0.536,
+      "feet": 0.984,
+      "mid": 0.543,
       "head": 0.062
     },
     "drowned-zombie.armored": {
       "sheet": "actors",
       "col": 1,
       "row": 3,
-      "feet": 0.99,
-      "mid": 0.547,
-      "head": 0.104
+      "feet": 0.984,
+      "mid": 0.543,
+      "head": 0.109
     },
     "drowned-zombie.bloated": {
       "sheet": "actors",
       "col": 2,
       "row": 3,
-      "feet": 0.99,
-      "mid": 0.526,
-      "head": 0.052
+      "feet": 0.984,
+      "mid": 0.527,
+      "head": 0.047
     },
     "drowned-zombie.brutal": {
       "sheet": "actors",
       "col": 3,
       "row": 3,
-      "feet": 0.99,
-      "mid": 0.568,
+      "feet": 0.984,
+      "mid": 0.566,
       "head": 0.125
     },
     "drowned-zombie.unique": {
       "sheet": "actors",
       "col": 4,
       "row": 3,
-      "feet": 0.99,
-      "mid": 0.547,
-      "head": 0.135
+      "feet": 0.984,
+      "mid": 0.543,
+      "head": 0.141
     },
     "fire-drake": {
       "sheet": "actors",
       "col": 5,
       "row": 3,
-      "feet": 0.979,
-      "mid": 0.526,
-      "head": 0.24
+      "feet": 0.977,
+      "mid": 0.527,
+      "head": 0.242
     },
     "fire-drake.boss": {
       "sheet": "actors",
       "col": 6,
       "row": 3,
-      "feet": 0.99,
-      "mid": 0.536,
-      "head": 0.135
+      "feet": 0.992,
+      "mid": 0.543,
+      "head": 0.133
     },
     "frost-drake": {
       "sheet": "actors",
       "col": 7,
       "row": 3,
-      "feet": 0.99,
-      "mid": 0.547,
-      "head": 0.104
+      "feet": 0.992,
+      "mid": 0.543,
+      "head": 0.109
     },
     "frost-drake.boss": {
       "sheet": "actors",
       "col": 0,
       "row": 4,
-      "feet": 0.99,
-      "mid": 0.536,
-      "head": 0.115
+      "feet": 0.992,
+      "mid": 0.527,
+      "head": 0.117
     },
     "gargoyle-guardian": {
       "sheet": "actors",
       "col": 1,
       "row": 4,
-      "feet": 0.896,
-      "mid": 0.536,
+      "feet": 0.891,
+      "mid": 0.543,
       "head": 0.062
     },
     "ghost": {
@@ -347,231 +347,231 @@
       "col": 2,
       "row": 4,
       "feet": 0.969,
-      "mid": 0.547,
-      "head": 0.073
+      "mid": 0.543,
+      "head": 0.078
     },
     "ghoul": {
       "sheet": "actors",
       "col": 3,
       "row": 4,
-      "feet": 0.99,
-      "mid": 0.547,
+      "feet": 0.984,
+      "mid": 0.543,
       "head": 0.094
     },
     "ghoul-king": {
       "sheet": "actors",
       "col": 4,
       "row": 4,
-      "feet": 0.99,
-      "mid": 0.526,
-      "head": 0.135
+      "feet": 0.992,
+      "mid": 0.527,
+      "head": 0.133
     },
     "ghoul.champion": {
       "sheet": "actors",
       "col": 5,
       "row": 4,
-      "feet": 0.99,
-      "mid": 0.578,
-      "head": 0.177
+      "feet": 0.984,
+      "mid": 0.574,
+      "head": 0.172
     },
     "ghoul.unique": {
       "sheet": "actors",
       "col": 6,
       "row": 4,
-      "feet": 0.99,
-      "mid": 0.547,
-      "head": 0.177
+      "feet": 0.984,
+      "mid": 0.543,
+      "head": 0.172
     },
     "giant-bat": {
       "sheet": "actors",
       "col": 7,
       "row": 4,
       "feet": 0.906,
-      "mid": 0.557,
-      "head": 0.052
+      "mid": 0.551,
+      "head": 0.047
     },
     "giant-bat.boss": {
       "sheet": "actors",
       "col": 0,
       "row": 5,
       "feet": 0.906,
-      "mid": 0.526,
+      "mid": 0.527,
       "head": 0.094
     },
     "giant-bat.champion": {
       "sheet": "actors",
       "col": 1,
       "row": 5,
-      "feet": 0.927,
-      "mid": 0.589,
+      "feet": 0.922,
+      "mid": 0.598,
       "head": 0.031
     },
     "giant-bat.hulking": {
       "sheet": "actors",
       "col": 2,
       "row": 5,
-      "feet": 0.958,
-      "mid": 0.547,
-      "head": 0.052
+      "feet": 0.953,
+      "mid": 0.551,
+      "head": 0.047
     },
     "giant-bat.undead": {
       "sheet": "actors",
       "col": 3,
       "row": 5,
-      "feet": 0.958,
-      "mid": 0.568,
-      "head": 0.01
+      "feet": 0.953,
+      "mid": 0.574,
+      "head": 0.016
     },
     "giant-bat.unique": {
       "sheet": "actors",
       "col": 4,
       "row": 5,
       "feet": 0.969,
-      "mid": 0.568,
+      "mid": 0.559,
       "head": 0.031
     },
     "giant-rat": {
       "sheet": "actors",
       "col": 5,
       "row": 5,
-      "feet": 0.99,
-      "mid": 0.547,
-      "head": 0.135
+      "feet": 0.984,
+      "mid": 0.543,
+      "head": 0.141
     },
     "giant-rat.hulking": {
       "sheet": "actors",
       "col": 6,
       "row": 5,
-      "feet": 0.99,
-      "mid": 0.536,
+      "feet": 0.984,
+      "mid": 0.535,
       "head": 0.031
     },
     "giant-rat.mimic-hungry": {
       "sheet": "actors",
       "col": 7,
       "row": 5,
-      "feet": 0.99,
-      "mid": 0.536,
-      "head": 0.104
+      "feet": 0.984,
+      "mid": 0.535,
+      "head": 0.109
     },
     "giant-rat.mimic-venomous": {
       "sheet": "actors",
       "col": 0,
       "row": 6,
-      "feet": 0.99,
-      "mid": 0.526,
+      "feet": 0.984,
+      "mid": 0.527,
       "head": 0.156
     },
     "giant-rat.regenerating": {
       "sheet": "actors",
       "col": 1,
       "row": 6,
-      "feet": 0.99,
-      "mid": 0.526,
+      "feet": 0.984,
+      "mid": 0.52,
       "head": 0.156
     },
     "giant-rat.risen": {
       "sheet": "actors",
       "col": 2,
       "row": 6,
-      "feet": 0.99,
-      "mid": 0.536,
-      "head": 0.24
+      "feet": 0.984,
+      "mid": 0.535,
+      "head": 0.234
     },
     "giant-spider": {
       "sheet": "actors",
       "col": 3,
       "row": 6,
-      "feet": 0.927,
-      "mid": 0.589,
-      "head": 0.135
+      "feet": 0.922,
+      "mid": 0.59,
+      "head": 0.141
     },
     "giant-spider.boss": {
       "sheet": "actors",
       "col": 4,
       "row": 6,
-      "feet": 0.865,
-      "mid": 0.411,
-      "head": 0.156
+      "feet": 0.867,
+      "mid": 0.418,
+      "head": 0.148
     },
     "giant-spider.champion": {
       "sheet": "actors",
       "col": 5,
       "row": 6,
-      "feet": 0.896,
-      "mid": 0.568,
-      "head": 0.115
+      "feet": 0.891,
+      "mid": 0.559,
+      "head": 0.117
     },
     "giant-spider.risen": {
       "sheet": "actors",
       "col": 6,
       "row": 6,
-      "feet": 0.917,
-      "mid": 0.557,
-      "head": 0.135
+      "feet": 0.914,
+      "mid": 0.559,
+      "head": 0.133
     },
     "giant-spider.venomous": {
       "sheet": "actors",
       "col": 7,
       "row": 6,
-      "feet": 0.896,
-      "mid": 0.536,
-      "head": 0.135
+      "feet": 0.891,
+      "mid": 0.543,
+      "head": 0.141
     },
     "glass-ooze": {
       "sheet": "actors",
       "col": 0,
       "row": 7,
-      "feet": 0.833,
-      "mid": 0.505,
-      "head": 0.177
+      "feet": 0.828,
+      "mid": 0.504,
+      "head": 0.172
     },
     "glass-ooze.boss": {
       "sheet": "actors",
       "col": 1,
       "row": 7,
       "feet": 0.938,
-      "mid": 0.495,
-      "head": 0.052
+      "mid": 0.488,
+      "head": 0.047
     },
     "glass-ooze.champion": {
       "sheet": "actors",
       "col": 2,
       "row": 7,
       "feet": 0.938,
-      "mid": 0.516,
-      "head": 0.073
+      "mid": 0.512,
+      "head": 0.078
     },
     "glass-ooze.venomous": {
       "sheet": "actors",
       "col": 3,
       "row": 7,
-      "feet": 0.958,
-      "mid": 0.443,
+      "feet": 0.953,
+      "mid": 0.449,
       "head": 0.094
     },
     "gloomcrawler": {
       "sheet": "actors",
       "col": 4,
       "row": 7,
-      "feet": 0.917,
-      "mid": 0.557,
-      "head": 0.083
+      "feet": 0.914,
+      "mid": 0.559,
+      "head": 0.086
     },
     "gloomcrawler.boss": {
       "sheet": "actors",
       "col": 5,
       "row": 7,
-      "feet": 0.99,
-      "mid": 0.516,
-      "head": 0.021
+      "feet": 0.984,
+      "mid": 0.52,
+      "head": 0.023
     },
     "gloomcrawler.champion": {
       "sheet": "actors",
       "col": 6,
       "row": 7,
-      "feet": 0.885,
-      "mid": 0.536,
+      "feet": 0.883,
+      "mid": 0.543,
       "head": 0.094
     },
     "gloomcrawler.risen": {
@@ -579,287 +579,287 @@
       "col": 7,
       "row": 7,
       "feet": 0.906,
-      "mid": 0.505,
-      "head": 0.167
+      "mid": 0.512,
+      "head": 0.172
     },
     "gloomcrawler.unique": {
       "sheet": "actors",
       "col": 0,
       "row": 8,
-      "feet": 0.927,
-      "mid": 0.505,
-      "head": 0.229
+      "feet": 0.93,
+      "mid": 0.504,
+      "head": 0.234
     },
     "gloomcrawler.venomous": {
       "sheet": "actors",
       "col": 1,
       "row": 8,
-      "feet": 0.896,
-      "mid": 0.526,
-      "head": 0.135
+      "feet": 0.898,
+      "mid": 0.535,
+      "head": 0.141
     },
     "goblin": {
       "sheet": "actors",
       "col": 2,
       "row": 8,
-      "feet": 0.99,
-      "mid": 0.536,
-      "head": 0.104
+      "feet": 0.984,
+      "mid": 0.527,
+      "head": 0.109
     },
     "goblin-drummer": {
       "sheet": "actors",
       "col": 3,
       "row": 8,
-      "feet": 0.99,
-      "mid": 0.578,
-      "head": 0.01
+      "feet": 0.984,
+      "mid": 0.574,
+      "head": 0.016
     },
     "goblin-drummer.brutal": {
       "sheet": "actors",
       "col": 4,
       "row": 8,
-      "feet": 0.99,
-      "mid": 0.547,
+      "feet": 0.984,
+      "mid": 0.543,
       "head": 0.125
     },
     "goblin-drummer.champion": {
       "sheet": "actors",
       "col": 5,
       "row": 8,
-      "feet": 0.99,
-      "mid": 0.568,
+      "feet": 0.984,
+      "mid": 0.559,
       "head": 0.062
     },
     "goblin-drummer.hulking": {
       "sheet": "actors",
       "col": 6,
       "row": 8,
-      "feet": 0.99,
-      "mid": 0.536,
-      "head": 0.01
+      "feet": 0.984,
+      "mid": 0.535,
+      "head": 0.016
     },
     "goblin-slinger": {
       "sheet": "actors",
       "col": 7,
       "row": 8,
-      "feet": 0.99,
-      "mid": 0.526,
+      "feet": 0.984,
+      "mid": 0.52,
       "head": 0.094
     },
     "goblin-slinger.boss": {
       "sheet": "actors",
       "col": 0,
       "row": 9,
-      "feet": 0.99,
-      "mid": 0.547,
-      "head": 0.104
+      "feet": 0.984,
+      "mid": 0.535,
+      "head": 0.109
     },
     "goblin-slinger.brutal": {
       "sheet": "actors",
       "col": 1,
       "row": 9,
-      "feet": 0.99,
-      "mid": 0.557,
-      "head": 0.073
+      "feet": 0.984,
+      "mid": 0.559,
+      "head": 0.078
     },
     "goblin-slinger.champion": {
       "sheet": "actors",
       "col": 2,
       "row": 9,
-      "feet": 0.99,
-      "mid": 0.422,
+      "feet": 0.984,
+      "mid": 0.426,
       "head": 0.094
     },
     "goblin-slinger.risen": {
       "sheet": "actors",
       "col": 3,
       "row": 9,
-      "feet": 0.99,
-      "mid": 0.547,
+      "feet": 0.984,
+      "mid": 0.543,
       "head": 0.125
     },
     "goblin-slinger.unique": {
       "sheet": "actors",
       "col": 4,
       "row": 9,
-      "feet": 0.99,
-      "mid": 0.526,
+      "feet": 0.984,
+      "mid": 0.52,
       "head": 0.156
     },
     "goblin-spider-rider": {
       "sheet": "actors",
       "col": 5,
       "row": 9,
-      "feet": 0.99,
-      "mid": 0.516,
-      "head": 0.073
+      "feet": 0.984,
+      "mid": 0.512,
+      "head": 0.07
     },
     "goblin-torchbearer": {
       "sheet": "actors",
       "col": 6,
       "row": 9,
-      "feet": 0.99,
-      "mid": 0.557,
+      "feet": 0.984,
+      "mid": 0.559,
       "head": 0.031
     },
     "goblin-torchbearer.armored": {
       "sheet": "actors",
       "col": 7,
       "row": 9,
-      "feet": 0.99,
-      "mid": 0.557,
+      "feet": 0.984,
+      "mid": 0.559,
       "head": 0.031
     },
     "goblin-torchbearer.boss": {
       "sheet": "actors",
       "col": 0,
       "row": 10,
-      "feet": 0.99,
-      "mid": 0.568,
-      "head": 0.208
+      "feet": 0.984,
+      "mid": 0.566,
+      "head": 0.203
     },
     "goblin-torchbearer.brutal": {
       "sheet": "actors",
       "col": 1,
       "row": 10,
-      "feet": 0.99,
-      "mid": 0.578,
+      "feet": 0.984,
+      "mid": 0.574,
       "head": 0.031
     },
     "goblin-torchbearer.hulking": {
       "sheet": "actors",
       "col": 2,
       "row": 10,
-      "feet": 0.99,
-      "mid": 0.568,
+      "feet": 0.984,
+      "mid": 0.574,
       "head": 0.031
     },
     "goblin-torchbearer.risen": {
       "sheet": "actors",
       "col": 3,
       "row": 10,
-      "feet": 0.99,
-      "mid": 0.547,
-      "head": 0.104
+      "feet": 0.984,
+      "mid": 0.543,
+      "head": 0.109
     },
     "goblin-wolf-rider": {
       "sheet": "actors",
       "col": 4,
       "row": 10,
-      "feet": 0.99,
-      "mid": 0.557,
-      "head": 0.115
+      "feet": 0.984,
+      "mid": 0.551,
+      "head": 0.117
     },
     "goblin-wolf-rider.boss": {
       "sheet": "actors",
       "col": 5,
       "row": 10,
-      "feet": 0.99,
-      "mid": 0.526,
-      "head": 0.01
+      "feet": 0.984,
+      "mid": 0.52,
+      "head": 0.008
     },
     "goblin-wolf-rider.champion": {
       "sheet": "actors",
       "col": 6,
       "row": 10,
-      "feet": 0.979,
-      "mid": 0.505,
+      "feet": 0.977,
+      "mid": 0.504,
       "head": 0.125
     },
     "goblin-wolf-rider.packmaster": {
       "sheet": "actors",
       "col": 7,
       "row": 10,
-      "feet": 0.99,
-      "mid": 0.536,
-      "head": 0.021
+      "feet": 0.992,
+      "mid": 0.535,
+      "head": 0.023
     },
     "goblin-wolf-rider.unique": {
       "sheet": "actors",
       "col": 0,
       "row": 11,
-      "feet": 0.99,
-      "mid": 0.547,
-      "head": 0.01
+      "feet": 0.992,
+      "mid": 0.543,
+      "head": 0.016
     },
     "goblin.boss": {
       "sheet": "actors",
       "col": 1,
       "row": 11,
       "feet": 0.969,
-      "mid": 0.547,
-      "head": 0.073
+      "mid": 0.551,
+      "head": 0.078
     },
     "goblin.brutal": {
       "sheet": "actors",
       "col": 2,
       "row": 11,
       "feet": 0.969,
-      "mid": 0.495,
+      "mid": 0.496,
       "head": 0.156
     },
     "goblin.champion": {
       "sheet": "actors",
       "col": 3,
       "row": 11,
-      "feet": 0.99,
-      "mid": 0.557,
+      "feet": 0.984,
+      "mid": 0.559,
       "head": 0.031
     },
     "goblin.hulking": {
       "sheet": "actors",
       "col": 4,
       "row": 11,
-      "feet": 0.99,
-      "mid": 0.568,
+      "feet": 0.984,
+      "mid": 0.566,
       "head": 0.094
     },
     "goblin.necromancer": {
       "sheet": "actors",
       "col": 5,
       "row": 11,
-      "feet": 0.99,
-      "mid": 0.547,
+      "feet": 0.984,
+      "mid": 0.551,
       "head": 0.031
     },
     "goblin.risen": {
       "sheet": "actors",
       "col": 6,
       "row": 11,
-      "feet": 0.99,
-      "mid": 0.547,
-      "head": 0.104
+      "feet": 0.984,
+      "mid": 0.543,
+      "head": 0.109
     },
     "goblin.shaman": {
       "sheet": "actors",
       "col": 7,
       "row": 11,
-      "feet": 0.99,
-      "mid": 0.557,
+      "feet": 0.984,
+      "mid": 0.551,
       "head": 0.031
     },
     "goblin.spellcaster": {
       "sheet": "actors",
       "col": 0,
       "row": 12,
-      "feet": 0.99,
-      "mid": 0.547,
-      "head": 0.01
+      "feet": 0.984,
+      "mid": 0.543,
+      "head": 0.016
     },
     "grave-crawler": {
       "sheet": "actors",
       "col": 1,
       "row": 12,
-      "feet": 0.99,
-      "mid": 0.536,
+      "feet": 0.984,
+      "mid": 0.535,
       "head": 0.281
     },
     "grave-robber": {
       "sheet": "actors",
       "col": 2,
       "row": 12,
-      "feet": 0.99,
-      "mid": 0.568,
+      "feet": 0.984,
+      "mid": 0.566,
       "head": 0.062
     },
     "kobold": {
@@ -867,15 +867,15 @@
       "col": 3,
       "row": 12,
       "feet": 1.0,
-      "mid": 0.526,
-      "head": 0.104
+      "mid": 0.527,
+      "head": 0.109
     },
     "kobold-firecaller": {
       "sheet": "actors",
       "col": 4,
       "row": 12,
       "feet": 1.0,
-      "mid": 0.568,
+      "mid": 0.574,
       "head": 0.031
     },
     "kobold-firecaller.boss": {
@@ -883,7 +883,7 @@
       "col": 5,
       "row": 12,
       "feet": 1.0,
-      "mid": 0.547,
+      "mid": 0.543,
       "head": 0.031
     },
     "kobold-firecaller.champion": {
@@ -891,31 +891,31 @@
       "col": 6,
       "row": 12,
       "feet": 1.0,
-      "mid": 0.526,
-      "head": 0.104
+      "mid": 0.527,
+      "head": 0.109
     },
     "kobold-firecaller.risen": {
       "sheet": "actors",
       "col": 7,
       "row": 12,
-      "feet": 0.99,
-      "mid": 0.557,
+      "feet": 0.984,
+      "mid": 0.559,
       "head": 0.094
     },
     "kobold-firecaller.undead": {
       "sheet": "actors",
       "col": 0,
       "row": 13,
-      "feet": 0.99,
-      "mid": 0.557,
-      "head": 0.052
+      "feet": 0.984,
+      "mid": 0.551,
+      "head": 0.047
     },
     "kobold-guard": {
       "sheet": "actors",
       "col": 1,
       "row": 13,
       "feet": 1.0,
-      "mid": 0.547,
+      "mid": 0.551,
       "head": 0.094
     },
     "kobold-guard.champion": {
@@ -923,31 +923,31 @@
       "col": 2,
       "row": 13,
       "feet": 1.0,
-      "mid": 0.495,
-      "head": 0.073
+      "mid": 0.496,
+      "head": 0.078
     },
     "kobold-guard.hulking": {
       "sheet": "actors",
       "col": 3,
       "row": 13,
       "feet": 1.0,
-      "mid": 0.516,
-      "head": 0.052
+      "mid": 0.512,
+      "head": 0.047
     },
     "kobold-guard.risen": {
       "sheet": "actors",
       "col": 4,
       "row": 13,
-      "feet": 0.99,
-      "mid": 0.557,
+      "feet": 0.984,
+      "mid": 0.559,
       "head": 0.094
     },
     "kobold-guard.undead": {
       "sheet": "actors",
       "col": 5,
       "row": 13,
-      "feet": 0.99,
-      "mid": 0.557,
+      "feet": 0.984,
+      "mid": 0.559,
       "head": 0.094
     },
     "kobold-shaman": {
@@ -955,7 +955,7 @@
       "col": 6,
       "row": 13,
       "feet": 1.0,
-      "mid": 0.578,
+      "mid": 0.574,
       "head": 0.031
     },
     "kobold-shaman.boss": {
@@ -963,7 +963,7 @@
       "col": 7,
       "row": 13,
       "feet": 1.0,
-      "mid": 0.547,
+      "mid": 0.543,
       "head": 0.031
     },
     "kobold-shaman.champion": {
@@ -971,63 +971,63 @@
       "col": 0,
       "row": 14,
       "feet": 1.0,
-      "mid": 0.516,
+      "mid": 0.52,
       "head": 0.031
     },
     "kobold-shaman.risen": {
       "sheet": "actors",
       "col": 1,
       "row": 14,
-      "feet": 0.99,
-      "mid": 0.557,
-      "head": 0.052
+      "feet": 0.984,
+      "mid": 0.551,
+      "head": 0.047
     },
     "kobold-shaman.undead": {
       "sheet": "actors",
       "col": 2,
       "row": 14,
-      "feet": 0.99,
-      "mid": 0.557,
-      "head": 0.052
+      "feet": 0.984,
+      "mid": 0.551,
+      "head": 0.047
     },
     "kobold-shieldbearer": {
       "sheet": "actors",
       "col": 3,
       "row": 14,
       "feet": 1.0,
-      "mid": 0.547,
-      "head": 0.104
+      "mid": 0.551,
+      "head": 0.109
     },
     "kobold-shieldbearer.boss": {
       "sheet": "actors",
       "col": 4,
       "row": 14,
       "feet": 1.0,
-      "mid": 0.568,
-      "head": 0.01
+      "mid": 0.574,
+      "head": 0.016
     },
     "kobold-shieldbearer.champion": {
       "sheet": "actors",
       "col": 5,
       "row": 14,
       "feet": 1.0,
-      "mid": 0.526,
+      "mid": 0.527,
       "head": 0.031
     },
     "kobold-shieldbearer.risen": {
       "sheet": "actors",
       "col": 6,
       "row": 14,
-      "feet": 0.99,
-      "mid": 0.557,
+      "feet": 0.984,
+      "mid": 0.559,
       "head": 0.094
     },
     "kobold-shieldbearer.undead": {
       "sheet": "actors",
       "col": 7,
       "row": 14,
-      "feet": 0.99,
-      "mid": 0.557,
+      "feet": 0.984,
+      "mid": 0.559,
       "head": 0.094
     },
     "kobold-slinger": {
@@ -1035,7 +1035,7 @@
       "col": 0,
       "row": 15,
       "feet": 1.0,
-      "mid": 0.536,
+      "mid": 0.527,
       "head": 0.094
     },
     "kobold-slinger.champion": {
@@ -1043,31 +1043,31 @@
       "col": 1,
       "row": 15,
       "feet": 1.0,
-      "mid": 0.505,
-      "head": 0.073
+      "mid": 0.496,
+      "head": 0.078
     },
     "kobold-slinger.hulking": {
       "sheet": "actors",
       "col": 2,
       "row": 15,
       "feet": 1.0,
-      "mid": 0.526,
-      "head": 0.01
+      "mid": 0.527,
+      "head": 0.016
     },
     "kobold-slinger.risen": {
       "sheet": "actors",
       "col": 3,
       "row": 15,
-      "feet": 0.99,
-      "mid": 0.557,
-      "head": 0.052
+      "feet": 0.984,
+      "mid": 0.551,
+      "head": 0.047
     },
     "kobold-slinger.undead": {
       "sheet": "actors",
       "col": 4,
       "row": 15,
-      "feet": 0.99,
-      "mid": 0.557,
+      "feet": 0.984,
+      "mid": 0.559,
       "head": 0.094
     },
     "kobold-trapper": {
@@ -1075,7 +1075,7 @@
       "col": 5,
       "row": 15,
       "feet": 1.0,
-      "mid": 0.516,
+      "mid": 0.52,
       "head": 0.094
     },
     "kobold-trapper.champion": {
@@ -1083,23 +1083,23 @@
       "col": 6,
       "row": 15,
       "feet": 1.0,
-      "mid": 0.505,
-      "head": 0.073
+      "mid": 0.504,
+      "head": 0.078
     },
     "kobold-trapper.risen": {
       "sheet": "actors",
       "col": 7,
       "row": 15,
-      "feet": 0.99,
-      "mid": 0.557,
-      "head": 0.052
+      "feet": 0.984,
+      "mid": 0.551,
+      "head": 0.047
     },
     "kobold-trapper.undead": {
       "sheet": "actors",
       "col": 0,
       "row": 16,
-      "feet": 0.99,
-      "mid": 0.557,
+      "feet": 0.984,
+      "mid": 0.559,
       "head": 0.094
     },
     "kobold.boss": {
@@ -1107,103 +1107,103 @@
       "col": 1,
       "row": 16,
       "feet": 1.0,
-      "mid": 0.495,
-      "head": 0.073
+      "mid": 0.496,
+      "head": 0.078
     },
     "kobold.champion": {
       "sheet": "actors",
       "col": 2,
       "row": 16,
       "feet": 1.0,
-      "mid": 0.516,
-      "head": 0.052
+      "mid": 0.512,
+      "head": 0.047
     },
     "kobold.risen": {
       "sheet": "actors",
       "col": 3,
       "row": 16,
-      "feet": 0.99,
-      "mid": 0.557,
-      "head": 0.052
+      "feet": 0.984,
+      "mid": 0.551,
+      "head": 0.047
     },
     "kobold.sneaky": {
       "sheet": "actors",
       "col": 4,
       "row": 16,
       "feet": 1.0,
-      "mid": 0.495,
-      "head": 0.052
+      "mid": 0.496,
+      "head": 0.047
     },
     "kobold.unique": {
       "sheet": "actors",
       "col": 5,
       "row": 16,
-      "feet": 0.99,
-      "mid": 0.547,
-      "head": 0.073
+      "feet": 0.984,
+      "mid": 0.543,
+      "head": 0.078
     },
     "lantern-scout": {
       "sheet": "actors",
       "col": 6,
       "row": 16,
-      "feet": 0.917,
-      "mid": 0.495,
-      "head": 0.146
+      "feet": 0.914,
+      "mid": 0.496,
+      "head": 0.148
     },
     "lich": {
       "sheet": "actors",
       "col": 7,
       "row": 16,
       "feet": 0.969,
-      "mid": 0.516,
-      "head": 0.052
+      "mid": 0.52,
+      "head": 0.055
     },
     "mimic": {
       "sheet": "actors",
       "col": 0,
       "row": 17,
-      "feet": 0.896,
-      "mid": 0.505,
-      "head": 0.135
+      "feet": 0.891,
+      "mid": 0.504,
+      "head": 0.141
     },
     "mimic.boss": {
       "sheet": "actors",
       "col": 1,
       "row": 17,
-      "feet": 0.99,
-      "mid": 0.505,
+      "feet": 0.992,
+      "mid": 0.512,
       "head": 0.031
     },
     "mimic.brutal": {
       "sheet": "actors",
       "col": 2,
       "row": 17,
-      "feet": 0.896,
-      "mid": 0.516,
-      "head": 0.135
+      "feet": 0.891,
+      "mid": 0.512,
+      "head": 0.141
     },
     "mimic.champion": {
       "sheet": "actors",
       "col": 3,
       "row": 17,
-      "feet": 0.948,
-      "mid": 0.495,
-      "head": 0.104
+      "feet": 0.945,
+      "mid": 0.496,
+      "head": 0.109
     },
     "mimic.copper": {
       "sheet": "actors",
       "col": 4,
       "row": 17,
       "feet": 0.906,
-      "mid": 0.526,
+      "mid": 0.527,
       "head": 0.156
     },
     "mimic.crate": {
       "sheet": "actors",
       "col": 5,
       "row": 17,
-      "feet": 0.896,
-      "mid": 0.505,
+      "feet": 0.891,
+      "mid": 0.512,
       "head": 0.125
     },
     "mimic.gold": {
@@ -1211,351 +1211,351 @@
       "col": 6,
       "row": 17,
       "feet": 0.938,
-      "mid": 0.536,
-      "head": 0.177
+      "mid": 0.543,
+      "head": 0.172
     },
     "mimic.hulking": {
       "sheet": "actors",
       "col": 7,
       "row": 17,
       "feet": 0.938,
-      "mid": 0.484,
-      "head": 0.104
+      "mid": 0.48,
+      "head": 0.109
     },
     "mimic.iron": {
       "sheet": "actors",
       "col": 0,
       "row": 18,
-      "feet": 0.896,
-      "mid": 0.516,
-      "head": 0.135
+      "feet": 0.891,
+      "mid": 0.512,
+      "head": 0.141
     },
     "mimic.keen": {
       "sheet": "actors",
       "col": 1,
       "row": 18,
       "feet": 0.906,
-      "mid": 0.526,
+      "mid": 0.527,
       "head": 0.156
     },
     "mimic.rusted": {
       "sheet": "actors",
       "col": 2,
       "row": 18,
-      "feet": 0.927,
-      "mid": 0.526,
-      "head": 0.177
+      "feet": 0.922,
+      "mid": 0.527,
+      "head": 0.172
     },
     "mimic.silver": {
       "sheet": "actors",
       "col": 3,
       "row": 18,
       "feet": 0.938,
-      "mid": 0.526,
-      "head": 0.135
+      "mid": 0.527,
+      "head": 0.141
     },
     "mimic.small": {
       "sheet": "actors",
       "col": 4,
       "row": 18,
       "feet": 0.938,
-      "mid": 0.495,
+      "mid": 0.488,
       "head": 0.156
     },
     "mimic.unique": {
       "sheet": "actors",
       "col": 5,
       "row": 18,
-      "feet": 0.927,
-      "mid": 0.516,
-      "head": 0.167
+      "feet": 0.922,
+      "mid": 0.52,
+      "head": 0.164
     },
     "mimic.wooden": {
       "sheet": "actors",
       "col": 6,
       "row": 18,
-      "feet": 0.896,
-      "mid": 0.505,
-      "head": 0.135
+      "feet": 0.891,
+      "mid": 0.504,
+      "head": 0.141
     },
     "ogre": {
       "sheet": "actors",
       "col": 7,
       "row": 18,
-      "feet": 0.958,
-      "mid": 0.505,
-      "head": 0.042
+      "feet": 0.961,
+      "mid": 0.504,
+      "head": 0.047
     },
     "ogre.boss": {
       "sheet": "actors",
       "col": 0,
       "row": 19,
-      "feet": 0.958,
-      "mid": 0.516,
+      "feet": 0.953,
+      "mid": 0.512,
       "head": 0.062
     },
     "ogre.champion": {
       "sheet": "actors",
       "col": 1,
       "row": 19,
-      "feet": 0.958,
-      "mid": 0.505,
-      "head": 0.073
+      "feet": 0.961,
+      "mid": 0.512,
+      "head": 0.078
     },
     "ogre.risen": {
       "sheet": "actors",
       "col": 2,
       "row": 19,
-      "feet": 0.958,
-      "mid": 0.547,
-      "head": 0.115
+      "feet": 0.953,
+      "mid": 0.543,
+      "head": 0.117
     },
     "ooze-cell": {
       "sheet": "actors",
       "col": 3,
       "row": 19,
-      "feet": 0.927,
-      "mid": 0.505,
-      "head": 0.104
+      "feet": 0.922,
+      "mid": 0.512,
+      "head": 0.109
     },
     "ooze-cell.2": {
       "sheet": "actors",
       "col": 4,
       "row": 19,
-      "feet": 0.958,
-      "mid": 0.516,
-      "head": 0.104
+      "feet": 0.953,
+      "mid": 0.52,
+      "head": 0.109
     },
     "ooze-cell.3": {
       "sheet": "actors",
       "col": 5,
       "row": 19,
-      "feet": 0.958,
-      "mid": 0.443,
+      "feet": 0.953,
+      "mid": 0.449,
       "head": 0.094
     },
     "plague-priest": {
       "sheet": "actors",
       "col": 6,
       "row": 19,
-      "feet": 0.99,
-      "mid": 0.505,
-      "head": 0.01
+      "feet": 0.992,
+      "mid": 0.512,
+      "head": 0.016
     },
     "plague-ratman": {
       "sheet": "actors",
       "col": 7,
       "row": 19,
-      "feet": 0.99,
-      "mid": 0.547,
-      "head": 0.104
+      "feet": 0.984,
+      "mid": 0.543,
+      "head": 0.109
     },
     "plague-ratman.risen": {
       "sheet": "actors",
       "col": 0,
       "row": 20,
-      "feet": 0.99,
-      "mid": 0.536,
-      "head": 0.24
+      "feet": 0.984,
+      "mid": 0.535,
+      "head": 0.234
     },
     "player": {
       "sheet": "actors",
       "col": 1,
       "row": 20,
-      "feet": 0.99,
-      "mid": 0.516,
-      "head": 0.073
+      "feet": 0.984,
+      "mid": 0.512,
+      "head": 0.078
     },
     "player.heavy": {
       "sheet": "actors",
       "col": 2,
       "row": 20,
-      "feet": 0.99,
-      "mid": 0.557,
+      "feet": 0.984,
+      "mid": 0.559,
       "head": 0.094
     },
     "player.heavy-axe": {
       "sheet": "actors",
       "col": 3,
       "row": 20,
-      "feet": 0.99,
-      "mid": 0.464,
+      "feet": 0.984,
+      "mid": 0.457,
       "head": 0.094
     },
     "player.heavy-bow": {
       "sheet": "actors",
       "col": 4,
       "row": 20,
-      "feet": 0.99,
-      "mid": 0.547,
-      "head": 0.01
+      "feet": 0.984,
+      "mid": 0.551,
+      "head": 0.016
     },
     "player.heavy-dagger": {
       "sheet": "actors",
       "col": 5,
       "row": 20,
-      "feet": 0.99,
-      "mid": 0.453,
+      "feet": 0.984,
+      "mid": 0.457,
       "head": 0.094
     },
     "player.heavy-mace": {
       "sheet": "actors",
       "col": 6,
       "row": 20,
-      "feet": 0.99,
-      "mid": 0.464,
-      "head": 0.104
+      "feet": 0.984,
+      "mid": 0.465,
+      "head": 0.109
     },
     "player.heavy-spear": {
       "sheet": "actors",
       "col": 7,
       "row": 20,
-      "feet": 0.99,
-      "mid": 0.432,
+      "feet": 0.984,
+      "mid": 0.434,
       "head": 0.031
     },
     "player.heavy-sword": {
       "sheet": "actors",
       "col": 0,
       "row": 21,
-      "feet": 0.99,
-      "mid": 0.578,
-      "head": 0.073
+      "feet": 0.984,
+      "mid": 0.574,
+      "head": 0.078
     },
     "player.light": {
       "sheet": "actors",
       "col": 1,
       "row": 21,
-      "feet": 0.99,
-      "mid": 0.568,
-      "head": 0.073
+      "feet": 0.984,
+      "mid": 0.559,
+      "head": 0.078
     },
     "player.light-axe": {
       "sheet": "actors",
       "col": 2,
       "row": 21,
-      "feet": 0.99,
-      "mid": 0.547,
+      "feet": 0.984,
+      "mid": 0.543,
       "head": 0.094
     },
     "player.light-bow": {
       "sheet": "actors",
       "col": 3,
       "row": 21,
-      "feet": 0.99,
-      "mid": 0.536,
-      "head": 0.01
+      "feet": 0.984,
+      "mid": 0.535,
+      "head": 0.016
     },
     "player.light-dagger": {
       "sheet": "actors",
       "col": 4,
       "row": 21,
-      "feet": 0.99,
-      "mid": 0.536,
-      "head": 0.073
+      "feet": 0.984,
+      "mid": 0.543,
+      "head": 0.078
     },
     "player.light-mace": {
       "sheet": "actors",
       "col": 5,
       "row": 21,
-      "feet": 0.99,
-      "mid": 0.557,
+      "feet": 0.984,
+      "mid": 0.551,
       "head": 0.094
     },
     "player.light-spear": {
       "sheet": "actors",
       "col": 6,
       "row": 21,
-      "feet": 0.99,
-      "mid": 0.526,
+      "feet": 0.984,
+      "mid": 0.527,
       "head": 0.094
     },
     "player.light-sword": {
       "sheet": "actors",
       "col": 7,
       "row": 21,
-      "feet": 0.99,
-      "mid": 0.568,
-      "head": 0.073
+      "feet": 0.984,
+      "mid": 0.559,
+      "head": 0.078
     },
     "player.medium": {
       "sheet": "actors",
       "col": 0,
       "row": 22,
-      "feet": 0.99,
-      "mid": 0.505,
-      "head": 0.052
+      "feet": 0.984,
+      "mid": 0.504,
+      "head": 0.047
     },
     "player.medium-axe": {
       "sheet": "actors",
       "col": 1,
       "row": 22,
-      "feet": 0.99,
-      "mid": 0.578,
-      "head": 0.052
+      "feet": 0.984,
+      "mid": 0.582,
+      "head": 0.047
     },
     "player.medium-bow": {
       "sheet": "actors",
       "col": 2,
       "row": 22,
-      "feet": 0.99,
-      "mid": 0.526,
-      "head": 0.01
+      "feet": 0.984,
+      "mid": 0.527,
+      "head": 0.016
     },
     "player.medium-dagger": {
       "sheet": "actors",
       "col": 3,
       "row": 22,
-      "feet": 0.99,
-      "mid": 0.516,
-      "head": 0.073
+      "feet": 0.984,
+      "mid": 0.512,
+      "head": 0.078
     },
     "player.medium-mace": {
       "sheet": "actors",
       "col": 4,
       "row": 22,
-      "feet": 0.99,
-      "mid": 0.526,
+      "feet": 0.984,
+      "mid": 0.527,
       "head": 0.094
     },
     "player.medium-spear": {
       "sheet": "actors",
       "col": 5,
       "row": 22,
-      "feet": 0.99,
-      "mid": 0.557,
+      "feet": 0.984,
+      "mid": 0.559,
       "head": 0.094
     },
     "player.medium-sword": {
       "sheet": "actors",
       "col": 6,
       "row": 22,
-      "feet": 0.99,
-      "mid": 0.557,
-      "head": 0.073
+      "feet": 0.984,
+      "mid": 0.551,
+      "head": 0.078
     },
     "poison-slime": {
       "sheet": "actors",
       "col": 7,
       "row": 22,
-      "feet": 0.927,
-      "mid": 0.505,
-      "head": 0.073
+      "feet": 0.922,
+      "mid": 0.504,
+      "head": 0.078
     },
     "powder-master": {
       "sheet": "actors",
       "col": 0,
       "row": 23,
-      "feet": 0.958,
-      "mid": 0.495,
-      "head": 0.104
+      "feet": 0.953,
+      "mid": 0.488,
+      "head": 0.109
     },
     "rat": {
       "sheet": "actors",
       "col": 1,
       "row": 23,
       "feet": 0.844,
-      "mid": 0.484,
+      "mid": 0.48,
       "head": 0.125
     },
     "rat-brute": {
@@ -1563,159 +1563,159 @@
       "col": 2,
       "row": 23,
       "feet": 0.969,
-      "mid": 0.495,
-      "head": 0.104
+      "mid": 0.496,
+      "head": 0.102
     },
     "rat-king": {
       "sheet": "actors",
       "col": 3,
       "row": 23,
-      "feet": 0.99,
-      "mid": 0.536,
+      "feet": 0.984,
+      "mid": 0.535,
       "head": 0.125
     },
     "rat-king.risen": {
       "sheet": "actors",
       "col": 4,
       "row": 23,
-      "feet": 0.99,
-      "mid": 0.536,
-      "head": 0.104
+      "feet": 0.984,
+      "mid": 0.535,
+      "head": 0.109
     },
     "ratman": {
       "sheet": "actors",
       "col": 5,
       "row": 23,
-      "feet": 0.99,
-      "mid": 0.526,
+      "feet": 0.984,
+      "mid": 0.527,
       "head": 0.125
     },
     "ratman-skulker": {
       "sheet": "actors",
       "col": 6,
       "row": 23,
-      "feet": 0.99,
-      "mid": 0.516,
-      "head": 0.104
+      "feet": 0.984,
+      "mid": 0.52,
+      "head": 0.109
     },
     "ratman-skulker.champion": {
       "sheet": "actors",
       "col": 7,
       "row": 23,
-      "feet": 0.99,
-      "mid": 0.536,
-      "head": 0.104
+      "feet": 0.984,
+      "mid": 0.535,
+      "head": 0.109
     },
     "ratman-skulker.unique": {
       "sheet": "actors",
       "col": 0,
       "row": 24,
-      "feet": 0.99,
-      "mid": 0.526,
-      "head": 0.135
+      "feet": 0.984,
+      "mid": 0.527,
+      "head": 0.141
     },
     "ratman-spearman": {
       "sheet": "actors",
       "col": 1,
       "row": 24,
-      "feet": 0.99,
-      "mid": 0.495,
+      "feet": 0.984,
+      "mid": 0.488,
       "head": 0.031
     },
     "ratman-spearman.risen": {
       "sheet": "actors",
       "col": 2,
       "row": 24,
-      "feet": 0.99,
-      "mid": 0.526,
-      "head": 0.135
+      "feet": 0.984,
+      "mid": 0.52,
+      "head": 0.141
     },
     "ratman.champion": {
       "sheet": "actors",
       "col": 3,
       "row": 24,
-      "feet": 0.99,
-      "mid": 0.547,
-      "head": 0.073
+      "feet": 0.984,
+      "mid": 0.543,
+      "head": 0.078
     },
     "ratman.risen": {
       "sheet": "actors",
       "col": 4,
       "row": 24,
-      "feet": 0.99,
-      "mid": 0.526,
-      "head": 0.135
+      "feet": 0.984,
+      "mid": 0.52,
+      "head": 0.141
     },
     "ratman.undead": {
       "sheet": "actors",
       "col": 5,
       "row": 24,
-      "feet": 0.99,
-      "mid": 0.536,
-      "head": 0.104
+      "feet": 0.984,
+      "mid": 0.535,
+      "head": 0.109
     },
     "ratman.unique": {
       "sheet": "actors",
       "col": 6,
       "row": 24,
-      "feet": 0.99,
-      "mid": 0.516,
+      "feet": 0.984,
+      "mid": 0.512,
       "head": 0.125
     },
     "robber-alchemist": {
       "sheet": "actors",
       "col": 7,
       "row": 24,
-      "feet": 0.99,
-      "mid": 0.526,
+      "feet": 0.984,
+      "mid": 0.52,
       "head": 0.062
     },
     "robber-archer": {
       "sheet": "actors",
       "col": 0,
       "row": 25,
-      "feet": 0.99,
-      "mid": 0.536,
+      "feet": 0.984,
+      "mid": 0.527,
       "head": 0.094
     },
     "robber-bomber": {
       "sheet": "actors",
       "col": 1,
       "row": 25,
-      "feet": 0.99,
-      "mid": 0.536,
+      "feet": 0.984,
+      "mid": 0.527,
       "head": 0.094
     },
     "robber-bruiser": {
       "sheet": "actors",
       "col": 2,
       "row": 25,
-      "feet": 0.99,
-      "mid": 0.505,
+      "feet": 0.984,
+      "mid": 0.504,
       "head": 0.031
     },
     "robber-captain": {
       "sheet": "actors",
       "col": 3,
       "row": 25,
-      "feet": 0.917,
-      "mid": 0.516,
+      "feet": 0.914,
+      "mid": 0.52,
       "head": 0.125
     },
     "robber-chief": {
       "sheet": "actors",
       "col": 4,
       "row": 25,
-      "feet": 0.958,
-      "mid": 0.443,
-      "head": 0.083
+      "feet": 0.953,
+      "mid": 0.441,
+      "head": 0.086
     },
     "skeleton": {
       "sheet": "actors",
       "col": 5,
       "row": 25,
       "feet": 1.0,
-      "mid": 0.557,
+      "mid": 0.559,
       "head": 0.094
     },
     "skeleton-archer": {
@@ -1723,23 +1723,23 @@
       "col": 6,
       "row": 25,
       "feet": 1.0,
-      "mid": 0.536,
-      "head": 0.073
+      "mid": 0.535,
+      "head": 0.078
     },
     "skeleton.armored": {
       "sheet": "actors",
       "col": 7,
       "row": 25,
       "feet": 1.0,
-      "mid": 0.568,
-      "head": 0.073
+      "mid": 0.566,
+      "head": 0.078
     },
     "skeleton.brutal": {
       "sheet": "actors",
       "col": 0,
       "row": 26,
-      "feet": 0.99,
-      "mid": 0.557,
+      "feet": 0.984,
+      "mid": 0.566,
       "head": 0.094
     },
     "spiderling": {
@@ -1747,176 +1747,176 @@
       "col": 1,
       "row": 26,
       "feet": 0.938,
-      "mid": 0.505,
+      "mid": 0.504,
       "head": 0.094
     },
     "torch-bomber": {
       "sheet": "actors",
       "col": 2,
       "row": 26,
-      "feet": 0.927,
-      "mid": 0.474,
-      "head": 0.104
+      "feet": 0.93,
+      "mid": 0.48,
+      "head": 0.102
     },
     "troll": {
       "sheet": "actors",
       "col": 3,
       "row": 26,
-      "feet": 0.854,
-      "mid": 0.495,
-      "head": 0.198
+      "feet": 0.852,
+      "mid": 0.496,
+      "head": 0.195
     },
     "troll.boss": {
       "sheet": "actors",
       "col": 4,
       "row": 26,
       "feet": 0.969,
-      "mid": 0.526,
-      "head": 0.167
+      "mid": 0.527,
+      "head": 0.164
     },
     "troll.brutal": {
       "sheet": "actors",
       "col": 5,
       "row": 26,
-      "feet": 0.885,
-      "mid": 0.526,
-      "head": 0.229
+      "feet": 0.883,
+      "mid": 0.527,
+      "head": 0.234
     },
     "troll.hulking": {
       "sheet": "actors",
       "col": 6,
       "row": 26,
-      "feet": 0.99,
-      "mid": 0.547,
-      "head": 0.01
+      "feet": 0.984,
+      "mid": 0.543,
+      "head": 0.016
     },
     "troll.risen": {
       "sheet": "actors",
       "col": 7,
       "row": 26,
-      "feet": 0.958,
-      "mid": 0.547,
-      "head": 0.115
+      "feet": 0.953,
+      "mid": 0.543,
+      "head": 0.117
     },
     "troll.shaman": {
       "sheet": "actors",
       "col": 0,
       "row": 27,
-      "feet": 0.885,
-      "mid": 0.526,
-      "head": 0.021
+      "feet": 0.883,
+      "mid": 0.52,
+      "head": 0.023
     },
     "vampire": {
       "sheet": "actors",
       "col": 1,
       "row": 27,
-      "feet": 0.99,
-      "mid": 0.526,
-      "head": 0.104
+      "feet": 0.984,
+      "mid": 0.527,
+      "head": 0.109
     },
     "venom-drake": {
       "sheet": "actors",
       "col": 2,
       "row": 27,
-      "feet": 0.99,
-      "mid": 0.484,
-      "head": 0.042
+      "feet": 0.992,
+      "mid": 0.488,
+      "head": 0.039
     },
     "venom-drake.boss": {
       "sheet": "actors",
       "col": 3,
       "row": 27,
       "feet": 1.0,
-      "mid": 0.474,
-      "head": 0.083
+      "mid": 0.473,
+      "head": 0.086
     },
     "white-rat-seer": {
       "sheet": "actors",
       "col": 4,
       "row": 27,
-      "feet": 0.99,
-      "mid": 0.568,
-      "head": 0.01
+      "feet": 0.984,
+      "mid": 0.566,
+      "head": 0.016
     },
     "white-rat-seer.risen": {
       "sheet": "actors",
       "col": 5,
       "row": 27,
-      "feet": 0.99,
-      "mid": 0.536,
-      "head": 0.24
+      "feet": 0.984,
+      "mid": 0.535,
+      "head": 0.234
     },
     "wolf": {
       "sheet": "actors",
       "col": 6,
       "row": 27,
-      "feet": 0.99,
-      "mid": 0.547,
-      "head": 0.104
+      "feet": 0.984,
+      "mid": 0.551,
+      "head": 0.109
     },
     "wolf.boss": {
       "sheet": "actors",
       "col": 7,
       "row": 27,
-      "feet": 0.99,
-      "mid": 0.568,
+      "feet": 0.984,
+      "mid": 0.566,
       "head": 0.094
     },
     "wolf.champion": {
       "sheet": "actors",
       "col": 0,
       "row": 28,
-      "feet": 0.99,
-      "mid": 0.589,
-      "head": 0.073
+      "feet": 0.984,
+      "mid": 0.59,
+      "head": 0.078
     },
     "wraith": {
       "sheet": "actors",
       "col": 1,
       "row": 28,
       "feet": 0.969,
-      "mid": 0.526,
+      "mid": 0.527,
       "head": 0.094
     },
     "zombie": {
       "sheet": "actors",
       "col": 2,
       "row": 28,
-      "feet": 0.99,
-      "mid": 0.536,
+      "feet": 0.984,
+      "mid": 0.543,
       "head": 0.062
     },
     "zombie.armored": {
       "sheet": "actors",
       "col": 3,
       "row": 28,
-      "feet": 0.99,
-      "mid": 0.547,
-      "head": 0.104
+      "feet": 0.984,
+      "mid": 0.543,
+      "head": 0.109
     },
     "zombie.bloated": {
       "sheet": "actors",
       "col": 4,
       "row": 28,
-      "feet": 0.99,
-      "mid": 0.526,
-      "head": 0.052
+      "feet": 0.984,
+      "mid": 0.527,
+      "head": 0.047
     },
     "zombie.brutal": {
       "sheet": "actors",
       "col": 5,
       "row": 28,
-      "feet": 0.99,
-      "mid": 0.568,
+      "feet": 0.984,
+      "mid": 0.566,
       "head": 0.125
     },
     "zombie.unique": {
       "sheet": "actors",
       "col": 6,
       "row": 28,
-      "feet": 0.99,
-      "mid": 0.547,
-      "head": 0.135
+      "feet": 0.984,
+      "mid": 0.543,
+      "head": 0.141
     }
   },
   "terrain": {

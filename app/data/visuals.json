@@ -3,7 +3,9 @@
   "tileSize": {
     "touch": 32,
     "desktop": 64,
-    "_note": "On-screen tile size in CSS pixels. Phones: 32 (3x on a 3x screen). PC: 64. Art drawn at 32x32 scales by whole numbers on both."
+    "art": 64,
+    "crisp": true,
+    "_note": "On-screen tile size in CSS pixels. Phones: 32. PC: 64. crisp (docs/readability-plan.md, Eric 2026-12-24): the square grows to the next size that is a whole multiple of art (the terrain's pixels a square) in screen pixels, so floors and walls stay sharp: a 3x phone gets 42.7, Windows at 125% 102.4, 150% 85.3; 100% and 2x screens keep these. false = always these sizes."
   },
   "font": "bold {size}px ui-monospace, Menlo, Consolas, monospace",
   "background": "#0b0a0f",
