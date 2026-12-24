@@ -26,6 +26,10 @@ export function rollDamage(rng, damageRange, upgrade = 0) {
   return rng.range(damageRange) + upgrade;
 }
 
+// Does armor stop this attack? Not fire, frost or lightning (config.combat.armorSkips: armor stops
+// weapons, never magic; Eric 2026-12-23), nor anything marked ignoresArmor.
+export const armorStops = (attack, combat) => !attack?.ignoresArmor && !(combat.armorSkips ?? []).includes(attack?.element);
+
 // combat: config.combat; rng: the seeded combat stream (only the random model uses it).
 export function applyArmor(rawDamage, armor, combat, rng) {
   const a = Math.max(0, armor ?? 0);

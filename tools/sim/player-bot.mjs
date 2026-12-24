@@ -19,12 +19,12 @@
 // map, so it never explores blind; that makes it quicker than a person, not stronger in a fight.
 
 import { loadModule } from './load.mjs';
+import { spendPerks } from './perk-pick.mjs';
 
 
 export const PLAYERS = { poor: 0, medium: 0.5, pro: 1 };
 const TRICKS = ['pickfights', 'pull', 'infight', 'firetrap', 'heal', 'regen', 'gear', 'jewelry', 'scrolls', 'shoot', 'zap', 'flame', 'rocks', 'hazards', 'search', 'corridor', 'priority'];
 const DIRS = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
-const PERK_ORDER = ['strong', 'tough', 'hardy', 'bloodthirsty', 'alchemist'];
 const GOOD_JEWELRY = ['ring-protection', 'ring-regeneration', 'amulet-life', 'amulet-warding'];
 const avg = (d) => (d ? (d[0] + d[1]) / 2 : 0);
 const cheb = (ax, ay, bx, by) => Math.max(Math.abs(ax - bx), Math.abs(ay - by));
@@ -34,13 +34,13 @@ export async function botTools(data) {
   const { EventBus } = await loadModule(data, 'core/event-bus.js');
   const { canEnter } = await loadModule(data, 'game/movement.js');
   const { monsterAt, distanceTo, tilesOf } = await loadModule(data, 'game/creatures.js');
-  const { pendingOffer } = await loadModule(data, 'game/progression.js');
+  const { pendingOffer, perkOffer } = await loadModule(data, 'game/progression.js');
   const { createRng, hashString } = await loadModule(data, 'core/rng.js');
   const { gasAt, gasLevel } = await loadModule(data, 'game/gas.js');
   const { slotsFor } = await loadModule(data, 'game/equipment.js');
   const vision = await loadModule(data, 'game/vision.js');
   const { stanceToward, isHostile } = await loadModule(data, 'game/behaviour.js');
-  return { tilesOf, stanceToward, isHostile, createGame, EventBus, canEnter, monsterAt, distanceTo, pendingOffer, createRng, hashString, gasAt, gasLevel, slotsFor, vision };
+  return { tilesOf, stanceToward, isHostile, createGame, EventBus, canEnter, monsterAt, distanceTo, pendingOffer, perkOffer, createRng, hashString, gasAt, gasLevel, slotsFor, vision };
 }
 
 // One run. Returns { seed, won, died (floor), by, boss, level, turns }.
@@ -308,11 +308,7 @@ export function playRun(game, data, T, player, preset, seed) {
     const done = new Set(); tries = {}; const progress = {}; const pulled = new Set(); const pairs = new Set(); let truceUntil = -1; let feuding = []; let feudSeen = true; const rocked = new Set(); const searched = new Set();
     let stuck = 0; let steps = 0;
     while (!s.dead && !s.bossSlain && s.run.floor === floor && s.run.turn - start < 3000) {
-      while (p.pendingPerks) {
-        const offer = T.pendingOffer(s, data.progression);
-        if (!offer?.perks.length) { p.pendingPerks = 0; break; }
-        T.EventBus.emit('perk:choose', PERK_ORDER.find((id) => offer.perks.includes(id)) ?? offer.perks[0]);
-      }
+      spendPerks(s, data.progression, T.EventBus, T.perkOffer); // the level-up card: a path, then a perk
       const before = s.run.turn;
       const feud = (m) => s.run.turn < truceUntil + 10 && feuding.includes(m.id) && T.distanceTo(m, p.x, p.y) > 1 && !(m.lastKnown && cheb(m.lastKnown[0], m.lastKnown[1], p.x, p.y) <= 1);
       const foes = s.monsters.filter((m) => m.hp > 0 && !m.disguised && (m.aware || m.boss && final && T.distanceTo(m, p.x, p.y) <= 6) && !feud(m));

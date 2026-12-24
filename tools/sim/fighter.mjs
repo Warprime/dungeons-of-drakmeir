@@ -9,16 +9,16 @@
 // foe that knows it's there (within 6), else to the boss. A fight that runs out of turns is a stalemate.
 
 import { loadModule } from './load.mjs';
+import { spendPerks } from './perk-pick.mjs';
 
 const DIRS = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
-const PERK_ORDER = ['strong', 'tough', 'hardy', 'bloodthirsty', 'alchemist'];
 
 export async function fightTools(data) {
   const { EventBus } = await loadModule(data, 'core/event-bus.js');
   const { canEnter } = await loadModule(data, 'game/movement.js');
   const { monsterAt, distanceTo } = await loadModule(data, 'game/creatures.js');
-  const { pendingOffer } = await loadModule(data, 'game/progression.js');
-  return { EventBus, canEnter, monsterAt, distanceTo, pendingOffer };
+  const { pendingOffer, perkOffer } = await loadModule(data, 'game/progression.js');
+  return { EventBus, canEnter, monsterAt, distanceTo, pendingOffer, perkOffer };
 }
 
 // Next step from (x, y) toward any square next to `target` (breadth-first over enterable squares;
@@ -80,11 +80,7 @@ export function fight(game, data, ft, tactic, maxTurns = 400) {
   let low = p.hp / p.maxHp; // lowest health in the fight (a kill's level-up heals you in full)
   while (!state.dead && !state.bossSlain && boss.hp > 0 && state.run.turn - start < maxTurns) {
     // A level-up card holds every command: pick a perk first.
-    while (p.pendingPerks) {
-      const offer = ft.pendingOffer(state, data.progression);
-      if (!offer?.perks.length) { p.pendingPerks = 0; break; }
-      ft.EventBus.emit('perk:choose', PERK_ORDER.find((id) => offer.perks.includes(id)) ?? offer.perks[0]);
-    }
+    spendPerks(state, data.progression, ft.EventBus, ft.perkOffer);
     const before = state.run.turn;
     const item = (test) => p.pack.find((i) => test(i.id, i.uid));
     const heal = item((id) => id === 'potion-healing');

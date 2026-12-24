@@ -35,7 +35,7 @@ for (const { id, replay } of runs) {
     game = createGame(data, dungeon);
     game.start({ preset: rp.p, mode: rp.m, seed: rp.s });
     for (const cmd of rp.commands) {
-      if (cmd.t === 'perk') EventBus.emit('perk:choose', cmd.id);
+      if (cmd.t === 'perk') { if (cmd.path) EventBus.emit('perk:path', cmd.path); EventBus.emit('perk:choose', cmd.id); } // the card: a path, then a perk
       else if (cmd.t === 'sort') EventBus.emit('pack:sort');
       else EventBus.emit('command', cmd);
       const s = game.getState();

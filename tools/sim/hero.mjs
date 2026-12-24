@@ -5,6 +5,7 @@
 // perks from the game's own seeded offers, and wears the best gear it found.
 
 import { loadModule } from './load.mjs';
+import { pickPerk } from './perk-pick.mjs';
 
 // Sim profiles (not game balance): how much of each floor the hero got, how many potions are left.
 export const PROFILES = {
@@ -14,7 +15,6 @@ export const PROFILES = {
 };
 
 // Perk priority for a melee hero (first one offered wins).
-const PERK_ORDER = ['strong', 'tough', 'hardy', 'bloodthirsty', 'alchemist'];
 // Pack priority: what a hero going into a boss fight keeps.
 const PACK_ORDER = ['potion-healing', 'potion-regeneration', 'potion-antidote', 'potion-flame', 'wand-fire', 'staff-fire', 'wand-frost', 'staff-frost', 'wand-lightning', 'staff-lightning'];
 const GOOD_JEWELRY = ['ring-protection', 'ring-regeneration', 'amulet-life', 'amulet-warding'];
@@ -106,13 +106,12 @@ export function buildHero(game, data, tools, run, profileName, rng) {
   dev.goToFloor(run.total);
   const state = game.getState();
   const p = state.player;
-  // Level and perks: the game's own offer at each level, picked by PERK_ORDER.
+  // Level and perks: the game's own offers at each level (a path, then a perk: perk-pick.mjs).
   const level = tools.levelFor(prog, xp);
   p.perks = {};
   for (let l = 2; l <= level; l++) {
-    const offer = tools.perkOffer(prog, run.seed, l, p);
-    const pick = PERK_ORDER.find((id) => offer.includes(id)) ?? offer[0];
-    if (pick) p.perks[pick] = (p.perks[pick] ?? 0) + 1;
+    const pick = pickPerk(prog, run.seed, l, p, tools.perkOffer);
+    if (pick) p.perks[pick.id] = (p.perks[pick.id] ?? 0) + 1;
   }
   // Gear: empty everything, then wear the best.
   for (const slot of Object.keys(p.equip)) p.equip[slot] = null;

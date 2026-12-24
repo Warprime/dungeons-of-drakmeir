@@ -1,7 +1,8 @@
 // Experience, levels and perks (data/progression.json).
 // XP comes from kills you cause and from first-time things (new floor, chest, disarmed trap, ...).
-// Each level: more max HP, a full heal, and one perk picked from a seeded offer of three,
-// so on a daily everyone sees the same choices at the same level.
+// Each level: more max HP, a full heal, then a path (Warrior, Rogue, Magic; Eric 2026-12-23) and one
+// perk picked from that path's seeded offer of three (at most one General perk mixed in), so on a daily
+// everyone who picks the same path at the same level sees the same choices.
 
 import { createRng, hashString } from '../core/rng.js?v=0.19.94';
 
@@ -41,16 +42,17 @@ export function maxHpFor(player, prog, baseHealth) {
 export function applyPerks(player, prog, gear = {}) {
   const s = player.stats;
   const total = (k) => perkTotal(player, prog, k) + (gear[k] ?? 0);
-  const dmg = total('damage');
+  const bare = !s.mainFamily && !s.off && !s.ranged; // no weapon, bow or sling in hand (a shield or torch is fine)
+  const dmg = total('damage') + (bare ? total('unarmedDamage') : 0); // Brawler: fists only
   s.damage = s.damage.map((d) => d + dmg);
-  if (s.off) s.off.damage = s.off.damage.map((d) => d + dmg);
+  if (s.off) s.off.damage = s.off.damage.map((d) => d + total('damage'));
   s.sneakBonus = total('sneakDamage'); // Sneak Attack perk: added to every sneak hit
   s.offHandStrike = total('offHandStrike'); // Dual Wielding: the off-hand hit's share of its damage (0: no off-hand hit)
   s.offHandSeparate = total('offHandSeparate') > 0; // ... aimed as a second attack of its own
   const quiet = total('noise'); // Silent (negative): your swings are quieter too
   s.attackNoise = Math.max(0, s.attackNoise + quiet);
   if (s.off) s.off.attackNoise = Math.max(0, s.off.attackNoise + quiet);
-  s.armor = Math.max(0, s.armor + total('armor'));
+  s.armor = Math.max(0, s.armor + total('armor') + (s.shield ? total('shieldArmor') : 0)); // Guardian: with a shield
   s.noise += total('noise');
   player.packBonus = total('pack');
   player.perkDarkVision = total('darkVision');
@@ -59,6 +61,7 @@ export function applyPerks(player, prog, gear = {}) {
   player.lightningTaken = Math.max(0, 1 + total('lightningTaken'));
   player.coldTaken = Math.max(0, 1 + total('coldTaken'));
   player.healOnKill = total('healOnKill');
+  player.rockDamage = total('rockDamage'); // Brawler's secret: a thrown rock that hits hurts
   player.searchReach = total('searchReach'); // Detection: Search reaches farther (traps.js)
   player.spotBonus = total('spotBonus'); // Detection: every spotting roll x(1 + this)
 }
@@ -73,12 +76,22 @@ export function killXp(prog, m) {
   return Math.round(base * (prog.xp.tierMult[m.promo?.tier] ?? 1));
 }
 
-// The three perks offered at `level` (same for everyone on the same seed).
-export function perkOffer(prog, seed, level, player) {
-  const rng = createRng(hashString(`${seed}:perks:${level}`));
-  const pool = Object.keys(prog.perks.list).filter((id) => rankOf(player, id) < prog.perks.list[id].maxRank);
+// The perks offered at `level` on `path` (same for everyone on the same seed): drawn from the path's
+// perks and the General ones together, at most generalMax General (more only if the path has run out).
+export function perkOffer(prog, seed, level, player, path) {
+  const rng = createRng(hashString(`${seed}:perks:${level}:${path}`));
+  const list = prog.perks.list;
+  const open = Object.keys(list).filter((id) => rankOf(player, id) < list[id].maxRank);
+  const own = (id) => (list[id].paths ?? []).includes(path);
+  const pool = open.filter((id) => own(id) || (list[id].paths ?? []).includes('general'));
   const out = [];
-  while (out.length < prog.perks.offered && pool.length) out.push(pool.splice(Math.floor(rng.next() * pool.length), 1)[0]);
+  let general = 0;
+  while (out.length < prog.perks.offered && pool.length) {
+    const id = pool.splice(Math.floor(rng.next() * pool.length), 1)[0];
+    if (!own(id) && general >= (prog.perks.generalMax ?? 1) && pool.some(own)) continue;
+    if (!own(id)) general += 1;
+    out.push(id);
+  }
   return out;
 }
 
@@ -107,15 +120,31 @@ export function firstTime(ctx, event, key, values) {
   grantXp(ctx, ctx.prog.xp.events[event] ?? 0, ctx.format(ctx.text.xpEvents[event] ?? event, values ?? {}));
 }
 
-// The player picks a perk from the current offer.
+// The player picks a path on the level-up card (Warrior, Rogue, Magic). It holds until a perk is taken.
+export function choosePath(state, prog, path) {
+  const p = state.player;
+  if (!p.pendingPerks || p.pendingPath || !openPaths(state, prog).includes(path)) return false;
+  p.pendingPath = path;
+  return true;
+}
+
+// The paths with something left to offer at the oldest unspent level.
+function openPaths(state, prog) {
+  const p = state.player;
+  const level = p.level - p.pendingPerks + 1;
+  return prog.perks.paths.filter((path) => perkOffer(prog, state.run.seed, level, p, path).length);
+}
+
+// The player picks a perk from the current offer (after picking a path).
 export function takePerk(ctx, id) {
   const { state, prog } = ctx;
   const p = state.player;
-  if (!p.pendingPerks) return false;
+  if (!p.pendingPerks || !p.pendingPath) return false;
   const level = p.level - p.pendingPerks + 1; // oldest unspent level first
-  if (!perkOffer(prog, state.run.seed, level, p).includes(id)) return false;
+  if (!perkOffer(prog, state.run.seed, level, p, p.pendingPath).includes(id)) return false;
   p.perks = { ...(p.perks ?? {}), [id]: rankOf(p, id) + 1 };
   p.pendingPerks -= 1;
+  p.pendingPath = null;
   const before = p.maxHp;
   p.maxHp = maxHpFor(p, prog, ctx.baseHealth);
   p.hp += p.maxHp - before; // Tough adds the new health too
@@ -124,10 +153,12 @@ export function takePerk(ctx, id) {
   return true;
 }
 
-// The offer to show now (oldest unspent level), or null.
+// The offer to show now (oldest unspent level), or null: before a path is picked, the paths to choose
+// from (perks empty); after, that path's perks.
 export function pendingOffer(state, prog) {
   const p = state.player;
   if (!p.pendingPerks) return null;
   const level = p.level - p.pendingPerks + 1;
-  return { level, perks: perkOffer(prog, state.run.seed, level, p) };
+  if (!p.pendingPath) return { level, path: null, paths: openPaths(state, prog), perks: [] };
+  return { level, path: p.pendingPath, paths: null, perks: perkOffer(prog, state.run.seed, level, p, p.pendingPath) };
 }

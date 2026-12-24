@@ -20,7 +20,7 @@ import { buildCatalog, createItemFactory, newItem, itemName, isMagical } from '.
 import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.19.94';
 import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.19.94';
 import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.19.94';
-import { playerAttack, canReach, hitTerrain, knockbackOutcome } from './combat-traits.js?v=0.19.94';
+import { playerAttack, canReach, hitTerrain, knockbackOutcome, isLiving } from './combat-traits.js?v=0.19.94';
 import { pickUp, drop, equipItem, unequipSlot, drawMeleeWeapon } from './player-actions.js?v=0.19.94';
 import { moveIntoChest, burnChests } from './chests.js?v=0.19.94';
 import { snapshot, encode } from './save-code.js?v=0.19.94';
@@ -35,9 +35,10 @@ import { jewelryEffects, jewelryTurn } from './jewelry.js?v=0.19.94';
 import { createMonsterTurns } from './monster-turns.js?v=0.19.94';
 import { createHazards } from './hazards.js?v=0.19.94';
 import { packReplay } from './replay-code.js?v=0.19.94';
+import { runReport } from './report.js?v=0.19.94';
 import { createDevTools } from './dev-tools.js?v=0.19.94';
 import { BUILD, isStale } from '../core/build.js?v=0.19.94';
-import { applyPerks, grantXp, firstTime, killXp, takePerk, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.19.94';
+import { applyPerks, grantXp, firstTime, killXp, takePerk, choosePath, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.19.94';
 import { tickGas, onPlayerMoved, drainChamber, gasAt, gasRegion, coughInGas } from './gas.js?v=0.19.94';
 import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps, searchReach, spotReach } from './traps.js?v=0.19.94';
 import { chestType } from './treasure.js?v=0.19.94';
@@ -505,33 +506,15 @@ export function createGame(data, baseDungeon) {
     EventBus.emit('state:changed', state);
   });
 
-  // Debug report (Copy report button): everything Claude needs to understand a run from one paste.
-  EventBus.on('report:request', (reply) => {
-    if (!state) return;
-    const p = state.player;
-    const r = state.run;
-    const nm = (it) => (it ? itemName(catalog, it, state) + (it.hidden ? '(hidden+' + it.upgrade + ')' : '') : '-');
-    const near = state.monsters.filter((m) => m.hp > 0 && chebyshev(m.x, m.y, p.x, p.y) <= 8)
-      .map((m) => `${monsterDef(m).name}${m.boss ? '[boss]' : ''}${m.promo ? '[' + m.promo.tier + ']' : ''} ${m.hp}/${m.maxHp} @${m.x},${m.y}${m.aware ? ' aware' : ''}${m.broken ? ' broken' : ''}`);
-    reply([
-      `Drakmeir report · v${BUILD}${isStale(config.version) ? ` (OUT OF DATE: data is v${config.version}, reload the page)` : ''} · ${state.tale?.name} · ${r.mode} · ${r.preset} · seed ${r.seed}`,
-      `Result: ${state.dead ? `died on floor ${r.floor} (${state.killer})` : state.won ? `won on floor ${r.floor}` : `playing, floor ${r.floor}`} · turn ${r.turn}`,
-      `Player: Lv ${p.level} (${p.xp} XP) · HP ${p.hp}/${p.maxHp} · DMG ${p.stats.damage.join('-')} · ARM ${p.stats.armor} · GLOW ${p.glow} · @${p.x},${p.y}`,
-      `Perks: ${Object.entries(p.perks ?? {}).map(([k, v]) => `${k} ${v}`).join(', ') || '-'}`,
-      `Equipped: ${Object.entries(p.equip).filter(([, it]) => it).map(([s, it]) => `${s}=${nm(it)}`).join(', ')}`,
-      `Pack: ${p.pack.map(nm).join(', ') || '-'}`,
-      `Nearby (8): ${near.join('; ') || '-'}`,
-      'Log:', ...logTail,
-      '',
-      'Replay code (lets the developer play back your whole run: tools/replay.mjs):',
-      packReplay(state, { version: BUILD, dungeonId: dungeon.id }),
-    ].join('\n'));
-  });
+  // Debug report (Copy report button): report.js.
+  EventBus.on('report:request', (reply) => { if (state) reply(runReport({ state, catalog, config, monsterDef, logTail, dungeon })); });
 
-  // The player picks a perk on the level-up card.
+  // The level-up card: a path first (Warrior, Rogue, Magic), then a perk from its offer.
+  EventBus.on('perk:path', (path) => { if (state && choosePath(state, prog, path)) EventBus.emit('levelup:offer', pendingOffer(state, prog)); });
   EventBus.on('perk:choose', (id) => {
+    const path = state?.player.pendingPath;
     if (!state || !takePerk(progCtx(), id)) return;
-    state.run.commands.push({ t: 'perk', id }); // perks are picked on a card, not by a command: record them for replays
+    state.run.commands.push({ t: 'perk', path, id }); // picked on a card, not by a command: recorded for replays (tools/replay.mjs)
     refreshStats();
     const next = pendingOffer(state, prog);
     if (next) EventBus.emit('levelup:offer', next);
@@ -546,7 +529,7 @@ export function createGame(data, baseDungeon) {
     // Kills you cause: XP, Bloodthirsty, and credit toward clearing its home.
     grantXp(progCtx(), killXp(prog, monster), def.name);
     const p = state.player;
-    if (p.healOnKill && p.hp > 0 && p.hp < p.maxHp) {
+    if (p.healOnKill && p.hp > 0 && p.hp < p.maxHp && isLiving(def)) { // Bloodthirsty: living creatures only
       const amount = Math.min(p.healOnKill, p.maxHp - p.hp);
       p.hp += amount;
       log(text.log.bloodthirsty, { amount });
@@ -615,7 +598,9 @@ export function createGame(data, baseDungeon) {
     }
     if (hit) {
       hit.aware = true; hit.asleep = false; hit.lastKnown = [state.player.x, state.player.y];
-      if (isVisible(state, hit)) log(text.log.rockHits, { monster: monsterDef(hit).name });
+      const hurt = state.player.rockDamage ? applyArmor(state.player.rockDamage, monsterDef(hit).armor, config.combat, state.combatRng) : 0; // Brawler's secret
+      if (hurt) { hit.hp -= hurt; log(text.log.rockHurts, { monster: monsterDef(hit).name, damage: hurt }); if (hit.hp <= 0) killMonster(hit, text.log.playerKills); }
+      else if (isVisible(state, hit)) log(text.log.rockHits, { monster: monsterDef(hit).name });
       sound('thud');
       return true;
     }

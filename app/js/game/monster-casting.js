@@ -143,7 +143,7 @@ export function resolveCast(ctx, m, def, event) {
     show('fx:shot', { kind: b.element ?? 'death', from: [m.x, m.y], path: ctx.line(m.x, m.y, p.x, p.y).slice(1), end: [p.x, p.y], enemy: true });
     sound('shoot');
     const raw = ctx.rollDamage(b.damage);
-    const taken = b.ignoresArmor ? raw : ctx.applyArmor(raw);
+    const taken = ctx.armorStops(b) ? ctx.applyArmor(raw) : raw; // magic goes through armor (combat.js armorStops)
     log(text.log[b.line] ?? text.log.casterBolt, { monster: def.name, spell: b.name, damage: taken }); // bolt.line: its own wording (a thrown flask)
     ctx.damagePlayer(taken, def.name, b.element);
     // bolt.applies (the Fell Wizard's Spark): the bolt's element lands on your square too, so lightning
@@ -183,7 +183,7 @@ export function resolveCast(ctx, m, def, event) {
       if (big.gas && ctx.data) puffGas(state, ctx.data, x, y, big.gas, 0);
       const dmg = ctx.rollDamage(big.damage);
       if (p.x === x && p.y === y) {
-        ctx.damagePlayer(big.ignoresArmor ? dmg : ctx.applyArmor(dmg), def.name, big.element);
+        ctx.damagePlayer(ctx.armorStops(big) ? ctx.applyArmor(dmg) : dmg, def.name, big.element);
         if (big.poison && !state.dead && poisonPlayer(state, big.poison) === 'new') log(text.log.spellPoisons);
         // big.weakens (the Banshee's Wail): Weakened for that many of your turns (combat.js weakenedBlow).
         if (big.weakens && !state.dead) {

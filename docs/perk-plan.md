@@ -16,9 +16,9 @@ Rules agreed so far:
 | Perk | Ranks | What it does |
 |---|---|---|
 | Tough | 3 | +6 max health per rank. *(unchanged)* |
-| Guardian | 3 | With a shield: +2 armor per rank (+6 at rank 3 = 2 more damage stopped). *Replaces Protection.* |
+| Guardian | 3 | With a shield: +1 armor per rank (Eric 2026-12-23: +1 armor should still be worth taking under the new rule). *Replaces Protection.* |
 | Armor Training | 2 | +1 armor per piece of armor worn (body, helmet, boots, shield; up to +4); rank 2: +2 per piece (up to +8). |
-| Brawler | 3 | No weapon in hand (a shield is fine): +2 melee damage per rank (fists 1–2 become 3–4, 5–6, 7–8). Secret: thrown rocks +1 per rank. *Replaces Strong.* |
+| Brawler | 3 | No weapon in hand (a shield is fine): +2 melee damage per rank (fists 1–2 become 3–4, 5–6, 7–8; Eric approved). Secret: a thrown rock that hits does 1 damage per rank (rocks do none otherwise). *Replaces Strong.* |
 | Piercing Blow | 3 | Melee hits ignore 2 of the target's armor per rank (rank 3 ignores 6, all of any monster's own armor). |
 | Berserker | 3 | Below half health: +1 melee damage per rank. |
 | Bloodthirsty | 3 | Heal 2 per rank when you kill a living creature (no blood from undead, slimes or constructs). *(now conditional)* |
@@ -84,7 +84,7 @@ Magic is the thinnest path (11). More ideas welcome.
 ## Build phases
 
 1. **Armor rule** (done in the working copy, not pushed): every 3 armor stops 1; monster armor doubled. Bots (30 seeds × 9 setups each): win rate poor 20→16%, medium 32→26%, pro 27→23%, the extra deaths on the way down. Eric 2026-12-23: keep the harder armor; the armor perks give some back.
-2. **The path picker:** the level-up card asks Warrior / Rogue / Magic first, then offers 3 from that path (+ at most 1 General). Existing perks re-sorted; Protection and Strong replaced by Guardian and Brawler; Fire Ward becomes Elemental Ward; Bloodthirsty made conditional.
+2. **The path picker** (built, not pushed: ships with phase 3): the level-up card asks Warrior / Rogue / Magic first, then offers 3 from that path (+ at most 1 General). Existing perks re-sorted; Protection and Strong replaced by Guardian and Brawler; Fire Ward becomes Elemental Ward; Bloodthirsty made conditional.
 3. **Easy new perks** (only numbers on existing systems): Armor Training, Piercing Blow/Shot, Berserker, Knife Fighter, Marksman, Swordsman, Axeman, Slayers, Wand Mastery, Elementalist, Attunement, Mana Charge, Poison Resistance, Poison Master, Survivor, Scholar, Lightbringer, Shadow, Trap Expert, Escape Artist, Fearsome, Second Wind.
 4. **New systems:** Dodge, free steps (Shadow Walker, Water Walker), Spearmaster's free hit, Maceman's daze, Fire Brand, Arcane Knowledge, Treasure Hunter.
 5. **Bots:** teach the bots to pick paths, then re-check the 70–80% target.

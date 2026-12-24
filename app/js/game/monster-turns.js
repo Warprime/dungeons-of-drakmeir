@@ -10,7 +10,7 @@ import { isVisible, removeDead, monsterAt, tilesOf, distanceTo, nearestTile } fr
 import { makeMonster } from './floor-monsters.js?v=0.19.94';
 import { knowsTraps } from './traps.js?v=0.19.94';
 import { runMonsterTurn } from './monster-ai.js?v=0.19.94';
-import { rollDamage, applyArmor, throughIncorporeal } from './combat.js?v=0.19.94';
+import { rollDamage, applyArmor, armorStops, throughIncorporeal } from './combat.js?v=0.19.94';
 import { canEnter, depthAt } from './movement.js?v=0.19.94';
 import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.94';
 import { BREATH_EVENTS, resolveBreath } from './breath.js?v=0.19.94';
@@ -147,6 +147,7 @@ export function createMonsterTurns(deps) {
     state, data, text, log, show, sound, line, damagePlayer, applyElement,
     rollDamage: (range) => rollDamage(state.combatRng, range),
     applyArmor: (raw) => applyArmor(raw, state.player.stats.armor, config.combat, state.combatRng),
+    armorStops: (attack) => armorStops(attack, config.combat),
     isVisible: (m) => isVisible(state, m),
     nameOf: (m) => monsterDef(m).name,
     hurtMonster: (m, dmg) => { m.hp -= dmg; if (m.hp <= 0) killMonster(m, text.log.monsterDies); },

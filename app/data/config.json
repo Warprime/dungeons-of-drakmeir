@@ -24,6 +24,8 @@
     "minDamageTaken": 1,
     "armorModel": "perPoints",
     "armorPerPoint": 3,
+    "armorSkips": ["fire", "cold", "lightning"],
+    "_armorSkipsNote": "Armor stops weapons, never magic (Eric 2026-12-23): fire, frost and lightning attacks on you (breath, bolts, firebombs, spells) go through armor; only Elemental Ward cuts them. Your own spells already ignore monster armor (magic.js).",
     "_armorModelNote": "What armor blocks per hit (Eric 2026-12-13, docs/balance.md §18). 'perPoints' (Eric 2026-12-23, the default): every armorPerPoint armor stops 1 damage, every hit, for you and monsters alike (armor 10 stops 3); monster armor was doubled for it (2/4/6, same averages as before). Older rules: 'random' = 0 up to the armor value each hit; 'flat' = the full value every hit; 'percent' = damage × 10/(10+armor).",
     "upgradeCap": 3,
     "knockback": {

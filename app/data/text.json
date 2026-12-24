@@ -242,6 +242,7 @@
     "rockThrow": "You throw a rock. It clatters away.",
     "rockHeard": "Something is coming to look.",
     "rockHits": "The rock bounces off the {monster}. It turns toward you.",
+    "rockHurts": "Your rock strikes the {monster} ({damage}).",
     "monsterEats": "The {monster} feeds on the {corpse} body.",
     "corpsesAhead": "",
     "monsterFlees": "The {monster} breaks and runs!",
@@ -647,7 +648,15 @@
   "levelUp": {
     "title": "Level {level}!",
     "banner": "LEVEL UP!",
-    "subtitle": "+{hp} max HP, fully healed. Choose one:",
+    "subtitle": "+{hp} max HP, fully healed. Choose a path:",
+    "pathSubtitle": "{path}: choose one.",
+    "paths": {
+      "warrior": { "name": "Warrior", "description": "Toughness, shields and the weapons in your hands." },
+      "rogue": { "name": "Rogue", "description": "Stealth, sneak hits, sharp eyes and two blades." },
+      "magic": { "name": "Magic", "description": "Potions, wands and the elements." }
+    },
+    "_pathsNote": "The level-up card's first step (Eric 2026-12-23): pick a path, then a perk from it. Descriptions Claude's.",
+    "general": "General",
     "rank": "Rank {rank}/{max}",
     "xpGain": "+{amount} XP"
   },

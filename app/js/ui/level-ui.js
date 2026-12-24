@@ -1,5 +1,5 @@
 // Levelling UI: the XP bar under the top bar, "+XP" numbers that drop from the bar
-// (so your eye goes up to it, Eric), and the level-up card with three perk choices.
+// (so your eye goes up to it, Eric), and the level-up card: a path, then three perk choices.
 
 import { EventBus } from '../core/event-bus.js?v=0.19.94';
 import { format } from '../util/format.js?v=0.19.94';
@@ -68,22 +68,36 @@ export function createLevelUi(root, mapWrap, data) {
 
   function reveal(offer) {
     const p = state.player;
-    const fresh = card.classList.contains('hidden');
+    // Arm the card when it comes up, and again when it turns from paths to perks (a double click on a
+    // path shouldn't pick the perk that appears under it).
+    const fresh = card.classList.contains('hidden') || card.dataset.stage !== (offer.path ?? '');
+    card.dataset.stage = offer.path ?? '';
+    // First a path (Warrior, Rogue, Magic), then a perk from that path's offer (Eric 2026-12-23).
+    const path = offer.path && t.paths[offer.path];
     card.replaceChildren(
       el('h2', null, format(t.title, { level: offer.level })),
-      el('p', 'levelup-sub', format(t.subtitle, { hp: prog.levels.hpPerLevel })),
+      el('p', 'levelup-sub', path ? format(t.pathSubtitle, { path: path.name }) : format(t.subtitle, { hp: prog.levels.hpPerLevel })),
     );
-    for (const id of offer.perks) {
-      const perk = prog.perks.list[id];
+    const button = (name, side, desc, onPick) => {
       const b = el('button', 'perk');
-      b.append(el('span', 'perk-name', perk.name), el('span', 'perk-rank', format(t.rank, { rank: rankOf(p, id) + 1, max: perk.maxRank })),
-        el('span', 'perk-desc', perk.description));
+      b.append(el('span', 'perk-name', name), el('span', 'perk-rank', side), el('span', 'perk-desc', desc));
       b.addEventListener('click', () => {
         if (card.classList.contains('arming')) return; // just came up: that click was meant for the map
-        card.classList.add('hidden');
-        EventBus.emit('perk:choose', id);
+        onPick();
       });
       card.append(b);
+    };
+    if (!offer.path) {
+      for (const id of offer.paths) button(t.paths[id].name, '', t.paths[id].description, () => EventBus.emit('perk:path', id));
+    } else {
+      for (const id of offer.perks) {
+        const perk = prog.perks.list[id];
+        const general = !(perk.paths ?? []).includes(offer.path) ? `${t.general} · ` : '';
+        button(perk.name, general + format(t.rank, { rank: rankOf(p, id) + 1, max: perk.maxRank }), perk.description, () => {
+          card.classList.add('hidden');
+          EventBus.emit('perk:choose', id);
+        });
+      }
     }
     card.classList.remove('hidden');
     if (fresh && cardLook.armMs) {

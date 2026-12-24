@@ -85,7 +85,7 @@ let ended = false;
 for (const cmd of rp.commands) {
   turnNow = s().run.turn;
   if (stopAt !== null && turnNow >= stopAt) break;
-  if (cmd.t === 'perk') EventBus.emit('perk:choose', cmd.id);
+  if (cmd.t === 'perk') { if (cmd.path) EventBus.emit('perk:path', cmd.path); EventBus.emit('perk:choose', cmd.id); } // the card: a path, then a perk
   else if (cmd.t === 'sort') EventBus.emit('pack:sort');
   else EventBus.emit('command', cmd);
   if (s().dead || s().won) { ended = true; turnNow = s().run.turn; break; }

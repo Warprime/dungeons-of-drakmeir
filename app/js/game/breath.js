@@ -103,7 +103,7 @@ export function resolveBreath(ctx, m, def, event) {
     const dmg = ctx.rollDamage(b.damage);
     if (p.x === x && p.y === y && !state.dead) {
       youHit = true;
-      ctx.damagePlayer(b.ignoresArmor ? dmg : ctx.applyArmor(dmg), def.name, b.element);
+      ctx.damagePlayer(ctx.armorStops(b) ? ctx.applyArmor(dmg) : dmg, def.name, b.element);
     }
     const other = monsterAt(state, x, y);
     if (other && other !== m && !hurt.has(other)) {
