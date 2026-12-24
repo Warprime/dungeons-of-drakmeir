@@ -796,7 +796,7 @@
       "bossBase": {
         "hp": 18,
         "damage": [2, 4],
-        "armor": 3,
+        "armor": 6,
         "title": "Rat Lord",
         "group": {
           "role": "leader",
@@ -916,7 +916,7 @@
       "bossBase": {
         "hp": 22,
         "damage": [5, 8],
-        "armor": 2,
+        "armor": 4,
         "sizeClass": "large",
         "knockback": "immune",
         "feed": { "turns": 3, "healPerTurn": 3 },
@@ -1170,7 +1170,7 @@
       "bossTrait": "unyielding",
       "bossBase": {
         "hp": 13,
-        "armor": 4,
+        "armor": 8,
         "group": {
           "role": "leader",
           "recruits": [
@@ -1358,7 +1358,7 @@
       "bossTrait": "unyielding",
       "bossBase": {
         "hp": 15,
-        "armor": 4,
+        "armor": 8,
         "breath": {
           "name": "Fire Breath",
           "element": "fire",
@@ -1524,7 +1524,7 @@
       "leash": "chase",
       "bossBase": {
         "hp": 22,
-        "armor": 3,
+        "armor": 6,
         "sizeClass": "large",
         "knockback": "immune",
         "breath": {
@@ -1645,7 +1645,7 @@
       "leash": "chase",
       "bossBase": {
         "hp": 22,
-        "armor": 3,
+        "armor": 6,
         "sizeClass": "large",
         "knockback": "immune",
         "breath": {
@@ -1766,7 +1766,7 @@
       "leash": "chase",
       "bossBase": {
         "hp": 22,
-        "armor": 3,
+        "armor": 6,
         "sizeClass": "large",
         "knockback": "immune",
         "breath": {
@@ -1892,7 +1892,7 @@
       "leash": "chase",
       "bossBase": {
         "hp": 22,
-        "armor": 3,
+        "armor": 6,
         "sizeClass": "large",
         "knockback": "immune",
         "breath": {
@@ -2027,7 +2027,7 @@
           3,
           5
         ],
-        "armor": 1,
+        "armor": 2,
         "venom": { "perTurn": 2, "turns": 4 },
         "_venomNote": "Eric 2026-12-18: her bite poisons, stronger than a Giant Spider's (numbers Claude's, Eric approved).",
         "group": {

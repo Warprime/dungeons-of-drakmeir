@@ -4,6 +4,7 @@
 //   'random'  each hit, armor blocks a random amount from 0 up to its value (default)
 //   'flat'    armor blocks its full value every hit (the old rule: 4 armor made most monsters do 1)
 //   'percent' damage × 10 / (10 + armor)
+//   'perPoints' every config.combat.armorPerPoint armor stops 1 damage, every hit (Eric 2026-12-23: armor 10 stops 3)
 
 // Incorporeal (the Ghost: monsters.json incorporeal.mundaneMult): ordinary weapons and claws do part
 // of their damage (Eric 2026-12-21: half). magic: a weapon with a bonus; spells, fire and holy water
@@ -32,5 +33,6 @@ export function applyArmor(rawDamage, armor, combat, rng) {
   if (!a) return Math.max(min, rawDamage);
   if (combat.armorModel === 'flat') return Math.max(min, rawDamage - a);
   if (combat.armorModel === 'percent') return Math.max(min, Math.round((rawDamage * 10) / (10 + a)));
+  if (combat.armorModel === 'perPoints') return Math.max(min, rawDamage - Math.floor(a / (combat.armorPerPoint ?? 3)));
   return Math.max(min, rawDamage - rng.int(0, a));
 }

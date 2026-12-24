@@ -26,7 +26,7 @@
       "look": "boss",
       "hpMult": 1.8,
       "damageMult": 1.25,
-      "armorBonus": 1,
+      "armorBonus": 2,
       "traits": 2,
       "named": true
     },
@@ -74,8 +74,8 @@
     "armored": {
       "name": "Protection",
       "adjective": "Protected",
-      "description": "Protection +2: 2 extra armor.",
-      "armorBonus": 2
+      "description": "Protection +4: 4 extra armor.",
+      "armorBonus": 4
     },
     "hulking": {
       "name": "Tough",
@@ -449,9 +449,9 @@
     "mimic-armored": {
       "name": "Protection",
       "adjective": "Protected",
-      "description": "Protection +3: iron-banded lid.",
+      "description": "Protection +6: iron-banded lid.",
       "roleOnly": true,
-      "armorBonus": 3
+      "armorBonus": 6
     },
     "mimic-spider": {
       "name": "Spider",

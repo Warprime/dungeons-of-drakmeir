@@ -438,7 +438,7 @@
       6,
       9
     ],
-    "armor": 1,
+    "armor": 2,
     "light": "neutral",
     "behavior": "sleeper",
     "wakesOn": [
@@ -567,7 +567,7 @@
       4,
       7
     ],
-    "armor": 2,
+    "armor": 4,
     "light": "neutral",
     "behavior": "disguised",
     "disguise": "chest",
@@ -627,7 +627,7 @@
       2,
       4
     ],
-    "armor": 1,
+    "armor": 2,
     "light": "averse",
     "behavior": "melee",
     "paralyzeTurns": 2,
@@ -662,7 +662,7 @@
       4,
       7
     ],
-    "armor": 1,
+    "armor": 2,
     "regeneration": {
       "perTurn": 3,
       "suppressedBy": "fire",
@@ -696,7 +696,7 @@
       4,
       7
     ],
-    "armor": 2,
+    "armor": 4,
     "material": "flesh",
     "knockback": "immune",
     "faction": "giants",
@@ -735,7 +735,7 @@
       4,
       7
     ],
-    "armor": 1,
+    "armor": 2,
     "material": "flesh",
     "knockback": "immune",
     "behavior": "melee",
@@ -767,7 +767,7 @@
       1,
       1
     ],
-    "armor": 2,
+    "armor": 4,
     "material": "stone",
     "knockback": "immune",
     "behavior": "melee",
@@ -815,7 +815,7 @@
       5,
       8
     ],
-    "armor": 2,
+    "armor": 4,
     "material": "flesh",
     "knockback": "immune",
     "faction": "beasts",
@@ -862,7 +862,7 @@
       3,
       6
     ],
-    "armor": 1,
+    "armor": 2,
     "material": "flesh",
     "faction": "beasts",
     "sizeClass": "medium",
@@ -994,7 +994,7 @@
       2,
       4
     ],
-    "armor": 1,
+    "armor": 2,
     "behavior": "melee",
     "depthMods": {
       "_note": "1 in 3 is Protected (sword and shield) or Strong (armored). chance Claude's.",
@@ -1242,7 +1242,7 @@
       3,
       6
     ],
-    "armor": 1,
+    "armor": 2,
     "behavior": "melee",
     "swift": true,
     "lifeDrain": {
@@ -1276,7 +1276,7 @@
       2,
       3
     ],
-    "armor": 1,
+    "armor": 2,
     "caster": {
       "keepAway": [
         3,
@@ -1338,7 +1338,7 @@
       3,
       6
     ],
-    "armor": 3,
+    "armor": 6,
     "_note": "Tomb boss only (Eric 2026-12-21; picture undead_boss_08_c). A heavy fighter in armor who leads the tomb's zombies and skeletons. No Draining. Numbers Claude's."
   },
   {
@@ -1369,7 +1369,7 @@
       3,
       5
     ],
-    "armor": 1,
+    "armor": 2,
     "diet": "any",
     "eatsCorpses": "wounded",
     "feed": {
@@ -1404,7 +1404,7 @@
       2,
       4
     ],
-    "armor": 1,
+    "armor": 2,
     "caster": {
       "keepAway": [
         3,
@@ -1528,7 +1528,7 @@
       4,
       6
     ],
-    "armor": 1,
+    "armor": 2,
     "swift": true,
     "silent": true,
     "visibleBrightness": 99,
@@ -1577,7 +1577,7 @@
       3,
       6
     ],
-    "armor": 2,
+    "armor": 4,
     "incorporeal": {
       "mundaneMult": 0.5
     },
@@ -1592,7 +1592,7 @@
       3,
       6
     ],
-    "armor": 3,
+    "armor": 6,
     "material": "flesh",
     "knockback": "immune",
     "faction": "beasts",
@@ -2033,7 +2033,7 @@
       1,
       3
     ],
-    "armor": 1,
+    "armor": 2,
     "light": "neutral",
     "behavior": "melee",
     "material": "flesh",
@@ -2224,7 +2224,7 @@
       2,
       4
     ],
-    "armor": 2,
+    "armor": 4,
     "light": "neutral",
     "behavior": "melee",
     "material": "flesh",
@@ -2262,7 +2262,7 @@
       3,
       5
     ],
-    "armor": 3,
+    "armor": 6,
     "light": "neutral",
     "behavior": "melee",
     "material": "flesh",
@@ -2295,7 +2295,7 @@
       4,
       7
     ],
-    "armor": 3,
+    "armor": 6,
     "light": "neutral",
     "behavior": "melee",
     "material": "flesh",
@@ -2325,7 +2325,7 @@
       4,
       7
     ],
-    "armor": 3,
+    "armor": 6,
     "light": "neutral",
     "behavior": "melee",
     "material": "flesh",
@@ -2354,7 +2354,7 @@
       4,
       7
     ],
-    "armor": 3,
+    "armor": 6,
     "light": "neutral",
     "behavior": "melee",
     "material": "flesh",
@@ -2385,7 +2385,7 @@
       4,
       7
     ],
-    "armor": 3,
+    "armor": 6,
     "light": "neutral",
     "behavior": "melee",
     "material": "flesh",
@@ -2696,7 +2696,7 @@
       3,
       6
     ],
-    "armor": 2,
+    "armor": 4,
     "behavior": "melee",
     "carries": "small-torch",
     "dropsLightOnDeath": true,
@@ -2724,7 +2724,7 @@
       2,
       4
     ],
-    "armor": 1,
+    "armor": 2,
     "behavior": "melee",
     "group": {
       "role": "leader",
@@ -2790,7 +2790,7 @@
       2,
       4
     ],
-    "armor": 2,
+    "armor": 4,
     "behavior": "ranged",
     "group": {
       "role": "leader",
@@ -2899,7 +2899,7 @@
       3,
       5
     ],
-    "armor": 2,
+    "armor": 4,
     "behavior": "melee",
     "group": {
       "role": "leader",
@@ -2945,7 +2945,7 @@
       3,
       5
     ],
-    "armor": 1,
+    "armor": 2,
     "behavior": "melee",
     "group": {
       "role": "leader",
@@ -3009,7 +3009,7 @@
       3,
       6
     ],
-    "armor": 2,
+    "armor": 4,
     "knockback": "immune",
     "_note": "Tomb boss (Eric 2026-12-22: keep the Chief; picture tomb_robber_boss_01_a). The robbers' chief in his camp of stolen loot, leading his band (bosses.json robber-chief). A heavy fighter with a big curved sword. Numbers Claude's."
   }
