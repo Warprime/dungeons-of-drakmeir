@@ -30,10 +30,39 @@ html, body {
   justify-content: center;
 }
 
+/* Loading (Eric 2026-12-24): the torch dot walks a square, a tile at a time (up, over, down,
+   back), above the word LOADING. */
 .loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.loading-track {
+  position: relative;
+  width: 30px;
+  height: 30px;
+}
+.loading-dot {
+  position: absolute;
+  left: 0;
+  bottom: 0;
   width: 12px;
   height: 12px;
   background: var(--torch);
+  animation: loading-walk 1.6s infinite, flicker 0.8s infinite alternate;
+}
+@keyframes loading-walk {
+  0%, 24.9%   { transform: translate(0, 0); }
+  25%, 49.9%  { transform: translate(0, -18px); }
+  50%, 74.9%  { transform: translate(18px, -18px); }
+  75%, 100%   { transform: translate(18px, 0); }
+}
+.loading-text {
+  color: var(--torch);
+  font: bold 14px/1 monospace;
+  letter-spacing: 0.3em;
+  padding-left: 0.3em; /* balances the letter spacing after the last letter */
   animation: flicker 0.8s infinite alternate;
 }
 
