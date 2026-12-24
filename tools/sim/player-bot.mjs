@@ -7,7 +7,8 @@
 // Packs (Eric 2026-12-23): it weighs what a fight with a monster's whole group would cost (health lost,
 // killing the weakest first); groups costing more than 60% of its health now are left alone (and the
 // items beside them), it walks round them, and it hunts the cheap fights first to level up. When only
-// big packs are left, it takes the stairs.
+// big packs are left, it takes the stairs. A big pack that has seen it (none next to it yet): it runs
+// out of their sight, far enough that they give up and go home (Eric's seed 7; chase leash 12).
 // Picking fights: on the boss floor it fights only what comes and goes for the boss; elsewhere, hurt
 // (below 60%) with no Healing left, it stops hunting and takes the stairs (a new floor heals half of
 // what's missing).
@@ -22,7 +23,12 @@
 // both to it to fight; foes lured across oil or webs, then set alight. Back off and come back (Eric
 // 2026-12-23, from his Kessik run): in a boss fight, below a third of its health with no Healing and
 // the boss not next to it (or rooted, the Obelisk), it gets out of the boss's sight, works the rest of the floor (loot, the
-// weaker monsters; bosses don't heal), and goes back at 60% health or when nothing is left to find. No stealth (Eric: a play style, not skill). The bot knows the floor's
+// weaker monsters; bosses don't heal), and goes back at 60% health or when nothing is left to find.
+// Scout (Eric 2026-12-24, seeds 3 and 26): on the boss floor it keeps out of the lair until the rest
+// of the floor is done (loot, chests, the cheap fights outside), then drinks up to 70% and goes in.
+// Seed 7 (Eric 2026-12-24): with a torch lit, any gas is a hazard (it ignites); cover: slingers and
+// archers with a line on it and nothing next to it, it steps out of their line and lets the melee
+// come round the corner; below half health with a foe awake within 7, it doesn't stop to loot. No stealth (Eric: a play style, not skill). The bot knows the floor's
 // map, so it never explores blind; that makes it quicker than a person, not stronger in a fight.
 
 import { loadModule } from './load.mjs';
@@ -30,7 +36,7 @@ import { spendPerks } from './perk-pick.mjs';
 
 
 export const PLAYERS = { poor: 0, medium: 0.5, pro: 1 };
-const TRICKS = ['packs', 'pickfights', 'pull', 'infight', 'firetrap', 'heal', 'regen', 'gear', 'jewelry', 'scrolls', 'shoot', 'zap', 'flame', 'rocks', 'hazards', 'search', 'corridor', 'priority', 'regroup'];
+const TRICKS = ['packs', 'pickfights', 'pull', 'infight', 'firetrap', 'heal', 'regen', 'gear', 'jewelry', 'scrolls', 'shoot', 'zap', 'flame', 'rocks', 'hazards', 'search', 'corridor', 'priority', 'regroup', 'scout', 'cover', 'flee', 'chokeback'];
 const DIRS = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
 const GOOD_JEWELRY = ['ring-protection', 'ring-regeneration', 'amulet-life', 'amulet-warding'];
 const avg = (d) => (d ? (d[0] + d[1]) / 2 : 0);
@@ -59,7 +65,7 @@ export function playRun(game, data, T, player, preset, seed) {
   const cat = game.catalog;
   const send = (cmd) => T.EventBus.emit('command', cmd);
   const rng = T.createRng(T.hashString(`bot:${player}:${seed}`));
-  const stats = { infightRocks: 0, infightFought: 0, pulls: 0, pulledAlone: 0, ignites: 0, foesBurned: 0, regroups: 0, regroupBack: 0 };
+  const stats = { infightRocks: 0, infightFought: 0, pulls: 0, pulledAlone: 0, ignites: 0, foesBurned: 0, regroups: 0, regroupBack: 0, scouted: 0, cover: 0, chokeBack: 0, fled: 0 };
   let arrival = null; // reaching the boss floor
   let tries = {}; // this floor: how often each thing was tried
   const bump = (k, n) => (tries[k] = (tries[k] ?? 0) + 1) > n;
@@ -81,6 +87,7 @@ export function playRun(game, data, T, player, preset, seed) {
     if (s.env.get(k)?.burning || ['toxic', 'thick'].includes(T.gasLevel(data, T.gasAt(s, x, y)))) return true; // thick gas: a torch sets it off
     if (s.acid?.has(k) || s.trails?.has(k)) return true;
     if (s.traps?.some((t) => t.known && t.x === x && t.y === y)) return true;
+    if (p.light?.element === 'fire' && (T.gasAt(s, x, y) > 0 || c === 'gas-vent')) return true; // a torch sets any gas off
     if (c === 'oil' && DIRS.some(([dx, dy]) => s.env.get(`${x + dx},${y + dy}`)?.burning)) return true;
     return false;
   };
@@ -223,22 +230,23 @@ export function playRun(game, data, T, player, preset, seed) {
   // Corridor trick (Eric: lure a group into a narrow hall, so only one or two reach you at a time): two or
   // more coming and none next to it yet: go to the nearest narrow square (at most 2 open sides) it can
   // reach before they do, within 10 steps, out of sight of any shooter or caster among them; there, wait.
-  function chokeCommand(coming) {
+  // back: already in a fight in the open; a corridor square within 3 steps with at most one of them beside it.
+  function chokeCommand(coming, back = false) {
     const passable = (x, y) => { const t = terr(x, y); return !!t && !t.blocksMove; };
     const open = (x, y) => DIRS.filter(([dx, dy]) => passable(x + dx, y + dy)).length;
     const shooters = coming.filter(isShooter);
     const seen = (x, y) => shooters.some((m) => V.clearLine(m.x, m.y, x, y));
-    if (open(p.x, p.y) <= 2 && !seen(p.x, p.y)) return bump('hold', 30) ? null : { t: 'wait' };
+    if (open(p.x, p.y) <= 2 && !seen(p.x, p.y)) return back || bump('hold', 30) ? null : { t: 'wait' };
     const w = W(); const start = p.y * w + p.x;
     const prev = new Map([[start, -1]]); const q = [[p.x, p.y, 0]];
     for (let h = 0; h < q.length; h++) {
       const [cx, cy, d] = q[h];
-      if (d > 0 && open(cx, cy) <= 2 && !seen(cx, cy) && !bad(cx, cy) && Math.min(...coming.map((m) => T.distanceTo(m, cx, cy))) > d) {
+      if (d > 0 && open(cx, cy) <= 2 && !seen(cx, cy) && !bad(cx, cy) && (back ? coming.filter((m) => T.distanceTo(m, cx, cy) <= 1).length <= 1 : Math.min(...coming.map((m) => T.distanceTo(m, cx, cy))) > d)) {
         let k = cy * w + cx; while (prev.get(k) !== start) k = prev.get(k);
-        if (bump('choke', 60)) return null;
+        if (bump(back ? 'chokeBack' : 'choke', 60)) return null;
         return { t: 'move', dx: k % w - p.x, dy: Math.floor(k / w) - p.y };
       }
-      if (d >= 10) continue;
+      if (d >= (back ? 3 : 10)) continue;
       for (const [dx, dy] of DIRS) {
         const nx = cx + dx, ny = cy + dy, k = ny * w + nx;
         if (prev.has(k) || !T.canEnter(s, nx, ny) || T.monsterAt(s, nx, ny) || (avoiding() && bad(nx, ny))) continue;
@@ -346,19 +354,21 @@ export function playRun(game, data, T, player, preset, seed) {
   }
 
   // Regroup trick: the first step to the nearest square the boss can't see, at least 7 away from it.
-  function hideStep(b) {
+  function hideStep(b) { return hideFrom([b], 7, 25); }
+  // The first step to the nearest square none of `from` has a clear line to, at least minD from each.
+  function hideFrom(from, minD, maxSteps) {
     const w = W(); const prev = new Map([[p.y * w + p.x, -1]]); const q = [[p.x, p.y, 0]];
     for (let h = 0; h < q.length; h++) {
       const [cx, cy, d] = q[h];
-      if (h && T.distanceTo(b, cx, cy) >= 7 && !V.clearLine(b.x, b.y, cx, cy)) {
+      if (h && from.every((b) => T.distanceTo(b, cx, cy) >= minD && !V.clearLine(b.x, b.y, cx, cy))) {
         let k = cy * w + cx; while (prev.get(k) !== p.y * w + p.x) k = prev.get(k);
         return [k % w - p.x, Math.floor(k / w) - p.y];
       }
-      if (d >= 25) continue;
+      if (d >= maxSteps) continue;
       for (const [dx, dy] of DIRS) {
         const nx = cx + dx, ny = cy + dy, k = ny * w + nx;
         if (prev.has(k) || !T.canEnter(s, nx, ny) || T.monsterAt(s, nx, ny)) continue;
-        if (T.distanceTo(b, nx, ny) <= 1) continue;
+        if (from.some((b) => T.distanceTo(b, nx, ny) <= 1) || (avoiding() && bad(nx, ny))) continue;
         prev.set(k, cy * w + cx); q.push([nx, ny, d + 1]);
       }
     }
@@ -379,6 +389,7 @@ export function playRun(game, data, T, player, preset, seed) {
     const floor = s.run.floor; const start = s.run.turn;
     const done = new Set(); tries = {}; const progress = {}; const pulled = new Set(); const pairs = new Set(); let truceUntil = -1; let feuding = []; let feudSeen = true; const rocked = new Set(); const searched = new Set();
     let stuck = 0; let steps = 0;
+    let bossPhase = false; // scout trick: the rest of the floor is done
     let regroup = false; let regroupSpent = false; // backing off from the boss; it found nothing more to do
     while (!s.dead && !s.bossSlain && s.run.floor === floor && s.run.turn - start < 3000) {
       spendPerks(s, data.progression, T.EventBus, T.perkOffer); // the level-up card: a path, then a perk
@@ -388,8 +399,10 @@ export function playRun(game, data, T, player, preset, seed) {
       if (regroup && boss && p.hp >= 0.6 * p.maxHp) { regroup = false; stats.regroupBack++; }
       if (!regroup && !regroupSpent && knows.regroup && boss && p.hp < p.maxHp / 3 && (T.distanceTo(boss, p.x, p.y) > 1 || def(boss).rooted)
         && !item((id) => id === 'potion-healing')) { regroup = true; stats.regroups++; }
+      const L = s.lair; const inLair = (x, y, m = 3) => !!L && x >= L.x0 - m && x <= L.x1 + m && y >= L.y0 - m && y <= L.y1 + m;
+      const scouting = final && knows.scout && boss && L && !bossPhase && !inLair(p.x, p.y, 0) && !boss.aware;
       const backingOff = regroup && boss && (T.distanceTo(boss, p.x, p.y) > 1 || def(boss).rooted); // a rooted boss (the Obelisk) can be walked away from
-      const foes = s.monsters.filter((m) => m.hp > 0 && !m.disguised && (m.aware || m.boss && final && T.distanceTo(m, p.x, p.y) <= 6) && !feud(m)
+      const foes = s.monsters.filter((m) => m.hp > 0 && !m.disguised && (m.aware || m.boss && final && !scouting && T.distanceTo(m, p.x, p.y) <= 6) && !feud(m)
         && !(backingOff && m === boss));
       const adjacent = foes.filter((m) => T.distanceTo(m, p.x, p.y) <= 1);
       const coming = foes.filter((m) => T.distanceTo(m, p.x, p.y) <= 6 && visible(m.x, m.y) && !bump(`c${m.id}`, 60));
@@ -415,6 +428,8 @@ export function playRun(game, data, T, player, preset, seed) {
         const wand = wands.find((i) => !/fire/.test(i.id)) ?? wands[0];
         if (wand) cmd = { t: 'zap', uid: wand.uid, x: t.x, y: t.y };
       }
+      // Corridor trick, already caught in the open (Eric's seed 7): back into a corridor close by.
+      if (!cmd && knows.chokeback && adjacent.length && (adjacent.length >= 2 || coming.length >= 4)) { cmd = chokeCommand(coming, true); if (cmd) stats.chokeBack++; }
       if (!cmd && adjacent.length) {
         const order = (a, b) => (knows.priority ? (a.boss ? -1 : 0) - (b.boss ? -1 : 0) || isShooter(b) - isShooter(a) : 0) || a.hp - b.hp;
         const t = adjacent.sort(order)[0];
@@ -425,11 +440,21 @@ export function playRun(game, data, T, player, preset, seed) {
         const st = hideStep(boss);
         if (st) cmd = { t: 'move', dx: st[0], dy: st[1] };
       }
+      // Packs trick: a pack too big to fight has seen it and none is on it yet: run, out of sight.
+      if (!cmd && knows.flee && !adjacent.length && coming.length >= 3 && !(final && bossPhase) && fightCost(coming.filter((m) => !m.boss)) > 0.8 * p.hp) {
+        const st = hideFrom(coming, 8, 20);
+        if (st && !bump(`flee${floor}`, 80)) { cmd = { t: 'move', dx: st[0], dy: st[1] }; stats.fled++; }
+      }
       if (!cmd && coming.length) cmd = lureStep(coming.slice().sort((a, b) => T.distanceTo(a, p.x, p.y) - T.distanceTo(b, p.x, p.y)));
       // A pulled monster: let it come away from its group to us, don't walk into the group.
-      if (!cmd && coming.length && coming.every((m) => pulled.has(m.id)) && !bump(`pw${floor}`, 20)) cmd = rangedCommand(coming) ?? { t: 'wait' };
+      if (!cmd && coming.length && coming.every((m) => pulled.has(m.id) && !def(m).range) && !bump(`pw${floor}`, 20)) // a shooter doesn't come: don't wait under its stones cmd = rangedCommand(coming) ?? { t: 'wait' };
       if (!cmd && coming.length) cmd = rangedCommand(coming);
       if (!cmd && knows.corridor && coming.length >= 2 && !adjacent.length) cmd = chokeCommand(coming);
+      // Cover trick: shooters with a line on it, none next to it: out of their line, let the rest come.
+      if (!cmd && knows.cover && !adjacent.length) {
+        const shots = foes.filter((m) => def(m).range && T.distanceTo(m, p.x, p.y) >= 3 && T.distanceTo(m, p.x, p.y) <= (def(m).range ?? 6) + 1 && V.clearLine(m.x, m.y, p.x, p.y));
+        if (shots.length && !bump(`cover${floor}`, 60)) { const st = hideFrom(shots, 2, 5); if (st) { cmd = { t: 'move', dx: st[0], dy: st[1] }; stats.cover++; } }
+      }
       if (!cmd && coming.length) {
         const m = coming.sort((a, b) => T.distanceTo(a, p.x, p.y) - T.distanceTo(b, p.x, p.y))[0];
         const st = route(m.x, m.y, 'mon', { mon: m });
@@ -443,19 +468,21 @@ export function playRun(game, data, T, player, preset, seed) {
       }
       if (!cmd) {
         // Loot and monsters on the floor (nearest first), then the stairs (or the boss).
-        const here = s.items.find((i) => i.x === p.x && i.y === p.y);
+        var danger = p.hp < 0.5 * p.maxHp && s.monsters.some((m) => m.hp > 0 && m.aware && !m.disguised && T.distanceTo(m, p.x, p.y) <= 7);
+        const here = s.items.find((i) => i.x === p.x && i.y === p.y && (!danger || /^potion-(healing|regeneration)/.test(i.id))); // a potion is worth grabbing even mid-fight
         if (here && !done.has(`i${p.x},${p.y}`)) { done.add(`i${p.x},${p.y}`); if (here.gold || p.pack.length < (data.config.inventory?.backpackSize ?? 8)) cmd = { t: 'pickup' }; }
       }
       if (!cmd) {
         const packs = packZone(); const w0 = W();
+        if (scouting) for (let y = L.y0 - 3; y <= L.y1 + 3; y++) for (let x = L.x0 - 3; x <= L.x1 + 3; x++) if (x >= 0 && y >= 0 && x < w0) packs.zone.add(y * w0 + x);
         if (backingOff) for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const x = boss.x + dx, y = boss.y + dy; if (x >= 0 && y >= 0 && x < w0) packs.zone.add(y * w0 + x); }
         const key = (g) => cheb(g.x, g.y, p.x, p.y) + (g.mon && knows.packs ? (packs.cost.get(g.mon.id) ?? 0) / 2 : 0); // cheap fights first
         const near = (x, y) => packs.zone.has(y * w0 + x);
         const goals = [
-          ...s.items.filter((i) => !done.has(`i${i.x},${i.y}`) && !near(i.x, i.y)).map((i) => ({ x: i.x, y: i.y, k: `i${i.x},${i.y}` })),
-          ...(s.chests ?? []).filter((c) => !done.has(`c${c.x},${c.y}`) && !near(c.x, c.y)).map((c) => ({ x: c.x, y: c.y, adj: true, chest: true, k: `c${c.x},${c.y}` })),
-          ...s.monsters.filter((m) => m.hp > 0 && !m.disguised && !done.has(`m${m.id}`) && (!m.boss || final) && !packs.big.has(m.id) && !(backingOff && (m.boss || near(m.x, m.y)))
-            && !(knows.pickfights && !m.boss && (final ? !backingOff : p.hp < 0.6 * p.maxHp && !item((id) => id === 'potion-healing'))) && !(s.run.turn < truceUntil + 10 && feuding.includes(m.id))).map((m) => ({ x: m.x, y: m.y, adj: 'mon', mon: m, k: `m${m.id}` })),
+          ...s.items.filter((i) => (!danger || /^potion-(healing|regeneration)/.test(i.id)) && !done.has(`i${i.x},${i.y}`) && !near(i.x, i.y)).map((i) => ({ x: i.x, y: i.y, k: `i${i.x},${i.y}` })),
+          ...(s.chests ?? []).filter((c) => !danger && !done.has(`c${c.x},${c.y}`) && !near(c.x, c.y)).map((c) => ({ x: c.x, y: c.y, adj: true, chest: true, k: `c${c.x},${c.y}` })),
+          ...s.monsters.filter((m) => m.hp > 0 && !m.disguised && !done.has(`m${m.id}`) && (!m.boss || final) && !packs.big.has(m.id) && !((backingOff || scouting) && (m.boss || near(m.x, m.y)))
+            && !(knows.pickfights && !m.boss && (final ? !backingOff && !scouting : p.hp < 0.6 * p.maxHp && !item((id) => id === 'potion-healing'))) && !(s.run.turn < truceUntil + 10 && feuding.includes(m.id))).map((m) => ({ x: m.x, y: m.y, adj: 'mon', mon: m, k: `m${m.id}` })),
         ].sort((a, b) => key(a) - key(b));
         let st = null;
         const around = (gx, gy, adj, opt = {}) => (packs.zone.size && route(gx, gy, adj, { ...opt, avoid: packs.zone })) || route(gx, gy, adj, opt);
@@ -481,6 +508,7 @@ export function playRun(game, data, T, player, preset, seed) {
           if (st) break;
           done.add(g.k);
         }
+        if (!cmd && !st && scouting) { bossPhase = true; stats.scouted++; const h = item((id) => id === 'potion-healing'); if (h && p.hp < 0.7 * p.maxHp) cmd = { t: 'drink', uid: h.uid }; else st = [0, 0]; }
         if (!cmd && !st && backingOff) { regroup = false; regroupSpent = true; stats.regroupBack++; } // nothing left: go back
         if (!cmd && !st && stairs) {
           if (p.x === stairs[0] && p.y === stairs[1]) cmd = { t: 'descend' };
