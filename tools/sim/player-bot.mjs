@@ -217,21 +217,32 @@ export function playRun(game, data, T, player, preset, seed) {
     return null;
   }
 
-  // Corridor trick: two or more coming and none next to it: back into a square with few open sides.
-  function corridorStep(coming) {
-    const open = (x, y) => DIRS.filter(([dx, dy]) => T.canEnter(s, x + dx, y + dy) && !T.monsterAt(s, x + dx, y + dy)).length;
-    if (open(p.x, p.y) <= 3) return null;
-    const near = Math.min(...coming.map((m) => T.distanceTo(m, p.x, p.y)));
-    let best = null;
-    for (const [dx, dy] of DIRS) {
-      const nx = p.x + dx, ny = p.y + dy;
-      if (!T.canEnter(s, nx, ny) || T.monsterAt(s, nx, ny) || (avoiding() && bad(nx, ny))) continue;
-      const d = Math.min(...coming.map((m) => T.distanceTo(m, nx, ny)));
-      if (d < near) continue;
-      const o = open(nx, ny);
-      if (o < open(p.x, p.y) - 1 && (!best || o < best[0])) best = [o, dx, dy];
+  // Corridor trick (Eric: lure a group into a narrow hall, so only one or two reach you at a time): two or
+  // more coming and none next to it yet: go to the nearest narrow square (at most 2 open sides) it can
+  // reach before they do, within 10 steps, out of sight of any shooter or caster among them; there, wait.
+  function chokeCommand(coming) {
+    const passable = (x, y) => { const t = terr(x, y); return !!t && !t.blocksMove; };
+    const open = (x, y) => DIRS.filter(([dx, dy]) => passable(x + dx, y + dy)).length;
+    const shooters = coming.filter(isShooter);
+    const seen = (x, y) => shooters.some((m) => V.clearLine(m.x, m.y, x, y));
+    if (open(p.x, p.y) <= 2 && !seen(p.x, p.y)) return bump('hold', 30) ? null : { t: 'wait' };
+    const w = W(); const start = p.y * w + p.x;
+    const prev = new Map([[start, -1]]); const q = [[p.x, p.y, 0]];
+    for (let h = 0; h < q.length; h++) {
+      const [cx, cy, d] = q[h];
+      if (d > 0 && open(cx, cy) <= 2 && !seen(cx, cy) && !bad(cx, cy) && Math.min(...coming.map((m) => T.distanceTo(m, cx, cy))) > d) {
+        let k = cy * w + cx; while (prev.get(k) !== start) k = prev.get(k);
+        if (bump('choke', 60)) return null;
+        return { t: 'move', dx: k % w - p.x, dy: Math.floor(k / w) - p.y };
+      }
+      if (d >= 10) continue;
+      for (const [dx, dy] of DIRS) {
+        const nx = cx + dx, ny = cy + dy, k = ny * w + nx;
+        if (prev.has(k) || !T.canEnter(s, nx, ny) || T.monsterAt(s, nx, ny) || (avoiding() && bad(nx, ny))) continue;
+        prev.set(k, cy * w + cx); q.push([nx, ny, d + 1]);
+      }
     }
-    return best ? { t: 'move', dx: best[1], dy: best[2] } : null;
+    return null;
   }
 
   const burnable = (x, y) => cell(x, y) === 'oil' || cell(x, y) === 'web';
@@ -383,12 +394,8 @@ export function playRun(game, data, T, player, preset, seed) {
       if (!cmd && coming.length) cmd = lureStep(coming.slice().sort((a, b) => T.distanceTo(a, p.x, p.y) - T.distanceTo(b, p.x, p.y)));
       // A pulled monster: let it come away from its group to us, don't walk into the group.
       if (!cmd && coming.length && coming.every((m) => pulled.has(m.id)) && !bump(`pw${floor}`, 20)) cmd = rangedCommand(coming) ?? { t: 'wait' };
-      if (!cmd && coming.length) cmd = rangedCommand(coming) ?? (knows.corridor && coming.length >= 2 && !coming.some(isShooter) ? corridorStep(coming) : null);
-      if (!cmd && coming.length && knows.corridor && coming.length >= 2 && !coming.some(isShooter) && !bump(`hold${floor}`, 25)) {
-        // In a good spot: let them come to it.
-        const open = DIRS.filter(([dx, dy]) => T.canEnter(s, p.x + dx, p.y + dy)).length;
-        if (open <= 3) cmd = { t: 'wait' };
-      }
+      if (!cmd && coming.length) cmd = rangedCommand(coming);
+      if (!cmd && knows.corridor && coming.length >= 2 && !adjacent.length) cmd = chokeCommand(coming);
       if (!cmd && coming.length) {
         const m = coming.sort((a, b) => T.distanceTo(a, p.x, p.y) - T.distanceTo(b, p.x, p.y))[0];
         const st = route(m.x, m.y, 'mon', { mon: m });
