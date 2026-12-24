@@ -305,9 +305,9 @@ html, body {
   min-height: 40px; padding: 0 12px; font: inherit; font-size: 13px; color: var(--ink); text-align: left;
 }
 div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-dim); border-radius: 3px; }
-.quick-row.split { display: flex; align-items: center; gap: 6px; padding-right: 4px; }
+.quick-row.split { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 4px 4px 4px 12px; }
 .quick-row.inert { display: flex; align-items: center; color: var(--dim); }
-.quick-label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quick-label { flex: 1 1 7em; min-width: 7em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .quick-use { min-height: 32px; flex: 0 0 auto; text-align: center; }
 .quick-more { color: var(--dim); text-align: center; }
 
@@ -431,7 +431,14 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
   box-shadow: inset 1px 1px 0 rgba(255, 220, 160, 0.25), inset -1px -2px 0 rgba(0, 0, 0, 0.55), 0 2px 0 #000, 0 0 12px rgba(240, 160, 64, 0.4);
 }
 .levelup .perk { color: var(--ink); }
-.levelup .perk .perk-name { color: #ffd75a; }
+.levelup .perk .perk-name { color: var(--path, #ffd75a); }
+/* Perk cards in their path's colour (Eric 2026-12-24; colours Claude's): the name, the etched line and the glow. */
+.levelup .perk[class*="path-"] { --etch-lit: var(--path); --etch-dim: var(--path-dim);
+  box-shadow: inset 1px 1px 0 rgba(255, 220, 160, 0.25), inset -1px -2px 0 rgba(0, 0, 0, 0.55), 0 2px 0 #000, 0 0 12px var(--path-dim); }
+.levelup .perk.path-warrior { --path: #ffd75a; --path-dim: rgba(240, 190, 60, 0.45); }
+.levelup .perk.path-rogue { --path: #ff6a5a; --path-dim: rgba(220, 70, 60, 0.45); }
+.levelup .perk.path-magic { --path: #7ab4ff; --path-dim: rgba(80, 140, 240, 0.45); }
+.levelup .perk.path-general { --path: #c4c4c4; --path-dim: rgba(170, 170, 170, 0.4); }
 @media (hover: hover) and (pointer: fine) {
   :is(.menu-button, .actions button, .death button, .stairs-float, .pack-header button, .floor-map-header button, .pack-actions button, .pack-backpack button,
     .run-choice, .mode-choice, .continue-run, .code-box button, .menu-panel button, button.quick-row, .levelup .perk, .lore button):hover:not(:disabled) { --plate-hi: #3d3746; --etch-lit: var(--glow-lit); }

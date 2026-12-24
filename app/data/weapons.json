@@ -60,9 +60,11 @@
     "short-sword",
     "hand-axe"
   ],
+  "_thrownNote": "thrown: true (Eric 2026-12-24): a throwing weapon. Thrown from the pack (Throw) it hits for its own damage, upgrades included, up to config.throwRange squares; any other weapon thrown hits for 1. game/throw-weapon.js.",
   "melee": [
     {
       "id": "dagger",
+      "thrown": true,
       "name": "Dagger",
       "family": "dagger",
       "hands": 1,
@@ -96,6 +98,7 @@
     },
     {
       "id": "hand-axe",
+      "thrown": true,
       "name": "Hand Axe",
       "family": "axe",
       "hands": 1,
@@ -118,6 +121,7 @@
     },
     {
       "id": "spear",
+      "thrown": true,
       "name": "Spear",
       "family": "spear",
       "hands": 1,

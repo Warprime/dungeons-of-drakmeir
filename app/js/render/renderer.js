@@ -1,27 +1,27 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.97';
-import { getSettings } from '../core/settings.js?v=0.19.97';
-import { getCell, key } from '../game/grid.js?v=0.19.97';
-import { createSprites } from './sprites.js?v=0.19.97';
-import { createWalls } from './walls.js?v=0.19.97';
-import { createWater } from './water.js?v=0.19.97';
-import { createMass } from './mass.js?v=0.19.97';
-import { createHeard } from './heard.js?v=0.19.97';
-import { createFxAnims } from './fx-anims.js?v=0.19.97';
-import { createFxFire } from './fx-fire.js?v=0.19.97';
-import { createFxMissiles } from './fx-missiles.js?v=0.19.97';
-import { createFxTraps } from './fx-traps.js?v=0.19.97';
-import { createFxAuras } from './fx-auras.js?v=0.19.97';
-import { createSquish } from './squish.js?v=0.19.97';
-import { createFxSquares } from './fx-squares.js?v=0.19.97';
-import { drawTreasureGlow } from './treasure-glow.js?v=0.19.97';
-import { createLevelUpFx } from './fx-levelup.js?v=0.19.97';
-import { createMapLayer } from './map-layer.js?v=0.19.97';
-import { createStatues } from './statues.js?v=0.19.97';
-import { createHeld } from './held.js?v=0.19.97';
-import { createRings } from './rings.js?v=0.19.97';
+import { EventBus } from '../core/event-bus.js?v=0.19.98';
+import { getSettings } from '../core/settings.js?v=0.19.98';
+import { getCell, key } from '../game/grid.js?v=0.19.98';
+import { createSprites } from './sprites.js?v=0.19.98';
+import { createWalls } from './walls.js?v=0.19.98';
+import { createWater } from './water.js?v=0.19.98';
+import { createMass } from './mass.js?v=0.19.98';
+import { createHeard } from './heard.js?v=0.19.98';
+import { createFxAnims } from './fx-anims.js?v=0.19.98';
+import { createFxFire } from './fx-fire.js?v=0.19.98';
+import { createFxMissiles } from './fx-missiles.js?v=0.19.98';
+import { createFxTraps } from './fx-traps.js?v=0.19.98';
+import { createFxAuras } from './fx-auras.js?v=0.19.98';
+import { createSquish } from './squish.js?v=0.19.98';
+import { createFxSquares } from './fx-squares.js?v=0.19.98';
+import { drawTreasureGlow } from './treasure-glow.js?v=0.19.98';
+import { createLevelUpFx } from './fx-levelup.js?v=0.19.98';
+import { createMapLayer } from './map-layer.js?v=0.19.98';
+import { createStatues } from './statues.js?v=0.19.98';
+import { createHeld } from './held.js?v=0.19.98';
+import { createRings } from './rings.js?v=0.19.98';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
@@ -733,6 +733,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   function drawActors() {
     camera.picks.length = 0;
     drawItems();
+    mapLayer.drawTrapMarks(); // known traps over bodies and items, outlined
     for (const g of state.groundLights) {
       if (!state.visible.has(key(g.x, g.y))) continue;
       if (spritesOn() && drawGroundLight(g)) continue;
@@ -791,14 +792,17 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       // The risen and the Undead are grey (a sprite too, unless it has a look of its own: goblin.risen, goblin.undead).
       const grey = madeUndead;
       const stoned = m.held > 0 && m.heldBy === 'stone' && spritesOn() && sprites.actor(spriteId); // the Basilisk's stare: like a statue
+      // Frozen by frost magic (Eric 2026-12-24: cold and blue, not a ring): the stone recolour in ice blue (visuals.held.frost).
+      const frosted = m.held > 0 && m.heldBy === 'frost' && spritesOn() && sprites.actor(spriteId);
       const look = stoned ? { ...visuals.actors[m.type], stone: visuals.terrain.statue?.stone ?? '#c9c5b8', stoneLift: visuals.terrain.statue?.stoneLift }
+        : frosted ? { ...visuals.actors[m.type], stone: visuals.held.frost.tint, stoneLift: visuals.held.frost.lift }
         : grey ? { ...visuals.actors[m.type], color: visuals.risenColor, greyed: !/\.(risen|undead)$/.test(spriteId) } : visuals.actors[m.type];
       outlineNext = highlighted(m) ? visuals.targetHighlight : null; // only under the mouse (Eric)
       squishNext = stoned || m.held > 0 ? null : squish.of(m.id, m); // stone and held things keep still
       drawLit(look, m.x, m.y, undefined, dx, dy, spriteId, visuals.actorTiers?.[m.tier], 1, flipFor(spriteId, m.faceX));
       outlineNext = null;
       if (lastBox) camera.picks.push({ id: m.id, ...lastBox });
-      if (m.held > 0 && !stoned && isVisibleTile(m.x, m.y) && !fxTraps.covering(m.id)) held.draw(ctx, camera, tile, dpr, m.heldBy, dx, dy, heldLight);
+      if (m.held > 0 && !stoned && !frosted && isVisibleTile(m.x, m.y) && !fxTraps.covering(m.id)) held.draw(ctx, camera, tile, dpr, m.heldBy, dx, dy, heldLight);
       drawAwareness(m, dx, dy);
     }
   }

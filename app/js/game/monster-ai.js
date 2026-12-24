@@ -5,18 +5,18 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.19.97';
-import { findPath } from './pathing.js?v=0.19.97';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.97';
-import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.19.97';
-import { hypot } from '../core/exact-math.js?v=0.19.97';
-import { trapAt } from './traps.js?v=0.19.97';
-import { isUndead } from './undead-profile.js?v=0.19.97';
-import { leaveTrail } from './poison.js?v=0.19.97';
-import { feed, findFood } from './hunting.js?v=0.19.97';
-import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.19.97';
-import { breathTurn } from './breath.js?v=0.19.97';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.97';
+import { key, DIRS_8, getCell } from './grid.js?v=0.19.98';
+import { findPath } from './pathing.js?v=0.19.98';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.98';
+import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.19.98';
+import { hypot } from '../core/exact-math.js?v=0.19.98';
+import { trapAt } from './traps.js?v=0.19.98';
+import { isUndead } from './undead-profile.js?v=0.19.98';
+import { leaveTrail } from './poison.js?v=0.19.98';
+import { feed, findFood } from './hunting.js?v=0.19.98';
+import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.19.98';
+import { breathTurn } from './breath.js?v=0.19.98';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.98';
 
 const isPassable = canEnter;
 
@@ -95,7 +95,9 @@ function stepToward(state, m, tx, ty, keepDry = false, vision = null) {
   const taken = takenFor(state, m);
   const open = (x, y) => canEnter(state, x, y, m) && (isGoal(x, y) || fits(state, m, x, y, taken)) && home(x, y);
   // Prefer a route around fire (and, for goblins, their own traps); walk through only if there is no other way.
-  const avoid = (x, y) => isDangerous(state, x, y) || (m.knowsTraps && !!trapAt(state, x, y));
+  // The undead, risen ones too, don't care (Eric 2026-12-24: dumb, no self-preservation): fire is just floor.
+  const fearless = isUndead(m.def ?? state.rules.defs.get(m.type));
+  const avoid = (x, y) => (!fearless && isDangerous(state, x, y)) || (m.knowsTraps && !!trapAt(state, x, y));
   let path = findPath(m.x, m.y, tx, ty, (x, y) => open(x, y) && !avoid(x, y));
   if (!path.length) path = findPath(m.x, m.y, tx, ty, open);
   // No way to you at all, even if nothing stood in the way (you're past water it won't cross): it hides.
@@ -220,7 +222,7 @@ function stepAwayFrom(state, m, fx, fy) {
   for (const [dx, dy] of DIRS_8) {
     const x = m.x + dx;
     const y = m.y + dy;
-    if (!fits(state, m, x, y) || isDangerous(state, x, y)) continue;
+    if (!fits(state, m, x, y) || (isDangerous(state, x, y) && !isUndead(m.def ?? state.rules.defs.get(m.type)))) continue;
     const d = distanceTo({ ...m, x, y }, fx, fy);
     if (d > bestD) { best = [x, y]; bestD = d; }
   }

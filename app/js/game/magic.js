@@ -1,14 +1,14 @@
 // Wands and staffs (bolts of fire, frost, lightning) and ranged weapons (sling, bow, crossbow).
 // ctx: same as consumables.js plus env.
 
-import { trace } from './projectiles.js?v=0.19.97';
-import { itemName } from './items.js?v=0.19.97';
-import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow } from './combat.js?v=0.19.97';
-import { getCell, key } from './grid.js?v=0.19.97';
+import { trace } from './projectiles.js?v=0.19.98';
+import { itemName } from './items.js?v=0.19.98';
+import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow } from './combat.js?v=0.19.98';
+import { getCell, key } from './grid.js?v=0.19.98';
 
-import { monsterAt, distanceTo } from './creatures.js?v=0.19.97';
-import { DIRS_8 } from './grid.js?v=0.19.97';
-import { canEnter } from './movement.js?v=0.19.97';
+import { monsterAt, distanceTo } from './creatures.js?v=0.19.98';
+import { DIRS_8 } from './grid.js?v=0.19.98';
+import { canEnter } from './movement.js?v=0.19.98';
 
 // Cosmetic: where a sling stone skips to after it hits (deterministic, no RNG use).
 function bounceTile(state, [x, y]) {
@@ -62,7 +62,7 @@ export function zap(ctx, uid, x, y) {
     if (target.hp <= 0) ctx.killMonster(target, text.log.playerKills);
     else {
       log(text.log.boltHits, { monster: mdef.name, damage: dealt });
-      if (def.holdTurns) { target.held = def.holdTurns; log(text.log.frozenInPlace, { monster: mdef.name }); }
+      if (def.holdTurns) { target.held = def.holdTurns; target.heldBy = 'frost'; log(text.log.frozenInPlace, { monster: mdef.name }); }
     }
   }
   return true;

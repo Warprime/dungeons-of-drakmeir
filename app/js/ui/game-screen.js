@@ -1,16 +1,16 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.97';
-import { format } from '../util/format.js?v=0.19.97';
-import { copyText } from '../util/copy.js?v=0.19.97';
-import { getCell, key } from '../game/grid.js?v=0.19.97';
-import { itemName } from '../game/items.js?v=0.19.97';
-import { monsterAt } from '../game/creatures.js?v=0.19.97';
-import { gasLevel } from '../game/gas.js?v=0.19.97';
-import { fullName } from '../game/promotion.js?v=0.19.97';
-import { offGuard, sneakPreview } from '../game/stealth.js?v=0.19.97';
-import { chestType } from '../game/treasure.js?v=0.19.97';
-import { createLowHealth } from './low-health.js?v=0.19.97';
+import { EventBus } from '../core/event-bus.js?v=0.19.98';
+import { format } from '../util/format.js?v=0.19.98';
+import { copyText } from '../util/copy.js?v=0.19.98';
+import { getCell, key } from '../game/grid.js?v=0.19.98';
+import { itemName } from '../game/items.js?v=0.19.98';
+import { monsterAt } from '../game/creatures.js?v=0.19.98';
+import { gasLevel } from '../game/gas.js?v=0.19.98';
+import { fullName } from '../game/promotion.js?v=0.19.98';
+import { offGuard, sneakPreview } from '../game/stealth.js?v=0.19.98';
+import { chestType } from '../game/treasure.js?v=0.19.98';
+import { createLowHealth } from './low-health.js?v=0.19.98';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -123,7 +123,6 @@ export function buildGameScreen(root, data) {
   const actions = el('div', 'actions');
   const waitBtn = el('button', null, text.actions.wait);
   const descendBtn = el('button', null, text.actions.descend);
-  const torchBtn = el('button', null, text.actions.torch);
   const packBtn = el('button', null, text.actions.pack);
   const tooltip = el('div', 'inspect hidden');
   let camera = null;
@@ -137,11 +136,15 @@ export function buildGameScreen(root, data) {
   mapWrap.append(canvas);
   const lowHealth = createLowHealth(mapWrap, data.visuals.hud?.lowHealth); // red closing in as health falls
   mapWrap.append(tooltip, stairsBtn, death);
-  actions.append(waitBtn, torchBtn, packBtn, descendBtn);
-  // Hotkeys (shown on PC only, via CSS): T and I press the buttons; S, R and F are handled in input.js.
-  EventBus.on('hotkey', (k) => { if (k === 'torch' && !torchBtn.disabled) torchBtn.click(); if (k === 'pack') packBtn.click(); });
+  // No Torch button (Eric 2026-12-24): the light you hold is the Pack menu's first row (Burn / Put away).
+  actions.append(waitBtn, packBtn, descendBtn);
+  // Hotkeys (shown on PC only, via CSS): I presses Pack; T sets something alight with the flame you
+  // hold (or cancels aiming); S, R and F are handled in input.js.
+  EventBus.on('hotkey', (k) => { if (k === 'torch' && (targetingActive || holdsFlame())) EventBus.emit('torch:start'); if (k === 'pack') packBtn.click(); });
+  const holdsFlame = () => !!latestState && Object.values(latestState.player.equip)
+    .some((it) => it && data.catalog.get(it.id)?.kind === 'light' && data.catalog.get(it.id)?.def.element === 'fire');
   const keyLabel = (btn, k) => { btn.dataset.key = k; };
-  keyLabel(waitBtn, 'S'); keyLabel(torchBtn, 'T'); keyLabel(packBtn, 'I');
+  keyLabel(waitBtn, 'S'); keyLabel(packBtn, 'I');
   let latestState = null;
   screen.append(hud, mapWrap, logBox, actions);
   root.replaceChildren(screen);
@@ -159,8 +162,6 @@ export function buildGameScreen(root, data) {
     else if (canShoot) EventBus.emit('quick:shoot', { anchor: descendBtn });
     else EventBus.emit('aim:start', { mode: 'rock' });
   });
-  // While aiming or choosing a tile, Torch is the Cancel button; otherwise both open quick menus.
-  torchBtn.addEventListener('click', () => EventBus.emit(targetingActive ? 'torch:start' : 'quick:torch', { anchor: torchBtn }));
   // With the Pack screen open, the Pack button closes it (like the I key); otherwise it opens the quick menu.
   let packShown = false;
   EventBus.on('pack:shown', (open) => { packShown = open; });
@@ -168,19 +169,12 @@ export function buildGameScreen(root, data) {
 
   let targetingActive = false;
   EventBus.on('targeting:changed', (t) => {
-    torchBtn.textContent = t ? text.actions.cancel : text.actions.torch;
     if (t && !targetingActive) EventBus.emit('log', t.aim ? text.log.aimHint : text.log.torchTargeting);
     targetingActive = !!t;
-    setTorchEnabled();
+    setFourth();
   });
-  // Torch opens the light menu whenever you hold or carry any light; while aiming it is Cancel,
-  // which always works (with a bow in hand your torch may be on the floor).
-  function setTorchEnabled() {
-    if (!latestState) return;
-    const { player } = latestState;
-    torchBtn.disabled = !targetingActive && ![...Object.values(player.equip), ...player.pack]
-      .some((it) => it && data.catalog.get(it.id)?.kind === 'light');
-  }
+  // The fourth button: Cancel while aiming or choosing a square, else Fire or Throw rock.
+  function setFourth() { descendBtn.textContent = targetingActive ? text.actions.cancel : canShoot ? text.actions.fire : text.actions.rock; }
 
   // Inspect panel sits along the top edge of the map, above the tile it describes and out of
   // the way of the center. If the tile itself is near the top, the panel drops to the bottom edge.
@@ -227,12 +221,11 @@ export function buildGameScreen(root, data) {
     const cell = getCell(state.grid, state.player.x, state.player.y);
     onStairs = state.terrain[cell].action === 'descend';
     canShoot = !!state.player.stats.ranged;
-    descendBtn.textContent = canShoot ? text.actions.fire : text.actions.rock;
+    setFourth();
     descendBtn.dataset.key = canShoot ? 'F' : 'R';
     // The boss dead: Exit Dungeon shows wherever you are (Eric), not only on the way out.
     stairsBtn.textContent = state.bossSlain ? text.actions.exitDungeon : state.terrain[cell].win ? text.actions.leave : text.actions.descend;
     stairsBtn.classList.toggle('hidden', !(onStairs || state.bossSlain) || !!state.dead || !!state.won);
-    setTorchEnabled();
     if (!state.dead && !state.won) death.classList.add('hidden'); // the end screen stays up once the run is over (won or lost)
   });
 

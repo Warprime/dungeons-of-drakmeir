@@ -3,9 +3,9 @@
 // so every log line, attack and behaviour check picks up the boosted stats and the new name.
 // All rolls use the seeded promotion stream: same seed, same champions, same boss name.
 
-import { generateName, titleFor } from './names.js?v=0.19.97';
-import { format, markProper } from '../util/format.js?v=0.19.97';
-import { isUndead } from './undead-profile.js?v=0.19.97';
+import { generateName, titleFor } from './names.js?v=0.19.98';
+import { format, markProper } from '../util/format.js?v=0.19.98';
+import { isUndead } from './undead-profile.js?v=0.19.98';
 
 const scale = (n, mult) => Math.max(1, Math.round(n * mult));
 
@@ -140,7 +140,8 @@ export function promoteFloor(ctx, dungeon, monsters, rng, floor) {
   for (const m of monsters) {
     const mods = defOf(m)?.depthMods;
     if (!mods || m.promo || floor < mods.fromFloor) continue;
-    if (mods.chance != null && !rng.chance(mods.chance)) continue;
+    const chance = mods.chanceByFloor?.[floor] ?? mods.chance; // a floor of its own (floor 1's zombies)
+    if (chance != null && !rng.chance(chance)) continue;
     const allowed = mods.mods.filter((x) => traitAllowedOn(ctx.promotions.traits[x.trait], floor)); // Hungry Mimics from floor 4
     if (!allowed.length) continue;
     const mod = rng.weighted(allowed);

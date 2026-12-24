@@ -871,7 +871,8 @@
       "fps": 8,
       "breathCone": { "pulseMs": 500, "alphaMin": 0.18, "alphaMax": 0.42, "_note": "A breath being drawn (game/breath.js): its cone tinted on the floor in the breath's colour (fx.dotColors), pulsing. Claude's numbers." },
       "channel": { "glowSize": 0.95, "glowAlpha": 0.85, "pulseMs": 700, "sparks": 12, "sparkSize": 0.09, "sparkCore": "#ffffff", "radius": 0.8, "spiralMs": 900, "turns": 1.2 },
-      "burning": { "frames": [3, 0], "size": 0.7, "alpha": 0.85, "flicker": 0.06, "sink": 0.02 }
+      "burning": { "frames": [3, 0], "size": 0.7, "alpha": 0.85, "flicker": 0.06, "sink": 0.02 },
+      "poisoned": { "count": 12, "riseMs": 1600, "colors": ["#9ccf3a", "#a8884a", "#7fbf34", "#c2c24a"], "size": 0.1, "width": 0.7, "sway": 0.08, "from": 0.35, "rise": 1.3, "alpha": 1, "_note": "You poisoned (Eric 2026-12-24: green-brown pixels floating up off you and fading). count motes, each rising rise squares over riseMs from from squares up, spread across width, swaying side to side. Claude's numbers and colours." }
     },
     "dotColors": { "fire": "#ff9a30", "cold": "#a8e0ff", "lightning": "#fff070", "death": "#b070f0", "wail": "#a8d8e8", "flask": "#d0c8e0", "poison": "#8ad040", "acid": "#d0e030" },
     "_missilesNote": "render/fx-missiles.js. dotColors: the dot for a bolt or flask (ASCII, or no picture). popMs: how long a still burst plays (sprites.json fxHits); it grows from popFrom of its size over the first popGrow of that time. lightning (Sprites): a jagged bolt along the shot, a new shape every jumpMs, kinksPerSquare bends, jag: how far a bend strays (squares), a glow line under a core line (widths in squares), lingerMs after it lands, fading over fadeMs. arrowLine: an arrow in flight (Sprites; ASCII keeps the dot). Claude's numbers and colours (2026-12-16).",
@@ -949,6 +950,7 @@
   },
   "traps": {
     "_note": "Known traps. Made traps share one glyph; natural traps show their tell.",
+    "outline": { "color": "#e04a3a", "alpha": 0.75, "width": 0.04, "_note": "A thin line round every known trap's square, and the trap drawn over any body, blood or item on it (Eric 2026-12-24; render/map-layer.js drawTrapMarks). width in squares. Claude's colour and numbers." },
     "snare": {
       "glyph": "¤",
       "color": "#e0c080"
@@ -1031,6 +1033,15 @@
       "alpha": 0.55,
       "lineWidth": 0.04,
       "_note": "Turned to stone by the Basilisk: a grey wash over you."
+    },
+    "frost": {
+      "style": "stone",
+      "color": "#7fc4ff",
+      "alpha": 0.45,
+      "lineWidth": 0.04,
+      "tint": "#8fd0ff",
+      "lift": 0.3,
+      "_note": "Frozen in place by a Wand or Staff of Frost (Eric 2026-12-24: cold and blue). Sprites mode: the creature's picture recoloured ice blue (tint, lift: like a statue's stone); ASCII: a blue wash over the square. Colours Claude's."
     },
     "default": {
       "style": "ring",
@@ -1117,7 +1128,8 @@
     "_trapNote": "*TRAP* is red and bold (Eric)."
   },
   "quickMenu": {
-    "minWidth": 230
+    "minWidth": 340,
+    "_note": "minWidth: the quick menus are never narrower than this (px), up to the screen's width (2026-12-24: was 230; items now have up to three buttons, Equip / Throw / Drop, and the name needs room)."
   },
   "corpse": {
     "_note": "A body is the creature's own letter lying on its side, in bone grey.",

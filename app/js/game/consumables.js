@@ -2,13 +2,14 @@
 // ctx: { state, data, catalog, text, log, refreshStats, applyElement, killMonster, damagePlayer,
 //        monsterDef, eqConfig }
 
-import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.97';
-import { trace } from './projectiles.js?v=0.19.97';
-import { monsterAt } from './creatures.js?v=0.19.97';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.97';
+import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.98';
+import { trace } from './projectiles.js?v=0.19.98';
+import { monsterAt } from './creatures.js?v=0.19.98';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.98';
 
-import { isUndead } from './undead-profile.js?v=0.19.97'; // healing hurts every undead, the risen too
-import { tickCorrodedPlayer } from './acid.js?v=0.19.97';
+import { isUndead } from './undead-profile.js?v=0.19.98'; // healing hurts every undead, the risen too
+import { tickCorrodedPlayer } from './acid.js?v=0.19.98';
+import { throwWeapon } from './throw-weapon.js?v=0.19.98';
 
 function takeFromPack(state, uid) {
   const item = state.player.pack.find((i) => i.uid === uid);
@@ -96,7 +97,7 @@ export function throwItem(ctx, uid, x, y) {
   const { state, data, catalog, log, text } = ctx;
   const item = state.player.pack.find((i) => i.uid === uid);
   const def = item && catalog.get(item.id).def;
-  if (!def?.throw) return false;
+  if (!def?.throw) return throwWeapon(ctx, uid, x, y); // a weapon (throw-weapon.js), else nothing to throw
   const shot = throwPath(state, data, x, y);
   if (!shot.impact) return false;
   log(text.log.throw, { item: itemName(catalog, item, state) });

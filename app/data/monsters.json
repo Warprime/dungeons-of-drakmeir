@@ -951,9 +951,10 @@
     "behavior": "melee",
     "moveEvery": 2,
     "depthMods": {
-      "_note": "Eric 2026-12-21: 1 in 3 is a variant: Bloated (the fat one: Tough, and bursts into gas in a + when it dies), Protected (armored), Strong (the club). chance Claude's.",
+      "_note": "Eric 2026-12-21: 1 in 3 is a variant: Bloated (the fat one: Tough, and bursts into gas in a + when it dies), Protected (armored), Strong (the club). chance Claude's. chanceByFloor (Eric 2026-12-24: too many tough ones on floor 1): 1 in 6 on floor 1.",
       "fromFloor": 1,
       "chance": 0.33,
+      "chanceByFloor": { "1": 0.167 },
       "mods": [
         {
           "trait": "bloated",
@@ -1102,9 +1103,10 @@
     "behavior": "melee",
     "moveEvery": 2,
     "depthMods": {
-      "_note": "Eric 2026-12-21: 1 in 3 is a variant: Bloated (the fat one: Tough, and bursts into gas in a + when it dies), Protected (armored), Strong (the club). chance Claude's.",
+      "_note": "Eric 2026-12-21: 1 in 3 is a variant: Bloated (the fat one: Tough, and bursts into gas in a + when it dies), Protected (armored), Strong (the club). chance Claude's. chanceByFloor (Eric 2026-12-24: too many tough ones on floor 1): 1 in 6 on floor 1.",
       "fromFloor": 1,
       "chance": 0.33,
+      "chanceByFloor": { "1": 0.167 },
       "mods": [
         {
           "trait": "bloated",

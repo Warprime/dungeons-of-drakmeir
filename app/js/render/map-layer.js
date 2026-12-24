@@ -4,7 +4,7 @@
 // v: live getters ctx (settable: the cache is drawn through it), state, dpr, camera; and the renderer's
 // shared pieces (sprites, walls, water, data, glyph helpers, light, effect modules).
 
-import { getCell, key } from '../game/grid.js?v=0.19.97';
+import { getCell, key } from '../game/grid.js?v=0.19.98';
 
 export function createMapLayer(v) {
   const { sprites, walls, water, spriteData, visuals, terrainDefs, tile, mainFont, spritesOn, wallsOn, waterOn,
@@ -469,6 +469,41 @@ export function createMapLayer(v) {
     ctx.restore();
   }
 
+  // How a square is seen: null = never (stays black).
+  function seenAt(x, y) {
+    const k = key(x, y);
+    const visible = v.state.visible.has(k);
+    if (!visible && !v.state.memory.has(k)) return null;
+    const grey = visible && v.state.darkSeen?.has(k);
+    return { visible, grey, light: grey ? darkSightAt(x, y) : visible ? Math.max(brightness(x, y), darkSightAt(x, y)) : 0 };
+  }
+
+  // Known traps drawn again over what lies on them (bodies, blood, items: drawn after the map), with
+  // a thin outline round the square (Eric 2026-12-24: a spiked pit was hidden under a body; looks:
+  // visuals.traps.outline). Drawn every frame, straight onto the screen, after the items.
+  function drawTrapMarks() {
+    const out = visuals.traps?.outline;
+    for (const trap of v.state.traps ?? []) {
+      if (!trap.known) continue;
+      const { x, y } = trap;
+      const s = seenAt(x, y);
+      const look = visuals.traps?.[trap.id];
+      if (!s || look?.chestMark) continue; // a trapped chest has its own corner mark
+      const px = v.camera.originX + x * tile; const py = v.camera.originY + y * tile;
+      if (px < -tile || py < -tile || px > v.camera.cssWidth || py > v.camera.cssHeight) continue;
+      const spr = trapSprite(trap, x, y);
+      if (spr) sprites.drawShaded(v.ctx, spr, px, py, tile, tile, smoothOn() ? 1 : 1 - sprites.memoryDarkness * (s.visible && !s.grey ? 1 - s.light : 1), null, 0, v.dpr);
+      else drawTrap(x, y, px, py, s.visible, s.light, s.grey);
+      if (!out) continue;
+      const w = Math.max(1, tile * out.width);
+      v.ctx.globalAlpha = s.visible ? out.alpha : out.alpha * visuals.traps.memoryAlpha;
+      v.ctx.strokeStyle = out.color;
+      v.ctx.lineWidth = w;
+      v.ctx.strokeRect(px + w / 2 + 0.5, py + w / 2 + 0.5, tile - w - 1, tile - w - 1);
+      v.ctx.globalAlpha = 1;
+    }
+  }
+
   function drawMap() {
     const { grid } = v.state;
     walls.useDungeon(v.state.run?.dungeon); // the mines have their own walls
@@ -480,14 +515,7 @@ export function createMapLayer(v) {
     const x1 = Math.min(grid.width - 1, Math.ceil((v.camera.cssWidth - v.camera.originX) / tile));
     const y1 = Math.min(grid.height - 1, Math.ceil((v.camera.cssHeight - v.camera.originY) / tile));
 
-    // How each square on screen is seen: null = never (stays black).
-    const seen = (x, y) => {
-      const k = key(x, y);
-      const visible = v.state.visible.has(k);
-      if (!visible && !v.state.memory.has(k)) return null;
-      const grey = visible && v.state.darkSeen?.has(k);
-      return { visible, grey, light: grey ? darkSightAt(x, y) : visible ? Math.max(brightness(x, y), darkSightAt(x, y)) : 0 };
-    };
+    const seen = seenAt;
     const each = (fn) => {
       for (let y = y0; y <= y1; y++) {
         for (let x = x0; x <= x1; x++) {
@@ -630,5 +658,5 @@ export function createMapLayer(v) {
     Object.assign(c, { valid: true, x0, y0, x1, y1, dpr: v.dpr, floor: floorKey() });
   }
 
-  return { drawMapLayer, invalidateMap, fading };
+  return { drawMapLayer, drawTrapMarks, invalidateMap, fading };
 }

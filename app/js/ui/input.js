@@ -5,14 +5,14 @@
 // While the last turn is still playing ('playback:busy', ui/sequencer.js) a command waits and is sent
 // once it has played: you always see what the monsters did. Only the latest one waits.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.97';
-import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.19.97';
-import { findPath } from '../game/pathing.js?v=0.19.97';
-import { playerCanEnter, isDangerous } from '../game/movement.js?v=0.19.97';
-import { isKnownTrap } from '../game/traps.js?v=0.19.97';
-import { canReach } from '../game/combat-traits.js?v=0.19.97';
-import { monsterAt, nearestTile, tilesOf } from '../game/creatures.js?v=0.19.97';
-import { getSettings, setSetting } from '../core/settings.js?v=0.19.97';
+import { EventBus } from '../core/event-bus.js?v=0.19.98';
+import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.19.98';
+import { findPath } from '../game/pathing.js?v=0.19.98';
+import { playerCanEnter, isDangerous } from '../game/movement.js?v=0.19.98';
+import { isKnownTrap } from '../game/traps.js?v=0.19.98';
+import { canReach } from '../game/combat-traits.js?v=0.19.98';
+import { monsterAt, nearestTile, tilesOf } from '../game/creatures.js?v=0.19.98';
+import { getSettings, setSetting } from '../core/settings.js?v=0.19.98';
 
 const KEYS = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],

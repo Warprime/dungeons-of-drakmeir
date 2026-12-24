@@ -1,10 +1,10 @@
 // Levelling UI: the XP bar under the top bar, "+XP" numbers that drop from the bar
 // (so your eye goes up to it, Eric), and the level-up card: a path, then three perk choices.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.97';
-import { format } from '../util/format.js?v=0.19.97';
-import { getSettings } from '../core/settings.js?v=0.19.97';
-import { xpToReach, rankOf } from '../game/progression.js?v=0.19.97';
+import { EventBus } from '../core/event-bus.js?v=0.19.98';
+import { format } from '../util/format.js?v=0.19.98';
+import { getSettings } from '../core/settings.js?v=0.19.98';
+import { xpToReach, rankOf } from '../game/progression.js?v=0.19.98';
 
 function el(tag, className, text) {
   const e = document.createElement(tag);
@@ -78,8 +78,9 @@ export function createLevelUi(root, mapWrap, data) {
       el('h2', null, format(t.title, { level: offer.level })),
       el('p', 'levelup-sub', path ? format(t.pathSubtitle, { path: path.name }) : format(t.subtitle, { hp: prog.levels.hpPerLevel })),
     );
-    const button = (name, side, desc, onPick) => {
-      const b = el('button', 'perk');
+    // Each card in its path's colour (Eric 2026-12-24): grey General, red Rogue, yellow Warrior, blue Magic (main.css .path-*).
+    const button = (name, side, desc, onPick, group) => {
+      const b = el('button', `perk path-${group}`);
       b.append(el('span', 'perk-name', name), el('span', 'perk-rank', side), el('span', 'perk-desc', desc));
       b.addEventListener('click', () => {
         if (card.classList.contains('arming')) return; // just came up: that click was meant for the map
@@ -88,15 +89,16 @@ export function createLevelUi(root, mapWrap, data) {
       card.append(b);
     };
     if (!offer.path) {
-      for (const id of offer.paths) button(t.paths[id].name, '', t.paths[id].description, () => EventBus.emit('perk:path', id));
+      for (const id of offer.paths) button(t.paths[id].name, '', t.paths[id].description, () => EventBus.emit('perk:path', id), id);
     } else {
       for (const id of offer.perks) {
         const perk = prog.perks.list[id];
-        const general = !(perk.paths ?? []).includes(offer.path) ? `${t.general} · ` : '';
+        const isGeneral = !(perk.paths ?? []).includes(offer.path);
+        const general = isGeneral ? `${t.general} · ` : '';
         button(perk.name, general + format(t.rank, { rank: rankOf(p, id) + 1, max: perk.maxRank }), perk.description, () => {
           card.classList.add('hidden');
           EventBus.emit('perk:choose', id);
-        });
+        }, isGeneral ? 'general' : offer.path);
       }
     }
     card.classList.remove('hidden');

@@ -2,11 +2,11 @@
 // Unequip / Drop actions. Abilities: the perks you've picked, with their ranks (Eric 2026-12-17).
 // Opening it is free; each action is a normal turn-taking command.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.97';
-import { format } from '../util/format.js?v=0.19.97';
-import { SLOTS, slotsFor } from '../game/equipment.js?v=0.19.97';
-import { itemName, isUnknown, needsIdentify, isMagical, looksBad } from '../game/items.js?v=0.19.97';
-import { rankOf } from '../game/progression.js?v=0.19.97';
+import { EventBus } from '../core/event-bus.js?v=0.19.98';
+import { format } from '../util/format.js?v=0.19.98';
+import { SLOTS, slotsFor } from '../game/equipment.js?v=0.19.98';
+import { itemName, isUnknown, needsIdentify, isMagical, looksBad } from '../game/items.js?v=0.19.98';
+import { rankOf } from '../game/progression.js?v=0.19.98';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -201,6 +201,8 @@ export function createInventoryScreen(container, data, catalog) {
       if (slots.includes('leftHand') && slots[0] !== 'leftHand') {
         actions.push(button(t.slots.leftHand, () => act({ t: 'equip', uid: item.uid, slot: 'leftHand' })));
       }
+      // A weapon can be thrown (game/throw-weapon.js; Eric 2026-12-24).
+      if (entry.kind === 'weapon' || entry.kind === 'ranged') actions.push(button(t.throw, () => { close(true); EventBus.emit('aim:start', { mode: 'throw', uid: item.uid }); }));
       actions.push(button(t.drop, () => act({ t: 'drop', uid: item.uid })));
       list.append(row(item, null, { uid: item.uid }, actions));
     }

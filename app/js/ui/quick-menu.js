@@ -1,16 +1,16 @@
 // Quick menus that pop up above the action bar, so common things don't need the full Pack:
-//   Torch: set something alight, put your light away (hide in the dark), or hold another light.
 //   Fire:  with a ranged weapon in hand, Throw rock or Fire (aim at any square, lit or not).
-//   Pack:  every backpack item with its one-tap use (weapons equip, potions Drink / Throw,
-//          scrolls Read, wands Zap), plus "Open pack" for everything else.
+//   Pack:  the light you hold (Burn, Put away), then every backpack item with its uses (weapons
+//          Equip / Throw, potions Drink / Throw, scrolls Read, wands Zap, lights Hold) and Drop,
+//          plus "Open pack" for everything else.
 // Tapping the same button again, any choice, or Back closes it.
-// Listens: 'quick:torch', 'quick:pack', 'quick:shoot', 'state:changed', 'ui:back', 'run:starting', 'player:died'.
+// Listens: 'quick:pack', 'quick:shoot', 'state:changed', 'ui:back', 'run:starting', 'player:died'.
 // Emits: 'command', 'torch:start', 'aim:start', 'pack:toggle', 'pack:read', 'overlay:opened/closed'.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.97';
-import { format } from '../util/format.js?v=0.19.97';
-import { itemName, isMagical, looksBad } from '../game/items.js?v=0.19.97';
-import { slotsFor } from '../game/equipment.js?v=0.19.97';
+import { EventBus } from '../core/event-bus.js?v=0.19.98';
+import { format } from '../util/format.js?v=0.19.98';
+import { itemName, isMagical, looksBad } from '../game/items.js?v=0.19.98';
+import { slotsFor } from '../game/equipment.js?v=0.19.98';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -25,7 +25,7 @@ export function createQuickMenu(parent, data, catalog) {
   const panel = el('div', 'quick-menu hidden');
   parent.append(panel);
   let state = null;
-  let showing = null; // 'torch' | 'pack' | 'shoot' | null
+  let showing = null; // 'pack' | 'shoot' | null
 
   const name = (item) => itemName(catalog, item, state);
   const send = (cmd) => { close(); EventBus.emit('command', cmd); };
@@ -37,27 +37,22 @@ export function createQuickMenu(parent, data, catalog) {
     return b;
   }
 
-  // Lights you're holding, and lights in the pack you could hold instead.
-  function torchRows() {
-    const { player } = state;
-    const rows = [];
-    const held = Object.entries(player.equip).find(([, it]) => it && catalog.get(it.id).kind === 'light');
-    if (held) {
-      const [slot, item] = held;
-      if (catalog.get(item.id).def.element === 'fire') rows.push(choice(format(t.burn, { item: name(item) }), then(() => EventBus.emit('torch:start'))));
-      rows.push(choice(format(t.putAway, { item: name(item) }), () => send({ t: 'unequip', slot })));
-    }
-    for (const item of player.pack) {
-      if (catalog.get(item.id).kind !== 'light') continue;
-      const slots = slotsFor(catalog, eqConfig, item, state.player);
-      if (slots.length) rows.push(choice(format(t.hold, { item: name(item) }), () => send({ t: 'equip', uid: item.uid, slot: slots[0] })));
-    }
-    return rows;
-  }
-
-  // One row per backpack item. A single use is the whole row; Drink/Throw get two buttons.
+  // One row per backpack item. A single use is the whole row; more get a button each. Every item can
+  // be dropped, weapons thrown (Eric 2026-12-24: throw daggers and spears; the Torch button went, so
+  // the light you hold is the first row: Burn / Put away, and lights in the pack: Hold / Drop).
   function packRows() {
     const rows = [];
+    const held = Object.entries(state.player.equip).find(([, it]) => it && catalog.get(it.id).kind === 'light');
+    if (held) {
+      const [slot, item] = held;
+      const uses = [];
+      if (catalog.get(item.id).def.element === 'fire') uses.push([t.burn, then(() => EventBus.emit('torch:start'))]);
+      uses.push([t.putAway, () => send({ t: 'unequip', slot })]);
+      const row = el('div', 'quick-row split');
+      row.append(el('span', 'quick-label', format(t.burnHeld, { item: name(item) })));
+      for (const [useLabel, fn] of uses) row.append(choice(useLabel, fn, 'quick-use'));
+      rows.push(row);
+    }
     for (const item of state.player.pack) {
       const entry = catalog.get(item.id);
       const label = name(item);
@@ -67,10 +62,12 @@ export function createQuickMenu(parent, data, catalog) {
       if (entry.def.read) uses.push([t.read, then(() => EventBus.emit('pack:read', { uid: item.uid }))]);
       if (entry.kind === 'wand') uses.push([t.zap, then(() => EventBus.emit('aim:start', { mode: 'zap', uid: item.uid }))]);
       const slots = slotsFor(catalog, eqConfig, item, state.player);
-      if (!uses.length && slots.length) uses.push([t.equip, () => send({ t: 'equip', uid: item.uid, slot: slots[0] })]);
+      if (!uses.length && slots.length) uses.push([entry.kind === 'light' ? t.hold : t.equip, () => send({ t: 'equip', uid: item.uid, slot: slots[0] })]);
+      if (entry.kind === 'weapon' || entry.kind === 'ranged') uses.push([t.throw, then(() => EventBus.emit('aim:start', { mode: 'throw', uid: item.uid }))]);
+      uses.push([t.drop, () => send({ t: 'drop', uid: item.uid })]);
 
       const magic = looksBad(item) ? 'cursed' : isMagical(catalog, item) ? 'magic' : ''; // red: cursed or feels wrong; blue: worth identifying
-      if (uses.length === 1) { rows.push(choice(`${label} · ${uses[0][0]}`, uses[0][1], magic)); continue; }
+      if (uses.length === 1 && uses[0][0] !== t.drop) { rows.push(choice(`${label} · ${uses[0][0]}`, uses[0][1], magic)); continue; }
       const row = el('div', 'quick-row split');
       row.append(el('span', `quick-label ${magic}`.trim(), label));
       for (const [useLabel, fn] of uses) row.append(choice(useLabel, fn, 'quick-use'));
@@ -90,7 +87,7 @@ export function createQuickMenu(parent, data, catalog) {
 
   function render() {
     if (!showing || !state) return;
-    const rows = showing === 'torch' ? torchRows() : showing === 'shoot' ? shootRows() : packRows();
+    const rows = showing === 'shoot' ? shootRows() : packRows();
     panel.replaceChildren(...rows);
     panel.dataset.menu = showing;
   }
@@ -125,7 +122,6 @@ export function createQuickMenu(parent, data, catalog) {
     if (handOff !== true) EventBus.emit('overlay:closed');
   }
 
-  EventBus.on('quick:torch', (e) => open('torch', e?.anchor));
   EventBus.on('quick:pack', (e) => open('pack', e?.anchor));
   EventBus.on('quick:shoot', (e) => open('shoot', e?.anchor));
   EventBus.on('state:changed', (s) => { state = s; render(); });

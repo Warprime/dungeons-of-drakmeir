@@ -5,7 +5,7 @@
 // (a spanning tree by distance, so nothing is cut off) plus a few extra corridors for loops.
 // Sizes: dungeon.generator (dungeons/tombs.json). Deterministic: everything from the floor's rng.
 
-import { createGrid, setCell, getCell } from './grid.js?v=0.19.97';
+import { createGrid, setCell, getCell } from './grid.js?v=0.19.98';
 
 function fill(grid, x0, y0, x1, y1, cell) {
   for (let y = Math.max(1, y0); y <= Math.min(grid.height - 2, y1); y++) {
