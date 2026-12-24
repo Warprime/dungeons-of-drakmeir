@@ -2,7 +2,11 @@
 // Magic), then a perk from that path's offer; a bot looks at every path's offer and takes the path
 // holding the perk it wants most (PERK_ORDER), else the first perk offered.
 
-export const PERK_ORDER = ['tough', 'bloodthirsty', 'hardy', 'fire-hardened', 'alchemist', 'dual-wield', 'sneak-attack', 'detection', 'keen-eyes', 'light-footed', 'pack-mule', 'strong'];
+export const PERK_ORDER = ['tough', 'berserker', 'armor-training', 'dodge', 'second-wind', 'bloodthirsty', 'beastkin-bane', 'beast-slayer', 'undead-bane', 'bandit-bane',
+  'giant-killer', 'piercing-blow', 'hardy', 'fire-hardened', 'alchemist', 'dual-wield', 'marksman', 'knife-fighter', 'poison-master', 'swordsman', 'axeman', 'fire-brand', 'maceman', 'spearmaster',
+  'poison-resistance', 'trap-expert', 'survivor', 'fearsome', 'sneak-attack', 'detection', 'wand-mastery', 'attunement', 'mana-charge', 'shadow',
+  'escape-artist', 'piercing-shot', 'keen-eyes', 'light-footed', 'scholar', 'lightbringer', 'pack-mule', 'strong',
+  'elementalist', 'arcane-knowledge', 'treasure-hunter', 'shadow-walker', 'water-walker'];
 
 // { path, id } for this level, or null when nothing is left to take.
 export function pickPerk(prog, seed, level, player, perkOffer, order = PERK_ORDER) {

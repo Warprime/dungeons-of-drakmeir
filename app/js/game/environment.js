@@ -4,7 +4,7 @@
 //
 // state.env = Map key -> { burning?, exposure?, frozen?, electrified?, steam?, wet? }
 
-import { key, getCell, setCell, DIRS_8, inBounds } from './grid.js?v=0.19.94';
+import { key, getCell, setCell, DIRS_8, inBounds } from './grid.js?v=0.19.95';
 
 export function createEnvironment(data) {
   const { terrain, materials, elements, interactions } = data;
@@ -149,13 +149,19 @@ export function createEnvironment(data) {
 
   // A burst of flame on any tile: flammable tiles ignite normally; bare floor gets a short
   // surface fire at the given intensity (1 = full, 0.5 = half). Water and walls don't burn.
-  function flame(state, x, y, { intensity = 1, turns = 2 }) {
+  // byPlayer: you started it (Elementalist adds to it; fire that spreads from it doesn't carry this).
+  function flame(state, x, y, { intensity = 1, turns = 2, byPlayer = false }) {
     const t = terrainAt(state, x, y);
     if (!t || t.blocksSight) return null;
-    if (props(state, x, y).flammable) return results.ignite(state, x, y);
+    if (props(state, x, y).flammable) {
+      const r = results.ignite(state, x, y);
+      const b = cellState(state, x, y)?.burning;
+      if (byPlayer && b) b.byPlayer = true;
+      return r;
+    }
     if (materialOf(t).conductsLightning || cellState(state, x, y)?.burning) return null; // water, metal
     const s = ensure(state, x, y);
-    s.burning = { turnsLeft: turns, total: turns, glow: Math.max(1, Math.round(3 * intensity)), intensity, age: 0, surface: true };
+    s.burning = { turnsLeft: turns, total: turns, glow: Math.max(1, Math.round(3 * intensity)), intensity, age: 0, surface: true, byPlayer };
     return 'flame';
   }
 
@@ -261,6 +267,7 @@ export function createEnvironment(data) {
       return b ? Math.ceil(elements.fire.damagePerTurn * (b.intensity ?? 1)) : 0;
     },
     isBurning: (state, x, y) => !!cellState(state, x, y)?.burning,
+    playerFire: (state, x, y) => !!cellState(state, x, y)?.burning?.byPlayer, // Elementalist
     isFrozen: (state, x, y) => !!cellState(state, x, y)?.frozen,
     fireColor: elements.fire.color,
     fireDamage: elements.fire.damagePerTurn,

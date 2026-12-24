@@ -2,10 +2,10 @@
 // burns stopping regeneration, elements put on a square, torches dropped by monsters burning down,
 // and damage to you (with god mode and the killer's name). Talks to the rest through deps.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.94';
-import { tilesOf, isVisible, removeDead } from './creatures.js?v=0.19.94';
-import { key } from './grid.js?v=0.19.94';
-import { toxicDamageAt } from './gas.js?v=0.19.94';
+import { EventBus } from '../core/event-bus.js?v=0.19.95';
+import { tilesOf, isVisible, removeDead } from './creatures.js?v=0.19.95';
+import { key } from './grid.js?v=0.19.95';
+import { toxicDamageAt } from './gas.js?v=0.19.95';
 
 // deps: { data, env, log, sound, monsterDef, killMonster, getState }
 export function createHazards(deps) {
@@ -22,11 +22,23 @@ export function createHazards(deps) {
     m.burned = data.elements.fire.suppressRegenTurns;
   }
 
+  // Second Wind: once per floor, the first time you drop below a quarter of your health (still alive),
+  // you heal a share of your max health (player.secondWind).
+  function secondWind() {
+    const p = state.player;
+    if (!p.secondWind || p.hp <= 0 || p.hp >= p.maxHp / 4 || p.secondWindFloor === state.run.floor) return;
+    p.secondWindFloor = state.run.floor;
+    const amount = Math.min(p.maxHp - p.hp, Math.round(p.maxHp * p.secondWind));
+    p.hp += amount;
+    log(text.log.secondWind, { amount });
+  }
+
   function damagePlayer(amount, killerName, element = null) {
     // Fire-Hardened, Fire/Storm Ward, Embers, Kindling: player.fireTaken / lightningTaken (1 = full).
     if (element) amount = Math.round(amount * (state.player[`${element}Taken`] ?? 1));
     if (amount <= 0) return;
     state.player.hp -= amount;
+    secondWind();
     if (state.player.devGod && state.player.hp <= 0) state.player.hp = state.player.maxHp; // Test Arena god mode
     state.player.hurtTurn = state.run.turn; // Ring of Regeneration waits a turn after you're hurt
     sound('hurt');
@@ -60,7 +72,8 @@ export function createHazards(deps) {
       let dmg = 0;
       const tiles = tilesOf(m);
       const fire = Math.max(0, ...tiles.map(([tx, ty]) => env.fireDamageAt(state, tx, ty)));
-      if (fire) { dmg += Math.round(fire * (monsterDef(m).fireTaken ?? 1)); markBurned(m); } // Kindling: fire hurts it more
+      const mine = tiles.some(([tx, ty]) => env.playerFire(state, tx, ty)) ? (player.elementalist ?? 0) : 0; // Elementalist
+      if (fire) { dmg += Math.round((fire + mine) * (monsterDef(m).fireTaken ?? 1)); markBurned(m); } // Kindling: fire hurts it more
       if (tiles.some(([tx, ty]) => shocked.has(key(tx, ty)))) dmg += env.lightningDamage;
       if (!monsterDef(m).poisonImmune) dmg += Math.max(0, ...tiles.map(([tx, ty]) => toxicDamageAt(state, data, tx, ty)));
       if (!dmg) continue;

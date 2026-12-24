@@ -3,24 +3,24 @@
 // Split out of game.js (v0.16.0). game.js passes its helpers in; state and vision change every
 // floor, so they are fetched fresh each turn.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.94';
-import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.94';
-import { line } from './projectiles.js?v=0.19.94';
-import { isVisible, removeDead, monsterAt, tilesOf, distanceTo, nearestTile } from './creatures.js?v=0.19.94';
-import { makeMonster } from './floor-monsters.js?v=0.19.94';
-import { knowsTraps } from './traps.js?v=0.19.94';
-import { runMonsterTurn } from './monster-ai.js?v=0.19.94';
-import { rollDamage, applyArmor, armorStops, throughIncorporeal } from './combat.js?v=0.19.94';
-import { canEnter, depthAt } from './movement.js?v=0.19.94';
-import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.94';
-import { BREATH_EVENTS, resolveBreath } from './breath.js?v=0.19.94';
-import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.94';
-import { rollNewBodies, riseBodies, wakeEntombed } from './undead.js?v=0.19.94';
-import { poisonPlayer } from './poison.js?v=0.19.94';
-import { corrodedDamage } from './acid.js?v=0.19.94';
+import { EventBus } from '../core/event-bus.js?v=0.19.95';
+import { getCell, setCell, key, chebyshev } from './grid.js?v=0.19.95';
+import { line } from './projectiles.js?v=0.19.95';
+import { isVisible, removeDead, monsterAt, tilesOf, distanceTo, nearestTile } from './creatures.js?v=0.19.95';
+import { makeMonster } from './floor-monsters.js?v=0.19.95';
+import { knowsTraps } from './traps.js?v=0.19.95';
+import { runMonsterTurn } from './monster-ai.js?v=0.19.95';
+import { rollDamage, applyArmor, armorStops, throughIncorporeal } from './combat.js?v=0.19.95';
+import { canEnter, depthAt } from './movement.js?v=0.19.95';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.19.95';
+import { BREATH_EVENTS, resolveBreath } from './breath.js?v=0.19.95';
+import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.19.95';
+import { rollNewBodies, riseBodies, wakeEntombed } from './undead.js?v=0.19.95';
+import { poisonPlayer } from './poison.js?v=0.19.95';
+import { corrodedDamage } from './acid.js?v=0.19.95';
 
 export function createMonsterTurns(deps) {
-  const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer } = deps;
+  const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer, spearStrike } = deps;
   const { config, text } = data;
   let state;
   let vision;
@@ -51,6 +51,7 @@ export function createMonsterTurns(deps) {
       monster.hidden = false;
     }
     if (!ranged) { bump(monster.id, monster.x, monster.y, state.player.x, state.player.y); sound(ambush ? 'ambush' : 'bite'); }
+    if (state.player.dodge && state.combatRng.chance(state.player.dodge)) { log(text.log.youDodge, { monster: def.name }); return; } // Dodge (perk)
     const raw = (rollDamage(state.combatRng, ranged && def.shotDamage ? def.shotDamage : def.damage) + chantBonus(monster, data)) * (ambush ? def.ambush.mult : 1); // a Shaman's War Chant; shotDamage: its shots hit harder (the Ballista)
     const taken = def.ignoresArmor ? raw : applyArmor(raw, state.player.stats.armor, config.combat, state.combatRng); // a Ghost's chill goes through armor
     log(ranged ? (text.log.shotHitsYou?.[def.shot] ?? text.log.slingHits) : text.log.monsterHits, // the shot's own line: arrow, quarrel (v0.19.90)
@@ -180,7 +181,10 @@ export function createMonsterTurns(deps) {
     for (const monster of state.monsters) {
       if (monster.hp <= 0 || state.dead) continue;
       beats.open(state);
+      const wasNear = distanceTo(monster, state.player.x, state.player.y) === 1;
       actMonster(monster);
+      // Stepped up beside you: a Spearmaster meets it (combat-traits.js spearStrike).
+      if (!wasNear && monster.hp > 0 && !state.dead && distanceTo(monster, state.player.x, state.player.y) === 1) spearStrike?.(monster);
       beats.close(state, monster);
     }
     removeDead(state);

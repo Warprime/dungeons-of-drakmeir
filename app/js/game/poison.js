@@ -3,7 +3,7 @@
 // you, while an Antidote lasts (player.conditions.poisonImmune); monsters, unless they're living flesh
 // (the undead and slimes can't be poisoned). Yours ticks in consumables.js, a monster's in monster-turns.js.
 
-import { isUndead } from './undead-profile.js?v=0.19.94';
+import { isUndead } from './undead-profile.js?v=0.19.95';
 
 // Keeps the stronger and the longer of two poisons (a cough never shortens a bite's poison).
 export const longer = (was, p) => ({ perTurn: Math.max(p.perTurn, was?.perTurn ?? 0), turns: Math.max(p.turns, was?.turns ?? 0) });
@@ -13,7 +13,9 @@ export const canBePoisoned = (def) => def?.material === 'flesh' && !isUndead(def
 // how: 'restart' (a bite: its poison starts again) or 'longer' (a cough, a trail). Returns 'immune', 'new' or 'again'.
 export function poisonPlayer(state, p, how = 'restart') {
   const c = state.player.conditions;
-  if (c.poisonImmune) return 'immune';
+  const resist = state.player.poisonResist ?? 0; // Poison Resistance: wears off twice as fast; rank 2 immune
+  if (c.poisonImmune || resist >= 2) return 'immune';
+  if (resist) p = { ...p, turns: Math.ceil(p.turns / 2) };
   const was = c.poison;
   c.poison = how === 'restart' ? { ...p } : longer(was, p);
   return was ? 'again' : 'new';

@@ -2,52 +2,54 @@
 // emits 'state:changed', 'log', 'travel:interrupt', 'player:died'.
 // Every accepted player command is recorded in state.run.commands (replays / leaderboard checks later).
 
-import { EventBus } from '../core/event-bus.js?v=0.19.94';
-import { createRng, hashString } from '../core/rng.js?v=0.19.94';
-import { format } from '../util/format.js?v=0.19.94';
-import { generateFloor } from './floor-gen.js?v=0.19.94';
-import { foulFrom } from './floor-sewer.js?v=0.19.94';
-import { createVision } from './vision.js?v=0.19.94';
-import { rollDamage, applyArmor } from './combat.js?v=0.19.94';
-import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.19.94';
-import { isVisible, distanceTo, removeDead, tilesOf } from './creatures.js?v=0.19.94';
-import { getCell, setCell, key } from './grid.js?v=0.19.94';
-import { line } from './projectiles.js?v=0.19.94';
-import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.19.94';
-import { createEnvironment } from './environment.js?v=0.19.94';
-import { chebyshev, DIRS_8 } from './grid.js?v=0.19.94';
-import { buildCatalog, createItemFactory, newItem, itemName, isMagical } from './items.js?v=0.19.94';
-import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath } from './consumables.js?v=0.19.94';
-import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.19.94';
-import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.19.94';
-import { playerAttack, canReach, hitTerrain, knockbackOutcome, isLiving } from './combat-traits.js?v=0.19.94';
-import { pickUp, drop, equipItem, unequipSlot, drawMeleeWeapon } from './player-actions.js?v=0.19.94';
-import { moveIntoChest, burnChests } from './chests.js?v=0.19.94';
-import { snapshot, encode } from './save-code.js?v=0.19.94';
-import { createBeats } from './turn-beats.js?v=0.19.94';
-import { heardSteps } from './hearing.js?v=0.19.94';
-import { initRules } from './behaviour.js?v=0.19.94';
-import { promoteFloor, fullName } from './promotion.js?v=0.19.94';
-import { tellTale } from './lore.js?v=0.19.94';
-import { planWater } from './water-plan.js?v=0.19.94';
-import { applySpans, runDungeon } from './boss-plan.js?v=0.19.94';
-import { jewelryEffects, jewelryTurn } from './jewelry.js?v=0.19.94';
-import { createMonsterTurns } from './monster-turns.js?v=0.19.94';
-import { createHazards } from './hazards.js?v=0.19.94';
-import { packReplay } from './replay-code.js?v=0.19.94';
-import { runReport } from './report.js?v=0.19.94';
-import { createDevTools } from './dev-tools.js?v=0.19.94';
-import { BUILD, isStale } from '../core/build.js?v=0.19.94';
-import { applyPerks, grantXp, firstTime, killXp, takePerk, choosePath, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.19.94';
-import { tickGas, onPlayerMoved, drainChamber, gasAt, gasRegion, coughInGas } from './gas.js?v=0.19.94';
-import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps, searchReach, spotReach } from './traps.js?v=0.19.94';
-import { chestType } from './treasure.js?v=0.19.94';
-import { rummage } from './camp-loot.js?v=0.19.94';
-import { placeKeys, dropKeys as dropKeysOnly } from './keys.js?v=0.19.94';
-import { assignDrops } from './drops.js?v=0.19.94';
-import { tickTrails, tickFoulWater } from './poison.js?v=0.19.94';
-import { tickAcid } from './acid.js?v=0.19.94';
-import { splitSlimes, burstSlimes } from './slime-traits.js?v=0.19.94';
+import { EventBus } from '../core/event-bus.js?v=0.19.95';
+import { createRng, hashString } from '../core/rng.js?v=0.19.95';
+import { format } from '../util/format.js?v=0.19.95';
+import { generateFloor } from './floor-gen.js?v=0.19.95';
+import { foulFrom } from './floor-sewer.js?v=0.19.95';
+import { createVision } from './vision.js?v=0.19.95';
+import { rollDamage, applyArmor } from './combat.js?v=0.19.95';
+import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.19.95';
+import { isVisible, distanceTo, removeDead, tilesOf } from './creatures.js?v=0.19.95';
+import { getCell, setCell, key } from './grid.js?v=0.19.95';
+import { line } from './projectiles.js?v=0.19.95';
+import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.19.95';
+import { createEnvironment } from './environment.js?v=0.19.95';
+import { chebyshev, DIRS_8 } from './grid.js?v=0.19.95';
+import { buildCatalog, createItemFactory, newItem, itemName, isMagical } from './items.js?v=0.19.95';
+import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath, arcanePickup } from './consumables.js?v=0.19.95';
+import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.19.95';
+import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.19.95';
+import { playerAttack, canReach, hitTerrain, knockbackOutcome, isLiving, spearStrike } from './combat-traits.js?v=0.19.95';
+import { pickUp, drop, equipItem, unequipSlot, drawMeleeWeapon } from './player-actions.js?v=0.19.95';
+import { moveIntoChest, burnChests } from './chests.js?v=0.19.95';
+import { snapshot, encode } from './save-code.js?v=0.19.95';
+import { createBeats } from './turn-beats.js?v=0.19.95';
+import { heardSteps } from './hearing.js?v=0.19.95';
+import { initRules } from './behaviour.js?v=0.19.95';
+import { promoteFloor, fullName } from './promotion.js?v=0.19.95';
+import { tellTale } from './lore.js?v=0.19.95';
+import { planWater } from './water-plan.js?v=0.19.95';
+import { applySpans, runDungeon } from './boss-plan.js?v=0.19.95';
+import { jewelryEffects, jewelryTurn } from './jewelry.js?v=0.19.95';
+import { createMonsterTurns } from './monster-turns.js?v=0.19.95';
+import { createHazards } from './hazards.js?v=0.19.95';
+import { packReplay } from './replay-code.js?v=0.19.95';
+import { runReport } from './report.js?v=0.19.95';
+
+const ESCAPES = ['web', 'net', 'bear-trap', 'trap', 'snare']; // what Escape Artist breaks out of twice as fast (not a bite, paralysis or stone)
+import { createDevTools } from './dev-tools.js?v=0.19.95';
+import { BUILD, isStale } from '../core/build.js?v=0.19.95';
+import { applyPerks, brandLight, freeStep, grantXp, firstTime, killXp, takePerk, choosePath, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.19.95';
+import { tickGas, onPlayerMoved, drainChamber, gasAt, gasRegion, coughInGas } from './gas.js?v=0.19.95';
+import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps, searchReach, spotReach } from './traps.js?v=0.19.95';
+import { chestType } from './treasure.js?v=0.19.95';
+import { rummage, markTreasure } from './camp-loot.js?v=0.19.95';
+import { placeKeys, dropKeys as dropKeysOnly } from './keys.js?v=0.19.95';
+import { assignDrops } from './drops.js?v=0.19.95';
+import { tickTrails, tickFoulWater } from './poison.js?v=0.19.95';
+import { tickAcid } from './acid.js?v=0.19.95';
+import { splitSlimes, burstSlimes } from './slime-traits.js?v=0.19.95';
 
 export function createGame(data, baseDungeon) {
   applySpans(data);
@@ -95,8 +97,9 @@ export function createGame(data, baseDungeon) {
       p.maxHp += d;
       p.hp = Math.max(1, Math.min(p.maxHp, p.hp + d));
     }
-    if (gear.glow) { // Ring of Light, Starlight, and the stealth items (negative)
-      p.glow = Math.max(0, p.glow + gear.glow);
+    const extraGlow = (gear.glow ?? 0) + (p.glow > 0 ? p.perkGlow ?? 0 : 0); // Lightbringer: only a light you carry
+    if (extraGlow) { // Ring of Light, Starlight, and the stealth items (negative)
+      p.glow = Math.max(0, p.glow + extraGlow);
       p.lightRadius = Math.min(config.light.maxRadius, p.glow);
       if (p.light) p.light = { ...p.light, glow: p.glow };
       else if (p.glow > 0) p.light = { id: 'inner-glow', name: text.inspect.innerGlow, glow: p.glow, color: '#e6f2a0', shape: 'radial' };
@@ -107,6 +110,7 @@ export function createGame(data, baseDungeon) {
       if (!p.light) p.light = { id: 'inner-glow', name: text.inspect.innerGlow, glow: p.glow, color: '#e6f2a0', shape: 'radial' };
       else p.light = { ...p.light, glow: p.glow, shape: 'radial' };
     }
+    brandLight(p, config, text.inspect.fireBrand); // Fire Brand: a burning weapon is a torch
   }
 
   // Keys (keys.js): put one on the floor; a key's name.
@@ -153,7 +157,7 @@ export function createGame(data, baseDungeon) {
     fx: (effect) => { sound('shoot'); show('fx:shot', effect); }, // cosmetic projectile effects
     trapFx: (effect) => show('fx:trap', effect), // cosmetic: a trap going off (render/fx-traps.js)
     castFx: (effect) => show('fx:cast', effect), // cosmetic: drinking a potion (sprites.json fxCasts 'drink:<id>')
-    onPickup: () => refillQuiver(true),
+    onPickup: (item) => { refillQuiver(true); arcanePickup(ctx(), item); },
     catalog, spawnLoot: (x, y, c) => state.items.push(c.gold ? { x, y, gold: c.gold, look: c.look } : { x, y, item: lootItem(c) }),
     dungeon, activateSwitch: (kind) => { if (kind === 'drain') drainChamber(state); },
     vision, dropToNextFloor, dropCarriedLight: (m) => dropCarriedLight(m, monsterDef(m)),
@@ -195,6 +199,7 @@ export function createGame(data, baseDungeon) {
     updateLight();
     state.visible = computeVisible(state, vision, state.light, config);
     for (const k of state.visible.keys()) state.memory.add(k);
+    markTreasure(state, data, dungeon);
     // A Mimic you have seen in disguise is remembered like the chest it pretends to be: it stays on
     // the map when its square goes dark, instead of vanishing and giving itself away.
     for (const m of state.monsters) if (m.disguised && isVisible(state, m)) m.disguiseSeen = true;
@@ -274,7 +279,7 @@ export function createGame(data, baseDungeon) {
     state.sideKills = new Set();
     for (const m of state.monsters) m.knowsTraps = knowsTraps(data, monsterDef(m));
     state.traps = floor.traps ?? [];
-    state.searched = new Set(); // heaps of plunder already gone through (camp-loot.js)
+    state.searched = new Set(); state.treasureMarks = new Set(); // heaps already gone through; Treasure Hunter's marks (camp-loot.js)
     state.gasVents = floor.gasVents ?? [];
     state.chests = floor.chests ?? [];
     state.secretDoors = floor.secretDoors ?? []; // found by spotting, like traps (traps.js; floor-secrets.js)
@@ -573,7 +578,7 @@ export function createGame(data, baseDungeon) {
   // The monsters' turn (monster-turns.js).
   const monsterTurns = createMonsterTurns({
     data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer,
-    getState: () => state, getVision: () => vision,
+    spearStrike: (m) => spearStrike(ctx(), m), getState: () => state, getVision: () => vision,
   });
 
   // Throw Rock: a noise somewhere else. Monsters that aren't already after you come to look
@@ -598,7 +603,8 @@ export function createGame(data, baseDungeon) {
     }
     if (hit) {
       hit.aware = true; hit.asleep = false; hit.lastKnown = [state.player.x, state.player.y];
-      const hurt = state.player.rockDamage ? applyArmor(state.player.rockDamage, monsterDef(hit).armor, config.combat, state.combatRng) : 0; // Brawler's secret
+      const rp = state.player; const hd = monsterDef(hit); // a rock hurts with Brawler (secret) or Marksman; Slayers add, Piercing Shot gets past armor
+      const hurt = rp.rockDamage ? applyArmor(rp.rockDamage + (rp.slayers?.[hd.family] ?? 0), Math.max(0, (hd.armor ?? 0) - (rp.shotPierce ?? 0)), config.combat, state.combatRng) : 0;
       if (hurt) { hit.hp -= hurt; log(text.log.rockHurts, { monster: monsterDef(hit).name, damage: hurt }); if (hit.hp <= 0) killMonster(hit, text.log.playerKills); }
       else if (isVisible(state, hit)) log(text.log.rockHits, { monster: monsterDef(hit).name });
       sound('thud');
@@ -625,7 +631,7 @@ export function createGame(data, baseDungeon) {
     if (config.stairs.refillOncePerFloor && !state.refilledFloors.has(next)) {
       state.refilledFloors.add(next);
       const missing = state.player.maxHp - state.player.hp;
-      const amount = Math.round(missing * config.stairs.healFractionOfMissing);
+      const amount = Math.round(missing * Math.max(config.stairs.healFractionOfMissing, state.player.stairsHeal ?? 0)); // Survivor
       if (amount > 0) {
         state.player.hp += amount;
         log(text.log.recover, { amount });
@@ -671,7 +677,7 @@ export function createGame(data, baseDungeon) {
     const fightingBack = cmd.t !== 'move' ? cmd.t !== 'descend' : !!monsterAt(state, player.x + cmd.dx, player.y + cmd.dy);
     if (player.held > 0 && pinnedOnly && fightingBack) player.held -= 1;
     else if (player.held > 0) {
-      player.held -= 1;
+      player.held = Math.max(0, player.held - (player.escapeArtist && ESCAPES.includes(player.heldBy) ? 2 : 1)); // Escape Artist: twice as fast
       if (cmd.t === 'move') {
         bump('player', player.x, player.y, player.x + cmd.dx, player.y + cmd.dy);
         sound('stretch');
@@ -814,7 +820,9 @@ export function createGame(data, baseDungeon) {
     beats.beginTurn();
     beats.open(state); // your action
     const hpBefore = new Map(state.monsters.map((m) => [m, m.hp]));
+    const [fromX, fromY] = [player0().x, player0().y];
     const result = cmd ? applyCommand(cmd) : true;
+    const free = result === true && cmd?.t === 'move' && freeStep(state, player0().x !== fromX || player0().y !== fromY); // Shadow/Water Walker
     // Anything you hurt knows it was you (a scavenger stops scavenging and comes for you).
     for (const [m, hp] of hpBefore) {
       if (m.hp >= hp) continue;
@@ -822,11 +830,11 @@ export function createGame(data, baseDungeon) {
     }
     if (!result) { beats.close(state, 'player'); beats.endTurn([]); EventBus.emit('travel:interrupt'); return; }
     if (cmd) state.run.commands.push(cmd);
-    if (result === 'offhand') { // Dual Wielding: nothing moves until your off hand strikes (or you let it go)
-      state.offhand = { before };
+    if (result === 'offhand' || free) { // Dual Wielding: nothing moves until your off hand strikes (or you let it go); a free step
+      if (!free) state.offhand = { before };
       removeDead(state); // what your first blow killed falls now
       dropKeys(state, spawnKey, log, text, keyName);
-      log(text.log.offhandReady);
+      if (!free) log(text.log.offhandReady); else updateVisibility(); // a free step: look from the new square
       beats.close(state, 'player');
       checkFirstTimes();
       EventBus.emit('state:changed', state);

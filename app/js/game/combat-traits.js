@@ -6,16 +6,18 @@
 // ability, at a share of its damage (stats.offHandStrike); from rank 2 as a second attack you aim
 // yourself (game.js). Every swing is a noise (weapons.json attackNoise).
 
-import { getCell, key } from './grid.js?v=0.19.94';
-import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow } from './combat.js?v=0.19.94';
-import { canEnter } from './movement.js?v=0.19.94';
-import { monsterAt, distanceTo, nearestTile, sizeOf } from './creatures.js?v=0.19.94';
-import { sneakDamage, sneakHand } from './stealth.js?v=0.19.94';
-import { breakLoot } from './camp-loot.js?v=0.19.94';
-import { alert } from './traps.js?v=0.19.94';
-import { isUndead } from './undead-profile.js?v=0.19.94';
+import { getCell, key } from './grid.js?v=0.19.95';
+import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow } from './combat.js?v=0.19.95';
+import { canEnter } from './movement.js?v=0.19.95';
+import { monsterAt, distanceTo, nearestTile, sizeOf } from './creatures.js?v=0.19.95';
+import { sneakDamage, sneakHand } from './stealth.js?v=0.19.95';
+import { breakLoot } from './camp-loot.js?v=0.19.95';
+import { alert } from './traps.js?v=0.19.95';
+import { isUndead } from './undead-profile.js?v=0.19.95';
+import { poisonMonster } from './poison.js?v=0.19.95';
 
 const sign = (n) => Math.sign(n);
+const AROUND = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
 
 export function isLiving(def) {
   return def.material === 'flesh' && !isUndead(def); // the undead are dead flesh: no bleeding
@@ -81,6 +83,13 @@ function swingTraits(data, stats, hand) {
 }
 
 // ctx: { state, data, rng, log, text, killMonster }
+// Perks that add to a melee hit (docs/perk-plan.md): Knife Fighter (a dagger, not on sneak hits),
+// Berserker (below half health), and the Slayers (against a whole family).
+function perkBonus(p, def, family, sneak) {
+  return (family === 'dagger' && !sneak ? p.knifeDamage ?? 0 : 0) + (p.hp < p.maxHp / 2 ? p.berserkDamage ?? 0 : 0) + (p.slayers?.[def.family] ?? 0);
+}
+export { perkBonus };
+
 // hand: which weapon swings ('main' or 'off'); share: the part of its damage it does (Dual Wielding).
 function hitMonster(ctx, monster, raw, { primary, dx, dy, hand = 'main', share = 1 }) {
   const { state, data, log, text } = ctx;
@@ -99,11 +108,15 @@ function hitMonster(ctx, monster, raw, { primary, dx, dy, hand = 'main', share =
   }
   const traits = swingTraits(data, stats, hand);
   if (share < 1) amount = Math.max(1, Math.floor(amount * share));
-  const bonus = families[hand === 'off' ? stats.off.family : stats.mainFamily]?.materialBonus?.[def.material];
+  const family = hand === 'off' ? stats.off.family : stats.mainFamily;
+  const bonus = families[family]?.materialBonus?.[def.material];
   if (bonus) amount *= bonus;
+  amount += perkBonus(state.player, def, family, !!sneak);
+  if (state.player.fireBrand) amount += Math.round((state.player.fireBrand + (state.player.elementalist ?? 0)) * (def.fireTaken ?? 1)); // Fire Brand: fire damage (none to the fire-proof), + Elementalist
 
   const weapon = hand === 'off' ? state.player.equip.leftHand : state.player.equip.rightHand;
-  let dealt = weakenedBlow(state.player, throughIncorporeal(def, applyArmor(amount, def.armor, data.config.combat, ctx.rng), (weapon?.upgrade ?? 0) > 0)); // a Ghost: half from ordinary weapons; Weakened: half again
+  const armor = Math.max(0, (def.armor ?? 0) - (state.player.meleePierce ?? 0)); // Piercing Blow
+  let dealt = weakenedBlow(state.player, throughIncorporeal(def, applyArmor(amount, armor, data.config.combat, ctx.rng), (weapon?.upgrade ?? 0) > 0)); // a Ghost: half from ordinary weapons; Weakened: half again
   monster.struck = true; // only the first hit can be a sneak hit
   let outcome = null;
   if (primary && traits.has('knockback')) {
@@ -117,11 +130,15 @@ function hitMonster(ctx, monster, raw, { primary, dx, dy, hand = 'main', share =
   if (monster.hp <= 0) { ctx.killMonster(monster, text.log.playerKills); return; }
 
   log(swung === 'off' ? text.log.offhandHits : text.log.playerHits, { target: def.name, damage: dealt });
+  if (state.player.fireBrand && ctx.env?.props(state, monster.x, monster.y).flammable) ctx.env.flame(state, monster.x, monster.y, { intensity: 1, turns: 2, byPlayer: true }); // Fire Brand lights its web or oil
   if (traits.has('bleed') && isLiving(def)) {
     const b = families.sword.bleed;
-    monster.bleeding = { damagePerTurn: b.damagePerTurn, turns: b.turns };
+    monster.bleeding = { damagePerTurn: b.damagePerTurn + (state.player.bleedDamage ?? 0), turns: b.turns }; // Swordsman
     log(text.log.bleed, { monster: def.name });
   }
+  // Poison Master: every melee hit poisons a living target (1 a turn for poisonHits turns).
+  const hadPoison = !!monster.poison;
+  if (state.player.poisonHits && poisonMonster(monster, def, { perTurn: 1, turns: state.player.poisonHits }) && !hadPoison) log(text.log.poisonHit, { monster: def.name });
   if (outcome?.type === 'push') {
     monster.x = outcome.to[0];
     monster.y = outcome.to[1];
@@ -131,6 +148,10 @@ function hitMonster(ctx, monster, raw, { primary, dx, dy, hand = 'main', share =
     log(text.log.knockback, { monster: def.name, terrain: outcome.terrain });
   } else if (outcome?.type === 'slam') {
     log(text.log.slam, { monster: def.name, obstacle: outcome.obstacle ?? 'wall', bonus: data.config.combat.knockback.slamBonus });
+  }
+  if (outcome && state.player.maceDaze && monster.hp > 0 && !monster.held) { // Maceman: knocked back, it loses its next turn
+    monster.held = 1; monster.heldBy = 'dazed';
+    log(text.log.dazed, { monster: def.name });
   }
 }
 
@@ -157,6 +178,16 @@ function noise(ctx, radius) {
   if (radius > 0) alert(ctx.state, ctx.state.player.x, ctx.state.player.y, radius);
 }
 
+// Spearmaster: holding a spear, you strike the first enemy that steps next to you each turn, for free
+// (monster-turns.js calls this when a monster ends its move beside you).
+export function spearStrike(ctx, m) {
+  const p = ctx.state.player;
+  if (!p.spearmaster || p.stats.mainFamily !== 'spear' || p.spearTurn === ctx.state.run.turn || m.disguised || !m.aware) return;
+  p.spearTurn = ctx.state.run.turn;
+  ctx.log(ctx.text.log.spearMeets, { monster: ctx.monsterDef(m).name });
+  swing(ctx, m, 'main', 1);
+}
+
 // One weapon's blow: the hit, then its cleave.
 function swing(ctx, target, hand, share) {
   const { state, rng, data } = ctx;
@@ -171,14 +202,15 @@ function swing(ctx, target, hand, share) {
 
   if (swingTraits(data, stats, hand).has('cleave') && distanceTo(target, player.x, player.y) === 1) {
     // The two tiles beside the target that are also next to the player.
-    const sides = dx !== 0 && dy !== 0 ? [[dx, 0], [0, dy]] : [[dx - dy, dy + dx], [dx + dy, dy - dx]].map(([a, b]) => [sign(a), sign(b)]);
+    const sides = player.cleaveAll ? AROUND // Axeman rank 2: the cleave sweeps every square around you
+      : dx !== 0 && dy !== 0 ? [[dx, 0], [0, dy]] : [[dx - dy, dy + dx], [dx + dy, dy - dx]].map(([a, b]) => [sign(a), sign(b)]);
     let extra = 0;
     const hit = new Set(); // each creature once, however many of its squares the cleave crosses
     for (const [sx, sy] of sides) {
       const m = monsterAt(state, player.x + sx, player.y + sy);
       if (m && m !== target && !hit.has(m)) {
         hit.add(m);
-        hitMonster(ctx, m, raw, { primary: false, dx: sx, dy: sy, hand, share });
+        hitMonster(ctx, m, raw + (player.cleaveDamage ?? 0), { primary: false, dx: sx, dy: sy, hand, share }); // Axeman: +cleaveDamage
         extra += 1;
       }
     }

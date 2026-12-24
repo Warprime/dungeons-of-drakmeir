@@ -5,18 +5,18 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.19.94';
-import { findPath } from './pathing.js?v=0.19.94';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.94';
-import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.19.94';
-import { hypot } from '../core/exact-math.js?v=0.19.94';
-import { trapAt } from './traps.js?v=0.19.94';
-import { isUndead } from './undead-profile.js?v=0.19.94';
-import { leaveTrail } from './poison.js?v=0.19.94';
-import { feed, findFood } from './hunting.js?v=0.19.94';
-import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.19.94';
-import { breathTurn } from './breath.js?v=0.19.94';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.94';
+import { key, DIRS_8, getCell } from './grid.js?v=0.19.95';
+import { findPath } from './pathing.js?v=0.19.95';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.19.95';
+import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.19.95';
+import { hypot } from '../core/exact-math.js?v=0.19.95';
+import { trapAt } from './traps.js?v=0.19.95';
+import { isUndead } from './undead-profile.js?v=0.19.95';
+import { leaveTrail } from './poison.js?v=0.19.95';
+import { feed, findFood } from './hunting.js?v=0.19.95';
+import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.19.95';
+import { breathTurn } from './breath.js?v=0.19.95';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.19.95';
 
 const isPassable = canEnter;
 
@@ -686,7 +686,7 @@ function monsterTurn(state, m, vision, def, rng) {
 
   // 3. Morale: badly hurt, it breaks and runs from whatever threatens it.
   // Each time it has been hurt down to the line or below, it rolls (seeded) to break; once broken it stays broken.
-  if (def.morale && !m.routed && m.hp < (m.moraleHp ?? m.maxHp) && m.hp <= m.maxHp * def.morale.breakAt
+  if (def.morale && !m.routed && m.hp < (m.moraleHp ?? m.maxHp) && m.hp <= m.maxHp * def.morale.breakAt * (1 + (state.player.fearsome ?? 0)) // Fearsome: breaks sooner
     && rng.chance(def.morale.breakChance)) m.broken = true;
   if (def.morale) m.moraleHp = m.hp;
   if (m.broken) {

@@ -4,8 +4,8 @@
 // (falloff: the source's own, else config.light.falloffExponent; higher drops off sooner).
 // tint: how strongly the source's colour shows (x visuals.light.tintStrength; default 1).
 
-import { atan2, pow } from '../core/exact-math.js?v=0.19.94';
-import { key, getCell } from './grid.js?v=0.19.94';
+import { atan2, pow } from '../core/exact-math.js?v=0.19.95';
+import { key, getCell } from './grid.js?v=0.19.95';
 
 function hexToRgb(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -131,7 +131,7 @@ export function computeVisible(state, vision, lightMap, config) {
 // Detection uses the brighter of: the player's own glow, or the strongest other light on their tile.
 export function detectionRadius(state, lightMap, config) {
   const { player } = state;
-  let glow = player.glow;
+  let glow = Math.max(0, player.glow - (player.shadow ?? 0)); // Shadow: your own light gives you away less
   if (config.light.detectionUsesBrightestLightOnTile) {
     const here = lightMap.get(key(player.x, player.y));
     if (here) glow = Math.max(glow, here.otherGlow);

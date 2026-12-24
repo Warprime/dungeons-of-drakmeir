@@ -2,13 +2,13 @@
 // ctx: { state, data, catalog, text, log, refreshStats, applyElement, killMonster, damagePlayer,
 //        monsterDef, eqConfig }
 
-import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.94';
-import { trace } from './projectiles.js?v=0.19.94';
-import { monsterAt } from './creatures.js?v=0.19.94';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.94';
+import { itemName, isUnknown, needsIdentify } from './items.js?v=0.19.95';
+import { trace } from './projectiles.js?v=0.19.95';
+import { monsterAt } from './creatures.js?v=0.19.95';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.19.95';
 
-import { isUndead } from './undead-profile.js?v=0.19.94'; // healing hurts every undead, the risen too
-import { tickCorrodedPlayer } from './acid.js?v=0.19.94';
+import { isUndead } from './undead-profile.js?v=0.19.95'; // healing hurts every undead, the risen too
+import { tickCorrodedPlayer } from './acid.js?v=0.19.95';
 
 function takeFromPack(state, uid) {
   const item = state.player.pack.find((i) => i.uid === uid);
@@ -21,6 +21,28 @@ function identify(ctx, item) {
   if (!isUnknown(state, catalog, item)) return;
   state.identified.add(item.id);
   log(text.log.identified, { item: catalog.get(item.id).name });
+}
+
+// Arcane Knowledge perk, on picking up an unknown item: rank 1 senses whether it's harmful
+// (a drink-harmful potion, a cursed ring or amulet); rank 2 identifies it outright.
+export function arcanePickup(ctx, item) {
+  const { state, catalog, log, text } = ctx;
+  const rank = state.player.arcane ?? 0;
+  if (!rank || !needsIdentify(state, catalog, item)) return;
+  if (rank >= 2) {
+    state.identified.add(item.id);
+    item.hidden = false;
+    const curseSeen = !!item.curseHidden;
+    item.curseHidden = false;
+    log(text.log.arcaneKnows, { item: itemName(catalog, item, state) });
+    if (curseSeen) log(text.log.arcaneCurse, { curse: state.curseNames.get(item.curse), description: state.curseText.get(item.curse) });
+    return;
+  }
+  if (item.sensed) return;
+  const def = catalog.get(item.id).def;
+  const name = itemName(catalog, item, state); // before the tag goes on
+  item.sensed = item.curse || def?.drinkHarmful ? 'harmful' : 'safe';
+  log(item.sensed === 'harmful' ? text.log.senseHarmful : text.log.senseSafe, { item: name });
 }
 
 // Alchemist perk: potions work better on you. Helpful drinks heal more and last longer;
@@ -118,8 +140,8 @@ export function throwItem(ctx, uid, x, y) {
   }
   if (t.fireBurst) {
     // Full flame where it lands, half flame around it. Flammable tiles catch fire properly.
-    ctx.env.flame(state, ix, iy, { intensity: t.centerIntensity, turns: t.turns });
-    for (const [dx, dy] of DIRS_8) ctx.env.flame(state, ix + dx, iy + dy, { intensity: t.ringIntensity, turns: t.turns });
+    ctx.env.flame(state, ix, iy, { intensity: t.centerIntensity, turns: t.turns, byPlayer: true });
+    for (const [dx, dy] of DIRS_8) ctx.env.flame(state, ix + dx, iy + dy, { intensity: t.ringIntensity, turns: t.turns, byPlayer: true });
   }
   if (t.oilSplash) oilSplash(ctx, t, ix, iy);
   ctx.landed?.(ix, iy); // a flask can set off a trap
@@ -158,6 +180,12 @@ function hurtMonster(ctx, m, damage, template) {
   else ctx.log(template, { monster: def.name, damage });
 }
 
+// A scroll is used up, unless Scholar keeps it (player.scrollKeep: the chance; seeded, ctx.rng).
+function useScroll(ctx, uid) {
+  if (ctx.state.player.scrollKeep && ctx.rng.chance(ctx.state.player.scrollKeep)) { ctx.log(ctx.text.log.scrollKept); return; }
+  takeFromPack(ctx.state, uid);
+}
+
 // Upgrade scroll: +1 to a weapon, armor or shield (equipped or in the pack), up to the cap.
 export function read(ctx, uid, targetUid) {
   const { state, data, catalog, log, text } = ctx;
@@ -168,7 +196,7 @@ export function read(ctx, uid, targetUid) {
   const target = all.find((i) => i.uid === targetUid);
   if (def.read.identify) {
     if (!target || !needsIdentify(state, catalog, target)) return false;
-    takeFromPack(state, uid);
+    useScroll(ctx, uid);
     if (target.hidden) {
       target.hidden = false;
       log(text.log.enchantRevealed, { item: itemName(catalog, target, state) });
@@ -184,7 +212,7 @@ export function read(ctx, uid, targetUid) {
   const kind = target && catalog.get(target.id).kind;
   if (!target || !['weapon', 'armor', 'shield', 'ranged'].includes(kind)) return false;
   if (target.upgrade >= data.config.combat.upgradeCap) { log(text.inventory.maxUpgrade); return false; }
-  takeFromPack(state, uid);
+  useScroll(ctx, uid);
   target.upgrade += def.read.upgrade;
   ctx.refreshStats();
   log(text.log.read, { item: itemName(catalog, target, state) });
@@ -266,6 +294,7 @@ export function assignAppearances(state, data, catalog, rng, text, format) {
     list.forEach((r, i) => state.appearances.set(r.id, { label: format(label, { material: pool[i % pool.length] }), sprite: `${kind}.${pool[i % pool.length].toLowerCase()}` }));
   }
   state.curseNames = new Map(j.curses.list.map((c) => [c.id, c.name]));
+  state.sensedTags = text.sensedTags; // Arcane Knowledge rank 1 (arcanePickup)
   state.curseText = new Map(j.curses.list.map((c) => [c.id, c.description]));
 }
 

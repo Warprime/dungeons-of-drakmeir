@@ -61,10 +61,12 @@ export function needsIdentify(state, catalog, item) {
 // Display name: "Mace +1", "Wand of Fire (2/3)", or "Amber Potion" while unidentified.
 export function itemName(catalog, item, state = null) {
   const entry = catalog.get(item.id);
-  if (isUnknown(state, catalog, item)) return state.appearances.get(item.id).label;
+  const tag = item.sensed && state?.sensedTags && needsIdentify(state, catalog, item) ? ` (${state.sensedTags[item.sensed]})` : '';
+  if (isUnknown(state, catalog, item)) return state.appearances.get(item.id).label + tag;
   let name = item.upgrade && !item.hidden ? `${entry.name} +${item.upgrade}` : entry.name;
-  if (entry.kind === 'wand') name += ` (${item.charges}/${entry.def.charges})`;
+  if (entry.kind === 'wand') name += ` (${item.charges}/${entry.def.charges + (item.attuned ?? 0)})`; // + Attunement
   if (item.curse && !item.curseHidden && state?.curseNames) name += ` (${state.curseNames.get(item.curse)})`;
+  name += tag;
   return name;
 }
 

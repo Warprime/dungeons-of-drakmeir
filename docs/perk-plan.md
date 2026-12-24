@@ -26,7 +26,7 @@ Rules agreed so far:
 | Swordsman | 2 | Your sword's bleeding does +1 damage a turn per rank (2 → 3 → 4 a turn, 3 turns). |
 | Axeman | 2 | Rank 1: your axe's cleave does +1 damage to everything it hits. Rank 2: the cleave sweeps every square around you. |
 | Dual Wielding | 3 | *(also in Rogue; one perk, the same ranks whichever path offers it)* |
-| Maceman | 1 | A monster your mace knocks back loses its next turn (dazed). |
+| Maceman | 1 | A monster your mace knocks back loses its next turn (dazed). *As built: maces knock back only into walls, creatures or harmful ground (a slam or push), so the daze comes with those.* |
 | Spearmaster | 1 | Holding a spear, you strike the first enemy that steps next to you each turn, for free (set to meet a charge). *New system: a free hit on the monsters' turn.* |
 | Fearsome | 2 | Monsters that run when badly hurt (goblins and others with morale) break 25% sooner per rank. |
 
@@ -56,11 +56,11 @@ Rules agreed so far:
 | Alchemist | 3 | *(unchanged)* potions work 30% better per rank. |
 | Elemental Ward | 3 | Fire, frost and lightning hurt you 25% less per rank. *Replaces Fire Ward.* |
 | Wand Mastery | 3 | +1 damage per rank with wands and staffs. |
-| Elementalist | 3 | +1 damage per rank to fire, frost and lightning from everything else you use: thrown flasks (Potion of Flame), Fire Brand, fire bombs (not wands or staffs: that's Wand Mastery; not fires you light with a torch). |
+| Elementalist | 3 | +1 damage per rank from fire you start: a thrown Potion of Flame (each turn a monster stands in it) and Fire Brand (each hit). Not wands or staffs (Wand Mastery), not fire that spreads on its own or that you light with a torch. *As built: the player has no fire bombs, frost or lightning flasks, so this is all it covers for now.* |
 | Mana Charge | 2 | Rank 1: wands regain 1 charge every 40 turns (like staffs). Rank 2: staffs recharge twice as fast (every 10 turns instead of 20). |
 | Attunement | 3 | Wands and staffs hold +1 charge per rank. |
-| Arcane Knowledge | 2 | Rank 1: you know on pick-up whether a magic item is good or cursed. Rank 2: magic items are fully identified on pick-up. |
-| Poison Resistance | 2 | Poison does half damage; rank 2: you can't be poisoned. |
+| Arcane Knowledge | 2 | Rank 1: on pick-up you sense whether an unknown item is safe or harmful (a drink-harmful potion, a cursed ring or amulet); the name gets "(feels safe)" / "(feels wrong)". Rank 2: unknown items are fully identified on pick-up, hidden enchantments and curses too. |
+| Poison Resistance | 2 | Poison wears off twice as fast; rank 2: you can't be poisoned. (Built this way: poison almost always does 1 a turn, and half of 1 rounds back to 1.) |
 | Fire Brand | 1 | Your melee weapon burns: +2 fire damage, sets webs and oil you hit alight, and gives light like a torch (monsters see you sooner). |
 | Scholar | 2 | 25% chance per rank that a scroll isn't used up when you read it. |
 | Lightbringer | 2 | Your light reaches 1 square farther per rank (you see more; so do they). |
@@ -85,6 +85,6 @@ Magic is the thinnest path (11). More ideas welcome.
 
 1. **Armor rule** (done in the working copy, not pushed): every 3 armor stops 1; monster armor doubled. Bots (30 seeds × 9 setups each): win rate poor 20→16%, medium 32→26%, pro 27→23%, the extra deaths on the way down. Eric 2026-12-23: keep the harder armor; the armor perks give some back.
 2. **The path picker** (built, not pushed: ships with phase 3): the level-up card asks Warrior / Rogue / Magic first, then offers 3 from that path (+ at most 1 General). Existing perks re-sorted; Protection and Strong replaced by Guardian and Brawler; Fire Ward becomes Elemental Ward; Bloodthirsty made conditional.
-3. **Easy new perks** (only numbers on existing systems): Armor Training, Piercing Blow/Shot, Berserker, Knife Fighter, Marksman, Swordsman, Axeman, Slayers, Wand Mastery, Elementalist, Attunement, Mana Charge, Poison Resistance, Poison Master, Survivor, Scholar, Lightbringer, Shadow, Trap Expert, Escape Artist, Fearsome, Second Wind.
-4. **New systems:** Dodge, free steps (Shadow Walker, Water Walker), Spearmaster's free hit, Maceman's daze, Fire Brand, Arcane Knowledge, Treasure Hunter.
+3. **Easy new perks** (built in v0.19.95, not pushed): Armor Training, Piercing Blow/Shot, Berserker, Knife Fighter, Marksman, Swordsman, Axeman, Slayers, Wand Mastery, Attunement, Mana Charge, Poison Resistance, Poison Master, Survivor, Scholar, Lightbringer, Shadow, Trap Expert, Escape Artist, Fearsome, Second Wind.
+4. **New systems** (built in v0.19.95, not pushed): Elementalist (fires you start remember it: `burning.byPlayer`), Dodge, free steps (Shadow Walker, Water Walker), Spearmaster's free hit, Maceman's daze, Fire Brand, Arcane Knowledge, Treasure Hunter (crate, barrel and heap loot is now rolled from the square's own seed, so the outline can know; same odds).
 5. **Bots:** teach the bots to pick paths, then re-check the 70–80% target.

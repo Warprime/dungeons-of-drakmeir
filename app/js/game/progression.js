@@ -4,7 +4,30 @@
 // perk picked from that path's seeded offer of three (at most one General perk mixed in), so on a daily
 // everyone who picks the same path at the same level sees the same choices.
 
-import { createRng, hashString } from '../core/rng.js?v=0.19.94';
+import { createRng, hashString } from '../core/rng.js?v=0.19.95';
+import { getCell, key } from './grid.js?v=0.19.95';
+
+// Fire Brand: a burning melee weapon lights your way like a torch (and counts as one: you can light
+// things next to you). Called after the other light changes (game.js refreshStats).
+export function brandLight(p, config, name) {
+  if (!p.fireBrand || !p.stats.mainFamily || p.glow >= p.brandGlow && p.light?.element === 'fire') return;
+  p.glow = Math.max(p.glow, p.brandGlow);
+  p.lightRadius = Math.min(config.light.maxRadius, p.glow);
+  p.light = p.light ? { ...p.light, glow: p.glow, element: 'fire' } : { id: 'fire-brand', name, glow: p.glow, color: '#ffb050', shape: 'radial', element: 'fire' };
+}
+
+// Shadow Walker / Water Walker: is this step free (nothing else moves)? Every second step in a row that
+// ends in darkness (no light of your own, little on your square: darkBelow) or in water (ankle-deep or
+// deeper). A step that doesn't qualify starts the count again. moved: you changed squares.
+export function freeStep(state, moved) {
+  const p = state.player;
+  const t = state.terrain[getCell(state.grid, p.x, p.y)];
+  const dark = p.shadowWalker && p.glow <= 0 && (state.light?.get(key(p.x, p.y))?.brightness ?? 0) < (p.darkBelow || 0.15);
+  const wet = p.waterWalker && (t?.waterDepth ?? 0) >= 1;
+  if (!moved || !(dark || wet)) { p.freeStepReady = false; return false; }
+  p.freeStepReady = !p.freeStepReady;
+  return !p.freeStepReady;
+}
 
 // Total XP needed to reach `level` (level 1 = 0).
 export function xpToReach(prog, level) {
@@ -52,7 +75,8 @@ export function applyPerks(player, prog, gear = {}) {
   const quiet = total('noise'); // Silent (negative): your swings are quieter too
   s.attackNoise = Math.max(0, s.attackNoise + quiet);
   if (s.off) s.off.attackNoise = Math.max(0, s.off.attackNoise + quiet);
-  s.armor = Math.max(0, s.armor + total('armor') + (s.shield ? total('shieldArmor') : 0)); // Guardian: with a shield
+  s.armor = Math.max(0, s.armor + total('armor') + (s.shield ? total('shieldArmor') : 0) // Guardian: with a shield
+    + (s.armorPieces ?? 0) * total('armorPerPiece')); // Armor Training: per piece worn
   s.noise += total('noise');
   player.packBonus = total('pack');
   player.perkDarkVision = total('darkVision');
@@ -61,7 +85,18 @@ export function applyPerks(player, prog, gear = {}) {
   player.lightningTaken = Math.max(0, 1 + total('lightningTaken'));
   player.coldTaken = Math.max(0, 1 + total('coldTaken'));
   player.healOnKill = total('healOnKill');
-  player.rockDamage = total('rockDamage'); // Brawler's secret: a thrown rock that hits hurts
+  player.rockDamage = total('rockDamage') + total('rangedDamage'); // a thrown rock that hits hurts (Brawler's secret, Marksman)
+  // Phase 3 perks (docs/perk-plan.md): read where each happens (combat-traits.js, magic.js, traps.js, ...).
+  for (const k of ['meleePierce', 'shotPierce', 'berserkDamage', 'knifeDamage', 'rangedDamage', 'bleedDamage', 'cleaveDamage', 'cleaveAll',
+    'secondWind', 'fearsome', 'poisonHits', 'shadow', 'trapExpert', 'escapeArtist', 'wandDamage', 'maxCharges', 'wandRechargeTurns',
+    'staffRechargeFaster', 'poisonResist', 'scrollKeep', 'perkGlow', 'stairsHeal', 'maceDaze', 'fireBrand', 'brandGlow', 'shadowWalker', 'waterWalker', 'darkBelow', 'spearmaster', 'arcane', 'treasureHunter', 'elementalist']) player[k] = total(k);
+  player.dodge = (prog.perks.list.dodge?.dodgeNotIn ?? []).includes(player.equip?.body?.id) ? 0 : total('dodge'); // Dodge: not in heavy armor
+  // Slayers: +damage against whole families (undead, beastkin, ...): family -> bonus.
+  player.slayers = {};
+  for (const [id, rank] of Object.entries(player.perks ?? {})) {
+    const perk = prog.perks.list[id];
+    for (const f of perk?.slayerFamilies ?? []) player.slayers[f] = (player.slayers[f] ?? 0) + perk.slayerDamage * rank;
+  }
   player.searchReach = total('searchReach'); // Detection: Search reaches farther (traps.js)
   player.spotBonus = total('spotBonus'); // Detection: every spotting roll x(1 + this)
 }

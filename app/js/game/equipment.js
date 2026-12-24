@@ -105,6 +105,7 @@ export function deriveStats(player, catalog, data) {
     noise,
     glow,
     shield: entry(eq.leftHand)?.kind === 'shield',
+    armorPieces: Object.values(eq).filter((it) => ['armor', 'shield'].includes(entry(it)?.kind)).length, // Armor Training
     // The off-hand weapon (Dual Wielding strikes with it): its own damage, enchantment and family.
     off: off ? { damage: [...entry(off).def.damage], upgrade: off.upgrade ?? 0, family: entry(off).family, attackNoise: entry(off).def.attackNoise ?? 0 } : null,
     // How far each swing is heard (weapons.json attackNoise); Silent takes some off (progression.js).

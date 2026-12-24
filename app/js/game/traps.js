@@ -5,11 +5,11 @@
 // ctx is game.js's context: { state, data, text, log, rng, damagePlayer, killMonster,
 //   monsterDef, dropToNextFloor, vision }
 
-import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.19.94';
-import { canEnter } from './movement.js?v=0.19.94';
-import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.19.94';
-import { rollDamage } from './combat.js?v=0.19.94';
-import { puffGas } from './gas.js?v=0.19.94';
+import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.19.95';
+import { canEnter } from './movement.js?v=0.19.95';
+import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.19.95';
+import { rollDamage } from './combat.js?v=0.19.95';
+import { puffGas } from './gas.js?v=0.19.95';
 
 export const trapAt = (state, x, y) => state.traps?.find((t) => t.x === x && t.y === y) ?? null;
 export const isKnownTrap = (state, x, y) => !!trapAt(state, x, y)?.known;
@@ -206,8 +206,11 @@ export function trigger(ctx, trap, victim) {
     if (slam) { damage += slam; if (isPlayer) log(text.log.trapSlam, { damage: slam }); }
   }
   if (isPlayer) {
+    const expert = state.player.trapExpert ?? 0; // Trap Expert: half damage; rank 2 holds half as long too
+    if (damage && expert) damage = Math.max(1, Math.floor(damage / 2));
+    const hold = e.hold && expert >= 2 ? Math.ceil(e.hold / 2) : e.hold;
     if (damage) { log(text.log.trapDamage, { damage }); ctx.damagePlayer(damage, name); }
-    if (e.hold) { state.player.held = Math.max(state.player.held, e.hold); state.player.heldBy = e.drops ?? e.heldAs ?? 'trap'; log(text.log.trapHeld); }
+    if (hold) { state.player.held = Math.max(state.player.held, hold); state.player.heldBy = e.drops ?? e.heldAs ?? 'trap'; log(text.log.trapHeld); }
   } else {
     if (e.hold) { victim.held = Math.max(victim.held ?? 0, e.hold); victim.heldBy = e.drops ?? e.heldAs ?? 'trap'; }
     if (damage) hurtMonster(ctx, victim, damage, def);

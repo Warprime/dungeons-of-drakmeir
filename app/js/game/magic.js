@@ -1,14 +1,14 @@
 // Wands and staffs (bolts of fire, frost, lightning) and ranged weapons (sling, bow, crossbow).
 // ctx: same as consumables.js plus env.
 
-import { trace } from './projectiles.js?v=0.19.94';
-import { itemName } from './items.js?v=0.19.94';
-import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow } from './combat.js?v=0.19.94';
-import { getCell, key } from './grid.js?v=0.19.94';
+import { trace } from './projectiles.js?v=0.19.95';
+import { itemName } from './items.js?v=0.19.95';
+import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow } from './combat.js?v=0.19.95';
+import { getCell, key } from './grid.js?v=0.19.95';
 
-import { monsterAt, distanceTo } from './creatures.js?v=0.19.94';
-import { DIRS_8 } from './grid.js?v=0.19.94';
-import { canEnter } from './movement.js?v=0.19.94';
+import { monsterAt, distanceTo } from './creatures.js?v=0.19.95';
+import { DIRS_8 } from './grid.js?v=0.19.95';
+import { canEnter } from './movement.js?v=0.19.95';
 
 // Cosmetic: where a sling stone skips to after it hits (deterministic, no RNG use).
 function bounceTile(state, [x, y]) {
@@ -54,7 +54,8 @@ export function zap(ctx, uid, x, y) {
 
   if (target && target.hp > 0 && !shocked) {
     const mdef = ctx.monsterDef(target);
-    const dealt = def.element === 'fire' ? Math.round(def.damage * (mdef.fireTaken ?? 1)) : def.damage; // Kindling undead
+    const base = def.damage + (state.player.wandDamage ?? 0); // Wand Mastery
+    const dealt = def.element === 'fire' ? Math.round(base * (mdef.fireTaken ?? 1)) : base; // Kindling undead
     target.hp -= dealt; // magic ignores armor
     target.aware = true;
     if (def.element === 'fire') ctx.markBurned(target);
@@ -67,13 +68,20 @@ export function zap(ctx, uid, x, y) {
   return true;
 }
 
-// Staffs regain one charge every rechargeTurns (wherever they are carried).
+// Staffs regain one charge every rechargeTurns (wherever they are carried). Perks (docs/perk-plan.md):
+// Attunement raises every wand's and staff's most charges (each gains the new charge at once, the first
+// turn it's yours); Mana Charge makes wands recharge too (wandRechargeTurns) and staffs twice as fast.
 export function rechargeStaffs(state, catalog) {
-  for (const item of state.player.pack) {
+  const p = state.player;
+  for (const item of p.pack) {
+    if (catalog.get(item.id).kind !== 'wand') continue;
     const def = catalog.get(item.id).def;
-    if (catalog.get(item.id).kind !== 'wand' || !def.rechargeTurns || item.charges >= def.charges) continue;
-    item.recharge += 1;
-    if (item.recharge >= def.rechargeTurns) { item.charges += 1; item.recharge = 0; }
+    const attune = (p.maxCharges ?? 0) - (item.attuned ?? 0);
+    if (attune > 0) { item.charges += attune; item.attuned = p.maxCharges; }
+    const every = def.rechargeTurns ? (p.staffRechargeFaster ? Math.ceil(def.rechargeTurns / 2) : def.rechargeTurns) : p.wandRechargeTurns;
+    if (!every || item.charges >= def.charges + (item.attuned ?? 0)) continue;
+    item.recharge = (item.recharge ?? 0) + 1;
+    if (item.recharge >= every) { item.charges += 1; item.recharge = 0; }
   }
 }
 
@@ -123,8 +131,10 @@ export function shoot(ctx, x, y) {
     const mdef = ctx.monsterDef(m);
     // Slings are weak point-blank: no room to swing.
     const pointBlank = r.pointBlankDamage !== undefined && distanceTo(m, p.x, p.y) <= 1;
-    const raw = pointBlank ? r.pointBlankDamage : rollDamage(ctx.rng, r.damage, weapon.upgrade ?? 0);
-    const dealt = weakenedBlow(p, throughIncorporeal(mdef, pointBlank ? raw : applyArmor(raw, mdef.armor, data.config.combat, ctx.rng), (weapon.upgrade ?? 0) > 0));
+    // Marksman and the Slayers add to a shot; Piercing Shot gets past armor.
+    const raw = (pointBlank ? r.pointBlankDamage : rollDamage(ctx.rng, r.damage, weapon.upgrade ?? 0)) + (p.rangedDamage ?? 0) + (p.slayers?.[mdef.family] ?? 0);
+    const armor = Math.max(0, (mdef.armor ?? 0) - (p.shotPierce ?? 0));
+    const dealt = weakenedBlow(p, throughIncorporeal(mdef, pointBlank ? raw : applyArmor(raw, armor, data.config.combat, ctx.rng), (weapon.upgrade ?? 0) > 0));
     m.hp -= dealt;
     m.aware = true;
     m.lastKnown = [p.x, p.y];

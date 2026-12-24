@@ -1236,5 +1236,6 @@
         { "below": 0.25, "clear": 46, "color": "rgba(170, 0, 0, 0.45)", "pulse": true }
       ]
     }
-  }
+  },
+  "treasureGlow": { "_note": "Treasure Hunter perk: a gold outline on a seen crate, barrel or heap with loot inside (render/treasure-glow.js). Values Claude's.", "color": "#f2c94c", "alpha": 0.85, "width": 0.06, "inset": 0.08 }
 }

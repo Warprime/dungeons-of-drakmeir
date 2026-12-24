@@ -2,11 +2,11 @@
 // Unequip / Drop actions. Abilities: the perks you've picked, with their ranks (Eric 2026-12-17).
 // Opening it is free; each action is a normal turn-taking command.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.94';
-import { format } from '../util/format.js?v=0.19.94';
-import { SLOTS, slotsFor } from '../game/equipment.js?v=0.19.94';
-import { itemName, isUnknown, needsIdentify, isMagical } from '../game/items.js?v=0.19.94';
-import { rankOf } from '../game/progression.js?v=0.19.94';
+import { EventBus } from '../core/event-bus.js?v=0.19.95';
+import { format } from '../util/format.js?v=0.19.95';
+import { SLOTS, slotsFor } from '../game/equipment.js?v=0.19.95';
+import { itemName, isUnknown, needsIdentify, isMagical } from '../game/items.js?v=0.19.95';
+import { rankOf } from '../game/progression.js?v=0.19.95';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -42,7 +42,7 @@ export function createInventoryScreen(container, data, catalog) {
       if (def.piercing) bits.push(s.piercing);
     }
     if (entry.kind === 'wand') {
-      bits.push(format(t.charges, { charges: item.charges, max: def.charges }));
+      bits.push(format(t.charges, { charges: item.charges, max: def.charges + (item.attuned ?? 0) })); // + Attunement
       bits.push(format(t.effects.damage, { value: def.damage }));
       if (def.rechargeTurns) bits.push(format(t.rechargeNote, { turns: def.rechargeTurns }));
     }

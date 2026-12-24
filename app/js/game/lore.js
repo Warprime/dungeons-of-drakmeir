@@ -9,10 +9,10 @@
 //                 {he} {him} {his} {wyrm} {wyrmTitle}
 //   @name         a fresh fortune hunter's name (Eric's Human names);  @place  a fresh place name
 
-import { createRng, hashString } from '../core/rng.js?v=0.19.94';
-import { generateName } from './names.js?v=0.19.94';
-import { promote } from './promotion.js?v=0.19.94';
-import { waterStyle } from './water-plan.js?v=0.19.94';
+import { createRng, hashString } from '../core/rng.js?v=0.19.95';
+import { generateName } from './names.js?v=0.19.95';
+import { promote } from './promotion.js?v=0.19.95';
+import { waterStyle } from './water-plan.js?v=0.19.95';
 
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
