@@ -22,6 +22,13 @@ Every number goes in `visuals.json` so Eric can tune by eye; the mockup values a
   the light should still fall off; creatures at the edge should still read as shapes.
 - A toggle (config, or the existing settings) to flip old/new for side-by-side judging.
 
+**Phase 1 built (2026-12-24, not yet pushed):** `visuals.json` "readability" (looks per sheet + 'floor' for
+`floorTerrain`); sprites.js bakes an adjusted copy of each listed sheet once at load (lift = screen blend, darken =
+black over, saturate = canvas filter where supported; no pixel readback, so the sandbox is fine). Setting
+`clearLook` (default on), **'B'** flips it for comparing. Screenshots from headless Edge:
+`art/pixellab-tests/clear_look_caves.png`, `clear_look_sewers.png`. Open for Eric: the sewer walls are still the
+brightest thing on screen (darken 0.3; try more); no menu entry yet (only 'B'); phone untested.
+
 ## Phase 2: crisp scaling
 64 px art stays crisp only at whole-number device scales. Today: desktop tile 64 CSS px -> blurred at
 Windows 125%/150% (80/96 device px); touch tile 32 CSS px -> 96 device px on a 3x phone (1.5x, blurred).

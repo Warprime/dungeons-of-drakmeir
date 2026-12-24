@@ -307,7 +307,8 @@
       "display": "sprites",
       "seenWorld": false,
       "speed": 1,
-      "idleMotion": true
+      "idleMotion": true,
+      "clearLook": true
     },
     "speeds": [1, 1.5, 2, 3],
     "_speedsNote": "The Speed slider's stops: how many times faster a turn plays back (the gaps between visible actions, slides, lunges, shots, damage numbers). Fire, embers and smoke keep their own pace. Claude's values (Eric asked for the slider, 2026-12-16)."

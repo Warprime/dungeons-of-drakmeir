@@ -627,6 +627,17 @@
       "_note": "Ĝ: the hat marks the spider mount, so it differs from the wolf rider by shape, not color."
     }
   },
+  "readability": {
+    "on": true,
+    "_note": "docs/readability-plan.md (Eric approved 2026-12-24): the monsters were darker than the floor. Sprites mode: each sheet listed in looks is drawn from an adjusted copy made once at load; 'floor' is used for the terrain in floorTerrain. lift 0-1: brightens the middle tones (screen blend), outlines stay black. darken 0-1: black over it. saturate: colour (1 = as painted; skipped on browsers without canvas filters). Starting values from the mockup, Claude's; Eric tunes by eye. 'B' in game flips it off and on (setting clearLook).",
+    "looks": {
+      "actors": { "lift": 0.6, "saturate": 1.25 },
+      "items": { "lift": 0.35, "saturate": 1.15 },
+      "walls-sewer": { "darken": 0.3, "saturate": 0.85 },
+      "floor": { "darken": 0.4, "saturate": 0.8 }
+    },
+    "floorTerrain": ["floor", "floor.mine", "floor.sewer", "wet-floor", "scorched-floor", "grass"]
+  },
   "light": {
     "actorMinBrightness": 0.25,
     "tintStrength": 0.22,

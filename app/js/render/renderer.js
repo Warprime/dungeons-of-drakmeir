@@ -29,7 +29,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   let ctx = canvas.getContext('2d'); // points at the map cache while it is being drawn (buildMapCache)
   let dpr = 1;
   let useSprites = false; // the Display setting (☰ menu, or 'V'): ASCII or Sprites
-  const sprites = createSprites(spriteData, () => { invalidateMap(); draw(); });
+  const sprites = createSprites(spriteData, () => { invalidateMap(); draw(); }, visuals.readability);
   const spritesOn = () => useSprites && sprites.enabled;
   const walls = createWalls(spriteData, sprites);
   const wallsOn = () => spritesOn() && walls.ready(); // dual-grid rock (walls.js) instead of per-square wall sprites
@@ -1024,6 +1024,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   });
   const applyDisplay = (s) => {
     useSprites = s?.display === 'sprites' && sprites.available;
+    sprites.setClear(s?.clearLook !== false); // 'B': the readability look on or off (docs/readability-plan.md)
     if (useSprites) sprites.load();
   };
   applyDisplay(getSettings());

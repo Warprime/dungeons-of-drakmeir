@@ -330,6 +330,7 @@ export function createInput(canvas, visuals) {
     if (event.key === 'r' || event.key === 'R') { stopTravel(); startAim('rock', null); return; }
     if (event.key === 'i' || event.key === 'I') { stopTravel(); if (packOpen) EventBus.emit('ui:back'); else EventBus.emit('hotkey', 'pack'); return; }
     if (event.key === 'v') setSetting('display', getSettings().display === 'sprites' ? 'ascii' : 'sprites');
+    if (event.key === 'b') setSetting('clearLook', getSettings().clearLook === false); // readability look on/off, for comparing
     if (event.key === 'f' && state.player.stats.ranged) {
       // Aim at the nearest visible enemy (or, with none in sight, at any square: shoot into the dark).
       const seen = state.monsters.filter((m) => m.hp > 0 && seenAnywhere(m)).map(aimSquare)

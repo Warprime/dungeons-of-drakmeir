@@ -2,9 +2,51 @@
 // The map from game things to sheet cells is data/sprites.json; anything unmapped returns null
 // and the renderer falls back to the ASCII glyph.
 
-export function createSprites(spriteData, onLoad) {
+// look: visuals.json "readability" (docs/readability-plan.md): sheets (and the floor pictures) are drawn
+// from an adjusted copy made once when the sheet loads: creatures lifted, floors darkened. setClear(false)
+// draws the pictures as painted (the Clear look setting, 'B'), for comparing.
+export function createSprites(spriteData, onLoad, look = null) {
   const images = new Map();
   let loaded = 0;
+  let clear = true;
+  const floorSet = new Set(look?.floorTerrain ?? []);
+  const baked = new Map(); // 'sheet|key' -> adjusted canvas
+
+  // An adjusted copy of a loaded sheet. lift: the picture screened over itself at that strength (brightens
+  // the middle tones; black outlines and highlights barely move). darken: black over it at that strength.
+  // saturate: more (>1) or less (<1) colour, where the browser has canvas filters (older Safari: skipped).
+  // No pixels are read back, so it works in the sandbox, where the sheets count as another origin's.
+  function bakedSheet(name, key) {
+    const id = `${name}|${key}`;
+    if (baked.has(id)) return baked.get(id);
+    const img = images.get(name);
+    const a = look.looks[key];
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const g = c.getContext('2d');
+    if (a.saturate && a.saturate !== 1 && 'filter' in g) g.filter = `saturate(${a.saturate})`;
+    g.drawImage(img, 0, 0);
+    g.filter = 'none';
+    if (a.lift) {
+      const copy = document.createElement('canvas');
+      copy.width = c.width; copy.height = c.height;
+      copy.getContext('2d').drawImage(c, 0, 0);
+      g.globalCompositeOperation = 'screen';
+      g.globalAlpha = a.lift;
+      g.drawImage(copy, 0, 0);
+      g.globalAlpha = 1;
+      g.globalCompositeOperation = 'destination-in'; // screen grows soft edges; keep the painted shape
+      g.drawImage(img, 0, 0);
+    }
+    if (a.darken) {
+      g.globalCompositeOperation = 'source-atop';
+      g.globalAlpha = a.darken;
+      g.fillStyle = '#000';
+      g.fillRect(0, 0, c.width, c.height);
+    }
+    baked.set(id, c);
+    return c;
+  }
   // Sheets download only once the player picks Sprites in the menu (load()), so ASCII players
   // never fetch the art. data/sprites.json "enabled": false hides the option and the art entirely.
   const sheets = spriteData?.enabled ? spriteData.sheets ?? {} : {};
@@ -21,12 +63,14 @@ export function createSprites(spriteData, onLoad) {
 
   const ready = (name) => images.get(name)?.complete && images.get(name).naturalWidth > 0;
 
-  // Source rectangle for a { sheet, col, row } reference.
-  function source(ref) {
+  // Source rectangle for a { sheet, col, row } reference. key: which readability look to draw it with
+  // (the sheet's own, or 'floor' for floor pictures); none set for it: the picture as painted.
+  function source(ref, key = ref.sheet) {
     const sheet = spriteData.sheets[ref.sheet];
     if (!sheet || !ready(ref.sheet)) return null;
     const step = sheet.cell + (sheet.spacing ?? 0);
-    return { img: images.get(ref.sheet), sx: ref.col * step, sy: ref.row * step, size: sheet.cell };
+    const img = clear && look?.on && look.looks?.[key] ? bakedSheet(ref.sheet, key) : images.get(ref.sheet);
+    return { img, sx: ref.col * step, sy: ref.row * step, size: sheet.cell };
   }
 
   // Deterministic variant per tile so the floor doesn't shimmer as you move. weights (sprites.json
@@ -232,7 +276,7 @@ export function createSprites(spriteData, onLoad) {
     terrain(cell, x, y) {
       const as = spriteData?.drawAs?.[cell] ?? cell;
       const ref = pickVariant(spriteData?.terrain?.[as], x, y, spriteData?.variantWeights?.[as]);
-      return ref ? source(ref) : null;
+      return ref ? source(ref, floorSet.has(as) ? 'floor' : ref.sheet) : null;
     },
     // Decoration (sprites.json decor: grass on the wet ring round water): the picture for this
     // square, or null. Squares group into patch x patch blocks; patchChance of the blocks get any,
@@ -246,10 +290,11 @@ export function createSprites(spriteData, onLoad) {
         if (roll(Math.floor(x / p) + 7919, Math.floor(y / p) + 104729) >= (d.patchChance ?? 1)) continue;
         if (roll(x, y + 31337) >= (d.chance ?? 1)) continue;
         const ref = pickVariant(spriteData?.terrain?.[name], x, y, spriteData?.variantWeights?.[name]);
-        return ref ? source(ref) : null;
+        return ref ? source(ref, floorSet.has(name) ? 'floor' : ref.sheet) : null;
       }
       return null;
     },
+    setClear(on) { clear = !!on; },
     at: source, // { sheet, col, row } -> source rectangle, or null until that sheet has loaded
     // A statue's figure (visuals.json terrain.statue.figures): one of the looks that has a picture,
     // fixed by its square so it never changes. null: none has a picture yet (draw the glyph).
