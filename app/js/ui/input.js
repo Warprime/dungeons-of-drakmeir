@@ -5,14 +5,14 @@
 // While the last turn is still playing ('playback:busy', ui/sequencer.js) a command waits and is sent
 // once it has played: you always see what the monsters did. Only the latest one waits.
 
-import { EventBus } from '../core/event-bus.js?v=0.19.96';
-import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.19.96';
-import { findPath } from '../game/pathing.js?v=0.19.96';
-import { canEnter, isDangerous } from '../game/movement.js?v=0.19.96';
-import { isKnownTrap } from '../game/traps.js?v=0.19.96';
-import { canReach } from '../game/combat-traits.js?v=0.19.96';
-import { monsterAt, nearestTile, tilesOf } from '../game/creatures.js?v=0.19.96';
-import { getSettings, setSetting } from '../core/settings.js?v=0.19.96';
+import { EventBus } from '../core/event-bus.js?v=0.19.97';
+import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.19.97';
+import { findPath } from '../game/pathing.js?v=0.19.97';
+import { playerCanEnter, isDangerous } from '../game/movement.js?v=0.19.97';
+import { isKnownTrap } from '../game/traps.js?v=0.19.97';
+import { canReach } from '../game/combat-traits.js?v=0.19.97';
+import { monsterAt, nearestTile, tilesOf } from '../game/creatures.js?v=0.19.97';
+import { getSettings, setSetting } from '../core/settings.js?v=0.19.97';
 
 const KEYS = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
@@ -65,7 +65,7 @@ export function createInput(canvas, visuals) {
   const aimSquare = (m) => nearestTile(m, state.player.x, state.player.y);
 
   function knownPassable(x, y) {
-    return state.memory.has(key(x, y)) && canEnter(state, x, y);
+    return state.memory.has(key(x, y)) && playerCanEnter(state, x, y);
   }
   // A square you've never seen: travel assumes you can walk it (Eric: a tap into the dark walks
   // there), and finds out on the way (travelNext re-plans when it turns out to be a wall).
@@ -173,7 +173,7 @@ export function createInput(canvas, visuals) {
     if (!preview || !preview.length || !state || state.dead) { stopTravel(); return; }
     if (playing) { travelTimer = setTimeout(travelNext, 20); return; } // the last step's turn is still playing
     // The dark ahead turned out to be rock: find another way, or stop.
-    if (preview.some(([px, py]) => state.memory.has(key(px, py)) && !canEnter(state, px, py)) && travelTarget) {
+    if (preview.some(([px, py]) => state.memory.has(key(px, py)) && !playerCanEnter(state, px, py)) && travelTarget) {
       const again = planPath(...travelTarget);
       if (!again.length || again.length > maxTravel()) { stopTravel(); return; }
       setPreview(again);

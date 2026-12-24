@@ -642,8 +642,8 @@
     "target": "rgba(240,160,64,0.8)"
   },
   "travelStepMs": 130,
-  "travelMaxSteps": 8,
-  "_travelMaxNote": "Tap to walk: a route longer than this many steps isn't offered, so a tap on the far side of a wall can't send you the long way round (Eric 2026-12-17: 6-8 squares; 8 is Claude's pick from that range).",
+  "travelMaxSteps": 12,
+  "_travelMaxNote": "Tap to walk: a route longer than this many steps isn't offered, so a tap on the far side of a wall can't send you the long way round (Eric 2026-12-17: 6-8 squares; 8 was Claude's pick from that range; Eric 2026-12-24: 12).",
   "groundLights": {
     "_note": "Lights lying on the floor. Sprites mode: sprite (a dropped torch, lit; embers from fx.fire.sources), or pool: a soft glow drawn in code (size squares, flat: how squashed, pulseMs, fading as it runs out). Claude's numbers (2026-12-17).",
     "glow-pool": {
