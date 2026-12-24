@@ -1,6 +1,9 @@
-// Dev tool (never shipped): how the bots spend level-ups. The card asks for a path (Warrior, Rogue,
-// Magic), then a perk from that path's offer; a bot looks at every path's offer and takes the path
-// holding the perk it wants most (PERK_ORDER), else the first perk offered.
+// Dev tool (never shipped): how the bots spend a level-up, as a player would (perk plan phase 5).
+// The card shows only the three paths first, so a bot picks the path it expects the most from (its
+// best perks there that fit what it carries), without peeking at what each would offer; then it takes
+// the best of the 3 perks that path offers. A perk's worth: its place in PERK_ORDER, zero when it
+// can't help this bot (a sword perk with an axe in hand, Guardian with no shield, Dodge in plate,
+// stealth perks for a bot that never sneaks). Claude's ordering, a starting point.
 
 export const PERK_ORDER = ['tough', 'berserker', 'armor-training', 'dodge', 'second-wind', 'bloodthirsty', 'beastkin-bane', 'beast-slayer', 'undead-bane', 'bandit-bane',
   'giant-killer', 'piercing-blow', 'hardy', 'fire-hardened', 'alchemist', 'dual-wield', 'marksman', 'knife-fighter', 'poison-master', 'swordsman', 'axeman', 'fire-brand', 'maceman', 'spearmaster',
@@ -8,14 +11,52 @@ export const PERK_ORDER = ['tough', 'berserker', 'armor-training', 'dodge', 'sec
   'escape-artist', 'piercing-shot', 'keen-eyes', 'light-footed', 'scholar', 'lightbringer', 'pack-mule', 'strong',
   'elementalist', 'arcane-knowledge', 'treasure-hunter', 'shadow-walker', 'water-walker'];
 
-// { path, id } for this level, or null when nothing is left to take.
-export function pickPerk(prog, seed, level, player, perkOffer, order = PERK_ORDER) {
+const WEAPON_PERKS = { 'knife-fighter': 'dagger', swordsman: 'sword', axeman: 'axe', maceman: 'blunt', spearmaster: 'spear' };
+const STEALTH = new Set(['sneak-attack', 'light-footed', 'shadow', 'shadow-walker']); // the bots don't sneak (Eric: a play style)
+const RANGED = new Set(['sling', 'bow', 'crossbow']);
+
+function carried(player) {
+  return [...(player.pack ?? []), ...Object.values(player.equip ?? {}).filter(Boolean)].map((i) => i.id);
+}
+
+// What this perk is worth to this player now (0: no use).
+export function perkWorth(id, player, order = PERK_ORDER) {
+  const base = order.includes(id) ? order.length - order.indexOf(id) : 1;
+  const s = player.stats ?? {};
+  const ids = carried(player);
+  if (WEAPON_PERKS[id]) return s.mainFamily === WEAPON_PERKS[id] || s.off?.family === WEAPON_PERKS[id] ? base + order.length : 0; // a fit: worth a lot
+  if (STEALTH.has(id)) return 0;
+  if (id === 'strong') return s.main ? 0 : base;
+  if (id === 'hardy') return s.shield ? base : 0;
+  if (id === 'dual-wield') return s.off ? base : 0;
+  if (id === 'dodge') return ['half-plate', 'full-plate'].includes(player.equip?.body?.id) ? 0 : base;
+  if (['marksman', 'piercing-shot'].includes(id)) return ids.some((i) => RANGED.has(i)) ? base : 0;
+  if (['wand-mastery', 'attunement', 'mana-charge'].includes(id)) return ids.some((i) => /^(wand|staff)-/.test(i)) ? base : 0;
+  return base;
+}
+
+// The path a player would pick: the most it can expect from that path's own perks (the best three
+// still open, as an offer is three; perks at full rank are out).
+export function choosePathFor(prog, player, order = PERK_ORDER) {
   let best = null;
   for (const path of prog.perks.paths) {
-    for (const id of perkOffer(prog, seed, level, player, path)) {
-      const want = order.includes(id) ? order.indexOf(id) : order.length;
-      if (!best || want < best.want) best = { path, id, want };
-    }
+    const worths = Object.entries(prog.perks.list)
+      .filter(([id, perk]) => perk.paths?.includes(path) && (player.perks?.[id] ?? 0) < perk.maxRank)
+      .map(([id]) => perkWorth(id, player, order)).sort((a, b) => b - a).slice(0, 3);
+    const expect = worths.reduce((a, b) => a + b, 0) / 3;
+    if (!best || expect > best.expect) best = { path, expect };
+  }
+  return best?.path ?? null;
+}
+
+// { path, id } for this level, or null when nothing is left to take.
+export function pickPerk(prog, seed, level, player, perkOffer, order = PERK_ORDER) {
+  const path = choosePathFor(prog, player, order);
+  if (!path) return null;
+  let best = null;
+  for (const id of perkOffer(prog, seed, level, player, path)) {
+    const want = perkWorth(id, player, order);
+    if (!best || want > best.want) best = { path, id, want };
   }
   return best;
 }
