@@ -19,7 +19,10 @@
 // before opening a chest and now and then while exploring; fight a crowd from a corridor; kill
 // shooters and casters first. Eric's own tricks: a rock at one monster of a group pulls it out alone
 // (only the one it hits notices you); a rock landing between two monsters that hate each other draws
-// both to it to fight; foes lured across oil or webs, then set alight. No stealth (Eric: a play style, not skill). The bot knows the floor's
+// both to it to fight; foes lured across oil or webs, then set alight. Back off and come back (Eric
+// 2026-12-23, from his Kessik run): in a boss fight, below a third of its health with no Healing and
+// the boss not next to it (or rooted, the Obelisk), it gets out of the boss's sight, works the rest of the floor (loot, the
+// weaker monsters; bosses don't heal), and goes back at 60% health or when nothing is left to find. No stealth (Eric: a play style, not skill). The bot knows the floor's
 // map, so it never explores blind; that makes it quicker than a person, not stronger in a fight.
 
 import { loadModule } from './load.mjs';
@@ -27,7 +30,7 @@ import { spendPerks } from './perk-pick.mjs';
 
 
 export const PLAYERS = { poor: 0, medium: 0.5, pro: 1 };
-const TRICKS = ['packs', 'pickfights', 'pull', 'infight', 'firetrap', 'heal', 'regen', 'gear', 'jewelry', 'scrolls', 'shoot', 'zap', 'flame', 'rocks', 'hazards', 'search', 'corridor', 'priority'];
+const TRICKS = ['packs', 'pickfights', 'pull', 'infight', 'firetrap', 'heal', 'regen', 'gear', 'jewelry', 'scrolls', 'shoot', 'zap', 'flame', 'rocks', 'hazards', 'search', 'corridor', 'priority', 'regroup'];
 const DIRS = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
 const GOOD_JEWELRY = ['ring-protection', 'ring-regeneration', 'amulet-life', 'amulet-warding'];
 const avg = (d) => (d ? (d[0] + d[1]) / 2 : 0);
@@ -56,7 +59,7 @@ export function playRun(game, data, T, player, preset, seed) {
   const cat = game.catalog;
   const send = (cmd) => T.EventBus.emit('command', cmd);
   const rng = T.createRng(T.hashString(`bot:${player}:${seed}`));
-  const stats = { infightRocks: 0, infightFought: 0, pulls: 0, pulledAlone: 0, ignites: 0, foesBurned: 0 };
+  const stats = { infightRocks: 0, infightFought: 0, pulls: 0, pulledAlone: 0, ignites: 0, foesBurned: 0, regroups: 0, regroupBack: 0 };
   let arrival = null; // reaching the boss floor
   let tries = {}; // this floor: how often each thing was tried
   const bump = (k, n) => (tries[k] = (tries[k] ?? 0) + 1) > n;
@@ -342,6 +345,26 @@ export function playRun(game, data, T, player, preset, seed) {
     return null;
   }
 
+  // Regroup trick: the first step to the nearest square the boss can't see, at least 7 away from it.
+  function hideStep(b) {
+    const w = W(); const prev = new Map([[p.y * w + p.x, -1]]); const q = [[p.x, p.y, 0]];
+    for (let h = 0; h < q.length; h++) {
+      const [cx, cy, d] = q[h];
+      if (h && T.distanceTo(b, cx, cy) >= 7 && !V.clearLine(b.x, b.y, cx, cy)) {
+        let k = cy * w + cx; while (prev.get(k) !== p.y * w + p.x) k = prev.get(k);
+        return [k % w - p.x, Math.floor(k / w) - p.y];
+      }
+      if (d >= 25) continue;
+      for (const [dx, dy] of DIRS) {
+        const nx = cx + dx, ny = cy + dy, k = ny * w + nx;
+        if (prev.has(k) || !T.canEnter(s, nx, ny) || T.monsterAt(s, nx, ny)) continue;
+        if (T.distanceTo(b, nx, ny) <= 1) continue;
+        prev.set(k, cy * w + cx); q.push([nx, ny, d + 1]);
+      }
+    }
+    return null;
+  }
+
   function playFloor() {
     rollFloor();
     V = T.vision.createVision(s.grid, s.terrain, s.env);
@@ -356,11 +379,18 @@ export function playRun(game, data, T, player, preset, seed) {
     const floor = s.run.floor; const start = s.run.turn;
     const done = new Set(); tries = {}; const progress = {}; const pulled = new Set(); const pairs = new Set(); let truceUntil = -1; let feuding = []; let feudSeen = true; const rocked = new Set(); const searched = new Set();
     let stuck = 0; let steps = 0;
+    let regroup = false; let regroupSpent = false; // backing off from the boss; it found nothing more to do
     while (!s.dead && !s.bossSlain && s.run.floor === floor && s.run.turn - start < 3000) {
       spendPerks(s, data.progression, T.EventBus, T.perkOffer); // the level-up card: a path, then a perk
       const before = s.run.turn;
       const feud = (m) => s.run.turn < truceUntil + 10 && feuding.includes(m.id) && T.distanceTo(m, p.x, p.y) > 1 && !(m.lastKnown && cheb(m.lastKnown[0], m.lastKnown[1], p.x, p.y) <= 1);
-      const foes = s.monsters.filter((m) => m.hp > 0 && !m.disguised && (m.aware || m.boss && final && T.distanceTo(m, p.x, p.y) <= 6) && !feud(m));
+      const boss = final ? s.monsters.find((m) => m.boss && m.hp > 0) : null;
+      if (regroup && boss && p.hp >= 0.6 * p.maxHp) { regroup = false; stats.regroupBack++; }
+      if (!regroup && !regroupSpent && knows.regroup && boss && p.hp < p.maxHp / 3 && (T.distanceTo(boss, p.x, p.y) > 1 || def(boss).rooted)
+        && !item((id) => id === 'potion-healing')) { regroup = true; stats.regroups++; }
+      const backingOff = regroup && boss && (T.distanceTo(boss, p.x, p.y) > 1 || def(boss).rooted); // a rooted boss (the Obelisk) can be walked away from
+      const foes = s.monsters.filter((m) => m.hp > 0 && !m.disguised && (m.aware || m.boss && final && T.distanceTo(m, p.x, p.y) <= 6) && !feud(m)
+        && !(backingOff && m === boss));
       const adjacent = foes.filter((m) => T.distanceTo(m, p.x, p.y) <= 1);
       const coming = foes.filter((m) => T.distanceTo(m, p.x, p.y) <= 6 && visible(m.x, m.y) && !bump(`c${m.id}`, 60));
       let cmd = healCommand(adjacent);
@@ -391,6 +421,10 @@ export function playRun(game, data, T, player, preset, seed) {
         const tx = Math.max(t.x, Math.min(p.x, t.x + (t.size ?? 1) - 1)), ty = Math.max(t.y, Math.min(p.y, t.y + (t.size ?? 1) - 1));
         cmd = { t: 'move', dx: Math.sign(tx - p.x), dy: Math.sign(ty - p.y) };
       }
+      if (!cmd && backingOff && T.distanceTo(boss, p.x, p.y) < 7 + 3 && V.clearLine(boss.x, boss.y, p.x, p.y)) {
+        const st = hideStep(boss);
+        if (st) cmd = { t: 'move', dx: st[0], dy: st[1] };
+      }
       if (!cmd && coming.length) cmd = lureStep(coming.slice().sort((a, b) => T.distanceTo(a, p.x, p.y) - T.distanceTo(b, p.x, p.y)));
       // A pulled monster: let it come away from its group to us, don't walk into the group.
       if (!cmd && coming.length && coming.every((m) => pulled.has(m.id)) && !bump(`pw${floor}`, 20)) cmd = rangedCommand(coming) ?? { t: 'wait' };
@@ -414,13 +448,14 @@ export function playRun(game, data, T, player, preset, seed) {
       }
       if (!cmd) {
         const packs = packZone(); const w0 = W();
+        if (backingOff) for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const x = boss.x + dx, y = boss.y + dy; if (x >= 0 && y >= 0 && x < w0) packs.zone.add(y * w0 + x); }
         const key = (g) => cheb(g.x, g.y, p.x, p.y) + (g.mon && knows.packs ? (packs.cost.get(g.mon.id) ?? 0) / 2 : 0); // cheap fights first
         const near = (x, y) => packs.zone.has(y * w0 + x);
         const goals = [
           ...s.items.filter((i) => !done.has(`i${i.x},${i.y}`) && !near(i.x, i.y)).map((i) => ({ x: i.x, y: i.y, k: `i${i.x},${i.y}` })),
           ...(s.chests ?? []).filter((c) => !done.has(`c${c.x},${c.y}`) && !near(c.x, c.y)).map((c) => ({ x: c.x, y: c.y, adj: true, chest: true, k: `c${c.x},${c.y}` })),
-          ...s.monsters.filter((m) => m.hp > 0 && !m.disguised && !done.has(`m${m.id}`) && (!m.boss || final) && !packs.big.has(m.id)
-            && !(knows.pickfights && !m.boss && (final || (p.hp < 0.6 * p.maxHp && !item((id) => id === 'potion-healing')))) && !(s.run.turn < truceUntil + 10 && feuding.includes(m.id))).map((m) => ({ x: m.x, y: m.y, adj: 'mon', mon: m, k: `m${m.id}` })),
+          ...s.monsters.filter((m) => m.hp > 0 && !m.disguised && !done.has(`m${m.id}`) && (!m.boss || final) && !packs.big.has(m.id) && !(backingOff && (m.boss || near(m.x, m.y)))
+            && !(knows.pickfights && !m.boss && (final ? !backingOff : p.hp < 0.6 * p.maxHp && !item((id) => id === 'potion-healing'))) && !(s.run.turn < truceUntil + 10 && feuding.includes(m.id))).map((m) => ({ x: m.x, y: m.y, adj: 'mon', mon: m, k: `m${m.id}` })),
         ].sort((a, b) => key(a) - key(b));
         let st = null;
         const around = (gx, gy, adj, opt = {}) => (packs.zone.size && route(gx, gy, adj, { ...opt, avoid: packs.zone })) || route(gx, gy, adj, opt);
@@ -446,6 +481,7 @@ export function playRun(game, data, T, player, preset, seed) {
           if (st) break;
           done.add(g.k);
         }
+        if (!cmd && !st && backingOff) { regroup = false; regroupSpent = true; stats.regroupBack++; } // nothing left: go back
         if (!cmd && !st && stairs) {
           if (p.x === stairs[0] && p.y === stairs[1]) cmd = { t: 'descend' };
           else st = around(stairs[0], stairs[1], false) ?? stepTo(stairs[0], stairs[1], false, { through: true }) ?? stepTo(stairs[0], stairs[1], false, { through: true, smash: true }) ?? [0, 0];
