@@ -111,6 +111,8 @@ export function playRun(game, data, T, player, preset, seed) {
   const wScore = (i) => (i ? avg(cat.get(i.id).def.damage) + (i.upgrade ?? 0) - (i.curse ? 3 : 0) : 0);
   const aScore = (i) => (i ? (cat.get(i.id).def.armor ?? 0) + (i.upgrade ?? 0) : 0);
   function gearCommand() {
+    // A torch set down for the shield (game: drawMeleeWeapon) and picked up again: back in hand.
+    if (!p.light) { const torch = p.pack.find((i) => cat.get(i.id)?.kind === 'light'); if (torch && !refused.has(torch.uid)) return { t: 'equip', uid: torch.uid, slot: 'leftHand' }; }
     for (const i of p.pack) {
       const e = cat.get(i.id); if (!e || refused.has(i.uid)) continue;
       if (knows.gear && e.kind === 'weapon' && e.hands !== 2 && wScore(i) > wScore(p.equip.rightHand?.id && cat.get(p.equip.rightHand.id).kind === 'weapon' ? p.equip.rightHand : null) + 0.01
@@ -362,6 +364,15 @@ export function playRun(game, data, T, player, preset, seed) {
       if (!cmd && blob && T.distanceTo(blob, p.x, p.y) <= 8) {
         const st = T.distanceTo(blob, p.x, p.y) <= 1 ? [Math.sign(blob.x - p.x), Math.sign(blob.y - p.y)] : stepTo(blob.x, blob.y, 'mon', { mon: blob, through: true });
         if (st && (st[0] || st[1])) cmd = { t: 'move', dx: st[0], dy: st[1] };
+      }
+      // Swarmed (zap trick): two or more on it, three or more coming, or a champion or boss next to it:
+      // zap the toughest one next to it (frost or lightning first; fire only away from oil, webs and gas).
+      if (!cmd && knows.zap && adjacent.length && (adjacent.length >= 2 || coming.length >= 3 || adjacent.some((m) => m.promo || m.boss))) {
+        const t = adjacent.slice().sort((a, b) => b.hp - a.hp)[0];
+        const fireSafe = !gasClose(p.x, p.y) && !burnable(p.x, p.y) && !DIRS.some(([dx, dy]) => burnable(p.x + dx, p.y + dy));
+        const wands = p.pack.filter((i) => /^(wand|staff)-/.test(i.id) && (i.charges ?? 1) > 0 && (!/fire/.test(i.id) || fireSafe));
+        const wand = wands.find((i) => !/fire/.test(i.id)) ?? wands[0];
+        if (wand) cmd = { t: 'zap', uid: wand.uid, x: t.x, y: t.y };
       }
       if (!cmd && adjacent.length) {
         const order = (a, b) => (knows.priority ? (a.boss ? -1 : 0) - (b.boss ? -1 : 0) || isShooter(b) - isShooter(a) : 0) || a.hp - b.hp;

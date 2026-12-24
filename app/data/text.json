@@ -177,6 +177,7 @@
     "finalFloor": "The very bottom. There's no way further down.",
     "monsterBurns": "The {monster} burns.",
     "putDownTorch": "You set your torch down. It keeps burning.",
+    "torchForShield": "You set your {item} down, still burning, and raise your {shield}.",
     "drumFirst": "Drums! A deep beat booms through the caves, and goblins answer from the dark.",
     "drumAgain": "The war drums boom again.",
     "hatchSeen": "An egg sac splits open, and a spiderling crawls out!",

@@ -1,9 +1,9 @@
 // Inventory actions: pick up, drop, equip, unequip. Each returns true if it used a turn.
 // ctx: { state, data, catalog, eqConfig, log, text, refreshStats }
 
-import { equip, unequip, planEquip, slotsFor } from './equipment.js?v=0.19.95';
-import { itemName, isMagical } from './items.js?v=0.19.95';
-import { onPutOn } from './jewelry.js?v=0.19.95';
+import { equip, unequip, planEquip, slotsFor } from './equipment.js?v=0.19.96';
+import { itemName, isMagical } from './items.js?v=0.19.96';
+import { onPutOn } from './jewelry.js?v=0.19.96';
 
 export function itemsAt(state, x, y) {
   return state.items.filter((i) => i.x === x && i.y === y);
@@ -130,7 +130,28 @@ export function equipItem(ctx, uid, slot, quiet = false) {
 // melee weapon in your pack as part of the attack, no turn lost (Eric 2026-12-21: players with a sling
 // in hand were punching for 1-2). Nothing happens with no melee weapon in the pack, or no room for the
 // ranged one (a two-handed weapon would also push out a shield).
+// Then (Eric 2026-12-23, the same idea for shields): a torch in the off hand and a shield in the pack,
+// the torch is set down still burning on your square and the shield goes on, also free. You pick the
+// torch up again yourself.
 export function drawMeleeWeapon(ctx) {
+  const drew = drawWeapon(ctx);
+  return raiseShield(ctx) || drew;
+}
+
+function raiseShield(ctx) {
+  const { state, catalog, log, text } = ctx;
+  const p = state.player;
+  const torch = p.equip.leftHand;
+  if (!torch || !catalog.get(torch.id)?.def?.staysLitWhenDropped) return false;
+  const shield = p.pack.find((i) => catalog.get(i.id)?.kind === 'shield');
+  if (!shield) return false;
+  const plan = planEquip(p, catalog, ctx.eqConfig, shield, 'leftHand');
+  if (!plan.ok || plan.displaced.some((slot) => slot !== 'leftHand')) return false; // a two-handed weapon: no room
+  drop(ctx, null, 'leftHand', text.log.torchForShield.replace('{shield}', itemName(catalog, shield, state)));
+  return equipItem(ctx, shield.uid, 'leftHand', true);
+}
+
+function drawWeapon(ctx) {
   const { state, catalog, log, text } = ctx;
   const p = state.player;
   if (catalog.get(p.equip.rightHand?.id)?.kind !== 'ranged') return false;
