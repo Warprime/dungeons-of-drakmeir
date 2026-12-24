@@ -4,6 +4,10 @@
 //           everything, wears only what goes on by itself (plain gear), never reads, zaps or shoots.
 //   medium  knows every trick below but remembers each one on a floor only half the time.
 //   pro     never forgets.
+// Packs (Eric 2026-12-23): it weighs what a fight with a monster's whole group would cost (health lost,
+// killing the weakest first); groups costing more than 60% of its health now are left alone (and the
+// items beside them), it walks round them, and it hunts the cheap fights first to level up. When only
+// big packs are left, it takes the stairs.
 // Picking fights: on the boss floor it fights only what comes and goes for the boss; elsewhere, hurt
 // (below 60%) with no Healing left, it stops hunting and takes the stairs (a new floor heals half of
 // what's missing).
@@ -23,7 +27,7 @@ import { spendPerks } from './perk-pick.mjs';
 
 
 export const PLAYERS = { poor: 0, medium: 0.5, pro: 1 };
-const TRICKS = ['pickfights', 'pull', 'infight', 'firetrap', 'heal', 'regen', 'gear', 'jewelry', 'scrolls', 'shoot', 'zap', 'flame', 'rocks', 'hazards', 'search', 'corridor', 'priority'];
+const TRICKS = ['packs', 'pickfights', 'pull', 'infight', 'firetrap', 'heal', 'regen', 'gear', 'jewelry', 'scrolls', 'shoot', 'zap', 'flame', 'rocks', 'hazards', 'search', 'corridor', 'priority'];
 const DIRS = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
 const GOOD_JEWELRY = ['ring-protection', 'ring-regeneration', 'amulet-life', 'amulet-warding'];
 const avg = (d) => (d ? (d[0] + d[1]) / 2 : 0);
@@ -134,6 +138,38 @@ export function playRun(game, data, T, player, preset, seed) {
   const isShooter = (m) => { const d = def(m); return !!(d.range || d.caster || d.shaman); };
   let V = null; // this floor's sight (vision.js createVision)
   const clear = (m) => V.clearLine(p.x, p.y, m.x, m.y);
+
+  // Packs trick: a monster's group (others within 3 of it, chained, that don't fight each other) and
+  // what fighting it all would cost: each one's turns to kill, weakest first, times what it hits for.
+  const armorPer = data.config.combat?.armorPerPoint ?? 3;
+  function groupOf(m) {
+    const live = s.monsters.filter((o) => o.hp > 0 && !o.disguised);
+    const group = [m];
+    for (let i = 0; i < group.length; i++) {
+      for (const o of live) if (!group.includes(o) && T.distanceTo(o, group[i].x, group[i].y) <= 3 && !T.isHostile(T.stanceToward(s, group[i], o))) group.push(o);
+    }
+    return group;
+  }
+  function fightCost(group) {
+    const hit = Math.max(1, avg(p.stats.damage) + (p.stats.upgrade ?? 0));
+    const cut = Math.floor((p.stats.armor ?? 0) / armorPer);
+    const ms = group.map((o) => ({ turns: Math.ceil(o.hp / hit), dmg: Math.max(0, avg((o.def ?? def(o)).damage) - cut) })).sort((a, b) => a.turns - b.turns);
+    let t = 0, cost = 0;
+    for (const o of ms) { t += o.turns; cost += t * o.dmg; }
+    return cost;
+  }
+  // This turn's packs to leave alone: the monsters in them, and the squares within 2 of them.
+  function packZone() {
+    const big = new Set(), zone = new Set(), cost = new Map(); const w = W();
+    if (!knows.packs) return { big, zone, cost };
+    for (const m of s.monsters) {
+      if (m.hp <= 0 || m.disguised || m.boss || cost.has(m.id)) continue;
+      const g = groupOf(m); const c = fightCost(g);
+      for (const o of g) cost.set(o.id, c);
+      if (c > 0.6 * p.hp) for (const o of g) { big.add(o.id); for (const [x, y] of T.tilesOf(o)) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) zone.add((y + dy) * w + x + dx); }
+    }
+    return { big, zone, cost };
+  }
 
   // Below 35% (poor), or (heal trick) when the foes next to it could take what's left this turn.
   function healCommand(adjacent) {
@@ -359,13 +395,17 @@ export function playRun(game, data, T, player, preset, seed) {
         if (here && !done.has(`i${p.x},${p.y}`)) { done.add(`i${p.x},${p.y}`); if (here.gold || p.pack.length < (data.config.inventory?.backpackSize ?? 8)) cmd = { t: 'pickup' }; }
       }
       if (!cmd) {
+        const packs = packZone(); const w0 = W();
+        const key = (g) => cheb(g.x, g.y, p.x, p.y) + (g.mon && knows.packs ? (packs.cost.get(g.mon.id) ?? 0) / 2 : 0); // cheap fights first
+        const near = (x, y) => packs.zone.has(y * w0 + x);
         const goals = [
-          ...s.items.filter((i) => !done.has(`i${i.x},${i.y}`)).map((i) => ({ x: i.x, y: i.y, k: `i${i.x},${i.y}` })),
-          ...(s.chests ?? []).filter((c) => !done.has(`c${c.x},${c.y}`)).map((c) => ({ x: c.x, y: c.y, adj: true, chest: true, k: `c${c.x},${c.y}` })),
-          ...s.monsters.filter((m) => m.hp > 0 && !m.disguised && !done.has(`m${m.id}`) && (!m.boss || final)
+          ...s.items.filter((i) => !done.has(`i${i.x},${i.y}`) && !near(i.x, i.y)).map((i) => ({ x: i.x, y: i.y, k: `i${i.x},${i.y}` })),
+          ...(s.chests ?? []).filter((c) => !done.has(`c${c.x},${c.y}`) && !near(c.x, c.y)).map((c) => ({ x: c.x, y: c.y, adj: true, chest: true, k: `c${c.x},${c.y}` })),
+          ...s.monsters.filter((m) => m.hp > 0 && !m.disguised && !done.has(`m${m.id}`) && (!m.boss || final) && !packs.big.has(m.id)
             && !(knows.pickfights && !m.boss && (final || (p.hp < 0.6 * p.maxHp && !item((id) => id === 'potion-healing')))) && !(s.run.turn < truceUntil + 10 && feuding.includes(m.id))).map((m) => ({ x: m.x, y: m.y, adj: 'mon', mon: m, k: `m${m.id}` })),
-        ].sort((a, b) => cheb(a.x, a.y, p.x, p.y) - cheb(b.x, b.y, p.x, p.y));
+        ].sort((a, b) => key(a) - key(b));
         let st = null;
+        const around = (gx, gy, adj, opt = {}) => (packs.zone.size && route(gx, gy, adj, { ...opt, avoid: packs.zone })) || route(gx, gy, adj, opt);
         for (const g of goals) {
           // No closer in 20 turns (it keeps moving, or the way flips): give it up.
           const d = g.mon ? T.distanceTo(g.mon, p.x, p.y) : cheb(g.x, g.y, p.x, p.y);
@@ -383,14 +423,14 @@ export function playRun(game, data, T, player, preset, seed) {
             if (bump(`o${g.k}`, 12)) { done.add(g.k); continue; }
             st = [g.x - p.x, g.y - p.y]; break;
           }
-          st = route(g.x, g.y, g.adj, g.mon ? { mon: g.mon } : {});
+          st = around(g.x, g.y, g.adj, g.mon ? { mon: g.mon } : {});
           if (!st && g.mon?.boss) st = stepTo(g.x, g.y, 'mon', { mon: g.mon, through: true }) ?? stepTo(g.x, g.y, 'mon', { mon: g.mon, through: true, smash: true }) ?? [0, 0]; // the boss: keep at it (or wait for it)
           if (st) break;
           done.add(g.k);
         }
         if (!cmd && !st && stairs) {
           if (p.x === stairs[0] && p.y === stairs[1]) cmd = { t: 'descend' };
-          else st = route(stairs[0], stairs[1], false) ?? stepTo(stairs[0], stairs[1], false, { through: true }) ?? stepTo(stairs[0], stairs[1], false, { through: true, smash: true }) ?? [0, 0];
+          else st = around(stairs[0], stairs[1], false) ?? stepTo(stairs[0], stairs[1], false, { through: true }) ?? stepTo(stairs[0], stairs[1], false, { through: true, smash: true }) ?? [0, 0];
         }
         // Search trick: now and then while walking about (every 15 steps).
         if (!cmd && knows.search && st && ++steps % 15 === 0) cmd = { t: 'wait' };
