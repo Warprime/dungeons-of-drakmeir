@@ -3,7 +3,7 @@
 // deps: state() (the game state), visuals, sprites, spritesOn(), drawLit, flipFor, heldCell(x, y)
 // (a square the renderer is holding as it was: a statue the Basilisk is about to smash).
 
-import { getCell, key } from '../game/grid.js?v=0.20.6';
+import { getCell, key } from '../game/grid.js?v=0.20.7';
 
 export function createStatues({ state, visuals, sprites, spritesOn, drawLit, flipFor, heldCell }) {
   // Statues (the Basilisk's lair): in Sprites mode a hero or monster picture turned to stone

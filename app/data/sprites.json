@@ -4645,10 +4645,11 @@
       ]
     ],
     "byDungeon": {
-      "_note": "Which wall style each dungeon uses (dungeon id -> style in styles); any other dungeon: the cave sheet above. Keep (2026-12-25): the tomb walls (Eric: the Keep uses the Tomb tile set).",
+      "_note": "Which wall style each dungeon uses (dungeon id -> style in styles); any other dungeon: the cave sheet above. Tombs and Keep (2026-12-25): the tomb walls from Eric's tile_tomb_walls.png (Eric: the Tombs get them too).",
       "mines": "mine",
       "sewers": "sewer",
-      "keep": "tomb"
+      "keep": "tomb",
+      "tombs": "tomb"
     },
     "styles": {
       "_note": "Other wall styles (art/sprites/walls/<style>.png, same layout; tools/pack_sprites.py writes sheet and solid). rock is set here by hand: which terrain that style draws as rock. Mine (Claude 2026-12-20, from Eric's mock-up tiles_mines.png via tools/make_mockup_walls.py): the shaft's rock pillars are drawn as the small timber-faced blocks. Sewer (Claude 2026-12-20, from Eric's mock-up tiles_sewer_01.png via tools/make_mockup_walls.py): pale stone tops, stone-block faces; pillars are drawn as the small blocks. Tomb (Claude 2026-12-25, from Eric's mock-up tile_tomb_walls.png via tools/make_mockup_walls.py tomb): pale slab tops, dark brick faces; used by the Keep; pillars drawn as the small blocks.",
@@ -6766,7 +6767,7 @@
     ]
   },
   "terrainByDungeon": {
-    "_note": "A dungeon's own pictures for some terrain (dungeon id -> terrain -> look; 'default' for any other dungeon). Pictures: terrain/<look>_01... Stairs (Eric 2026-12-17: the new stairs replace the old): from environments/bridges.png row 3, col 3 rubble steps = stairs.cave, col 1 broken wooden steps = stairs.wood, col 2 stone steps = entrance. The way out (exit) and the mine's shaft use the same stairs. Mine floor (Eric 2026-12-20): environments/tiles_mines_floor_01.png, 15 of its 16 squares (row 4 col 2, the big dark one, is left out: it reads as a pit). Mine carts (both ways along the track) use mine-cart_01 (empty) and _02 (ore).  Sewer floor (Eric 2026-12-20): environments/tiles_sewer_floor_01.png, all 16 squares. Tombs: Eric 2026-12-23 (tile_tomb_deco_01/03.png): the bowl of coals (deco_01 row 1 col 3), the iron gate that shuts you in with the boss (deco_01 r3 c2), the robbers' loot table in the Chief's camp (deco_03 r4 c4); bone piles from bone_01.png rows 2-3 and two big skulls (row 8 cols 1, 5). Coffin: deco_03 r1 c1; sarcophagi: deco_03 r1 c3, r1 c4, deco_02 r4 c3. Keep (2026-12-25): the tomb floor (Eric's tile_tomb_01.png, 14 of its 16 squares: not the inscribed slab or the grate); stand-in stairs until there's art: the stone steps (entrance) up, the wooden steps for the way you came.",
+    "_note": "A dungeon's own pictures for some terrain (dungeon id -> terrain -> look; 'default' for any other dungeon). Pictures: terrain/<look>_01... Stairs (Eric 2026-12-17: the new stairs replace the old): from environments/bridges.png row 3, col 3 rubble steps = stairs.cave, col 1 broken wooden steps = stairs.wood, col 2 stone steps = entrance. The way out (exit) and the mine's shaft use the same stairs. Mine floor (Eric 2026-12-20): environments/tiles_mines_floor_01.png, 15 of its 16 squares (row 4 col 2, the big dark one, is left out: it reads as a pit). Mine carts (both ways along the track) use mine-cart_01 (empty) and _02 (ore).  Sewer floor (Eric 2026-12-20): environments/tiles_sewer_floor_01.png, all 16 squares. Tombs: Eric 2026-12-23 (tile_tomb_deco_01/03.png): the bowl of coals (deco_01 row 1 col 3), the iron gate that shuts you in with the boss (deco_01 r3 c2), the robbers' loot table in the Chief's camp (deco_03 r4 c4); bone piles from bone_01.png rows 2-3 and two big skulls (row 8 cols 1, 5). Coffin: deco_03 r1 c1; sarcophagi: deco_03 r1 c3, r1 c4, deco_02 r4 c3. Tombs and Keep (2026-12-25): the tomb floor (Eric's tile_tomb_01.png, 14 of its 16 squares: not the inscribed slab or the grate); stand-in stairs until there's art: the stone steps (entrance) up, the wooden steps for the way you came.",
     "default": {
       "chest": "chest-wooden",
       "stairs-down": "stairs.cave",
@@ -6798,7 +6799,8 @@
       "brazier": "brazier.tomb",
       "lair-seal": "lair-seal.tomb",
       "plunder-pile": "plunder-pile.tomb",
-      "bone-pile": "bone-pile.tomb"
+      "bone-pile": "bone-pile.tomb",
+      "floor": "floor.tomb"
     },
     "keep": {
       "floor": "floor.tomb",

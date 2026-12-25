@@ -5,7 +5,7 @@
 //
 // Units are squares: square (x, y) covers x..x+1, y..y+1; a light sits in the middle of its square.
 
-import { collectSources } from '../game/lighting.js?v=0.20.6';
+import { collectSources } from '../game/lighting.js?v=0.20.7';
 
 // Distance along a ray from (ox, oy) in direction (dx, dy) to the first blocker, at most maxD.
 // Blockers are rectangles [left, top, right, bottom] in squares.
