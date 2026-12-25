@@ -4,8 +4,8 @@
 // v: live getters ctx (settable: the cache is drawn through it), state, dpr, camera; and the renderer's
 // shared pieces (sprites, walls, water, data, glyph helpers, light, effect modules).
 
-import { getCell, key } from '../game/grid.js?v=0.20.3';
-import { drawShadows, drawReveal, collectLights, wallRects, spillAt as lightsSpillAt } from './light-layer.js?v=0.20.3';
+import { getCell, key } from '../game/grid.js?v=0.20.4';
+import { drawShadows, drawReveal, collectLights, wallRects, spillAt as lightsSpillAt } from './light-layer.js?v=0.20.4';
 
 export function createMapLayer(v) {
   const { sprites, walls, water, spriteData, visuals, terrainDefs, tile, mainFont, spritesOn, wallsOn, waterOn,
@@ -700,10 +700,10 @@ export function createMapLayer(v) {
       (x, y) => { const c = cellAt(x, y); return c != null && !walls.isRock(c) && blocksAt(x, y); }, all) : null;
     const floorId = floorKey() + (v.state.run?.dungeon ?? '');
     if (outlinesFloor !== floorId) { outlinesFloor = floorId; shadowOutlines = new Map(); }
-    if (shadowLights.length) {
+    if (shadowsActive()) { // also with no lights: the sight shadow (what the hero can't see from here)
       drawShadows(v.ctx, visuals.shadows, { camera: v.camera, tile, x0, y0, x1, y1, seen: seenF, isBlocker: blocksAt, rects,
         lights: shadowLights, spill: !!visuals.shadows.spill && smooth, memoryDarkness: sprites.memoryDarkness, cache: shadowCache, darkGrid: lastDark,
-        outlines: shadowOutlines });
+        outlines: shadowOutlines, hero: [v.state.player.x, v.state.player.y], sightR: v.lightData?.config?.viewDistance ?? 12 });
     }
     // Last: the explored map's edge fades out softly; at its edge, the lights shape it (fringe above).
     const reveal = fringe.size ? (C, scale, ox, oy) => drawReveal(C, { lights: shadowLights, isBlocker: blocksAt, rects, outlines: shadowOutlines,

@@ -4,8 +4,8 @@
 // perk picked from that path's seeded offer of three (at most one General perk mixed in), so on a daily
 // everyone who picks the same path at the same level sees the same choices.
 
-import { createRng, hashString } from '../core/rng.js?v=0.20.3';
-import { getCell, key } from './grid.js?v=0.20.3';
+import { createRng, hashString } from '../core/rng.js?v=0.20.4';
+import { getCell, key } from './grid.js?v=0.20.4';
 
 // Fire Brand: a burning melee weapon lights your way like a torch (and counts as one: you can light
 // things next to you). Called after the other light changes (game.js refreshStats).

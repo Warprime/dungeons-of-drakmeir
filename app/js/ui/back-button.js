@@ -9,7 +9,7 @@
 //   closing one) waits for it to land before adding its entry; adding it at once lost the entry, and
 //   the next close stepped out of the game.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.3';
+import { EventBus } from '../core/event-bus.js?v=0.20.4';
 
 export function installBackButton() {
   let pushed = false; // an overlay is open and owns a history entry (or will, once a step back lands)

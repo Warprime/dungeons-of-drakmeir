@@ -5,7 +5,7 @@
 //
 // Units are squares: square (x, y) covers x..x+1, y..y+1; a light sits in the middle of its square.
 
-import { collectSources } from '../game/lighting.js?v=0.20.3';
+import { collectSources } from '../game/lighting.js?v=0.20.4';
 
 // Distance along a ray from (ox, oy) in direction (dx, dy) to the first blocker, at most maxD.
 // Blockers are rectangles [left, top, right, bottom] in squares.
@@ -272,10 +272,16 @@ export function spillAt(lights, x, y) {
 // light stays put and the squares round it block the same (a brazier's or fungus's outline is made once).
 // rects(x0, y0, x1, y1, all) (wallRects over those squares), when the walls are drawn as dual-grid art: light
 // stops at the art's outline.
-let shadowCanvas = null; let boostCanvas = null; let work = null; let flagCanvas = null;
+// hero: [x, y] and sightR (squares), when look.sight is on: the sight shadow. Shadows are what you can't see
+// (Eric 2026-12-25: they stopped where your light ended), so rays from the hero out to sightR, against the same
+// outlines, mark what you see from where you stand; everything else on screen is drawn at least look.sightDarkness
+// dark, however it is lit, and no light's lit side shows there (the drawn rock by the game's sight, per square).
+// Drawing only: the game's sight is as before.
+let shadowCanvas = null; let boostCanvas = null; let work = null; let flagCanvas = null; let sightCanvas = null; let rockSeen = null; let rockCanvas = null;
 const canvasOf = (c, w, h) => { c ??= document.createElement('canvas'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c; };
 export function drawShadows(ctx, look, o) {
-  if (!look?.on || !o.lights?.length) return;
+  const hero = look?.sight !== false && o.hero ? o.hero : null;
+  if (!look?.on || (!o.lights?.length && !hero)) return;
   const P = look.perSquare ?? 16;
   const { x0, y0, x1, y1 } = o;
   const W = (x1 - x0 + 1) * P; const H = (y1 - y0 + 1) * P;
@@ -343,11 +349,40 @@ export function drawShadows(ctx, look, o) {
     }
     drew = true;
   }
-  if (!drew) return;
+  const sight = hero ? outlineFor({ ox: hero[0] + 0.5, oy: hero[1] + 0.5, r: (o.sightR ?? 12) - 0.5 }, o, look.stepDeg ?? 3, 0) : null;
+  const sd = Math.max(m, look.sightDarkness ?? m); // out of sight: at least this dark
+  if (!drew && !sight) return;
   // The rock as drawn keeps the game's light: neither darkened nor lit up.
   B.globalCompositeOperation = 'destination-out'; B.fillStyle = '#000';
   for (const art of allArt) for (const [a, b, c, d] of art) B.fillRect((a - x0) * P, (b - y0) * P, (c - a) * P, (d - b) * P);
   B.globalCompositeOperation = 'source-over';
+  // The sight mask: white where the hero sees. The rock as drawn follows the game's sight, square by square
+  // (rays stop at its face, and a face can be a square tall): seen squares' rock keeps the game's light.
+  let inSight = null;
+  if (sight) {
+    sightCanvas = canvasOf(sightCanvas, W, H);
+    const M = sightCanvas.getContext('2d', { willReadFrequently: true }); // read back below
+    M.globalCompositeOperation = 'source-over'; M.clearRect(0, 0, W, H);
+    M.beginPath();
+    sight.outline.forEach(([px, py], i) => { const X = (px - x0) * P; const Y = (py - y0) * P; if (i) M.lineTo(X, Y); else M.moveTo(X, Y); });
+    M.closePath(); M.fillStyle = '#fff'; M.fill();
+    // The rock: its pixels, kept to the seen squares blended smoothly (one pixel a square, stretched like the
+    // smooth light), so a rock mass half seen fades instead of going dark in square steps.
+    const cols = x1 - x0 + 1; const rows = y1 - y0 + 1;
+    rockSeen = canvasOf(rockSeen, cols, rows); rockCanvas = canvasOf(rockCanvas, W, H);
+    const vis = new ImageData(cols, rows);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (o.seen(x, y)?.visible) vis.data[((y - y0) * cols + (x - x0)) * 4 + 3] = 255;
+    rockSeen.getContext('2d').putImageData(vis, 0, 0);
+    const RC = rockCanvas.getContext('2d');
+    RC.globalCompositeOperation = 'source-over'; RC.clearRect(0, 0, W, H); RC.fillStyle = '#fff';
+    for (const art of [sight.art, ...allArt]) if (art) for (const [a, b, c, d] of art) RC.fillRect((a - x0) * P, (b - y0) * P, (c - a) * P, (d - b) * P);
+    RC.globalCompositeOperation = 'destination-in'; RC.imageSmoothingEnabled = true; RC.imageSmoothingQuality = 'low';
+    RC.drawImage(rockSeen, 0, 0, W, H);
+    M.drawImage(rockCanvas, 0, 0);
+    inSight = M.getImageData(0, 0, W, H).data;
+    B.globalCompositeOperation = 'destination-in'; B.drawImage(sightCanvas, 0, 0); B.globalCompositeOperation = 'source-over';
+    drew = true;
+  }
   // 3. The shadow: per pixel, darken to what the light that reaches it allows.
   const grid = o.darkGrid;
   if (grid) {
@@ -372,7 +407,7 @@ export function drawShadows(ctx, look, o) {
     // The blocked layer: one strip per light (its box), white where it would shine (its squares, its beam,
     // not the drawn rock) but its rays don't reach. Separate strips keep soft edges exact where lights overlap
     // (one layer with a bit per light garbled the bits at soft edges: dotted rings, Eric 2026-12-24).
-    const FW = Math.max(...shading.map((t) => t.bw)); const FH = shading.reduce((n, t) => n + t.bh, 0);
+    const FW = Math.max(1, ...shading.map((t) => t.bw)); const FH = Math.max(1, shading.reduce((n, t) => n + t.bh, 0));
     flagCanvas = canvasOf(flagCanvas, FW, FH);
     const F = flagCanvas.getContext('2d', { willReadFrequently: true }); // read back below: kept on the CPU
     F.globalCompositeOperation = 'source-over'; F.clearRect(0, 0, FW, FH);
@@ -432,13 +467,18 @@ export function drawShadows(ctx, look, o) {
       for (let px = 0; px < W; px++) {
         const q = py * W + px;
         const bl = blocked[q];
-        if (bl <= 0.002) continue; // nothing blocked here: nothing to darken
+        const unseen = inSight ? 1 - inSight[q * 4 + 3] / 255 : 0; // how far outside the hero's sight
+        if (bl <= 0.002 && unseen <= 0.002) continue; // nothing blocked or out of sight here: nothing to darken
         const gx = x0 + (px + 0.5) / P - grid.ox - 0.5;
         const now = sample(grid.data, gx, gy);
-        // The light shown now, less what the walls block of these lights; but never less than what does reach
-        // (the game may have left a light out of a square already).
-        const lightHere = Math.min(1, Math.max(reached[q] + sample(extra, gx, gy), (m > 0 ? 1 - now / m : 1) - bl));
-        const want = m * (1 - lightHere);
+        let want = now;
+        if (bl > 0.002) {
+          // The light shown now, less what the walls block of these lights; but never less than what does reach
+          // (the game may have left a light out of a square already).
+          const lightHere = Math.min(1, Math.max(reached[q] + sample(extra, gx, gy), (m > 0 ? 1 - now / m : 1) - bl));
+          want = m * (1 - lightHere);
+        }
+        if (unseen > 0.002) want += (Math.max(want, sd) - want) * unseen; // out of sight: one darkness, to the screen's edge
         if (want <= now) continue;
         od[q * 4 + 3] = Math.round(Math.min(0.95, 1 - (1 - want) / (1 - now)) * 255);
       }
