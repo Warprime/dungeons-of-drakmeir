@@ -452,7 +452,9 @@ export function createMapLayer(v) {
         d = n ? sum / n : sprites.memoryDarkness;
       }
       dImg.data[p * 4 + 3] = Math.round(d * 255);
+      dark[p] = d;
     }
+    lastDark = { data: dark, W, H, ox: x0 - 1, oy: y0 - 1 }; // for drawShadows
     lowDark.getContext('2d').putImageData(dImg, 0, 0);
     const ctx = v.ctx;
     const dx = v.camera.originX + (x0 - 1) * tile; const dy = v.camera.originY + (y0 - 1) * tile;
@@ -563,6 +565,7 @@ export function createMapLayer(v) {
   // the game still doesn't see those squares.
   const blocksAt = (x, y) => { const c = v.heldCell?.(x, y) ?? (v.state.grid ? getCell(v.state.grid, x, y) : null); return c == null || !!terrainDefs[c]?.blocksSight; };
   let shadowLights = [];
+  let lastDark = null; // drawSmoothLight's darkness per square, this draw
   let shadowCache = {}; // drawShadows' layers, kept until the map changes (invalidateMap)
   let shadowOutlines = new Map(); let outlinesFloor = null; // each light's outline, kept for the floor
   const shadowsActive = () => !!visuals.shadows?.on && spritesOn() && !!v.shadowsOn?.();
@@ -653,6 +656,7 @@ export function createMapLayer(v) {
     shadowLights = shadowsActive()
       ? collectLights(v.state, v.lightData, v.isMagic, (x, y) => v.state.visible.has(key(x, y)), (x, y) => !!seen(x, y)) : [];
     const smooth = smoothOn();
+    lastDark = null;
     if (smooth) drawSmoothLight(x0, y0, x1, y1, seen);
     each((x, y, px, py, s) => {
       if (s.visible && !s.grey && !smooth) tintTile(x, y, px, py, s.light);
@@ -666,7 +670,7 @@ export function createMapLayer(v) {
       const rects = casters?.sheets ? (rx0, ry0, rx1, ry1, all) => wallRects(rx0, ry0, rx1, ry1, (i, j) => walls.pieceAt(i, j, cellAt), casters,
         (x, y) => { const c = cellAt(x, y); return c != null && !walls.isRock(c) && blocksAt(x, y); }, all) : null;
       drawShadows(v.ctx, visuals.shadows, { camera: v.camera, tile, x0, y0, x1, y1, seen, isBlocker: blocksAt, rects,
-        lights: shadowLights, spill: !!visuals.shadows.spill && smooth, memoryDarkness: sprites.memoryDarkness, cache: shadowCache,
+        lights: shadowLights, spill: !!visuals.shadows.spill && smooth, memoryDarkness: sprites.memoryDarkness, cache: shadowCache, darkGrid: lastDark,
         outlines: outlinesFloor === floorKey() + (v.state.run?.dungeon ?? '') ? shadowOutlines : (outlinesFloor = floorKey() + (v.state.run?.dungeon ?? ''), shadowOutlines = new Map()) });
     }
     if (spritesOn()) drawFog(x0, y0, x1, y1, seen); // last: the explored map's edge fades out softly

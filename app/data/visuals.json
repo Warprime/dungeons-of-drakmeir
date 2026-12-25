@@ -631,16 +631,12 @@
   },
   "shadows": {
     "on": true,
-    "darker": 1,
     "lighter": 0.3,
-    "walls": "lit",
-    "rim": 0.2,
-    "wallDarker": 0.85,
     "perSquare": 16,
     "stepDeg": 3,
     "spill": true,
     "artOutlines": true,
-    "_note": "docs/light-water-plan.md B2. artOutlines: light stops at the wall art as drawn (data/wall-casters.json, from tools/wall_casters.py; rerun it after repacking a wall sheet), not at map squares; false = squares. Wall shadows like The Heist, from every light (lighting.js collectSources: the hero, carried torches while you see the carrier, braziers, fungus, daylight, dropped torches and magic items once their square is known; not burning squares): rays to nearby wall corners outline where each light reaches (cones keep to their beam). darker: how much of a light's brightening its shadow takes back (1 = all: behind a wall it is as dark as without that light; Eric 2026-12-24, after 60% left a faint glow behind walls). lighter: what it reaches is lit this x its light, in its colour (Eric: 30%). spill: lights also fall, along the rays, on remembered squares (terrain only; the game still doesn't see them). walls: 'lit' (walls keep the game's light) or 'rim' (Eric's test: walls dark except a rim-square edge where the light meets them, wallDarker x the light). perSquare: shadow pixels a square (lower = softer edges). stepDeg: ray sweep. Drawing only. 'H' in game flips it (setting shadows)."
+    "_note": "docs/light-water-plan.md B2. Wall shadows like The Heist, from every light (lighting.js collectSources: the hero, carried torches while you see the carrier, braziers, fungus, daylight, dropped torches and magic items once their square is known; not burning squares). Rays outline where each light reaches against the rock as drawn (artOutlines: data/wall-casters.json from tools/wall_casters.py, rerun after repacking a wall sheet; false = map squares). All lights together: a spot loses only the light the walls block (a spot in the hero's shadow keeps the daylight on it) and is never darker than remembered squares. lighter: where a light reaches is lit this x its light, in its colour (Eric 2026-12-24: 30%). spill: lights also fall, along the rays, on remembered squares (terrain only; the game still doesn't see them). The rock as drawn keeps the game's light. perSquare: shadow pixels a square (lower = softer edges). stepDeg: ray sweep. Drawing only. Menu: Wall shadows; H flips it."
   },
   "fog": {
     "on": true,

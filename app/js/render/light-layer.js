@@ -255,21 +255,26 @@ export function spillAt(lights, x, y) {
   return { L, rgb: rgb.map((c) => Math.round(c / L)), tint: tint / L };
 }
 
-// Shadows and lit sides for every light over the squares on screen. For each light, inside its reach:
-// - what its rays can't reach is darkened by look.darker x its light there (visible squares), or back to plain
-//   remembered darkness (remembered squares the light spilled onto);
-// - what they do reach is lit look.lighter x its light, in the light's colour (screen blend).
-// look.walls: 'lit' (walls keep the game's light) or 'rim' (walls dark except a look.rim-square edge where the
-// light meets them). Each light's layers are drawn at look.perSquare pixels a square and scaled up smoothly.
-// o: { camera, tile, x0, y0, x1, y1, seen(x, y), isBlocker(x, y), lights, memoryDarkness, spill, rects, cache }.
+// Shadows and lit sides for every light over the squares on screen, all lights together:
+// - each light's rays give where it reaches; per pixel, the light shown now loses what the walls block of
+//   these lights (but keeps at least what does reach, plus light from elsewhere: fire, dark vision), and is
+//   darkened to match (smooth light's darkness = memoryDarkness x (1 - light)). So a spot in the hero's shadow
+//   but in daylight keeps the daylight (Eric 2026-12-24), and shadows never stack past remembered darkness;
+// - where a light's rays reach is lit look.lighter x its light, in its colour (screen blend).
+// The rock as drawn keeps the game's light. Layers are look.perSquare pixels a square, scaled up smoothly.
+// o: { camera, tile, x0, y0, x1, y1, seen(x, y), isBlocker(x, y), lights, memoryDarkness, spill, rects, cache,
+//      outlines, darkGrid }.
+// darkGrid: the smooth light's darkness per square { data, W, H, ox, oy } (map-layer.js drawSmoothLight), what
+// is on screen now; without it only the lit sides are drawn.
 // cache: an object the caller empties whenever the map changes ({}); while it holds this view's layers they
 // are only drawn again, not rebuilt (the map is redrawn every frame while a fire fades: renderer map-layer.js).
 // outlines: a Map the caller keeps for the floor: each light's outline (and the rock round it), reused while the
 // light stays put and the squares round it block the same (a brazier's or fungus's outline is made once).
-// rects(x0, y0, x1, y1, all) (wallRects over those squares), when the walls are drawn as dual-grid art: light stops at the art's
-// outline, and in 'lit' mode the rock as drawn (not the map's wall squares) keeps the game's light.
-let shadowCanvas = null; let boostCanvas = null; let work = null; let spare = null;
+// rects(x0, y0, x1, y1, all) (wallRects over those squares), when the walls are drawn as dual-grid art: light
+// stops at the art's outline.
+let shadowCanvas = null; let boostCanvas = null; let work = null; let reachCanvas = null; let maskCanvas = null;
 const canvasOf = (c, w, h) => { c ??= document.createElement('canvas'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c; };
+const REACH_K = 200; // "reached" layer: light x this in the red channel (1 = 200; more than 1.27 is as good as 1)
 export function drawShadows(ctx, look, o) {
   if (!look?.on || !o.lights?.length) return;
   const P = look.perSquare ?? 16;
@@ -278,14 +283,22 @@ export function drawShadows(ctx, look, o) {
   const view = `${x0},${y0},${x1},${y1}`;
   if (o.cache?.view === view && shadowCanvas) { if (o.cache.drew) compose(ctx, o); return; }
   if (o.cache) { o.cache.view = view; o.cache.drew = false; }
-  shadowCanvas = canvasOf(shadowCanvas, W, H); boostCanvas = canvasOf(boostCanvas, W, H); work = canvasOf(work, W, H); spare = canvasOf(spare, W, H);
-  const S = shadowCanvas.getContext('2d'); const B = boostCanvas.getContext('2d'); const T = work.getContext('2d'); const U = spare.getContext('2d');
-  S.clearRect(0, 0, W, H); B.clearRect(0, 0, W, H);
+  shadowCanvas = canvasOf(shadowCanvas, W, H); boostCanvas = canvasOf(boostCanvas, W, H); work = canvasOf(work, W, H);
+  reachCanvas = canvasOf(reachCanvas, W, H); maskCanvas = canvasOf(maskCanvas, W, H);
+  const S = shadowCanvas.getContext('2d'); const B = boostCanvas.getContext('2d'); const T = work.getContext('2d');
+  const Rc = reachCanvas.getContext('2d', { willReadFrequently: true }); const M = maskCanvas.getContext('2d', { willReadFrequently: true });
+  for (const C of [S, B, Rc, M]) { C.globalCompositeOperation = 'source-over'; C.clearRect(0, 0, W, H); }
   const m = o.memoryDarkness ?? 0.78;
-  const darker = look.darker ?? 0.6; const lighter = look.lighter ?? 0.3;
-  const rimWalls = look.walls === 'rim';
-  const rim = rimWalls ? look.rim ?? 0.2 : 0;
+  const lighter = look.lighter ?? 0.3;
   const STOPS = 8;
+  // The squares shadows may darken: seen (not by dark vision alone), lit or spilled on, not rock deep in rock.
+  const usable = (x, y) => {
+    const s = o.seen(x, y);
+    if (!s || s.grey || (!s.visible && !o.spill)) return false;
+    if (o.isBlocker(x, y) && (!o.rects || (o.isBlocker(x - 1, y) && o.isBlocker(x + 1, y) && o.isBlocker(x, y - 1) && o.isBlocker(x, y + 1)))) return false;
+    return true;
+  };
+  const allArt = [];
   let drew = false;
   for (const l of o.lights) {
     const lx0 = Math.max(x0, Math.floor(l.ox - l.r - 1)); const ly0 = Math.max(y0, Math.floor(l.oy - l.r - 1));
@@ -293,92 +306,100 @@ export function drawShadows(ctx, look, o) {
     if (lx1 < lx0 || ly1 < ly0) continue;
     const cx = (l.ox - x0) * P; const cy = (l.oy - y0) * P; const R = (l.r + 1) * P;
     // Falloff as gradient stops (the light's own curve, sampled).
-    const gradOf = (alphaFor) => {
+    const gradOf = (colorFor) => {
       const g = T.createRadialGradient(cx, cy, 0, cx, cy, R);
-      for (let k = 0; k <= STOPS; k++) { const t = k / STOPS; g.addColorStop(t, alphaFor(Math.min(1, amount(l, t * (l.r + 1) - 1e-9)))); }
+      for (let k = 0; k <= STOPS; k++) { const t = k / STOPS; g.addColorStop(t, colorFor(Math.max(0, amount(l, t * (l.r + 1) - 1e-9)))); }
       return g;
     };
-    // In shadow a square goes back to how dark it would be without this light (smooth light: darkness =
-    // memoryDarkness x (1 - light)), times darker: 1 = the light doesn't pass at all (Eric 2026-12-24).
-    const gVisible = gradOf((c) => { const ds = m * (1 - c); return `rgba(0,0,0,${Math.min(0.95, darker * Math.max(0, (m - ds) / (1 - ds)))})`; });
-    const gRemembered = gradOf((c) => { const ds = m * (1 - c); return `rgba(0,0,0,${Math.max(0, (m - ds) / (1 - ds))})`; });
-    const gWall = gradOf((c) => `rgba(0,0,0,${Math.min(0.95, (look.wallDarker ?? 0.85) * c)})`);
-    const [r, g, b] = l.rgb;
-    const gLit = gradOf((c) => `rgba(${r},${g},${b},${Math.min(1, lighter * c)})`);
-    const wedge = () => { // a cone light's beam
-      T.beginPath(); T.moveTo(cx, cy);
-      T.arc(cx, cy, R, l.cone.a - l.cone.half, l.cone.a + l.cone.half); T.closePath();
-    };
-    const { outline, art } = outlineFor(l, o, look.stepDeg ?? 3, rim);
-    const cutRock = () => { // 'lit' walls with art outlines: leave the drawn rock alone
-      if (!art || rimWalls) return;
-      T.globalCompositeOperation = 'destination-out'; T.fillStyle = '#000';
-      for (const [a, b, c, d] of art) T.fillRect((a - x0) * P, (b - y0) * P, (c - a) * P, (d - b) * P);
-    };
-    const polygon = () => {
-      T.beginPath();
-      outline.forEach(([px, py], i) => { const X = (px - x0) * P; const Y = (py - y0) * P; if (i) T.lineTo(X, Y); else T.moveTo(X, Y); });
-      T.closePath();
-    };
-    // The light's box on the layers: all its work stays inside it.
+    const cells = [];
+    for (let y = ly0; y <= ly1; y++) for (let x = lx0; x <= lx1; x++) if (usable(x, y)) cells.push(x, y);
+    if (!cells.length) continue;
+    const { outline, art } = outlineFor(l, o, look.stepDeg ?? 3, 0);
+    if (art) allArt.push(art);
     const bx = (lx0 - x0) * P; const by = (ly0 - y0) * P; const bw = (lx1 - lx0 + 1) * P; const bh = (ly1 - ly0 + 1) * P;
-    // Squares as one path per kind, filled plain, then the kind's gradient laid over them once (source-in):
-    // far cheaper than a gradient fill per square on phones.
-    const kinds = new Map(); const lit = [];
-    for (let y = ly0; y <= ly1; y++) {
-      for (let x = lx0; x <= lx1; x++) {
-        const s = o.seen(x, y);
-        if (!s || s.grey) continue;
-        const wall = o.isBlocker(x, y);
-        if (wall && !rimWalls && !art) continue; // walls keep their own light
-        if (wall && art && !rimWalls && o.isBlocker(x - 1, y) && o.isBlocker(x + 1, y) && o.isBlocker(x, y - 1) && o.isBlocker(x, y + 1)) continue; // deep rock
-        const kind = wall && rimWalls ? 'wall' : s.visible ? 'visible' : o.spill ? 'remembered' : null;
-        if (!kind) continue;
-        if (!kinds.has(kind)) kinds.set(kind, []);
-        kinds.get(kind).push(x, y);
-        lit.push(x, y);
-      }
-    }
-    if (!lit.length) continue;
-    const grads = { visible: gVisible, remembered: gRemembered, wall: gWall };
-    const paint = (C, cells, grad, clipCone) => { // cells filled with grad on C, inside the box (C cleared there first)
-      C.globalCompositeOperation = 'source-over';
-      C.clearRect(bx, by, bw, bh);
-      C.save();
-      if (clipCone && l.cone) { C.beginPath(); C.moveTo(cx, cy); C.arc(cx, cy, R, l.cone.a - l.cone.half, l.cone.a + l.cone.half); C.closePath(); C.clip(); }
-      C.beginPath();
-      for (let i = 0; i < cells.length; i += 2) C.rect((cells[i] - x0) * P, (cells[i + 1] - y0) * P, P, P);
-      C.fillStyle = '#000'; C.fill();
-      C.restore();
-      C.globalCompositeOperation = 'source-in';
-      C.fillStyle = grad; C.fillRect(bx, by, bw, bh);
-      C.globalCompositeOperation = 'source-over';
-    };
-    // 1. Shadow: the light's squares, minus where its rays reach.
-    let first = true;
-    for (const [kind, cells] of kinds) {
-      if (first) { paint(T, cells, grads[kind], true); first = false; continue; }
-      paint(U, cells, grads[kind], true);
-      T.drawImage(spare, bx, by, bw, bh, bx, by, bw, bh);
-    }
-    T.globalCompositeOperation = 'destination-out';
-    T.fillStyle = '#000';
-    polygon(); T.fill();
-    cutRock();
-    S.drawImage(work, bx, by, bw, bh, bx, by, bw, bh);
-    // 2. Lit side: the same squares in the light's colour, kept to where its rays reach.
-    if (lighter > 0) {
-      paint(T, lit, gLit, false);
+    const squares = (C) => { C.beginPath(); for (let i = 0; i < cells.length; i += 2) C.rect((cells[i] - x0) * P, (cells[i + 1] - y0) * P, P, P); };
+    // T: the light's gradient over its usable squares, kept to where its rays reach (and its beam).
+    const reachOf = (grad, rays = true) => {
+      T.globalCompositeOperation = 'source-over';
+      T.clearRect(bx, by, bw, bh);
+      squares(T); T.fillStyle = '#000'; T.fill();
+      T.globalCompositeOperation = 'source-in';
+      T.fillStyle = grad; T.fillRect(bx, by, bw, bh);
       T.globalCompositeOperation = 'destination-in';
-      polygon(); T.fill();
-      if (l.cone) { wedge(); T.fill(); }
-      cutRock();
+      if (rays) {
+        T.beginPath();
+        outline.forEach(([px, py], i) => { const X = (px - x0) * P; const Y = (py - y0) * P; if (i) T.lineTo(X, Y); else T.moveTo(X, Y); });
+        T.closePath(); T.fill();
+      }
+      if (l.cone) { T.beginPath(); T.moveTo(cx, cy); T.arc(cx, cy, R, l.cone.a - l.cone.half, l.cone.a + l.cone.half); T.closePath(); T.fill(); }
+      T.globalCompositeOperation = 'source-over';
+    };
+    // Where this light's squares are (the area shadows may touch).
+    squares(M); M.fillStyle = '#fff'; M.fill();
+    // 1. What it adds where it reaches (red), and would add with no walls (green).
+    Rc.globalCompositeOperation = 'lighter';
+    reachOf(gradOf((c) => `rgb(${Math.min(255, Math.round(c * REACH_K))},0,0)`));
+    Rc.drawImage(work, bx, by, bw, bh, bx, by, bw, bh);
+    reachOf(gradOf((c) => `rgb(0,${Math.min(255, Math.round(c * REACH_K))},0)`), false);
+    Rc.drawImage(work, bx, by, bw, bh, bx, by, bw, bh);
+    // 2. Its lit side, in its colour.
+    if (lighter > 0) {
+      const [r, g, b] = l.rgb;
+      reachOf(gradOf((c) => `rgba(${r},${g},${b},${Math.min(1, lighter * Math.min(1, c))})`));
       B.globalCompositeOperation = 'lighter';
       B.drawImage(work, bx, by, bw, bh, bx, by, bw, bh);
     }
     drew = true;
   }
   if (!drew) return;
+  // The rock as drawn keeps the game's light: neither darkened nor lit up.
+  for (const C of [M, B]) {
+    C.globalCompositeOperation = 'destination-out'; C.fillStyle = '#000';
+    for (const art of allArt) for (const [a, b, c, d] of art) C.fillRect((a - x0) * P, (b - y0) * P, (c - a) * P, (d - b) * P);
+    C.globalCompositeOperation = 'source-over';
+  }
+  // 3. The shadow: per pixel, darken to what the light that reaches it allows.
+  const grid = o.darkGrid;
+  if (grid) {
+    // Light a square has from elsewhere (lights not shaded here: fire, dark vision), by square like the grid.
+    const extra = new Float32Array(grid.W * grid.H);
+    for (let j = 0; j < grid.H; j++) {
+      for (let i = 0; i < grid.W; i++) {
+        const x = grid.ox + i; const y = grid.oy + j;
+        const s = o.seen(x, y);
+        if (!s?.visible || s.grey) continue;
+        extra[j * grid.W + i] = Math.max(0, Math.min(1, s.light) - (spillAt(o.lights, x, y)?.L ?? 0));
+      }
+    }
+    const sample = (arr, gx, gy) => { // bilinear, like the smooth light's upscale (square centres)
+      const i0 = Math.max(0, Math.min(grid.W - 1, Math.floor(gx))); const j0 = Math.max(0, Math.min(grid.H - 1, Math.floor(gy)));
+      const i1 = Math.min(grid.W - 1, i0 + 1); const j1 = Math.min(grid.H - 1, j0 + 1);
+      const fx = Math.max(0, Math.min(1, gx - i0)); const fy = Math.max(0, Math.min(1, gy - j0));
+      const top = arr[j0 * grid.W + i0] * (1 - fx) + arr[j0 * grid.W + i1] * fx;
+      const bot = arr[j1 * grid.W + i0] * (1 - fx) + arr[j1 * grid.W + i1] * fx;
+      return top * (1 - fy) + bot * fy;
+    };
+    const reach = Rc.getImageData(0, 0, W, H).data; const mask = M.getImageData(0, 0, W, H).data;
+    const out = S.createImageData(W, H); const od = out.data;
+    for (let py = 0; py < H; py++) {
+      const gy = y0 + (py + 0.5) / P - grid.oy - 0.5;
+      for (let px = 0; px < W; px++) {
+        const p = (py * W + px) * 4;
+        if (mask[p + 3] < 8) continue;
+        const gx = x0 + (px + 0.5) / P - grid.ox - 0.5;
+        const now = sample(grid.data, gx, gy);
+        // The light shown now, less what the walls block of these lights; but never less than what does reach
+        // (the game may have left a light out of a square already).
+        const blocked = Math.max(0, reach[p + 1] - reach[p]) / REACH_K;
+        const lightHere = Math.min(1, Math.max(reach[p] / REACH_K + sample(extra, gx, gy), (m > 0 ? 1 - now / m : 1) - blocked));
+        const want = m * (1 - lightHere);
+        if (want <= now) continue;
+        const a = Math.min(0.95, 1 - (1 - want) / (1 - now)) * (mask[p + 3] / 255);
+        od[p + 3] = Math.round(a * 255);
+      }
+    }
+    S.putImageData(out, 0, 0);
+  }
   if (o.cache) o.cache.drew = true;
   compose(ctx, o);
 }
