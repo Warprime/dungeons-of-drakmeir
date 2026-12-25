@@ -3,12 +3,12 @@
 // Uses its own forked RNG stream, so adding homes never changes the cave layout for a seed.
 // Each home's members share a side (behaviour.js): they defend each other, and flee home (monster-ai.js).
 
-import { atan2 } from '../core/exact-math.js?v=0.20.7';
-import { getCell, setCell, key, chebyshev, floodDistances, DIRS_8 } from './grid.js?v=0.20.7';
-import { makeMonster } from './floor-monsters.js?v=0.20.7';
-import { makeChest, addExtras } from './floor-chests.js?v=0.20.7';
-import { goldLook } from './treasure.js?v=0.20.7';
-import { placeProps } from './floor-props.js?v=0.20.7';
+import { atan2 } from '../core/exact-math.js?v=0.20.8';
+import { getCell, setCell, key, chebyshev, floodDistances, DIRS_8 } from './grid.js?v=0.20.8';
+import { makeMonster } from './floor-monsters.js?v=0.20.8';
+import { makeChest, addExtras } from './floor-chests.js?v=0.20.8';
+import { goldLook } from './treasure.js?v=0.20.8';
+import { placeProps } from './floor-props.js?v=0.20.8';
 
 const isNook = (grid, x, y) => DIRS_8.filter(([dx, dy]) => getCell(grid, x + dx, y + dy) === 'wall').length >= 4;
 
@@ -56,6 +56,8 @@ export function planHomes(data, rng) {
 }
 
 export const groupsReplaced = (data, plan) => plan.reduce((n, id) => n + (data.homes.types[id].replacesGroups ?? 1), 0);
+// Groups replaced by free homes (rat nests, bat roosts: homes.json free): they come back as singles.
+export const freeGroupsReplaced = (data, plan) => plan.reduce((n, id) => n + (data.homes.types[id].free ? (data.homes.types[id].replacesGroups ?? 1) : 0), 0);
 
 // free: [[x, y], ...] walkable floor tiles nobody is using. Returns { monsters, chests, loot, corpses }.
 export function placeHomes(data, rng, grid, plan, free, start) {

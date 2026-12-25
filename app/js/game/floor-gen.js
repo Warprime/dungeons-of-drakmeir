@@ -1,25 +1,25 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.20.7';
-import RotRNG from '../../vendor/rot/rng.js?v=0.20.7';
-import { createGrid, setCell, getCell, floodDistances, key, chebyshev, DIRS_8 } from './grid.js?v=0.20.7';
-import { placeFeatures, placeStairsLight, placeArrival, rockBehind, openWayToExit } from './floor-features.js?v=0.20.7';
-import { placeLoot } from './loot.js?v=0.20.7';
-import { placeMonsters, buildLair, settleBig } from './floor-monsters.js?v=0.20.7';
-import { placeTraps } from './floor-traps.js?v=0.20.7';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.20.7';
-import { placeChests, placeBossChest } from './floor-chests.js?v=0.20.7';
-import { buildMine, layTracks } from './floor-mine.js?v=0.20.7';
-import { buildSewer } from './floor-sewer.js?v=0.20.7';
-import { buildTomb } from './floor-tomb.js?v=0.20.7';
-import { buildKeep } from './floor-keep.js?v=0.20.7';
-import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.20.7';
-import { styleConfig } from './water-plan.js?v=0.20.7';
-import { planHomes, groupsReplaced, placeHomes } from './floor-homes.js?v=0.20.7';
-import { placeCourt } from './floor-court.js?v=0.20.7';
-import { placeBlob } from './blob.js?v=0.20.7';
-import { placeSecrets, placeShortcuts } from './floor-secrets.js?v=0.20.7';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.20.8';
+import RotRNG from '../../vendor/rot/rng.js?v=0.20.8';
+import { createGrid, setCell, getCell, floodDistances, key, chebyshev, DIRS_8 } from './grid.js?v=0.20.8';
+import { placeFeatures, placeStairsLight, placeArrival, rockBehind, openWayToExit } from './floor-features.js?v=0.20.8';
+import { placeLoot } from './loot.js?v=0.20.8';
+import { placeMonsters, buildLair, settleBig } from './floor-monsters.js?v=0.20.8';
+import { placeTraps } from './floor-traps.js?v=0.20.8';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.20.8';
+import { placeChests, placeBossChest } from './floor-chests.js?v=0.20.8';
+import { buildMine, layTracks } from './floor-mine.js?v=0.20.8';
+import { buildSewer } from './floor-sewer.js?v=0.20.8';
+import { buildTomb } from './floor-tomb.js?v=0.20.8';
+import { buildKeep } from './floor-keep.js?v=0.20.8';
+import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.20.8';
+import { styleConfig } from './water-plan.js?v=0.20.8';
+import { planHomes, groupsReplaced, freeGroupsReplaced, placeHomes } from './floor-homes.js?v=0.20.8';
+import { placeCourt } from './floor-court.js?v=0.20.8';
+import { placeBlob } from './blob.js?v=0.20.8';
+import { placeSecrets, placeShortcuts } from './floor-secrets.js?v=0.20.8';
 
 const MAX_ATTEMPTS = 20;
 
@@ -253,7 +253,7 @@ export function generateFloor(data, rng) {
     // Homes roll on their own stream (forking doesn't advance the floor's), so caves stay the same per seed.
     const homeRng = rng.fork('homes');
     const homePlan = planHomes(data, homeRng);
-    const placed = placeMonsters({ ...data, homeGroups: groupsReplaced(data, homePlan) }, rng, grid, spawnable, reach, new Set());
+    const placed = placeMonsters({ ...data, homeGroups: groupsReplaced(data, homePlan), freeHomeGroups: freeGroupsReplaced(data, homePlan) }, rng, grid, spawnable, reach, new Set());
     const monsters = lair ? [...placed.monsters, lair.boss, ...court.monsters, ...blob.monsters] : placed.monsters;
     const reserved = new Set([key(start[0], start[1]), key(stairs[0], stairs[1])]);
     const loot = placeLoot(data, rng, spawnable.filter(([x, y]) => getCell(grid, x, y) === 'floor'), data.floorNumber ?? 1, reserved);

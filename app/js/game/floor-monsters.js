@@ -1,12 +1,12 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { hypot } from '../core/exact-math.js?v=0.20.7';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.20.7';
-import { disguiseAsChest } from './treasure.js?v=0.20.7';
-import { PLAYER } from './behaviour.js?v=0.20.7';
-import { placeProps } from './floor-props.js?v=0.20.7';
-import { isUndead, makeUndead } from './undead-profile.js?v=0.20.7';
+import { hypot } from '../core/exact-math.js?v=0.20.8';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.20.8';
+import { disguiseAsChest } from './treasure.js?v=0.20.8';
+import { PLAYER } from './behaviour.js?v=0.20.8';
+import { placeProps } from './floor-props.js?v=0.20.8';
+import { isUndead, makeUndead } from './undead-profile.js?v=0.20.8';
 
 export function makeMonster(def, id, x, y, habitats) {
   return {
@@ -111,6 +111,10 @@ export function placeMonsters(data, rng, grid, open, distances, blocked) {
 
   // Homes (floor-homes.js) replace some random groups, so floors don't get more crowded.
   const groups = Math.max(1, rng.range(config.floors.monstersPerFloor) - (data.homeGroups ?? 0));
+  // Free monsters (config floors.freeMonsters, Eric 2026-12-25: rats and bats): each group drawn as one,
+  // and each group a rat nest or bat roost replaced, comes back below as one single monster.
+  const freeIds = new Set(config.floors.freeMonsters ?? []);
+  let singles = data.freeHomeGroups ?? 0;
   for (let i = 0; i < groups && candidates.length; i++) {
     let [x, y] = candidates.splice(rng.int(0, candidates.length - 1), 1)[0];
     if (used.has(key(x, y))) continue;
@@ -119,6 +123,7 @@ export function placeMonsters(data, rng, grid, open, distances, blocked) {
     const entry = rng.weighted(roster);
     count.set(entry.id, (count.get(entry.id) ?? 0) + 1);
     const def = defOf(entry.id);
+    if (freeIds.has(entry.id)) singles += 1;
     if (!fits(def, x, y)) {
       const alt = candidates.findIndex(([cx, cy]) => !used.has(key(cx, cy)) && fits(def, cx, cy));
       if (alt < 0) continue;
@@ -164,6 +169,28 @@ export function placeMonsters(data, rng, grid, open, distances, blocked) {
         setCell(grid, wx, wy, 'web');
       }
     }
+  }
+
+  // The singles: one monster each, never a pack, a leader with an escort, or a free one. Each goes on the
+  // best of a few random spots: the one farthest from every monster placed so far, so they fill the
+  // empty parts of the floor.
+  for (let i = 0; i < singles; i++) {
+    const pool = allowed().filter((r) => !freeIds.has(r.id) && !r.escort);
+    if (!pool.length) break;
+    const entry = rng.weighted(pool);
+    const def = defOf(entry.id);
+    const open = candidates.filter(([x, y]) => !used.has(key(x, y)) && fits(def, x, y));
+    if (!open.length) continue;
+    let best = null; let bestGap = -1;
+    for (let t = 0; t < 4; t++) {
+      const [x, y] = open[rng.int(0, open.length - 1)];
+      let gap = Infinity;
+      for (const m of placed) gap = Math.min(gap, Math.max(Math.abs(m.x - x), Math.abs(m.y - y)));
+      if (gap > bestGap) { best = [x, y]; bestGap = gap; }
+    }
+    count.set(entry.id, (count.get(entry.id) ?? 0) + 1);
+    take(best[0], best[1]);
+    placed.push(make(def, `m${n++}`, best[0], best[1]));
   }
 
   // At most one wandering monstrosity per run.

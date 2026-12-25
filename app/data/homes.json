@@ -162,6 +162,8 @@
       }
     },
     "rat-nest": {
+      "free": true,
+      "_free": "Free (Eric 2026-12-25: rats and bats aren't really monsters): the group it replaces comes back as a single monster (floor-monsters.js).",
       "name": "rat nest",
       "minFloor": 1,
       "radius": 2,
@@ -202,6 +204,8 @@
       }
     },
     "bat-roost": {
+      "free": true,
+      "_free": "Free (Eric 2026-12-25: rats and bats aren't really monsters): the group it replaces comes back as a single monster (floor-monsters.js).",
       "name": "bat roost",
       "minFloor": 1,
       "radius": 2,

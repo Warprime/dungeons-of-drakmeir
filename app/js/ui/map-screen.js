@@ -5,9 +5,9 @@
 // Listens: 'map:toggle', 'ui:back', 'state:changed', 'run:starting', 'player:died', 'player:won'.
 // Emits: 'map:shown', 'overlay:opened/closed', 'modal:changed'.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.7';
-import { format } from '../util/format.js?v=0.20.7';
-import { getCell, key } from '../game/grid.js?v=0.20.7';
+import { EventBus } from '../core/event-bus.js?v=0.20.8';
+import { format } from '../util/format.js?v=0.20.8';
+import { getCell, key } from '../game/grid.js?v=0.20.8';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);

@@ -9,7 +9,7 @@
 // Doorways are plain floor for now; their squares are returned (doors) for the doors to come.
 // Sizes: dungeon.generator (dungeons/keep.json). Deterministic: everything from the floor's rng.
 
-import { createGrid, setCell, getCell } from './grid.js?v=0.20.7';
+import { createGrid, setCell, getCell } from './grid.js?v=0.20.8';
 
 function fill(grid, x0, y0, x1, y1, cell) {
   for (let y = Math.max(1, y0); y <= Math.min(grid.height - 2, y1); y++) {
