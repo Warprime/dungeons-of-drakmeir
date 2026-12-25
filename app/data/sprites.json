@@ -5490,7 +5490,18 @@
     ],
     "artPerSquare": 32,
     "solidFrom": 5,
+    "edgeFade": 0.35,
+    "spillOnto": ["floor", "scorched-floor"],
+    "wetDepth": 0.5,
+    "_softNote": "Soft edges (Eric 2026-12-24, plan docs/light-water-plan.md): water spills onto the spillOnto squares beside it (never walls) and fades out over edgeFade of a square, by distance to the nearest water square, so corners come out round; deep water's outer edge fades too. Wet floor (waterDepth 0, the ring round water) is drawn as water at depth wetDepth: the first stop, the pale water at 5% (Eric: 95% transparent). edgeFade 0 = the old hard edge; remove wetDepth to draw wet floor as plain floor again.",
     "stops": [
+      {
+        "depth": 0.5,
+        "mix": {
+          "pale": 1
+        },
+        "opacity": 0.05
+      },
       {
         "depth": 1,
         "mix": {

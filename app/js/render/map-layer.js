@@ -187,6 +187,8 @@ export function createMapLayer(v) {
       const under = spriteData.terrainUnderlay?.[cell];
       if (under) { v.ctx.fillStyle = under; v.ctx.fillRect(px, py, tile, tile); }
       sprites.drawTile(v.ctx, spr, px, py, tile, v.dpr);
+      // Wet floor's film and water spilling over from beside it (water.js decides which squares get any).
+      if (waterOn() && !stands(cell)) water.drawAt(v.ctx, x, y, px, py, tile, v.dpr);
       v.ctx.globalAlpha = 1 - shadeFor(visible, light);
       v.ctx.fillStyle = '#000';
       v.ctx.fillRect(px, py, tile, tile);
