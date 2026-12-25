@@ -3,7 +3,7 @@
 // you, while an Antidote lasts (player.conditions.poisonImmune); monsters, unless they're living flesh
 // (the undead and slimes can't be poisoned). Yours ticks in consumables.js, a monster's in monster-turns.js.
 
-import { isUndead } from './undead-profile.js?v=0.20.5';
+import { isUndead } from './undead-profile.js?v=0.20.6';
 
 // Keeps the stronger and the longer of two poisons (a cough never shortens a bite's poison).
 export const longer = (was, p) => ({ perTurn: Math.max(p.perTurn, was?.perTurn ?? 0), turns: Math.max(p.turns, was?.turns ?? 0) });

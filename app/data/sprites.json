@@ -14,7 +14,7 @@
       "spacing": 0
     },
     "terrain": {
-      "file": "assets/sprites/terrain.png?h=b914267883",
+      "file": "assets/sprites/terrain.png?h=97ecfda992",
       "cell": 64,
       "spacing": 0
     },
@@ -30,6 +30,11 @@
     },
     "walls-sewer": {
       "file": "assets/sprites/walls-sewer.png?h=ddfc19ac2f",
+      "cell": 64,
+      "spacing": 0
+    },
+    "walls-tomb": {
+      "file": "assets/sprites/walls-tomb.png?h=a795b83d5b",
       "cell": 64,
       "spacing": 0
     },
@@ -2999,86 +3004,88 @@
         "row": 24
       }
     ],
-    "gas-vent": [
+    "floor.tomb": [
       {
         "sheet": "terrain",
         "col": 5,
         "row": 24
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 24
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 24
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 25
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 25
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 25
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 25
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 25
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 25
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 25
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 25
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 26
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 26
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 26
+      }
+    ],
+    "gas-vent": [
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 26
       }
     ],
     "glowing-fungus": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 24
-      },
-      {
-        "sheet": "terrain",
-        "col": 7,
-        "row": 24
-      },
-      {
-        "sheet": "terrain",
-        "col": 0,
-        "row": 25
-      },
-      {
-        "sheet": "terrain",
-        "col": 1,
-        "row": 25
-      },
-      {
-        "sheet": "terrain",
-        "col": 2,
-        "row": 25
-      },
-      {
-        "sheet": "terrain",
-        "col": 3,
-        "row": 25
-      },
-      {
-        "sheet": "terrain",
-        "col": 4,
-        "row": 25
-      },
-      {
-        "sheet": "terrain",
-        "col": 5,
-        "row": 25
-      },
-      {
-        "sheet": "terrain",
-        "col": 6,
-        "row": 25
-      },
-      {
-        "sheet": "terrain",
-        "col": 7,
-        "row": 25
-      },
-      {
-        "sheet": "terrain",
-        "col": 0,
-        "row": 26
-      },
-      {
-        "sheet": "terrain",
-        "col": 1,
-        "row": 26
-      },
-      {
-        "sheet": "terrain",
-        "col": 2,
-        "row": 26
-      },
-      {
-        "sheet": "terrain",
-        "col": 3,
-        "row": 26
-      },
-      {
-        "sheet": "terrain",
         "col": 4,
         "row": 26
       },
@@ -3126,115 +3133,115 @@
         "sheet": "terrain",
         "col": 5,
         "row": 27
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 27
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 27
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 28
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 28
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 28
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 28
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 28
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 28
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 28
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 28
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 29
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 29
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 29
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 29
       }
     ],
     "grass": [
       {
         "sheet": "terrain",
+        "col": 4,
+        "row": 29
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 29
+      },
+      {
+        "sheet": "terrain",
         "col": 6,
-        "row": 27
+        "row": 29
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 27
+        "row": 29
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 28
-      },
-      {
-        "sheet": "terrain",
-        "col": 1,
-        "row": 28
-      },
-      {
-        "sheet": "terrain",
-        "col": 2,
-        "row": 28
+        "row": 30
       }
     ],
     "junk-pile": [
       {
         "sheet": "terrain",
-        "col": 3,
-        "row": 28
+        "col": 1,
+        "row": 30
       }
     ],
     "kobold-banner": [
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 28
-      },
-      {
-        "sheet": "terrain",
-        "col": 5,
-        "row": 28
-      },
-      {
-        "sheet": "terrain",
-        "col": 6,
-        "row": 28
-      },
-      {
-        "sheet": "terrain",
-        "col": 7,
-        "row": 28
-      },
-      {
-        "sheet": "terrain",
-        "col": 0,
-        "row": 29
-      },
-      {
-        "sheet": "terrain",
-        "col": 1,
-        "row": 29
-      },
-      {
-        "sheet": "terrain",
-        "col": 2,
-        "row": 29
-      },
-      {
-        "sheet": "terrain",
-        "col": 3,
-        "row": 29
-      },
-      {
-        "sheet": "terrain",
-        "col": 4,
-        "row": 29
-      },
-      {
-        "sheet": "terrain",
-        "col": 5,
-        "row": 29
-      },
-      {
-        "sheet": "terrain",
-        "col": 6,
-        "row": 29
-      },
-      {
-        "sheet": "terrain",
-        "col": 7,
-        "row": 29
-      },
-      {
-        "sheet": "terrain",
-        "col": 0,
-        "row": 30
-      },
-      {
-        "sheet": "terrain",
-        "col": 1,
-        "row": 30
-      },
-      {
-        "sheet": "terrain",
         "col": 2,
         "row": 30
       },
@@ -3242,453 +3249,523 @@
         "sheet": "terrain",
         "col": 3,
         "row": 30
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 30
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 30
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 30
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 30
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 31
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 31
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 31
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 31
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 31
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 31
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 31
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 31
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 32
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 32
       }
     ],
     "lair-seal": [
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 30
+        "col": 2,
+        "row": 32
       },
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 30
+        "col": 3,
+        "row": 32
       }
     ],
     "lair-seal.tomb": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 30
+        "col": 4,
+        "row": 32
       }
     ],
     "lean-to": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 30
+        "col": 5,
+        "row": 32
       }
     ],
     "mine-cart": [
       {
         "sheet": "terrain",
-        "col": 0,
-        "row": 31
+        "col": 6,
+        "row": 32
       },
       {
         "sheet": "terrain",
-        "col": 1,
-        "row": 31
+        "col": 7,
+        "row": 32
       }
     ],
     "nest": [
       {
         "sheet": "terrain",
+        "col": 0,
+        "row": 33
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 33
+      },
+      {
+        "sheet": "terrain",
         "col": 2,
-        "row": 31
-      },
-      {
-        "sheet": "terrain",
-        "col": 3,
-        "row": 31
-      },
-      {
-        "sheet": "terrain",
-        "col": 4,
-        "row": 31
+        "row": 33
       }
     ],
     "net": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 31
+        "col": 3,
+        "row": 33
       }
     ],
     "oil": [
       {
         "sheet": "terrain",
+        "col": 4,
+        "row": 33
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 33
+      },
+      {
+        "sheet": "terrain",
         "col": 6,
-        "row": 31
-      },
-      {
-        "sheet": "terrain",
-        "col": 7,
-        "row": 31
-      },
-      {
-        "sheet": "terrain",
-        "col": 0,
-        "row": 32
+        "row": 33
       }
     ],
     "pillar": [
       {
         "sheet": "terrain",
-        "col": 1,
-        "row": 32
+        "col": 7,
+        "row": 33
       }
     ],
     "plunder-pile": [
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 32
+        "col": 0,
+        "row": 34
       }
     ],
     "plunder-pile.tomb": [
       {
         "sheet": "terrain",
-        "col": 3,
-        "row": 32
+        "col": 1,
+        "row": 34
       }
     ],
     "rubble": [
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 32
+        "col": 2,
+        "row": 34
       }
     ],
     "sarcophagus": [
       {
         "sheet": "terrain",
+        "col": 3,
+        "row": 34
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 34
+      },
+      {
+        "sheet": "terrain",
         "col": 5,
-        "row": 32
-      },
-      {
-        "sheet": "terrain",
-        "col": 6,
-        "row": 32
-      },
-      {
-        "sheet": "terrain",
-        "col": 7,
-        "row": 32
+        "row": 34
       }
     ],
     "scorched-floor": [
       {
         "sheet": "terrain",
+        "col": 6,
+        "row": 34
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 34
+      },
+      {
+        "sheet": "terrain",
         "col": 0,
-        "row": 33
+        "row": 35
       },
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 33
-      },
-      {
-        "sheet": "terrain",
-        "col": 2,
-        "row": 33
-      },
-      {
-        "sheet": "terrain",
-        "col": 3,
-        "row": 33
+        "row": 35
       }
     ],
     "sinkhole": [
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 33
+        "col": 2,
+        "row": 35
       }
     ],
     "stairs.cave": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 33
+        "col": 3,
+        "row": 35
       }
     ],
     "stairs.wood": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 33
+        "col": 4,
+        "row": 35
       }
     ],
     "tools-pile": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 33
+        "col": 5,
+        "row": 35
       }
     ],
     "track.broken-e": [
       {
         "sheet": "terrain",
-        "col": 0,
-        "row": 34
+        "col": 6,
+        "row": 35
       }
     ],
     "track.broken-n": [
       {
         "sheet": "terrain",
-        "col": 1,
-        "row": 34
+        "col": 7,
+        "row": 35
       }
     ],
     "track.broken-s": [
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 34
+        "col": 0,
+        "row": 36
       }
     ],
     "track.broken-w": [
       {
         "sheet": "terrain",
-        "col": 3,
-        "row": 34
+        "col": 1,
+        "row": 36
       }
     ],
     "track.end-n": [
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 34
+        "col": 2,
+        "row": 36
       }
     ],
     "track.end-s": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 34
+        "col": 3,
+        "row": 36
       }
     ],
     "track.ew": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 34
+        "col": 4,
+        "row": 36
       }
     ],
     "track.ne": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 34
+        "col": 5,
+        "row": 36
       }
     ],
     "track.ns": [
       {
         "sheet": "terrain",
-        "col": 0,
-        "row": 35
+        "col": 6,
+        "row": 36
       }
     ],
     "track.nw": [
       {
         "sheet": "terrain",
-        "col": 1,
-        "row": 35
+        "col": 7,
+        "row": 36
       }
     ],
     "track.se": [
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 35
+        "col": 0,
+        "row": 37
       }
     ],
     "track.sw": [
       {
         "sheet": "terrain",
-        "col": 3,
-        "row": 35
+        "col": 1,
+        "row": 37
       }
     ],
     "track.x": [
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 35
+        "col": 2,
+        "row": 37
       }
     ],
     "trap.drain-grate": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 35
+        "col": 3,
+        "row": 37
       }
     ],
     "trap.rockfall": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 35
+        "col": 4,
+        "row": 37
       }
     ],
     "trap.sinkhole": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 35
+        "col": 5,
+        "row": 37
       }
     ],
     "trap.snare": [
       {
         "sheet": "terrain",
-        "col": 0,
-        "row": 36
+        "col": 6,
+        "row": 37
       }
     ],
     "trap.spiked-pit": [
       {
         "sheet": "terrain",
-        "col": 1,
-        "row": 36
+        "col": 7,
+        "row": 37
       }
     ],
     "trap.swinging-log": [
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 36
+        "col": 0,
+        "row": 38
       }
     ],
     "trap.tripwire": [
       {
         "sheet": "terrain",
-        "col": 3,
-        "row": 36
+        "col": 1,
+        "row": 38
       }
     ],
     "wall": [
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 36
-      },
-      {
-        "sheet": "terrain",
-        "col": 5,
-        "row": 36
-      },
-      {
-        "sheet": "terrain",
-        "col": 6,
-        "row": 36
-      },
-      {
-        "sheet": "terrain",
-        "col": 7,
-        "row": 36
-      },
-      {
-        "sheet": "terrain",
-        "col": 0,
-        "row": 37
-      },
-      {
-        "sheet": "terrain",
-        "col": 1,
-        "row": 37
-      },
-      {
-        "sheet": "terrain",
         "col": 2,
-        "row": 37
+        "row": 38
       },
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 37
+        "row": 38
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 37
+        "row": 38
       },
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 37
+        "row": 38
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 38
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 38
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 39
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 39
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 39
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 39
       }
     ],
     "water-foot": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 37
+        "col": 4,
+        "row": 39
       }
     ],
     "web": [
       {
         "sheet": "terrain",
+        "col": 5,
+        "row": 39
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 39
+      },
+      {
+        "sheet": "terrain",
         "col": 7,
-        "row": 37
+        "row": 39
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 38
-      },
-      {
-        "sheet": "terrain",
-        "col": 1,
-        "row": 38
-      },
-      {
-        "sheet": "terrain",
-        "col": 2,
-        "row": 38
+        "row": 40
       }
     ],
     "web.corner-ne": [
       {
         "sheet": "terrain",
-        "col": 3,
-        "row": 38
+        "col": 1,
+        "row": 40
       }
     ],
     "web.corner-nw": [
       {
         "sheet": "terrain",
-        "col": 4,
-        "row": 38
+        "col": 2,
+        "row": 40
       }
     ],
     "web.drape": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 38
+        "col": 3,
+        "row": 40
       }
     ],
     "wet-floor": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 38
+        "col": 4,
+        "row": 40
       }
     ],
     "wreckage": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 38
+        "col": 5,
+        "row": 40
       },
       {
         "sheet": "terrain",
-        "col": 0,
-        "row": 39
+        "col": 6,
+        "row": 40
       }
     ],
     "wreckage-heap": [
       {
         "sheet": "terrain",
-        "col": 1,
-        "row": 39
+        "col": 7,
+        "row": 40
       },
       {
         "sheet": "terrain",
-        "col": 2,
-        "row": 39
+        "col": 0,
+        "row": 41
       }
     ]
   },
@@ -4309,6 +4386,8 @@
       "sinkhole",
       "stairs-down",
       "stairs-up",
+      "stairs-climb",
+      "stairs-arrived",
       "exit",
       "entrance",
       "mine-shaft",
@@ -4566,12 +4645,13 @@
       ]
     ],
     "byDungeon": {
-      "_note": "Which wall style each dungeon uses (dungeon id -> style in styles); any other dungeon: the cave sheet above.",
+      "_note": "Which wall style each dungeon uses (dungeon id -> style in styles); any other dungeon: the cave sheet above. Keep (2026-12-25): the tomb walls (Eric: the Keep uses the Tomb tile set).",
       "mines": "mine",
-      "sewers": "sewer"
+      "sewers": "sewer",
+      "keep": "tomb"
     },
     "styles": {
-      "_note": "Other wall styles (art/sprites/walls/<style>.png, same layout; tools/pack_sprites.py writes sheet and solid). rock is set here by hand: which terrain that style draws as rock. Mine (Claude 2026-12-20, from Eric's mock-up tiles_mines.png via tools/make_mockup_walls.py): the shaft's rock pillars are drawn as the small timber-faced blocks. Sewer (Claude 2026-12-20, from Eric's mock-up tiles_sewer_01.png via tools/make_mockup_walls.py): pale stone tops, stone-block faces; pillars are drawn as the small blocks.",
+      "_note": "Other wall styles (art/sprites/walls/<style>.png, same layout; tools/pack_sprites.py writes sheet and solid). rock is set here by hand: which terrain that style draws as rock. Mine (Claude 2026-12-20, from Eric's mock-up tiles_mines.png via tools/make_mockup_walls.py): the shaft's rock pillars are drawn as the small timber-faced blocks. Sewer (Claude 2026-12-20, from Eric's mock-up tiles_sewer_01.png via tools/make_mockup_walls.py): pale stone tops, stone-block faces; pillars are drawn as the small blocks. Tomb (Claude 2026-12-25, from Eric's mock-up tile_tomb_walls.png via tools/make_mockup_walls.py tomb): pale slab tops, dark brick faces; used by the Keep; pillars drawn as the small blocks.",
       "mine": {
         "rock": [
           "wall",
@@ -5036,6 +5116,239 @@
         "rock": [
           "wall",
           "pillar"
+        ]
+      },
+      "tomb": {
+        "rock": [
+          "wall",
+          "pillar"
+        ],
+        "sheet": "walls-tomb",
+        "solid": [
+          [
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              true,
+              false,
+              true
+            ],
+            [
+              false,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          [
+            [
+              false,
+              false,
+              false,
+              true
+            ],
+            [
+              false,
+              false,
+              false,
+              true
+            ],
+            [
+              false,
+              false,
+              false,
+              true
+            ],
+            [
+              false,
+              false,
+              false,
+              true
+            ],
+            [
+              false,
+              true,
+              false,
+              true
+            ],
+            [
+              false,
+              true,
+              false,
+              true
+            ],
+            [
+              true,
+              false,
+              true,
+              true
+            ],
+            [
+              true,
+              false,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          [
+            [
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              false,
+              true,
+              true,
+              true
+            ],
+            [
+              false,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              false,
+              true,
+              false
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ]
+          ],
+          [
+            [
+              false,
+              false,
+              true,
+              true
+            ],
+            [
+              false,
+              false,
+              true,
+              true
+            ],
+            [
+              false,
+              false,
+              true,
+              true
+            ],
+            [
+              false,
+              false,
+              true,
+              true
+            ],
+            [
+              false,
+              true,
+              true,
+              true
+            ],
+            [
+              false,
+              true,
+              true,
+              true
+            ],
+            [
+              true,
+              false,
+              true,
+              true
+            ],
+            [
+              true,
+              false,
+              true,
+              true
+            ],
+            [
+              true,
+              true,
+              true,
+              true
+            ]
+          ]
         ]
       }
     }
@@ -6301,7 +6614,7 @@
     }
   },
   "variantWeights": {
-    "_note": "How often each picture of a thing is used, by variant number (_01, _02, ...); missing ones count 1. Floor (Eric 2026-12-15): the plain tile (floor_01) about 70%, the others now and then (the 30% split evenly: Claude). floor.mine (Claude 2026-12-20, Eric to tune): the plain dirt (_01) about half, the pebbles (_02.._05) about a third, each boulder, gravel, crack or patch (_06.._15) about 1 in 50. floor.sewer (Claude 2026-12-20, Eric to tune): the plain flagstones (_01) about half, the faintly worn ones (_02.._04) about a quarter, moss, puddles and the big stone (_05.._09) 1 in 25 each, the cobbles, broken brick, rubble and the grates and plate (_10.._16) 1 in 50 each.",
+    "_note": "How often each picture of a thing is used, by variant number (_01, _02, ...); missing ones count 1. Floor (Eric 2026-12-15): the plain tile (floor_01) about 70%, the others now and then (the 30% split evenly: Claude). floor.mine (Claude 2026-12-20, Eric to tune): the plain dirt (_01) about half, the pebbles (_02.._05) about a third, each boulder, gravel, crack or patch (_06.._15) about 1 in 50. floor.sewer (Claude 2026-12-20, Eric to tune): the plain flagstones (_01) about half, the faintly worn ones (_02.._04) about a quarter, moss, puddles and the big stone (_05.._09) 1 in 25 each, the cobbles, broken brick, rubble and the grates and plate (_10.._16) 1 in 50 each. floor.tomb (Claude 2026-12-25, Eric to tune): the plain slabs (_01) about 40%, the cracked, small and big slabs and cobbles (_02.._06) about 8% each, grime, dark cobbles, moss, worn holes, rubble and roots (_07.._13) about 1 in 40 each, the bones (_14) about 1 in 75.",
     "floor": [
       70,
       7.5,
@@ -6342,6 +6655,22 @@
       1,
       1,
       1,
+      1
+    ],
+    "floor.tomb": [
+      30,
+      6,
+      6,
+      6,
+      6,
+      6,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
       1
     ]
   },
@@ -6437,7 +6766,7 @@
     ]
   },
   "terrainByDungeon": {
-    "_note": "A dungeon's own pictures for some terrain (dungeon id -> terrain -> look; 'default' for any other dungeon). Pictures: terrain/<look>_01... Stairs (Eric 2026-12-17: the new stairs replace the old): from environments/bridges.png row 3, col 3 rubble steps = stairs.cave, col 1 broken wooden steps = stairs.wood, col 2 stone steps = entrance. The way out (exit) and the mine's shaft use the same stairs. Mine floor (Eric 2026-12-20): environments/tiles_mines_floor_01.png, 15 of its 16 squares (row 4 col 2, the big dark one, is left out: it reads as a pit). Mine carts (both ways along the track) use mine-cart_01 (empty) and _02 (ore).  Sewer floor (Eric 2026-12-20): environments/tiles_sewer_floor_01.png, all 16 squares. Tombs: Eric 2026-12-23 (tile_tomb_deco_01/03.png): the bowl of coals (deco_01 row 1 col 3), the iron gate that shuts you in with the boss (deco_01 r3 c2), the robbers' loot table in the Chief's camp (deco_03 r4 c4); bone piles from bone_01.png rows 2-3 and two big skulls (row 8 cols 1, 5). Coffin: deco_03 r1 c1; sarcophagi: deco_03 r1 c3, r1 c4, deco_02 r4 c3.",
+    "_note": "A dungeon's own pictures for some terrain (dungeon id -> terrain -> look; 'default' for any other dungeon). Pictures: terrain/<look>_01... Stairs (Eric 2026-12-17: the new stairs replace the old): from environments/bridges.png row 3, col 3 rubble steps = stairs.cave, col 1 broken wooden steps = stairs.wood, col 2 stone steps = entrance. The way out (exit) and the mine's shaft use the same stairs. Mine floor (Eric 2026-12-20): environments/tiles_mines_floor_01.png, 15 of its 16 squares (row 4 col 2, the big dark one, is left out: it reads as a pit). Mine carts (both ways along the track) use mine-cart_01 (empty) and _02 (ore).  Sewer floor (Eric 2026-12-20): environments/tiles_sewer_floor_01.png, all 16 squares. Tombs: Eric 2026-12-23 (tile_tomb_deco_01/03.png): the bowl of coals (deco_01 row 1 col 3), the iron gate that shuts you in with the boss (deco_01 r3 c2), the robbers' loot table in the Chief's camp (deco_03 r4 c4); bone piles from bone_01.png rows 2-3 and two big skulls (row 8 cols 1, 5). Coffin: deco_03 r1 c1; sarcophagi: deco_03 r1 c3, r1 c4, deco_02 r4 c3. Keep (2026-12-25): the tomb floor (Eric's tile_tomb_01.png, 14 of its 16 squares: not the inscribed slab or the grate); stand-in stairs until there's art: the stone steps (entrance) up, the wooden steps for the way you came.",
     "default": {
       "chest": "chest-wooden",
       "stairs-down": "stairs.cave",
@@ -6470,6 +6799,12 @@
       "lair-seal": "lair-seal.tomb",
       "plunder-pile": "plunder-pile.tomb",
       "bone-pile": "bone-pile.tomb"
+    },
+    "keep": {
+      "floor": "floor.tomb",
+      "stairs-climb": "entrance",
+      "stairs-arrived": "stairs.wood",
+      "exit": "entrance"
     }
   },
   "decor": {

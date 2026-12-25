@@ -1,0 +1,842 @@
+{
+  "id": "keep",
+  "_note": "The Keep (docs/fort-plan.md, Eric 2026-12-25): a walled keep you climb, square rooms joined by doorways. Unreleased (preview only) until its daily era (2027-01-20). Step 1: the layout; the monsters and bosses below are Claude's stand-ins, copied from the other dungeons, until Eric picks them (step 4).",
+  "kind": "keep",
+  "element": "earth-caves",
+  "rules": [
+    {
+      "id": "darkness",
+      "ambientLight": 0
+    }
+  ],
+  "roster": [
+    "grave-robber",
+    "robber-archer",
+    "cutthroat",
+    "robber-alchemist",
+    "robber-bomber",
+    "robber-bruiser",
+    "powder-master",
+    "ballista-crew",
+    "lantern-scout",
+    "robber-captain",
+    "torch-bomber",
+    "goblin",
+    "goblin-torchbearer",
+    "goblin-slinger",
+    "kobold",
+    "kobold-slinger",
+    "kobold-shieldbearer",
+    "kobold-trapper",
+    "kobold-firecaller",
+    "ratman",
+    "ratman-spearman",
+    "ratman-skulker",
+    "rat",
+    "giant-rat",
+    "bat",
+    "giant-bat",
+    "giant-spider"
+  ],
+  "wanderingMonstrosities": [
+    "glass-ooze",
+    "mimic"
+  ],
+  "bossPools": [
+    {
+      "_note": "Stand-in: the garrisoned keep's bosses (Eric 2026-12-25: humans and beastkin). Weights Claude's, for Eric (step 4).",
+      "bosses": [
+        {
+          "id": "robber-chief",
+          "weight": 4
+        },
+        {
+          "id": "goblin-warlord",
+          "weight": 4
+        },
+        {
+          "id": "goblin-necromancer",
+          "weight": 4
+        },
+        {
+          "id": "draken-warlord",
+          "weight": 4
+        },
+        {
+          "id": "rat-lord",
+          "weight": 4
+        },
+        {
+          "id": "fell-wizard",
+          "weight": 4
+        },
+        {
+          "id": "rat-brute",
+          "weight": 4
+        }
+      ]
+    }
+  ],
+  "trapOrigins": [
+    "made",
+    "natural"
+  ],
+  "terrainMix": null,
+  "acts": {
+    "intro": 1,
+    "build": "middle floors",
+    "finale": "last floor"
+  },
+  "generator": {
+    "type": "keep",
+    "_note": "Keep layout (docs/fort-plan.md; floor-keep.js). The footprint (the keep's outline) is split again and again into rooms one wall apart; a split sometimes leaves a short passage instead of a wall (passage: chance, width, only where it would be at most maxLength long: short halls). room: min/max side, stop = chance a rect small enough stays whole. hall: one great hall (two rows of pillars) of this size, when a rect fits (chance). towers: corner turrets bulging out of the outline (chance per corner, size). solidChance: a room left as rock so the outline isn't a box. loopChance: each extra shared wall gets a doorway too. margin: rock between the keep and the map's edge. All numbers Claude's, to tune in the floor preview (Eric: smaller than the Tombs to start).",
+    "footprint": {
+      "width": [
+        26,
+        32
+      ],
+      "height": [
+        18,
+        22
+      ]
+    },
+    "margin": 4,
+    "room": {
+      "min": 3,
+      "max": 8,
+      "stop": 0.35
+    },
+    "towerSize": 4,
+    "hall": {
+      "min": [
+        7,
+        5
+      ],
+      "max": [
+        13,
+        9
+      ],
+      "chance": 0.6
+    },
+    "passage": {
+      "chance": 0.25,
+      "width": [
+        {
+          "value": 1,
+          "weight": 3
+        },
+        {
+          "value": 2,
+          "weight": 1
+        }
+      ],
+      "maxLength": 9
+    },
+    "towers": {
+      "chance": 0.5,
+      "size": [
+        4,
+        5
+      ]
+    },
+    "solidChance": 0.12,
+    "loopChance": 0.25,
+    "pillar": "pillar",
+    "pillarEvery": 2,
+    "minFloorTiles": 220,
+    "exitTerrain": "stairs-climb"
+  },
+  "secretDoors": {
+    "_note": "The Keep: fewer secret doors than the Tombs (Eric 2026-12-25 plan). Numbers Claude's.",
+    "perFloor": [
+      1,
+      2
+    ],
+    "room": [
+      3,
+      5
+    ],
+    "chestBonus": 1
+  },
+  "secretShortcuts": {
+    "_note": "Eric 2026-12-22: long dead ends are fine, but put a secret door at the end so a player who searches needn't walk back (floor-secrets.js placeShortcuts). A straight hidden passage through at most maxLength squares of rock, a secret door at each end, wherever it saves at least minSaving steps of walking round; biggest saving first, perFloor of them. Numbers Claude's.",
+    "perFloor": [
+      2,
+      3
+    ],
+    "maxLength": 5,
+    "minSaving": 20
+  },
+  "water": null,
+  "activeRoster": [
+    {
+      "id": "grave-robber",
+      "weight": 3,
+      "minFloor": 1,
+      "pack": [
+        1,
+        3
+      ],
+      "_note": "Tomb Robbers (Eric 2026-12-22). Weights, packs and first floors Claude's."
+    },
+    {
+      "id": "robber-archer",
+      "weight": 3,
+      "minFloor": 1,
+      "pack": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "cutthroat",
+      "weight": 2,
+      "minFloor": 2,
+      "pack": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "robber-alchemist",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "robber-bomber",
+      "weight": 1,
+      "minFloor": 3,
+      "maxPerFloor": 1
+    },
+    {
+      "id": "robber-bruiser",
+      "weight": 1,
+      "minFloor": 3,
+      "maxPerFloor": 1
+    },
+    {
+      "id": "powder-master",
+      "weight": 0.25,
+      "minFloor": 3,
+      "maxPerFloor": 1,
+      "escort": {
+        "types": [
+          {
+            "id": "grave-robber",
+            "weight": 3
+          },
+          {
+            "id": "cutthroat",
+            "weight": 2
+          },
+          {
+            "id": "robber-archer",
+            "weight": 2
+          }
+        ],
+        "count": [
+          2,
+          3
+        ]
+      },
+      "_note": "Robber leaders (Eric 2026-12-22): rare, from floor 3, each with a band of 2-3 robbers. Weights Claude's (about 1 floor in 4 or 5 has one)."
+    },
+    {
+      "id": "ballista-crew",
+      "weight": 0.25,
+      "minFloor": 3,
+      "maxPerFloor": 1,
+      "escort": {
+        "types": [
+          {
+            "id": "grave-robber",
+            "weight": 3
+          },
+          {
+            "id": "cutthroat",
+            "weight": 2
+          },
+          {
+            "id": "robber-archer",
+            "weight": 2
+          }
+        ],
+        "count": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "lantern-scout",
+      "weight": 0.25,
+      "minFloor": 3,
+      "maxPerFloor": 1,
+      "escort": {
+        "types": [
+          {
+            "id": "grave-robber",
+            "weight": 3
+          },
+          {
+            "id": "cutthroat",
+            "weight": 2
+          },
+          {
+            "id": "robber-archer",
+            "weight": 2
+          }
+        ],
+        "count": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "robber-captain",
+      "weight": 0.25,
+      "minFloor": 3,
+      "maxPerFloor": 1,
+      "escort": {
+        "types": [
+          {
+            "id": "grave-robber",
+            "weight": 3
+          },
+          {
+            "id": "cutthroat",
+            "weight": 2
+          },
+          {
+            "id": "robber-archer",
+            "weight": 2
+          }
+        ],
+        "count": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "torch-bomber",
+      "weight": 0.25,
+      "minFloor": 3,
+      "maxPerFloor": 1,
+      "escort": {
+        "types": [
+          {
+            "id": "grave-robber",
+            "weight": 3
+          },
+          {
+            "id": "cutthroat",
+            "weight": 2
+          },
+          {
+            "id": "robber-archer",
+            "weight": 2
+          }
+        ],
+        "count": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "goblin",
+      "weight": 4,
+      "minFloor": 1
+    },
+    {
+      "id": "goblin-torchbearer",
+      "weight": 1,
+      "minFloor": 1
+    },
+    {
+      "id": "goblin-slinger",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "kobold",
+      "weight": 5,
+      "minFloor": 1,
+      "pack": [
+        2,
+        4
+      ],
+      "_note": "Kobolds, the mines' own people (Eric 2026-12-20). Weights Claude's, Eric approved."
+    },
+    {
+      "id": "kobold-slinger",
+      "weight": 2,
+      "minFloor": 2,
+      "pack": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "kobold-shieldbearer",
+      "weight": 1,
+      "minFloor": 2,
+      "pack": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "kobold-trapper",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "kobold-firecaller",
+      "weight": 1,
+      "minFloor": 3
+    },
+    {
+      "id": "ratman",
+      "weight": 5,
+      "minFloor": 1,
+      "pack": [
+        3,
+        5
+      ]
+    },
+    {
+      "id": "ratman-spearman",
+      "weight": 2,
+      "minFloor": 2,
+      "pack": [
+        2,
+        3
+      ]
+    },
+    {
+      "id": "ratman-skulker",
+      "weight": 1,
+      "minFloor": 2,
+      "pack": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "rat",
+      "weight": 2,
+      "minFloor": 1,
+      "pack": [
+        3,
+        5
+      ]
+    },
+    {
+      "id": "giant-rat",
+      "weight": 1,
+      "minFloor": 1,
+      "pack": [
+        2,
+        4
+      ]
+    },
+    {
+      "id": "bat",
+      "weight": 2,
+      "minFloor": 1
+    },
+    {
+      "id": "giant-bat",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "giant-spider",
+      "weight": 1,
+      "minFloor": 1
+    }
+  ],
+  "fungusPatches": null,
+  "features": {
+    "oilSlicks": {
+      "perFloor": [
+        1,
+        2
+      ],
+      "tiles": [
+        4,
+        8
+      ]
+    },
+    "webPatches": {
+      "perFloor": [
+        0,
+        1
+      ],
+      "tiles": [
+        2,
+        4
+      ]
+    },
+    "barricades": {
+      "perFloor": [
+        0,
+        2
+      ],
+      "maxLength": 3
+    },
+    "stairsLight": {
+      "_note": "A brazier beside the way down on every floor but the last, so it can be found from afar (Eric 2026-12-17). On a free square next to it that cuts nothing off; in the floor's brazier style.",
+      "terrain": "brazier",
+      "searchSteps": 6,
+      "_searchStepsNote": "No free square beside the stairs (a narrow passage's end): the nearest square within this many steps that cuts nothing off, against the rock first (Eric 2026-12-17; 6 is Claude's number). Only then a niche cut into the rock."
+    },
+    "wreckage": {
+      "_note": "Broken wood scattered as random detail (Eric 2026-12-17, counts his pick): small piles you walk over, big heaps that block the way until smashed or burnt (terrain wreckage, wreckage-heap). A heap never cuts anything off.",
+      "small": {
+        "count": [
+          2,
+          4
+        ],
+        "types": [
+          {
+            "id": "wreckage",
+            "weight": 1
+          }
+        ]
+      },
+      "big": {
+        "count": [
+          1,
+          2
+        ],
+        "types": [
+          {
+            "id": "wreckage-heap",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    "corpses": {
+      "_note": "Bodies already on the floor when you arrive: things happened here before you. Types are picked by weight.",
+      "perFloor": [
+        2,
+        4
+      ],
+      "types": [
+        {
+          "id": "rat",
+          "weight": 3
+        },
+        {
+          "id": "giant-rat",
+          "weight": 4
+        },
+        {
+          "id": "bat",
+          "weight": 2
+        },
+        {
+          "id": "goblin",
+          "weight": 3
+        },
+        {
+          "id": "giant-spider",
+          "weight": 1
+        }
+      ]
+    }
+  },
+  "loot": [
+    {
+      "id": "dagger",
+      "weight": 8,
+      "minFloor": 1
+    },
+    {
+      "id": "short-sword",
+      "weight": 6,
+      "minFloor": 1
+    },
+    {
+      "id": "longsword",
+      "weight": 3,
+      "minFloor": 1
+    },
+    {
+      "id": "hand-axe",
+      "weight": 6,
+      "minFloor": 1
+    },
+    {
+      "id": "battle-axe",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "spear",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "pike",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "mace",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "warhammer",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "greatsword",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "leather",
+      "weight": 6,
+      "minFloor": 1
+    },
+    {
+      "id": "chain",
+      "weight": 3,
+      "minFloor": 2
+    },
+    {
+      "id": "breastplate",
+      "weight": 1,
+      "minFloor": 3
+    },
+    {
+      "id": "leather-cap",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "iron-helm",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "leather-boots",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "iron-greaves",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "shield",
+      "weight": 4,
+      "minFloor": 1
+    },
+    {
+      "id": "potion-healing",
+      "weight": 16,
+      "minFloor": 1
+    },
+    {
+      "id": "potion-regeneration",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "potion-glow",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "potion-flame",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "scroll-upgrade",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "wand-fire",
+      "weight": 2,
+      "minFloor": 1
+    },
+    {
+      "id": "wand-frost",
+      "weight": 2,
+      "minFloor": 1
+    },
+    {
+      "id": "wand-lightning",
+      "weight": 2,
+      "minFloor": 1
+    },
+    {
+      "id": "staff-fire",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "staff-frost",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "staff-lightning",
+      "weight": 1,
+      "minFloor": 2
+    },
+    {
+      "id": "sling",
+      "weight": 4,
+      "minFloor": 1
+    },
+    {
+      "id": "bow",
+      "weight": 3,
+      "minFloor": 1
+    },
+    {
+      "id": "crossbow",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "scroll-identify",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "small-torch",
+      "weight": 3,
+      "minFloor": 1
+    },
+    {
+      "id": "large-torch",
+      "weight": 2,
+      "minFloor": 1
+    },
+    {
+      "id": "lantern",
+      "weight": 5,
+      "minFloor": 1
+    },
+    {
+      "id": "bullseye-lantern",
+      "weight": 2,
+      "minFloor": 2
+    },
+    {
+      "id": "potion-dark-vision",
+      "weight": 4,
+      "minFloor": 1
+    },
+    {
+      "id": "potion-antidote",
+      "weight": 6,
+      "minFloor": 1,
+      "_note": "Eric 2026-12-18: rarer than Healing (16), a bit more common than Regeneration (5)."
+    },
+    {
+      "id": "oil-flask",
+      "weight": 22,
+      "minFloor": 1,
+      "_note": "Boss Plan: about 1 in 8 items (22 of 173)."
+    },
+    {
+      "group": "jewelry",
+      "weight": 9,
+      "minFloor": 1,
+      "_note": "All rings and amulets together (jewelry.json); aim about 1 per short run, 2 per standard."
+    }
+  ],
+  "wanderingChancePerFloor": 0.25,
+  "chests": {
+    "_note": "How many chests a floor has, where, and how often trapped. Each chest's type (crate ... gold chest), and with it how much is inside and how good, rolls from treasure.json. goldChance: each thing inside is gold (a rolled pile) this often.",
+    "perFloor": [
+      1,
+      2
+    ],
+    "firstFloor": [
+      0,
+      1
+    ],
+    "goldChance": 0.35,
+    "trappedChance": 0.5,
+    "minDistanceFromStart": 4,
+    "nookChance": 0.7,
+    "_nookNote": "Chance to tuck a chest into a nook (3+ walls around it) when one exists."
+  },
+  "promotions": {
+    "_note": "How often promoted monsters appear on this dungeon's floors (promotions.json has the tiers). The boss is promoted by the 'boss' block.",
+    "exclude": [
+      "mimic"
+    ],
+    "excludeSizes": [
+      "tiny"
+    ],
+    "champion": {
+      "chance": 0.06,
+      "minFloor": 1
+    },
+    "unique": {
+      "chancePerFloor": 0.35,
+      "minFloor": 2,
+      "maxPerFloor": 1
+    }
+  },
+  "homes": {
+    "_note": "Homes per floor (homes.json has the types). Each replaces some of the floor's random monster groups, so floors don't get more crowded. Keep: stand-in mix (Claude's) until the holders (step 4).",
+    "perFloor": [
+      1,
+      2
+    ],
+    "minDistanceFromStart": 8,
+    "spacing": 10,
+    "types": [
+      {
+        "id": "goblin-camp",
+        "weight": 2
+      },
+      {
+        "id": "kobold-camp",
+        "weight": 2
+      },
+      {
+        "id": "ratling-camp",
+        "weight": 1
+      },
+      {
+        "id": "rat-nest",
+        "weight": 2
+      },
+      {
+        "id": "bat-roost",
+        "weight": 1
+      },
+      {
+        "id": "spider-lair",
+        "weight": 1
+      }
+    ]
+  },
+  "arrival": {
+    "_note": "Floors after the first: you arrive beside the stairs you came up, set into the wall behind you (looks only).",
+    "terrain": "stairs-arrived"
+  },
+  "entrance": {
+    "light": "entrance-light",
+    "_note": "Floor 1: the start tile is the entrance, lit by daylight (all round; the walls shape it)."
+  }
+}

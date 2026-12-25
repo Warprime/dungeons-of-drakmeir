@@ -1,16 +1,16 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.5';
-import { format } from '../util/format.js?v=0.20.5';
-import { copyText } from '../util/copy.js?v=0.20.5';
-import { getCell, key } from '../game/grid.js?v=0.20.5';
-import { itemName } from '../game/items.js?v=0.20.5';
-import { monsterAt } from '../game/creatures.js?v=0.20.5';
-import { gasLevel } from '../game/gas.js?v=0.20.5';
-import { fullName } from '../game/promotion.js?v=0.20.5';
-import { offGuard, sneakPreview } from '../game/stealth.js?v=0.20.5';
-import { chestType } from '../game/treasure.js?v=0.20.5';
-import { createLowHealth } from './low-health.js?v=0.20.5';
+import { EventBus } from '../core/event-bus.js?v=0.20.6';
+import { format } from '../util/format.js?v=0.20.6';
+import { copyText } from '../util/copy.js?v=0.20.6';
+import { getCell, key } from '../game/grid.js?v=0.20.6';
+import { itemName } from '../game/items.js?v=0.20.6';
+import { monsterAt } from '../game/creatures.js?v=0.20.6';
+import { gasLevel } from '../game/gas.js?v=0.20.6';
+import { fullName } from '../game/promotion.js?v=0.20.6';
+import { offGuard, sneakPreview } from '../game/stealth.js?v=0.20.6';
+import { chestType } from '../game/treasure.js?v=0.20.6';
+import { createLowHealth } from './low-health.js?v=0.20.6';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -224,7 +224,7 @@ export function buildGameScreen(root, data) {
     setFourth();
     descendBtn.dataset.key = canShoot ? 'F' : 'R';
     // The boss dead: Exit Dungeon shows wherever you are (Eric), not only on the way out.
-    stairsBtn.textContent = state.bossSlain ? text.actions.exitDungeon : state.terrain[cell].win ? text.actions.leave : text.actions.descend;
+    stairsBtn.textContent = state.bossSlain ? text.actions.exitDungeon : state.terrain[cell].win ? text.actions.leave : text.actions[state.terrain[cell].actionText ?? 'descend'];
     stairsBtn.classList.toggle('hidden', !(onStairs || state.bossSlain) || !!state.dead || !!state.won);
     if (!state.dead && !state.won) death.classList.add('hidden'); // the end screen stays up once the run is over (won or lost)
   });

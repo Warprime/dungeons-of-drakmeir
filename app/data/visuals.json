@@ -34,6 +34,16 @@
       "color": "#f0e6c8",
       "memoryColor": "#4a4538"
     },
+    "stairs-climb": {
+      "glyph": "<",
+      "color": "#f0e6c8",
+      "memoryColor": "#4a4538"
+    },
+    "stairs-arrived": {
+      "glyph": ">",
+      "color": "#f0e6c8",
+      "memoryColor": "#4a4538"
+    },
     "glowing-fungus": {
       "glyph": "\"",
       "color": "#7af0d0",
@@ -1256,6 +1266,8 @@
       "mine-shaft": "stairsDown",
       "drain-shaft": "stairsDown",
       "stairs-up": "stairsUp",
+      "stairs-climb": "stairsUp",
+      "stairs-arrived": "stairsDown",
       "entrance": "stairsUp",
       "exit": "exit"
     },

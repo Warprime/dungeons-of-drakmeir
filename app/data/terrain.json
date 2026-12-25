@@ -33,6 +33,22 @@
     "material": "stone",
     "_note": "The way you came down (floors after the first; dungeon arrival): set into the rock beside where you arrive (Eric 2026-12-17: arriving in the middle of a room with no stairs looked bad). Looks only: there is no going back up."
   },
+  "stairs-climb": {
+    "name": "Stairs up",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "stone",
+    "action": "descend",
+    "actionText": "climb",
+    "_note": "The Keep's way on (generator.exitTerrain; docs/fort-plan.md): the keep goes up, not down. Works exactly like stairs down; actionText: the button and log say Climb (text.json actions/log)."
+  },
+  "stairs-arrived": {
+    "name": "Stairs down",
+    "blocksMove": true,
+    "blocksSight": true,
+    "material": "stone",
+    "_note": "The Keep's arrival (dungeon arrival): the stairs you came up, set into the wall beside where you arrive. Looks only."
+  },
   "glowing-fungus": {
     "name": "Glowing fungus",
     "blocksMove": false,

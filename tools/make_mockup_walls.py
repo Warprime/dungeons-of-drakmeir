@@ -8,6 +8,7 @@ the sheet directly.
 
     python tools/make_mockup_walls.py mine   <tiles_mines.png>    art/sprites/walls/mine.png
     python tools/make_mockup_walls.py sewer  <tiles_sewer_01.png> art/sprites/walls/sewer.png
+    python tools/make_mockup_walls.py tomb   <tile_tomb_walls.png> art/sprites/walls/tomb.png
 """
 import sys
 import numpy as np
@@ -18,13 +19,16 @@ from PIL import Image
 PRESETS = {
     'mine':  dict(L=153, R=485, T=49, FACE_Y=664, PL=25, PR=101, PT=818, PB=919, TOP=(600, 392)),
     'sewer': dict(L=153, R=485, T=49, FACE_Y=661, PL=25, PR=101, PT=817, PB=916, TOP=(600, 392)),
+    # tomb (2026-12-25, for the Keep): tile_tomb_walls.png; its outline is a mossy line a few pixels
+    # outside the mines' dark one, and its brick face is taller
+    'tomb':  dict(L=148, R=489, T=44, FACE_Y=660, PL=20, PR=105, PT=812, PB=915, TOP=(600, 392), FACE=52),
 }
 M = PRESETS[sys.argv[1]]
 src = np.array(Image.open(sys.argv[2]).convert('RGBA'))
 P = 64; B = 32          # piece size; the square boundary inside a piece
 OVER = 6                # rim reaches this far out over the floor (N, W, E sides)
 RIM = 15                # rim band thickness, outline included (t = 0 at the outline)
-FACE = 46               # timber face height below a wall's south edge
+FACE = M.get('FACE', 46)  # face height below a wall's south edge
 CAP = 8                 # face end-post width
 
 # ---- samples from the mock-up's big block

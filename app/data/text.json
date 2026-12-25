@@ -10,7 +10,8 @@
     "caves": "Caves",
     "mines": "Mines",
     "sewers": "Sewers",
-    "tombs": "Tombs"
+    "tombs": "Tombs",
+    "keep": "Keep"
   },
   "tapToBegin": "Tap to begin",
   "loadFailed": "Some game data failed to load",
@@ -43,6 +44,7 @@
   "actions": {
     "wait": "Search",
     "descend": "Descend",
+    "climb": "Climb",
     "leave": "Leave",
     "exitDungeon": "EXIT DUNGEON",
     "torch": "Torch",
@@ -57,6 +59,7 @@
     "monsterHits": "The {attacker} hits you for {damage}.",
     "monsterNotices": "A {monster} notices you.",
     "descend": "You descend to floor {floor}.",
+    "climb": "You climb to floor {floor}.",
     "recover": "You catch your breath (+{amount} HP).",
     "secondWind": "Second wind! You steady yourself (+{amount} HP).",
     "scrollKept": "The words stay on the page: the scroll isn't used up.",
@@ -366,6 +369,7 @@
   "terrainEnter": {
     "glowing-fungus": "You step into glowing fungus. Its cold light shows you more, and shows you to others.",
     "stairs-down": "Stairs lead deeper down. Tap Descend to go down.",
+    "stairs-climb": "Stairs lead up to the next floor of the keep. Tap Climb to go up.",
     "mine-shaft": "An old ladder goes down a mine shaft into the dark. Tap Descend to climb down.",
     "oil": "Your boots stick in oil. One spark and this whole floor goes up.",
     "web": "You walk into sticky webs.",
