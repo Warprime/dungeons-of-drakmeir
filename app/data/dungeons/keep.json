@@ -88,35 +88,37 @@
     "finale": "last floor"
   },
   "generator": {
+    "_note": "Floor roles (Eric 2026-12-25; floor-keep.js, docs/fort-plan.md): ground floor (courtyard, entry, dining hall, kitchen), main hall (2-wide snake), rooms with a 1-wide hallway, the boss's hall on top. The outline shrinks from footprint.bottom (floor 1) to footprint.top (last floor). Numbers Claude's, to tune in the floor preview.",
     "type": "keep",
-    "_note": "Keep layout (docs/fort-plan.md; floor-keep.js). The footprint (the keep's outline) is split again and again into rooms one wall apart; a split sometimes leaves a short passage instead of a wall (passage: chance, width, only where it would be at most maxLength long: short halls). room: min/max side, stop = chance a rect small enough stays whole. hall: one great hall (two rows of pillars) of this size, when a rect fits (chance). towers: corner turrets bulging out of the outline (chance per corner, size). solidChance: a room left as rock so the outline isn't a box. loopChance: each extra shared wall gets a doorway too. margin: rock between the keep and the map's edge. All numbers Claude's, to tune in the floor preview (Eric: smaller than the Tombs to start).",
     "footprint": {
-      "width": [
-        26,
-        32
-      ],
-      "height": [
-        18,
+      "bottom": [
+        32,
         22
+      ],
+      "top": [
+        20,
+        14
       ]
     },
-    "margin": 4,
+    "tower": {
+      "size": 4,
+      "overlap": 1
+    },
     "room": {
       "min": 3,
-      "max": 8,
+      "max": 7,
       "stop": 0.35
     },
-    "towerSize": 4,
     "hall": {
       "min": [
         7,
         5
       ],
       "max": [
-        13,
-        9
+        12,
+        8
       ],
-      "chance": 0.6
+      "chance": 0.5
     },
     "passage": {
       "chance": 0.25,
@@ -130,20 +132,71 @@
           "weight": 1
         }
       ],
-      "maxLength": 9
+      "maxLength": 8
     },
-    "towers": {
-      "chance": 0.5,
-      "size": [
-        4,
-        5
+    "ground": {
+      "courtyardDepth": [
+        7,
+        8
+      ],
+      "entry": {
+        "width": [
+          5,
+          7
+        ],
+        "depth": [
+          4,
+          5
+        ]
+      },
+      "dining": {
+        "width": [
+          9,
+          13
+        ]
+      },
+      "stallDepth": 2,
+      "daylightEvery": 6,
+      "light": "courtyard-light",
+      "rubble": [
+        5,
+        9
+      ],
+      "hearth": "brazier",
+      "kitchenProps": [
+        1,
+        2
       ]
     },
-    "solidChance": 0.12,
-    "loopChance": 0.25,
+    "main": {
+      "bandMin": 4
+    },
+    "corridorDoorChance": 1,
+    "hallwayDoorChance": 0.7,
+    "loopChance": 0.2,
+    "oppositeTower": 0.6,
+    "minRegion": 5,
+    "storerooms": [
+      1,
+      2
+    ],
+    "storeroomProps": [
+      2,
+      3
+    ],
+    "props": [
+      {
+        "id": "crate",
+        "weight": 1
+      },
+      {
+        "id": "barrel",
+        "weight": 1
+      }
+    ],
     "pillar": "pillar",
     "pillarEvery": 2,
-    "minFloorTiles": 220,
+    "minFloorTiles": 150,
     "exitTerrain": "stairs-climb"
   },
   "secretDoors": {

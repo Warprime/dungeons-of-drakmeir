@@ -1,25 +1,25 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.20.8';
-import RotRNG from '../../vendor/rot/rng.js?v=0.20.8';
-import { createGrid, setCell, getCell, floodDistances, key, chebyshev, DIRS_8 } from './grid.js?v=0.20.8';
-import { placeFeatures, placeStairsLight, placeArrival, rockBehind, openWayToExit } from './floor-features.js?v=0.20.8';
-import { placeLoot } from './loot.js?v=0.20.8';
-import { placeMonsters, buildLair, settleBig } from './floor-monsters.js?v=0.20.8';
-import { placeTraps } from './floor-traps.js?v=0.20.8';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.20.8';
-import { placeChests, placeBossChest } from './floor-chests.js?v=0.20.8';
-import { buildMine, layTracks } from './floor-mine.js?v=0.20.8';
-import { buildSewer } from './floor-sewer.js?v=0.20.8';
-import { buildTomb } from './floor-tomb.js?v=0.20.8';
-import { buildKeep } from './floor-keep.js?v=0.20.8';
-import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.20.8';
-import { styleConfig } from './water-plan.js?v=0.20.8';
-import { planHomes, groupsReplaced, freeGroupsReplaced, placeHomes } from './floor-homes.js?v=0.20.8';
-import { placeCourt } from './floor-court.js?v=0.20.8';
-import { placeBlob } from './blob.js?v=0.20.8';
-import { placeSecrets, placeShortcuts } from './floor-secrets.js?v=0.20.8';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.20.9';
+import RotRNG from '../../vendor/rot/rng.js?v=0.20.9';
+import { createGrid, setCell, getCell, floodDistances, key, chebyshev, DIRS_8 } from './grid.js?v=0.20.9';
+import { placeFeatures, placeStairsLight, placeArrival, rockBehind, openWayToExit } from './floor-features.js?v=0.20.9';
+import { placeLoot } from './loot.js?v=0.20.9';
+import { placeMonsters, buildLair, settleBig } from './floor-monsters.js?v=0.20.9';
+import { placeTraps } from './floor-traps.js?v=0.20.9';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.20.9';
+import { placeChests, placeBossChest } from './floor-chests.js?v=0.20.9';
+import { buildMine, layTracks } from './floor-mine.js?v=0.20.9';
+import { buildSewer } from './floor-sewer.js?v=0.20.9';
+import { buildTomb } from './floor-tomb.js?v=0.20.9';
+import { buildKeep } from './floor-keep.js?v=0.20.9';
+import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.20.9';
+import { styleConfig } from './water-plan.js?v=0.20.9';
+import { planHomes, groupsReplaced, freeGroupsReplaced, placeHomes } from './floor-homes.js?v=0.20.9';
+import { placeCourt } from './floor-court.js?v=0.20.9';
+import { placeBlob } from './blob.js?v=0.20.9';
+import { placeSecrets, placeShortcuts } from './floor-secrets.js?v=0.20.9';
 
 const MAX_ATTEMPTS = 20;
 
@@ -178,6 +178,7 @@ export function generateFloor(data, rng) {
     let start;
     let niches = null; // tombs: wall niches for bodies (floor-tomb.js)
     let lines = null; // mines: straight stretches where track can go (layTracks, below)
+    let keep = null; // the Keep: its own stairs, boss hall and courtyard daylight (floor-keep.js)
     if (gen.type === 'mine') {
       ({ grid, start, lines } = buildMine(width, height, gen, rng));
       keepLargestArea(grid);
@@ -188,7 +189,8 @@ export function generateFloor(data, rng) {
       ({ grid, start, niches } = buildTomb(width, height, gen, rng));
       keepLargestArea(grid, (x, y) => { const c = getCell(grid, x, y); return c !== null && !data.terrain[c].blocksMove; });
     } else if (gen.type === 'keep') {
-      ({ grid, start } = buildKeep(width, height, gen, rng));
+      keep = buildKeep(width, height, gen, rng, { floor: data.floorNumber ?? 1, total: data.totalFloors ?? 1, lair: data.dungeon.boss?.lair });
+      ({ grid, start } = keep);
       keepLargestArea(grid, (x, y) => { const c = getCell(grid, x, y); return c !== null && !data.terrain[c].blocksMove; });
     } else {
       RotRNG.setSeed(rng.int(1, 2147483646));
@@ -214,11 +216,12 @@ export function generateFloor(data, rng) {
       if (d > best) { best = d; stairs = [x, y]; }
     }
     const isFinal = data.floorNumber === data.totalFloors;
+    if (keep?.exit && !isFinal) stairs = keep.exit; // the Keep: always in a tower
     // Height: own stream, so adding it changed nothing else. The boss lair sits on high ground.
     const plan = data.waterPlan;
     const waterCfg = styleConfig(data.dungeon.water, plan?.style);
     const elev = makeElevation(width, height, rng.fork('elevation'), waterCfg?.elevation ?? DEFAULT_ELEVATION);
-    if (isFinal) stairs = highGround(open, distances, elev, width, best);
+    if (isFinal) stairs = keep?.lairAt ?? highGround(open, distances, elev, width, best);
     const water = waterCfg && plan?.flow
       ? applyWater(grid, data.terrain, elev, rng.fork('water'), waterCfg, plan, dryTiles(data, start, stairs, isFinal, waterCfg), start)
       : null;
@@ -333,7 +336,7 @@ export function generateFloor(data, rng) {
     }
     return {
       grid, start, stairs: isFinal ? null : stairs, monsters, loot, traps, lair: lair?.room ?? null, wandering: placed.wandering,
-      gasVents, chests: placedChests.chests, corpses, elev, water, secretDoors: secrets.doors, chamber: chamber && { room: chamber.room, entrance: chamber.entrance, vent: chamber.vent },
+      gasVents, chests: placedChests.chests, corpses, elev, water, secretDoors: secrets.doors, chamber: chamber && { room: chamber.room, entrance: chamber.entrance, vent: chamber.vent }, ...(keep ? { daylight: keep.daylight } : {}),
     };
   }
   throw new Error('Floor generation failed: floor too small after max attempts');

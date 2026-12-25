@@ -47,6 +47,8 @@ Step 1 felt like "a random group of rooms connected with no rhyme or reason". It
 - **Last floor:** the boss's hall at the top of the keep.
 - **Monsters by room:** some rooms empty, some with one or two single monsters, the garrison crowds in the big rooms (barracks, dining hall). No long runs of empty rooms.
 
+**Built in v0.20.9** (floor-keep.js, keep.json generator): all of the above except monsters by room (that comes with the holders, step 4). Courtyard daylight: light-sources.json courtyard-light, a spot every 6 squares. Towers stand one square into the corners (two squares could swallow a narrow corner room and cut the tower off). Checked: 150 seeds x short/standard/long, 2,400 floors, all walkable; bosses OK.
+
 Game-wide, done in v0.20.8: **free rats** (Eric: rats and bats aren't really monsters). Their groups come back as single monsters, never packs or camps. Eric: harder, changes the feel, keep an eye on it.
 
 ## Layout (floor-fort.js, built from floor-tomb.js)

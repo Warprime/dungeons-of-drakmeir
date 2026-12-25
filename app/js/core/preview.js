@@ -4,7 +4,7 @@
 // ?preview=off turns it off again. Not security: the game's files are public. It keeps players from
 // wandering into a dungeon before its release day.
 
-import { hashString } from './rng.js?v=0.20.8';
+import { hashString } from './rng.js?v=0.20.9';
 
 export function previewOn(release, host) {
   if (host === 'local') return true;

@@ -120,6 +120,15 @@
     "_colorNote": "Eric 2026-12-16: white with a hint of sunlight yellow."
   },
   {
+    "id": "courtyard-light",
+    "name": "Daylight",
+    "glow": 5,
+    "shape": "radial",
+    "color": "#fff6e0",
+    "intensity": 1.2,
+    "_note": "Open sky over the Keep's courtyard (Eric 2026-12-25: fully lit): one every few squares across it (floor-keep.js). Glow and intensity Claude's; the colour is the entrance daylight's."
+  },
+  {
     "id": "grate-daylight",
     "name": "Daylight",
     "glow": 3,
