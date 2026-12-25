@@ -37,17 +37,27 @@ export function createWalls(spriteData, sprites) {
 
   // cellAt(x, y) -> terrain id (null off the map, which counts as rock).
   // shadeAt(x, y) -> null (never seen: leave black) or the brightness to draw that square at.
+  // The piece drawn at the point where squares (i, j), (i+1, j), (i, j+1), (i+1, j+1) meet: { sheet, col, row },
+  // or null (plain floor). It covers the map from (i + 0.5, j + 0.5) to (i + 1.5, j + 1.5). Also used by the
+  // wall shadows (light-layer.js, data/wall-casters.json), so light stops where the rock is drawn.
+  function pieceAt(i, j, cellAt) {
+    const solidRock = (x, y) => { const c = cellAt(x, y); return c == null || look.rock.has(c); };
+    const nw = solidRock(i, j); const ne = solidRock(i + 1, j);
+    const sw = solidRock(i, j + 1); const se = solidRock(i + 1, j + 1);
+    const top = (nw ? 'W' : solidRock(i, j - 1) ? 'o' : '.') + (ne ? 'W' : solidRock(i + 1, j - 1) ? 'o' : '.');
+    if (top === '..' && !sw && !se) return null; // plain floor: no piece
+    const low = (rock, x) => (!rock ? '.' : look.tall && !solidRock(x, j + 2) ? 'w' : 'W');
+    return { sheet: look.sheet, col: look.col.get(top), row: look.row.get(low(sw, i) + low(se, i + 1)) };
+  }
+
   function draw(ctx, { x0, y0, x1, y1 }, originX, originY, tile, dpr, cellAt, shadeAt, floorKey = '') {
     const solidRock = (x, y) => { const c = cellAt(x, y); return c == null || look.rock.has(c); };
     const half = tile / 2;
     for (let j = y0 - 1; j <= y1; j++) {
       for (let i = x0 - 1; i <= x1; i++) {
-        const nw = solidRock(i, j); const ne = solidRock(i + 1, j);
-        const sw = solidRock(i, j + 1); const se = solidRock(i + 1, j + 1);
-        const top = (nw ? 'W' : solidRock(i, j - 1) ? 'o' : '.') + (ne ? 'W' : solidRock(i + 1, j - 1) ? 'o' : '.');
-        if (top === '..' && !sw && !se) continue; // plain floor: no piece
-        const low = (rock, x) => (!rock ? '.' : look.tall && !solidRock(x, j + 2) ? 'w' : 'W');
-        const c = look.col.get(top); const r = look.row.get(low(sw, i) + low(se, i + 1));
+        const piece = pieceAt(i, j, cellAt);
+        if (!piece) continue;
+        const c = piece.col; const r = piece.row;
         const src = sprites.at({ sheet: look.sheet, col: c, row: r });
         if (!src) continue;
         const qs = src.size / 2;
@@ -105,5 +115,5 @@ export function createWalls(spriteData, sprites) {
     }
   }
 
-  return { ready, isRock, draw, useDungeon };
+  return { ready, isRock, draw, useDungeon, pieceAt };
 }

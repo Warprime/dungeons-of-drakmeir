@@ -5,7 +5,7 @@
 // shared pieces (sprites, walls, water, data, glyph helpers, light, effect modules).
 
 import { getCell, key } from '../game/grid.js?v=0.19.99';
-import { drawShadows, collectLights, spillAt as lightsSpillAt } from './light-layer.js?v=0.19.99';
+import { drawShadows, collectLights, wallRects, spillAt as lightsSpillAt } from './light-layer.js?v=0.19.99';
 
 export function createMapLayer(v) {
   const { sprites, walls, water, spriteData, visuals, terrainDefs, tile, mainFont, spritesOn, wallsOn, waterOn,
@@ -654,7 +654,11 @@ export function createMapLayer(v) {
       drawStates(x, y, px, py, s.visible, s.light);
     });
     if (shadowLights.length) {
-      drawShadows(v.ctx, visuals.shadows, { camera: v.camera, tile, x0, y0, x1, y1, seen, isBlocker: blocksAt,
+      // Light stops at the rock as drawn (data/wall-casters.json), when the walls are dual-grid art.
+      const casters = visuals.shadows.artOutlines !== false && wallsOn() ? v.lightData?.casters : null;
+      const rects = casters?.sheets ? (rx0, ry0, rx1, ry1, all) => wallRects(rx0, ry0, rx1, ry1, (i, j) => walls.pieceAt(i, j, cellAt), casters,
+        (x, y) => { const c = cellAt(x, y); return c != null && !walls.isRock(c) && blocksAt(x, y); }, all) : null;
+      drawShadows(v.ctx, visuals.shadows, { camera: v.camera, tile, x0, y0, x1, y1, seen, isBlocker: blocksAt, rects,
         lights: shadowLights, spill: !!visuals.shadows.spill && smooth, memoryDarkness: sprites.memoryDarkness });
     }
     if (spritesOn()) drawFog(x0, y0, x1, y1, seen); // last: the explored map's edge fades out softly

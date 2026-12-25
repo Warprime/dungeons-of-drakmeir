@@ -116,7 +116,7 @@ async function boot({ data, files }) {
       },
       (item) => isMagical(game.catalog, item),
       (st, m) => sneakPreview(st, data.weapons, m), data.terrain,
-      { defs: data.lightSources, config: data.config.light }); // wall shadows: the game's own light list and falloff
+      { defs: data.lightSources, config: data.config.light, casters: data.wallCasters }); // wall shadows: the game's own light list and falloff, the wall art's outlines
     createInput(canvas, data.visuals);
     createInventoryScreen(mapWrap, data, game.catalog);
     createMenuScreen(mapWrap, data);

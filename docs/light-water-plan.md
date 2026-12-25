@@ -89,6 +89,17 @@ today's flat memory darkness; never-seen squares stay black (B1 mask on top).
 - **Later, only if Eric wants it:** making the game itself use shadows (you can't see a goblin standing in a
   wall's shadow) is game logic — it changes light values, sight and every replay. Not in this plan.
 
+**Art-shaped outlines (2026-12-24, Eric chose this after seeing a gap):** the rays first stopped at map
+squares, but the dual-grid rock is drawn half a square off with rims hanging into floor squares, so the
+light's edge and the drawn rock didn't meet. Now `tools/wall_casters.py` reads the packed wall sheets and
+writes `data/wall-casters.json`: each piece's rock as an 8x8 grid. `light-layer.js` (`wallRects`,
+`artOutline`) builds the blockers from the pieces actually drawn (`walls.pieceAt`), so light stops at the
+rock as drawn; in `walls: "lit"` mode the shadow stays off the drawn rock (not the map's wall squares).
+`visuals.shadows.artOutlines: false` goes back to squares. Cost: ~2 ms a light a turn (a fine grid, rays
+stepped through it, corner rays only at real outline corners). **Run `python3 tools/wall_casters.py` after
+repacking any wall sheet.** Shadows are off by default (`settings.defaults.shadows`, H flips) until Eric
+judges `art/pixellab-tests/shadows_art_outlines.png`.
+
 **Order in Track B:** B1 first (smaller, and B2 draws on top of it), then B2.
 
 ---

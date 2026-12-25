@@ -7,15 +7,16 @@
 
 import { collectSources } from '../game/lighting.js?v=0.19.99';
 
-// Distance along a ray from (ox, oy) in direction (dx, dy) to the first blocking square, at most maxD.
+// Distance along a ray from (ox, oy) in direction (dx, dy) to the first blocker, at most maxD.
+// Blockers are rectangles [left, top, right, bottom] in squares.
 function rayHit(ox, oy, dx, dy, maxD, blockers) {
   const invX = dx !== 0 ? 1 / dx : 1e12;
   const invY = dy !== 0 ? 1 / dy : 1e12;
   let best = maxD;
-  for (const [bx, by] of blockers) {
-    let t0x = (bx - ox) * invX; let t1x = (bx + 1 - ox) * invX;
+  for (const [bx, by, bx1, by1] of blockers) {
+    let t0x = (bx - ox) * invX; let t1x = (bx1 - ox) * invX;
     if (t0x > t1x) { const t = t0x; t0x = t1x; t1x = t; }
-    let t0y = (by - oy) * invY; let t1y = (by + 1 - oy) * invY;
+    let t0y = (by - oy) * invY; let t1y = (by1 - oy) * invY;
     if (t0y > t1y) { const t = t0y; t0y = t1y; t1y = t; }
     const enter = Math.max(t0x, t0y); const exit = Math.min(t1x, t1y);
     if (enter > exit || exit < 0 || enter >= best) continue;
@@ -29,13 +30,16 @@ function rayHit(ox, oy, dx, dy, maxD, blockers) {
 // follows the corners exactly and doesn't flicker as the light moves (The Heist's gatherConeRays).
 // rim: how far a ray goes on into the wall it hits (the lit edge of a wall face). isBlocker(x, y): the
 // square stops light. The light's own square never does (a torch in a doorway).
-export function lightOutline(ox, oy, r, isBlocker, stepDeg = 3, rim = 0) {
+// rects(x0, y0, x1, y1), if given: the blockers over those squares as rectangles (the wall art's own outline,
+// wallRects); else every blocking square is one. A rectangle round the light itself never blocks it.
+export function lightOutline(ox, oy, r, isBlocker, stepDeg = 3, rim = 0, rects = null) {
+  if (rects) return artOutline(ox, oy, r, rects, stepDeg, rim);
   const blockers = [];
   const sx = Math.floor(ox); const sy = Math.floor(oy);
   const R = Math.ceil(r) + 1;
   for (let y = sy - R; y <= sy + R; y++) {
     for (let x = sx - R; x <= sx + R; x++) {
-      if ((x !== sx || y !== sy) && isBlocker(x, y)) blockers.push([x, y]);
+      if ((x !== sx || y !== sy) && isBlocker(x, y)) blockers.push([x, y, x + 1, y + 1]);
     }
   }
   const angles = [];
@@ -43,8 +47,8 @@ export function lightOutline(ox, oy, r, isBlocker, stepDeg = 3, rim = 0) {
   for (let i = 0; i < steps; i++) angles.push((i / steps) * Math.PI * 2 - Math.PI);
   const EPS = 0.0005;
   const r2 = (r + 1.5) * (r + 1.5);
-  for (const [bx, by] of blockers) {
-    for (const [cx, cy] of [[bx, by], [bx + 1, by], [bx, by + 1], [bx + 1, by + 1]]) {
+  for (const [bx, by, bx1, by1] of blockers) {
+    for (const [cx, cy] of [[bx, by], [bx1, by], [bx, by1], [bx1, by1]]) {
       const dx = cx - ox; const dy = cy - oy;
       if (dx * dx + dy * dy > r2) continue;
       const a = Math.atan2(dy, dx);
@@ -59,6 +63,132 @@ export function lightOutline(ox, oy, r, isBlocker, stepDeg = 3, rim = 0) {
     last = a;
     const dx = Math.cos(a); const dy = Math.sin(a);
     const d = rayHit(ox, oy, dx, dy, r, blockers);
+    const reach = d < r ? Math.min(r, d + rim) : d;
+    pts.push([ox + dx * reach, oy + dy * reach]);
+  }
+  return pts;
+}
+
+// The wall art's outline as rectangles over squares x0..x1, y0..y1 (light stops where the rock is drawn, not at
+// the map squares: the dual-grid pieces sit half a square off and their rims hang into floor squares).
+// pieceAt(i, j) -> { sheet, col, row } | null (walls.js); casters: data/wall-casters.json (tools/wall_casters.py);
+// otherBlocker(x, y): a square that stops light but isn't drawn as rock (a closed door), one whole rectangle.
+// Rock deep inside rock (a full piece with full pieces all round) is left out unless all: no ray reaches it.
+const pieceRectsCache = new Map();
+function pieceRects(casters, piece) {
+  const k = `${piece.sheet}:${piece.row}:${piece.col}`;
+  let out = pieceRectsCache.get(k);
+  if (out) return out;
+  const N = casters.cells; const rows = casters.sheets?.[piece.sheet]?.[piece.row]?.[piece.col];
+  out = { rects: [], full: false };
+  if (rows) {
+    const full = (1 << N) - 1;
+    out.full = rows.every((m) => m === full);
+    const open = []; // runs carried down from the row above: { a, b, y0 }
+    const close = (run, y1) => out.rects.push([run.a / N, run.y0 / N, run.b / N, y1 / N]);
+    for (let y = 0; y <= N; y++) {
+      const runs = [];
+      const m = y < N ? rows[y] : 0;
+      for (let x = 0; x < N;) {
+        if (!(m >> x & 1)) { x++; continue; }
+        let b = x; while (b < N && (m >> b & 1)) b++;
+        runs.push({ a: x, b }); x = b;
+      }
+      const next = [];
+      for (const run of runs) {
+        const same = open.findIndex((o) => o.a === run.a && o.b === run.b);
+        if (same >= 0) next.push(open.splice(same, 1)[0]); else next.push({ ...run, y0: y });
+      }
+      for (const o of open) close(o, y);
+      open.length = 0; open.push(...next);
+    }
+  }
+  pieceRectsCache.set(k, out);
+  return out;
+}
+export function wallRects(x0, y0, x1, y1, pieceAt, casters, otherBlocker, all = false) {
+  const out = [];
+  const W = x1 - x0 + 3; // pieces x0-1 .. x1+1 (and y), plus a ring round them for the interior test
+  const grid = new Array(W * (y1 - y0 + 3));
+  const at = (i, j) => {
+    if (i < x0 - 2 || j < y0 - 2 || i > x1 || j > y1) { const p = pieceAt(i, j); return p ? pieceRects(casters, p) : null; }
+    const n = (j - y0 + 2) * W + (i - x0 + 2);
+    if (grid[n] === undefined) { const p = pieceAt(i, j); grid[n] = p ? pieceRects(casters, p) : null; }
+    return grid[n];
+  };
+  for (let j = y0 - 1; j <= y1; j++) {
+    for (let i = x0 - 1; i <= x1; i++) {
+      const pr = at(i, j);
+      if (!pr || !pr.rects.length) continue;
+      if (!all && pr.full && at(i - 1, j)?.full && at(i + 1, j)?.full && at(i, j - 1)?.full && at(i, j + 1)?.full) continue;
+      for (const [a, b, c, d] of pr.rects) out.push([i + 0.5 + a, j + 0.5 + b, i + 0.5 + c, j + 0.5 + d]);
+    }
+  }
+  if (otherBlocker) {
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (otherBlocker(x, y)) out.push([x, y, x + 1, y + 1]);
+  }
+  return out;
+}
+
+// lightOutline against the wall art: the rectangles (all on an eighth-square grid) are painted into a fine grid
+// round the light; rays step through it cell by cell, and the extra corner rays go only to the outline's real
+// corners (not the seams between rectangles), so the many small shapes stay cheap.
+const ART_N = 8;
+let artGrid = new Uint8Array(0);
+function artOutline(ox, oy, r, rects, stepDeg, rim) {
+  const N = ART_N;
+  const sx = Math.floor(ox); const sy = Math.floor(oy);
+  const R = Math.ceil(r) + 1;
+  const gx0 = sx - R - 1; const gy0 = sy - R - 1; // grid covers squares gx0 .. gx0 + S
+  const S = 2 * R + 3; const G = S * N;
+  if (artGrid.length < G * G) artGrid = new Uint8Array(G * G); else artGrid.fill(0, 0, G * G);
+  const grid = artGrid;
+  for (const [a, b, c, d] of rects(sx - R, sy - R, sx + R, sy + R)) {
+    if (ox > a && ox < c && oy > b && oy < d) continue; // round the light itself: never blocks it
+    const i0 = Math.max(0, Math.round((a - gx0) * N)); const i1 = Math.min(G, Math.round((c - gx0) * N));
+    const j0 = Math.max(0, Math.round((b - gy0) * N)); const j1 = Math.min(G, Math.round((d - gy0) * N));
+    for (let j = j0; j < j1; j++) grid.fill(1, j * G + i0, j * G + i1);
+  }
+  const filled = (i, j) => i < 0 || j < 0 || i >= G || j >= G || grid[j * G + i] === 1;
+  const px = (ox - gx0) * N; const py = (oy - gy0) * N; const maxT = r * N;
+  // Distance (grid cells) to the first filled cell along (dx, dy), at most maxT.
+  const march = (dx, dy) => {
+    let i = Math.floor(px); let j = Math.floor(py);
+    const stepX = dx > 0 ? 1 : -1; const stepY = dy > 0 ? 1 : -1;
+    const tdx = dx !== 0 ? Math.abs(1 / dx) : Infinity; const tdy = dy !== 0 ? Math.abs(1 / dy) : Infinity;
+    let tx = dx !== 0 ? (dx > 0 ? i + 1 - px : px - i) * tdx : Infinity;
+    let ty = dy !== 0 ? (dy > 0 ? j + 1 - py : py - j) * tdy : Infinity;
+    for (;;) {
+      let t;
+      if (tx < ty) { t = tx; tx += tdx; i += stepX; } else { t = ty; ty += tdy; j += stepY; }
+      if (t >= maxT) return maxT;
+      if (filled(i, j)) return t;
+    }
+  };
+  const angles = [];
+  const steps = Math.ceil(360 / stepDeg);
+  for (let i = 0; i < steps; i++) angles.push((i / steps) * Math.PI * 2 - Math.PI);
+  const EPS = 0.0005;
+  const r2 = (r + 1.5) * (r + 1.5) * N * N;
+  for (let j = 1; j < G; j++) {
+    for (let i = 1; i < G; i++) {
+      const a = grid[(j - 1) * G + i - 1]; const b = grid[(j - 1) * G + i]; const c = grid[j * G + i - 1]; const d = grid[j * G + i];
+      const n = a + b + c + d;
+      if (n === 0 || n === 4 || (n === 2 && a !== d)) continue; // open, solid, or a straight edge
+      const dx = i - px; const dy = j - py;
+      if (dx * dx + dy * dy > r2) continue;
+      const ang = Math.atan2(dy, dx);
+      angles.push(ang - EPS, ang, ang + EPS);
+    }
+  }
+  angles.sort((p, q) => p - q);
+  const pts = [];
+  let last = -Infinity;
+  for (const ang of angles) {
+    if (ang - last < EPS / 2) continue;
+    last = ang;
+    const dx = Math.cos(ang); const dy = Math.sin(ang);
+    const d = march(dx, dy) / N;
     const reach = d < r ? Math.min(r, d + rim) : d;
     pts.push([ox + dx * reach, oy + dy * reach]);
   }
@@ -117,7 +247,9 @@ export function spillAt(lights, x, y) {
 // - what they do reach is lit look.lighter x its light, in the light's colour (screen blend).
 // look.walls: 'lit' (walls keep the game's light) or 'rim' (walls dark except a look.rim-square edge where the
 // light meets them). Each light's layers are drawn at look.perSquare pixels a square and scaled up smoothly.
-// o: { camera, tile, x0, y0, x1, y1, seen(x, y), isBlocker(x, y), lights, memoryDarkness, spill }.
+// o: { camera, tile, x0, y0, x1, y1, seen(x, y), isBlocker(x, y), lights, memoryDarkness, spill, rects }.
+// rects(x0, y0, x1, y1, all) (wallRects over those squares), when the walls are drawn as dual-grid art: light stops at the art's
+// outline, and in 'lit' mode the rock as drawn (not the map's wall squares) keeps the game's light.
 let shadowCanvas = null; let boostCanvas = null; let work = null;
 const canvasOf = (c, w, h) => { c ??= document.createElement('canvas'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c; };
 export function drawShadows(ctx, look, o) {
@@ -154,7 +286,13 @@ export function drawShadows(ctx, look, o) {
       T.beginPath(); T.moveTo(cx, cy);
       T.arc(cx, cy, R, l.cone.a - l.cone.half, l.cone.a + l.cone.half); T.closePath();
     };
-    const outline = lightOutline(l.ox, l.oy, l.r + 1, o.isBlocker, look.stepDeg ?? 3, rim);
+    const outline = lightOutline(l.ox, l.oy, l.r + 1, o.isBlocker, look.stepDeg ?? 3, rim, o.rects);
+    const art = o.rects ? o.rects(lx0, ly0, lx1, ly1, true) : null;
+    const cutRock = () => { // 'lit' walls with art outlines: leave the drawn rock alone
+      if (!art || rimWalls) return;
+      T.globalCompositeOperation = 'destination-out'; T.fillStyle = '#000';
+      for (const [a, b, c, d] of art) T.fillRect((a - x0) * P, (b - y0) * P, (c - a) * P, (d - b) * P);
+    };
     const polygon = () => {
       T.beginPath();
       outline.forEach(([px, py], i) => { const X = (px - x0) * P; const Y = (py - y0) * P; if (i) T.lineTo(X, Y); else T.moveTo(X, Y); });
@@ -171,8 +309,9 @@ export function drawShadows(ctx, look, o) {
         const s = o.seen(x, y);
         if (!s || s.grey) continue;
         const wall = o.isBlocker(x, y);
-        if (wall && !rimWalls) continue; // walls keep their own light
-        if (wall) T.fillStyle = gWall;
+        if (wall && !rimWalls && !art) continue; // walls keep their own light
+        if (wall && art && !rimWalls && o.isBlocker(x - 1, y) && o.isBlocker(x + 1, y) && o.isBlocker(x, y - 1) && o.isBlocker(x, y + 1)) continue; // deep rock
+        if (wall && rimWalls) T.fillStyle = gWall;
         else if (s.visible) T.fillStyle = gVisible;
         else if (o.spill) T.fillStyle = gRemembered;
         else continue;
@@ -185,6 +324,7 @@ export function drawShadows(ctx, look, o) {
     T.globalCompositeOperation = 'destination-out';
     T.fillStyle = '#000';
     polygon(); T.fill();
+    cutRock();
     S.drawImage(work, 0, 0);
     // 2. Lit side: the same squares in the light's colour, kept to where its rays reach.
     if (lighter > 0) {
@@ -194,13 +334,14 @@ export function drawShadows(ctx, look, o) {
       for (let y = ly0; y <= ly1; y++) {
         for (let x = lx0; x <= lx1; x++) {
           const s = o.seen(x, y);
-          if (!s || s.grey || (!s.visible && !o.spill) || (o.isBlocker(x, y) && !rimWalls)) continue;
+          if (!s || s.grey || (!s.visible && !o.spill) || (o.isBlocker(x, y) && !rimWalls && !art)) continue;
           T.fillRect((x - x0) * P, (y - y0) * P, P, P);
         }
       }
       T.globalCompositeOperation = 'destination-in';
       polygon(); T.fill();
       if (l.cone) { wedge(); T.fill(); }
+      cutRock();
       B.globalCompositeOperation = 'lighter';
       B.drawImage(work, 0, 0);
     }
