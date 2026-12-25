@@ -1,14 +1,14 @@
 // Wands and staffs (bolts of fire, frost, lightning) and ranged weapons (sling, bow, crossbow).
 // ctx: same as consumables.js plus env.
 
-import { trace } from './projectiles.js?v=0.20.4';
-import { itemName } from './items.js?v=0.20.4';
-import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow } from './combat.js?v=0.20.4';
-import { getCell, key } from './grid.js?v=0.20.4';
+import { trace } from './projectiles.js?v=0.20.5';
+import { itemName, maxCharges } from './items.js?v=0.20.5';
+import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow } from './combat.js?v=0.20.5';
+import { getCell, key } from './grid.js?v=0.20.5';
 
-import { monsterAt, distanceTo } from './creatures.js?v=0.20.4';
-import { DIRS_8 } from './grid.js?v=0.20.4';
-import { canEnter } from './movement.js?v=0.20.4';
+import { monsterAt, distanceTo } from './creatures.js?v=0.20.5';
+import { DIRS_8 } from './grid.js?v=0.20.5';
+import { canEnter } from './movement.js?v=0.20.5';
 
 // Cosmetic: where a sling stone skips to after it hits (deterministic, no RNG use).
 function bounceTile(state, [x, y]) {
@@ -79,7 +79,7 @@ export function rechargeStaffs(state, catalog) {
     const attune = (p.maxCharges ?? 0) - (item.attuned ?? 0);
     if (attune > 0) { item.charges += attune; item.attuned = p.maxCharges; }
     const every = def.rechargeTurns ? (p.staffRechargeFaster ? Math.ceil(def.rechargeTurns / 2) : def.rechargeTurns) : p.wandRechargeTurns;
-    if (!every || item.charges >= def.charges + (item.attuned ?? 0)) continue;
+    if (!every || item.charges >= maxCharges(catalog.get(item.id), item)) continue;
     item.recharge = (item.recharge ?? 0) + 1;
     if (item.recharge >= every) { item.charges += 1; item.recharge = 0; }
   }

@@ -46,6 +46,18 @@ export function createItemFactory() {
   };
 }
 
+// What an Upgrade scroll can take: gear (+1 damage or armor) and wands and staffs (+1 to their most charges,
+// and that charge at once; Eric 2026-12-25). Up to config.combat.upgradeCap either way.
+const UPGRADE_KINDS = new Set(['weapon', 'armor', 'shield', 'ranged', 'wand']);
+export function canUpgrade(catalog, item) {
+  return UPGRADE_KINDS.has(catalog.get(item.id)?.kind);
+}
+
+// A wand's or staff's most charges: its own, + Attunement, + upgrades.
+export function maxCharges(entry, item) {
+  return entry.def.charges + (item.attuned ?? 0) + (item.upgrade ?? 0);
+}
+
 // Magical: wands, staffs, rings, amulets, and enchanted gear (shown blue, and glows on the floor).
 const MAGIC_KINDS = new Set(['wand', 'ring', 'amulet']);
 export function isMagical(catalog, item) {
@@ -69,7 +81,7 @@ export function itemName(catalog, item, state = null) {
   const tag = item.sensed && state?.sensedTags && needsIdentify(state, catalog, item) ? ` (${state.sensedTags[item.sensed]})` : '';
   if (isUnknown(state, catalog, item)) return state.appearances.get(item.id).label + tag;
   let name = item.upgrade && !item.hidden ? `${entry.name} +${item.upgrade}` : entry.name;
-  if (entry.kind === 'wand') name += ` (${item.charges}/${entry.def.charges + (item.attuned ?? 0)})`; // + Attunement
+  if (entry.kind === 'wand') name += ` (${item.charges}/${maxCharges(entry, item)})`; // + Attunement, upgrades
   if (item.curse && !item.curseHidden && state?.curseNames) name += ` (${state.curseNames.get(item.curse)})`;
   name += tag;
   return name;

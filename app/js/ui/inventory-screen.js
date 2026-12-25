@@ -2,11 +2,11 @@
 // Unequip / Drop actions. Abilities: the perks you've picked, with their ranks (Eric 2026-12-17).
 // Opening it is free; each action is a normal turn-taking command.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.4';
-import { format } from '../util/format.js?v=0.20.4';
-import { SLOTS, slotsFor } from '../game/equipment.js?v=0.20.4';
-import { itemName, isUnknown, needsIdentify, isMagical, looksBad } from '../game/items.js?v=0.20.4';
-import { rankOf } from '../game/progression.js?v=0.20.4';
+import { EventBus } from '../core/event-bus.js?v=0.20.5';
+import { format } from '../util/format.js?v=0.20.5';
+import { SLOTS, slotsFor } from '../game/equipment.js?v=0.20.5';
+import { itemName, isUnknown, needsIdentify, isMagical, looksBad, canUpgrade, maxCharges } from '../game/items.js?v=0.20.5';
+import { rankOf } from '../game/progression.js?v=0.20.5';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -42,7 +42,7 @@ export function createInventoryScreen(container, data, catalog) {
       if (def.piercing) bits.push(s.piercing);
     }
     if (entry.kind === 'wand') {
-      bits.push(format(t.charges, { charges: item.charges, max: def.charges + (item.attuned ?? 0) })); // + Attunement
+      bits.push(format(t.charges, { charges: item.charges, max: maxCharges(catalog.get(item.id), item) })); // + Attunement, upgrades
       bits.push(format(t.effects.damage, { value: def.damage }));
       if (def.rechargeTurns) bits.push(format(t.rechargeNote, { turns: def.rechargeTurns }));
     }
@@ -144,9 +144,9 @@ export function createInventoryScreen(container, data, catalog) {
       return;
     }
 
-    const upgradable = (item) => ['weapon', 'armor', 'shield', 'ranged'].includes(catalog.get(item.id).kind);
+    const upgradable = (item) => canUpgrade(catalog, item);
     if (upgrading) {
-      // The scroll decides what it can target: Identify → unknown potions; Upgrade → gear.
+      // The scroll decides what it can target: Identify → unknown potions; Upgrade → gear, wands and staffs.
       const scroll = player.pack.find((i) => i.uid === upgrading);
       const identify = !!catalog.get(scroll?.id)?.def.read?.identify;
       list.append(el('div', 'pack-section', identify ? t.chooseIdentify : t.chooseUpgrade));

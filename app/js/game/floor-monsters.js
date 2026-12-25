@@ -1,12 +1,12 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { hypot } from '../core/exact-math.js?v=0.20.4';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.20.4';
-import { disguiseAsChest } from './treasure.js?v=0.20.4';
-import { PLAYER } from './behaviour.js?v=0.20.4';
-import { placeProps } from './floor-props.js?v=0.20.4';
-import { isUndead, makeUndead } from './undead-profile.js?v=0.20.4';
+import { hypot } from '../core/exact-math.js?v=0.20.5';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.20.5';
+import { disguiseAsChest } from './treasure.js?v=0.20.5';
+import { PLAYER } from './behaviour.js?v=0.20.5';
+import { placeProps } from './floor-props.js?v=0.20.5';
+import { isUndead, makeUndead } from './undead-profile.js?v=0.20.5';
 
 export function makeMonster(def, id, x, y, habitats) {
   return {

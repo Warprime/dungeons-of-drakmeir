@@ -11,7 +11,7 @@
 // Settings: visuals.json squish (the amounts, Claude's); the idle motion can be turned off in the
 // ☰ menu (settings idleMotion), and is off when the device asks for reduced motion.
 
-import { getSettings } from '../core/settings.js?v=0.20.4';
+import { getSettings } from '../core/settings.js?v=0.20.5';
 
 export function createSquish(cfg, motion, bumps, now, realNow, bumpMs) {
   const hits = new Map(); // id -> { start, k }

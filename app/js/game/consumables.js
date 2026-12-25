@@ -2,14 +2,14 @@
 // ctx: { state, data, catalog, text, log, refreshStats, applyElement, killMonster, damagePlayer,
 //        monsterDef, eqConfig }
 
-import { itemName, isUnknown, needsIdentify } from './items.js?v=0.20.4';
-import { trace } from './projectiles.js?v=0.20.4';
-import { monsterAt } from './creatures.js?v=0.20.4';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.20.4';
+import { itemName, isUnknown, needsIdentify, canUpgrade } from './items.js?v=0.20.5';
+import { trace } from './projectiles.js?v=0.20.5';
+import { monsterAt } from './creatures.js?v=0.20.5';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.20.5';
 
-import { isUndead } from './undead-profile.js?v=0.20.4'; // healing hurts every undead, the risen too
-import { tickCorrodedPlayer } from './acid.js?v=0.20.4';
-import { throwWeapon } from './throw-weapon.js?v=0.20.4';
+import { isUndead } from './undead-profile.js?v=0.20.5'; // healing hurts every undead, the risen too
+import { tickCorrodedPlayer } from './acid.js?v=0.20.5';
+import { throwWeapon } from './throw-weapon.js?v=0.20.5';
 
 function takeFromPack(state, uid) {
   const item = state.player.pack.find((i) => i.uid === uid);
@@ -187,7 +187,8 @@ function useScroll(ctx, uid) {
   takeFromPack(ctx.state, uid);
 }
 
-// Upgrade scroll: +1 to a weapon, armor or shield (equipped or in the pack), up to the cap.
+// Upgrade scroll: +1 to a weapon, armor or shield (equipped or in the pack), or to a wand's or staff's most
+// charges (and it gains that charge at once, like Attunement; Eric 2026-12-25), up to the cap.
 export function read(ctx, uid, targetUid) {
   const { state, data, catalog, log, text } = ctx;
   const scroll = state.player.pack.find((i) => i.uid === uid);
@@ -210,11 +211,11 @@ export function read(ctx, uid, targetUid) {
     if (curseSeen) log(text.log.jewelryCursed, { curse: state.curseNames.get(target.curse), description: state.curseText.get(target.curse) });
     return true;
   }
-  const kind = target && catalog.get(target.id).kind;
-  if (!target || !['weapon', 'armor', 'shield', 'ranged'].includes(kind)) return false;
-  if (target.upgrade >= data.config.combat.upgradeCap) { log(text.inventory.maxUpgrade); return false; }
+  if (!target || !canUpgrade(catalog, target)) return false;
+  if ((target.upgrade ?? 0) >= data.config.combat.upgradeCap) { log(text.inventory.maxUpgrade); return false; }
   useScroll(ctx, uid);
-  target.upgrade += def.read.upgrade;
+  target.upgrade = (target.upgrade ?? 0) + def.read.upgrade;
+  if (catalog.get(target.id).kind === 'wand') target.charges += def.read.upgrade;
   ctx.refreshStats();
   log(text.log.read, { item: itemName(catalog, target, state) });
   ctx.sound?.('read');
