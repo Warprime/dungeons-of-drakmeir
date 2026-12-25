@@ -149,6 +149,9 @@ function artOutline(ox, oy, r, rects, stepDeg, rim) {
     const j0 = Math.max(0, Math.round((b - gy0) * N)); const j1 = Math.min(G, Math.round((d - gy0) * N));
     for (let j = j0; j < j1; j++) grid.fill(1, j * G + i0, j * G + i1);
   }
+  // Rock drawn inside the light's own square (rims and drips hanging over it; the light sits where four pieces
+  // meet) never blocks it, as with squares: else a hero under a ledge or in a narrow passage lit almost nothing.
+  for (let j = (sy - gy0) * N; j < (sy - gy0 + 1) * N; j++) grid.fill(0, j * G + (sx - gx0) * N, j * G + (sx - gx0 + 1) * N);
   const filled = (i, j) => i < 0 || j < 0 || i >= G || j >= G || grid[j * G + i] === 1;
   const px = (ox - gx0) * N; const py = (oy - gy0) * N; const maxT = r * N;
   // Distance (grid cells) to the first filled cell along (dx, dy), at most maxT.
@@ -284,7 +287,9 @@ export function drawShadows(ctx, look, o) {
       for (let k = 0; k <= STOPS; k++) { const t = k / STOPS; g.addColorStop(t, alphaFor(Math.min(1, amount(l, t * (l.r + 1) - 1e-9)))); }
       return g;
     };
-    const gVisible = gradOf((c) => `rgba(0,0,0,${Math.min(0.95, darker * c)})`);
+    // In shadow a square goes back to how dark it would be without this light (smooth light: darkness =
+    // memoryDarkness x (1 - light)), times darker: 1 = the light doesn't pass at all (Eric 2026-12-24).
+    const gVisible = gradOf((c) => { const ds = m * (1 - c); return `rgba(0,0,0,${Math.min(0.95, darker * Math.max(0, (m - ds) / (1 - ds)))})`; });
     const gRemembered = gradOf((c) => { const ds = m * (1 - c); return `rgba(0,0,0,${Math.max(0, (m - ds) / (1 - ds))})`; });
     const gWall = gradOf((c) => `rgba(0,0,0,${Math.min(0.95, (look.wallDarker ?? 0.85) * c)})`);
     const [r, g, b] = l.rgb;
