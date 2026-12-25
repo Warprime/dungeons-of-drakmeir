@@ -1257,8 +1257,8 @@
       "exit": "exit"
     },
     "glyphs": {
-      "stairsDown": ">",
-      "stairsUp": "<",
+      "stairsDown": "▼",
+      "stairsUp": "▲",
       "exit": ">"
     },
     "glyphColor": "#1a1408",
