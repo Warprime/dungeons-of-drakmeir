@@ -274,7 +274,6 @@ export function spillAt(lights, x, y) {
 // stops at the art's outline.
 let shadowCanvas = null; let boostCanvas = null; let work = null; let flagCanvas = null;
 const canvasOf = (c, w, h) => { c ??= document.createElement('canvas'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c; };
-const MAX_SHADOW_LIGHTS = 24; // one bit each in the flags layer's red, green and blue
 export function drawShadows(ctx, look, o) {
   if (!look?.on || !o.lights?.length) return;
   const P = look.perSquare ?? 16;
@@ -284,11 +283,9 @@ export function drawShadows(ctx, look, o) {
   if (o.cache?.view === view && shadowCanvas) { if (o.cache.drew) compose(ctx, o); return; }
   if (o.cache) { o.cache.view = view; o.cache.drew = false; }
   shadowCanvas = canvasOf(shadowCanvas, W, H); boostCanvas = canvasOf(boostCanvas, W, H); work = canvasOf(work, W, H);
-  flagCanvas = canvasOf(flagCanvas, W, H);
   const S = shadowCanvas.getContext('2d'); const B = boostCanvas.getContext('2d'); const T = work.getContext('2d');
-  const F = flagCanvas.getContext('2d', { willReadFrequently: true });
-  for (const C of [S, B, F]) { C.globalCompositeOperation = 'source-over'; C.clearRect(0, 0, W, H); }
-  const shading = []; // the lights with a bit in the flags layer: where a pixel's bit is set, walls block that light
+  for (const C of [S, B]) { C.globalCompositeOperation = 'source-over'; C.clearRect(0, 0, W, H); }
+  const shading = []; // per light: its box and how to draw where the walls block it (the blocked layer, below)
   const m = o.memoryDarkness ?? 0.78;
   const lighter = look.lighter ?? 0.3;
   const STOPS = 8;
@@ -335,22 +332,8 @@ export function drawShadows(ctx, look, o) {
       if (l.cone) { T.beginPath(); T.moveTo(cx, cy); T.arc(cx, cy, R, l.cone.a - l.cone.half, l.cone.a + l.cone.half); T.closePath(); T.fill(); }
       T.globalCompositeOperation = 'source-over';
     };
-    // 1. Flags: this light's bit where it would shine (its squares, its beam) but the walls block it.
-    // Drawn straight onto the flags layer (kept on the CPU for reading back: no GPU canvas copied in).
-    if (shading.length < MAX_SHADOW_LIGHTS) {
-      const bit = shading.length; shading.push(l);
-      F.save();
-      if (l.cone) { F.beginPath(); F.moveTo(cx, cy); F.arc(cx, cy, R, l.cone.a - l.cone.half, l.cone.a + l.cone.half); F.closePath(); F.clip(); }
-      squares(F); F.clip();
-      F.beginPath(); F.rect(bx, by, bw, bh);
-      outline.forEach(([px, py], i) => { const X = (px - x0) * P; const Y = (py - y0) * P; if (i) F.lineTo(X, Y); else F.moveTo(X, Y); });
-      F.closePath();
-      const v = 1 << (bit % 8);
-      F.globalCompositeOperation = 'lighter';
-      F.fillStyle = `rgb(${bit < 8 ? v : 0},${bit >= 8 && bit < 16 ? v : 0},${bit >= 16 ? v : 0})`;
-      F.fill('evenodd'); // the box outside the light's outline
-      F.restore();
-    }
+    // 1. Where the walls block it (drawn below, each light in its own strip of the blocked layer).
+    shading.push({ l, bx, by, bw, bh, cx, cy, R, squares, outline, art });
     // 2. Its lit side, in its colour.
     if (lighter > 0) {
       const [r, g, b] = l.rgb;
@@ -362,11 +345,9 @@ export function drawShadows(ctx, look, o) {
   }
   if (!drew) return;
   // The rock as drawn keeps the game's light: neither darkened nor lit up.
-  for (const C of [F, B]) {
-    C.globalCompositeOperation = 'destination-out'; C.fillStyle = '#000';
-    for (const art of allArt) for (const [a, b, c, d] of art) C.fillRect((a - x0) * P, (b - y0) * P, (c - a) * P, (d - b) * P);
-    C.globalCompositeOperation = 'source-over';
-  }
+  B.globalCompositeOperation = 'destination-out'; B.fillStyle = '#000';
+  for (const art of allArt) for (const [a, b, c, d] of art) B.fillRect((a - x0) * P, (b - y0) * P, (c - a) * P, (d - b) * P);
+  B.globalCompositeOperation = 'source-over';
   // 3. The shadow: per pixel, darken to what the light that reaches it allows.
   const grid = o.darkGrid;
   if (grid) {
@@ -388,48 +369,78 @@ export function drawShadows(ctx, look, o) {
       const bot = arr[j1 * grid.W + i0] * (1 - fx) + arr[j1 * grid.W + i1] * fx;
       return top * (1 - fy) + bot * fy;
     };
-    const flags = F.getImageData(0, 0, W, H).data;
-    const out = S.createImageData(W, H); const od = out.data;
-    // Each light's amount by squared distance, as a table (the per-pixel loop's hot spot).
+    // The blocked layer: one strip per light (its box), white where it would shine (its squares, its beam,
+    // not the drawn rock) but its rays don't reach. Separate strips keep soft edges exact where lights overlap
+    // (one layer with a bit per light garbled the bits at soft edges: dotted rings, Eric 2026-12-24).
+    const FW = Math.max(...shading.map((t) => t.bw)); const FH = shading.reduce((n, t) => n + t.bh, 0);
+    flagCanvas = canvasOf(flagCanvas, FW, FH);
+    const F = flagCanvas.getContext('2d', { willReadFrequently: true }); // read back below: kept on the CPU
+    F.globalCompositeOperation = 'source-over'; F.clearRect(0, 0, FW, FH);
+    let off = 0;
+    for (const t of shading) {
+      t.off = off;
+      F.save();
+      F.beginPath(); F.rect(0, off, t.bw, t.bh); F.clip();
+      F.translate(-t.bx, off - t.by);
+      const { l } = t;
+      if (l.cone) { F.beginPath(); F.moveTo(t.cx, t.cy); F.arc(t.cx, t.cy, t.R, l.cone.a - l.cone.half, l.cone.a + l.cone.half); F.closePath(); F.clip(); }
+      t.squares(F); F.clip();
+      F.beginPath(); F.rect(t.bx, t.by, t.bw, t.bh);
+      t.outline.forEach(([px, py], i) => { const X = (px - x0) * P; const Y = (py - y0) * P; if (i) F.lineTo(X, Y); else F.moveTo(X, Y); });
+      F.closePath();
+      F.fillStyle = '#fff'; F.fill('evenodd'); // the box outside the light's outline
+      if (t.art) { F.globalCompositeOperation = 'destination-out'; for (const [a, b, c, d] of t.art) F.fillRect((a - x0) * P, (b - y0) * P, (c - a) * P, (d - b) * P); }
+      F.restore();
+      off += t.bh;
+    }
+    const cover = F.getImageData(0, 0, FW, FH).data;
+    // Each light's amount by squared distance, as a table.
     const LUT = 256;
-    const tabs = shading.map((l) => {
-      const R2 = (l.r + 1) * (l.r + 1); const lut = new Float32Array(LUT + 1);
+    const blocked = new Float32Array(W * H); const reached = new Float32Array(W * H);
+    // Two passes: what each light loses where it's blocked (most pixels aren't: skipped on the cover), then,
+    // only at those pixels, what the lights still bring there.
+    const tables = shading.map((t) => {
+      const { l } = t; const R2 = (l.r + 1) * (l.r + 1); const lut = new Float32Array(LUT + 1);
       for (let k = 0; k <= LUT; k++) lut[k] = Math.max(0, amount(l, Math.sqrt((k / LUT) * R2)));
-      return { l, R2, k: LUT / R2, lut };
+      return { R2, kk: LUT / R2, lut };
     });
-    // A light's amount at a map point, in its beam (0 outside).
-    const at = (t, X, Y) => {
-      const dx = X - t.l.ox; const dy = Y - t.l.oy; const d2 = dx * dx + dy * dy;
-      if (d2 > t.R2) return 0;
-      const l = t.l;
+    const amountAt = (t, tab, dx, dy) => {
+      const d2 = dx * dx + dy * dy;
+      if (d2 > tab.R2) return 0;
+      const { l } = t;
       if (l.cone && d2 > 0.25) { let diff = Math.abs(Math.atan2(dy, dx) - l.cone.a); if (diff > Math.PI) diff = 2 * Math.PI - diff; if (diff > l.cone.half) return 0; }
-      return t.lut[(d2 * t.k) | 0];
+      return tab.lut[(d2 * tab.kk) | 0];
     };
-    for (let py = 0; py < H; py++) {
-      const Y = y0 + (py + 0.5) / P; const gy = Y - grid.oy - 0.5;
-      for (let px = 0; px < W; px++) {
-        const p = (py * W + px) * 4;
-        // Pixels that went through destination-out at an edge carry faded flags: count a bit when set in
-        // the colour, weighted by the alpha (soft polygon edges).
-        const fa = flags[p + 3];
-        if (fa < 8) continue; // nothing blocked here: nothing to darken
-        const bits = flags[p] | (flags[p + 1] << 8) | (flags[p + 2] << 16);
-        if (!bits) continue;
-        const X = x0 + (px + 0.5) / P; const gx = X - grid.ox - 0.5;
-        let blocked = 0; let reached = 0;
-        for (let i = 0; i < tabs.length; i++) {
-          const v = at(tabs[i], X, Y);
-          if (bits & (1 << i)) blocked += v; else reached += v;
+    for (let pass = 0; pass < 2; pass++) {
+      shading.forEach((t, n) => {
+        const { l } = t; const tab = tables[n];
+        for (let j = 0; j < t.bh; j++) {
+          const py = t.by + j; const dy = y0 + (py + 0.5) / P - l.oy; const row = (t.off + j) * FW;
+          for (let i = 0; i < t.bw; i++) {
+            const c = cover[(row + i) * 4 + 3];
+            const q = py * W + t.bx + i;
+            if (pass === 0 ? c === 0 : blocked[q] <= 0.002 || c === 255) continue;
+            const v = amountAt(t, tab, x0 + (t.bx + i + 0.5) / P - l.ox, dy);
+            if (pass === 0) blocked[q] += (v * c) / 255; else reached[q] += (v * (255 - c)) / 255;
+          }
         }
-        if (blocked <= 0) continue;
+      });
+    }
+    const out = S.createImageData(W, H); const od = out.data;
+    for (let py = 0; py < H; py++) {
+      const gy = y0 + (py + 0.5) / P - grid.oy - 0.5;
+      for (let px = 0; px < W; px++) {
+        const q = py * W + px;
+        const bl = blocked[q];
+        if (bl <= 0.002) continue; // nothing blocked here: nothing to darken
+        const gx = x0 + (px + 0.5) / P - grid.ox - 0.5;
         const now = sample(grid.data, gx, gy);
         // The light shown now, less what the walls block of these lights; but never less than what does reach
         // (the game may have left a light out of a square already).
-        const lightHere = Math.min(1, Math.max(reached + sample(extra, gx, gy), (m > 0 ? 1 - now / m : 1) - blocked));
+        const lightHere = Math.min(1, Math.max(reached[q] + sample(extra, gx, gy), (m > 0 ? 1 - now / m : 1) - bl));
         const want = m * (1 - lightHere);
         if (want <= now) continue;
-        const a = Math.min(0.95, 1 - (1 - want) / (1 - now)) * (fa / 255);
-        od[p + 3] = Math.round(a * 255);
+        od[q * 4 + 3] = Math.round(Math.min(0.95, 1 - (1 - want) / (1 - now)) * 255);
       }
     }
     S.putImageData(out, 0, 0);
