@@ -115,7 +115,8 @@ async function boot({ data, files }) {
         return { armor: player.equip?.body?.id ?? null, weapon: hand?.kind === 'weapon' ? hand.family : hand?.kind === 'ranged' ? hand.id : null };
       },
       (item) => isMagical(game.catalog, item),
-      (st, m) => sneakPreview(st, data.weapons, m), data.terrain);
+      (st, m) => sneakPreview(st, data.weapons, m), data.terrain,
+      { defs: data.lightSources, config: data.config.light }); // wall shadows: the game's own light list and falloff
     createInput(canvas, data.visuals);
     createInventoryScreen(mapWrap, data, game.catalog);
     createMenuScreen(mapWrap, data);

@@ -5,7 +5,7 @@
 // shared pieces (sprites, walls, water, data, glyph helpers, light, effect modules).
 
 import { getCell, key } from '../game/grid.js?v=0.19.99';
-import { drawShadows } from './light-layer.js?v=0.19.99';
+import { drawShadows, collectLights, spillAt as lightsSpillAt } from './light-layer.js?v=0.19.99';
 
 export function createMapLayer(v) {
   const { sprites, walls, water, spriteData, visuals, terrainDefs, tile, mainFont, spritesOn, wallsOn, waterOn,
@@ -411,15 +411,14 @@ export function createMapLayer(v) {
       const x = x0 - 1 + i; const y = y0 - 1 + j;
       const s = seen(x, y);
       if (!s) continue;
-      // A remembered square inside the hero's light (shadow spill): lit as if seen; drawShadows then darkens
-      // back whatever of it the light can't reach past the walls.
-      const spill = s.visible ? 0 : spillAt(x, y);
-      dark[j * W + i] = spill > 0 ? darkOf(true, spill) : darkOf(s.visible, s.light);
-      if (spill > 0) {
-        const c = spillRgb();
+      // A remembered square inside a light (shadow spill): lit as if seen; drawShadows then darkens back
+      // whatever of it the light can't reach past the walls.
+      const spill = s.visible ? null : spillAt(x, y);
+      dark[j * W + i] = spill ? darkOf(true, Math.min(1, spill.L)) : darkOf(s.visible, s.light);
+      if (spill) {
         const p = (j * W + i) * 4;
-        tImg.data[p] = c[0]; tImg.data[p + 1] = c[1]; tImg.data[p + 2] = c[2];
-        tImg.data[p + 3] = Math.round(Math.min(1, visuals.light.tintStrength * (v.state.player.light.tint ?? 1) * spill) * 255);
+        tImg.data[p] = spill.rgb[0]; tImg.data[p + 1] = spill.rgb[1]; tImg.data[p + 2] = spill.rgb[2];
+        tImg.data[p + 3] = Math.round(Math.min(1, visuals.light.tintStrength * spill.tint * Math.min(1, spill.L)) * 255);
         tinted = true;
       } else if (s.visible && !s.grey && tint(x, y, visuals.light.tintStrength, s.light)) { // the light's colour (tintTile)
         const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(v.ctx.fillStyle);
@@ -553,19 +552,17 @@ export function createMapLayer(v) {
     ctx.restore();
   }
 
-  // Shadow spill (visuals.shadows.spill, Eric 2026-12-24): how much of the hero's light a remembered square
-  // gets, as if it were in sight (lighting.js's falloff from the hero's square, out to its glow); 0 off,
-  // outside the light, or for squares that block sight. Drawing only: the game still doesn't see them.
+  // Wall shadows (light-layer.js; visuals.shadows, setting 'shadows', key H). The lights are collected once a
+  // map build (drawMap). Shadow spill (shadows.spill, Eric 2026-12-24): a remembered square inside a light gets
+  // its light as if seen; null when off, outside every light, or for squares that block sight. Drawing only:
+  // the game still doesn't see those squares.
   const blocksAt = (x, y) => { const c = v.heldCell?.(x, y) ?? (v.state.grid ? getCell(v.state.grid, x, y) : null); return c == null || !!terrainDefs[c]?.blocksSight; };
+  let shadowLights = [];
+  const shadowsActive = () => !!visuals.shadows?.on && spritesOn() && !!v.shadowsOn?.();
   function spillAt(x, y) {
-    const sh = visuals.shadows;
-    const p = v.state.player; const l = p?.light;
-    if (!sh?.on || !sh.spill || !l?.glow || !smoothOn() || !spritesOn() || !v.shadowsOn?.() || blocksAt(x, y)) return 0;
-    const d = Math.hypot(x - p.x, y - p.y);
-    if (d > l.glow) return 0;
-    return (l.intensity ?? 1) * Math.pow(Math.max(0, 1 - d / (l.glow + 1)), l.falloff ?? sh.falloff ?? 1.8);
+    if (!shadowLights.length || !visuals.shadows.spill || !smoothOn() || blocksAt(x, y)) return null;
+    return lightsSpillAt(shadowLights, x, y);
   }
-  const spillRgb = () => { const h = parseInt((v.state.player.light.color ?? '#ffffff').slice(1), 16); return [(h >> 16) & 255, (h >> 8) & 255, h & 255]; };
 
   // How a square is seen: null = never (stays black).
   function seenAt(x, y) {
@@ -646,6 +643,8 @@ export function createMapLayer(v) {
       each((x, y, px, py, s) => drawStanding(cellAt(x, y), px, py, s.visible, s.light, x, y));
     }
     if (spritesOn()) each((x, y, px, py, s) => drawSpanEnds(cellAt(x, y), px, py, s.visible, s.light, x, y));
+    shadowLights = shadowsActive()
+      ? collectLights(v.state, v.lightData, v.isMagic, (x, y) => v.state.visible.has(key(x, y)), (x, y) => !!seen(x, y)) : [];
     const smooth = smoothOn();
     if (smooth) drawSmoothLight(x0, y0, x1, y1, seen);
     each((x, y, px, py, s) => {
@@ -654,10 +653,9 @@ export function createMapLayer(v) {
       drawSecretDoor(x, y, px, py, s.visible, s.light, s.grey);
       drawStates(x, y, px, py, s.visible, s.light);
     });
-    // Wall shadows from the hero's light (light-layer.js; visuals.shadows, setting 'shadows', key H).
-    if (spritesOn() && v.shadowsOn?.()) {
-      drawShadows(v.ctx, visuals.shadows, { camera: v.camera, tile, x0, y0, x1, y1, seen, player: v.state.player,
-        isBlocker: blocksAt, spillAt, memoryDarkness: sprites.memoryDarkness });
+    if (shadowLights.length) {
+      drawShadows(v.ctx, visuals.shadows, { camera: v.camera, tile, x0, y0, x1, y1, seen, isBlocker: blocksAt,
+        lights: shadowLights, spill: !!visuals.shadows.spill && smooth, memoryDarkness: sprites.memoryDarkness });
     }
     if (spritesOn()) drawFog(x0, y0, x1, y1, seen); // last: the explored map's edge fades out softly
   }

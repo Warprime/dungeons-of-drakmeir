@@ -24,7 +24,7 @@ import { createHeld } from './held.js?v=0.19.99';
 import { createRings } from './rings.js?v=0.19.99';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
-export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}) {
+export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}, lightData = null) {
   const gasDots = (d) => (d >= gasConfig.toxicDensity ? 3 : d >= gasConfig.igniteDensity ? 2 : 1);
   let ctx = canvas.getContext('2d'); // points at the map cache while it is being drawn (buildMapCache)
   let dpr = 1;
@@ -415,7 +415,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     sprites, walls, water, spriteData, visuals, terrainDefs, tile, mainFont, spritesOn, wallsOn, waterOn,
     drawGlyph, glyphText, toGrey, tint, brightness, darkSightAt, fireAlpha, fxSquares, fxAnims, floorKey, gasDots,
     now, fireStart, heldCell: (x, y) => heldCells.get(key(x, y)),
-    shadowsOn: () => getSettings()?.shadows !== false,
+    shadowsOn: () => getSettings()?.shadows !== false, lightData, isMagic, // wall shadows (light-layer.js)
   });
   function invalidateMap() { mapLayer.invalidateMap(); }
 

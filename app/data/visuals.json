@@ -631,13 +631,15 @@
   },
   "shadows": {
     "on": true,
-    "minInSight": 0.35,
+    "darker": 0.6,
+    "lighter": 0.3,
+    "walls": "lit",
+    "rim": 0.2,
+    "wallDarker": 0.85,
     "perSquare": 16,
     "stepDeg": 3,
     "spill": true,
-    "falloff": 1.8,
-    "_spillNote": "spill (Eric 2026-12-24: the full Heist look): the hero's light also falls, along the rays, on remembered squares you can't currently see (terrain only: monsters there stay hidden, the game still doesn't see them). falloff: the light's falloff when the hero's light source has none of its own (same as config.light.falloffExponent).",
-    "_note": "docs/light-water-plan.md B2 PROTOTYPE (hero's light only). Wall shadows like The Heist: rays from the hero to nearby wall corners outline where its light reaches; inside squares you can see, what falls outside is darkened, strongest by the hero, fading out at the light's edge. Drawing only: the game still lights and shows whole squares. minInSight: the darkest a shadow makes a visible square (0-1 brightness). perSquare: shadow mask pixels a square (lower = softer edge). stepDeg: ray sweep. 'H' in game flips it (setting shadows). Claude's starting values."
+    "_note": "docs/light-water-plan.md B2. Wall shadows like The Heist, from every light (lighting.js collectSources: the hero, carried torches while you see the carrier, braziers, fungus, daylight, dropped torches and magic items once their square is known; not burning squares): rays to nearby wall corners outline where each light reaches (cones keep to their beam). darker: what a light can't reach is darkened by this x its light there (Eric 2026-12-24: 60%). lighter: what it reaches is lit this x its light, in its colour (Eric: 30%). spill: lights also fall, along the rays, on remembered squares (terrain only; the game still doesn't see them). walls: 'lit' (walls keep the game's light) or 'rim' (Eric's test: walls dark except a rim-square edge where the light meets them, wallDarker x the light). perSquare: shadow pixels a square (lower = softer edges). stepDeg: ray sweep. Drawing only. 'H' in game flips it (setting shadows)."
   },
   "fog": {
     "on": true,
