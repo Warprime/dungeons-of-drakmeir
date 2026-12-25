@@ -1,8 +1,8 @@
 // Quick menus that pop up above the action bar, so common things don't need the full Pack:
 //   Fire:  with a ranged weapon in hand, Throw rock or Fire (aim at any square, lit or not).
 //   Pack:  the light you hold (Burn, Put away), then every backpack item with its uses (weapons
-//          Equip / Throw, potions Drink / Throw, scrolls Read, wands Zap, lights Hold) and Drop,
-//          plus "Open pack" for everything else.
+//          Equip / Throw, potions Drink / Throw, scrolls Read, wands Zap, lights Hold), plus "Open
+//          pack" for everything else (dropping is done there: Eric 2026-12-25, the menu was too crowded).
 // Tapping the same button again, any choice, or Back closes it.
 // Listens: 'quick:pack', 'quick:shoot', 'state:changed', 'ui:back', 'run:starting', 'player:died'.
 // Emits: 'command', 'torch:start', 'aim:start', 'pack:toggle', 'pack:read', 'overlay:opened/closed'.
@@ -37,9 +37,10 @@ export function createQuickMenu(parent, data, catalog) {
     return b;
   }
 
-  // One row per backpack item. A single use is the whole row; more get a button each. Every item can
-  // be dropped, weapons thrown (Eric 2026-12-24: throw daggers and spears; the Torch button went, so
-  // the light you hold is the first row: Burn / Put away, and lights in the pack: Hold / Drop).
+  // One row per backpack item. A single use is the whole row; more get a button each. Weapons can be
+  // thrown (Eric 2026-12-24: throw daggers and spears; the Torch button went, so the light you hold is
+  // the first row: Burn / Put away, and lights in the pack: Hold). No Drop here (Eric 2026-12-25: too
+  // crowded); the Pack screen has it.
   function packRows() {
     const rows = [];
     const held = Object.entries(state.player.equip).find(([, it]) => it && catalog.get(it.id).kind === 'light');
@@ -64,10 +65,8 @@ export function createQuickMenu(parent, data, catalog) {
       const slots = slotsFor(catalog, eqConfig, item, state.player);
       if (!uses.length && slots.length) uses.push([entry.kind === 'light' ? t.hold : t.equip, () => send({ t: 'equip', uid: item.uid, slot: slots[0] })]);
       if (entry.kind === 'weapon' || entry.kind === 'ranged') uses.push([t.throw, then(() => EventBus.emit('aim:start', { mode: 'throw', uid: item.uid }))]);
-      uses.push([t.drop, () => send({ t: 'drop', uid: item.uid })]);
-
       const magic = looksBad(item) ? 'cursed' : isMagical(catalog, item) ? 'magic' : ''; // red: cursed or feels wrong; blue: worth identifying
-      if (uses.length === 1 && uses[0][0] !== t.drop) { rows.push(choice(`${label} · ${uses[0][0]}`, uses[0][1], magic)); continue; }
+      if (uses.length === 1) { rows.push(choice(`${label} · ${uses[0][0]}`, uses[0][1], magic)); continue; }
       const row = el('div', 'quick-row split');
       row.append(el('span', `quick-label ${magic}`.trim(), label));
       for (const [useLabel, fn] of uses) row.append(choice(useLabel, fn, 'quick-use'));
