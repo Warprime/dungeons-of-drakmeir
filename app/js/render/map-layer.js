@@ -5,6 +5,7 @@
 // shared pieces (sprites, walls, water, data, glyph helpers, light, effect modules).
 
 import { getCell, key } from '../game/grid.js?v=0.19.99';
+import { drawShadows } from './light-layer.js?v=0.19.99';
 
 export function createMapLayer(v) {
   const { sprites, walls, water, spriteData, visuals, terrainDefs, tile, mainFont, spritesOn, wallsOn, waterOn,
@@ -628,6 +629,11 @@ export function createMapLayer(v) {
       drawSecretDoor(x, y, px, py, s.visible, s.light, s.grey);
       drawStates(x, y, px, py, s.visible, s.light);
     });
+    // Wall shadows from the hero's light (light-layer.js; visuals.shadows, setting 'shadows', key H).
+    if (spritesOn() && v.shadowsOn?.()) {
+      drawShadows(v.ctx, visuals.shadows, { camera: v.camera, tile, x0, y0, x1, y1, seen, player: v.state.player,
+        isBlocker: (x, y) => { const c = cellAt(x, y); return c == null || !!terrainDefs[c]?.blocksSight; } });
+    }
     if (spritesOn()) drawFog(x0, y0, x1, y1, seen); // last: the explored map's edge fades out softly
   }
 

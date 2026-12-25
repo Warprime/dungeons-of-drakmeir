@@ -629,6 +629,13 @@
       "_note": "Ĝ: the hat marks the spider mount, so it differs from the wolf rider by shape, not color."
     }
   },
+  "shadows": {
+    "on": true,
+    "minInSight": 0.35,
+    "perSquare": 16,
+    "stepDeg": 3,
+    "_note": "docs/light-water-plan.md B2 PROTOTYPE (hero's light only). Wall shadows like The Heist: rays from the hero to nearby wall corners outline where its light reaches; inside squares you can see, what falls outside is darkened, strongest by the hero, fading out at the light's edge. Drawing only: the game still lights and shows whole squares. minInSight: the darkest a shadow makes a visible square (0-1 brightness). perSquare: shadow mask pixels a square (lower = softer edge). stepDeg: ray sweep. 'H' in game flips it (setting shadows). Claude's starting values."
+  },
   "fog": {
     "on": true,
     "fade": 0.5,

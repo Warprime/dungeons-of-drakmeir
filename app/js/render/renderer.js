@@ -415,6 +415,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     sprites, walls, water, spriteData, visuals, terrainDefs, tile, mainFont, spritesOn, wallsOn, waterOn,
     drawGlyph, glyphText, toGrey, tint, brightness, darkSightAt, fireAlpha, fxSquares, fxAnims, floorKey, gasDots,
     now, fireStart, heldCell: (x, y) => heldCells.get(key(x, y)),
+    shadowsOn: () => getSettings()?.shadows !== false,
   });
   function invalidateMap() { mapLayer.invalidateMap(); }
 
