@@ -963,6 +963,6 @@
   },
   "entrance": {
     "light": "entrance-light",
-    "_note": "Floor 1: the start tile is the entrance, lit by daylight in a cone."
+    "_note": "Floor 1: the start tile is the entrance, lit by daylight (all round; the walls shape it)."
   }
 }

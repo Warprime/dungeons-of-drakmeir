@@ -1107,7 +1107,7 @@
   },
   "entrance": {
     "light": "entrance-light",
-    "_note": "Floor 1: the start tile is the entrance, lit by daylight in a cone."
+    "_note": "Floor 1: the start tile is the entrance, lit by daylight (all round; the walls shape it)."
   },
   "lairSealLine": "lairSealedGate",
   "_lairSealLineNote": "The lair's seal is drawn as an iron gate here (sprites.json terrainByDungeon, Eric's tile_tomb_deco_01), so its log line says so.",

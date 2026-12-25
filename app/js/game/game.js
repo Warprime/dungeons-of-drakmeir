@@ -303,13 +303,13 @@ export function createGame(data, baseDungeon) {
     state.tileHp = new Map();
     state.player.x = floor.start[0];
     state.player.y = floor.start[1];
-    // Floor 1: you walk in from daylight. The start is the entrance, lit in a cone down the most open direction.
+    // Floor 1: you walk in from daylight. The start is the entrance, lit by its light (facing: for a cone light).
     state.fixedLights = [];
     if (number === 1 && dungeon.entrance) {
       const [sx, sy] = floor.start;
       const open = (x, y) => { const c = getCell(state.grid, x, y); return c !== null && !data.terrain[c].blocksMove; };
       const reach = ([dx, dy]) => { let n = 0; while (n < 8 && open(sx + dx * (n + 1), sy + dy * (n + 1))) n++; return n; };
-      // Light comes in from the nearest rock behind you (the way in) and spreads away from it.
+      // A cone light comes in from the nearest rock behind you (the way in) and spreads away from it.
       const facing = DIRS_8.reduce((best, d) => {
         const score = (v) => (8 - reach([-v[0], -v[1]])) * 10 + reach(v);
         return score(d) > score(best) ? d : best;

@@ -114,10 +114,8 @@
     "id": "entrance-light",
     "name": "Daylight",
     "glow": 7,
-    "shape": "cone",
-    "coneDegrees": 80,
     "color": "#fff6e0",
-    "_note": "Daylight falling in through the dungeon entrance, floor 1 only (Eric). Points down the most open direction.",
+    "_note": "Daylight falling in through the dungeon entrance, floor 1 only (Eric). All round: the walls shape it (an entrance in a nook throws a cone, one in the open a circle). It was an 80-degree cone down the most open direction until 2026-12-24 (Eric: the cone only stood in for the wall shadows).",
     "intensity": 1.4,
     "_colorNote": "Eric 2026-12-16: white with a hint of sunlight yellow."
   },
