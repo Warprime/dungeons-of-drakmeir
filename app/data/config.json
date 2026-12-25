@@ -274,7 +274,7 @@
     "nameKey": "drakmeir.playerName",
     "nameMaxLength": 12
   },
-  "version": "0.19.99",
+  "version": "0.20.0",
   "activeDungeon": "caves",
   "_activeDungeonNote": "The tools' default dungeon (check_bosses, sim, arena), and the boards shown when none is asked for. The game itself plays the daily pool below.",
   "daily": {

@@ -1,8 +1,8 @@
 // Field of view and line of sight, using rot.js precise shadowcasting.
 
-import { hypot } from '../core/exact-math.js?v=0.19.99';
-import PreciseShadowcasting from '../../vendor/rot/fov/precise-shadowcasting.js?v=0.19.99';
-import { key, getCell } from './grid.js?v=0.19.99';
+import { hypot } from '../core/exact-math.js?v=0.20.0';
+import PreciseShadowcasting from '../../vendor/rot/fov/precise-shadowcasting.js?v=0.20.0';
+import { key, getCell } from './grid.js?v=0.20.0';
 
 // The first square that stops a straight line from one point to another (squares' middles), [x, y],
 // or null. passes(x, y): does this square let the line through. A point exactly on the edge or corner

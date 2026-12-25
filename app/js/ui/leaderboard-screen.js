@@ -3,9 +3,9 @@
 // the player's saved name are lit. One server call per run length; switching periods is instant.
 // Listens: 'leaderboard:open' (title-screen.js), 'ui:back' (phone Back, Escape). Wording: text.json "leaderboard".
 
-import { EventBus } from '../core/event-bus.js?v=0.19.99';
-import { format } from '../util/format.js?v=0.19.99';
-import { boardList } from './leaderboard-panel.js?v=0.19.99';
+import { EventBus } from '../core/event-bus.js?v=0.20.0';
+import { format } from '../util/format.js?v=0.20.0';
+import { boardList } from './leaderboard-panel.js?v=0.20.0';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);

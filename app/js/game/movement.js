@@ -1,6 +1,6 @@
 // Who can stand where. Shared by the player, monsters and path previews.
 
-import { getCell, key } from './grid.js?v=0.19.99';
+import { getCell, key } from './grid.js?v=0.20.0';
 
 // Can a creature enter this tile at all? Frozen water can be walked on; swimmers (mover.swims,
 // the Crocodile) and big waders (mover.wades: Troll, Ogre, Bear) go through deep water too.
