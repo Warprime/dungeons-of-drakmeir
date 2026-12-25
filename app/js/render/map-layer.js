@@ -558,6 +558,8 @@ export function createMapLayer(v) {
   // the game still doesn't see those squares.
   const blocksAt = (x, y) => { const c = v.heldCell?.(x, y) ?? (v.state.grid ? getCell(v.state.grid, x, y) : null); return c == null || !!terrainDefs[c]?.blocksSight; };
   let shadowLights = [];
+  let shadowCache = {}; // drawShadows' layers, kept until the map changes (invalidateMap)
+  let shadowOutlines = new Map(); let outlinesFloor = null; // each light's outline, kept for the floor
   const shadowsActive = () => !!visuals.shadows?.on && spritesOn() && !!v.shadowsOn?.();
   function spillAt(x, y) {
     if (!shadowLights.length || !visuals.shadows.spill || !smoothOn() || blocksAt(x, y)) return null;
@@ -659,7 +661,8 @@ export function createMapLayer(v) {
       const rects = casters?.sheets ? (rx0, ry0, rx1, ry1, all) => wallRects(rx0, ry0, rx1, ry1, (i, j) => walls.pieceAt(i, j, cellAt), casters,
         (x, y) => { const c = cellAt(x, y); return c != null && !walls.isRock(c) && blocksAt(x, y); }, all) : null;
       drawShadows(v.ctx, visuals.shadows, { camera: v.camera, tile, x0, y0, x1, y1, seen, isBlocker: blocksAt, rects,
-        lights: shadowLights, spill: !!visuals.shadows.spill && smooth, memoryDarkness: sprites.memoryDarkness });
+        lights: shadowLights, spill: !!visuals.shadows.spill && smooth, memoryDarkness: sprites.memoryDarkness, cache: shadowCache,
+        outlines: outlinesFloor === floorKey() + (v.state.run?.dungeon ?? '') ? shadowOutlines : (outlinesFloor = floorKey() + (v.state.run?.dungeon ?? ''), shadowOutlines = new Map()) });
     }
     if (spritesOn()) drawFog(x0, y0, x1, y1, seen); // last: the explored map's edge fades out softly
   }
@@ -684,7 +687,7 @@ export function createMapLayer(v) {
   let spareCache = newCache(); // the canvas a mid-fade bake draws into
   let fadeStart = -Infinity;
   let noFade = false; // the next build shows at once (after drawing directly: the old picture is stale)
-  function invalidateMap() { mapCache.valid = false; }
+  function invalidateMap() { mapCache.valid = false; shadowCache = {}; }
   const fadeMs = () => visuals.animation.lightFadeMs ?? 0;
   // Never below 0: a fade started by a draw outside the frame loop (the clock now) can be followed by a
   // frame whose time is its start, a moment earlier, and the canvas ignores a negative alpha (drew at 1:

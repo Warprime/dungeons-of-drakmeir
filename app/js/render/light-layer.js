@@ -247,18 +247,25 @@ export function spillAt(lights, x, y) {
 // - what they do reach is lit look.lighter x its light, in the light's colour (screen blend).
 // look.walls: 'lit' (walls keep the game's light) or 'rim' (walls dark except a look.rim-square edge where the
 // light meets them). Each light's layers are drawn at look.perSquare pixels a square and scaled up smoothly.
-// o: { camera, tile, x0, y0, x1, y1, seen(x, y), isBlocker(x, y), lights, memoryDarkness, spill, rects }.
+// o: { camera, tile, x0, y0, x1, y1, seen(x, y), isBlocker(x, y), lights, memoryDarkness, spill, rects, cache }.
+// cache: an object the caller empties whenever the map changes ({}); while it holds this view's layers they
+// are only drawn again, not rebuilt (the map is redrawn every frame while a fire fades: renderer map-layer.js).
+// outlines: a Map the caller keeps for the floor: each light's outline (and the rock round it), reused while the
+// light stays put and the squares round it block the same (a brazier's or fungus's outline is made once).
 // rects(x0, y0, x1, y1, all) (wallRects over those squares), when the walls are drawn as dual-grid art: light stops at the art's
 // outline, and in 'lit' mode the rock as drawn (not the map's wall squares) keeps the game's light.
-let shadowCanvas = null; let boostCanvas = null; let work = null;
+let shadowCanvas = null; let boostCanvas = null; let work = null; let spare = null;
 const canvasOf = (c, w, h) => { c ??= document.createElement('canvas'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c; };
 export function drawShadows(ctx, look, o) {
   if (!look?.on || !o.lights?.length) return;
   const P = look.perSquare ?? 16;
   const { x0, y0, x1, y1 } = o;
   const W = (x1 - x0 + 1) * P; const H = (y1 - y0 + 1) * P;
-  shadowCanvas = canvasOf(shadowCanvas, W, H); boostCanvas = canvasOf(boostCanvas, W, H); work = canvasOf(work, W, H);
-  const S = shadowCanvas.getContext('2d'); const B = boostCanvas.getContext('2d'); const T = work.getContext('2d');
+  const view = `${x0},${y0},${x1},${y1}`;
+  if (o.cache?.view === view && shadowCanvas) { if (o.cache.drew) compose(ctx, o); return; }
+  if (o.cache) { o.cache.view = view; o.cache.drew = false; }
+  shadowCanvas = canvasOf(shadowCanvas, W, H); boostCanvas = canvasOf(boostCanvas, W, H); work = canvasOf(work, W, H); spare = canvasOf(spare, W, H);
+  const S = shadowCanvas.getContext('2d'); const B = boostCanvas.getContext('2d'); const T = work.getContext('2d'); const U = spare.getContext('2d');
   S.clearRect(0, 0, W, H); B.clearRect(0, 0, W, H);
   const m = o.memoryDarkness ?? 0.78;
   const darker = look.darker ?? 0.6; const lighter = look.lighter ?? 0.3;
@@ -286,8 +293,7 @@ export function drawShadows(ctx, look, o) {
       T.beginPath(); T.moveTo(cx, cy);
       T.arc(cx, cy, R, l.cone.a - l.cone.half, l.cone.a + l.cone.half); T.closePath();
     };
-    const outline = lightOutline(l.ox, l.oy, l.r + 1, o.isBlocker, look.stepDeg ?? 3, rim, o.rects);
-    const art = o.rects ? o.rects(lx0, ly0, lx1, ly1, true) : null;
+    const { outline, art } = outlineFor(l, o, look.stepDeg ?? 3, rim);
     const cutRock = () => { // 'lit' walls with art outlines: leave the drawn rock alone
       if (!art || rimWalls) return;
       T.globalCompositeOperation = 'destination-out'; T.fillStyle = '#000';
@@ -298,12 +304,11 @@ export function drawShadows(ctx, look, o) {
       outline.forEach(([px, py], i) => { const X = (px - x0) * P; const Y = (py - y0) * P; if (i) T.lineTo(X, Y); else T.moveTo(X, Y); });
       T.closePath();
     };
-    // 1. Shadow: the light's squares, minus where its rays reach.
-    T.globalCompositeOperation = 'source-over';
-    T.clearRect(0, 0, W, H);
-    T.save();
-    if (l.cone) { wedge(); T.clip(); }
-    let any = false;
+    // The light's box on the layers: all its work stays inside it.
+    const bx = (lx0 - x0) * P; const by = (ly0 - y0) * P; const bw = (lx1 - lx0 + 1) * P; const bh = (ly1 - ly0 + 1) * P;
+    // Squares as one path per kind, filled plain, then the kind's gradient laid over them once (source-in):
+    // far cheaper than a gradient fill per square on phones.
+    const kinds = new Map(); const lit = [];
     for (let y = ly0; y <= ly1; y++) {
       for (let x = lx0; x <= lx1; x++) {
         const s = o.seen(x, y);
@@ -311,43 +316,74 @@ export function drawShadows(ctx, look, o) {
         const wall = o.isBlocker(x, y);
         if (wall && !rimWalls && !art) continue; // walls keep their own light
         if (wall && art && !rimWalls && o.isBlocker(x - 1, y) && o.isBlocker(x + 1, y) && o.isBlocker(x, y - 1) && o.isBlocker(x, y + 1)) continue; // deep rock
-        if (wall && rimWalls) T.fillStyle = gWall;
-        else if (s.visible) T.fillStyle = gVisible;
-        else if (o.spill) T.fillStyle = gRemembered;
-        else continue;
-        T.fillRect((x - x0) * P, (y - y0) * P, P, P);
-        any = true;
+        const kind = wall && rimWalls ? 'wall' : s.visible ? 'visible' : o.spill ? 'remembered' : null;
+        if (!kind) continue;
+        if (!kinds.has(kind)) kinds.set(kind, []);
+        kinds.get(kind).push(x, y);
+        lit.push(x, y);
       }
     }
-    T.restore();
-    if (!any) continue;
+    if (!lit.length) continue;
+    const grads = { visible: gVisible, remembered: gRemembered, wall: gWall };
+    const paint = (C, cells, grad, clipCone) => { // cells filled with grad on C, inside the box (C cleared there first)
+      C.globalCompositeOperation = 'source-over';
+      C.clearRect(bx, by, bw, bh);
+      C.save();
+      if (clipCone && l.cone) { C.beginPath(); C.moveTo(cx, cy); C.arc(cx, cy, R, l.cone.a - l.cone.half, l.cone.a + l.cone.half); C.closePath(); C.clip(); }
+      C.beginPath();
+      for (let i = 0; i < cells.length; i += 2) C.rect((cells[i] - x0) * P, (cells[i + 1] - y0) * P, P, P);
+      C.fillStyle = '#000'; C.fill();
+      C.restore();
+      C.globalCompositeOperation = 'source-in';
+      C.fillStyle = grad; C.fillRect(bx, by, bw, bh);
+      C.globalCompositeOperation = 'source-over';
+    };
+    // 1. Shadow: the light's squares, minus where its rays reach.
+    let first = true;
+    for (const [kind, cells] of kinds) {
+      if (first) { paint(T, cells, grads[kind], true); first = false; continue; }
+      paint(U, cells, grads[kind], true);
+      T.drawImage(spare, bx, by, bw, bh, bx, by, bw, bh);
+    }
     T.globalCompositeOperation = 'destination-out';
     T.fillStyle = '#000';
     polygon(); T.fill();
     cutRock();
-    S.drawImage(work, 0, 0);
+    S.drawImage(work, bx, by, bw, bh, bx, by, bw, bh);
     // 2. Lit side: the same squares in the light's colour, kept to where its rays reach.
     if (lighter > 0) {
-      T.globalCompositeOperation = 'source-over';
-      T.clearRect(0, 0, W, H);
-      T.fillStyle = gLit;
-      for (let y = ly0; y <= ly1; y++) {
-        for (let x = lx0; x <= lx1; x++) {
-          const s = o.seen(x, y);
-          if (!s || s.grey || (!s.visible && !o.spill) || (o.isBlocker(x, y) && !rimWalls && !art)) continue;
-          T.fillRect((x - x0) * P, (y - y0) * P, P, P);
-        }
-      }
+      paint(T, lit, gLit, false);
       T.globalCompositeOperation = 'destination-in';
       polygon(); T.fill();
       if (l.cone) { wedge(); T.fill(); }
       cutRock();
       B.globalCompositeOperation = 'lighter';
-      B.drawImage(work, 0, 0);
+      B.drawImage(work, bx, by, bw, bh, bx, by, bw, bh);
     }
     drew = true;
   }
   if (!drew) return;
+  if (o.cache) o.cache.drew = true;
+  compose(ctx, o);
+}
+// A light's outline and the wall art's rectangles round it, from o.outlines when nothing round it changed.
+function outlineFor(l, o, stepDeg, rim) {
+  const r = l.r + 1;
+  const sx = Math.floor(l.ox); const sy = Math.floor(l.oy); const R = Math.ceil(r) + 1;
+  let sig = '';
+  for (let y = sy - R - 1; y <= sy + R + 1; y++) for (let x = sx - R - 1; x <= sx + R + 1; x++) sig += o.isBlocker(x, y) ? '1' : '0';
+  const k = `${l.ox},${l.oy},${r},${rim},${stepDeg},${o.rects ? 1 : 0}`;
+  const hit = o.outlines?.get(k);
+  if (hit && hit.sig === sig) return hit;
+  const art = o.rects ? o.rects(sx - R, sy - R, sx + R, sy + R, true) : null;
+  const outline = lightOutline(l.ox, l.oy, r, o.isBlocker, stepDeg, rim, art ? () => art : null);
+  const out = { sig, outline, art };
+  if (o.outlines) { if (o.outlines.size > 300) o.outlines.clear(); o.outlines.set(k, out); }
+  return out;
+}
+
+function compose(ctx, o) {
+  const { x0, y0, x1, y1 } = o;
   const dx = o.camera.originX + x0 * o.tile; const dy = o.camera.originY + y0 * o.tile;
   const dw = (x1 - x0 + 1) * o.tile; const dh = (y1 - y0 + 1) * o.tile;
   ctx.save();
