@@ -35,6 +35,20 @@ tables): it may reuse this layout later with its own look.
 - **Floor size:** smaller than the Tombs to start (open rooms, few halls); tune in the level tester.
 - **Layout:** square rooms joined by doors and fairly short halls: the opposite of the Tombs.
 
+## Floor roles (Eric's feedback on step 1, 2026-12-25): the rework
+
+Step 1 felt like "a random group of rooms connected with no rhyme or reason". It should feel like a real, lived-in place:
+
+- **The keep shrinks as you climb** (it's a tower). Ground floor widest; each floor about 10% narrower; top floor smallest. Starting sizes Claude's (about 32x22 down to 20x14), to tune in the floor preview.
+- **Four corner towers on every floor**, stacked in the same corners. **Stairs up are always in a tower**; on floors 2 and up you arrive in one tower and the stairs up are in a different one, so you cross the floor (Claude's pick, Eric OK).
+- **Floor 1, ground floor:** you always arrive in the **courtyard** (through the gate). The courtyard is open and **fully lit** (daylight); tomb floor with rubble until there is ground art (Eric OK). Stables along a courtyard wall (rows of 1-square stalls). Inside: entry hall, dining hall (the pillared great hall), kitchen (small room with a fire), then smaller random rooms (storerooms with crates and barrels).
+- **Floor 2, main hall:** a 2-square-wide hall snakes through most of the floor, rooms off both sides.
+- **Floors 3 and up:** room clusters as in step 1, but always with at least one 1-square hallway that rooms open onto. Rooms have a purpose (barracks, storeroom, armoury, chambers) that sets size and contents.
+- **Last floor:** the boss's hall at the top of the keep.
+- **Monsters by room:** some rooms empty, some with one or two single monsters, the garrison crowds in the big rooms (barracks, dining hall). No long runs of empty rooms.
+
+Game-wide, done in v0.20.8: **free rats** (Eric: rats and bats aren't really monsters). Their groups come back as single monsters, never packs or camps. Eric: harder, changes the feel, keep an eye on it.
+
 ## Layout (floor-fort.js, built from floor-tomb.js)
 
 The Tombs builder already places square rooms in solid rock and joins them with a corridor network
