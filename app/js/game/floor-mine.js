@@ -3,7 +3,7 @@
 // a vein was dug out. All sizes come from dungeon.generator (see the test mine for the fields).
 // Deterministic: everything comes from the floor's seeded rng.
 
-import { createGrid, setCell, getCell } from './grid.js?v=0.20.9';
+import { createGrid, setCell, getCell } from './grid.js?v=0.20.10';
 
 // Carve a rectangle of floor, kept 1 tile inside the map edge.
 function carve(grid, x0, y0, x1, y1) {

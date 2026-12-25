@@ -1,7 +1,7 @@
 // Audio unlock. Browsers (and Rool) start audio suspended until a user gesture.
 // Call unlockAudio() from the first pointerdown.
 
-import { EventBus } from './event-bus.js?v=0.20.9';
+import { EventBus } from './event-bus.js?v=0.20.10';
 
 let context = null;
 

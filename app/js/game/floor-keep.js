@@ -5,7 +5,7 @@
 //                     inside, the entry hall, the dining hall (pillared) and the kitchen beside it,
 //                     then smaller rooms (storerooms)
 //   floor 2, main     a 2-wide main hall snaking through the floor, rooms off both sides
-//   floors 3+, rooms  rooms packed together, with a 1-wide hallway across the floor that rooms open onto
+//   floors 3+, rooms  rooms packed together, with a hallway (1-2 wide) across the floor that rooms open onto
 //   last floor, top   the boss's hall (the lair, built over it by floor-monsters.js buildLair)
 // The keep shrinks as you climb (it's a tower): its outline goes from generator.footprint.bottom on
 // floor 1 to .top on the last floor. A tower stands at each corner on every floor; the stairs up are
@@ -15,7 +15,7 @@
 // Doorways are plain floor for now; their squares are returned (doors) for the doors to come.
 // Sizes: dungeon.generator (dungeons/keep.json). Deterministic: everything from the floor's rng.
 
-import { createGrid, setCell, getCell } from './grid.js?v=0.20.9';
+import { createGrid, setCell, getCell } from './grid.js?v=0.20.10';
 
 // ctx: { floor, total, lair: { width, height } } (the boss's lair size, for the top floor's hall).
 // Returns { grid, start, exit, lairAt, daylight: [{ x, y, source }], rooms, doors }.
@@ -168,14 +168,42 @@ export function buildKeep(width, height, g, rng, ctx = {}) {
       const band = bands[i + 1];
       if (atBottom) band.y1 = F.y1 - 3; else band.y0 = F.y0 + 3;
     }
-    for (const b of bands) split(b);
+    // Cross halls (Eric): now and then a band between two corridors has a hall (1-2 wide) across it
+    // in place of a room, joining the corridors either side.
+    const pieces = [];
+    bands.forEach((b, i) => {
+      const segs = [b];
+      if (i > 0 && i < bands.length - 1) {
+        for (let n = rng.range(M.cross.count); n > 0; n--) {
+          const pw = rng.weighted(M.cross.width).value;
+          const fit = segs.filter((sg) => sg.y1 - sg.y0 + 1 >= 2 * g.room.min + pw + 2);
+          if (!fit.length) break;
+          const sg = fit[rng.int(0, fit.length - 1)];
+          const cut = rng.int(sg.y0 + g.room.min, sg.y1 - g.room.min - pw - 1); // the wall above the hall
+          carve({ kind: 'corridor', x0: b.x0 - 1, y0: cut + 1, x1: b.x1 + 1, y1: cut + pw });
+          segs.splice(segs.indexOf(sg), 1, { ...sg, y1: cut - 1 }, { ...sg, y0: cut + pw + 2 });
+        }
+      }
+      pieces.push(...segs);
+    });
+    for (const b of pieces) split(b);
   } else if (role === 'rooms') {
-    // A one-square hallway across the floor (top to bottom), rooms either side opening onto it.
-    const hx = rng.int(F.x0 + Math.round(fw * 0.35), F.x0 + Math.round(fw * 0.65));
-    carve({ kind: 'hallway', x0: hx, y0: F.y0, x1: hx, y1: F.y1 });
+    // A hallway (1-2 wide, Eric) right across the floor, up and down or side to side; rooms either
+    // side open onto it.
+    const R = g.rooms;
+    const hw = rng.weighted(R.hallwayWidth).value;
     const hall = { made: false };
-    split({ x0: F.x0, y0: F.y0, x1: hx - 2, y1: F.y1 }, { passages: true, hall });
-    split({ x0: hx + 2, y0: F.y0, x1: F.x1, y1: F.y1 }, { passages: true, hall });
+    if (rng.chance(R.acrossChance)) {
+      const hy = rng.int(F.y0 + Math.round(fh * 0.35), F.y0 + Math.round(fh * 0.65) - hw + 1);
+      carve({ kind: 'hallway', x0: F.x0, y0: hy, x1: F.x1, y1: hy + hw - 1 });
+      split({ x0: F.x0, y0: F.y0, x1: F.x1, y1: hy - 2 }, { passages: true, hall });
+      split({ x0: F.x0, y0: hy + hw + 1, x1: F.x1, y1: F.y1 }, { passages: true, hall });
+    } else {
+      const hx = rng.int(F.x0 + Math.round(fw * 0.35), F.x0 + Math.round(fw * 0.65) - hw + 1);
+      carve({ kind: 'hallway', x0: hx, y0: F.y0, x1: hx + hw - 1, y1: F.y1 });
+      split({ x0: F.x0, y0: F.y0, x1: hx - 2, y1: F.y1 }, { passages: true, hall });
+      split({ x0: hx + hw + 1, y0: F.y0, x1: F.x1, y1: F.y1 }, { passages: true, hall });
+    }
   } else {
     // Top: the boss's hall against the back wall, the size of the lair; rooms below and beside it.
     const lw = ctx.lair?.width ?? 11;
@@ -269,6 +297,7 @@ export function buildKeep(width, height, g, rng, ctx = {}) {
     setCell(grid, x, y, 'floor');
     doors.push([x, y]);
     parent[find(p.a)] = find(p.b);
+    return [x, y];
   };
   const pairOf = (ra, rb) => pairs.get(ra < rb ? `${ra}|${rb}` : `${rb}|${ra}`);
   const order = [...pairs.values()].map((p) => ({ p, k: rng.next() })).sort((u, v) => u.k - v.k).map((u) => u.p);
@@ -278,7 +307,13 @@ export function buildKeep(width, height, g, rng, ctx = {}) {
   for (const p of order) {
     const kinds = [regions[p.a].room?.kind, regions[p.b].room?.kind];
     const chance = kinds.includes('corridor') ? g.corridorDoorChance : kinds.includes('hallway') ? g.hallwayDoorChance : 0;
-    if (chance && !kinds.includes('tower') && rng.chance(chance)) open(p);
+    if (!chance || kinds.includes('tower') || !rng.chance(chance)) continue;
+    const [dx, dy] = open(p);
+    // A room between two corridors sometimes opens onto both (Eric): a second doorway, on its far wall.
+    if (kinds.includes('corridor') && rng.chance(g.main.bothSides)) {
+      const pick = p.spots.filter(([x, y]) => x !== dx && y !== dy && Math.abs(x - dx) + Math.abs(y - dy) >= 3); // another wall
+      if (pick.length) { const [x, y] = pick[rng.int(0, pick.length - 1)]; setCell(grid, x, y, 'floor'); doors.push([x, y]); }
+    }
   }
   // 3. Everything else joined up (a spanning tree in a random order), then a few loops. A tower has
   // one doorway; the courtyard opens only into the entry hall and its towers.

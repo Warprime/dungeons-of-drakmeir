@@ -169,7 +169,25 @@
       ]
     },
     "main": {
-      "bandMin": 4
+      "bandMin": 4,
+      "cross": {
+        "count": [
+          0,
+          2
+        ],
+        "width": [
+          {
+            "value": 1,
+            "weight": 1
+          },
+          {
+            "value": 2,
+            "weight": 1
+          }
+        ]
+      },
+      "bothSides": 0.35,
+      "_note": "Eric 2026-12-25: now and then a hall across a band in place of a room (cross, 0-2 per band between two corridors), and rooms between two corridors sometimes open onto both (bothSides). Numbers Claude's."
     },
     "corridorDoorChance": 1,
     "hallwayDoorChance": 0.7,
@@ -197,7 +215,21 @@
     "pillar": "pillar",
     "pillarEvery": 2,
     "minFloorTiles": 150,
-    "exitTerrain": "stairs-climb"
+    "exitTerrain": "stairs-climb",
+    "rooms": {
+      "hallwayWidth": [
+        {
+          "value": 1,
+          "weight": 1
+        },
+        {
+          "value": 2,
+          "weight": 1
+        }
+      ],
+      "acrossChance": 0.5,
+      "_note": "Eric 2026-12-25: the hallway is 1-2 wide and runs up and down or side to side (acrossChance: side to side). Numbers Claude's."
+    }
   },
   "secretDoors": {
     "_note": "The Keep: fewer secret doors than the Tombs (Eric 2026-12-25 plan). Numbers Claude's.",
