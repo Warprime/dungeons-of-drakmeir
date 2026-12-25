@@ -1,7 +1,7 @@
 {
  "_note": "tools/check_live.mjs fingerprints of the released dungeons. Remake with --update after a push or a meant change.",
- "version": "0.19.98",
- "made": "2026-12-24",
+ "version": "0.19.99",
+ "made": "2026-12-25",
  "seeds": 12,
  "preset": "long",
  "dungeons": {
