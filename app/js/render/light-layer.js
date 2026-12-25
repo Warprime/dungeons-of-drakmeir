@@ -33,7 +33,7 @@ function rayHit(ox, oy, dx, dy, maxD, blockers) {
 // rects(x0, y0, x1, y1), if given: the blockers over those squares as rectangles (the wall art's own outline,
 // wallRects); else every blocking square is one. A rectangle round the light itself never blocks it.
 export function lightOutline(ox, oy, r, isBlocker, stepDeg = 3, rim = 0, rects = null) {
-  if (rects) return artOutline(ox, oy, r, rects, stepDeg, rim);
+  if (rects) return artOutline(ox, oy, r, rects, stepDeg, rim, isBlocker);
   const blockers = [];
   const sx = Math.floor(ox); const sy = Math.floor(oy);
   const R = Math.ceil(r) + 1;
@@ -135,7 +135,7 @@ export function wallRects(x0, y0, x1, y1, pieceAt, casters, otherBlocker, all = 
 // corners (not the seams between rectangles), so the many small shapes stay cheap.
 const ART_N = 8;
 let artGrid = new Uint8Array(0);
-function artOutline(ox, oy, r, rects, stepDeg, rim) {
+function artOutline(ox, oy, r, rects, stepDeg, rim, isBlocker = null) {
   const N = ART_N;
   const sx = Math.floor(ox); const sy = Math.floor(oy);
   const R = Math.ceil(r) + 1;
@@ -148,6 +148,17 @@ function artOutline(ox, oy, r, rects, stepDeg, rim) {
     const i0 = Math.max(0, Math.round((a - gx0) * N)); const i1 = Math.min(G, Math.round((c - gx0) * N));
     const j0 = Math.max(0, Math.round((b - gy0) * N)); const j1 = Math.min(G, Math.round((d - gy0) * N));
     for (let j = j0; j < j1; j++) grid.fill(1, j * G + i0, j * G + i1);
+  }
+  // Only rock drawn inside squares that block counts: rims and faces hanging over floor squares are looks
+  // (else a light beside a wall cast diagonal shadows along it, Eric 2026-12-24). The art still shapes the
+  // rock's own squares (a pillar's shadow starts at the pillar as drawn).
+  if (isBlocker) {
+    for (let y = 0; y < S; y++) {
+      for (let x = 0; x < S; x++) {
+        if (isBlocker(gx0 + x, gy0 + y)) continue;
+        for (let j = y * N; j < (y + 1) * N; j++) grid.fill(0, j * G + x * N, j * G + (x + 1) * N);
+      }
+    }
   }
   // Rock drawn inside the light's own square (rims and drips hanging over it; the light sits where four pieces
   // meet) never blocks it, as with squares: else a hero under a ledge or in a narrow passage lit almost nothing.
