@@ -617,6 +617,7 @@
     "popupsSetting": "Damage numbers",
     "soundSetting": "Sound",
     "idleMotionSetting": "Idle motion",
+    "shadowsSetting": "Wall shadows",
     "on": "On",
     "off": "Off",
     "seedTitle": "Seed",

@@ -94,7 +94,7 @@ export function createMenuScreen(parent, data) {
       r.append(el('span', null, label), b);
       rows.push(r);
     };
-    for (const [name, label] of [['popups', t.popupsSetting], ['sound', t.soundSetting], ...(data.sprites?.enabled ? [['idleMotion', t.idleMotionSetting]] : [])]) { // idle motion: render/squish.js
+    for (const [name, label] of [['popups', t.popupsSetting], ['sound', t.soundSetting], ...(data.sprites?.enabled ? [['idleMotion', t.idleMotionSetting], ['shadows', t.shadowsSetting]] : [])]) { // idle motion: render/squish.js; shadows: render/light-layer.js
       const on = getSettings()?.[name] !== false;
       toggle(name, label, { on, text: on ? t.on : t.off }, () => { setSetting(name, !on); render(); });
     }

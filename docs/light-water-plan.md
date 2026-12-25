@@ -97,8 +97,8 @@ writes `data/wall-casters.json`: each piece's rock as an 8x8 grid. `light-layer.
 rock as drawn; in `walls: "lit"` mode the shadow stays off the drawn rock (not the map's wall squares).
 `visuals.shadows.artOutlines: false` goes back to squares. Cost: ~2 ms a light a turn (a fine grid, rays
 stepped through it, corner rays only at real outline corners). Each light's outline is kept per floor and remade only when it moves or the squares round it change (fixed lights: once); the finished shadow layer is kept until the map changes, so the per-frame redraw while a fire fades only re-draws it. At 4x slowed CPU (a phone, roughly): a shadow rebuild ~12 ms on average, ~50 ms the first time a floor's lights are seen. **Run `python3 tools/wall_casters.py` after
-repacking any wall sheet.** Shadows are off by default (`settings.defaults.shadows`, H flips) until Eric
-judges `art/pixellab-tests/shadows_art_outlines.png`.
+repacking any wall sheet.** Eric liked it (2026-12-24): on by default (`settings.defaults.shadows`), with a "Wall shadows" switch in
+the menu's settings (sprites builds) and H on a keyboard.
 
 **Order in Track B:** B1 first (smaller, and B2 draws on top of it), then B2.
 
