@@ -87,12 +87,22 @@ export function drawShadows(ctx, look, o) {
   const grad = g.createRadialGradient(cx, cy, 0, cx, cy, (r + 1) * P);
   grad.addColorStop(0, `rgba(0,0,0,${strength})`);
   grad.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = grad;
   let any = false;
+  const m = o.memoryDarkness ?? 0.78;
   for (let y = by0; y <= by1; y++) {
     for (let x = bx0; x <= bx1; x++) {
       const s = o.seen(x, y);
-      if (!s?.visible || s.grey || o.isBlocker(x, y)) continue; // walls keep their own light
+      if (!s || s.grey || o.isBlocker(x, y)) continue; // walls keep their own light
+      if (s.visible) {
+        g.fillStyle = grad;
+      } else {
+        // A remembered square the light spilled onto (lit as if seen, darkness m(1 - L)): outside the light
+        // it goes back to plain remembered darkness m. Black at alpha a over it: 1 - (1 - m(1-L))(1 - a) = m.
+        const L = o.spillAt?.(x, y) ?? 0;
+        if (L <= 0) continue;
+        const ds = m * (1 - Math.min(1, L));
+        g.fillStyle = `rgba(0,0,0,${Math.max(0, (m - ds) / (1 - ds))})`;
+      }
       g.fillRect((x - bx0) * P, (y - by0) * P, P, P);
       any = true;
     }
