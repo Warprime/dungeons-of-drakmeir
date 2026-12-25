@@ -437,6 +437,41 @@ export function drawShadows(ctx, look, o) {
   if (o.cache) o.cache.drew = true;
   compose(ctx, o);
 }
+// Where the lights reveal never-seen squares at the edge of what you've seen (Eric 2026-12-24: the unexplored
+// darkness's edge follows the light, not whole squares): each light's outline, filled out to its reach (the
+// game lights squares whose middles are within it, so the edge between lit and unlit squares runs at about
+// reach + half a square) with a soft rim, kept to what the hero could see (rays from the hero, sightR squares).
+// Drawn as alpha on C, scale pixels a square, square (ox, oy) at C's top left. Drawing only: the game still
+// counts those squares unseen. o: { lights, isBlocker, rects, outlines, stepDeg, hero: [x, y], sightR }.
+export function drawReveal(C, o, scale, ox, oy) {
+  C.globalCompositeOperation = 'source-over';
+  C.clearRect(0, 0, C.canvas.width, C.canvas.height);
+  if (!o.lights?.length || !o.hero) return;
+  const path = (outline) => {
+    C.beginPath();
+    outline.forEach(([px, py], i) => { const X = (px - ox) * scale; const Y = (py - oy) * scale; if (i) C.lineTo(X, Y); else C.moveTo(X, Y); });
+    C.closePath();
+  };
+  C.globalCompositeOperation = 'lighter';
+  for (const l of o.lights) {
+    const cx = (l.ox - ox) * scale; const cy = (l.oy - oy) * scale; const R = (l.r + 1) * scale;
+    const g = C.createRadialGradient(cx, cy, 0, cx, cy, R);
+    g.addColorStop(0, 'rgba(0,0,0,1)');
+    g.addColorStop(Math.min(1, (l.r + 0.2) / (l.r + 1)), 'rgba(0,0,0,1)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    C.save();
+    if (l.cone) { C.beginPath(); C.moveTo(cx, cy); C.arc(cx, cy, R, l.cone.a - l.cone.half, l.cone.a + l.cone.half); C.closePath(); C.clip(); }
+    path(outlineFor(l, o, o.stepDeg ?? 3, 0).outline);
+    C.fillStyle = g; C.fill();
+    C.restore();
+  }
+  const [hx, hy] = o.hero;
+  C.globalCompositeOperation = 'destination-in';
+  path(outlineFor({ ox: hx + 0.5, oy: hy + 0.5, r: (o.sightR ?? 8) - 1 }, o, o.stepDeg ?? 3, 0).outline);
+  C.fillStyle = '#000'; C.fill();
+  C.globalCompositeOperation = 'source-over';
+}
+
 // A light's outline and the wall art's rectangles round it, from o.outlines when nothing round it changed.
 function outlineFor(l, o, stepDeg, rim) {
   const r = l.r + 1;

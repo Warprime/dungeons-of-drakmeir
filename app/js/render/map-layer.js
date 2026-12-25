@@ -5,7 +5,7 @@
 // shared pieces (sprites, walls, water, data, glyph helpers, light, effect modules).
 
 import { getCell, key } from '../game/grid.js?v=0.20.0';
-import { drawShadows, collectLights, wallRects, spillAt as lightsSpillAt } from './light-layer.js?v=0.20.0';
+import { drawShadows, drawReveal, collectLights, wallRects, spillAt as lightsSpillAt } from './light-layer.js?v=0.20.0';
 
 export function createMapLayer(v) {
   const { sprites, walls, water, spriteData, visuals, terrainDefs, tile, mainFont, spritesOn, wallsOn, waterOn,
@@ -492,7 +492,7 @@ export function createMapLayer(v) {
   // a soft ramp that rounds corners and smooths the square steps. Only seen squares are faded (never-seen
   // ones stay full: nothing hidden shows), toward the background colour, over fog.fade of a square.
   // Built from our own numbers (no pixels read back from the art), drawn smoothed over the map.
-  let fogCanvas = null;
+  let fogCanvas = null; let revealCanvas = null;
   function boxBlur(src, dst, W, H, r) {
     const n = 2 * r + 1;
     for (let j = 0; j < H; j++) { // across
@@ -514,7 +514,9 @@ export function createMapLayer(v) {
       }
     }
   }
-  function drawFog(x0, y0, x1, y1, seen) {
+  // reveal(C, scale, ox, oy) (drawReveal): how much of each never-seen square at the edge the lights show;
+  // fringe(x, y): such a square (drawn underneath by drawMap). Elsewhere never-seen squares are fully fog.
+  function drawFog(x0, y0, x1, y1, seen, reveal = null, fringe = null) {
     const fog = visuals.fog;
     if (!fog?.on || !(fog.fade > 0)) return;
     const R = fog.perSquare ?? 8;
@@ -529,6 +531,18 @@ export function createMapLayer(v) {
     if (!any) return;
     const a = new Float32Array(W * H);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) a[y * W + x] = unseen[((y / R) | 0) * SW + ((x / R) | 0)];
+    if (reveal && fringe) {
+      revealCanvas ??= document.createElement('canvas');
+      if (revealCanvas.width !== W || revealCanvas.height !== H) { revealCanvas.width = W; revealCanvas.height = H; }
+      const rc = revealCanvas.getContext('2d', { willReadFrequently: true });
+      reveal(rc, R, sx0, sy0);
+      const rv = rc.getImageData(0, 0, W, H).data;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        if (!fringe(sx0 + ((x / R) | 0), sy0 + ((y / R) | 0))) continue;
+        a[y * W + x] *= 1 - rv[(y * W + x) * 4 + 3] / 255;
+      }
+    }
+    const own = a.slice(); // before the blur: how fogged each pixel is itself
     const r = Math.max(1, Math.round((fog.fade * R) / 2));
     const b = new Float32Array(W * H);
     boxBlur(a, b, W, H, r);
@@ -539,8 +553,7 @@ export function createMapLayer(v) {
     const [cr, cg, cb] = m ? [1, 2, 3].map((k) => parseInt(m[k], 16)) : [0, 0, 0];
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const p = y * W + x;
-      const isUnseen = unseen[((y / R) | 0) * SW + ((x / R) | 0)];
-      const t = isUnseen ? 1 : Math.min(1, a[p] * 2);
+      const t = Math.max(own[p], Math.min(1, a[p] * 2));
       const v2 = t * t * (3 - 2 * t); // eased at both ends: a straight ramp showed a line where it met the black
       if (v2 <= 0) continue;
       const q = p * 4;
@@ -621,6 +634,24 @@ export function createMapLayer(v) {
     const y1 = Math.min(grid.height - 1, Math.ceil((v.camera.cssHeight - v.camera.originY) / tile));
 
     const seen = seenAt;
+    // Shadows: this turn's lights, and the never-seen squares at the edge of what you've seen that they may
+    // partly show (drawFog keeps the fog off where they reach; the game still counts them unseen). Those get
+    // their terrain and walls drawn (lit by these lights), nothing else: no traps, things, gas or fire.
+    shadowLights = shadowsActive()
+      ? collectLights(v.state, v.lightData, v.isMagic, (x, y) => v.state.visible.has(key(x, y)), (x, y) => !!seen(x, y)) : [];
+    const fringe = new Map();
+    if (shadowLights.length && visuals.fog?.on && visuals.shadows.revealEdge !== false) {
+      const lit = (x, y) => shadowLights.some((l) => Math.hypot(x + 0.5 - l.ox, y + 0.5 - l.oy) <= l.r + 1.5);
+      for (let y = y0 - 1; y <= y1 + 1; y++) {
+        for (let x = x0 - 1; x <= x1 + 1; x++) {
+          if (seen(x, y) || getCell(grid, x, y) == null || !lit(x, y)) continue;
+          let edge = false;
+          for (let dy = -1; dy <= 1 && !edge; dy++) for (let dx = -1; dx <= 1; dx++) if ((dx || dy) && seen(x + dx, y + dy)?.visible) { edge = true; break; }
+          if (edge) fringe.set(key(x, y), { visible: true, grey: false, light: Math.min(1, lightsSpillAt(shadowLights, x, y)?.L ?? 0), fringe: true });
+        }
+      }
+    }
+    const seenF = fringe.size ? (x, y) => seen(x, y) ?? fringe.get(key(x, y)) ?? null : seen;
     const each = (fn) => {
       for (let y = y0; y <= y1; y++) {
         for (let x = x0; x <= x1; x++) {
@@ -630,6 +661,7 @@ export function createMapLayer(v) {
       }
     };
     if (waterOn()) water.update(grid, getCell);
+    for (const [k, s] of fringe) { const [x, y] = k.split(',').map(Number); drawTerrain(cellAt(x, y), v.camera.originX + x * tile, v.camera.originY + y * tile, true, s.light, x, y, false); }
     each((x, y, px, py, s) => {
       drawOilCoat(x, y, px, py, s.visible, s.light, s.grey, true);
       drawTerrain(cellAt(x, y), px, py, s.visible, s.light, x, y, s.grey);
@@ -646,34 +678,37 @@ export function createMapLayer(v) {
     if (wallsOn()) {
       // Same darkening as terrain sprites: remembered squares dark, lit squares toward full.
       const shadeAt = (x, y) => {
-        const s = seen(x, y);
+        const s = seenF(x, y);
         return s && shadeFor(s.visible, s.light);
       };
       walls.draw(v.ctx, { x0, y0, x1, y1 }, v.camera.originX, v.camera.originY, tile, v.dpr, cellAt, shadeAt, floorKey());
       each((x, y, px, py, s) => drawStanding(cellAt(x, y), px, py, s.visible, s.light, x, y));
     }
     if (spritesOn()) each((x, y, px, py, s) => drawSpanEnds(cellAt(x, y), px, py, s.visible, s.light, x, y));
-    shadowLights = shadowsActive()
-      ? collectLights(v.state, v.lightData, v.isMagic, (x, y) => v.state.visible.has(key(x, y)), (x, y) => !!seen(x, y)) : [];
     const smooth = smoothOn();
     lastDark = null;
-    if (smooth) drawSmoothLight(x0, y0, x1, y1, seen);
+    if (smooth) drawSmoothLight(x0, y0, x1, y1, seenF);
     each((x, y, px, py, s) => {
       if (s.visible && !s.grey && !smooth) tintTile(x, y, px, py, s.light);
       drawTrap(x, y, px, py, s.visible, s.light, s.grey);
       drawSecretDoor(x, y, px, py, s.visible, s.light, s.grey);
       drawStates(x, y, px, py, s.visible, s.light);
     });
+    // Light stops at the rock as drawn (data/wall-casters.json), when the walls are dual-grid art.
+    const casters = visuals.shadows?.artOutlines !== false && wallsOn() ? v.lightData?.casters : null;
+    const rects = casters?.sheets ? (rx0, ry0, rx1, ry1, all) => wallRects(rx0, ry0, rx1, ry1, (i, j) => walls.pieceAt(i, j, cellAt), casters,
+      (x, y) => { const c = cellAt(x, y); return c != null && !walls.isRock(c) && blocksAt(x, y); }, all) : null;
+    const floorId = floorKey() + (v.state.run?.dungeon ?? '');
+    if (outlinesFloor !== floorId) { outlinesFloor = floorId; shadowOutlines = new Map(); }
     if (shadowLights.length) {
-      // Light stops at the rock as drawn (data/wall-casters.json), when the walls are dual-grid art.
-      const casters = visuals.shadows.artOutlines !== false && wallsOn() ? v.lightData?.casters : null;
-      const rects = casters?.sheets ? (rx0, ry0, rx1, ry1, all) => wallRects(rx0, ry0, rx1, ry1, (i, j) => walls.pieceAt(i, j, cellAt), casters,
-        (x, y) => { const c = cellAt(x, y); return c != null && !walls.isRock(c) && blocksAt(x, y); }, all) : null;
-      drawShadows(v.ctx, visuals.shadows, { camera: v.camera, tile, x0, y0, x1, y1, seen, isBlocker: blocksAt, rects,
+      drawShadows(v.ctx, visuals.shadows, { camera: v.camera, tile, x0, y0, x1, y1, seen: seenF, isBlocker: blocksAt, rects,
         lights: shadowLights, spill: !!visuals.shadows.spill && smooth, memoryDarkness: sprites.memoryDarkness, cache: shadowCache, darkGrid: lastDark,
-        outlines: outlinesFloor === floorKey() + (v.state.run?.dungeon ?? '') ? shadowOutlines : (outlinesFloor = floorKey() + (v.state.run?.dungeon ?? ''), shadowOutlines = new Map()) });
+        outlines: shadowOutlines });
     }
-    if (spritesOn()) drawFog(x0, y0, x1, y1, seen); // last: the explored map's edge fades out softly
+    // Last: the explored map's edge fades out softly; at its edge, the lights shape it (fringe above).
+    const reveal = fringe.size ? (C, scale, ox, oy) => drawReveal(C, { lights: shadowLights, isBlocker: blocksAt, rects, outlines: shadowOutlines,
+      stepDeg: visuals.shadows.stepDeg, hero: [v.state.player.x, v.state.player.y], sightR: v.lightData?.config?.maxRadius ?? 8 }, scale, ox, oy) : null;
+    if (spritesOn()) drawFog(x0, y0, x1, y1, seen, reveal, (x, y) => fringe.has(key(x, y)));
   }
 
   // The map layer (terrain, walls, traps, light, fire, gas) only changes when a turn happens, but a

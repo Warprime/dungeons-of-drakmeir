@@ -100,6 +100,11 @@ stepped through it, corner rays only at real outline corners). Each light's outl
 repacking any wall sheet.** Eric liked it (2026-12-24): on by default (`settings.defaults.shadows`), with a "Wall shadows" switch in
 the menu's settings (sprites builds) and H on a keyboard.
 
+**Unexplored edge follows the light (2026-12-24, Eric):** never-seen squares bordering what you see, within a
+light's reach, are drawn (terrain and walls only, lit by the shadow lights) under the fog, and the fog stays off
+where a light's outline reaches them (out to its reach, kept to the hero's own rays: `drawReveal`). The game
+still counts them unseen. `visuals.shadows.revealEdge: false` turns it off.
+
 **Order in Track B:** B1 first (smaller, and B2 draws on top of it), then B2.
 
 ---
