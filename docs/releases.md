@@ -8,7 +8,7 @@ branches); an unreleased dungeon is simply switched off until its date.
 
 | Date (midnight UTC; the evening before in the US) | Dungeon | State |
 |---|---|---|
-| 2027-01-06 | Tombs | era added (v0.19.91); card text: Claude's draft, Eric to rewrite; server redeployed 2026-12-23 (debut rule live) |
+| 2027-01-06 | Tombs | era added (v0.19.91); card text approved by Eric 2026-12-25; server redeployed 2026-12-23 (debut rule live) |
 | 2027-01-20 | (next) | |
 | 2027-02-03 | | |
 

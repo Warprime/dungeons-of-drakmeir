@@ -1112,7 +1112,7 @@
   "lairSealLine": "lairSealedGate",
   "_lairSealLineNote": "The lair's seal is drawn as an iron gate here (sprites.json terrainByDungeon, Eric's tile_tomb_deco_01), so its log line says so.",
   "release": {
-    "_note": "The 'new dungeon' card (ui/release-card.js), shown from the release (config.json daily eras, 2027-01-06) until the next one. Claude's draft text for Eric to rewrite. {type}: the dungeon's plain name (text.json dungeonTypes). showcase: monsters whose pictures are shown.",
+    "_note": "The 'new dungeon' card (ui/release-card.js), shown from the release (config.json daily eras, 2027-01-06) until the next one. Text: Claude's, approved by Eric 2026-12-25. {type}: the dungeon's plain name (text.json dungeonTypes). showcase: monsters whose pictures are shown.",
     "kicker": "A new dungeon",
     "title": "The Tombs",
     "lines": [
