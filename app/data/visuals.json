@@ -629,6 +629,12 @@
       "_note": "Ĝ: the hat marks the spider mount, so it differs from the wolf rider by shape, not color."
     }
   },
+  "fog": {
+    "on": true,
+    "fade": 0.5,
+    "perSquare": 8,
+    "_note": "docs/light-water-plan.md B1 (Eric 2026-12-24: the unexplored darkness was hard square steps). Sprites mode: where the explored map meets squares never seen, it fades to the background colour over fade of a square, corners rounded (map-layer.js drawFog). Only seen squares fade; never-seen ones stay black. perSquare: mask cells a square (smoothness). Claude's starting values."
+  },
   "readability": {
     "on": true,
     "_note": "docs/readability-plan.md (Eric approved 2026-12-24): the monsters were darker than the floor. Sprites mode: each sheet listed in looks is drawn from an adjusted copy made once at load; 'floor' is used for the terrain in floorTerrain. lift 0-1: brightens the middle tones (screen blend), outlines stay black. darken 0-1: black over it. saturate: colour (1 = as painted; skipped on browsers without canvas filters). Starting values from the mockup, Claude's; Eric tunes by eye. 'B' in game flips it off and on (setting clearLook).",

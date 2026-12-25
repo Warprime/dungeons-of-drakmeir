@@ -469,6 +469,78 @@ export function createMapLayer(v) {
     ctx.restore();
   }
 
+  // Soft edge where the explored map meets squares never seen (visuals.fog; docs/light-water-plan.md B1).
+  // A small grid, fog.perSquare cells a square: never-seen cells full, seen cells empty; two box blurs give
+  // a soft ramp that rounds corners and smooths the square steps. Only seen squares are faded (never-seen
+  // ones stay full: nothing hidden shows), toward the background colour, over fog.fade of a square.
+  // Built from our own numbers (no pixels read back from the art), drawn smoothed over the map.
+  let fogCanvas = null;
+  function boxBlur(src, dst, W, H, r) {
+    const n = 2 * r + 1;
+    for (let j = 0; j < H; j++) { // across
+      const row = j * W; let sum = 0;
+      for (let i = -r; i <= r; i++) sum += src[row + Math.min(W - 1, Math.max(0, i))];
+      for (let i = 0; i < W; i++) {
+        dst[row + i] = sum / n;
+        sum += src[row + Math.min(W - 1, i + r + 1)] - src[row + Math.max(0, i - r)];
+      }
+    }
+    for (let i = 0; i < W; i++) { // down (in place on dst, through a column copy)
+      const col = new Float32Array(H);
+      for (let j = 0; j < H; j++) col[j] = dst[j * W + i];
+      let sum = 0;
+      for (let j = -r; j <= r; j++) sum += col[Math.min(H - 1, Math.max(0, j))];
+      for (let j = 0; j < H; j++) {
+        dst[j * W + i] = sum / n;
+        sum += col[Math.min(H - 1, j + r + 1)] - col[Math.max(0, j - r)];
+      }
+    }
+  }
+  function drawFog(x0, y0, x1, y1, seen) {
+    const fog = visuals.fog;
+    if (!fog?.on || !(fog.fade > 0)) return;
+    const R = fog.perSquare ?? 8;
+    const sx0 = x0 - 1, sy0 = y0 - 1; // one square past the screen each way, so its edges blur right
+    const SW = x1 - x0 + 3, SH = y1 - y0 + 3;
+    const W = SW * R, H = SH * R;
+    const unseen = new Uint8Array(SW * SH);
+    let any = false;
+    for (let j = 0; j < SH; j++) for (let i = 0; i < SW; i++) {
+      if (!seen(sx0 + i, sy0 + j)) { unseen[j * SW + i] = 1; any = true; }
+    }
+    if (!any) return;
+    const a = new Float32Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) a[y * W + x] = unseen[((y / R) | 0) * SW + ((x / R) | 0)];
+    const r = Math.max(1, Math.round((fog.fade * R) / 2));
+    const b = new Float32Array(W * H);
+    boxBlur(a, b, W, H, r);
+    boxBlur(b, a, W, H, r);
+    // The blur is 0.5 right at the edge and 0 a fade-width in: doubled, the seen side runs 1 -> 0.
+    const img = new ImageData(W, H);
+    const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i.exec(visuals.background ?? '#000000');
+    const [cr, cg, cb] = m ? [1, 2, 3].map((k) => parseInt(m[k], 16)) : [0, 0, 0];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const p = y * W + x;
+      const isUnseen = unseen[((y / R) | 0) * SW + ((x / R) | 0)];
+      const t = isUnseen ? 1 : Math.min(1, a[p] * 2);
+      const v2 = t * t * (3 - 2 * t); // eased at both ends: a straight ramp showed a line where it met the black
+      if (v2 <= 0) continue;
+      const q = p * 4;
+      img.data[q] = cr; img.data[q + 1] = cg; img.data[q + 2] = cb;
+      img.data[q + 3] = Math.round(v2 * 255);
+    }
+    if (!fogCanvas) fogCanvas = document.createElement('canvas');
+    if (fogCanvas.width !== W || fogCanvas.height !== H) { fogCanvas.width = W; fogCanvas.height = H; }
+    fogCanvas.getContext('2d').putImageData(img, 0, 0);
+    const ctx = v.ctx;
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.globalCompositeOperation = 'source-atop'; // only over what is drawn: never-seen squares stay empty
+    ctx.drawImage(fogCanvas, v.camera.originX + sx0 * tile, v.camera.originY + sy0 * tile, SW * tile, SH * tile);
+    ctx.restore();
+  }
+
   // How a square is seen: null = never (stays black).
   function seenAt(x, y) {
     const k = key(x, y);
@@ -556,6 +628,7 @@ export function createMapLayer(v) {
       drawSecretDoor(x, y, px, py, s.visible, s.light, s.grey);
       drawStates(x, y, px, py, s.visible, s.light);
     });
+    if (spritesOn()) drawFog(x0, y0, x1, y1, seen); // last: the explored map's edge fades out softly
   }
 
   // The map layer (terrain, walls, traps, light, fire, gas) only changes when a turn happens, but a
