@@ -3,21 +3,21 @@
 // calls these, so players never see them. They change the run freely (a run touched by them
 // can't be replayed from its commands).
 
-import { hypot } from '../core/exact-math.js?v=0.20.2';
-import { EventBus } from '../core/event-bus.js?v=0.20.2';
-import { createRng, hashString } from '../core/rng.js?v=0.20.2';
-import { getCell, key } from './grid.js?v=0.20.2';
-import { makeMonster } from './floor-monsters.js?v=0.20.2';
-import { promote } from './promotion.js?v=0.20.2';
-import { pickBoss } from './boss-plan.js?v=0.20.2';
-import { newItem } from './items.js?v=0.20.2';
-import { slotsFor } from './equipment.js?v=0.20.2';
-import { equipItem } from './player-actions.js?v=0.20.2';
-import { xpToReach, maxHpFor } from './progression.js?v=0.20.2';
-import { knowsTraps } from './traps.js?v=0.20.2';
-import { monsterAt } from './creatures.js?v=0.20.2';
-import { disguiseAsChest } from './treasure.js?v=0.20.2';
-import { placeSecrets } from './floor-secrets.js?v=0.20.2';
+import { hypot } from '../core/exact-math.js?v=0.20.3';
+import { EventBus } from '../core/event-bus.js?v=0.20.3';
+import { createRng, hashString } from '../core/rng.js?v=0.20.3';
+import { getCell, key } from './grid.js?v=0.20.3';
+import { makeMonster } from './floor-monsters.js?v=0.20.3';
+import { promote } from './promotion.js?v=0.20.3';
+import { pickBoss } from './boss-plan.js?v=0.20.3';
+import { newItem } from './items.js?v=0.20.3';
+import { slotsFor } from './equipment.js?v=0.20.3';
+import { equipItem } from './player-actions.js?v=0.20.3';
+import { xpToReach, maxHpFor } from './progression.js?v=0.20.3';
+import { knowsTraps } from './traps.js?v=0.20.3';
+import { monsterAt } from './creatures.js?v=0.20.3';
+import { disguiseAsChest } from './treasure.js?v=0.20.3';
+import { placeSecrets } from './floor-secrets.js?v=0.20.3';
 
 // g: { data, baseDungeon, catalog, factory, eqConfig, promoCtx, getState, enterFloor, refreshStats,
 //      updateVisibility, monsterDef, fillQuiver, ctx }

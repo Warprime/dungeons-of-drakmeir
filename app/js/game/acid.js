@@ -6,8 +6,8 @@
 // burns everything: the undead, slimes, an Antidote doesn't help.
 //   corroded: { perTurn, turns }
 
-import { key, getCell } from './grid.js?v=0.20.2';
-import { tilesOf } from './creatures.js?v=0.20.2';
+import { key, getCell } from './grid.js?v=0.20.3';
+import { tilesOf } from './creatures.js?v=0.20.3';
 
 // Keeps the stronger and the longer of two (a pool never shortens a fresh splash).
 const longer = (was, c) => ({ perTurn: Math.max(c.perTurn, was?.perTurn ?? 0), turns: Math.max(c.turns, was?.turns ?? 0) });
