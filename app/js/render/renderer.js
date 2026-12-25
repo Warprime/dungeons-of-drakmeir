@@ -35,7 +35,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   const wallsOn = () => spritesOn() && walls.ready(); // dual-grid rock (walls.js) instead of per-square wall sprites
   // A bridge lies over water (sprites.json overWater): the water is drawn under it as that depth.
   const water = createWater(spriteData, sprites, (cell) => terrainDefs[cell]?.waterDepth ?? spriteData?.overWater?.[cell]?.depth,
-    (cell) => !!terrainDefs[cell]?.foul);
+    (cell) => !!terrainDefs[cell]?.foul, (cell) => walls.isRock(cell));
   const waterOn = () => spritesOn() && water.ready(); // water squares: floor with a water picture over it (water.js)
   const mass = createMass(); // the Blob's cells as one soft mass (mass.js)
   // Bigger tiles with a mouse (PC), smaller on touch screens.

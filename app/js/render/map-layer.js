@@ -167,6 +167,7 @@ export function createMapLayer(v) {
     const railFloor = rail && floorSprite(x, y);
     if (railFloor) {
       sprites.drawTile(v.ctx, railFloor, px, py, tile, v.dpr);
+      if (waterOn()) water.drawAt(v.ctx, x, y, px, py, tile, v.dpr); // water spilling over, under the rails
       sprites.drawTile(v.ctx, rail, px, py, tile, v.dpr);
       const cart = stands(cell) && !wallsOn() ? terrainSprite(cell, x, y) : null; // with the walls: drawStanding
       if (cart) sprites.drawTile(v.ctx, cart, px, py, tile, v.dpr);
@@ -181,7 +182,11 @@ export function createMapLayer(v) {
     let glyphOnFloor = glyphOnFloorFor(cell, spr);
     if (wallsOn() && (glyphOnFloor || (spr && standsInFront(cell)))) { spr = null; glyphOnFloor = true; cell = 'floor'; }
     if (glyphOnFloor) spr = floorSprite(x, y);
-    else if (spr && stands(cell)) { const under = floorSprite(x, y); if (under) sprites.drawTile(v.ctx, under, px, py, tile, v.dpr); }
+    else if (spr && stands(cell)) {
+      const under = floorSprite(x, y);
+      if (under) sprites.drawTile(v.ctx, under, px, py, tile, v.dpr);
+      if (under && waterOn()) water.drawAt(v.ctx, x, y, px, py, tile, v.dpr); // water spilling over, under what stands here
+    }
     if (spr) {
       // Same fade as the glyph look: remembered tiles are dark, lit tiles brighten toward full.
       const under = spriteData.terrainUnderlay?.[cell];

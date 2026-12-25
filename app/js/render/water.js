@@ -8,8 +8,9 @@
 // back from the art (the game runs in a sandbox, where that is refused): each picture is masked by
 // how much of it a pixel gets, and the masked pictures are added together ('lighter').
 
-// isFoul(cell): foul water (sewers), tinted with water.foulTint over its pictures.
-export function createWater(spriteData, sprites, depthOf, isFoul = () => false) {
+// isFoul(cell): foul water (sewers), tinted with water.foulTint over its pictures. isRock(cell): rock the
+// water never spills onto (walls.js).
+export function createWater(spriteData, sprites, depthOf, isFoul = () => false, isRock = () => false) {
   const look = spriteData?.water;
   const S = look?.artPerSquare ?? 32;
   const stops = [...(look?.stops ?? [])].sort((a, b) => a.depth - b.depth);
@@ -32,10 +33,11 @@ export function createWater(spriteData, sprites, depthOf, isFoul = () => false) 
     return [lo, lo];
   }
 
-  // Soft edges: water spills onto the floor beside it (water.spillOnto) and fades out over water.edgeFade
+  // Soft edges: water spills onto the open squares beside it (anything but rock, water, or a sinkhole or
+  // waterfall: floor, oil, fungus, rubble, things standing there) and fades out over water.edgeFade
   // of a square, by distance to the nearest water square (so corners come out round). Wet floor (depth 0,
   // the ring round water) is drawn as water at depth water.wetDepth: a faint film (its stop in water.stops).
-  const spillOnto = new Set(look?.spillOnto ?? ['floor']);
+  const spillOnto = (cell) => cell != null && !isRock(cell) && !(depthOf(cell) >= 1);
   const edgeFade = look?.edgeFade ?? 0;
   const wetDepth = look?.wetDepth ?? null;
   const NONE = 0, WATER = 1, WET = 2, SPILL = 3;
@@ -80,8 +82,8 @@ export function createWater(spriteData, sprites, depthOf, isFoul = () => false) 
     const sources = new Map();
     if (edgeFade > 0) {
       for (let y = by; y <= ey; y++) for (let x = bx; x <= ex; x++) {
-        if (kindAt(x, y) !== NONE || !spillOnto.has(getCell(grid, x, y))) continue;
-        const open = (xx, yy) => kindAt(xx, yy) !== NONE || spillOnto.has(cellAt(xx, yy));
+        if (kindAt(x, y) !== NONE || !spillOnto(getCell(grid, x, y))) continue;
+        const open = (xx, yy) => kindAt(xx, yy) !== NONE || spillOnto(cellAt(xx, yy));
         const list = [];
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
           if ((!dx && !dy) || kindAt(x + dx, y + dy) === NONE) continue;
