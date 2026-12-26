@@ -74,6 +74,7 @@ export function createQuickMenu(parent, data, catalog) {
       if (entry.kind === 'wand') uses.push([t.zap, then(() => EventBus.emit('aim:start', { mode: 'zap', uid: item.uid }))]);
       const slots = slotsFor(catalog, eqConfig, item, state.player);
       if (!uses.length && slots.length) uses.push([entry.kind === 'light' ? t.hold : t.equip, () => send({ t: 'equip', uid: item.uid, slot: slots[0] })]);
+      if (entry.kind === 'wand' && slots.length) uses.push([t.hold, () => send({ t: 'equip', uid: item.uid, slot: slots[0] })]); // in hand it recharges
       if (entry.kind === 'weapon' || entry.kind === 'ranged') uses.push([t.throw, then(() => EventBus.emit('aim:start', { mode: 'throw', uid: item.uid }))]);
       const magic = looksBad(item) ? 'cursed' : isMagical(catalog, item) ? 'magic' : ''; // red: cursed or feels wrong; blue: worth identifying
       if (uses.length === 1) { rows.push(choice(`${label} · ${uses[0][0]}`, uses[0][1], magic)); continue; }
