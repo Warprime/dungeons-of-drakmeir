@@ -55,6 +55,8 @@ Step 1 felt like "a random group of rooms connected with no rhyme or reason". It
 
 **Collapsed Keep built in v0.20.12** (step 3): run variants (garrisoned / collapsed, half and half), walls knocked down to rubble, roof holes with daylight and grass, most doors gone, rubble and bones, masonry heaps that never cut anything off. Monsters are still the stand-in list for both; step 4 gives each variant its own.
 
+**Monsters and bosses built in v0.20.13** (step 4): each variant's own roster, camps and boss pool; holders (the boss's faction x3) with rivals raiding. Open for Eric: weights, the holder multiplier, whether trolls/ogres/basilisks/wolves should roam the ruin as ordinary monsters. Still to do: the boss brawl (later), step 5 (decoration, lore, release card, daily era).
+
 Game-wide, done in v0.20.8: **free rats** (Eric: rats and bats aren't really monsters). Their groups come back as single monsters, never packs or camps. Eric: harder, changes the feel, keep an eye on it.
 
 ## Layout (floor-fort.js, built from floor-tomb.js)

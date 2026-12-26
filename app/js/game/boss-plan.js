@@ -4,9 +4,9 @@
 // weights, bodies, wandering monstrosities). One pick per seed, on its own RNG stream, so a
 // daily seed gives everyone the same boss.
 
-import { createRng, hashString } from '../core/rng.js?v=0.20.12';
-import { waterStyle } from './water-plan.js?v=0.20.12';
-import { runVariant } from './run-variant.js?v=0.20.12';
+import { createRng, hashString } from '../core/rng.js?v=0.20.13';
+import { waterStyle } from './water-plan.js?v=0.20.13';
+import { runVariant } from './run-variant.js?v=0.20.13';
 
 // The boss id for a seed, or null when the dungeon has no pools (it keeps its own 'boss' block).
 export function pickBoss(data, dungeon, seed) {
@@ -36,9 +36,13 @@ export function applySpans(data) {
   }
 }
 
-// The dungeon as this run plays it: the picked boss's setup in 'boss', and its shape applied.
-// Everything else reads dungeon.boss / activeRoster / homes as before.
-export function runDungeon(data, dungeon, seed) {
+// The dungeon as this run plays it: its variant's setup (dungeon.variantSetup: the Keep's garrisoned
+// or collapsed monsters and camps), the picked boss's setup in 'boss', its shape applied, then the
+// holders (dungeon.holders: the boss's people hold a garrisoned keep). Everything else reads
+// dungeon.boss / activeRoster / homes as before.
+export function runDungeon(data, base, seed) {
+  const variant = runVariant(base, seed);
+  const dungeon = variant && base.variantSetup?.[variant] ? { ...base, ...base.variantSetup[variant], variant } : base;
   const id = pickBoss(data, dungeon, seed);
   if (!id) return dungeon;
   const setup = { ...data.bosses.bosses[id] };
@@ -55,6 +59,15 @@ export function runDungeon(data, dungeon, seed) {
     run.features = { ...dungeon.features, corpses: { ...dungeon.features.corpses, perFloor: shape.corpsesPerFloor } };
   }
   if (shape.wanderingChance !== undefined) run.wanderingChancePerFloor = shape.wanderingChance;
+  // Holders: the boss's people get multiplier x their weight, and their camp too; the rest raid.
+  const holder = dungeon.holders?.byBoss?.[id];
+  const group = holder && dungeon.holders.groups?.[holder];
+  if (group) {
+    const k = dungeon.holders.multiplier;
+    run.activeRoster = run.activeRoster.map((e) => (group.monsters.includes(e.id) ? { ...e, weight: e.weight * k } : e));
+    if (group.home && run.homes) run.homes = { ...run.homes, types: run.homes.types.map((t) => (t.id === group.home ? { ...t, weight: t.weight * k } : t)) };
+    run.holder = holder;
+  }
   if (shape.wanderingWeights) {
     run.wanderingMonstrosities = Object.entries(shape.wanderingWeights).filter(([, w]) => w > 0).flatMap(([m, w]) => Array(w).fill(m));
   }

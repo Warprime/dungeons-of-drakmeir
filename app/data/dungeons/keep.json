@@ -1,6 +1,6 @@
 {
   "id": "keep",
-  "_note": "The Keep (docs/fort-plan.md, Eric 2026-12-25): a walled keep you climb, square rooms joined by doorways. Unreleased (preview only) until its daily era (2027-01-20). Step 1: the layout; the monsters and bosses below are Claude's stand-ins, copied from the other dungeons, until Eric picks them (step 4).",
+  "_note": "The Keep (2027-01-20; docs/fort-plan.md). Two kinds of run (variants): garrisoned (one faction holds it, rivals raid it) and collapsed (a ruin, beasts moved in). Each has its own monsters, camps and bosses (variantSetup).",
   "kind": "keep",
   "variants": [
     {
@@ -21,33 +21,37 @@
     }
   ],
   "roster": [
-    "grave-robber",
-    "robber-archer",
+    "ballista-crew",
+    "bat",
+    "bear",
     "cutthroat",
+    "giant-bat",
+    "giant-rat",
+    "giant-spider",
+    "goblin",
+    "goblin-slinger",
+    "goblin-torchbearer",
+    "grave-robber",
+    "kobold",
+    "kobold-firecaller",
+    "kobold-shieldbearer",
+    "kobold-slinger",
+    "kobold-trapper",
+    "lantern-scout",
+    "plague-ratman",
+    "poison-slime",
+    "powder-master",
+    "rat",
+    "rat-king",
+    "ratman",
+    "ratman-skulker",
+    "ratman-spearman",
     "robber-alchemist",
+    "robber-archer",
     "robber-bomber",
     "robber-bruiser",
-    "powder-master",
-    "ballista-crew",
-    "lantern-scout",
     "robber-captain",
-    "torch-bomber",
-    "goblin",
-    "goblin-torchbearer",
-    "goblin-slinger",
-    "kobold",
-    "kobold-slinger",
-    "kobold-shieldbearer",
-    "kobold-trapper",
-    "kobold-firecaller",
-    "ratman",
-    "ratman-spearman",
-    "ratman-skulker",
-    "rat",
-    "giant-rat",
-    "bat",
-    "giant-bat",
-    "giant-spider"
+    "torch-bomber"
   ],
   "wanderingMonstrosities": [
     "glass-ooze",
@@ -55,35 +59,86 @@
   ],
   "bossPools": [
     {
-      "_note": "Stand-in: the garrisoned keep's bosses (Eric 2026-12-25: humans and beastkin). Weights Claude's, for Eric (step 4).",
+      "styles": [
+        "garrisoned"
+      ],
+      "_note": "Eric 2026-12-25: humans and beastkin. Equal weights (Claude's).",
       "bosses": [
         {
           "id": "robber-chief",
-          "weight": 4
+          "weight": 1
         },
         {
           "id": "goblin-warlord",
-          "weight": 4
+          "weight": 1
         },
         {
           "id": "goblin-necromancer",
-          "weight": 4
+          "weight": 1
         },
         {
           "id": "draken-warlord",
-          "weight": 4
+          "weight": 1
         },
         {
           "id": "rat-lord",
-          "weight": 4
+          "weight": 1
         },
         {
           "id": "fell-wizard",
-          "weight": 4
+          "weight": 1
         },
         {
           "id": "rat-brute",
-          "weight": 4
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "styles": [
+        "collapsed"
+      ],
+      "_note": "Eric 2026-12-25: animals and monsters. Equal weights, the four drakes half each so a drake is about as likely as any other boss (Claude's).",
+      "bosses": [
+        {
+          "id": "bear",
+          "weight": 1
+        },
+        {
+          "id": "troll",
+          "weight": 1
+        },
+        {
+          "id": "ogre",
+          "weight": 1
+        },
+        {
+          "id": "basilisk",
+          "weight": 1
+        },
+        {
+          "id": "brood-mother",
+          "weight": 1
+        },
+        {
+          "id": "monstrous-gloomcrawler",
+          "weight": 1
+        },
+        {
+          "id": "fire-drake",
+          "weight": 0.5
+        },
+        {
+          "id": "frost-drake",
+          "weight": 0.5
+        },
+        {
+          "id": "venom-drake",
+          "weight": 0.5
+        },
+        {
+          "id": "acid-drake",
+          "weight": 0.5
         }
       ]
     }
@@ -313,8 +368,7 @@
       "pack": [
         1,
         3
-      ],
-      "_note": "Tomb Robbers (Eric 2026-12-22). Weights, packs and first floors Claude's."
+      ]
     },
     {
       "id": "robber-archer",
@@ -375,8 +429,7 @@
           2,
           3
         ]
-      },
-      "_note": "Robber leaders (Eric 2026-12-22): rare, from floor 3, each with a band of 2-3 robbers. Weights Claude's (about 1 floor in 4 or 5 has one)."
+      }
     },
     {
       "id": "ballista-crew",
@@ -504,8 +557,7 @@
       "pack": [
         2,
         4
-      ],
-      "_note": "Kobolds, the mines' own people (Eric 2026-12-20). Weights Claude's, Eric approved."
+      ]
     },
     {
       "id": "kobold-slinger",
@@ -563,6 +615,15 @@
       ]
     },
     {
+      "id": "plague-ratman",
+      "weight": 1,
+      "minFloor": 3,
+      "pack": [
+        1,
+        2
+      ]
+    },
+    {
       "id": "rat",
       "weight": 2,
       "minFloor": 1,
@@ -594,6 +655,19 @@
       "id": "giant-spider",
       "weight": 1,
       "minFloor": 1
+    },
+    {
+      "id": "rat-king",
+      "weight": 1,
+      "minFloor": 2,
+      "maxPerFloor": 1,
+      "escort": {
+        "id": "rat",
+        "count": [
+          4,
+          6
+        ]
+      }
     }
   ],
   "fungusPatches": null,
@@ -934,7 +1008,7 @@
     }
   },
   "homes": {
-    "_note": "Homes per floor (homes.json has the types). Each replaces some of the floor's random monster groups, so floors don't get more crowded. Keep: stand-in mix (Claude's) until the holders (step 4).",
+    "_note": "Homes per floor (homes.json has the types). Each replaces some of the floor's random monster groups, so floors don't get more crowded. Keep: each variant has its own camps (variantSetup); the holders' camp is boosted (holders).",
     "perFloor": [
       1,
       2
@@ -952,19 +1026,15 @@
       },
       {
         "id": "ratling-camp",
-        "weight": 1
-      },
-      {
-        "id": "rat-nest",
         "weight": 2
       },
       {
-        "id": "bat-roost",
-        "weight": 1
+        "id": "rat-nest",
+        "weight": 3
       },
       {
-        "id": "spider-lair",
-        "weight": 1
+        "id": "bat-roost",
+        "weight": 2
       }
     ]
   },
@@ -975,5 +1045,518 @@
   "entrance": {
     "light": "entrance-light",
     "_note": "Floor 1: the start tile is the entrance, lit by daylight (all round; the walls shape it)."
+  },
+  "variantSetup": {
+    "_note": "Each variant's monsters, camps and bosses (boss-plan.js runDungeon puts them over the dungeon's own). Weights copied from the dungeons where these monsters already live (robbers: the Tombs; goblins, vermin, spiders, bears, slimes: the Black Warren; kobolds: the Mines; ratmen: the Sewers). Collapsed goblins and kobolds are scavengers at half their usual weight (Claude's). Trolls, ogres, basilisks and wolves have no roster weights anywhere yet, so in the collapsed keep they're bosses only (Eric to decide).",
+    "garrisoned": {
+      "activeRoster": [
+        {
+          "id": "grave-robber",
+          "weight": 3,
+          "minFloor": 1,
+          "pack": [
+            1,
+            3
+          ]
+        },
+        {
+          "id": "robber-archer",
+          "weight": 3,
+          "minFloor": 1,
+          "pack": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "cutthroat",
+          "weight": 2,
+          "minFloor": 2,
+          "pack": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "robber-alchemist",
+          "weight": 1,
+          "minFloor": 2
+        },
+        {
+          "id": "robber-bomber",
+          "weight": 1,
+          "minFloor": 3,
+          "maxPerFloor": 1
+        },
+        {
+          "id": "robber-bruiser",
+          "weight": 1,
+          "minFloor": 3,
+          "maxPerFloor": 1
+        },
+        {
+          "id": "powder-master",
+          "weight": 0.25,
+          "minFloor": 3,
+          "maxPerFloor": 1,
+          "escort": {
+            "types": [
+              {
+                "id": "grave-robber",
+                "weight": 3
+              },
+              {
+                "id": "cutthroat",
+                "weight": 2
+              },
+              {
+                "id": "robber-archer",
+                "weight": 2
+              }
+            ],
+            "count": [
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "id": "ballista-crew",
+          "weight": 0.25,
+          "minFloor": 3,
+          "maxPerFloor": 1,
+          "escort": {
+            "types": [
+              {
+                "id": "grave-robber",
+                "weight": 3
+              },
+              {
+                "id": "cutthroat",
+                "weight": 2
+              },
+              {
+                "id": "robber-archer",
+                "weight": 2
+              }
+            ],
+            "count": [
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "id": "lantern-scout",
+          "weight": 0.25,
+          "minFloor": 3,
+          "maxPerFloor": 1,
+          "escort": {
+            "types": [
+              {
+                "id": "grave-robber",
+                "weight": 3
+              },
+              {
+                "id": "cutthroat",
+                "weight": 2
+              },
+              {
+                "id": "robber-archer",
+                "weight": 2
+              }
+            ],
+            "count": [
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "id": "robber-captain",
+          "weight": 0.25,
+          "minFloor": 3,
+          "maxPerFloor": 1,
+          "escort": {
+            "types": [
+              {
+                "id": "grave-robber",
+                "weight": 3
+              },
+              {
+                "id": "cutthroat",
+                "weight": 2
+              },
+              {
+                "id": "robber-archer",
+                "weight": 2
+              }
+            ],
+            "count": [
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "id": "torch-bomber",
+          "weight": 0.25,
+          "minFloor": 3,
+          "maxPerFloor": 1,
+          "escort": {
+            "types": [
+              {
+                "id": "grave-robber",
+                "weight": 3
+              },
+              {
+                "id": "cutthroat",
+                "weight": 2
+              },
+              {
+                "id": "robber-archer",
+                "weight": 2
+              }
+            ],
+            "count": [
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "id": "goblin",
+          "weight": 4,
+          "minFloor": 1
+        },
+        {
+          "id": "goblin-torchbearer",
+          "weight": 1,
+          "minFloor": 1
+        },
+        {
+          "id": "goblin-slinger",
+          "weight": 2,
+          "minFloor": 2
+        },
+        {
+          "id": "kobold",
+          "weight": 5,
+          "minFloor": 1,
+          "pack": [
+            2,
+            4
+          ]
+        },
+        {
+          "id": "kobold-slinger",
+          "weight": 2,
+          "minFloor": 2,
+          "pack": [
+            2,
+            3
+          ]
+        },
+        {
+          "id": "kobold-shieldbearer",
+          "weight": 1,
+          "minFloor": 2,
+          "pack": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "kobold-trapper",
+          "weight": 1,
+          "minFloor": 2
+        },
+        {
+          "id": "kobold-firecaller",
+          "weight": 1,
+          "minFloor": 3
+        },
+        {
+          "id": "ratman",
+          "weight": 5,
+          "minFloor": 1,
+          "pack": [
+            3,
+            5
+          ]
+        },
+        {
+          "id": "ratman-spearman",
+          "weight": 2,
+          "minFloor": 2,
+          "pack": [
+            2,
+            3
+          ]
+        },
+        {
+          "id": "ratman-skulker",
+          "weight": 1,
+          "minFloor": 2,
+          "pack": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "plague-ratman",
+          "weight": 1,
+          "minFloor": 3,
+          "pack": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "rat",
+          "weight": 2,
+          "minFloor": 1,
+          "pack": [
+            3,
+            5
+          ]
+        },
+        {
+          "id": "giant-rat",
+          "weight": 1,
+          "minFloor": 1,
+          "pack": [
+            2,
+            4
+          ]
+        },
+        {
+          "id": "bat",
+          "weight": 2,
+          "minFloor": 1
+        },
+        {
+          "id": "giant-bat",
+          "weight": 1,
+          "minFloor": 2
+        },
+        {
+          "id": "giant-spider",
+          "weight": 1,
+          "minFloor": 1
+        },
+        {
+          "id": "rat-king",
+          "weight": 1,
+          "minFloor": 2,
+          "maxPerFloor": 1,
+          "escort": {
+            "id": "rat",
+            "count": [
+              4,
+              6
+            ]
+          }
+        }
+      ],
+      "homes": {
+        "_note": "Homes per floor (homes.json has the types). Each replaces some of the floor's random monster groups, so floors don't get more crowded. Keep: each variant has its own camps (variantSetup); the holders' camp is boosted (holders).",
+        "perFloor": [
+          1,
+          2
+        ],
+        "minDistanceFromStart": 8,
+        "spacing": 10,
+        "types": [
+          {
+            "id": "goblin-camp",
+            "weight": 2
+          },
+          {
+            "id": "kobold-camp",
+            "weight": 2
+          },
+          {
+            "id": "ratling-camp",
+            "weight": 2
+          },
+          {
+            "id": "rat-nest",
+            "weight": 3
+          },
+          {
+            "id": "bat-roost",
+            "weight": 2
+          }
+        ]
+      }
+    },
+    "collapsed": {
+      "activeRoster": [
+        {
+          "id": "rat",
+          "weight": 3,
+          "minFloor": 1,
+          "pack": [
+            3,
+            6
+          ]
+        },
+        {
+          "id": "giant-rat",
+          "weight": 2,
+          "minFloor": 1,
+          "pack": [
+            3,
+            5
+          ]
+        },
+        {
+          "id": "bat",
+          "weight": 3,
+          "minFloor": 1
+        },
+        {
+          "id": "giant-bat",
+          "weight": 1,
+          "minFloor": 2
+        },
+        {
+          "id": "giant-spider",
+          "weight": 2,
+          "minFloor": 1
+        },
+        {
+          "id": "bear",
+          "weight": 1,
+          "minFloor": 2
+        },
+        {
+          "id": "poison-slime",
+          "weight": 1,
+          "minFloor": 2
+        },
+        {
+          "id": "rat-king",
+          "weight": 1,
+          "minFloor": 2,
+          "maxPerFloor": 1,
+          "escort": {
+            "id": "rat",
+            "count": [
+              4,
+              6
+            ]
+          }
+        },
+        {
+          "id": "goblin",
+          "weight": 2,
+          "minFloor": 1
+        },
+        {
+          "id": "goblin-slinger",
+          "weight": 1,
+          "minFloor": 2
+        },
+        {
+          "id": "kobold",
+          "weight": 2,
+          "minFloor": 1,
+          "pack": [
+            2,
+            3
+          ]
+        }
+      ],
+      "homes": {
+        "_note": "Homes per floor (homes.json has the types). Each replaces some of the floor's random monster groups, so floors don't get more crowded. Keep: each variant has its own camps (variantSetup); the holders' camp is boosted (holders).",
+        "perFloor": [
+          1,
+          2
+        ],
+        "minDistanceFromStart": 8,
+        "spacing": 10,
+        "types": [
+          {
+            "id": "rat-nest",
+            "weight": 3
+          },
+          {
+            "id": "bat-roost",
+            "weight": 2
+          },
+          {
+            "id": "spider-lair",
+            "weight": 2
+          },
+          {
+            "id": "bear-den",
+            "weight": 1
+          },
+          {
+            "id": "goblin-camp",
+            "weight": 1
+          }
+        ]
+      }
+    }
+  },
+  "holders": {
+    "_note": "Garrisoned keep (Eric 2026-12-25: 'a mix'): the boss's people hold it, and get multiplier x their usual weight (and their camp's); the other factions are raiders at their usual weight. Multiplier Claude's (about half the humanoid groups are then the holders'), Eric to tune. boss-plan.js.",
+    "multiplier": 3,
+    "byBoss": {
+      "robber-chief": "robbers",
+      "goblin-warlord": "goblins",
+      "goblin-necromancer": "goblins",
+      "draken-warlord": "kobolds",
+      "rat-lord": "ratmen",
+      "fell-wizard": "ratmen",
+      "rat-brute": "ratmen"
+    },
+    "groups": {
+      "robbers": {
+        "monsters": [
+          "grave-robber",
+          "robber-archer",
+          "cutthroat",
+          "robber-alchemist",
+          "robber-bomber",
+          "robber-bruiser",
+          "powder-master",
+          "ballista-crew",
+          "lantern-scout",
+          "robber-captain",
+          "torch-bomber"
+        ]
+      },
+      "goblins": {
+        "monsters": [
+          "goblin",
+          "goblin-torchbearer",
+          "goblin-slinger"
+        ],
+        "home": "goblin-camp"
+      },
+      "kobolds": {
+        "monsters": [
+          "kobold",
+          "kobold-slinger",
+          "kobold-shieldbearer",
+          "kobold-trapper",
+          "kobold-firecaller"
+        ],
+        "home": "kobold-camp"
+      },
+      "ratmen": {
+        "monsters": [
+          "ratman",
+          "ratman-spearman",
+          "ratman-skulker",
+          "plague-ratman"
+        ],
+        "home": "ratling-camp"
+      }
+    }
   }
 }
