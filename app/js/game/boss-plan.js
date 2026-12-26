@@ -4,9 +4,9 @@
 // weights, bodies, wandering monstrosities). One pick per seed, on its own RNG stream, so a
 // daily seed gives everyone the same boss.
 
-import { createRng, hashString } from '../core/rng.js?v=0.20.13';
-import { waterStyle } from './water-plan.js?v=0.20.13';
-import { runVariant } from './run-variant.js?v=0.20.13';
+import { createRng, hashString } from '../core/rng.js?v=0.20.14';
+import { waterStyle } from './water-plan.js?v=0.20.14';
+import { runVariant } from './run-variant.js?v=0.20.14';
 
 // The boss id for a seed, or null when the dungeon has no pools (it keeps its own 'boss' block).
 export function pickBoss(data, dungeon, seed) {
@@ -67,6 +67,7 @@ export function runDungeon(data, base, seed) {
     run.activeRoster = run.activeRoster.map((e) => (group.monsters.includes(e.id) ? { ...e, weight: e.weight * k } : e));
     if (group.home && run.homes) run.homes = { ...run.homes, types: run.homes.types.map((t) => (t.id === group.home ? { ...t, weight: t.weight * k } : t)) };
     run.holder = holder;
+    run.holderBanner = dungeon.holders.bannerByBoss?.[id] ?? group.banner ?? null; // hung in the keep (floor-keep.js)
   }
   if (shape.wanderingWeights) {
     run.wanderingMonstrosities = Object.entries(shape.wanderingWeights).filter(([, w]) => w > 0).flatMap(([m, w]) => Array(w).fill(m));

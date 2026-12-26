@@ -9,10 +9,11 @@
 //                 {he} {him} {his} {wyrm} {wyrmTitle}
 //   @name         a fresh fortune hunter's name (Eric's Human names);  @place  a fresh place name
 
-import { createRng, hashString } from '../core/rng.js?v=0.20.13';
-import { generateName } from './names.js?v=0.20.13';
-import { promote } from './promotion.js?v=0.20.13';
-import { waterStyle } from './water-plan.js?v=0.20.13';
+import { createRng, hashString } from '../core/rng.js?v=0.20.14';
+import { generateName } from './names.js?v=0.20.14';
+import { promote } from './promotion.js?v=0.20.14';
+import { waterStyle } from './water-plan.js?v=0.20.14';
+import { runVariant } from './run-variant.js?v=0.20.14';
 
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
@@ -54,13 +55,14 @@ function foretellBoss(ctx, dungeon, seed, totalFloors) {
 function loreFor(lore, dungeon, seed) {
   const kind = lore.kinds[dungeon.kind] ?? lore.kinds.cavern;
   const wet = kind.water?.[waterStyle(dungeon.water, seed)] ?? {};
+  const kv = kind.variants?.[runVariant(dungeon, seed)] ?? {}; // the Keep: garrisoned or collapsed
   const own = lore.dungeons?.[dungeon.id] ?? {};
   return {
-    names: own.names ?? wet.names ?? kind.names,
-    history: own.history ?? kind.history,
+    names: own.names ?? wet.names ?? kv.names ?? kind.names,
+    history: own.history ?? kv.history ?? kind.history,
     waterHistory: own.history ? null : wet.history,
     waterHistoryChance: wet.historyChance ?? 0,
-    symbols: { ...lore.symbols, ...(kind.symbols ?? {}), ...(wet.symbols ?? {}), ...(own.symbols ?? {}) },
+    symbols: { ...lore.symbols, ...(kind.symbols ?? {}), ...(kv.symbols ?? {}), ...(wet.symbols ?? {}), ...(own.symbols ?? {}) },
   };
 }
 

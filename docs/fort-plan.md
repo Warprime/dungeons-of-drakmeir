@@ -57,6 +57,8 @@ Step 1 felt like "a random group of rooms connected with no rhyme or reason". It
 
 **Monsters and bosses built in v0.20.13** (step 4): each variant's own roster, camps and boss pool; holders (the boss's faction x3) with rivals raiding. Open for Eric: weights, the holder multiplier, whether trolls/ogres/basilisks/wolves should roam the ruin as ordinary monsters. Still to do: the boss brawl (later), step 5 (decoration, lore, release card, daily era).
 
+**Step 5 built in v0.20.14**: story text (lore.json kinds.keep, by variant), braziers and the holders' banners, toppled braziers in ruins, the release card, the 2027-01-20 daily era. Open for Eric: the story and card text. Left: the boss brawl (later); robber banner art (none yet).
+
 Game-wide, done in v0.20.8: **free rats** (Eric: rats and bats aren't really monsters). Their groups come back as single monsters, never packs or camps. Eric: harder, changes the feel, keep an eye on it.
 
 ## Layout (floor-fort.js, built from floor-tomb.js)

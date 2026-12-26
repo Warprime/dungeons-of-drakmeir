@@ -821,6 +821,62 @@
         ]
       }
     },
+    "keep": {
+      "_note": "The outer keeps (docs/world.md: 'in the ruins of the outer keeps, criminals and madmen who fled the law have built fortresses of their own'). variants: by the run's kind of keep (run-variant.js), on top of the rest. Claude's draft (2026-12-25), for Eric to rewrite.",
+      "names": [
+        "The #keepAdj# #keepNoun#",
+        "The #keepAdj# #keepNoun#",
+        "The #keepNoun# of @place",
+        "@name's #keepNoun#"
+      ],
+      "history": [
+        "#age#, #keepBuilders# raised {dungeon} on the outer ring of the city to #keepPurpose#. #keepFall.cap#. #keepNow#"
+      ],
+      "symbols": {
+        "keepAdj": ["Outer", "Black", "Grey", "Iron", "Red", "Gallows", "Old", "High"],
+        "keepNoun": ["Keep", "Hold", "Fort", "Bastion", "Citadel", "Stronghold"],
+        "keepBuilders": ["the Council's wardens", "the lords of {kingdom}", "the city guard", "a baron who had quarrelled with the Council"],
+        "keepPurpose": ["watch the roads into the city", "guard the outer gate", "hold the wall against raiders", "lock away the Council's enemies"],
+        "keepOutlaws": ["outlaws from every kingdom", "deserters and cutthroats", "brigands running from the king's justice", "a band of madmen and runaway apprentices"],
+        "mouth": ["the keep gate", "the gatehouse"],
+        "spoil": ["the old stables"],
+        "ruin": ["the gatehouse"],
+        "deep": ["The upper floors"]
+      },
+      "variants": {
+        "garrisoned": {
+          "history": [
+            "#age#, #keepBuilders# raised {dungeon} on the outer ring of the city to #keepPurpose#. #keepFall.cap#. {boss} holds it now. #keepNow#",
+            "When the Council fell, #keepOutlaws# climbed in over the broken gate of {dungeon} and made it their own. {boss} rules them now. #keepNow#",
+            "During {war}, #defenders# held {dungeon} for #duration#. The banners on its towers have changed many times since. These days they belong to {boss}. #keepNow#"
+          ],
+          "symbols": {
+            "keepFall": ["the Council scattered and the garrison went home unpaid", "the last captain sold the keys for a sack of gold", "the guard ran the night {wyrm} first flew over the walls"],
+            "keepNow": ["Its gate is barred, and its banners are new.", "Smoke rises from its kitchens every evening.", "Travellers on the wall road pay a toll there, in coin or in blood.", "Fortune hunters who knock at the gate are let in. Few are let out."],
+            "rumorKind": ["Carts go in at the keep gate after dark and come out empty.", "Somebody in the keep has been buying swords in every camp along the wall.", "Lamps burn in the keep's towers all night, every night."]
+          }
+        },
+        "collapsed": {
+          "names": [
+            "The #ruinAdj# #keepNoun#",
+            "The #ruinAdj# #keepNoun#",
+            "The #keepNoun# of @place",
+            "@name's #keepNoun#"
+          ],
+          "history": [
+            "#age#, #keepBuilders# raised {dungeon} to #keepPurpose#. Then #keepRuin#. #keepWild#",
+            "{Dungeon} held out through {war}, until #keepRuin#. #keepWild# #rumor#",
+            "#keepOutlaws.cap# held {dungeon} for a generation, until #keepRuin#. #keepWild#"
+          ],
+          "symbols": {
+            "ruinAdj": ["Fallen", "Broken", "Roofless", "Hollow", "Crumbling", "Overgrown", "Sunken"],
+            "keepRuin": ["the roof came down in a winter storm", "a siege cracked its walls and no one mended them", "something tore through the gate one night and the garrison fled", "the floors gave way one by one"],
+            "keepWild": ["Ivy holds up what stone no longer can.", "Beasts den in the great hall now, and bats hang from the rafters.", "Rain falls through three storeys onto the dining hall floor.", "Whatever lives there now came in through the breaches."],
+            "rumorKind": ["A shepherd says the keep's towers lean a little further every spring.", "Scavengers come back from the keep with old swords and fresh bites.", "Something big has been dragging deer in through the keep's broken wall."]
+          }
+        }
+      }
+    },
     "tomb": {
       "_note": "The catacombs beneath the wizards' towers (docs/world.md: 'the dead no longer stay where they are buried'). Claude's draft (2026-12-22, tombs layout), for Eric to rewrite.",
       "names": [

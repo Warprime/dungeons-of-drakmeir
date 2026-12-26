@@ -15,7 +15,7 @@
 // Doorways are plain floor for now; their squares are returned (doors) for the doors to come.
 // Sizes: dungeon.generator (dungeons/keep.json). Deterministic: everything from the floor's rng.
 
-import { createGrid, setCell, getCell } from './grid.js?v=0.20.13';
+import { createGrid, setCell, getCell } from './grid.js?v=0.20.14';
 
 // The collapsed Keep (ctx.variant 'collapsed', generator.collapsed): the same keep in ruins, made on
 // its own stream so the layout under it is the garrisoned one: walls between rooms knocked down into
@@ -423,6 +423,21 @@ export function buildKeep(width, height, g, rng, ctx = {}) {
       const [x, y] = ground.splice(rng.int(0, ground.length - 1), 1)[0];
       setCell(grid, x, y, 'rubble');
     }
+  }
+  // Lived in or left: a garrisoned keep has braziers in its halls and its holders' banners (ctx.banner,
+  // boss-plan.js) in the big rooms and halls; a collapsed one has braziers lying toppled.
+  const D = C ? g.collapsed.decor : g.garrisoned?.decor;
+  if (D) {
+    const drng = rng.fork('decor');
+    const place = (kinds, n, cell) => {
+      const spots = rooms.filter((r) => kinds.includes(r.kind)).flatMap(nooks).filter(([x, y]) => !inThrone(x, y));
+      for (let i = n; i > 0 && spots.length; i--) {
+        const [x, y] = spots.splice(drng.int(0, spots.length - 1), 1)[0];
+        if (clear(x, y)) setCell(grid, x, y, cell);
+      }
+    };
+    if (D.braziers) place(D.brazierRooms, drng.range(D.braziers), D.brazier);
+    if (D.banners && ctx.banner) place(D.bannerRooms, drng.range(D.banners), ctx.banner);
   }
   // Collapsed: rubble and bones about, then heaps of fallen masonry where they cut nothing off.
   if (C) {

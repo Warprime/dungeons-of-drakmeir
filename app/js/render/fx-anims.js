@@ -5,7 +5,7 @@
 // Looks only: the random turn and mirror come from their own seeded stream, never the game's, so
 // replays and daily seeds don't change.
 
-import { createRng, hashString } from '../core/rng.js?v=0.20.13';
+import { createRng, hashString } from '../core/rng.js?v=0.20.14';
 
 export function createFxAnims(spriteData, sprites, look, now) {
   const rng = createRng(hashString('fx-anims'));

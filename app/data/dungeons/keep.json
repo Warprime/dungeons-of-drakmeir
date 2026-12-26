@@ -300,7 +300,12 @@
       "closedChance": 0.7,
       "_note": "Doors in the Keep's doorways (Eric 2026-12-25): closedChance of them start shut, the rest stand open. Claude's number."
     },
+    "garrisoned": {
+      "_note": "Decoration of a garrisoned keep, per floor (floor-keep.js): braziers in the halls, the holders' banners (keep.json holders) in the big rooms and halls. Numbers Claude's.",
+      "decor": { "braziers": [1, 2], "brazier": "brazier", "brazierRooms": ["entry", "hall"], "banners": [2, 3], "bannerRooms": ["courtyard", "entry", "hall", "corridor", "hallway"] }
+    },
     "collapsed": {
+      "decor": { "braziers": [0, 2], "brazier": "brazier-toppled", "brazierRooms": ["entry", "hall"] },
       "_note": "The collapsed Keep (Eric 2026-12-25; floor-keep.js): walls between rooms knocked down to rubble (breaches, each breachLength squares), heaps of fallen masonry you can't pass (heaps of heapSize squares, only where they cut nothing off), holes in the roof (skyGaps of skyRadius: open sky, daylight, grass), most doors gone (doorChance of doorways keep one), rubble and bones scattered. Numbers Claude's, to tune in the floor preview.",
       "breaches": [
         2,
@@ -1505,6 +1510,8 @@
   "holders": {
     "_note": "Garrisoned keep (Eric 2026-12-25: 'a mix'): the boss's people hold it, and get multiplier x their usual weight (and their camp's); the other factions are raiders at their usual weight. Multiplier Claude's (about half the humanoid groups are then the holders'), Eric to tune. boss-plan.js.",
     "multiplier": 3,
+    "bannerByBoss": { "draken-warlord": "draken-banner" },
+    "_bannerNote": "The holders' banner hung in a garrisoned keep (floor-keep.js): the group's banner, or the boss's own. The robbers have no banner art yet, so none.",
     "byBoss": {
       "robber-chief": "robbers",
       "goblin-warlord": "goblins",
@@ -1536,7 +1543,8 @@
           "goblin-torchbearer",
           "goblin-slinger"
         ],
-        "home": "goblin-camp"
+        "home": "goblin-camp",
+        "banner": "banner"
       },
       "kobolds": {
         "monsters": [
@@ -1546,7 +1554,8 @@
           "kobold-trapper",
           "kobold-firecaller"
         ],
-        "home": "kobold-camp"
+        "home": "kobold-camp",
+        "banner": "kobold-banner"
       },
       "ratmen": {
         "monsters": [
@@ -1555,8 +1564,27 @@
           "ratman-skulker",
           "plague-ratman"
         ],
-        "home": "ratling-camp"
+        "home": "ratling-camp",
+        "banner": "ratling-banner"
       }
     }
+  },
+  "release": {
+    "_note": "The 'new dungeon' card (ui/release-card.js), shown from the release (config.json daily eras, 2027-01-20) until the next one. Text: Claude's draft (2026-12-25), for Eric to approve. {type}: the dungeon's plain name (text.json dungeonTypes). showcase: monsters whose pictures are shown.",
+    "kicker": "A new dungeon",
+    "title": "The Keep",
+    "lines": [
+      "The old keeps on the outer ring of the city were built to guard Eldameir's walls. Outlaws and worse live there now. Climb the Keep floor by floor, up to the throne room at the top.",
+      "Some keeps are garrisoned: robbers, goblins, kobolds or ratmen hold the halls while rival bands raid them. Others have fallen into ruin, open to the sky, and beasts have made their dens inside.",
+      "And there are doors. Open them, shut them behind you, and remember that whoever lives here can open them too."
+    ],
+    "todayLine": "Today's daily is in the {type}.",
+    "laterLine": "The {type} has joined the daily and Free Play.",
+    "showcase": [
+      "ratman-spearman",
+      "kobold-shieldbearer",
+      "bear",
+      "draken"
+    ]
   }
 }

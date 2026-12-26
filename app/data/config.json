@@ -276,7 +276,7 @@
     "nameKey": "drakmeir.playerName",
     "nameMaxLength": 12
   },
-  "version": "0.20.13",
+  "version": "0.20.14",
   "activeDungeon": "caves",
   "_activeDungeonNote": "The tools' default dungeon (check_bosses, sim, arena), and the boards shown when none is asked for. The game itself plays the daily pool below.",
   "daily": {
@@ -284,7 +284,8 @@
     "resetTimezone": "UTC",
     "eras": [
       { "from": "2026-12-21", "pool": ["caves", "mines", "sewers"] },
-      { "from": "2027-01-06", "pool": ["caves", "mines", "sewers", "tombs"], "debut": "tombs" }
+      { "from": "2027-01-06", "pool": ["caves", "mines", "sewers", "tombs"], "debut": "tombs" },
+      { "from": "2027-01-20", "pool": ["caves", "mines", "sewers", "tombs", "keep"], "debut": "keep" }
     ],
     "_erasNote": "Releases (Eric 2026-12-23): a new dungeon every other Wednesday (2027-01-06, 01-20, 02-03 ...), at midnight UTC. Add its era ahead of time with debut: its id. Until then it is unreleased: not in the daily, not in Free Play, and ?dungeon= won't open it except in preview (config release). On release day it is the daily (core/daily.js). An era's date can still be moved before it starts, never after (past days' leaderboards depend on it)."
   },
