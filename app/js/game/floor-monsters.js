@@ -1,12 +1,12 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { hypot } from '../core/exact-math.js?v=0.20.10';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.20.10';
-import { disguiseAsChest } from './treasure.js?v=0.20.10';
-import { PLAYER } from './behaviour.js?v=0.20.10';
-import { placeProps } from './floor-props.js?v=0.20.10';
-import { isUndead, makeUndead } from './undead-profile.js?v=0.20.10';
+import { hypot } from '../core/exact-math.js?v=0.20.11';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.20.11';
+import { disguiseAsChest } from './treasure.js?v=0.20.11';
+import { PLAYER } from './behaviour.js?v=0.20.11';
+import { placeProps } from './floor-props.js?v=0.20.11';
+import { isUndead, makeUndead } from './undead-profile.js?v=0.20.11';
 
 export function makeMonster(def, id, x, y, habitats) {
   return {
@@ -27,6 +27,7 @@ export function makeMonster(def, id, x, y, habitats) {
     asleep: !!def.asleep && !isUndead(def), // the undead never sleep
     size: def.size ? def.size[0] : 1,
     moveEvery: def.moveEvery ?? 1, // 2 = moves every other turn (Mimic)
+    opensDoors: !!def.opensDoors && !isUndead(def), // walks into a closed door to open it (the Keep); never the undead
   };
 }
 

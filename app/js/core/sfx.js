@@ -3,9 +3,9 @@
 // load once audio is unlocked. Without files (or until they load) the generated tone or noise burst
 // plays instead. Plays on 'sfx' { name }; silent when Sound is off in Settings or before the first tap.
 
-import { EventBus } from './event-bus.js?v=0.20.10';
-import { getAudioContext } from './audio.js?v=0.20.10';
-import { getSettings } from './settings.js?v=0.20.10';
+import { EventBus } from './event-bus.js?v=0.20.11';
+import { getAudioContext } from './audio.js?v=0.20.11';
+import { getSettings } from './settings.js?v=0.20.11';
 
 let noiseBuffer = null;
 

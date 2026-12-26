@@ -15,7 +15,7 @@
 // Doorways are plain floor for now; their squares are returned (doors) for the doors to come.
 // Sizes: dungeon.generator (dungeons/keep.json). Deterministic: everything from the floor's rng.
 
-import { createGrid, setCell, getCell } from './grid.js?v=0.20.10';
+import { createGrid, setCell, getCell } from './grid.js?v=0.20.11';
 
 // ctx: { floor, total, lair: { width, height } } (the boss's lair size, for the top floor's hall).
 // Returns { grid, start, exit, lairAt, daylight: [{ x, y, source }], rooms, doors }.

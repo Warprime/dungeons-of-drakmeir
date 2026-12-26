@@ -3,7 +3,7 @@
 // floor is built with the game's own code, and from where you arrive it looks for a way to the
 // stairs down (on the last floor: a square next to the boss), with the game's own rule for where
 // you can walk (movement.js canEnter). No monsters, no fights: only the way through.
-//   walk     there on foot
+//   walk     there on foot (a closed door counts: walking into it opens it)
 //   smash    only by breaking something in the way (crate, barrel, barricade, mine cart: all can be broken)
 //   secret   only through a secret door
 //   BLOCKED  no way at all (a level nobody can win)
@@ -51,7 +51,7 @@ for (const d of dungeons) {
             const nx = x + dx, ny = y + dy, k = ny * w + nx;
             if (nx < 0 || ny < 0 || nx >= w || seen.has(k)) continue;
             const t = s.terrain[s.grid.cells[k]]; if (!t) continue;
-            const ok = T.canEnter(s, nx, ny) || (mode >= 1 && t.hp) || (mode >= 2 && s.secretDoors?.some((sd) => sd.x === nx && sd.y === ny));
+            const ok = T.canEnter(s, nx, ny) || !!t.opensTo || (mode >= 1 && t.hp) || (mode >= 2 && s.secretDoors?.some((sd) => sd.x === nx && sd.y === ny));
             if (ok) { seen.add(k); q.push([nx, ny]); }
           }
         }

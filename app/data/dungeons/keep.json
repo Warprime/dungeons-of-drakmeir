@@ -229,6 +229,10 @@
       ],
       "acrossChance": 0.5,
       "_note": "Eric 2026-12-25: the hallway is 1-2 wide and runs up and down or side to side (acrossChance: side to side). Numbers Claude's."
+    },
+    "doors": {
+      "closedChance": 0.7,
+      "_note": "Doors in the Keep's doorways (Eric 2026-12-25): closedChance of them start shut, the rest stand open. Claude's number."
     }
   },
   "secretDoors": {

@@ -243,6 +243,10 @@
       "color": "#8a7a62",
       "memoryColor": "#2e2920"
     },
+    "door-ew": { "glyph": "+", "color": "#a8865a", "memoryColor": "#3a2e20" },
+    "door-ns": { "glyph": "+", "color": "#a8865a", "memoryColor": "#3a2e20" },
+    "door-ew-open": { "glyph": "'", "color": "#a8865a", "memoryColor": "#3a2e20" },
+    "door-ns-open": { "glyph": "'", "color": "#a8865a", "memoryColor": "#3a2e20" },
     "mine-cart-ew": {
       "glyph": "▣",
       "color": "#a8865a",
@@ -1262,6 +1266,10 @@
       "sinkhole": "deepWater",
       "waterfall": "deepWater",
       "secret-doorway": "door",
+      "door-ew": "door",
+      "door-ns": "door",
+      "door-ew-open": "door",
+      "door-ns-open": "door",
       "stairs-down": "stairsDown",
       "mine-shaft": "stairsDown",
       "drain-shaft": "stairsDown",

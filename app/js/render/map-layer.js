@@ -4,8 +4,8 @@
 // v: live getters ctx (settable: the cache is drawn through it), state, dpr, camera; and the renderer's
 // shared pieces (sprites, walls, water, data, glyph helpers, light, effect modules).
 
-import { getCell, key } from '../game/grid.js?v=0.20.10';
-import { drawShadows, drawReveal, collectLights, wallRects, spillAt as lightsSpillAt } from './light-layer.js?v=0.20.10';
+import { getCell, key } from '../game/grid.js?v=0.20.11';
+import { drawShadows, drawReveal, collectLights, wallRects, spillAt as lightsSpillAt } from './light-layer.js?v=0.20.11';
 
 export function createMapLayer(v) {
   const { sprites, walls, water, spriteData, visuals, terrainDefs, tile, mainFont, spritesOn, wallsOn, waterOn,

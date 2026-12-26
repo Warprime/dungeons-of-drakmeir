@@ -42,6 +42,46 @@
     "actionText": "climb",
     "_note": "The Keep's way on (generator.exitTerrain; docs/fort-plan.md): the keep goes up, not down. Works exactly like stairs down; actionText: the button and log say Climb (text.json actions/log)."
   },
+  "door-ew": {
+    "name": "Door",
+    "blocksMove": true,
+    "blocksSight": true,
+    "material": "wood",
+    "origin": "made",
+    "opensTo": "door-ew-open",
+    "burnsTo": "scorched-floor",
+    "_note": "Doors (the Keep; Eric 2026-12-25, docs/fort-plan.md): walking into a closed door opens it, which takes your turn and you stay where you are; standing next to an open door you can close it (a turn). Monsters with opensDoors (beastkin and robbers) open them the same way; nothing else can. Silent for now. Wood: burns away to an open doorway. -ew: in a wall running east-west (seen face-on), -ns: in a wall running north-south (seen edge-on). Stand-in pictures (Claude's) until there is art."
+  },
+  "door-ew-open": {
+    "name": "Open door",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "wood",
+    "origin": "made",
+    "closesTo": "door-ew",
+    "burnsTo": "scorched-floor",
+    "_note": "An open door: walk and see through it. See door-ew."
+  },
+  "door-ns": {
+    "name": "Door",
+    "blocksMove": true,
+    "blocksSight": true,
+    "material": "wood",
+    "origin": "made",
+    "opensTo": "door-ns-open",
+    "burnsTo": "scorched-floor",
+    "_note": "See door-ew."
+  },
+  "door-ns-open": {
+    "name": "Open door",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "wood",
+    "origin": "made",
+    "closesTo": "door-ns",
+    "burnsTo": "scorched-floor",
+    "_note": "See door-ew."
+  },
   "stairs-arrived": {
     "name": "Stairs down",
     "blocksMove": true,

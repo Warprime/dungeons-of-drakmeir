@@ -1,16 +1,16 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.10';
-import { format } from '../util/format.js?v=0.20.10';
-import { copyText } from '../util/copy.js?v=0.20.10';
-import { getCell, key } from '../game/grid.js?v=0.20.10';
-import { itemName } from '../game/items.js?v=0.20.10';
-import { monsterAt } from '../game/creatures.js?v=0.20.10';
-import { gasLevel } from '../game/gas.js?v=0.20.10';
-import { fullName } from '../game/promotion.js?v=0.20.10';
-import { offGuard, sneakPreview } from '../game/stealth.js?v=0.20.10';
-import { chestType } from '../game/treasure.js?v=0.20.10';
-import { createLowHealth } from './low-health.js?v=0.20.10';
+import { EventBus } from '../core/event-bus.js?v=0.20.11';
+import { format } from '../util/format.js?v=0.20.11';
+import { copyText } from '../util/copy.js?v=0.20.11';
+import { getCell, key } from '../game/grid.js?v=0.20.11';
+import { itemName } from '../game/items.js?v=0.20.11';
+import { monsterAt } from '../game/creatures.js?v=0.20.11';
+import { gasLevel } from '../game/gas.js?v=0.20.11';
+import { fullName } from '../game/promotion.js?v=0.20.11';
+import { offGuard, sneakPreview } from '../game/stealth.js?v=0.20.11';
+import { chestType } from '../game/treasure.js?v=0.20.11';
+import { createLowHealth } from './low-health.js?v=0.20.11';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -133,9 +133,15 @@ export function buildGameScreen(root, data) {
   const stairsBtn = el('button', 'stairs-float hidden', text.actions.descend);
   stairsBtn.dataset.key = '>';
   stairsBtn.addEventListener('click', () => EventBus.emit('command', { t: 'descend' }));
+  // Next to an open door (the Keep): Close door, over the play area above where Descend sits. Key O.
+  const doorBtn = el('button', 'stairs-float door-float hidden', text.actions.closeDoor);
+  doorBtn.dataset.key = 'O';
+  let doorAt = null;
+  doorBtn.addEventListener('click', () => { if (doorAt) EventBus.emit('command', { t: 'close', x: doorAt[0], y: doorAt[1] }); });
+  EventBus.on('hotkey', (k) => { if (k === 'closeDoor' && doorAt) EventBus.emit('command', { t: 'close', x: doorAt[0], y: doorAt[1] }); });
   mapWrap.append(canvas);
   const lowHealth = createLowHealth(mapWrap, data.visuals.hud?.lowHealth); // red closing in as health falls
-  mapWrap.append(tooltip, stairsBtn, death);
+  mapWrap.append(tooltip, stairsBtn, doorBtn, death);
   // No Torch button (Eric 2026-12-24): the light you hold is the Pack menu's first row (Burn / Put away).
   actions.append(waitBtn, packBtn, descendBtn);
   // Hotkeys (shown on PC only, via CSS): I presses Pack; T sets something alight with the flame you
@@ -226,6 +232,11 @@ export function buildGameScreen(root, data) {
     // The boss dead: Exit Dungeon shows wherever you are (Eric), not only on the way out.
     stairsBtn.textContent = state.bossSlain ? text.actions.exitDungeon : state.terrain[cell].win ? text.actions.leave : text.actions[state.terrain[cell].actionText ?? 'descend'];
     stairsBtn.classList.toggle('hidden', !(onStairs || state.bossSlain) || !!state.dead || !!state.won);
+    // An open door beside you, straight sides first (none if you stand in a doorway's way: it's beside you, not under you).
+    const { x: px, y: py } = state.player;
+    doorAt = [[0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [1, 1], [-1, 1], [-1, -1]].map(([dx, dy]) => [px + dx, py + dy])
+      .find(([x, y]) => state.terrain[getCell(state.grid, x, y)]?.closesTo) ?? null;
+    doorBtn.classList.toggle('hidden', !doorAt || !!state.dead || !!state.won);
     if (!state.dead && !state.won) death.classList.add('hidden'); // the end screen stays up once the run is over (won or lost)
   });
 

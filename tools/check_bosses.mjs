@@ -53,7 +53,8 @@ const key = (x, y) => `${x},${y}`;
 function reachable(state, x, y) {
   const seen = new Set([key(x, y)]);
   const queue = [[x, y]];
-  const open = (cx, cy) => canEnter(state, cx, cy) || !!data.terrain[state.grid.cells[cy * state.grid.width + cx]]?.hp; // barricades can be chopped
+  const t = (cx, cy) => data.terrain[state.grid.cells[cy * state.grid.width + cx]];
+  const open = (cx, cy) => canEnter(state, cx, cy) || !!t(cx, cy)?.hp || !!t(cx, cy)?.opensTo; // barricades can be chopped; doors opened
   while (queue.length) {
     const [cx, cy] = queue.pop();
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {

@@ -51,6 +51,8 @@ Step 1 felt like "a random group of rooms connected with no rhyme or reason". It
 
 **v0.20.10** (Eric): floor 2 gets cross halls through some bands and rooms opening onto both corridors; the upper floors' hallway is 1-2 wide and runs either way. Eric: everything else looks good.
 
+**Doors built in v0.20.11** (step 2): see docs/status.md. Open by walking in (stay put), Close door button (key O), opensDoors on beastkin and robbers, 70% start shut, burn away, stand-in pictures. Not done: smashing doors (no one needs to yet: you open them, and the animals that can't simply stay out), locked doors.
+
 Game-wide, done in v0.20.8: **free rats** (Eric: rats and bats aren't really monsters). Their groups come back as single monsters, never packs or camps. Eric: harder, changes the feel, keep an eye on it.
 
 ## Layout (floor-fort.js, built from floor-tomb.js)

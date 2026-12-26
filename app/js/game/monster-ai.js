@@ -5,18 +5,18 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.20.10';
-import { findPath } from './pathing.js?v=0.20.10';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.20.10';
-import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.20.10';
-import { hypot } from '../core/exact-math.js?v=0.20.10';
-import { trapAt } from './traps.js?v=0.20.10';
-import { isUndead } from './undead-profile.js?v=0.20.10';
-import { leaveTrail } from './poison.js?v=0.20.10';
-import { feed, findFood } from './hunting.js?v=0.20.10';
-import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.20.10';
-import { breathTurn } from './breath.js?v=0.20.10';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.20.10';
+import { key, DIRS_8, getCell } from './grid.js?v=0.20.11';
+import { findPath } from './pathing.js?v=0.20.11';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.20.11';
+import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.20.11';
+import { hypot } from '../core/exact-math.js?v=0.20.11';
+import { trapAt } from './traps.js?v=0.20.11';
+import { isUndead } from './undead-profile.js?v=0.20.11';
+import { leaveTrail } from './poison.js?v=0.20.11';
+import { feed, findFood } from './hunting.js?v=0.20.11';
+import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.20.11';
+import { breathTurn } from './breath.js?v=0.20.11';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.20.11';
 
 const isPassable = canEnter;
 
@@ -71,6 +71,14 @@ function webHolds(state, m, x, y, cell) {
 
 function moveTo(state, m, x, y) {
   if (m.legsResting) return; // slow monsters move every other turn (they still bite)
+  // A closed door (the Keep): opening it is the turn; it stays where it is (as you do).
+  const door = state.terrain[getCell(state.grid, x, y)];
+  if (door?.opensTo) {
+    if (x !== m.x) m.faceX = Math.sign(x - m.x);
+    state.grid.cells[y * state.grid.width + x] = door.opensTo;
+    (state.doorEvents ??= []).push([x, y]); // game.js tells you if you saw it
+    return;
+  }
   if (x !== m.x) m.faceX = Math.sign(x - m.x); // which way it faces (left/right): the way it last stepped
   leaveTrail(state, m.def ?? state.rules.defs.get(m.type), m.x, m.y); // a slime's poison trail (poison.js)
   m.x = x;

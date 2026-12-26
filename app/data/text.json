@@ -51,7 +51,8 @@
     "cancel": "Cancel",
     "pack": "Pack",
     "fire": "Fire",
-    "rock": "Throw rock"
+    "rock": "Throw rock",
+    "closeDoor": "Close door"
   },
   "log": {
     "playerHits": "You hit the {target} for {damage}.",
@@ -352,7 +353,11 @@
     "surfaces": "The {monster} bursts out of the water!",
     "monsterGrows": "The {monster} swells as it eats!",
     "offhandReady": "Your off hand is ready: attack again (any direction), or do anything else to let it go.",
-    "offhandHits": "Your off hand strikes {target} for {damage}."
+    "offhandHits": "Your off hand strikes {target} for {damage}.",
+    "doorOpen": "You open the door.",
+    "doorClose": "You close the door.",
+    "doorBlocked": "Something is in the doorway.",
+    "doorOpenSeen": "A door opens."
   },
   "death": {
     "title": "You died",

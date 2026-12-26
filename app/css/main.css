@@ -545,6 +545,7 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
   min-width: 160px; min-height: 44px; padding: 0 22px; font: inherit; font-size: 15px;
 }
 .map-wrap .stairs-float:active:not(:disabled) { transform: translate(calc(-50% + 1px), 2px); }
+.map-wrap .door-float { bottom: 62px; } /* Close door: above where Descend sits, so both can show */
 @media (hover: hover) and (pointer: fine) {
   .stairs-float[data-key]::after { content: attr(data-key); margin-left: 8px; padding: 0 5px; font-size: 11px; border: 1px solid var(--etch-dim); border-radius: 2px; color: #b08848; }
 }

@@ -1,6 +1,6 @@
 // Who can stand where. Shared by the player, monsters and path previews.
 
-import { getCell, key } from './grid.js?v=0.20.10';
+import { getCell, key } from './grid.js?v=0.20.11';
 
 // Can a creature enter this tile at all? Frozen water can be walked on; swimmers (mover.swims,
 // the Crocodile) and big waders (mover.wades: Troll, Ogre, Bear) go through deep water too.
@@ -9,6 +9,7 @@ export function canEnter(state, x, y, mover = null) {
   if (cell === null) return false;
   const t = state.terrain[cell];
   if (!t.blocksMove) return true;
+  if (mover?.opensDoors && t.opensTo) return true; // a closed door: it opens it on the way (monster-ai.js moveTo)
   if (mover?.phases) return true; // a Ghost drifts through rock and anything else (monsters.json movement 'phase')
   if ((mover?.swims || mover?.wades) && t.habitat === 'water') return true;
   return t.waterDepth !== undefined && !!state.env.get(key(x, y))?.frozen;
@@ -17,7 +18,8 @@ export function canEnter(state, x, y, mover = null) {
 // Where you can walk: canEnter, plus deep water (not waterfalls or sinkholes) with an Amulet of
 // Water Walking (Eric 2026-12-24: tap-to-walk has to know this too, not only a single step).
 export function playerCanEnter(state, x, y) {
-  return canEnter(state, x, y, state.player) || (!!state.player?.gear?.waterWalking && !!getCell(state.grid, x, y)?.startsWith('water-'));
+  return canEnter(state, x, y, state.player) || (!!state.player?.gear?.waterWalking && !!getCell(state.grid, x, y)?.startsWith('water-'))
+    || !!state.terrain[getCell(state.grid, x, y)]?.opensTo; // a closed door: walking into it opens it
 }
 
 // Water too deep to walk: only swimmers and waders go in.
