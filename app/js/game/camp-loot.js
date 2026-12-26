@@ -5,10 +5,10 @@
 // What a square holds is rolled from its own seed (run, floor, square), not at the moment it's opened,
 // so Treasure Hunter can tell which ones have something inside (hasLoot).
 
-import { chebyshev, getCell, key } from './grid.js?v=0.20.18';
-import { rollGold } from './treasure.js?v=0.20.18';
-import { lootTable, rollEnchant, rollCurse, pickLoot } from './loot.js?v=0.20.18';
-import { createRng, hashString } from '../core/rng.js?v=0.20.18';
+import { chebyshev, getCell, key } from './grid.js?v=0.20.19';
+import { rollGold } from './treasure.js?v=0.20.19';
+import { lootTable, rollEnchant, rollCurse, pickLoot } from './loot.js?v=0.20.19';
+import { createRng, hashString } from '../core/rng.js?v=0.20.19';
 
 const squareRng = (state, x, y) => createRng(hashString(`${state.run.seed}:loot:${state.run.floor}:${x},${y}`));
 

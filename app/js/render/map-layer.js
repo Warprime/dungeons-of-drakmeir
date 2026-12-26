@@ -4,8 +4,8 @@
 // v: live getters ctx (settable: the cache is drawn through it), state, dpr, camera; and the renderer's
 // shared pieces (sprites, walls, water, data, glyph helpers, light, effect modules).
 
-import { getCell, key } from '../game/grid.js?v=0.20.18';
-import { drawShadows, drawReveal, collectLights, wallRects, spillAt as lightsSpillAt } from './light-layer.js?v=0.20.18';
+import { getCell, key } from '../game/grid.js?v=0.20.19';
+import { drawShadows, drawReveal, collectLights, wallRects, spillAt as lightsSpillAt } from './light-layer.js?v=0.20.19';
 
 export function createMapLayer(v) {
   const { sprites, walls, water, spriteData, visuals, terrainDefs, tile, mainFont, spritesOn, wallsOn, waterOn,
@@ -231,6 +231,14 @@ export function createMapLayer(v) {
     if (spritesOn() && isRail(cell) && !stands(cell) && railSprite(cell, x, y)) return; // bare rails: drawn with the floor
     const spr = terrainSprite(cell, x, y);
     if (spr && standsInFront(cell)) {
+      // Treasure Hunter (Eric 2026-12-26): a thin gold edge round the picture of a crate, barrel, cart or
+      // heap that still holds something (game/camp-loot.js markTreasure), fading with the light like it.
+      const gold = visuals.treasureGlow;
+      if (gold && v.state.player?.treasureHunter && v.state.treasureMarks?.has(`${x},${y}`)) {
+        v.ctx.globalAlpha = gold.alpha * Math.max(gold.minAlpha ?? 0, shadeFor(visible, light));
+        sprites.drawOutline(v.ctx, spr, px, py, tile, tile, gold.color, gold.edge, v.dpr);
+        v.ctx.globalAlpha = 1;
+      }
       // Only the picture's own pixels are shaded: the floor under it was shaded already (drawTerrain),
       // and a black square over the whole tile darkened it twice (a dark box round barrels and chests).
       sprites.drawShaded(v.ctx, spr, px, py, tile, tile, shadeFor(visible, light), null, 0, v.dpr);
