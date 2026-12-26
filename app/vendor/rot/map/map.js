@@ -1,4 +1,4 @@
-import { DEFAULT_WIDTH, DEFAULT_HEIGHT } from "../constants.js?v=0.20.17";
+import { DEFAULT_WIDTH, DEFAULT_HEIGHT } from "../constants.js?v=0.20.18";
 ;
 export default class Map {
     /**

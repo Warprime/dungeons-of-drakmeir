@@ -5,14 +5,14 @@
 // While the last turn is still playing ('playback:busy', ui/sequencer.js) a command waits and is sent
 // once it has played: you always see what the monsters did. Only the latest one waits.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.17';
-import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.20.17';
-import { findPath } from '../game/pathing.js?v=0.20.17';
-import { playerCanEnter, isDangerous } from '../game/movement.js?v=0.20.17';
-import { isKnownTrap } from '../game/traps.js?v=0.20.17';
-import { canReach } from '../game/combat-traits.js?v=0.20.17';
-import { monsterAt, nearestTile, tilesOf } from '../game/creatures.js?v=0.20.17';
-import { getSettings, setSetting } from '../core/settings.js?v=0.20.17';
+import { EventBus } from '../core/event-bus.js?v=0.20.18';
+import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.20.18';
+import { findPath } from '../game/pathing.js?v=0.20.18';
+import { playerCanEnter, isDangerous } from '../game/movement.js?v=0.20.18';
+import { isKnownTrap } from '../game/traps.js?v=0.20.18';
+import { canReach } from '../game/combat-traits.js?v=0.20.18';
+import { monsterAt, nearestTile, tilesOf } from '../game/creatures.js?v=0.20.18';
+import { getSettings, setSetting } from '../core/settings.js?v=0.20.18';
 
 const KEYS = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
@@ -21,7 +21,7 @@ const KEYS = {
   q: [-1, -1], e: [1, -1], z: [-1, 1], c: [1, 1],
 };
 
-export function createInput(canvas, visuals) {
+export function createInput(canvas, visuals, catalog = null) {
   let state = null;
   let camera = null;
   let preview = null;
@@ -89,6 +89,12 @@ export function createInput(canvas, visuals) {
   function emitAim() {
     EventBus.emit('aim:changed', aim ? { target: aim.target, ...(aim.preview ?? {}) } : null);
     EventBus.emit('targeting:changed', aim ? { aim: true, valid: [] } : null);
+  }
+
+  // The wand or staff in your hands with a charge left (the main hand's first), or null.
+  function heldWand() {
+    const eq = state?.player?.equip ?? {};
+    return [eq.rightHand, eq.leftHand].find((i) => i && catalog?.get(i.id)?.kind === 'wand' && i.charges > 0) ?? null;
   }
 
   function startAim(aimMode, uid, target = null) {
@@ -256,6 +262,13 @@ export function createInput(canvas, visuals) {
       startAim('shoot', null, [tx, ty]);
       return;
     }
+    // A wand or staff in hand (Eric 2026-12-26): tapping a distant visible enemy aims a zap; tap again to zap.
+    const wand = monster && chebyshev(x, y, tx, ty) > 1 ? heldWand() : null;
+    if (wand) {
+      setPreview(null);
+      startAim('zap', wand.uid, [tx, ty]);
+      return;
+    }
     if (monster && canReach(state, monster)) {
       setPreview(null);
       send({ t: 'attack', x: tx, y: ty });
@@ -340,6 +353,7 @@ export function createInput(canvas, visuals) {
     if (event.key === 'v') setSetting('display', getSettings().display === 'sprites' ? 'ascii' : 'sprites');
     if (event.key === 'b') setSetting('clearLook', getSettings().clearLook === false); // readability look on/off, for comparing
     if (event.key === 'h') setSetting('shadows', getSettings().shadows === false); // wall shadows on/off, for comparing
+    if (event.key === 'f' && !state.player.stats.ranged) { stopTravel(); EventBus.emit('hotkey', 'ranged'); return; } // the Ranged menu (wands)
     if (event.key === 'f' && state.player.stats.ranged) {
       // Aim at the nearest visible enemy (or, with none in sight, at any square: shoot into the dark).
       const seen = state.monsters.filter((m) => m.hp > 0 && seenAnywhere(m)).map(aimSquare)

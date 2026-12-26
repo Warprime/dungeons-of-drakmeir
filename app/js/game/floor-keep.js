@@ -15,7 +15,7 @@
 // Doorways are plain floor for now; their squares are returned (doors) for the doors to come.
 // Sizes: dungeon.generator (dungeons/keep.json). Deterministic: everything from the floor's rng.
 
-import { createGrid, setCell, getCell } from './grid.js?v=0.20.17';
+import { createGrid, setCell, getCell } from './grid.js?v=0.20.18';
 
 // The collapsed Keep (ctx.variant 'collapsed', generator.collapsed): the same keep in ruins, made on
 // its own stream so the layout under it is the garrisoned one: walls between rooms knocked down into

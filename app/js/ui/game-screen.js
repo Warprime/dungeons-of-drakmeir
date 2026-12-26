@@ -1,16 +1,16 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.17';
-import { format } from '../util/format.js?v=0.20.17';
-import { copyText } from '../util/copy.js?v=0.20.17';
-import { getCell, key } from '../game/grid.js?v=0.20.17';
-import { itemName } from '../game/items.js?v=0.20.17';
-import { monsterAt } from '../game/creatures.js?v=0.20.17';
-import { gasLevel } from '../game/gas.js?v=0.20.17';
-import { fullName } from '../game/promotion.js?v=0.20.17';
-import { offGuard, sneakPreview } from '../game/stealth.js?v=0.20.17';
-import { chestType } from '../game/treasure.js?v=0.20.17';
-import { createLowHealth } from './low-health.js?v=0.20.17';
+import { EventBus } from '../core/event-bus.js?v=0.20.18';
+import { format } from '../util/format.js?v=0.20.18';
+import { copyText } from '../util/copy.js?v=0.20.18';
+import { getCell, key } from '../game/grid.js?v=0.20.18';
+import { itemName } from '../game/items.js?v=0.20.18';
+import { monsterAt } from '../game/creatures.js?v=0.20.18';
+import { gasLevel } from '../game/gas.js?v=0.20.18';
+import { fullName } from '../game/promotion.js?v=0.20.18';
+import { offGuard, sneakPreview } from '../game/stealth.js?v=0.20.18';
+import { chestType } from '../game/treasure.js?v=0.20.18';
+import { createLowHealth } from './low-health.js?v=0.20.18';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -147,7 +147,7 @@ export function buildGameScreen(root, data) {
   actions.append(waitBtn, packBtn, descendBtn);
   // Hotkeys (shown on PC only, via CSS): I presses Pack; T sets something alight with the flame you
   // hold (or cancels aiming); S, R and F are handled in input.js.
-  EventBus.on('hotkey', (k) => { if (k === 'torch' && (targetingActive || holdsFlame())) EventBus.emit('torch:start'); if (k === 'pack') packBtn.click(); });
+  EventBus.on('hotkey', (k) => { if (k === 'torch' && (targetingActive || holdsFlame())) EventBus.emit('torch:start'); if (k === 'pack') packBtn.click(); if (k === 'ranged' && canShoot && !targetingActive) descendBtn.click(); });
   const holdsFlame = () => !!latestState && Object.values(latestState.player.equip)
     .some((it) => it && data.catalog.get(it.id)?.kind === 'light' && data.catalog.get(it.id)?.def.element === 'fire');
   const keyLabel = (btn, k) => { btn.dataset.key = k; };
@@ -181,7 +181,7 @@ export function buildGameScreen(root, data) {
     setFourth();
   });
   // The fourth button: Cancel while aiming or choosing a square, else Fire or Throw rock.
-  function setFourth() { descendBtn.textContent = targetingActive ? text.actions.cancel : canShoot ? text.actions.fire : text.actions.rock; }
+  function setFourth() { descendBtn.textContent = targetingActive ? text.actions.cancel : canShoot ? text.actions.ranged : text.actions.rock; }
 
   // Inspect panel sits along the top edge of the map, above the tile it describes and out of
   // the way of the center. If the tile itself is near the top, the panel drops to the bottom edge.
@@ -227,7 +227,8 @@ export function buildGameScreen(root, data) {
     if (!turnPlaying) renderHud(state);
     const cell = getCell(state.grid, state.player.x, state.player.y);
     onStairs = state.terrain[cell].action === 'descend';
-    canShoot = !!state.player.stats.ranged;
+    // Ranged (Eric 2026-12-26): a bow, sling or crossbow in hand, or any wand or staff (held or in the pack).
+    canShoot = !!state.player.stats.ranged || [...state.player.pack, state.player.equip.rightHand, state.player.equip.leftHand].some((i) => i && data.catalog?.get(i.id)?.kind === 'wand');
     setFourth();
     descendBtn.dataset.key = canShoot ? 'F' : 'R';
     // The boss dead: Exit Dungeon shows wherever you are (Eric), not only on the way out.

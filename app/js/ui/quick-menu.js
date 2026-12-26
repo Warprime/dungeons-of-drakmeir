@@ -7,10 +7,10 @@
 // Listens: 'quick:pack', 'quick:shoot', 'state:changed', 'ui:back', 'run:starting', 'player:died'.
 // Emits: 'command', 'torch:start', 'aim:start', 'pack:toggle', 'pack:read', 'overlay:opened/closed'.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.17';
-import { format } from '../util/format.js?v=0.20.17';
-import { itemName, isMagical, looksBad } from '../game/items.js?v=0.20.17';
-import { slotsFor } from '../game/equipment.js?v=0.20.17';
+import { EventBus } from '../core/event-bus.js?v=0.20.18';
+import { format } from '../util/format.js?v=0.20.18';
+import { itemName, isMagical, looksBad } from '../game/items.js?v=0.20.18';
+import { slotsFor } from '../game/equipment.js?v=0.20.18';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -89,10 +89,19 @@ export function createQuickMenu(parent, data, catalog) {
     return rows;
   }
 
-  // Fire button (a ranged weapon in hand): throw a rock (lure monsters, trip traps and mimics) or shoot.
+  // Ranged button (Eric 2026-12-26): throw a rock (lure monsters, trip traps and mimics), fire the bow,
+  // sling or crossbow in hand, or zap a wand or staff (those in hand first, then the pack's).
   function shootRows() {
-    const aim = (mode) => then(() => EventBus.emit('aim:start', { mode }));
-    return [choice(data.text.actions.rock, aim('rock')), choice(data.text.actions.fire, aim('shoot'))];
+    const aim = (mode, uid) => then(() => EventBus.emit('aim:start', { mode, uid }));
+    const rows = [choice(data.text.actions.rock, aim('rock'))];
+    if (state.player.stats.ranged) rows.push(choice(data.text.actions.fire, aim('shoot')));
+    const eq = state.player.equip;
+    for (const item of [eq.rightHand, eq.leftHand, ...state.player.pack]) {
+      if (!item || catalog.get(item.id).kind !== 'wand') continue;
+      const magic = looksBad(item) ? 'cursed' : 'magic';
+      rows.push(choice(`${t.zap} · ${name(item)}`, aim('zap', item.uid), magic));
+    }
+    return rows;
   }
 
   function render() {

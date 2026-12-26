@@ -4356,7 +4356,7 @@
     "_note": "Eric 2026-12-14 (mockup panel 3): creatures and the hero drawn 1.4x the tile, standing up out of their square with a soft shadow. A 1px outline was tried and left out. feetAt: where the bottom of the image (the feet) lands, as a fraction of the tile's height from its top (1 = bottom edge); the body rises into the row above. Shadow width/height in tiles; aboveFeet = how far the shadow's center sits above the feet, in tiles. Feet in the middle of the square: 2026-12-14 (v0.18.5)."
   },
   "heroLooks": {
-    "_note": "The hero's look follows its gear (Eric 2026-12-14): 'player.<armor>-<weapon>' (player.heavy-mace), else the weapon's weaponFallback look (a dagger without its own picture uses the sword's: player.heavy-sword), else 'player.<armor>' (player.heavy), else 'player'. armor: body armor id -> weight; no body armor uses the plain 'player' look (Eric 2026-12-17: taking armor off goes back to the lowest look). weapons: a melee weapon's family or a ranged weapon's id -> look (crossbow and sling look like a bow); empty hands use the armor-only look. Shields and helmets don't change the look. Pictures are picked in tools/sprite-picker.html.",
+    "_note": "The hero's look follows its gear (Eric 2026-12-14): 'player.<armor>-<weapon>' (player.heavy-mace), else the weapon's weaponFallback look (a dagger without its own picture uses the sword's: player.heavy-sword), else 'player.<armor>' (player.heavy), else 'player'. armor: body armor id -> weight; no body armor uses the plain 'player' look (Eric 2026-12-17: taking armor off goes back to the lowest look). weapons: a melee weapon's family or a ranged weapon's id -> look (crossbow and sling look like a bow; a wand or staff in either hand, with no weapon in the main hand: 'wand' / 'staff', Eric 2026-12-26); empty hands use the armor-only look. Shields and helmets don't change the look. Pictures are picked in tools/sprite-picker.html.",
     "armorLabels": {
       "light": "Light armor",
       "medium": "Medium armor",
@@ -4368,7 +4368,9 @@
       "spear": "Spear",
       "bow": "Bow",
       "axe": "Axe",
-      "mace": "Mace"
+      "mace": "Mace",
+      "wand": "Wand",
+      "staff": "Staff"
     },
     "armor": {
       "cloth-padding": "light",
@@ -4386,7 +4388,9 @@
       "blunt": "mace",
       "bow": "bow",
       "crossbow": "bow",
-      "sling": "bow"
+      "sling": "bow",
+      "wand": "wand",
+      "staff": "staff"
     },
     "weaponFallback": {
       "dagger": "sword"
