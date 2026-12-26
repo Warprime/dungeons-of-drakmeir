@@ -171,7 +171,7 @@
       "Something big sleeps in there. You can hear it breathing from the entrance."
     ],
     "ratman": [
-      "Scavengers say the sewer grates have started chittering at night.",
+      "Scavengers say the ruins have started chittering at night.",
       "Something has been carrying off the scraps behind {camp}, and leaving little bundles of bones in return.",
       "@name swears they saw a rat the size of a child walking on its hind legs, carrying a knife."
     ],
@@ -185,11 +185,11 @@
       "There's a sickness in the camp at {camp}, and the sick all swear something bit them in the dark."
     ],
     "kobold": [
-      "The miners say the old shafts have new tenants: little scaly folk who yip in the dark and steal lamp oil.",
+      "The fortune hunters say the old passages have new tenants: little scaly folk who yip in the dark and steal lamp oil.",
       "@name came back from the deep workings with a spear-hole in each boot. Says the spears came up out of the floor."
     ],
     "kobold-trapper": [
-      "Watch where you step in the mines. Kobolds rig every passage they've walked through."
+      "Watch where you step. Kobolds rig every passage they've walked through."
     ],
     "kobold-firecaller": [
       "A whole crew went up in flames in the lower galleries. Their oil lamps, someone said. Someone else said a kobold laughed."
@@ -252,12 +252,12 @@
   },
   "bossLines": {
     "known": [
-      "After {war}, the {bossTitle}, {boss}, made this place {his} home. None dare get too close.",
+      "After {war}, {bossTitle}, {boss}, made this place {his} home. None dare get too close.",
       "Everyone in {camp} knows the name {boss}, {bossTitle}. Nobody who has met {his} gaze has come back to say it.",
-      "The deep belongs to {boss} now, the {bossTitle}, and {his} servants answer to no king."
+      "The deep belongs to {boss} now, {bossTitle}, and {his} servants answer to no king."
     ],
     "monstrous": [
-      "Something horrible shifts in the dark. None know its true name, but {camp} has begun calling it {boss}, the {bossTitle}.",
+      "Something horrible shifts in the dark. None know its true name, but {camp} has begun calling it {boss}, {bossTitle}.",
       "Whatever waits at the bottom has no name. The fortune hunters call it {boss}, and won't say it after dark.",
       "There is something down there that should not be, something the old university made, or let in. The few who glimpsed it call it {boss}."
     ]
@@ -290,7 +290,7 @@
     ],
     "gloomcrawler": [
       "{boss} eats the dead, and grows with every meal. Don't leave {him} any.",
-      "Burn the bodies, the old miners say. It can smell them through solid rock.",
+      "Burn the bodies, the old hands say. It can smell them through solid rock.",
       "It hates the light. Bring plenty."
     ],
     "goblin-necromancer": [
@@ -310,18 +310,18 @@
     ],
     "fell-wizard": [
       "{boss} calls the lightning down. Stay out of the water when {he} does: it carries.",
-      "Corner {him} and {he} vanishes, the sewermen say. But every time {he} does it, {he} needs longer before {he} can do it again.",
+      "Corner {him} and {he} vanishes, the old hands say. But every time {he} does it, {he} needs longer before {he} can do it again.",
       "A wand of frost turns water to ice, and ice doesn't carry a spark."
     ],
     "rat-lord": [
-      "{boss} wears a crown of bent nails, and every ratman in the drains would die for {him}. Most of them will.",
-      "Kill the lord and the pack breaks, the sewermen say. But {his} champions won't let you near {him} easily.",
+      "{boss} wears a crown of bent nails, and every ratman in the dark would die for {him}. Most of them will.",
+      "Kill the lord and the pack breaks, the old hands say. But {his} champions won't let you near {him} easily.",
       "{boss} sits back and lets the pack do the dying. Thin them out, then go for {him}."
     ],
     "rat-brute": [
       "They say {boss} was bred for one thing, and it isn't thinking.",
       "Hurt {him} and {he} only gets faster, the scavengers say. Finish what you start.",
-      "The ratmen keep {boss} chained in the deep drains. The chain is broken now."
+      "The ratmen keep {boss} chained in the deep places. The chain is broken now."
     ],
     "fire-drake": [
       "When {boss} draws breath, get behind something, or get out of the way.",
@@ -333,7 +333,7 @@
     ],
     "venom-drake": [
       "When {boss} draws breath, run. The green cloud lingers, and every breath of it poisons you.",
-      "Bring an antidote, the old miners say."
+      "Bring an antidote, the old hands say."
     ],
     "acid-drake": [
       "{boss} spits acid. If it burns you, find water and wash it off.",

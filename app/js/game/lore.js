@@ -9,11 +9,11 @@
 //                 {he} {him} {his} {wyrm} {wyrmTitle}
 //   @name         a fresh fortune hunter's name (Eric's Human names);  @place  a fresh place name
 
-import { createRng, hashString } from '../core/rng.js?v=0.20.20';
-import { generateName } from './names.js?v=0.20.20';
-import { promote } from './promotion.js?v=0.20.20';
-import { waterStyle } from './water-plan.js?v=0.20.20';
-import { runVariant } from './run-variant.js?v=0.20.20';
+import { createRng, hashString } from '../core/rng.js?v=0.20.21';
+import { generateName } from './names.js?v=0.20.21';
+import { promote } from './promotion.js?v=0.20.21';
+import { waterStyle } from './water-plan.js?v=0.20.21';
+import { runVariant } from './run-variant.js?v=0.20.21';
 
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
@@ -97,7 +97,10 @@ export function tellTale(data, dungeon, seed, totalFloors) {
 
   const boss = foretellBoss({ monsters: data.monsters, names: data.names, promotions: data.promotions, factions: data.factions }, dungeon, seed, totalFloors);
   const style = lore.bossStyle.byMonster?.[boss.def.id] ?? lore.bossStyle.byFaction?.[boss.def.faction] ?? lore.bossStyle.default;
-  Object.assign(vars, { boss: boss.name, bossTitle: boss.title }, lore.pronouns[boss.def.id] ?? lore.pronouns.default);
+  // bossTitle always carries its 'the' (names.json titles: some have it, 'the Stone-Eyed', most don't, 'Crypt Lord'),
+  // so lore lines write '{boss}, {bossTitle}' and never 'the the'.
+  const bossTitle = /^the /i.test(boss.title) ? boss.title : `the ${boss.title}`;
+  Object.assign(vars, { boss: boss.name, bossTitle }, lore.pronouns[boss.def.id] ?? lore.pronouns.default);
 
   const histories = d.waterHistory && rng.chance(d.waterHistoryChance) ? d.waterHistory : d.history;
   const history = ex.expand(rng.pick(histories));
