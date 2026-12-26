@@ -4,8 +4,8 @@
 // a wand or staff, a weapon or armor with a bonus, or an Upgrade scroll; others roll on the floor's
 // ordinary loot table.
 
-import { lootTable, rollEnchant, rollCurse, isGear } from './loot.js?v=0.20.11';
-import { rollGold } from './treasure.js?v=0.20.11';
+import { lootTable, rollEnchant, rollCurse, isGear } from './loot.js?v=0.20.12';
+import { rollGold } from './treasure.js?v=0.20.12';
 
 // Which drop rule a monster falls under (the strongest that fits), or null.
 function dropKind(m) {

@@ -2,6 +2,17 @@
   "id": "keep",
   "_note": "The Keep (docs/fort-plan.md, Eric 2026-12-25): a walled keep you climb, square rooms joined by doorways. Unreleased (preview only) until its daily era (2027-01-20). Step 1: the layout; the monsters and bosses below are Claude's stand-ins, copied from the other dungeons, until Eric picks them (step 4).",
   "kind": "keep",
+  "variants": [
+    {
+      "id": "garrisoned",
+      "weight": 1
+    },
+    {
+      "id": "collapsed",
+      "weight": 1
+    }
+  ],
+  "_variantsNote": "Each run is one of these, from the seed (run-variant.js; Eric 2026-12-25: half and half). Collapsed: the same keep in ruins (generator.collapsed). Boss pools can name them in 'styles'.",
   "element": "earth-caves",
   "rules": [
     {
@@ -233,6 +244,43 @@
     "doors": {
       "closedChance": 0.7,
       "_note": "Doors in the Keep's doorways (Eric 2026-12-25): closedChance of them start shut, the rest stand open. Claude's number."
+    },
+    "collapsed": {
+      "_note": "The collapsed Keep (Eric 2026-12-25; floor-keep.js): walls between rooms knocked down to rubble (breaches, each breachLength squares), heaps of fallen masonry you can't pass (heaps of heapSize squares, only where they cut nothing off), holes in the roof (skyGaps of skyRadius: open sky, daylight, grass), most doors gone (doorChance of doorways keep one), rubble and bones scattered. Numbers Claude's, to tune in the floor preview.",
+      "breaches": [
+        2,
+        4
+      ],
+      "breachLength": [
+        2,
+        5
+      ],
+      "heaps": [
+        2,
+        4
+      ],
+      "heapSize": [
+        3,
+        7
+      ],
+      "skyGaps": [
+        1,
+        3
+      ],
+      "skyRadius": [
+        1,
+        2
+      ],
+      "light": "sky-light",
+      "doorChance": 0.25,
+      "rubble": [
+        10,
+        18
+      ],
+      "bones": [
+        3,
+        6
+      ]
     }
   },
   "secretDoors": {

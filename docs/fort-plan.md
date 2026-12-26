@@ -53,6 +53,8 @@ Step 1 felt like "a random group of rooms connected with no rhyme or reason". It
 
 **Doors built in v0.20.11** (step 2): see docs/status.md. Open by walking in (stay put), Close door button (key O), opensDoors on beastkin and robbers, 70% start shut, burn away, stand-in pictures. Not done: smashing doors (no one needs to yet: you open them, and the animals that can't simply stay out), locked doors.
 
+**Collapsed Keep built in v0.20.12** (step 3): run variants (garrisoned / collapsed, half and half), walls knocked down to rubble, roof holes with daylight and grass, most doors gone, rubble and bones, masonry heaps that never cut anything off. Monsters are still the stand-in list for both; step 4 gives each variant its own.
+
 Game-wide, done in v0.20.8: **free rats** (Eric: rats and bats aren't really monsters). Their groups come back as single monsters, never packs or camps. Eric: harder, changes the feel, keep an eye on it.
 
 ## Layout (floor-fort.js, built from floor-tomb.js)

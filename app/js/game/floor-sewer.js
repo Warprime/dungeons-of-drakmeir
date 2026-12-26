@@ -8,7 +8,7 @@
 // planks). Water is never deeper than chest-high. Sizes: dungeon.generator (dungeons/sewers.json).
 // Deterministic: everything comes from the floor's seeded rng.
 
-import { createGrid, setCell, getCell } from './grid.js?v=0.20.11';
+import { createGrid, setCell, getCell } from './grid.js?v=0.20.12';
 
 const STRAIGHT = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const ALL8 = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];

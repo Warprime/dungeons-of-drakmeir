@@ -15,9 +15,14 @@
 // Doorways are plain floor for now; their squares are returned (doors) for the doors to come.
 // Sizes: dungeon.generator (dungeons/keep.json). Deterministic: everything from the floor's rng.
 
-import { createGrid, setCell, getCell } from './grid.js?v=0.20.11';
+import { createGrid, setCell, getCell } from './grid.js?v=0.20.12';
 
-// ctx: { floor, total, lair: { width, height } } (the boss's lair size, for the top floor's hall).
+// The collapsed Keep (ctx.variant 'collapsed', generator.collapsed): the same keep in ruins, made on
+// its own stream so the layout under it is the garrisoned one: walls between rooms knocked down into
+// rubble, holes in the roof (open sky, daylight, grass), most doors gone, rubble and bones about, and
+// heaps of fallen masonry, each kept only if it cuts nothing off.
+// ctx: { floor, total, lair: { width, height } (the boss's lair size, for the top floor's hall),
+//        variant, terrain (data.terrain: what blocks the way) }.
 // Returns { grid, start, exit, lairAt, daylight: [{ x, y, source }], rooms, doors }.
 export function buildKeep(width, height, g, rng, ctx = {}) {
   const floor = ctx.floor ?? 1;
@@ -336,6 +341,36 @@ export function buildKeep(width, height, g, rng, ctx = {}) {
     if (role !== 'top') exit = towers[rng.chance(g.oppositeTower) ? 3 - a : (rng.chance(0.5) ? a ^ 1 : a ^ 2)].corner;
   }
 
+  // Collapsed: walls knocked down, doors gone, holes in the roof.
+  const C = ctx.variant === 'collapsed' ? g.collapsed : null;
+  const crng = rng.fork('collapse');
+  let hung = doors; // the doorways that get a door (floor-gen.js)
+  const inThrone = (x, y) => throne && x >= throne.x0 - 1 && x <= throne.x1 + 1 && y >= throne.y0 - 1 && y <= throne.y1 + 1;
+  if (C) {
+    const inner = [...pairs.values()].filter((p) => regions[p.a].room?.kind !== 'tower' && regions[p.b].room?.kind !== 'tower' && p.spots.length >= 2);
+    for (let i = crng.range(C.breaches); i > 0 && inner.length; i--) {
+      const p = inner.splice(crng.int(0, inner.length - 1), 1)[0];
+      const [sx, sy] = p.spots[crng.int(0, p.spots.length - 1)];
+      const along = p.spots.filter(([x]) => x === sx);
+      const line = (along.length > 1 ? along : p.spots.filter(([, y]) => y === sy)).sort((u, v) => u[0] - v[0] || u[1] - v[1]);
+      const len = Math.min(crng.range(C.breachLength), line.length);
+      const from = crng.int(0, line.length - len);
+      for (const [x, y] of line.slice(from, from + len)) if (wall(x, y) && !inThrone(x, y)) setCell(grid, x, y, 'rubble');
+    }
+    hung = doors.filter(() => crng.chance(C.doorChance));
+    const skyOk = (x, y) => getCell(grid, x, y) === 'floor' && !['tower', 'courtyard'].includes(rooms[owner[y * width + x]]?.kind) && !inThrone(x, y)
+      && [start, exit].every((q) => !q || Math.max(Math.abs(q[0] - x), Math.abs(q[1] - y)) > 2);
+    for (let i = crng.range(C.skyGaps); i > 0; i--) {
+      const spots = [];
+      for (let y = 1; y < height - 1; y++) for (let x = 1; x < width - 1; x++) if (skyOk(x, y)) spots.push([x, y]);
+      if (!spots.length) break;
+      const [cx, cy] = spots[crng.int(0, spots.length - 1)];
+      const r = crng.range(C.skyRadius);
+      for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r + r && skyOk(x, y)) setCell(grid, x, y, 'sky-floor');
+      daylight.push({ x: cx, y: cy, source: C.light });
+    }
+  }
+
   // Furnishing (props stand where they block nothing: in room corners and along walls next to them,
   // never beside a doorway, the start or the stairs).
   const keepClear = [...doors, start, exit].filter(Boolean);
@@ -389,6 +424,46 @@ export function buildKeep(width, height, g, rng, ctx = {}) {
       setCell(grid, x, y, 'rubble');
     }
   }
+  // Collapsed: rubble and bones about, then heaps of fallen masonry where they cut nothing off.
+  if (C) {
+    const freeNow = () => {
+      const out = [];
+      for (let y = 1; y < height - 1; y++) for (let x = 1; x < width - 1; x++) if (clear(x, y) && !inThrone(x, y)) out.push([x, y]);
+      return out;
+    };
+    for (const [n, cell] of [[crng.range(C.rubble), 'rubble'], [crng.range(C.bones), 'bone-pile']]) {
+      const free = freeNow();
+      for (let i = n; i > 0 && free.length; i--) { const [x, y] = free.splice(crng.int(0, free.length - 1), 1)[0]; setCell(grid, x, y, cell); }
+    }
+    const walk = (i) => { const c = grid.cells[i]; return c != null && ctx.terrain?.[c] ? !ctx.terrain[c].blocksMove : c !== 'wall'; };
+    const reachable = () => {
+      const s0 = start[1] * width + start[0];
+      const seen = new Uint8Array(width * height);
+      const q = [s0];
+      seen[s0] = 1;
+      for (let h = 0; h < q.length; h++) {
+        const c = q[h];
+        for (const n of [c - 1, c + 1, c - width, c + width, c - width - 1, c - width + 1, c + width - 1, c + width + 1]) if (!seen[n] && walk(n)) { seen[n] = 1; q.push(n); }
+      }
+      return q.length;
+    };
+    for (let i = crng.range(C.heaps); i > 0; i--) {
+      const free = freeNow();
+      if (!free.length) break;
+      const before = reachable();
+      const blob = [free[crng.int(0, free.length - 1)]];
+      const want = crng.range(C.heapSize);
+      for (let t = 0; t < want * 4 && blob.length < want; t++) {
+        const [bx, by] = blob[crng.int(0, blob.length - 1)];
+        const [dx, dy] = [[1, 0], [-1, 0], [0, 1], [0, -1]][crng.int(0, 3)];
+        const nx = bx + dx;
+        const ny = by + dy;
+        if (clear(nx, ny) && !inThrone(nx, ny) && !blob.some(([x, y]) => x === nx && y === ny)) blob.push([nx, ny]);
+      }
+      for (const [x, y] of blob) setCell(grid, x, y, 'rubble-heap');
+      if (reachable() !== before - blob.length) for (const [x, y] of blob) setCell(grid, x, y, 'floor'); // it cut something off: not here
+    }
+  }
   const lairAt = throne ? [throne.x0 + Math.floor((throne.x1 - throne.x0 + 1) / 2), throne.y0 + Math.floor((throne.y1 - throne.y0 + 1) / 2)] : null;
 
   // Mirror at random, so the courtyard, the throne and the snake's ends face any way.
@@ -407,6 +482,6 @@ export function buildKeep(width, height, g, rng, ctx = {}) {
     lairAt: m(lairAt),
     daylight: daylight.map((d) => { const [x, y] = m([d.x, d.y]); return { x, y, source: d.source }; }),
     rooms: rooms.map(mr),
-    doors: doors.map(m),
+    doors: hung.map(m),
   };
 }

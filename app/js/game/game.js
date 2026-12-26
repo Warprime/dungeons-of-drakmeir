@@ -2,54 +2,55 @@
 // emits 'state:changed', 'log', 'travel:interrupt', 'player:died'.
 // Every accepted player command is recorded in state.run.commands (replays / leaderboard checks later).
 
-import { EventBus } from '../core/event-bus.js?v=0.20.11';
-import { createRng, hashString } from '../core/rng.js?v=0.20.11';
-import { format } from '../util/format.js?v=0.20.11';
-import { generateFloor } from './floor-gen.js?v=0.20.11';
-import { foulFrom } from './floor-sewer.js?v=0.20.11';
-import { createVision } from './vision.js?v=0.20.11';
-import { rollDamage, applyArmor } from './combat.js?v=0.20.11';
-import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.20.11';
-import { isVisible, distanceTo, removeDead, tilesOf } from './creatures.js?v=0.20.11';
-import { getCell, setCell, key } from './grid.js?v=0.20.11';
-import { line } from './projectiles.js?v=0.20.11';
-import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.20.11';
-import { createEnvironment } from './environment.js?v=0.20.11';
-import { chebyshev, DIRS_8 } from './grid.js?v=0.20.11';
-import { buildCatalog, createItemFactory, newItem, itemName, isMagical } from './items.js?v=0.20.11';
-import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath, arcanePickup } from './consumables.js?v=0.20.11';
-import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.20.11';
-import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.20.11';
-import { playerAttack, canReach, hitTerrain, knockbackOutcome, isLiving, spearStrike } from './combat-traits.js?v=0.20.11';
-import { pickUp, drop, equipItem, unequipSlot, drawMeleeWeapon } from './player-actions.js?v=0.20.11';
-import { moveIntoChest, burnChests } from './chests.js?v=0.20.11';
-import { snapshot, encode } from './save-code.js?v=0.20.11';
-import { createBeats } from './turn-beats.js?v=0.20.11';
-import { heardSteps } from './hearing.js?v=0.20.11';
-import { initRules } from './behaviour.js?v=0.20.11';
-import { promoteFloor, fullName } from './promotion.js?v=0.20.11';
-import { tellTale } from './lore.js?v=0.20.11';
-import { planWater } from './water-plan.js?v=0.20.11';
-import { applySpans, runDungeon } from './boss-plan.js?v=0.20.11';
-import { jewelryEffects, jewelryTurn } from './jewelry.js?v=0.20.11';
-import { createMonsterTurns } from './monster-turns.js?v=0.20.11';
-import { createHazards } from './hazards.js?v=0.20.11';
-import { packReplay } from './replay-code.js?v=0.20.11';
-import { runReport } from './report.js?v=0.20.11';
+import { EventBus } from '../core/event-bus.js?v=0.20.12';
+import { createRng, hashString } from '../core/rng.js?v=0.20.12';
+import { format } from '../util/format.js?v=0.20.12';
+import { generateFloor } from './floor-gen.js?v=0.20.12';
+import { foulFrom } from './floor-sewer.js?v=0.20.12';
+import { createVision } from './vision.js?v=0.20.12';
+import { rollDamage, applyArmor } from './combat.js?v=0.20.12';
+import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.20.12';
+import { isVisible, distanceTo, removeDead, tilesOf } from './creatures.js?v=0.20.12';
+import { getCell, setCell, key } from './grid.js?v=0.20.12';
+import { runVariant } from './run-variant.js?v=0.20.12';
+import { line } from './projectiles.js?v=0.20.12';
+import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.20.12';
+import { createEnvironment } from './environment.js?v=0.20.12';
+import { chebyshev, DIRS_8 } from './grid.js?v=0.20.12';
+import { buildCatalog, createItemFactory, newItem, itemName, isMagical } from './items.js?v=0.20.12';
+import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath, arcanePickup } from './consumables.js?v=0.20.12';
+import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath } from './magic.js?v=0.20.12';
+import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.20.12';
+import { playerAttack, canReach, hitTerrain, knockbackOutcome, isLiving, spearStrike } from './combat-traits.js?v=0.20.12';
+import { pickUp, drop, equipItem, unequipSlot, drawMeleeWeapon } from './player-actions.js?v=0.20.12';
+import { moveIntoChest, burnChests } from './chests.js?v=0.20.12';
+import { snapshot, encode } from './save-code.js?v=0.20.12';
+import { createBeats } from './turn-beats.js?v=0.20.12';
+import { heardSteps } from './hearing.js?v=0.20.12';
+import { initRules } from './behaviour.js?v=0.20.12';
+import { promoteFloor, fullName } from './promotion.js?v=0.20.12';
+import { tellTale } from './lore.js?v=0.20.12';
+import { planWater } from './water-plan.js?v=0.20.12';
+import { applySpans, runDungeon } from './boss-plan.js?v=0.20.12';
+import { jewelryEffects, jewelryTurn } from './jewelry.js?v=0.20.12';
+import { createMonsterTurns } from './monster-turns.js?v=0.20.12';
+import { createHazards } from './hazards.js?v=0.20.12';
+import { packReplay } from './replay-code.js?v=0.20.12';
+import { runReport } from './report.js?v=0.20.12';
 
 const ESCAPES = ['web', 'net', 'bear-trap', 'trap', 'snare']; // what Escape Artist breaks out of twice as fast (not a bite, paralysis or stone)
-import { createDevTools } from './dev-tools.js?v=0.20.11';
-import { BUILD, isStale } from '../core/build.js?v=0.20.11';
-import { applyPerks, brandLight, freeStep, grantXp, firstTime, killXp, takePerk, choosePath, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.20.11';
-import { tickGas, onPlayerMoved, drainChamber, gasAt, gasRegion, coughInGas } from './gas.js?v=0.20.11';
-import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps, searchReach, spotReach } from './traps.js?v=0.20.11';
-import { chestType } from './treasure.js?v=0.20.11';
-import { rummage, markTreasure } from './camp-loot.js?v=0.20.11';
-import { placeKeys, dropKeys as dropKeysOnly } from './keys.js?v=0.20.11';
-import { assignDrops } from './drops.js?v=0.20.11';
-import { tickTrails, tickFoulWater } from './poison.js?v=0.20.11';
-import { tickAcid } from './acid.js?v=0.20.11';
-import { splitSlimes, burstSlimes } from './slime-traits.js?v=0.20.11';
+import { createDevTools } from './dev-tools.js?v=0.20.12';
+import { BUILD, isStale } from '../core/build.js?v=0.20.12';
+import { applyPerks, brandLight, freeStep, grantXp, firstTime, killXp, takePerk, choosePath, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.20.12';
+import { tickGas, onPlayerMoved, drainChamber, gasAt, gasRegion, coughInGas } from './gas.js?v=0.20.12';
+import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps, searchReach, spotReach } from './traps.js?v=0.20.12';
+import { chestType } from './treasure.js?v=0.20.12';
+import { rummage, markTreasure } from './camp-loot.js?v=0.20.12';
+import { placeKeys, dropKeys as dropKeysOnly } from './keys.js?v=0.20.12';
+import { assignDrops } from './drops.js?v=0.20.12';
+import { tickTrails, tickFoulWater } from './poison.js?v=0.20.12';
+import { tickAcid } from './acid.js?v=0.20.12';
+import { splitSlimes, burstSlimes } from './slime-traits.js?v=0.20.12';
 
 export function createGame(data, baseDungeon) {
   applySpans(data);
@@ -263,6 +264,7 @@ export function createGame(data, baseDungeon) {
       config, dungeon, monsters: data.monsters, roster: dungeon.activeRoster, terrain: data.terrain,
       waterPlan: planWater(dungeon.water, runSeed, state.run.totalFloors, config.floors.width, config.floors.height)[number - 1],
       foulWater: number >= foulFrom(dungeon.generator?.foulWater, createRng(hashString(`${runSeed}:foul`)), state.run.totalFloors), // sewers: gone bad from this floor down
+      variant: runVariant(dungeon, runSeed), // the Keep: garrisoned or collapsed (run-variant.js)
       floorNumber: number, totalFloors: state.run.totalFloors, wanderingAllowed: !state.run.wanderingSpawned, traps: data.traps, homes: data.homes, weapons: data.weapons, armor: data.armor, jewelry: data.jewelry, treasure: data.treasure, promotions: data.promotions,
     }, floorRng);
     if (floor.wandering) state.run.wanderingSpawned = floor.wandering;

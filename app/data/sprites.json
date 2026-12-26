@@ -14,7 +14,7 @@
       "spacing": 0
     },
     "terrain": {
-      "file": "assets/sprites/terrain.png?h=0dfb5fa654",
+      "file": "assets/sprites/terrain.png?h=3e34c3207c",
       "cell": 64,
       "spacing": 0
     },
@@ -3456,7 +3456,7 @@
         "row": 34
       }
     ],
-    "sarcophagus": [
+    "rubble-heap": [
       {
         "sheet": "terrain",
         "col": 7,
@@ -3473,7 +3473,7 @@
         "row": 35
       }
     ],
-    "scorched-floor": [
+    "sarcophagus": [
       {
         "sheet": "terrain",
         "col": 2,
@@ -3488,197 +3488,199 @@
         "sheet": "terrain",
         "col": 4,
         "row": 35
-      },
+      }
+    ],
+    "scorched-floor": [
       {
         "sheet": "terrain",
         "col": 5,
         "row": 35
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 35
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 35
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 36
       }
     ],
     "sinkhole": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 35
+        "col": 1,
+        "row": 36
       }
     ],
     "stairs.cave": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 35
+        "col": 2,
+        "row": 36
       }
     ],
     "stairs.wood": [
       {
         "sheet": "terrain",
-        "col": 0,
+        "col": 3,
         "row": 36
       }
     ],
     "tools-pile": [
       {
         "sheet": "terrain",
-        "col": 1,
+        "col": 4,
         "row": 36
       }
     ],
     "track.broken-e": [
       {
         "sheet": "terrain",
-        "col": 2,
+        "col": 5,
         "row": 36
       }
     ],
     "track.broken-n": [
       {
         "sheet": "terrain",
-        "col": 3,
+        "col": 6,
         "row": 36
       }
     ],
     "track.broken-s": [
       {
         "sheet": "terrain",
-        "col": 4,
+        "col": 7,
         "row": 36
       }
     ],
     "track.broken-w": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 36
+        "col": 0,
+        "row": 37
       }
     ],
     "track.end-n": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 36
+        "col": 1,
+        "row": 37
       }
     ],
     "track.end-s": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 36
+        "col": 2,
+        "row": 37
       }
     ],
     "track.ew": [
       {
         "sheet": "terrain",
-        "col": 0,
+        "col": 3,
         "row": 37
       }
     ],
     "track.ne": [
       {
         "sheet": "terrain",
-        "col": 1,
+        "col": 4,
         "row": 37
       }
     ],
     "track.ns": [
       {
         "sheet": "terrain",
-        "col": 2,
+        "col": 5,
         "row": 37
       }
     ],
     "track.nw": [
       {
         "sheet": "terrain",
-        "col": 3,
+        "col": 6,
         "row": 37
       }
     ],
     "track.se": [
       {
         "sheet": "terrain",
-        "col": 4,
+        "col": 7,
         "row": 37
       }
     ],
     "track.sw": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 37
+        "col": 0,
+        "row": 38
       }
     ],
     "track.x": [
       {
         "sheet": "terrain",
-        "col": 6,
-        "row": 37
+        "col": 1,
+        "row": 38
       }
     ],
     "trap.drain-grate": [
       {
         "sheet": "terrain",
-        "col": 7,
-        "row": 37
+        "col": 2,
+        "row": 38
       }
     ],
     "trap.rockfall": [
       {
         "sheet": "terrain",
-        "col": 0,
+        "col": 3,
         "row": 38
       }
     ],
     "trap.sinkhole": [
       {
         "sheet": "terrain",
-        "col": 1,
+        "col": 4,
         "row": 38
       }
     ],
     "trap.snare": [
       {
         "sheet": "terrain",
-        "col": 2,
+        "col": 5,
         "row": 38
       }
     ],
     "trap.spiked-pit": [
       {
         "sheet": "terrain",
-        "col": 3,
+        "col": 6,
         "row": 38
       }
     ],
     "trap.swinging-log": [
       {
         "sheet": "terrain",
-        "col": 4,
+        "col": 7,
         "row": 38
       }
     ],
     "trap.tripwire": [
       {
         "sheet": "terrain",
-        "col": 5,
-        "row": 38
+        "col": 0,
+        "row": 39
       }
     ],
     "wall": [
-      {
-        "sheet": "terrain",
-        "col": 6,
-        "row": 38
-      },
-      {
-        "sheet": "terrain",
-        "col": 7,
-        "row": 38
-      },
-      {
-        "sheet": "terrain",
-        "col": 0,
-        "row": 39
-      },
       {
         "sheet": "terrain",
         "col": 1,
@@ -3713,86 +3715,101 @@
         "sheet": "terrain",
         "col": 7,
         "row": 39
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 40
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 40
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 40
       }
     ],
     "water-foot": [
       {
         "sheet": "terrain",
-        "col": 0,
+        "col": 3,
         "row": 40
       }
     ],
     "web": [
       {
         "sheet": "terrain",
-        "col": 1,
-        "row": 40
-      },
-      {
-        "sheet": "terrain",
-        "col": 2,
-        "row": 40
-      },
-      {
-        "sheet": "terrain",
-        "col": 3,
-        "row": 40
-      },
-      {
-        "sheet": "terrain",
         "col": 4,
         "row": 40
-      }
-    ],
-    "web.corner-ne": [
+      },
       {
         "sheet": "terrain",
         "col": 5,
         "row": 40
-      }
-    ],
-    "web.corner-nw": [
+      },
       {
         "sheet": "terrain",
         "col": 6,
         "row": 40
-      }
-    ],
-    "web.drape": [
+      },
       {
         "sheet": "terrain",
         "col": 7,
         "row": 40
       }
     ],
-    "wet-floor": [
+    "web.corner-ne": [
       {
         "sheet": "terrain",
         "col": 0,
         "row": 41
       }
     ],
-    "wreckage": [
+    "web.corner-nw": [
       {
         "sheet": "terrain",
         "col": 1,
         "row": 41
-      },
+      }
+    ],
+    "web.drape": [
       {
         "sheet": "terrain",
         "col": 2,
         "row": 41
       }
     ],
-    "wreckage-heap": [
+    "wet-floor": [
       {
         "sheet": "terrain",
         "col": 3,
         "row": 41
-      },
+      }
+    ],
+    "wreckage": [
       {
         "sheet": "terrain",
         "col": 4,
+        "row": 41
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 41
+      }
+    ],
+    "wreckage-heap": [
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 41
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
         "row": 41
       }
     ]
@@ -6836,6 +6853,7 @@
     },
     "keep": {
       "floor": "floor.tomb",
+      "sky-floor": "floor.tomb",
       "stairs-climb": "entrance",
       "stairs-arrived": "stairs.wood",
       "exit": "entrance"
@@ -6845,7 +6863,8 @@
     "_note": "Pictures over some squares, for looks only (Sprites mode; nothing in play changes). on: the terrain it can grow on. Squares group into patch x patch blocks; patchChance of the blocks get some, and chance of the squares in those blocks (so it grows in clumps). Pictures: terrain/<name>_01... Grass on the wet ring round water: Eric 2026-12-16; the numbers are Claude's.",
     "grass": {
       "on": [
-        "wet-floor"
+        "wet-floor",
+        "sky-floor"
       ],
       "patch": 3,
       "patchChance": 0.45,

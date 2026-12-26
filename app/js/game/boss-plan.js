@@ -1,16 +1,17 @@
 // Which boss waits at the bottom of this run, and how it shapes the dungeon above it
 // (Boss Plan, Eric 2026-12-13). The dungeon file's bossPools list bosses by the run's water
-// style; bosses.json holds each boss's monster, lair, omens and 'shape' (roster and home
+// style (or its variant: run-variant.js); bosses.json holds each boss's monster, lair, omens and 'shape' (roster and home
 // weights, bodies, wandering monstrosities). One pick per seed, on its own RNG stream, so a
 // daily seed gives everyone the same boss.
 
-import { createRng, hashString } from '../core/rng.js?v=0.20.11';
-import { waterStyle } from './water-plan.js?v=0.20.11';
+import { createRng, hashString } from '../core/rng.js?v=0.20.12';
+import { waterStyle } from './water-plan.js?v=0.20.12';
+import { runVariant } from './run-variant.js?v=0.20.12';
 
 // The boss id for a seed, or null when the dungeon has no pools (it keeps its own 'boss' block).
 export function pickBoss(data, dungeon, seed) {
   if (!dungeon.bossPools?.length) return null;
-  const style = waterStyle(dungeon.water, seed);
+  const style = runVariant(dungeon, seed) ?? waterStyle(dungeon.water, seed); // the Keep: garrisoned or collapsed
   const pool = dungeon.bossPools.find((p) => !p.styles || p.styles.includes(style)) ?? dungeon.bossPools[0];
   const choices = pool.bosses.filter((b) => b.weight > 0 && data.bosses?.bosses?.[b.id]);
   if (!choices.length) return null;

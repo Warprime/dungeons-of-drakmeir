@@ -82,6 +82,20 @@
     "burnsTo": "scorched-floor",
     "_note": "See door-ew."
   },
+  "rubble-heap": {
+    "name": "Fallen masonry",
+    "blocksMove": true,
+    "blocksSight": false,
+    "material": "stone",
+    "_note": "The collapsed Keep (docs/fort-plan.md): a heap of fallen stone you can't get past or break, but can see over. Placed only where it cuts nothing off (floor-keep.js). Pictures: Eric's rocks_01.png r3 c3 and r1 c2, rocks.png r2 c4."
+  },
+  "sky-floor": {
+    "name": "Open sky",
+    "blocksMove": false,
+    "blocksSight": false,
+    "material": "stone",
+    "_note": "The collapsed Keep: where the roof fell in. Floor under open sky, lit by daylight (light-sources sky-light), grass growing in it (sprites.json decor grass)."
+  },
   "stairs-arrived": {
     "name": "Stairs down",
     "blocksMove": true,

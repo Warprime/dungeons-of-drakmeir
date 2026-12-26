@@ -129,6 +129,15 @@
     "_note": "Open sky over the Keep's courtyard (Eric 2026-12-25: fully lit): one every few squares across it (floor-keep.js). Glow and intensity Claude's; the colour is the entrance daylight's."
   },
   {
+    "id": "sky-light",
+    "name": "Daylight",
+    "glow": 3,
+    "shape": "radial",
+    "color": "#fff6e0",
+    "intensity": 1.0,
+    "_note": "Daylight through a hole in the collapsed Keep's roof (floor-keep.js sky gaps). Glow and intensity Claude's; the colour is the entrance daylight's."
+  },
+  {
     "id": "grate-daylight",
     "name": "Daylight",
     "glow": 3,

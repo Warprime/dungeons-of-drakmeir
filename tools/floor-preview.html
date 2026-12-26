@@ -85,6 +85,7 @@
   const v = data.config.version;
   const { createGame } = await import(`../app/js/game/game.js?v=${v}`);
   const { dungeonName } = await import(`../app/js/game/lore.js?v=${v}`);
+  const { runVariant } = await import(`../app/js/game/run-variant.js?v=${v}`);
   const { dailySeed } = await import(`../app/js/core/rng.js?v=${v}`);
 
   const dungeons = Object.values(data.dungeons);
@@ -122,14 +123,14 @@
       });
     }
     const boss = floors.at(-1).monsters.find((m) => m.boss);
-    return { floors, name, title: dungeonName(data, base, seed), boss };
+    return { floors, name, title: dungeonName(data, base, seed), boss, variant: runVariant(base, seed) };
   }
 
-  // Walking steps from the start (secret doors count as open).
+  // Walking steps from the start (secret doors and closed doors count as open).
   function stepsFrom(f) {
     const { width: W, height: H, cells } = f.grid;
     const door = new Set(f.doors.map((d) => d.y * W + d.x));
-    const walk = (i) => door.has(i) || !data.terrain[cells[i]]?.blocksMove;
+    const walk = (i) => door.has(i) || !data.terrain[cells[i]]?.blocksMove || !!data.terrain[cells[i]]?.opensTo;
     const dist = new Int32Array(W * H).fill(-1);
     const s0 = f.start[1] * W + f.start[0];
     dist[s0] = 0;
@@ -241,7 +242,7 @@
   function draw() {
     $('out').replaceChildren();
     if (!run) return;
-    $('name').textContent = `${run.title} — boss: ${run.boss ? monsterDef(run.boss).name : 'none'}`;
+    $('name').textContent = `${run.title}${run.variant ? ` — ${run.variant}` : ''} — boss: ${run.boss ? monsterDef(run.boss).name : 'none'}`;
     for (const f of run.floors) {
       const { dist, walkable } = stepsFrom(f);
       let exit = null;
