@@ -1,9 +1,9 @@
 // Debug report (the Copy report button): everything Claude needs to understand a run from one paste.
 
-import { chebyshev } from './grid.js?v=0.20.19';
-import { itemName } from './items.js?v=0.20.19';
-import { packReplay } from './replay-code.js?v=0.20.19';
-import { BUILD, isStale } from '../core/build.js?v=0.20.19';
+import { chebyshev } from './grid.js?v=0.20.20';
+import { itemName } from './items.js?v=0.20.20';
+import { packReplay } from './replay-code.js?v=0.20.20';
+import { BUILD, isStale } from '../core/build.js?v=0.20.20';
 
 export function runReport({ state, catalog, config, monsterDef, logTail, dungeon }) {
   const p = state.player;
