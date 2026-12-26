@@ -1,6 +1,6 @@
 {
  "_note": "tools/check_live.mjs fingerprints of the released dungeons. Remake with --update after a push or a meant change.",
- "version": "0.20.15",
+ "version": "0.20.19",
  "made": "2026-12-26",
  "seeds": 12,
  "preset": "long",
@@ -16,31 +16,31 @@
     "mw0fk0",
     "1dslj8c",
     "71ywvp",
-    "146fg6z"
+    "o1b1o"
    ],
    "2": [
     "19a1u4r",
     "mjxt5h",
     "ohom6i",
-    "1sk63o1",
-    "1pl30mr",
+    "1osxfmb",
+    "1og4mzt",
     "1rs8nnp",
     "1khbird",
-    "p7vy1s",
-    "6hrpg1",
-    "x5nfsb"
+    "vdpzeq",
+    "1853fyt",
+    "1cyl6ph"
    ],
    "3": [
     "7xxscn",
     "7xxscn",
     "1azdw74",
-    "4uswki",
-    "14va1mo",
-    "1l9vxhu",
-    "1tezm6m",
+    "owzrbl",
+    "1vmh1v5",
+    "1q9itcx",
+    "11iqspf",
     "wy67fz",
-    "105tu4g",
-    "17n8n8x"
+    "13vtaaw",
+    "ig15kw"
    ],
    "4": [
     "14xmbqa",
@@ -48,11 +48,11 @@
     "f2of2z",
     "1t20d63",
     "1m5dd33",
-    "s39v2b",
+    "1rz9xhf",
     "13uggwh",
-    "1xfl0zl",
-    "xp1wfp",
-    "o7ggez"
+    "1al1f4e",
+    "1dblcuw",
+    "1lw6qq9"
    ],
    "5": [
     "fj2sv6",
@@ -62,9 +62,9 @@
     "1keok0l",
     "1p9d207",
     "1bx6bby",
-    "1ak2gmy",
-    "164zdeh",
-    "145wvoh"
+    "10zy4q2",
+    "f4qn8b",
+    "13g6ypv"
    ],
    "6": [
     "9fxf1d",
@@ -74,9 +74,9 @@
     "kz2bv3",
     "1k4hnsw",
     "1lby6rg",
-    "7ydh14",
-    "1ys0aiw",
-    "1dv5gg1"
+    "bick9p",
+    "1dk1o8t",
+    "10x4lse"
    ],
    "7": [
     "n43frv",
@@ -84,11 +84,11 @@
     "10qjyd7",
     "f9egd4",
     "1e7lyn7",
-    "oi5nbu",
-    "1r465xp",
-    "143xs44",
-    "1gv7809",
-    "jj66b0"
+    "1wjnxy2",
+    "3egzwd",
+    "1xi1coc",
+    "55azd",
+    "qe48ld"
    ],
    "8": [
     "r5usxe",
@@ -97,22 +97,22 @@
     "11sutjb",
     "ilifzc",
     "146yc2e",
-    "56av6i",
-    "jc7z5c",
+    "ubhzs8",
+    "632n0c",
     "lrcrrv",
-    "ftjlak"
+    "1cwh370"
    ],
    "9": [
-    "7keijv",
-    "19ktwrj",
-    "843m7g",
+    "pamzf",
+    "1xg6frr",
+    "s0ybsl",
     "2r7r66",
     "114nrby",
     "yejalj",
     "r1jlt7",
-    "npr5yh",
-    "13x9hvv",
-    "1f151ee"
+    "izdoqw",
+    "xs0o23",
+    "bgbtsl"
    ],
    "10": [
     "12k82p6",
@@ -120,11 +120,11 @@
     "so5hb",
     "1u9weto",
     "7fc2q8",
-    "1fysk1m",
-    "8ov6ac",
-    "1lrgsmw",
-    "7jfxpq",
-    "156zb8b"
+    "hayxz",
+    "175y97z",
+    "1uaexrw",
+    "194i8iq",
+    "1r7vswn"
    ],
    "11": [
     "12k33b7",
@@ -135,8 +135,8 @@
     "ud4e46",
     "1v9ih0q",
     "1h4ghru",
-    "1g4j9cn",
-    "18pybx2"
+    "1a4gnv5",
+    "1guatli"
    ],
    "12": [
     "1y3wizn",
@@ -146,9 +146,9 @@
     "15ofmi5",
     "13cuuib",
     "wpb0ko",
-    "smlru9",
-    "buveee",
-    "hshnxd"
+    "15ibsa5",
+    "pnluci",
+    "1w3bfe5"
    ]
   },
   "mines": {
@@ -156,25 +156,25 @@
     "1ihb0do",
     "1blt1sw",
     "1dnal3s",
-    "1d2pd71",
-    "1d2pd71",
-    "1v5wea9",
-    "vrhj4f",
-    "7l2xdj",
-    "zx6s6b",
-    "1ntosrb"
+    "1yhrjsd",
+    "1yhrjsd",
+    "19nk227",
+    "1ftqhln",
+    "1f7b27m",
+    "11xk9a9",
+    "ixz1c5"
    ],
    "2": [
     "9ejzwq",
     "giaond",
     "4mpd2e",
-    "1581usr",
-    "1j21a47",
-    "b4ms7r",
-    "1we2t4d",
-    "siv7j1",
-    "1079pib",
-    "618rbx"
+    "1ks36ej",
+    "1dd0aat",
+    "169ep8q",
+    "18bv1l5",
+    "esue8e",
+    "1o1jd3s",
+    "87kpnn"
    ],
    "3": [
     "m3so09",
@@ -191,50 +191,50 @@
    "4": [
     "1csm25s",
     "1d40nmh",
-    "yvinoe",
+    "1a1k67e",
     "1cjwlja",
     "avga3q",
-    "1iw546o",
+    "w8uu6d",
     "8d3t5x",
-    "3gcgj2",
-    "1cxx75",
-    "8t339q"
+    "1tg3itw",
+    "wq5pjs",
+    "1ohbiai"
    ],
    "5": [
     "pr8vzj",
     "bsdt2k",
     "10kh6pa",
-    "14sxsdg",
-    "6o6qrb",
+    "n5hmvh",
+    "1g2116i",
     "hpq4c3",
-    "11yqjmk",
-    "141l9et",
+    "n82d2s",
+    "1xnq3gm",
     "1symt73",
-    "i8ulo6"
+    "xta4za"
    ],
    "6": [
     "18gy4tr",
     "nkmx5d",
     "4tikey",
-    "gskgt8",
-    "1x2tmzv",
-    "1vn0cq9",
-    "9m7fk5",
-    "bzav9z",
+    "1a4ri4",
+    "1ppuf43",
+    "23kacu",
+    "1k4qi4a",
+    "x3q4rd",
     "kzr3bn",
-    "v7qhj8"
+    "xiq3xq"
    ],
    "7": [
     "fczno1",
     "borx18",
-    "gstyrl",
-    "1dfgdg8",
-    "5hsq6r",
-    "1bxadxa",
-    "p8ukff",
-    "xgr31b",
-    "101d30p",
-    "13x2nqk"
+    "duebdm",
+    "1mqxeau",
+    "18vkzv1",
+    "1q5q6ly",
+    "1xl78zw",
+    "m7nj72",
+    "ib7dz8",
+    "grfkkd"
    ],
    "8": [
     "1wg5szc",
@@ -242,35 +242,35 @@
     "1ytnl04",
     "2704y7",
     "1fk8isq",
-    "15cw3m3",
-    "118nswy",
-    "1fjl0z1",
-    "1wosi27",
-    "zj9jt0"
+    "yyu3tm",
+    "m45uwm",
+    "11nbuez",
+    "rnxt56",
+    "1muapv"
    ],
    "9": [
     "1phtsqj",
     "zpchp5",
     "1ftajgi",
-    "195bv5z",
-    "mrck6c",
-    "pgvsdw",
-    "1x7k53r",
-    "nebjfn",
-    "5q61ce",
-    "16lv8l3"
+    "mk62kh",
+    "19y1yo6",
+    "1tmzdau",
+    "16ib06p",
+    "rj5i7h",
+    "pxusr2",
+    "m4754d"
    ],
    "10": [
     "nd6qwc",
     "1ah5cau",
     "kessqb",
-    "1uhqedm",
-    "111m6ax",
-    "jofrer",
+    "kbow5",
+    "1rbbx66",
+    "11yhyex",
     "177wdty",
-    "1cikng3",
-    "p8dokh",
-    "5044pt"
+    "5a7fu1",
+    "136jefa",
+    "i0n62n"
    ],
    "11": [
     "1jp09tt",
@@ -278,23 +278,23 @@
     "hg09ss",
     "1o1evnj",
     "1qslt3m",
-    "obzxyw",
-    "1dk3c6q",
-    "1j0lyb0",
-    "1sindl1",
-    "c2q16k"
+    "5peh08",
+    "18ptumz",
+    "yofo6a",
+    "rsnm4z",
+    "1l0i6q0"
    ],
    "12": [
     "ios3x6",
     "19ls04v",
     "1mpx5gr",
-    "128qd2j",
-    "1q10qwi",
-    "1c5ods1",
-    "nbziu6",
-    "8a6g6g",
-    "3cymrw",
-    "pprd8u"
+    "1fpdin7",
+    "und42u",
+    "dj42ym",
+    "bd9lh5",
+    "1j21btp",
+    "11vo7jj",
+    "13o90"
    ]
   },
   "sewers": {
@@ -302,25 +302,25 @@
     "1i2ec8i",
     "17b9w3m",
     "16iuqp4",
-    "ougygb",
-    "eyaeth",
+    "1hro75s",
+    "17r9ytq",
     "1rdrvl7",
-    "g41deg",
+    "1plywn7",
     "xx777o",
-    "avw8c6",
-    "fz6961"
+    "b9efbj",
+    "1cujhfy"
    ],
    "2": [
     "1jlxk02",
     "6epn6",
     "13dm8dx",
     "tqwm2s",
-    "1619jta",
-    "7tgb7",
-    "1my5flv",
-    "1o6dq1w",
-    "10ued7p",
-    "1ep63f4"
+    "1f6enge",
+    "1sx1xh1",
+    "agt461",
+    "1oq36nh",
+    "1e4k8im",
+    "l8xf57"
    ],
    "3": [
     "1mk6eur",
@@ -340,11 +340,11 @@
     "sfzf20",
     "dyhesy",
     "9wywdt",
-    "1xpzzzq",
+    "78zyb2",
     "1anglqp",
-    "125rp1w",
-    "1pk0rfx",
-    "133zukd"
+    "jgpmrk",
+    "kgs76d",
+    "esq89k"
    ],
    "5": [
     "1vfndfc",
@@ -353,10 +353,10 @@
     "jfijwf",
     "1725ztw",
     "mqp6ui",
-    "xm1hnz",
-    "b1lipl",
+    "tkm2xt",
+    "16yat7n",
     "131p2qg",
-    "1xg0sjq"
+    "18i4xq9"
    ],
    "6": [
     "587zgs",
@@ -376,47 +376,47 @@
     "1xe1k8g",
     "pe8l2",
     "c3bfzb",
-    "nm9w4t",
-    "1yagvco",
-    "fzp217",
-    "8mvab1",
-    "hjpols"
+    "iofls1",
+    "4ux1s8",
+    "5hk2jl",
+    "1kyvs9t",
+    "1ameoya"
    ],
    "8": [
-    "oz0yu2",
-    "41qqjx",
-    "1h8wpqp",
-    "bpd7dh",
-    "i2p0bq",
-    "w4knvm",
-    "1l13979",
-    "1o6inje",
-    "1faouw3",
-    "xnpvgc"
+    "1y8v0t7",
+    "1qhg7aw",
+    "f2pods",
+    "1t0pkfy",
+    "1dq35vl",
+    "ujfaca",
+    "dh10b5",
+    "18y03or",
+    "12j2w81",
+    "1q7cu9v"
    ],
    "9": [
-    "1grhj7s",
-    "pdwjs0",
+    "xpjtsf",
+    "l7zq72",
     "15ux58z",
-    "ewmvrf",
-    "15fiuen",
-    "1b86gs9",
-    "h15xpb",
+    "1413k6u",
+    "1peinv2",
+    "13ccvoc",
+    "1k805n2",
     "1bl892m",
-    "13nrfcf",
-    "l7d6w8"
+    "bhv72q",
+    "1qgcoq8"
    ],
    "10": [
     "196usjv",
     "1d1ch6o",
-    "rpmos4",
-    "t4itdc",
-    "1h4lses",
-    "tvj20q",
+    "1dy0opl",
+    "159r5c7",
+    "148tl7r",
+    "1djstdd",
     "1gq8iss",
-    "1mvrymw",
+    "1sqkrpp",
     "hd5sw",
-    "1ppdz7s"
+    "eomcw2"
    ],
    "11": [
     "mpfstg",
@@ -425,22 +425,22 @@
     "138shh2",
     "1vwaclm",
     "i5cxb7",
-    "1x4lqj6",
-    "32tfmm",
-    "pdbakh",
-    "yhvpux"
+    "1r135wa",
+    "loifxz",
+    "1549vwc",
+    "1kwta0b"
    ],
    "12": [
     "1oaqco1",
     "pcwtld",
     "16rsl1f",
-    "1sv08a3",
-    "1r5cmbr",
-    "1jfhzv3",
-    "1rrlpag",
+    "14vly5n",
+    "1irmxtb",
+    "xifdwr",
+    "1gz27sy",
     "r92yrf",
-    "12q2gug",
-    "inb97i"
+    "1lprlvb",
+    "ycn98m"
    ]
   }
  }
