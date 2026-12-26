@@ -5,14 +5,14 @@
 // While the last turn is still playing ('playback:busy', ui/sequencer.js) a command waits and is sent
 // once it has played: you always see what the monsters did. Only the latest one waits.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.15';
-import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.20.15';
-import { findPath } from '../game/pathing.js?v=0.20.15';
-import { playerCanEnter, isDangerous } from '../game/movement.js?v=0.20.15';
-import { isKnownTrap } from '../game/traps.js?v=0.20.15';
-import { canReach } from '../game/combat-traits.js?v=0.20.15';
-import { monsterAt, nearestTile, tilesOf } from '../game/creatures.js?v=0.20.15';
-import { getSettings, setSetting } from '../core/settings.js?v=0.20.15';
+import { EventBus } from '../core/event-bus.js?v=0.20.16';
+import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.20.16';
+import { findPath } from '../game/pathing.js?v=0.20.16';
+import { playerCanEnter, isDangerous } from '../game/movement.js?v=0.20.16';
+import { isKnownTrap } from '../game/traps.js?v=0.20.16';
+import { canReach } from '../game/combat-traits.js?v=0.20.16';
+import { monsterAt, nearestTile, tilesOf } from '../game/creatures.js?v=0.20.16';
+import { getSettings, setSetting } from '../core/settings.js?v=0.20.16';
 
 const KEYS = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
@@ -270,6 +270,13 @@ export function createInput(canvas, visuals) {
     if (chebyshev(x, y, tx, ty) === 1 && state.chests?.some((c) => c.x === tx && c.y === ty) && state.memory.has(key(tx, ty))) {
       setPreview(null);
       step(tx - x, ty - y); // a chest beside you: open it (a locked one says what it needs)
+      return;
+    }
+    // A door beside you (a found secret door, a closed door in the Keep): one tap opens it, like a chest.
+    const isDoor = state.terrain[cell]?.opensTo || state.secretDoors?.some((d) => d.found && !d.opened && d.x === tx && d.y === ty);
+    if (chebyshev(x, y, tx, ty) === 1 && isDoor && state.memory.has(key(tx, ty))) {
+      setPreview(null);
+      step(tx - x, ty - y);
       return;
     }
     if (chebyshev(x, y, tx, ty) === 1 && (monster || visibleMonsterAt(tx, ty))) {

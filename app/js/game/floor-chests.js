@@ -3,10 +3,10 @@
 // how much is inside and how much better than the floor it is.
 // Settings: dungeon.chests, treasure.json chests; chest trap types: data/traps.json (origin "chest"). Deterministic.
 
-import { hypot } from '../core/exact-math.js?v=0.20.15';
-import { getCell, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.20.15';
-import { rollEnchant, rollCurse, lootTable } from './loot.js?v=0.20.15';
-import { rollGold, rollChest } from './treasure.js?v=0.20.15';
+import { hypot } from '../core/exact-math.js?v=0.20.16';
+import { getCell, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.20.16';
+import { rollEnchant, rollCurse, lootTable } from './loot.js?v=0.20.16';
+import { rollGold, rollChest } from './treasure.js?v=0.20.16';
 
 const isNook = (grid, x, y) => DIRS_8.filter(([dx, dy]) => getCell(grid, x + dx, y + dy) === 'wall').length >= 5;
 

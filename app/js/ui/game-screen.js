@@ -1,16 +1,16 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.15';
-import { format } from '../util/format.js?v=0.20.15';
-import { copyText } from '../util/copy.js?v=0.20.15';
-import { getCell, key } from '../game/grid.js?v=0.20.15';
-import { itemName } from '../game/items.js?v=0.20.15';
-import { monsterAt } from '../game/creatures.js?v=0.20.15';
-import { gasLevel } from '../game/gas.js?v=0.20.15';
-import { fullName } from '../game/promotion.js?v=0.20.15';
-import { offGuard, sneakPreview } from '../game/stealth.js?v=0.20.15';
-import { chestType } from '../game/treasure.js?v=0.20.15';
-import { createLowHealth } from './low-health.js?v=0.20.15';
+import { EventBus } from '../core/event-bus.js?v=0.20.16';
+import { format } from '../util/format.js?v=0.20.16';
+import { copyText } from '../util/copy.js?v=0.20.16';
+import { getCell, key } from '../game/grid.js?v=0.20.16';
+import { itemName } from '../game/items.js?v=0.20.16';
+import { monsterAt } from '../game/creatures.js?v=0.20.16';
+import { gasLevel } from '../game/gas.js?v=0.20.16';
+import { fullName } from '../game/promotion.js?v=0.20.16';
+import { offGuard, sneakPreview } from '../game/stealth.js?v=0.20.16';
+import { chestType } from '../game/treasure.js?v=0.20.16';
+import { createLowHealth } from './low-health.js?v=0.20.16';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -26,7 +26,8 @@ function inspectLines(state, data, x, y) {
   if (!state.memory.has(k)) return [text.inspect.unknown];
   const cell = getCell(state.grid, x, y);
   const chestHere = cell === 'chest' ? state.chests?.find((c) => c.x === x && c.y === y) : null;
-  const lines = [(chestHere?.type && chestType(data, chestHere.type)?.name) || state.terrain[cell].name];
+  const secret = state.secretDoors?.some((d) => d.found && !d.opened && d.x === x && d.y === y); // found, not yet opened: still a wall
+  const lines = [secret ? text.inspect.secretDoor : (chestHere?.type && chestType(data, chestHere.type)?.name) || state.terrain[cell].name];
   const tileState = state.env.get(k);
   if (tileState) {
     const names = Object.keys(text.inspect.states).filter((s) => tileState[s]).map((s) => text.inspect.states[s]);

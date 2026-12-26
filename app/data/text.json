@@ -201,7 +201,7 @@
     "monsterDarkVision": "The {monster}'s eyes gleam in the dark.",
     "trapSpotted": "You spot a {trap}.",
     "searchFound": "Searching, you find a {trap}.",
-    "secretDoorFound": "A section of the wall is not what it seems: a secret door!",
+    "secretDoorFound": "A section of the wall is not what it seems: a secret door! Walk into it to open it.",
     "secretDoorOpened": "You push the secret door open.",
     "trapYou": "You trigger a {trap}!",
     "trapMonster": "The {monster} triggers a {trap}!",
@@ -388,6 +388,7 @@
     "bridge": "Planks lashed across the water. They creak under you, and they would burn."
   },
   "inspect": {
+    "secretDoor": "Secret door (walk into it to open it)",
     "lit": "Lit by {sources}",
     "states": {
       "burning": "burning",

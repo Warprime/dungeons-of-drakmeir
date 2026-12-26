@@ -9,7 +9,7 @@
 // Releases (Eric 2026-12-23: a new dungeon every other Wednesday): an era's debut is the dungeon it
 // releases; its first day is always that dungeon's. A dungeon in no started era is unreleased.
 
-import { createRng, hashString } from './rng.js?v=0.20.15';
+import { createRng, hashString } from './rng.js?v=0.20.16';
 
 const DAY_MS = 86400000;
 const dayNumber = (day) => Math.floor(Date.parse(`${day}T00:00:00Z`) / DAY_MS);

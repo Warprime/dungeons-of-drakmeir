@@ -1,27 +1,27 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.15';
-import { getSettings } from '../core/settings.js?v=0.20.15';
-import { getCell, key } from '../game/grid.js?v=0.20.15';
-import { createSprites } from './sprites.js?v=0.20.15';
-import { createWalls } from './walls.js?v=0.20.15';
-import { createWater } from './water.js?v=0.20.15';
-import { createMass } from './mass.js?v=0.20.15';
-import { createHeard } from './heard.js?v=0.20.15';
-import { createFxAnims } from './fx-anims.js?v=0.20.15';
-import { createFxFire } from './fx-fire.js?v=0.20.15';
-import { createFxMissiles } from './fx-missiles.js?v=0.20.15';
-import { createFxTraps } from './fx-traps.js?v=0.20.15';
-import { createFxAuras } from './fx-auras.js?v=0.20.15';
-import { createSquish } from './squish.js?v=0.20.15';
-import { createFxSquares } from './fx-squares.js?v=0.20.15';
-import { drawTreasureGlow } from './treasure-glow.js?v=0.20.15';
-import { createLevelUpFx } from './fx-levelup.js?v=0.20.15';
-import { createMapLayer } from './map-layer.js?v=0.20.15';
-import { createStatues } from './statues.js?v=0.20.15';
-import { createHeld } from './held.js?v=0.20.15';
-import { createRings } from './rings.js?v=0.20.15';
+import { EventBus } from '../core/event-bus.js?v=0.20.16';
+import { getSettings } from '../core/settings.js?v=0.20.16';
+import { getCell, key } from '../game/grid.js?v=0.20.16';
+import { createSprites } from './sprites.js?v=0.20.16';
+import { createWalls } from './walls.js?v=0.20.16';
+import { createWater } from './water.js?v=0.20.16';
+import { createMass } from './mass.js?v=0.20.16';
+import { createHeard } from './heard.js?v=0.20.16';
+import { createFxAnims } from './fx-anims.js?v=0.20.16';
+import { createFxFire } from './fx-fire.js?v=0.20.16';
+import { createFxMissiles } from './fx-missiles.js?v=0.20.16';
+import { createFxTraps } from './fx-traps.js?v=0.20.16';
+import { createFxAuras } from './fx-auras.js?v=0.20.16';
+import { createSquish } from './squish.js?v=0.20.16';
+import { createFxSquares } from './fx-squares.js?v=0.20.16';
+import { drawTreasureGlow } from './treasure-glow.js?v=0.20.16';
+import { createLevelUpFx } from './fx-levelup.js?v=0.20.16';
+import { createMapLayer } from './map-layer.js?v=0.20.16';
+import { createStatues } from './statues.js?v=0.20.16';
+import { createHeld } from './held.js?v=0.20.16';
+import { createRings } from './rings.js?v=0.20.16';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}, lightData = null) {
