@@ -5,16 +5,16 @@
 // What a square holds is rolled from its own seed (run, floor, square), not at the moment it's opened,
 // so Treasure Hunter can tell which ones have something inside (hasLoot).
 
-import { chebyshev, getCell, key } from './grid.js?v=0.20.16';
-import { rollGold } from './treasure.js?v=0.20.16';
-import { lootTable, rollEnchant, rollCurse } from './loot.js?v=0.20.16';
-import { createRng, hashString } from '../core/rng.js?v=0.20.16';
+import { chebyshev, getCell, key } from './grid.js?v=0.20.17';
+import { rollGold } from './treasure.js?v=0.20.17';
+import { lootTable, rollEnchant, rollCurse, pickLoot } from './loot.js?v=0.20.17';
+import { createRng, hashString } from '../core/rng.js?v=0.20.17';
 
 const squareRng = (state, x, y) => createRng(hashString(`${state.run.seed}:loot:${state.run.floor}:${x},${y}`));
 
 // What breaking (t.breakLoot) or searching (t.search) square (x, y) turns up: a list of loot specs,
 // with the search's log line. Pure: the same answer every time for the same square.
-function contents(state, data, dungeon, t, x, y) {
+function contents(state, data, dungeon, t, x, y, record = true) {
   const rng = squareRng(state, x, y);
   const floor = state.run.floor;
   const b = t.breakLoot;
@@ -24,7 +24,7 @@ function contents(state, data, dungeon, t, x, y) {
     if (rng.chance(b.itemChance ?? 0)) {
       const table = lootTable({ ...data, dungeon }, floor + (b.itemFloorBonus ?? 0));
       if (table.length) {
-        const itemId = rng.weighted(table).id;
+        const itemId = pickLoot(rng, table, state.run.uniques, record); // record false: Treasure Hunter only looking
         found.push({ itemId, upgrade: rollEnchant(data, rng, itemId), curse: rollCurse(data, rng, itemId) });
       }
     }
@@ -53,7 +53,7 @@ export function hasLoot(state, data, dungeon, x, y) {
   const t = state.terrain[getCell(state.grid, x, y)];
   if (!t?.breakLoot && !t?.search) return false;
   if (t.search && state.searched?.has(key(x, y))) return false;
-  return contents(state, data, dungeon, t, x, y).length > 0;
+  return contents(state, data, dungeon, t, x, y, false).length > 0;
 }
 
 // Something smashed at (x, y), terrain t: what falls out of it.

@@ -3,10 +3,10 @@
 // how much is inside and how much better than the floor it is.
 // Settings: dungeon.chests, treasure.json chests; chest trap types: data/traps.json (origin "chest"). Deterministic.
 
-import { hypot } from '../core/exact-math.js?v=0.20.16';
-import { getCell, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.20.16';
-import { rollEnchant, rollCurse, lootTable } from './loot.js?v=0.20.16';
-import { rollGold, rollChest } from './treasure.js?v=0.20.16';
+import { hypot } from '../core/exact-math.js?v=0.20.17';
+import { getCell, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.20.17';
+import { rollEnchant, rollCurse, lootTable, pickLoot } from './loot.js?v=0.20.17';
+import { rollGold, rollChest } from './treasure.js?v=0.20.17';
 
 const isNook = (grid, x, y) => DIRS_8.filter(([dx, dy]) => getCell(grid, x + dx, y + dy) === 'wall').length >= 5;
 
@@ -19,7 +19,7 @@ export function rollContents(rng, data, count, table, floor) {
   for (let k = 0; k < n; k++) {
     if (rng.chance(data.dungeon.chests?.goldChance ?? 0) || !table.length) contents.push(rollGold(rng, data, floor));
     else {
-      const itemId = rng.weighted(table).id;
+      const itemId = pickLoot(rng, table, data.uniques);
       contents.push({ itemId, upgrade: rollEnchant(data, enchantRng, itemId), curse: rollCurse(data, curseRng, itemId) });
     }
   }

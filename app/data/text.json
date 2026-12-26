@@ -529,7 +529,7 @@
     "upgrade": "Upgrade",
     "cancel": "Cancel",
     "charges": "{charges}/{max} charges",
-    "rechargeNote": "recharges 1 every {turns} turns",
+    "rechargeNote": "in hand: recharges 1 every {turns} turns, and glows",
     "maxUpgrade": "That's already at the maximum.",
     "chooseIdentify": "Choose an unknown item to identify.",
     "identifyBtn": "Identify",

@@ -5,11 +5,11 @@
 // gets past armor. It lands where it hit (or where it came down) for you to pick up again; you walk
 // onto it and take it back as you would any item. Deep water swallows it.
 
-import { throwPath } from './consumables.js?v=0.20.16';
-import { itemName } from './items.js?v=0.20.16';
-import { monsterAt } from './creatures.js?v=0.20.16';
-import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow } from './combat.js?v=0.20.16';
-import { getCell, key } from './grid.js?v=0.20.16';
+import { throwPath } from './consumables.js?v=0.20.17';
+import { itemName } from './items.js?v=0.20.17';
+import { monsterAt } from './creatures.js?v=0.20.17';
+import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow } from './combat.js?v=0.20.17';
+import { getCell, key } from './grid.js?v=0.20.17';
 
 export const isWeapon = (entry) => entry?.kind === 'weapon' || entry?.kind === 'ranged';
 

@@ -2,11 +2,11 @@
 // Unequip / Drop actions. Abilities: the perks you've picked, with their ranks (Eric 2026-12-17).
 // Opening it is free; each action is a normal turn-taking command.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.16';
-import { format } from '../util/format.js?v=0.20.16';
-import { SLOTS, slotsFor } from '../game/equipment.js?v=0.20.16';
-import { itemName, isUnknown, needsIdentify, isMagical, looksBad, canUpgrade, maxCharges } from '../game/items.js?v=0.20.16';
-import { rankOf } from '../game/progression.js?v=0.20.16';
+import { EventBus } from '../core/event-bus.js?v=0.20.17';
+import { format } from '../util/format.js?v=0.20.17';
+import { SLOTS, slotsFor } from '../game/equipment.js?v=0.20.17';
+import { itemName, isUnknown, needsIdentify, isMagical, looksBad, canUpgrade, maxCharges } from '../game/items.js?v=0.20.17';
+import { rankOf } from '../game/progression.js?v=0.20.17';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -44,7 +44,8 @@ export function createInventoryScreen(container, data, catalog) {
     if (entry.kind === 'wand') {
       bits.push(format(t.charges, { charges: item.charges, max: maxCharges(catalog.get(item.id), item) })); // + Attunement, upgrades
       bits.push(format(t.effects.damage, { value: def.damage }));
-      if (def.rechargeTurns) bits.push(format(t.rechargeNote, { turns: def.rechargeTurns }));
+      bits.push(format(s.hands, { hands: entry.hands }));
+      if (def.rechargeTurns) bits.push(format(t.rechargeNote, { turns: Math.round(def.rechargeTurns * (state.player.rechargePercent || 100) / 100) })); // Mana Charge
     }
     if (entry.kind === 'weapon') {
       bits.push(format(s.damage, { lo: def.damage[0] + item.upgrade, hi: def.damage[1] + item.upgrade }));
@@ -178,6 +179,7 @@ export function createInventoryScreen(container, data, catalog) {
         continue;
       }
       const slotActions = [button(t.unequip, () => act({ t: 'unequip', slot }))];
+      if (item && catalog.get(item.id).kind === 'wand') slotActions.unshift(button(t.zap, () => { close(true); EventBus.emit('aim:start', { mode: 'zap', uid: item.uid }); })); // a wand in hand zaps too
       if (item) {
         const lit = catalog.get(item.id).def.staysLitWhenDropped;
         slotActions.push(button(lit ? t.putDown : t.drop, () => act({ t: 'drop', slot })));

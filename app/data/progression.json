@@ -227,7 +227,7 @@
       "escape-artist": { "name": "Escape Artist", "description": "Break free of webs, nets and traps in half the turns.", "maxRank": 1, "paths": ["rogue"], "escapeArtist": 1 },
       "wand-mastery": { "name": "Wand Mastery", "description": "Wand Mastery +1: +1 damage with wands and staffs.", "maxRank": 3, "paths": ["magic"], "wandDamage": 1 },
       "attunement": { "name": "Attunement", "description": "Attunement +1: your wands and staffs hold 1 more charge.", "maxRank": 3, "paths": ["magic"], "maxCharges": 1 },
-      "mana-charge": { "name": "Mana Charge", "description": "Rank 1: your wands regain a charge every 40 turns. Rank 2: your staffs recharge twice as fast.", "maxRank": 2, "paths": ["magic"], "wandRechargeTurns": [40, 40], "staffRechargeFaster": [0, 1] },
+      "mana-charge": { "name": "Mana Charge", "description": "Wands and staffs in your hands recharge faster. Rank 1: a charge every 48 turns instead of 60. Rank 2: every 36.", "maxRank": 2, "paths": ["magic"], "rechargePercent": [80, 60], "_note": "Eric 2026-12-26: 20% faster per rank (60, 48, 36 turns): rechargePercent of the item's rechargeTurns." },
       "poison-resistance": { "name": "Poison Resistance", "description": "Poison wears off twice as fast; at rank 2 you can't be poisoned.", "maxRank": 2, "paths": ["magic"], "poisonResist": [1, 2] },
       "scholar": { "name": "Scholar", "description": "Scholar 25%: a 25% chance a scroll isn't used up when you read it.", "maxRank": 2, "paths": ["magic"], "scrollKeep": 0.25 },
       "lightbringer": { "name": "Lightbringer", "description": "Lightbringer +1: the light you carry reaches 1 square farther (you see more, and so do they).", "maxRank": 2, "paths": ["magic"], "perkGlow": 1 },

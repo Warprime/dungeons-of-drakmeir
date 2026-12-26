@@ -1,14 +1,14 @@
 // Wands and staffs (bolts of fire, frost, lightning) and ranged weapons (sling, bow, crossbow).
 // ctx: same as consumables.js plus env.
 
-import { trace } from './projectiles.js?v=0.20.16';
-import { itemName, maxCharges } from './items.js?v=0.20.16';
-import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow } from './combat.js?v=0.20.16';
-import { getCell, key } from './grid.js?v=0.20.16';
+import { trace } from './projectiles.js?v=0.20.17';
+import { itemName, maxCharges } from './items.js?v=0.20.17';
+import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow } from './combat.js?v=0.20.17';
+import { getCell, key } from './grid.js?v=0.20.17';
 
-import { monsterAt, distanceTo } from './creatures.js?v=0.20.16';
-import { DIRS_8 } from './grid.js?v=0.20.16';
-import { canEnter } from './movement.js?v=0.20.16';
+import { monsterAt, distanceTo } from './creatures.js?v=0.20.17';
+import { DIRS_8 } from './grid.js?v=0.20.17';
+import { canEnter } from './movement.js?v=0.20.17';
 
 // Cosmetic: where a sling stone skips to after it hits (deterministic, no RNG use).
 function bounceTile(state, [x, y]) {
@@ -31,9 +31,18 @@ export function boltArea(ctx, element, impact) {
   return [impact];
 }
 
+// The wands and staffs in your hands (Eric 2026-12-26: only those recharge and glow).
+export function heldWands(player, catalog) {
+  return [player.equip?.rightHand, player.equip?.leftHand].filter((i) => i && catalog.get(i.id)?.kind === 'wand');
+}
+// A wand or staff you carry, in the pack or in a hand (both can zap).
+export function wandByUid(player, catalog, uid) {
+  return [...player.pack, ...heldWands(player, catalog)].find((i) => i.uid === uid) ?? null;
+}
+
 export function zap(ctx, uid, x, y) {
   const { state, data, catalog, log, text } = ctx;
-  const item = state.player.pack.find((i) => i.uid === uid);
+  const item = wandByUid(state.player, catalog, uid);
   const entry = item && catalog.get(item.id);
   if (entry?.kind !== 'wand') return false;
   if (item.charges <= 0) { log(text.log.noCharges, { item: itemName(ctx.catalog, item, state) }); return false; }
@@ -68,17 +77,20 @@ export function zap(ctx, uid, x, y) {
   return true;
 }
 
-// Staffs regain one charge every rechargeTurns (wherever they are carried). Perks (docs/perk-plan.md):
-// Attunement raises every wand's and staff's most charges (each gains the new charge at once, the first
-// turn it's yours); Mana Charge makes wands recharge too (wandRechargeTurns) and staffs twice as fast.
+// Wands and staffs in your hands regain one charge every rechargeTurns (Eric 2026-12-26; in the pack
+// they keep their progress but don't gain). Perks (docs/perk-plan.md): Attunement raises every wand's
+// and staff's most charges, held or not (each gains the new charge at once, the first turn it's yours);
+// Mana Charge: rechargePercent of the turns (80, then 60: 60 -> 48 -> 36).
 export function rechargeStaffs(state, catalog) {
   const p = state.player;
-  for (const item of p.pack) {
+  const held = heldWands(p, catalog);
+  for (const item of [...p.pack, ...held]) {
     if (catalog.get(item.id).kind !== 'wand') continue;
     const def = catalog.get(item.id).def;
     const attune = (p.maxCharges ?? 0) - (item.attuned ?? 0);
     if (attune > 0) { item.charges += attune; item.attuned = p.maxCharges; }
-    const every = def.rechargeTurns ? (p.staffRechargeFaster ? Math.ceil(def.rechargeTurns / 2) : def.rechargeTurns) : p.wandRechargeTurns;
+    if (!held.includes(item)) continue;
+    const every = Math.round((def.rechargeTurns ?? 0) * (p.rechargePercent || 100) / 100);
     if (!every || item.charges >= maxCharges(catalog.get(item.id), item)) continue;
     item.recharge = (item.recharge ?? 0) + 1;
     if (item.recharge >= every) { item.charges += 1; item.recharge = 0; }

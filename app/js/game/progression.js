@@ -4,8 +4,8 @@
 // perk picked from that path's seeded offer of three (at most one General perk mixed in), so on a daily
 // everyone who picks the same path at the same level sees the same choices.
 
-import { createRng, hashString } from '../core/rng.js?v=0.20.16';
-import { getCell, key } from './grid.js?v=0.20.16';
+import { createRng, hashString } from '../core/rng.js?v=0.20.17';
+import { getCell, key } from './grid.js?v=0.20.17';
 
 // Fire Brand: a burning melee weapon lights your way like a torch (and counts as one: you can light
 // things next to you). Called after the other light changes (game.js refreshStats).
@@ -88,8 +88,8 @@ export function applyPerks(player, prog, gear = {}) {
   player.rockDamage = total('rockDamage') + total('rangedDamage'); // a thrown rock that hits hurts (Brawler's secret, Marksman)
   // Phase 3 perks (docs/perk-plan.md): read where each happens (combat-traits.js, magic.js, traps.js, ...).
   for (const k of ['meleePierce', 'shotPierce', 'berserkDamage', 'knifeDamage', 'rangedDamage', 'bleedDamage', 'cleaveDamage', 'cleaveAll',
-    'secondWind', 'fearsome', 'poisonHits', 'shadow', 'trapExpert', 'escapeArtist', 'wandDamage', 'maxCharges', 'wandRechargeTurns',
-    'staffRechargeFaster', 'poisonResist', 'scrollKeep', 'perkGlow', 'stairsHeal', 'maceDaze', 'fireBrand', 'brandGlow', 'shadowWalker', 'waterWalker', 'darkBelow', 'spearmaster', 'arcane', 'treasureHunter', 'elementalist']) player[k] = total(k);
+    'secondWind', 'fearsome', 'poisonHits', 'shadow', 'trapExpert', 'escapeArtist', 'wandDamage', 'maxCharges', 'rechargePercent',
+    'poisonResist', 'scrollKeep', 'perkGlow', 'stairsHeal', 'maceDaze', 'fireBrand', 'brandGlow', 'shadowWalker', 'waterWalker', 'darkBelow', 'spearmaster', 'arcane', 'treasureHunter', 'elementalist']) player[k] = total(k);
   player.dodge = (prog.perks.list.dodge?.dodgeNotIn ?? []).includes(player.equip?.body?.id) ? 0 : total('dodge'); // Dodge: not in heavy armor
   // Slayers: +damage against whole families (undead, beastkin, ...): family -> bonus.
   player.slayers = {};

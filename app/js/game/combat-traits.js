@@ -6,15 +6,15 @@
 // ability, at a share of its damage (stats.offHandStrike); from rank 2 as a second attack you aim
 // yourself (game.js). Every swing is a noise (weapons.json attackNoise).
 
-import { getCell, key } from './grid.js?v=0.20.16';
-import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow } from './combat.js?v=0.20.16';
-import { canEnter } from './movement.js?v=0.20.16';
-import { monsterAt, distanceTo, nearestTile, sizeOf } from './creatures.js?v=0.20.16';
-import { sneakDamage, sneakHand } from './stealth.js?v=0.20.16';
-import { breakLoot } from './camp-loot.js?v=0.20.16';
-import { alert } from './traps.js?v=0.20.16';
-import { isUndead } from './undead-profile.js?v=0.20.16';
-import { poisonMonster } from './poison.js?v=0.20.16';
+import { getCell, key } from './grid.js?v=0.20.17';
+import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow } from './combat.js?v=0.20.17';
+import { canEnter } from './movement.js?v=0.20.17';
+import { monsterAt, distanceTo, nearestTile, sizeOf } from './creatures.js?v=0.20.17';
+import { sneakDamage, sneakHand } from './stealth.js?v=0.20.17';
+import { breakLoot } from './camp-loot.js?v=0.20.17';
+import { alert } from './traps.js?v=0.20.17';
+import { isUndead } from './undead-profile.js?v=0.20.17';
+import { poisonMonster } from './poison.js?v=0.20.17';
 
 const sign = (n) => Math.sign(n);
 const AROUND = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
@@ -114,7 +114,7 @@ function hitMonster(ctx, monster, raw, { primary, dx, dy, hand = 'main', share =
   amount += perkBonus(state.player, def, family, !!sneak);
   if (state.player.fireBrand) amount += Math.round((state.player.fireBrand + (state.player.elementalist ?? 0)) * (def.fireTaken ?? 1)); // Fire Brand: fire damage (none to the fire-proof), + Elementalist
 
-  const weapon = hand === 'off' ? state.player.equip.leftHand : state.player.equip.rightHand;
+  const weapon = hand === 'off' ? state.player.equip.leftHand : stats.main ? state.player.equip.rightHand : null; // a wand in hand isn't a weapon (an upgraded one doesn't hurt ghosts)
   const armor = Math.max(0, (def.armor ?? 0) - (state.player.meleePierce ?? 0)); // Piercing Blow
   let dealt = weakenedBlow(state.player, throughIncorporeal(def, applyArmor(amount, armor, data.config.combat, ctx.rng), (weapon?.upgrade ?? 0) > 0)); // a Ghost: half from ordinary weapons; Weakened: half again
   monster.struck = true; // only the first hit can be a sneak hit

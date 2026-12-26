@@ -4,8 +4,8 @@
 // a wand or staff, a weapon or armor with a bonus, or an Upgrade scroll; others roll on the floor's
 // ordinary loot table.
 
-import { lootTable, rollEnchant, rollCurse, isGear } from './loot.js?v=0.20.16';
-import { rollGold } from './treasure.js?v=0.20.16';
+import { lootTable, rollEnchant, rollCurse, isGear, pickLoot, noteGiven } from './loot.js?v=0.20.17';
+import { rollGold } from './treasure.js?v=0.20.17';
 
 // Which drop rule a monster falls under (the strongest that fits), or null.
 function dropKind(m) {
@@ -18,22 +18,24 @@ function dropKind(m) {
 }
 
 function ordinaryItem(data, rng, table) {
-  const itemId = rng.weighted(table).id;
+  const itemId = pickLoot(rng, table, data.uniques);
   return { itemId, upgrade: rollEnchant(data, rng, itemId), curse: rollCurse(data, rng, itemId) };
 }
 
 function goodItem(data, rng, table, rules) {
   const jewels = new Set([...(data.jewelry?.rings ?? []), ...(data.jewelry?.amulets ?? [])].map((j) => j.id));
+  const left = data.uniques?.taken.size ? table.filter((e) => !data.uniques.taken.has(e.id)) : table; // one ring, amulet, staff of each a run
   const pools = {
-    jewelry: table.filter((e) => jewels.has(e.id)),
-    wand: table.filter((e) => /^(wand|staff)-/.test(e.id)),
-    enchanted: table.filter((e) => isGear(data, e.id)),
+    jewelry: left.filter((e) => jewels.has(e.id)),
+    wand: left.filter((e) => /^(wand|staff)-/.test(e.id)),
+    enchanted: left.filter((e) => isGear(data, e.id)),
   };
   const kinds = rules.good.filter((g) => (g.id ? true : pools[g.kind]?.length));
   if (!kinds.length) return ordinaryItem(data, rng, table);
   const kind = rng.weighted(kinds);
   if (kind.id) return { itemId: kind.id, upgrade: 0, curse: null };
   const itemId = rng.weighted(pools[kind.kind]).id;
+  noteGiven(itemId, data.uniques);
   const upgrade = kind.kind === 'enchanted' ? rng.weighted(rules.enchantedPlus).value : 0;
   return { itemId, upgrade, curse: null }; // a good drop is never cursed
 }

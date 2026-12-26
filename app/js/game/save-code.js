@@ -5,7 +5,7 @@
 //   check = 4-character hash of the body, so a code that was cut short or mistyped is caught.
 // Settings: data/config.json "save". Bump save.version when old codes would no longer load.
 
-import { hashString } from '../core/rng.js?v=0.20.16';
+import { hashString } from '../core/rng.js?v=0.20.17';
 
 // What a save holds. Items keep every field except their uid (uids are reissued on load).
 export function snapshot(state, meta) {
@@ -13,7 +13,7 @@ export function snapshot(state, meta) {
   const item = (it) => { if (!it) return null; const { uid, ...rest } = it; return rest; };
   return {
     d: meta.dungeonId, m: meta.mode, s: state.run.seed, p: state.run.preset, f: state.run.floor,
-    t: state.run.turn, w: state.run.wanderingBeforeFloor ?? null,
+    t: state.run.turn, w: state.run.wanderingBeforeFloor ?? null, u: state.run.uniquesBeforeFloor ?? [],
     hp: p.hp, mh: p.maxHp, g: p.gold, fc: p.facing, c: p.conditions, q: p.quiver,
     e: Object.fromEntries(Object.entries(p.equip).filter(([, it]) => it).map(([slot, it]) => [slot, item(it)])),
     k: p.pack.map(item),

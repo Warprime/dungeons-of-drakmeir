@@ -57,7 +57,7 @@ Rules agreed so far:
 | Elemental Ward | 3 | Fire, frost and lightning hurt you 25% less per rank. *Replaces Fire Ward.* |
 | Wand Mastery | 3 | +1 damage per rank with wands and staffs. |
 | Elementalist | 3 | +1 damage per rank from fire you start: a thrown Potion of Flame (each turn a monster stands in it) and Fire Brand (each hit). Not wands or staffs (Wand Mastery), not fire that spreads on its own or that you light with a torch. *As built: the player has no fire bombs, frost or lightning flasks, so this is all it covers for now.* |
-| Mana Charge | 2 | Rank 1: wands regain 1 charge every 40 turns (like staffs). Rank 2: staffs recharge twice as fast (every 10 turns instead of 20). |
+| Mana Charge | 2 | Wands and staffs in your hands recharge 20% faster per rank: every 48 turns, then 36, instead of 60 (Eric 2026-12-26; before: rank 1 wands recharged every 40 turns, rank 2 staffs twice as fast). |
 | Attunement | 3 | Wands and staffs hold +1 charge per rank. |
 | Arcane Knowledge | 2 | Rank 1: on pick-up you sense whether an unknown item is safe or harmful (a drink-harmful potion, a cursed ring or amulet); the name gets "(feels safe)" / "(feels wrong)", and a harmful one shows red (Eric), as does any item whose curse you know. Rank 2: unknown items are fully identified on pick-up, hidden enchantments and curses too. |
 | Poison Resistance | 2 | Poison wears off twice as fast; rank 2: you can't be poisoned. (Built this way: poison almost always does 1 a turn, and half of 1 rounds back to 1.) |

@@ -1,5 +1,5 @@
 {
-  "_note": "Starting values (docs/balance.md). Wands: few charges, no recharge. Staffs: recharge 1 charge every rechargeTurns.",
+  "_note": "Eric 2026-12-26: wands and staffs zap from the pack or from your hand, but only recharge (1 charge every rechargeTurns; Mana Charge faster) and glow (heldGlow, added to your light) while held. Held, they do no melee damage and give no armor. Wands: one hand, half the old damage (rounded up), can repeat in a run. Staffs: both hands, full damage, one of each a run (loot.js). heldGlow of staffs: Claude's (same as a wand), Eric to confirm.",
   "range": 7,
   "items": [
     {
@@ -8,7 +8,10 @@
       "kind": "wand",
       "element": "fire",
       "charges": 3,
-      "damage": 6
+      "damage": 3,
+      "rechargeTurns": 60,
+      "hands": 1,
+      "heldGlow": 1
     },
     {
       "id": "wand-frost",
@@ -16,8 +19,11 @@
       "kind": "wand",
       "element": "cold",
       "charges": 3,
-      "damage": 3,
-      "holdTurns": 2
+      "damage": 2,
+      "holdTurns": 2,
+      "rechargeTurns": 60,
+      "hands": 1,
+      "heldGlow": 1
     },
     {
       "id": "wand-lightning",
@@ -25,7 +31,10 @@
       "kind": "wand",
       "element": "lightning",
       "charges": 3,
-      "damage": 6
+      "damage": 3,
+      "rechargeTurns": 60,
+      "hands": 1,
+      "heldGlow": 1
     },
     {
       "id": "staff-fire",
@@ -33,8 +42,10 @@
       "kind": "staff",
       "element": "fire",
       "charges": 3,
-      "rechargeTurns": 20,
-      "damage": 6
+      "rechargeTurns": 60,
+      "damage": 6,
+      "hands": 2,
+      "heldGlow": 1
     },
     {
       "id": "staff-frost",
@@ -42,9 +53,11 @@
       "kind": "staff",
       "element": "cold",
       "charges": 3,
-      "rechargeTurns": 20,
+      "rechargeTurns": 60,
       "damage": 3,
-      "holdTurns": 2
+      "holdTurns": 2,
+      "hands": 2,
+      "heldGlow": 1
     },
     {
       "id": "staff-lightning",
@@ -52,8 +65,10 @@
       "kind": "staff",
       "element": "lightning",
       "charges": 3,
-      "rechargeTurns": 20,
-      "damage": 6
+      "rechargeTurns": 60,
+      "damage": 6,
+      "hands": 2,
+      "heldGlow": 1
     }
   ]
 }

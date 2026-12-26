@@ -7,10 +7,10 @@
 // Listens: 'quick:pack', 'quick:shoot', 'state:changed', 'ui:back', 'run:starting', 'player:died'.
 // Emits: 'command', 'torch:start', 'aim:start', 'pack:toggle', 'pack:read', 'overlay:opened/closed'.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.16';
-import { format } from '../util/format.js?v=0.20.16';
-import { itemName, isMagical, looksBad } from '../game/items.js?v=0.20.16';
-import { slotsFor } from '../game/equipment.js?v=0.20.16';
+import { EventBus } from '../core/event-bus.js?v=0.20.17';
+import { format } from '../util/format.js?v=0.20.17';
+import { itemName, isMagical, looksBad } from '../game/items.js?v=0.20.17';
+import { slotsFor } from '../game/equipment.js?v=0.20.17';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -52,6 +52,16 @@ export function createQuickMenu(parent, data, catalog) {
       const row = el('div', 'quick-row split');
       row.append(el('span', 'quick-label', format(t.burnHeld, { item: name(item) })));
       for (const [useLabel, fn] of uses) row.append(choice(useLabel, fn, 'quick-use'));
+      rows.push(row);
+    }
+    // Wands and staffs in your hands (they recharge there): Zap / Put away.
+    for (const slot of ['rightHand', 'leftHand']) {
+      const item = state.player.equip[slot];
+      if (!item || catalog.get(item.id).kind !== 'wand') continue;
+      const row = el('div', 'quick-row split');
+      row.append(el('span', 'quick-label magic', name(item)));
+      row.append(choice(t.zap, then(() => EventBus.emit('aim:start', { mode: 'zap', uid: item.uid })), 'quick-use'));
+      row.append(choice(t.putAway, () => send({ t: 'unequip', slot }), 'quick-use'));
       rows.push(row);
     }
     for (const item of state.player.pack) {

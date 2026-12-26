@@ -16,6 +16,7 @@ export function slotsFor(catalog, config, item, player = null) {
   if (entry.slot === 'ring') return [...player?.equip.ring1 && !player?.equip.ring2 ? ['ring2', 'ring1'] : ['ring1', 'ring2']];
   if (entry.kind === 'shield' || entry.kind === 'light') return ['leftHand'];
   if (entry.kind === 'ranged') return ['rightHand'];
+  if (entry.kind === 'wand') return entry.hands === 2 ? ['rightHand'] : ['rightHand', 'leftHand']; // a staff takes both hands
   if (entry.kind === 'weapon') {
     if (entry.hands === 2) return ['rightHand'];
     return config.offHandAllowed.includes(item.id) ? ['rightHand', 'leftHand'] : ['rightHand'];

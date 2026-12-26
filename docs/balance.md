@@ -176,8 +176,10 @@ Phase 3: everything except Deep is walkable and makes you wet (conducts lightnin
 | Potion of Dark Vision | Drink: see unlit tiles within 5 (grey) for 30 turns. Throw: creatures in 3×3 gain Dark Vision for 30 turns |
 | Torch set down | An equipped torch can be put down and keeps burning (no burnout); dropping it on a flammable tile ignites it |
 | Glow potion thrown | Glowing mist, Glow 5 for 30 turns (dims as it fades) |
-| Wands (Fire / Frost / Lightning) | 3 charges, no recharge, range 7. Fire 6 + ignites; Frost 3 + freezes water + holds target 2 turns; Lightning 6 + electrifies connected water (including yours) |
-| Staffs (same three) | 3 charges, +1 charge every 20 turns. From floor 2 |
+| Wands (Fire / Frost / Lightning) | 3 charges, range 7. Fire 3 + ignites; Frost 2 + freezes water + holds target 2 turns; Lightning 3 + electrifies connected water (including yours). One hand. (Eric 2026-12-26: half the old 6/3/6, rounded up.) Can repeat in a run |
+| Staffs (same three) | 3 charges, Fire 6 / Frost 3 / Lightning 6. Both hands. From floor 2. One of each a run |
+| Wands and staffs in hand (Eric 2026-12-26) | Zap from the pack or the hand, but only recharge while held: +1 charge every 60 turns (Mana Charge 48, then 36), and +1 glow each while held. Held, no melee damage (fists) and no armor. A wand put away keeps its progress to the next charge |
+| One of each a run (Eric 2026-12-26) | Rings, amulets and staffs: once one has been placed anywhere (floor, chest, crate, a monster's drop), it's out of every loot table for the rest of the run (loot.js). Wands, potions, scrolls and gear can repeat |
 | Magic damage | Ignores armor |
 | Throw range | 6 |
 | Quiver | 12 per ammo type. Fills when you first pick up a bow/crossbow; refills on the stairs. Arrows land where they hit; lost to fire or deep water |
