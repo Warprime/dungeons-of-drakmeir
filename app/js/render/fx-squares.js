@@ -152,7 +152,11 @@ export function createFxSquares(spriteData, sprites, look, now) {
   // (where the water pours over the edge of the hole above; the lip pieces take turns every lipMs, so
   // the foam churns) and the falling water below it, scrolling down one square every scrollMs. Which
   // pieces a waterfall starts on comes from its square. Returns false without the art.
-  function drawFallArt(ctx, a, x, y, left, bottom, tile) {
+  // Lit like everything else (Eric 2026-12-29): the column is put together on a scratch canvas and
+  // darkened there by light (0-1: how bright its square is), so only the water's own pixels go dark,
+  // then laid down at art.alpha (see-through: you can walk behind a waterfall).
+  let fallScratch = null;
+  function drawFallArt(ctx, a, x, y, left, bottom, tile, light) {
     const info = a && spriteData?.fxStrips?.[a.strip];
     const src = info && sprites.at({ sheet: info.sheet, col: 0, row: 0 });
     if (!src) return false;
@@ -163,69 +167,99 @@ export function createFxSquares(spriteData, sprites, look, now) {
     const lips = a.lips ?? [0], bodies = a.bodies ?? [1];
     const lip = lips[(Math.floor(t / (a.lipMs ?? 250)) + Math.floor(hash(x, y, 21) * lips.length)) % lips.length];
     const body = bodies[Math.floor(hash(x, y, 22) * bodies.length)];
+    const dpr = ctx.getTransform().a || 1; // css -> device pixels
+    const w = Math.max(1, Math.round(tile * dpr)), cell = w, H = Math.max(1, Math.round(h * tile * dpr));
+    fallScratch ??= document.createElement('canvas');
+    if (fallScratch.width !== w || fallScratch.height !== H) { fallScratch.width = w; fallScratch.height = H; }
+    const g = fallScratch.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
+    g.imageSmoothingEnabled = false;
+    g.clearRect(0, 0, w, H);
+    // The falling water: the body piece over and over down the column, moving down (under the lip).
+    const off = ((t / (a.scrollMs ?? 600)) % 1) * cell;
+    for (let py = off - cell; py < H; py += cell) g.drawImage(src.img, body * n, 0, n, n, 0, Math.round(py), cell, cell);
+    g.clearRect(0, 0, w, cell);
+    g.drawImage(src.img, lip * n, 0, n, n, 0, 0, cell, cell);
+    if (light < 1) {
+      g.globalCompositeOperation = 'source-atop';
+      g.globalAlpha = 1 - light;
+      g.fillStyle = '#000';
+      g.fillRect(0, 0, w, H);
+    }
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     ctx.globalAlpha = a.alpha ?? 1;
-    // The falling water: the body piece over and over down the column, moving down.
-    ctx.beginPath();
-    ctx.rect(left, top + tile, tile, (h - 1) * tile);
-    ctx.clip();
-    const off = ((t / (a.scrollMs ?? 600)) % 1) * tile;
-    for (let py = top + off; py < bottom; py += tile) ctx.drawImage(src.img, body * n, 0, n, n, left, Math.round(py), tile, tile);
-    ctx.restore();
-    ctx.save();
-    ctx.imageSmoothingEnabled = false;
-    ctx.globalAlpha = a.alpha ?? 1;
-    ctx.drawImage(src.img, lip * n, 0, n, n, left, top, tile, tile);
+    ctx.drawImage(fallScratch, 0, 0, w, H, left, top, tile, h * tile);
     ctx.restore();
     return true;
   }
 
-  function drawFalls(ctx, camera, tile, visible) {
+  // Waterfalls in two parts (Eric 2026-12-29: you stand behind a waterfall, not on it).
+  // drawFalls: the ground part, ripples spreading over the pool, drawn with the floor.
+  // drawFallAt: the column of falling water, its splash and spray, drawn with the creatures in its
+  // square's row (renderer drawActors), so whoever stands in the rows behind it is drawn behind it.
+  // light(x, y): how bright a square is drawn (0-1; the renderer's light and dark sight).
+  const litOf = (f, light, x, y) => Math.max(f.minLight ?? 0, Math.min(1, light(x, y)));
+  function drawFalls(ctx, camera, tile, visible, light = () => 1) {
     const f = look?.falls;
     if (!f) return;
     const t = Math.floor(now() / frameMs()) * frameMs();
     for (const [x, y] of falls) {
       if (!visible(x, y)) continue;
       const cx = camera.originX + (x + 0.5) * tile, cy = camera.originY + (y + 0.5) * tile;
-      const art = drawFallArt(ctx, f.art, x, y, camera.originX + x * tile, camera.originY + (y + 1) * tile - tile * (f.art?.sink ?? 0.35), tile);
+      const lit = litOf(f, light, x, y);
       ctx.save();
-      // Ripples spreading out over the pool.
       ctx.strokeStyle = f.ripple ?? '#d8f0ff';
       ctx.lineWidth = Math.max(1, tile * 0.04);
       const n = f.ripples ?? 3;
       for (let i = 0; i < n; i++) {
         const k = ((t / (f.rippleMs ?? 1200)) + i / n) % 1;
-        ctx.globalAlpha = (f.rippleAlpha ?? 0.6) * (1 - k);
+        ctx.globalAlpha = (f.rippleAlpha ?? 0.6) * (1 - k) * lit;
         ctx.beginPath();
         ctx.ellipse(cx, cy, tile * (0.25 + k * (f.rippleReach ?? 0.9)), tile * (0.2 + k * (f.rippleReach ?? 0.9)) * 0.8, 0, 0, Math.PI * 2);
         ctx.stroke();
       }
-      // The falling water: a bright churn that never sits still (over the art: the splash at its foot).
-      const step = Math.floor(t / frameMs());
-      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, tile * (f.size ?? 0.45));
-      g.addColorStop(0, f.core ?? '#ffffff');
-      g.addColorStop(0.55, f.color ?? '#a8d8f8');
-      g.addColorStop(1, 'rgba(120,180,230,0)');
-      ctx.globalAlpha = (0.85 + 0.15 * hash(x, y, step, 11)) * (art ? f.art.churnAlpha ?? 0.6 : 1);
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(cx, cy, tile * (f.size ?? 0.45) * (0.92 + 0.12 * hash(x, y, step, 12)), 0, Math.PI * 2);
-      ctx.fill();
-      // Spray: drops flung out and falling back.
-      ctx.fillStyle = f.core ?? '#ffffff';
-      const d = Math.max(2, Math.round(tile * 0.06));
-      for (let i = 0; i < (f.spray ?? 8); i++) {
-        const period = (f.sprayMs ?? 700) * (0.7 + 0.6 * hash(x, y, i, 13));
-        const run = t / period + hash(x, y, i, 14);
-        const k = run % 1, cyc = Math.floor(run);
-        const a = hash(x, y, i, cyc) * Math.PI * 2;
-        const r = tile * (0.25 + k * (f.sprayReach ?? 0.5));
-        ctx.globalAlpha = 1 - k;
-        ctx.fillRect(Math.round(cx + Math.cos(a) * r - d / 2), Math.round(cy + Math.sin(a) * r * 0.8 - Math.sin(Math.PI * k) * tile * 0.2 - d / 2), d, d);
-      }
       ctx.restore();
     }
+  }
+
+  // The waterfalls to stand up among the creatures: [x, y] of each one in sight (Sprites mode).
+  const fallsInSight = (visible) => (look?.falls ? falls.filter(([x, y]) => visible(x, y)) : []);
+
+  function drawFallAt(ctx, camera, tile, x, y, light = () => 1) {
+    const f = look?.falls;
+    if (!f) return;
+    const t = Math.floor(now() / frameMs()) * frameMs();
+    const cx = camera.originX + (x + 0.5) * tile, cy = camera.originY + (y + 0.5) * tile;
+    const lit = litOf(f, light, x, y);
+    const art = drawFallArt(ctx, f.art, x, y, camera.originX + x * tile, camera.originY + (y + 1) * tile - tile * (f.art?.sink ?? 0.35), tile, lit);
+    ctx.save();
+    // The falling water: a bright churn that never sits still (over the art: the splash at its foot).
+    const step = Math.floor(t / frameMs());
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, tile * (f.size ?? 0.45));
+    g.addColorStop(0, f.core ?? '#ffffff');
+    g.addColorStop(0.55, f.color ?? '#a8d8f8');
+    g.addColorStop(1, 'rgba(120,180,230,0)');
+    ctx.globalAlpha = (0.85 + 0.15 * hash(x, y, step, 11)) * (art ? f.art.churnAlpha ?? 0.6 : 1) * lit;
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, tile * (f.size ?? 0.45) * (0.92 + 0.12 * hash(x, y, step, 12)), 0, Math.PI * 2);
+    ctx.fill();
+    // Spray: drops flung out and falling back.
+    ctx.fillStyle = f.core ?? '#ffffff';
+    const d = Math.max(2, Math.round(tile * 0.06));
+    for (let i = 0; i < (f.spray ?? 8); i++) {
+      const period = (f.sprayMs ?? 700) * (0.7 + 0.6 * hash(x, y, i, 13));
+      const run = t / period + hash(x, y, i, 14);
+      const k = run % 1, cyc = Math.floor(run);
+      const a = hash(x, y, i, cyc) * Math.PI * 2;
+      const r = tile * (0.25 + k * (f.sprayReach ?? 0.5));
+      ctx.globalAlpha = (1 - k) * lit;
+      ctx.fillRect(Math.round(cx + Math.cos(a) * r - d / 2), Math.round(cy + Math.sin(a) * r * 0.8 - Math.sin(Math.PI * k) * tile * 0.2 - d / 2), d, d);
+    }
+    ctx.restore();
   }
 
   function clear() { sparks = []; steam = []; gas = []; falls = []; }
@@ -252,5 +286,5 @@ export function createFxSquares(spriteData, sprites, look, now) {
     ctx.restore();
   }
 
-  return { update, active, frameMs, drawFrozen, drawSparks, drawSteam, drawGas, drawsGas, drawFalls, drawTrails, clear };
+  return { update, active, frameMs, drawFrozen, drawSparks, drawSteam, drawGas, drawsGas, drawFalls, fallsInSight, drawFallAt, drawTrails, clear };
 }

@@ -5,14 +5,14 @@
 // While the last turn is still playing ('playback:busy', ui/sequencer.js) a command waits and is sent
 // once it has played: you always see what the monsters did. Only the latest one waits.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.22';
-import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.20.22';
-import { findPath } from '../game/pathing.js?v=0.20.22';
-import { playerCanEnter, isDangerous } from '../game/movement.js?v=0.20.22';
-import { isKnownTrap } from '../game/traps.js?v=0.20.22';
-import { canReach } from '../game/combat-traits.js?v=0.20.22';
-import { monsterAt, nearestTile, tilesOf } from '../game/creatures.js?v=0.20.22';
-import { getSettings, setSetting } from '../core/settings.js?v=0.20.22';
+import { EventBus } from '../core/event-bus.js?v=0.20.23';
+import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.20.23';
+import { findPath } from '../game/pathing.js?v=0.20.23';
+import { playerCanEnter, isDangerous } from '../game/movement.js?v=0.20.23';
+import { isKnownTrap } from '../game/traps.js?v=0.20.23';
+import { canReach } from '../game/combat-traits.js?v=0.20.23';
+import { monsterAt, nearestTile, tilesOf } from '../game/creatures.js?v=0.20.23';
+import { getSettings, setSetting } from '../core/settings.js?v=0.20.23';
 
 const KEYS = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
@@ -21,7 +21,9 @@ const KEYS = {
   q: [-1, -1], e: [1, -1], z: [-1, 1], x: [1, 1],
 };
 
-export function createInput(canvas, visuals, catalog = null) {
+import { format } from '../util/format.js?v=0.20.23';
+
+export function createInput(canvas, visuals, catalog = null, logText = {}) {
   let state = null;
   let camera = null;
   let preview = null;
@@ -73,11 +75,17 @@ export function createInput(canvas, visuals, catalog = null) {
     return x >= 0 && y >= 0 && x < state.grid.width && y < state.grid.height && !state.memory.has(key(x, y));
   }
   let travelTarget = null;
+  let travelInto = false; // the walk ends by stepping into its target: hitting a crate or egg sac, opening a chest or door
 
   // The route to (tx, ty) over known ground and unexplored squares; [] if there is none.
-  function planPath(tx, ty) {
+  function planPath(tx, ty, into = travelInto) {
     const { x, y } = state.player;
     const isTarget = (px, py) => px === tx && py === ty;
+    if (into) { // walk up to it: the target square itself only has to be there, not walkable
+      const okInto = (px, py) => isTarget(px, py) || (knownPassable(px, py) && !visibleMonsterAt(px, py) && !isKnownTrap(state, px, py) && getCell(state.grid, px, py) !== 'chest');
+      const p = findPath(x, y, tx, ty, (px, py) => (unexplored(px, py) || okInto(px, py)) && (isTarget(px, py) || !isDangerous(state, px, py)));
+      return p.length ? p : findPath(x, y, tx, ty, (px, py) => unexplored(px, py) || okInto(px, py));
+    }
     // Travel never walks over a known trap (only onto one you tapped, which disarms or warns).
     const ok = (px, py) => unexplored(px, py) || (knownPassable(px, py) && (isTarget(px, py) || (!visibleMonsterAt(px, py) && !isKnownTrap(state, px, py) && getCell(state.grid, px, py) !== 'chest')));
     // Route around fire when possible.
@@ -179,7 +187,8 @@ export function createInput(canvas, visuals, catalog = null) {
     if (!preview || !preview.length || !state || state.dead) { stopTravel(); return; }
     if (playing) { travelTimer = setTimeout(travelNext, 20); return; } // the last step's turn is still playing
     // The dark ahead turned out to be rock: find another way, or stop.
-    if (preview.some(([px, py]) => state.memory.has(key(px, py)) && !playerCanEnter(state, px, py)) && travelTarget) {
+    const blocked = ([px, py]) => state.memory.has(key(px, py)) && !playerCanEnter(state, px, py) && !(travelInto && px === travelTarget?.[0] && py === travelTarget?.[1]);
+    if (preview.some(blocked) && travelTarget) {
       const again = planPath(...travelTarget);
       if (!again.length || again.length > maxTravel()) { stopTravel(); return; }
       setPreview(again);
@@ -292,6 +301,13 @@ export function createInput(canvas, visuals, catalog = null) {
       step(tx - x, ty - y);
       return;
     }
+    // A known trap beside you: a tap is a step, like the keys (the first warns, the next steps on or
+    // disarms). As a route it took four taps to jump down a sinkhole; a player thought it was broken.
+    if (chebyshev(x, y, tx, ty) === 1 && isKnownTrap(state, tx, ty) && state.memory.has(key(tx, ty))) {
+      setPreview(null);
+      step(tx - x, ty - y);
+      return;
+    }
     if (chebyshev(x, y, tx, ty) === 1 && (monster || visibleMonsterAt(tx, ty))) {
       setPreview(null);
       step(tx - x, ty - y);
@@ -304,7 +320,10 @@ export function createInput(canvas, visuals, catalog = null) {
       return;
     }
     showTapInfo(event, tx, ty);
-    if (!knownPassable(tx, ty) && !unexplored(tx, ty)) { setPreview(null); return; }
+    // Something to break, open or search a few squares off (a crate, a mine cart, an egg sac or cocoon,
+    // a chest, a door): walk up to it and step into it, as a tap beside it does (Eric 2026-12-29).
+    travelInto = state.memory.has(key(tx, ty)) && !knownPassable(tx, ty) && (!!state.terrain[cell]?.hp || !!isDoor || state.chests?.some((c) => c.x === tx && c.y === ty));
+    if (!travelInto && !knownPassable(tx, ty) && !unexplored(tx, ty)) { setPreview(null); return; }
     travelTarget = [tx, ty];
     const path = planPath(tx, ty);
     // A long way round (a tap on the far side of a wall) isn't a walk you meant: no route (visuals travelMaxSteps).
@@ -438,7 +457,16 @@ export function createInput(canvas, visuals, catalog = null) {
   });
   EventBus.on('state:changed', (s) => { state = s; });
   EventBus.on('camera:changed', (c) => { camera = c; });
-  EventBus.on('travel:interrupt', stopTravel);
+  // A walk cut short says why, when nothing else did (Eric 2026-12-29: stopping after one step with no
+  // reason felt like a bug). Hurt, a trap or door spotted, gas: those write their own line.
+  const STOP_LINES = { seen: 'travelStopSeen', near: 'travelStopNear', unseen: 'travelStopUnseen' };
+  EventBus.on('travel:interrupt', (reason) => {
+    const p = state?.player;
+    const cut = travelTimer !== null && travelTarget && p && !(p.x === travelTarget[0] && p.y === travelTarget[1]);
+    stopTravel();
+    const line = cut && logText[STOP_LINES[reason?.why]];
+    if (line) EventBus.emit('log', format(line, { monster: reason.monster ?? '' }));
+  });
   EventBus.on('run:restart', () => { stopTravel(); endTorch(); endAim(); waiting = null; });
   EventBus.on('ui:back', endTorch);
 }

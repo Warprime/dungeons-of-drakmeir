@@ -1,5 +1,6 @@
 {
   "_note": "Dungeon stories (docs/concept.md: Story card; the world: docs/world.md). Every dungeon lies inside the walls of Drakmeir, the ruin that was once the wizard city Eldameir. A seeded phrase grammar: #symbol# picks from a list, #symbol.cap# capitalises it, {var} is fixed for the whole tale: {dungeon} (the name as it reads mid-sentence, e.g. 'the Black Warren'), {Dungeon} (the same at the start of a sentence), {camp} {Camp} (the fortune hunters' camp at a gate, where the rumours come from), {kingdom} (one of the fixed kingdoms that fought over the ruins), {war} {boss} {bossTitle} {he} {him} {his} {wyrm} {wyrmTitle}. @name is a fresh fortune hunter (Eric's Human names), @place a fresh place name. kinds.<kind> (cavern, mine) holds that kind's dungeon names, history and its own symbols, which replace the shared ones of the same name. dungeons.<id> can override a single dungeon. Claude's draft from Eric's world doc, for Eric to rewrite. Preview many at once: tools/lore-preview.html.",
+  "_highlightNote": "Key phrases are wrapped in *stars* (Eric 2026-12-29: after the tenth read you only want the important part): the story card highlights them (ui/lore-card.js). Mark the part that tells you what's down there or what to do.",
   "clueCount": [
     2,
     2
@@ -132,67 +133,67 @@
   ],
   "clues": {
     "rat": [
-      "#person.cap# keeps losing grain, and the camp cats won't go near the stores.",
-      "The rats come up out of the ruins at dusk, more every week.",
-      "#spoil.cap# crawl with rats at dusk, more every week."
+      "#person.cap# keeps losing grain, and *the camp cats won't go near the stores*.",
+      "*The rats come up out of the ruins* at dusk, more every week.",
+      "#spoil.cap# *crawl with rats* at dusk, more every week."
     ],
     "giant-rat": [
-      "Rats the size of dogs have been seen around #spoil#.",
-      "#person.cap# lost a mule to something with long yellow teeth.",
-      "Something gnawed straight through the gate timbers in a single night."
+      "*Rats the size of dogs* have been seen around #spoil#.",
+      "#person.cap# lost a mule to *something with long yellow teeth*.",
+      "Something *gnawed straight through the gate timbers* in a single night."
     ],
     "rat-king": [
-      "Some swear they've seen a knot of rats moving as one, with something at its heart."
+      "Some swear they've seen *a knot of rats moving as one*, with something at its heart."
     ],
     "bat": [
-      "At dusk the entrance spills out bats by the thousand.",
-      "The bats have stopped coming out at night. Something has made them afraid to leave."
+      "At dusk the entrance spills out *bats by the thousand*.",
+      "The bats have stopped coming out at night. *Something has made them afraid to leave*."
     ],
     "goblin": [
-      "The guards on the wall see torchlight moving in the ruins below.",
-      "#person.cap# found a snare in the rubble, crude and cruel, baited with a dead crow.",
-      "On still nights there are drums."
+      "The guards on the wall see *torchlight moving in the ruins* below.",
+      "#person.cap# found *a snare in the rubble*, crude and cruel, baited with a dead crow.",
+      "On still nights *there are drums*."
     ],
     "goblin-torchbearer": [
-      "Lights move in the ruins where no one should be.",
-      "Someone has been stealing lamp oil from {camp}."
+      "*Lights move in the ruins* where no one should be.",
+      "Someone has been *stealing lamp oil* from {camp}."
     ],
     "goblin-slinger": [
-      "A scavenger came back with a broken head from a stone out of nowhere.",
-      "Every window in #ruin# has been put out with stones."
+      "A scavenger came back with a broken head from *a stone out of nowhere*.",
+      "Every window in #ruin# has been *put out with stones*."
     ],
     "giant-spider": [
-      "#person.cap# came back with silk in their hair and won't speak of it.",
-      "A dog was found by the entrance, wrapped tight in grey thread.",
-      "#deep# are hung with webs as thick as rope."
+      "#person.cap# came back with *silk in their hair* and won't speak of it.",
+      "A dog was found by the entrance, *wrapped tight in grey thread*.",
+      "#deep# are hung with *webs as thick as rope*."
     ],
     "bear": [
-      "Scavengers find claw marks on the old walls, higher than a man can reach.",
-      "Something big sleeps in there. You can hear it breathing from the entrance."
+      "Scavengers find *claw marks on the old walls, higher than a man can reach*.",
+      "*Something big sleeps in there*. You can hear it breathing from the entrance."
     ],
     "ratman": [
-      "Scavengers say the ruins have started chittering at night.",
-      "Something has been carrying off the scraps behind {camp}, and leaving little bundles of bones in return.",
-      "@name swears they saw a rat the size of a child walking on its hind legs, carrying a knife."
+      "Scavengers say *the ruins have started chittering* at night.",
+      "Something has been carrying off the scraps behind {camp}, and leaving *little bundles of bones* in return.",
+      "@name swears they saw *a rat the size of a child walking on its hind legs*, carrying a knife."
     ],
     "ratman-spearman": [
-      "A water-seller at the outfall was run through from the dark, by something that never came close enough to see."
+      "A water-seller at the outfall was *run through from the dark*, by something that never came close enough to see."
     ],
     "ratman-skulker": [
-      "Two fortune hunters came back from #mouth# with their purses cut and no memory of anyone near them."
+      "Two fortune hunters came back from #mouth# with their *purses cut and no memory of anyone near them*."
     ],
     "plague-ratman": [
-      "There's a sickness in the camp at {camp}, and the sick all swear something bit them in the dark."
+      "There's a sickness in the camp at {camp}, and the sick all swear *something bit them in the dark*."
     ],
     "kobold": [
-      "The fortune hunters say the old passages have new tenants: little scaly folk who yip in the dark and steal lamp oil.",
-      "@name came back from the deep workings with a spear-hole in each boot. Says the spears came up out of the floor."
+      "The fortune hunters say the old passages have new tenants: *little scaly folk who yip in the dark* and steal lamp oil.",
+      "@name came back from the deep workings with a spear-hole in each boot. Says *the spears came up out of the floor*."
     ],
     "kobold-trapper": [
-      "Watch where you step. Kobolds rig every passage they've walked through."
+      "Watch where you step. *Kobolds rig every passage* they've walked through."
     ],
     "kobold-firecaller": [
-      "A whole crew went up in flames in the lower galleries. Their oil lamps, someone said. Someone else said a kobold laughed."
+      "A whole crew *went up in flames* in the lower galleries. Their oil lamps, someone said. Someone else said *a kobold laughed*."
     ]
   },
   "bossStyle": {
@@ -252,102 +253,102 @@
   },
   "bossLines": {
     "known": [
-      "After {war}, {bossTitle}, {boss}, made this place {his} home. None dare get too close.",
-      "Everyone in {camp} knows the name {boss}, {bossTitle}. Nobody who has met {his} gaze has come back to say it.",
-      "The deep belongs to {boss} now, {bossTitle}, and {his} servants answer to no king."
+      "After {war}, *{bossTitle}, {boss}*, made this place {his} home. None dare get too close.",
+      "Everyone in {camp} knows the name *{boss}, {bossTitle}*. Nobody who has met {his} gaze has come back to say it.",
+      "The deep belongs to *{boss}* now, *{bossTitle}*, and {his} servants answer to no king."
     ],
     "monstrous": [
-      "Something horrible shifts in the dark. None know its true name, but {camp} has begun calling it {boss}, {bossTitle}.",
-      "Whatever waits at the bottom has no name. The fortune hunters call it {boss}, and won't say it after dark.",
-      "There is something down there that should not be, something the old university made, or let in. The few who glimpsed it call it {boss}."
+      "Something horrible shifts in the dark. None know its true name, but {camp} has begun calling it *{boss}, {bossTitle}*.",
+      "Whatever waits at the bottom has no name. The fortune hunters call it *{boss}*, and won't say it after dark.",
+      "There is something down there that should not be, something the old university made, or let in. The few who glimpsed it call it *{boss}*."
     ]
   },
   "bossHints": {
     "troll": [
-      "They say {his} wounds close before your eyes, unless you put {his} flesh to the flame.",
-      "Cut {him} and {he} heals. Burn {him} and {he} remembers.",
-      "Keep at {him}, the old soldiers say. Give {him} a moment's rest and {he} will knit back whole."
+      "They say {his} wounds close before your eyes, *unless you put {his} flesh to the flame*.",
+      "Cut {him} and {he} heals. *Burn {him}* and {he} remembers.",
+      "Keep at {him}, the old soldiers say. *Give {him} a moment's rest and {he} will knit back whole*."
     ],
     "ogre": [
-      "They say {boss} throws boulders the way a child throws pebbles. Keep a pillar between you.",
-      "Hunters say {he} can't hit what {he} can't see. Stone is your shield.",
-      "Get close, the old soldiers say. Run, and {he} will crush you from afar."
+      "They say {boss} *throws boulders* the way a child throws pebbles. *Keep a pillar between you*.",
+      "Hunters say {he} *can't hit what {he} can't see*. Stone is your shield.",
+      "*Get close*, the old soldiers say. Run, and {he} will crush you from afar."
     ],
     "alligator": [
-      "Nobody sees {him} coming. The water just moves, and then someone is gone.",
-      "Stay off the low walkways. On dry stone {he} is slow, and slower when wounded.",
-      "The sewer men say {boss} hides where the water is darkest. Fight {him} on dry ground, or not at all."
+      "Nobody sees {him} coming. *The water just moves*, and then someone is gone.",
+      "*Stay off the low walkways*. On dry stone {he} is slow, and slower when wounded.",
+      "The sewer men say {boss} hides where the water is darkest. *Fight {him} on dry ground*, or not at all."
     ],
     "crocodile": [
-      "Nobody sees {him} coming. The water just moves, and then someone is gone.",
-      "Stay out of the deep water. On dry rock {he} is slow, and slower when wounded.",
-      "The fishermen say {boss} hides where the water is darkest. Fight {him} on dry ground, or not at all."
+      "Nobody sees {him} coming. *The water just moves*, and then someone is gone.",
+      "*Stay out of the deep water*. On dry rock {he} is slow, and slower when wounded.",
+      "The fishermen say {boss} hides where the water is darkest. *Fight {him} on dry ground*, or not at all."
     ],
     "bear": [
-      "{boss} sleeps most of the day. Wake {him} and you won't get a second chance.",
-      "Hunters douse their torches before they go into a bear's den. The light wakes {him}.",
-      "Strike first, and strike hard. {boss} does."
+      "{boss} sleeps most of the day. *Wake {him} and you won't get a second chance*.",
+      "Hunters douse their torches before they go into a bear's den. *The light wakes {him}*.",
+      "*Strike first, and strike hard*. {boss} does."
     ],
     "gloomcrawler": [
-      "{boss} eats the dead, and grows with every meal. Don't leave {him} any.",
-      "Burn the bodies, the old hands say. It can smell them through solid rock.",
-      "It hates the light. Bring plenty."
+      "{boss} *eats the dead, and grows with every meal*. Don't leave {him} any.",
+      "*Burn the bodies*, the old hands say. It can smell them through solid rock.",
+      "*It hates the light*. Bring plenty."
     ],
     "goblin-necromancer": [
-      "{boss} raises the dead to fight for {him}. Burn the bodies before {he} can use them.",
-      "Kill the master and the dead lie down again, the old soldiers say. Go for {him}, not them.",
-      "{his} curses go straight through armor. Don't trade spells with {him}: close the distance."
+      "{boss} raises the dead to fight for {him}. *Burn the bodies before {he} can use them*.",
+      "Kill the master and the dead lie down again, the old soldiers say. *Go for {him}, not them*.",
+      "{his} curses go straight through armor. Don't trade spells with {him}: *close the distance*."
     ],
     "blob": [
-      "It doesn't chase you. It doesn't need to. Everything near it is already inside it.",
-      "Cut it apart, the old miners say. Whatever's cut off from the heart of it dies.",
-      "It fears fire. Soak it in oil and burn it, and stay out of its reach while it grows."
+      "It doesn't chase you. It doesn't need to. *Everything near it is already inside it*.",
+      "*Cut it apart*, the old miners say. Whatever's cut off from the heart of it dies.",
+      "*It fears fire*. Soak it in oil and burn it, and stay out of its reach while it grows."
     ],
     "black-obelisk": [
-      "{boss} doesn't fight. It makes others fight for it. Break it and they lose their nerve.",
-      "Kill the rats before it reaches them, the sewermen say. Every rat it touches comes back bigger.",
-      "Stone doesn't bleed and it doesn't sicken. Bring something heavy."
+      "{boss} doesn't fight. It makes others fight for it. *Break it and they lose their nerve*.",
+      "Kill the rats before it reaches them, the sewermen say. *Every rat it touches comes back bigger*.",
+      "Stone doesn't bleed and it doesn't sicken. *Bring something heavy*."
     ],
     "fell-wizard": [
-      "{boss} calls the lightning down. Stay out of the water when {he} does: it carries.",
-      "Corner {him} and {he} vanishes, the old hands say. But every time {he} does it, {he} needs longer before {he} can do it again.",
-      "A wand of frost turns water to ice, and ice doesn't carry a spark."
+      "{boss} calls the lightning down. *Stay out of the water when {he} does*: it carries.",
+      "*Corner {him} and {he} vanishes*, the old hands say. But every time {he} does it, {he} needs longer before {he} can do it again.",
+      "*A wand of frost turns water to ice*, and ice doesn't carry a spark."
     ],
     "rat-lord": [
-      "{boss} wears a crown of bent nails, and every ratman in the dark would die for {him}. Most of them will.",
-      "Kill the lord and the pack breaks, the old hands say. But {his} champions won't let you near {him} easily.",
-      "{boss} sits back and lets the pack do the dying. Thin them out, then go for {him}."
+      "{boss} wears a crown of bent nails, and *every ratman in the dark would die for {him}*. Most of them will.",
+      "*Kill the lord and the pack breaks*, the old hands say. But {his} champions won't let you near {him} easily.",
+      "{boss} sits back and lets the pack do the dying. *Thin them out, then go for {him}*."
     ],
     "rat-brute": [
-      "They say {boss} was bred for one thing, and it isn't thinking.",
-      "Hurt {him} and {he} only gets faster, the scavengers say. Finish what you start.",
-      "The ratmen keep {boss} chained in the deep places. The chain is broken now."
+      "They say {boss} was bred for one thing, and *it isn't thinking*.",
+      "*Hurt {him} and {he} only gets faster*, the scavengers say. Finish what you start.",
+      "The ratmen keep {boss} chained in the deep places. *The chain is broken now*."
     ],
     "fire-drake": [
-      "When {boss} draws breath, get behind something, or get out of the way.",
-      "Burning oil will not hurt {him}. It will hurt you."
+      "When {boss} draws breath, *get behind something, or get out of the way*.",
+      "*Burning oil will not hurt {him}*. It will hurt you."
     ],
     "frost-drake": [
-      "When {boss} draws breath, get out of the way. The cold stops hearts.",
-      "{boss}'s breath freezes the very water. Nothing down there stays warm for long."
+      "When {boss} draws breath, *get out of the way*. The cold stops hearts.",
+      "{boss}'s breath *freezes the very water*. Nothing down there stays warm for long."
     ],
     "venom-drake": [
-      "When {boss} draws breath, run. The green cloud lingers, and every breath of it poisons you.",
-      "Bring an antidote, the old hands say."
+      "When {boss} draws breath, run. *The green cloud lingers*, and every breath of it poisons you.",
+      "*Bring an antidote*, the old hands say."
     ],
     "acid-drake": [
-      "{boss} spits acid. If it burns you, find water and wash it off.",
-      "Do not stand in the yellow pools {he} leaves behind."
+      "{boss} spits acid. If it burns you, *find water and wash it off*.",
+      "*Do not stand in the yellow pools* {he} leaves behind."
     ],
     "draken-warlord": [
-      "When {boss} draws breath, the kobolds scatter. Do the same.",
-      "{boss} lets {his} kobolds die first. Thin them out, and {he} comes to you.",
-      "Burnt kobolds in the tunnels. {boss} doesn't care who stands in front of {him}."
+      "When {boss} draws breath, *the kobolds scatter. Do the same*.",
+      "{boss} lets {his} kobolds die first. *Thin them out*, and {he} comes to you.",
+      "Burnt kobolds in the tunnels. {boss} *doesn't care who stands in front of {him}*."
     ],
     "basilisk": [
-      "When {boss}'s eyes glow green, get something solid between you and {him}. Fast.",
-      "The statues down there aren't carvings. Look at their faces.",
-      "{boss} is slow. Strike when {his} eyes have just gone dark, and hide when they start to burn."
+      "When {boss}'s eyes glow green, *get something solid between you and {him}*. Fast.",
+      "*The statues down there aren't carvings*. Look at their faces.",
+      "{boss} is slow. *Strike when {his} eyes have just gone dark*, and hide when they start to burn."
     ]
   },
   "kinds": {

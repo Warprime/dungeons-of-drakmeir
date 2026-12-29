@@ -1511,7 +1511,7 @@
     "_note": "Garrisoned keep (Eric 2026-12-25: 'a mix'): the boss's people hold it, and get multiplier x their usual weight (and their camp's); the other factions are raiders at their usual weight. Multiplier Claude's (about half the humanoid groups are then the holders'), Eric to tune. boss-plan.js.",
     "multiplier": 3,
     "bannerByBoss": { "draken-warlord": "draken-banner" },
-    "_bannerNote": "The holders' banner hung in a garrisoned keep (floor-keep.js): the group's banner, or the boss's own. The robbers have no banner art yet, so none.",
+    "_bannerNote": "The holders' banner hung in a garrisoned keep (floor-keep.js): the group's banner, or the boss's own. The robbers' is Eric's placeholder (2026-12-29).",
     "byBoss": {
       "robber-chief": "robbers",
       "goblin-warlord": "goblins",
@@ -1535,7 +1535,8 @@
           "lantern-scout",
           "robber-captain",
           "torch-bomber"
-        ]
+        ],
+        "banner": "robber-banner"
       },
       "goblins": {
         "monsters": [

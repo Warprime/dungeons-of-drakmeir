@@ -388,6 +388,7 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
 .lore h3 { margin: 6px 0 0; font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.1em; }
 .lore p { margin: 0; font-size: 12px; line-height: 1.4; max-width: 560px; }
 .lore p + p { margin-top: 6px; } /* the world prologue: paragraphs without headings */
+.lore mark.lore-key { color: #f2cf4a; background: rgba(242, 207, 74, 0.12); padding: 0 2px; border-radius: 2px; } /* the story's key phrases (lore.json *stars*) */
 @media (min-width: 600px) { .lore { justify-content: center; align-items: center; padding: 18px; } .lore p { font-size: 14px; line-height: 1.55; } .lore h3, .lore p { width: 100%; max-width: 560px; } }
 .release-card { position: fixed; z-index: 40; } /* the "new dungeon" card, over the title screen */
 .release-card .release-kicker { text-align: center; color: var(--torch); margin: 0; }

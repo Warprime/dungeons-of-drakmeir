@@ -2,15 +2,23 @@
 // Also the world prologue (text.json world): once per device before the first story, and from the
 // menu ("The World"). Blocks the game's keys while open; Enter, Escape or the button closes it.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.22';
-import { getSettings, setSetting } from '../core/settings.js?v=0.20.22';
-import { format } from '../util/format.js?v=0.20.22';
+import { EventBus } from '../core/event-bus.js?v=0.20.23';
+import { getSettings, setSetting } from '../core/settings.js?v=0.20.23';
+import { format } from '../util/format.js?v=0.20.23';
 
 function el(tag, className, text) {
   const e = document.createElement(tag);
   if (className) e.className = className;
   if (text != null) e.textContent = text;
   return e;
+}
+
+// A story paragraph with its key phrases (lore.json: wrapped in *stars*) highlighted (Eric 2026-12-29:
+// after the tenth read you only want the important part).
+function storyText(text) {
+  const p = el('p');
+  text.split('*').forEach((part, i) => { if (part) p.append(i % 2 ? el('mark', 'lore-key', part) : part); });
+  return p;
 }
 
 export function createLoreCard(parent, data) {
@@ -63,8 +71,8 @@ export function createLoreCard(parent, data) {
     enter.addEventListener('click', close);
     open(
       el('h2', null, tale.name),
-      el('h3', null, t.history), el('p', null, tale.history),
-      el('h3', null, t.threat), el('p', null, tale.threat),
+      el('h3', null, t.history), storyText(tale.history),
+      el('h3', null, t.threat), storyText(tale.threat),
       enter,
     );
   }

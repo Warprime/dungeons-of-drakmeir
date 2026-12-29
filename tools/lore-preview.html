@@ -24,10 +24,11 @@
     const out = document.getElementById('out');
     out.replaceChildren();
     for (let i = 0; i < 12; i++) {
+      const keys = (x) => x.replace(/\*([^*]+)\*/g, '<mark>$1</mark>'); // key phrases, as the story card highlights them
       const seed = Math.floor(Math.random() * 1e9); // dev tool only: any seed will do
       const run = runDungeon(data, { ...dungeon, kind }, seed);
       const t = tellTale(data, run, seed, 3);
-      out.insertAdjacentHTML('beforeend', `<h2>${t.name} <span class="label">${kind}</span> <span class="label">boss: ${run.boss?.id}</span> <span class="label">(seed ${seed})</span></h2><p><span class="label">History:</span> ${t.history}</p><p><span class="label">Threat:</span> ${t.threat}</p>`);
+      out.insertAdjacentHTML('beforeend', `<h2>${t.name} <span class="label">${kind}</span> <span class="label">boss: ${run.boss?.id}</span> <span class="label">(seed ${seed})</span></h2><p><span class="label">History:</span> ${keys(t.history)}</p><p><span class="label">Threat:</span> ${keys(t.threat)}</p>`);
     }
   }
   document.getElementById('again').onclick = roll;

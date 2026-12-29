@@ -3,21 +3,21 @@
 // Split out of game.js (v0.16.0). game.js passes its helpers in; state and vision change every
 // floor, so they are fetched fresh each turn.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.22';
-import { getCell, setCell, key, chebyshev } from './grid.js?v=0.20.22';
-import { line } from './projectiles.js?v=0.20.22';
-import { isVisible, removeDead, monsterAt, tilesOf, distanceTo, nearestTile } from './creatures.js?v=0.20.22';
-import { makeMonster } from './floor-monsters.js?v=0.20.22';
-import { knowsTraps } from './traps.js?v=0.20.22';
-import { runMonsterTurn } from './monster-ai.js?v=0.20.22';
-import { rollDamage, applyArmor, armorStops, throughIncorporeal } from './combat.js?v=0.20.22';
-import { canEnter, depthAt } from './movement.js?v=0.20.22';
-import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.20.22';
-import { BREATH_EVENTS, resolveBreath } from './breath.js?v=0.20.22';
-import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.20.22';
-import { rollNewBodies, riseBodies, wakeEntombed } from './undead.js?v=0.20.22';
-import { poisonPlayer } from './poison.js?v=0.20.22';
-import { corrodedDamage } from './acid.js?v=0.20.22';
+import { EventBus } from '../core/event-bus.js?v=0.20.23';
+import { getCell, setCell, key, chebyshev } from './grid.js?v=0.20.23';
+import { line } from './projectiles.js?v=0.20.23';
+import { isVisible, removeDead, monsterAt, tilesOf, distanceTo, nearestTile } from './creatures.js?v=0.20.23';
+import { makeMonster } from './floor-monsters.js?v=0.20.23';
+import { knowsTraps } from './traps.js?v=0.20.23';
+import { runMonsterTurn } from './monster-ai.js?v=0.20.23';
+import { rollDamage, applyArmor, armorStops, throughIncorporeal } from './combat.js?v=0.20.23';
+import { canEnter, depthAt } from './movement.js?v=0.20.23';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.20.23';
+import { BREATH_EVENTS, resolveBreath } from './breath.js?v=0.20.23';
+import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.20.23';
+import { rollNewBodies, riseBodies, wakeEntombed } from './undead.js?v=0.20.23';
+import { poisonPlayer } from './poison.js?v=0.20.23';
+import { corrodedDamage } from './acid.js?v=0.20.23';
 
 export function createMonsterTurns(deps) {
   const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer, spearStrike } = deps;
@@ -251,7 +251,10 @@ export function createMonsterTurns(deps) {
         // Travel stops for what you can see, or what's aimed at you; not for monsters fighting or
         // feeding out of sight (a long fight elsewhere stopped every step), nor for monsters that
         // never move (the Blob and its cells: Eric 2026-12-16; their bites still stop you).
-        if (event.type !== 'attack' && !def.rooted && (ABOUT_YOU.has(event.type) || isVisible(state, monster))) EventBus.emit('travel:interrupt');
+        // A Mimic still posing as a chest, or a Glass Ooze hidden in poor light, isn't a monster you can see.
+        // Why it stopped goes with it (ui/input.js says so when a walk is cut short; Eric 2026-12-29).
+        const seen = isVisible(state, monster) && !monster.hidden && !monster.disguised;
+        if (event.type !== 'attack' && !def.rooted && (ABOUT_YOU.has(event.type) || seen)) EventBus.emit('travel:interrupt', { why: seen ? 'near' : 'unseen', monster: name });
       }
     }
   }

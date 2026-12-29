@@ -1,4 +1,4 @@
-import { DIRS } from "../constants.js?v=0.20.22";
+import { DIRS } from "../constants.js?v=0.20.23";
 ;
 ;
 export default class FOV {

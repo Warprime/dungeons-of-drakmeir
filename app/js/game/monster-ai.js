@@ -5,19 +5,19 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.20.22';
-import { findPath } from './pathing.js?v=0.20.22';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.20.22';
-import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.20.22';
-import { hypot } from '../core/exact-math.js?v=0.20.22';
-import { trapAt } from './traps.js?v=0.20.22';
-import { isUndead } from './undead-profile.js?v=0.20.22';
-import { leaveTrail } from './poison.js?v=0.20.22';
-import { feed, findFood } from './hunting.js?v=0.20.22';
-import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.20.22';
-import { breathTurn } from './breath.js?v=0.20.22';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.20.22';
-import { holdOn, clearHolds } from './holds.js?v=0.20.22';
+import { key, DIRS_8, getCell } from './grid.js?v=0.20.23';
+import { findPath } from './pathing.js?v=0.20.23';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.20.23';
+import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.20.23';
+import { hypot } from '../core/exact-math.js?v=0.20.23';
+import { trapAt } from './traps.js?v=0.20.23';
+import { isUndead } from './undead-profile.js?v=0.20.23';
+import { leaveTrail } from './poison.js?v=0.20.23';
+import { feed, findFood } from './hunting.js?v=0.20.23';
+import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.20.23';
+import { breathTurn } from './breath.js?v=0.20.23';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.20.23';
+import { holdOn, clearHolds } from './holds.js?v=0.20.23';
 
 const isPassable = canEnter;
 

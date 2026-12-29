@@ -1,27 +1,27 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.22';
-import { getSettings } from '../core/settings.js?v=0.20.22';
-import { getCell, key } from '../game/grid.js?v=0.20.22';
-import { createSprites } from './sprites.js?v=0.20.22';
-import { createWalls } from './walls.js?v=0.20.22';
-import { createWater } from './water.js?v=0.20.22';
-import { createMass } from './mass.js?v=0.20.22';
-import { createHeard } from './heard.js?v=0.20.22';
-import { createFxAnims } from './fx-anims.js?v=0.20.22';
-import { createFxFire } from './fx-fire.js?v=0.20.22';
-import { createFxMissiles } from './fx-missiles.js?v=0.20.22';
-import { createFxTraps } from './fx-traps.js?v=0.20.22';
-import { createFxAuras } from './fx-auras.js?v=0.20.22';
-import { createSquish } from './squish.js?v=0.20.22';
-import { createFxSquares } from './fx-squares.js?v=0.20.22';
-import { drawTreasureGlow } from './treasure-glow.js?v=0.20.22';
-import { createLevelUpFx } from './fx-levelup.js?v=0.20.22';
-import { createMapLayer } from './map-layer.js?v=0.20.22';
-import { createStatues } from './statues.js?v=0.20.22';
-import { createHeld } from './held.js?v=0.20.22';
-import { createRings } from './rings.js?v=0.20.22';
+import { EventBus } from '../core/event-bus.js?v=0.20.23';
+import { getSettings } from '../core/settings.js?v=0.20.23';
+import { getCell, key } from '../game/grid.js?v=0.20.23';
+import { createSprites } from './sprites.js?v=0.20.23';
+import { createWalls } from './walls.js?v=0.20.23';
+import { createWater } from './water.js?v=0.20.23';
+import { createMass } from './mass.js?v=0.20.23';
+import { createHeard } from './heard.js?v=0.20.23';
+import { createFxAnims } from './fx-anims.js?v=0.20.23';
+import { createFxFire } from './fx-fire.js?v=0.20.23';
+import { createFxMissiles } from './fx-missiles.js?v=0.20.23';
+import { createFxTraps } from './fx-traps.js?v=0.20.23';
+import { createFxAuras } from './fx-auras.js?v=0.20.23';
+import { createSquish } from './squish.js?v=0.20.23';
+import { createFxSquares } from './fx-squares.js?v=0.20.23';
+import { drawTreasureGlow } from './treasure-glow.js?v=0.20.23';
+import { createLevelUpFx } from './fx-levelup.js?v=0.20.23';
+import { createMapLayer } from './map-layer.js?v=0.20.23';
+import { createStatues } from './statues.js?v=0.20.23';
+import { createHeld } from './held.js?v=0.20.23';
+import { createRings } from './rings.js?v=0.20.23';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}, lightData = null) {
@@ -752,9 +752,12 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     // Back to front (by row), so a taller sprite in front overlaps the one behind it; the hero
     // is drawn in its row too, and so are the statues' stone figures.
     const row = (a) => (a ? a.y + (a.size ?? 1) - 1 : state.player.y); // a 2×2 creature stands on its bottom row
-    const order = [...state.monsters, ...statuesToDraw(), null].sort((a, b) => row(a) - row(b));
+    // Waterfalls stand in their row too (last in it): you're behind one from the row above (Eric 2026-12-29).
+    const falls = spritesOn() ? fxSquares.fallsInSight(isVisibleTile).map(([x, y]) => ({ fall: true, x, y })) : [];
+    const order = [...state.monsters, ...statuesToDraw(), null, ...falls].sort((a, b) => row(a) - row(b));
     for (const m of order) {
       if (m === null) { drawPlayer(); continue; }
+      if (m.fall) { fxSquares.drawFallAt(ctx, camera, tile, m.x, m.y, heldLight); continue; }
       if (m.statue) { drawStatue(m); continue; }
       if (m.disguised && m.disguisedAs === 'statue') { drawDisguisedStatue(m); continue; } // the Gargoyle Guardian
       if (m.hidden) continue; // Glass Ooze in poor light
@@ -962,7 +965,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     mapLayer.drawMapLayer();
     if (spritesOn()) fxFire.drawFlames(ctx, camera, tile, isVisibleTile, fireAlpha);
     if (spritesOn()) fxSquares.drawSparks(ctx, camera, tile, isVisibleTile);
-    if (spritesOn()) fxSquares.drawFalls(ctx, camera, tile, isVisibleTile);
+    if (spritesOn()) fxSquares.drawFalls(ctx, camera, tile, isVisibleTile, heldLight); // the ripples on the pool; the falling water stands with the creatures (drawActors)
     fxSquares.drawTrails(ctx, camera, tile, isVisibleTile, state.trails, visuals.slimeTrail);
     fxSquares.drawTrails(ctx, camera, tile, isVisibleTile, state.acid, visuals.acidPool); // acid pools (game/acid.js): the same blobs, acid yellow
     drawPreview();

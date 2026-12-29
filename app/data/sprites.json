@@ -14,7 +14,7 @@
       "spacing": 0
     },
     "terrain": {
-      "file": "assets/sprites/terrain.png?h=3e34c3207c",
+      "file": "assets/sprites/terrain.png?h=f2820de1d5",
       "cell": 64,
       "spacing": 0
     },
@@ -3497,368 +3497,450 @@
         "row": 34
       }
     ],
-    "rubble": [
+    "robber-banner": [
       {
         "sheet": "terrain",
         "col": 6,
         "row": 34
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 34
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 35
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 35
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 35
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 35
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 35
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 35
+      },
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 35
+      },
+      {
+        "sheet": "terrain",
+        "col": 7,
+        "row": 35
+      },
+      {
+        "sheet": "terrain",
+        "col": 0,
+        "row": 36
+      },
+      {
+        "sheet": "terrain",
+        "col": 1,
+        "row": 36
+      },
+      {
+        "sheet": "terrain",
+        "col": 2,
+        "row": 36
+      },
+      {
+        "sheet": "terrain",
+        "col": 3,
+        "row": 36
+      },
+      {
+        "sheet": "terrain",
+        "col": 4,
+        "row": 36
+      },
+      {
+        "sheet": "terrain",
+        "col": 5,
+        "row": 36
+      }
+    ],
+    "rubble": [
+      {
+        "sheet": "terrain",
+        "col": 6,
+        "row": 36
       }
     ],
     "rubble-heap": [
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 34
+        "row": 36
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 35
+        "row": 37
       },
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 35
+        "row": 37
       }
     ],
     "sarcophagus": [
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 35
+        "row": 37
       },
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 35
+        "row": 37
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 35
+        "row": 37
       }
     ],
     "scorched-floor": [
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 35
+        "row": 37
       },
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 35
+        "row": 37
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 35
+        "row": 37
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 36
+        "row": 38
       }
     ],
     "sinkhole": [
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 36
+        "row": 38
       }
     ],
     "stairs.cave": [
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 36
+        "row": 38
       }
     ],
     "stairs.wood": [
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 36
+        "row": 38
       }
     ],
     "tools-pile": [
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 36
+        "row": 38
       }
     ],
     "track.broken-e": [
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 36
+        "row": 38
       }
     ],
     "track.broken-n": [
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 36
+        "row": 38
       }
     ],
     "track.broken-s": [
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 36
+        "row": 38
       }
     ],
     "track.broken-w": [
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 37
+        "row": 39
       }
     ],
     "track.end-n": [
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 37
+        "row": 39
       }
     ],
     "track.end-s": [
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 37
+        "row": 39
       }
     ],
     "track.ew": [
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 37
+        "row": 39
       }
     ],
     "track.ne": [
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 37
+        "row": 39
       }
     ],
     "track.ns": [
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 37
+        "row": 39
       }
     ],
     "track.nw": [
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 37
+        "row": 39
       }
     ],
     "track.se": [
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 37
+        "row": 39
       }
     ],
     "track.sw": [
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 38
+        "row": 40
       }
     ],
     "track.x": [
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 38
+        "row": 40
       }
     ],
     "trap.drain-grate": [
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 38
+        "row": 40
       }
     ],
     "trap.rockfall": [
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 38
+        "row": 40
       }
     ],
     "trap.sinkhole": [
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 38
+        "row": 40
       }
     ],
     "trap.snare": [
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 38
+        "row": 40
       }
     ],
     "trap.spiked-pit": [
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 38
+        "row": 40
       }
     ],
     "trap.swinging-log": [
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 38
+        "row": 40
       }
     ],
     "trap.tripwire": [
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 39
+        "row": 41
       }
     ],
     "wall": [
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 39
+        "row": 41
       },
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 39
+        "row": 41
       },
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 39
+        "row": 41
       },
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 39
+        "row": 41
       },
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 39
+        "row": 41
       },
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 39
+        "row": 41
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 39
+        "row": 41
       },
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 40
+        "row": 42
       },
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 40
+        "row": 42
       },
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 40
+        "row": 42
       }
     ],
     "water-foot": [
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 40
+        "row": 42
       }
     ],
     "web": [
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 40
+        "row": 42
       },
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 40
+        "row": 42
       },
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 40
+        "row": 42
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 40
+        "row": 42
       }
     ],
     "web.corner-ne": [
       {
         "sheet": "terrain",
         "col": 0,
-        "row": 41
+        "row": 43
       }
     ],
     "web.corner-nw": [
       {
         "sheet": "terrain",
         "col": 1,
-        "row": 41
+        "row": 43
       }
     ],
     "web.drape": [
       {
         "sheet": "terrain",
         "col": 2,
-        "row": 41
+        "row": 43
       }
     ],
     "wet-floor": [
       {
         "sheet": "terrain",
         "col": 3,
-        "row": 41
+        "row": 43
       }
     ],
     "wreckage": [
       {
         "sheet": "terrain",
         "col": 4,
-        "row": 41
+        "row": 43
       },
       {
         "sheet": "terrain",
         "col": 5,
-        "row": 41
+        "row": 43
       }
     ],
     "wreckage-heap": [
       {
         "sheet": "terrain",
         "col": 6,
-        "row": 41
+        "row": 43
       },
       {
         "sheet": "terrain",
         "col": 7,
-        "row": 41
+        "row": 43
       }
     ]
   },
@@ -4456,6 +4538,7 @@
       "kobold-banner",
       "draken-banner",
       "ratling-banner",
+      "robber-banner",
       "barricade",
       "campfire",
       "brazier",
