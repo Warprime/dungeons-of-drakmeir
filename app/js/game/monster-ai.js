@@ -5,18 +5,19 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { key, DIRS_8, getCell } from './grid.js?v=0.20.21';
-import { findPath } from './pathing.js?v=0.20.21';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.20.21';
-import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.20.21';
-import { hypot } from '../core/exact-math.js?v=0.20.21';
-import { trapAt } from './traps.js?v=0.20.21';
-import { isUndead } from './undead-profile.js?v=0.20.21';
-import { leaveTrail } from './poison.js?v=0.20.21';
-import { feed, findFood } from './hunting.js?v=0.20.21';
-import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.20.21';
-import { breathTurn } from './breath.js?v=0.20.21';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.20.21';
+import { key, DIRS_8, getCell } from './grid.js?v=0.20.22';
+import { findPath } from './pathing.js?v=0.20.22';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.20.22';
+import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.20.22';
+import { hypot } from '../core/exact-math.js?v=0.20.22';
+import { trapAt } from './traps.js?v=0.20.22';
+import { isUndead } from './undead-profile.js?v=0.20.22';
+import { leaveTrail } from './poison.js?v=0.20.22';
+import { feed, findFood } from './hunting.js?v=0.20.22';
+import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.20.22';
+import { breathTurn } from './breath.js?v=0.20.22';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.20.22';
+import { holdOn, clearHolds } from './holds.js?v=0.20.22';
 
 const isPassable = canEnter;
 
@@ -84,8 +85,11 @@ function moveTo(state, m, x, y) {
   m.x = x;
   m.y = y;
   // Caught by a web on any square it now covers (a 2×2 creature: the first one found).
+  // Who can't be kept (ghosts, slimes, big creatures, the Fire Drake) goes through, or tears or burns it away (holds.js).
   const [wx, wy, cell] = tilesOf(m).map(([tx, ty]) => [tx, ty, state.grid.cells[ty * state.grid.width + tx]]).find(([tx, ty, c]) => webHolds(state, m, tx, ty, c)) ?? [x, y, null];
-  m.held = cell ? state.terrain[cell].holdsTurns ?? 0 : 0;
+  const hold = cell ? holdOn(state, m, state.terrain[cell].holdsTurns ?? 0) : { turns: 0, clears: false };
+  if (hold.clears) clearHolds(state, m);
+  m.held = hold.turns;
   m.heldBy = m.held ? cell : null;
   if (m.held) m.heldAt = [wx, wy];
 }

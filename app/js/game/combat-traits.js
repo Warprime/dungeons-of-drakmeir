@@ -6,15 +6,16 @@
 // ability, at a share of its damage (stats.offHandStrike); from rank 2 as a second attack you aim
 // yourself (game.js). Every swing is a noise (weapons.json attackNoise).
 
-import { getCell, key } from './grid.js?v=0.20.21';
-import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow } from './combat.js?v=0.20.21';
-import { canEnter } from './movement.js?v=0.20.21';
-import { monsterAt, distanceTo, nearestTile, sizeOf } from './creatures.js?v=0.20.21';
-import { sneakDamage, sneakHand } from './stealth.js?v=0.20.21';
-import { breakLoot } from './camp-loot.js?v=0.20.21';
-import { alert } from './traps.js?v=0.20.21';
-import { isUndead } from './undead-profile.js?v=0.20.21';
-import { poisonMonster } from './poison.js?v=0.20.21';
+import { getCell, key } from './grid.js?v=0.20.22';
+import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow } from './combat.js?v=0.20.22';
+import { canEnter } from './movement.js?v=0.20.22';
+import { monsterAt, distanceTo, nearestTile, sizeOf } from './creatures.js?v=0.20.22';
+import { sneakDamage, sneakHand } from './stealth.js?v=0.20.22';
+import { breakLoot } from './camp-loot.js?v=0.20.22';
+import { alert } from './traps.js?v=0.20.22';
+import { isUndead } from './undead-profile.js?v=0.20.22';
+import { poisonMonster } from './poison.js?v=0.20.22';
+import { holdOn, clearHolds } from './holds.js?v=0.20.22';
 
 const sign = (n) => Math.sign(n);
 const AROUND = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
@@ -143,7 +144,9 @@ function hitMonster(ctx, monster, raw, { primary, dx, dy, hand = 'main', share =
     monster.x = outcome.to[0];
     monster.y = outcome.to[1];
     const cell = getCell(state.grid, monster.x, monster.y);
-    monster.held = monster.ignoresWebs && cell === 'web' ? 0 : state.terrain[cell].holdsTurns ?? 0;
+    const hold = monster.ignoresWebs && cell === 'web' ? { turns: 0 } : holdOn(state, monster, state.terrain[cell].holdsTurns ?? 0);
+    if (hold.clears) clearHolds(state, monster); // knocked into a web it can't be kept by (holds.js)
+    monster.held = hold.turns;
     monster.heldBy = monster.held ? cell : null;
     log(text.log.knockback, { monster: def.name, terrain: outcome.terrain });
   } else if (outcome?.type === 'slam') {

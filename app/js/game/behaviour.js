@@ -10,7 +10,7 @@
 //      hunters. Size rules never change how anything treats the player.
 // state.rules = { factions, defs, woundedBelow, noticeTurns } is set by game.js at the start of a run.
 
-import { distanceTo } from './creatures.js?v=0.20.21';
+import { distanceTo } from './creatures.js?v=0.20.22';
 
 export const PLAYER = 'player';
 const HOSTILE = new Set(['hunts', 'huntsWounded', 'attacksAdjacent', 'ambush']);
@@ -24,6 +24,7 @@ export function initRules(state, data) {
     noticeTurns: data.config.stealth.noticeTurns,
     undead: data.config.undead ?? {},
     unreachable: data.config.unreachable ?? { hideRadius: 10, searchSteps: 12 },
+    holds: data.config.holds ?? {}, // webs, nets and snares on monsters (holds.js)
   };
 }
 

@@ -60,10 +60,16 @@
     "_baseDarkVisionNote": "Everyone sees this many squares into the dark, in grey, with no light (Eric 2026-12-15: 1 square isn't fun). Dark Vision from perks and jewelry adds to it; the potion sets its own total.",
     "viewDistance": 12,
     "falloffExponent": 1.8,
-    "detectionUsesBrightestLightOnTile": true
+    "detectionUsesBrightestLightOnTile": true,
+    "shadowFires": 24,
+    "_shadowFiresNote": "Fires cast wall shadows like other lights (Eric 2026-12-29: burning things lit through walls). Only the shadowFires brightest fires in sight do (each is a light to trace); the rest still light their squares without shadows, as before. Claude's number."
   },
   "search": {
     "brightLightBonusRadius": null
+  },
+  "holds": {
+    "largeTurns": 1,
+    "_note": "Webs, nets and snares on monsters (game/holds.js, Eric 2026-12-29): a large creature (sizeClass large) is held this many turns, then tears free; 2x2 creatures tear straight through; monsters.json webs pass/burn slip or burn them."
   },
   "quiver": {
     "capacity": 12,
@@ -276,7 +282,7 @@
     "nameKey": "drakmeir.playerName",
     "nameMaxLength": 12
   },
-  "version": "0.20.21",
+  "version": "0.20.22",
   "activeDungeon": "caves",
   "_activeDungeonNote": "The tools' default dungeon (check_bosses, sim, arena), and the boards shown when none is asked for. The game itself plays the daily pool below.",
   "daily": {

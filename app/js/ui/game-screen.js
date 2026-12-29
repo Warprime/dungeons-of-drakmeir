@@ -1,16 +1,16 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.21';
-import { format } from '../util/format.js?v=0.20.21';
-import { copyText } from '../util/copy.js?v=0.20.21';
-import { getCell, key } from '../game/grid.js?v=0.20.21';
-import { itemName } from '../game/items.js?v=0.20.21';
-import { monsterAt } from '../game/creatures.js?v=0.20.21';
-import { gasLevel } from '../game/gas.js?v=0.20.21';
-import { fullName } from '../game/promotion.js?v=0.20.21';
-import { offGuard, sneakPreview } from '../game/stealth.js?v=0.20.21';
-import { chestType } from '../game/treasure.js?v=0.20.21';
-import { createLowHealth } from './low-health.js?v=0.20.21';
+import { EventBus } from '../core/event-bus.js?v=0.20.22';
+import { format } from '../util/format.js?v=0.20.22';
+import { copyText } from '../util/copy.js?v=0.20.22';
+import { getCell, key } from '../game/grid.js?v=0.20.22';
+import { itemName } from '../game/items.js?v=0.20.22';
+import { monsterAt } from '../game/creatures.js?v=0.20.22';
+import { gasLevel } from '../game/gas.js?v=0.20.22';
+import { fullName } from '../game/promotion.js?v=0.20.22';
+import { offGuard, sneakPreview } from '../game/stealth.js?v=0.20.22';
+import { chestType } from '../game/treasure.js?v=0.20.22';
+import { createLowHealth } from './low-health.js?v=0.20.22';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -151,7 +151,7 @@ export function buildGameScreen(root, data) {
   const holdsFlame = () => !!latestState && Object.values(latestState.player.equip)
     .some((it) => it && data.catalog.get(it.id)?.kind === 'light' && data.catalog.get(it.id)?.def.element === 'fire');
   const keyLabel = (btn, k) => { btn.dataset.key = k; };
-  keyLabel(waitBtn, 'S'); keyLabel(packBtn, 'I');
+  keyLabel(waitBtn, 'Space'); keyLabel(packBtn, 'I');
   let latestState = null;
   screen.append(hud, mapWrap, logBox, actions);
   root.replaceChildren(screen);
@@ -282,11 +282,11 @@ export function buildGameScreen(root, data) {
     };
     hudText.replaceChildren(...[
       stat('floorOf', { floor: run.floor, total: run.totalFloors }, 'hud-floor'),
-      stat('level', player.level ?? 1), stat('health', `${Math.max(0, player.hp)}/${player.maxHp}`), stat('damage', `${lo}–${hi}`),
+      stat('level', player.level ?? 1), stat('health', `${Math.max(0, player.hp)}/${player.maxHp}`, 'hud-health'), stat('damage', `${lo}–${hi}`),
       stat('armor', player.stats.armor), stat('glow', player.glow), ammo !== null ? stat('ammo', ammo) : null, stat('gold', player.gold),
       keysStat(player.keys ?? []),
     ].filter(Boolean));
-    hud.classList.toggle('low', player.hp <= player.maxHp / 3);
+    hud.classList.toggle('low', player.hp <= player.maxHp / 3); // only Health turns red (Eric 2026-12-28: a red bar was misread)
     lowHealth(player.hp, player.maxHp, !!state.won);
   }
 

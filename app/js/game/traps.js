@@ -5,11 +5,12 @@
 // ctx is game.js's context: { state, data, text, log, rng, damagePlayer, killMonster,
 //   monsterDef, dropToNextFloor, vision }
 
-import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.20.21';
-import { canEnter } from './movement.js?v=0.20.21';
-import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.20.21';
-import { rollDamage } from './combat.js?v=0.20.21';
-import { puffGas } from './gas.js?v=0.20.21';
+import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.20.22';
+import { canEnter } from './movement.js?v=0.20.22';
+import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.20.22';
+import { rollDamage } from './combat.js?v=0.20.22';
+import { puffGas } from './gas.js?v=0.20.22';
+import { holdOn, clearHolds } from './holds.js?v=0.20.22';
 
 export const trapAt = (state, x, y) => state.traps?.find((t) => t.x === x && t.y === y) ?? null;
 export const isKnownTrap = (state, x, y) => !!trapAt(state, x, y)?.known;
@@ -212,7 +213,10 @@ export function trigger(ctx, trap, victim) {
     if (damage) { log(text.log.trapDamage, { damage }); ctx.damagePlayer(damage, name); }
     if (hold) { state.player.held = Math.max(state.player.held, hold); state.player.heldBy = e.drops ?? e.heldAs ?? 'trap'; log(text.log.trapHeld); }
   } else {
-    if (e.hold) { victim.held = Math.max(victim.held ?? 0, e.hold); victim.heldBy = e.drops ?? e.heldAs ?? 'trap'; }
+    // A snare or net can't keep everyone (holds.js): ghosts and slimes slip it, big creatures tear it, fire burns it.
+    const hold = e.hold ? holdOn(state, victim, e.hold) : { turns: 0 };
+    if (hold.clears) clearHolds(state, victim);
+    if (hold.turns) { victim.held = Math.max(victim.held ?? 0, hold.turns); victim.heldBy = e.drops ?? e.heldAs ?? 'trap'; }
     if (damage) hurtMonster(ctx, victim, damage, def);
   }
   return null;

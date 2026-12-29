@@ -132,7 +132,8 @@ html, body {
 .menu-button {
   flex: 0 0 auto; min-width: 36px; min-height: 30px; font: inherit; font-size: 16px; color: var(--ink);
 }
-.hud.low { color: #ff6b5a; }
+/* Low health: Health alone turns red and bold; the other stats keep their colours, so it can't be misread. */
+.hud.low .hud-health { color: #ff6b5a; font-weight: bold; }
 .map-wrap { position: relative; flex: 1; min-height: 0; }
 /* Low health (ui/low-health.js): red layers close in from the edges, one per step of health lost */
 .low-health-box { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }

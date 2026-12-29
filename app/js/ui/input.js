@@ -5,20 +5,20 @@
 // While the last turn is still playing ('playback:busy', ui/sequencer.js) a command waits and is sent
 // once it has played: you always see what the monsters did. Only the latest one waits.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.21';
-import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.20.21';
-import { findPath } from '../game/pathing.js?v=0.20.21';
-import { playerCanEnter, isDangerous } from '../game/movement.js?v=0.20.21';
-import { isKnownTrap } from '../game/traps.js?v=0.20.21';
-import { canReach } from '../game/combat-traits.js?v=0.20.21';
-import { monsterAt, nearestTile, tilesOf } from '../game/creatures.js?v=0.20.21';
-import { getSettings, setSetting } from '../core/settings.js?v=0.20.21';
+import { EventBus } from '../core/event-bus.js?v=0.20.22';
+import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.20.22';
+import { findPath } from '../game/pathing.js?v=0.20.22';
+import { playerCanEnter, isDangerous } from '../game/movement.js?v=0.20.22';
+import { isKnownTrap } from '../game/traps.js?v=0.20.22';
+import { canReach } from '../game/combat-traits.js?v=0.20.22';
+import { monsterAt, nearestTile, tilesOf } from '../game/creatures.js?v=0.20.22';
+import { getSettings, setSetting } from '../core/settings.js?v=0.20.22';
 
 const KEYS = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
-  // QWE / A·D / ZXC around S: S is Search (the middle key), X is down (v0.12.1, Eric's hotkeys).
-  w: [0, -1], x: [0, 1], a: [-1, 0], d: [1, 0],
-  q: [-1, -1], e: [1, -1], z: [-1, 1], c: [1, 1],
+  // WASD, with QEZX for the diagonals (Eric 2026-12-28: players walk with WASD; Search moved to Space).
+  w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0],
+  q: [-1, -1], e: [1, -1], z: [-1, 1], x: [1, 1],
 };
 
 export function createInput(canvas, visuals, catalog = null) {
@@ -344,7 +344,8 @@ export function createInput(canvas, visuals, catalog = null) {
     if (event.key === 'Escape' && mode === 'normal') { EventBus.emit('ui:back'); return; } // closes the Pack
     if (dir && mode === 'torch') { torchTap(state.player.x + dir[0], state.player.y + dir[1]); event.preventDefault(); return; }
     if (dir) { stopTravel(); step(dir[0], dir[1]); event.preventDefault(); return; }
-    if (event.key === ' ' || event.key === '.' || event.key === 's' || event.key === 'S') { stopTravel(); send({ t: 'wait' }); event.preventDefault(); }
+    if (event.key === ' ' || event.key === '.') { // Search (Space; '.' as in other roguelikes)
+      stopTravel(); send({ t: 'wait' }); event.preventDefault(); }
     if (event.key === '>' || event.key === 'Enter') { stopTravel(); send({ t: 'descend' }); }
     if (event.key === 'g') { stopTravel(); send({ t: 'pickup' }); }
     if (event.key === 'o' || event.key === 'O') { stopTravel(); EventBus.emit('hotkey', 'closeDoor'); return; } // Close door (the Keep)

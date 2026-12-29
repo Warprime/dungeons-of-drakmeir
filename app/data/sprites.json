@@ -64,13 +64,13 @@
       "spacing": 0
     },
     "fx-waterfall": {
-      "file": "assets/sprites/fx-waterfall.png?h=521b7fc500",
+      "file": "assets/sprites/fx-waterfall.png?h=8892a231af",
       "cell": 32,
       "spacing": 0
     },
     "water": {
-      "file": "assets/sprites/water.png?h=5f28d1d6cf",
-      "cell": 52,
+      "file": "assets/sprites/water.png?h=41bafc400d",
+      "cell": 64,
       "spacing": 0
     }
   },
@@ -5891,7 +5891,7 @@
     }
   },
   "water": {
-    "_note": "Sprites mode: water squares are the cave floor with a water picture over it (art/sprites/water). terrain: the squares drawn this way (a sinkhole or waterfall keeps its own look, but counts as deep for the water beside it). stops: by terrain waterDepth (terrain.json), which pictures (mix, shares adding to 1) and how much water covers the floor (opacity 0-1; the floor shows 1 - opacity). Depths blend from square centre to square centre; squares at solidFrom or deeper are that depth all over (deep water stays clearly deep). artPerSquare: water picture pixels per square (the floor art is 32). Eric 2026-12-15: blended, teal not used.",
+    "_note": "Sprites mode: water squares are the cave floor with a water picture over it (art/sprites/water). terrain: the squares drawn this way (a sinkhole or waterfall keeps its own look, but counts as deep for the water beside it). stops: by terrain waterDepth (terrain.json), which pictures (mix, shares adding to 1) and how much water covers the floor (opacity 0-1; the floor shows 1 - opacity). Depths blend from square centre to square centre; squares at solidFrom or deeper are that depth all over (deep water stays clearly deep). artPerSquare: water picture pixels per square (the floor art is 64; Eric 2026-12-26: 64x64 water pictures, one per square, at the floor's pixel size). Eric 2026-12-15: blended, teal not used.",
     "terrain": [
       "water-foot",
       "water-knee",
@@ -5904,7 +5904,7 @@
       "water-foul-waist",
       "water-foul-chest"
     ],
-    "artPerSquare": 32,
+    "artPerSquare": 64,
     "solidFrom": 5,
     "edgeFade": 0.35,
     "wetDepth": 0.5,
@@ -5955,7 +5955,7 @@
       }
     ],
     "sheet": "water",
-    "size": 52,
+    "size": 64,
     "pictures": [
       "blue",
       "dark",

@@ -495,6 +495,7 @@
   },
   {
     "id": "glass-ooze",
+    "webs": "pass",
     "neverRises": true,
     "tracks": "ripple",
     "name": "Glass Ooze",
@@ -526,6 +527,7 @@
   },
   {
     "id": "poison-slime",
+    "webs": "pass",
     "name": "Poison Slime",
     "family": "slimes",
     "hp": 10,
@@ -563,6 +565,7 @@
   },
   {
     "id": "mimic",
+    "webs": "pass",
     "neverRises": true,
     "name": "Mimic",
     "family": "slimes",
@@ -1159,6 +1162,7 @@
   },
   {
     "id": "wraith",
+    "webs": "pass",
     "name": "Wraith",
     "family": "undead",
     "faction": "undead",
@@ -1195,6 +1199,8 @@
   },
   {
     "id": "ghost",
+    "webs": "pass",
+    "_websNote": "webs (game/holds.js, Eric 2026-12-29): pass = webs, nets and snares never hold it and the web stays (ghosts, the Wraith, slimes oozing over); burn = it burns them away (the Fire Drake). Creatures 2 squares across tear straight through; large ones are held config.json holds.largeTurns. Trap damage still hurts them.",
     "name": "Ghost",
     "family": "undead",
     "faction": "undead",
@@ -1451,6 +1457,7 @@
   },
   {
     "id": "banshee",
+    "webs": "pass",
     "name": "Banshee",
     "family": "undead",
     "faction": "undead",
@@ -2308,6 +2315,7 @@
   },
   {
     "id": "fire-drake",
+    "webs": "burn",
     "name": "Fire Drake",
     "family": "animals",
     "faction": "beasts",

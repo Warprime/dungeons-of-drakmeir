@@ -5,7 +5,7 @@
 //
 // Units are squares: square (x, y) covers x..x+1, y..y+1; a light sits in the middle of its square.
 
-import { collectSources } from '../game/lighting.js?v=0.20.21';
+import { collectSources } from '../game/lighting.js?v=0.20.22';
 
 // Distance along a ray from (ox, oy) in direction (dx, dy) to the first blocker, at most maxD.
 // Blockers are rectangles [left, top, right, bottom] in squares.
@@ -211,18 +211,23 @@ function artOutline(ox, oy, r, rects, stepDeg, rim, isBlocker = null) {
 
 const hexRgb = (hex) => { const n = parseInt((hex ?? '#ffffff').slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 
-// The lights to shade with this turn, from the game's own list (lighting.js collectSources; burning squares
-// are left out). A creature's light only counts while you see the creature, so a shadow never gives away
-// something unseen; fixed lights (braziers, fungus, daylight, dropped torches) once their square is known.
+// The lights to shade with this turn, from the game's own list (lighting.js collectSources, with the fires the
+// game lit this turn, state.fireLights: Eric 2026-12-29, fires cast shadows too; only the config.light.shadowFires
+// brightest, the rest light their squares unshaded). A creature's light only counts while you see the creature,
+// so a shadow never gives away something unseen; fixed lights (braziers, fungus, daylight, dropped torches,
+// fires) once their square is known.
 // lightData: { defs: data.lightSources, config: data.config.light }.
 export function collectLights(state, lightData, isMagic, seenNow, seenEver) {
   if (!lightData?.defs || !state?.player) return [];
   const cfg = lightData.config ?? {};
   const out = [];
-  for (const s of collectSources(state, lightData.defs, [], isMagic)) {
+  const fires = (state.fireLights ?? []).filter((f) => f.def?.glow > 0 && seenEver(f.x, f.y))
+    .sort((a, b) => b.def.glow * (b.def.intensity ?? 1) - a.def.glow * (a.def.intensity ?? 1) || a.y - b.y || a.x - b.x)
+    .slice(0, cfg.shadowFires ?? 0);
+  for (const s of collectSources(state, lightData.defs, fires, isMagic)) {
     const def = s.def;
     if (!def?.glow) continue;
-    const fixed = s.owner === 'ground' || s.owner === 'terrain';
+    const fixed = s.owner === 'ground' || s.owner === 'terrain' || s.owner === 'fire';
     if (s.owner !== 'player' && !(fixed ? seenEver(s.x, s.y) : seenNow(s.x, s.y))) continue;
     const r = Math.min(cfg.maxRadius ?? 8, def.glow);
     const cone = def.shape === 'cone' && s.facing
