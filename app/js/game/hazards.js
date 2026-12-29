@@ -2,10 +2,10 @@
 // burns stopping regeneration, elements put on a square, torches dropped by monsters burning down,
 // and damage to you (with god mode and the killer's name). Talks to the rest through deps.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.24';
-import { tilesOf, isVisible, removeDead } from './creatures.js?v=0.20.24';
-import { key } from './grid.js?v=0.20.24';
-import { toxicDamageAt } from './gas.js?v=0.20.24';
+import { EventBus } from '../core/event-bus.js?v=0.20.25';
+import { tilesOf, isVisible, removeDead } from './creatures.js?v=0.20.25';
+import { key } from './grid.js?v=0.20.25';
+import { toxicDamageAt } from './gas.js?v=0.20.25';
 
 // deps: { data, env, log, sound, monsterDef, killMonster, getState }
 export function createHazards(deps) {

@@ -5,12 +5,12 @@
 // ctx is game.js's context: { state, data, text, log, rng, damagePlayer, killMonster,
 //   monsterDef, dropToNextFloor, vision }
 
-import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.20.24';
-import { canEnter } from './movement.js?v=0.20.24';
-import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.20.24';
-import { rollDamage } from './combat.js?v=0.20.24';
-import { puffGas } from './gas.js?v=0.20.24';
-import { holdOn, clearHolds } from './holds.js?v=0.20.24';
+import { key, setCell, chebyshev, DIRS_8 } from './grid.js?v=0.20.25';
+import { canEnter } from './movement.js?v=0.20.25';
+import { tilesOf, isVisible, occupies, removeDead } from './creatures.js?v=0.20.25';
+import { rollDamage } from './combat.js?v=0.20.25';
+import { puffGas } from './gas.js?v=0.20.25';
+import { holdOn, clearHolds } from './holds.js?v=0.20.25';
 
 export const trapAt = (state, x, y) => state.traps?.find((t) => t.x === x && t.y === y) ?? null;
 export const isKnownTrap = (state, x, y) => !!trapAt(state, x, y)?.known;
@@ -39,6 +39,7 @@ function reveal(ctx, trap, template) {
 export function revealByLight(ctx) {
   const { state, data, text } = ctx;
   const r = data.traps.reveal;
+  const searchedHeap = state.searching === 'heap'; // a heap was rummaged through this turn (game.js)
   const searching = !!state.searching;
   state.searching = false;
   let found = false;
@@ -49,7 +50,7 @@ export function revealByLight(ctx) {
     const brightness = state.light?.get(k)?.brightness ?? 0;
     if (brightness <= 0) continue;
     if (chebyshev(trap.x, trap.y, state.player.x, state.player.y) > spotReach(state, data)) continue;
-    const searched = searching && chebyshev(trap.x, trap.y, state.player.x, state.player.y) <= Math.max(searchReach(state, data), spotReach(state, data));
+    const searched = searching && chebyshev(trap.x, trap.y, state.player.x, state.player.y) <= searchReach(state, data); // Eric 2026-12-29: Search is the 3x3 round you (+ Detection), not spotRange
     const chance = Math.min(1, brightness * r.spotChance * (1 + (state.player.spotBonus ?? 0)) * (searched ? r.searchMultiplier : 1));
     if (state.spotRng.next() < chance) found = reveal(ctx, trap, searched ? text.log.searchFound : text.log.trapSpotted) || found;
   }
@@ -63,7 +64,7 @@ export function revealByLight(ctx) {
     const brightness = state.light?.get(k)?.brightness ?? 0;
     if (brightness <= 0) continue;
     if (chebyshev(d.x, d.y, state.player.x, state.player.y) > spotReach(state, data)) continue;
-    const searched = searching && chebyshev(d.x, d.y, state.player.x, state.player.y) <= Math.max(searchReach(state, data), spotReach(state, data));
+    const searched = searching && chebyshev(d.x, d.y, state.player.x, state.player.y) <= searchReach(state, data); // Eric 2026-12-29: Search is the 3x3 round you (+ Detection), not spotRange
     const chance = Math.min(1, brightness * r.spotChance * (1 + (state.player.spotBonus ?? 0)) * (searched ? r.searchMultiplier : 1));
     if (state.spotRng.next() >= chance) continue;
     d.found = true; // Eric 2026-12-23: it stays a wall, marked, until you open it (walk into it: game.js)
@@ -86,6 +87,8 @@ export function revealByLight(ctx) {
       found = true;
     }
   }
+  // Eric 2026-12-29: a Search that turns up nothing says so (players couldn't tell it had worked).
+  if (searching && !found && !searchedHeap) ctx.log(text.log.searchNothing);
   return found;
 }
 
