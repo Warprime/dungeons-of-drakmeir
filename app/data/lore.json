@@ -1,5 +1,5 @@
 {
-  "_note": "Dungeon stories (docs/concept.md: Story card; the world: docs/world.md). Every dungeon lies inside the walls of Drakmeir, the ruin that was once the wizard city Eldameir. A seeded phrase grammar: #symbol# picks from a list, #symbol.cap# capitalises it, {var} is fixed for the whole tale: {dungeon} (the name as it reads mid-sentence, e.g. 'the Black Warren'), {Dungeon} (the same at the start of a sentence), {camp} {Camp} (the fortune hunters' camp at a gate, where the rumours come from), {kingdom} (one of the fixed kingdoms that fought over the ruins), {war} {boss} {bossTitle} {he} {him} {his} {wyrm} {wyrmTitle}. @name is a fresh fortune hunter (Eric's Human names), @place a fresh place name. kinds.<kind> (cavern, mine) holds that kind's dungeon names, history and its own symbols, which replace the shared ones of the same name. dungeons.<id> can override a single dungeon. Claude's draft from Eric's world doc, for Eric to rewrite. Preview many at once: tools/lore-preview.html.",
+  "_note": "Dungeon stories (docs/concept.md: Story card; the world: docs/world.md). Every dungeon lies inside the walls of Drakmeir, the ruin that was once the wizard city Eldameir. A seeded phrase grammar: #symbol# picks from a list, #symbol.cap# capitalises it, {var} is fixed for the whole tale: {dungeon} (the name as it reads mid-sentence, e.g. 'the Black Warren'), {Dungeon} (the same at the start of a sentence), {camp} {Camp} (the fortune hunters' camp at a gate, where the rumours come from), {kingdom} (one of the fixed kingdoms that fought over the ruins), {war} {boss} ({Boss} to start a sentence: a name like 'The Quiet Dark' reads 'the Quiet Dark' mid-sentence) {bossTitle} {he} {him} {his} ({He} {Him} {His} at the start of a sentence) {wyrm} {wyrmTitle}. @name is a fresh fortune hunter (Eric's Human names), @place a fresh place name. kinds.<kind> (cavern, mine) holds that kind's dungeon names, history and its own symbols, which replace the shared ones of the same name. dungeons.<id> can override a single dungeon. Claude's draft from Eric's world doc, for Eric to rewrite. Preview many at once: tools/lore-preview.html.",
   "_highlightNote": "Key phrases are wrapped in *stars* (Eric 2026-12-29: after the tenth read you only want the important part): the story card highlights them (ui/lore-card.js). Mark the part that tells you what's down there or what to do.",
   "clueCount": [
     2,
@@ -91,7 +91,7 @@
       "Their bones are still down there. Some say they're still standing guard.",
       "Only one came back, and he never spoke again.",
       "Then {wyrm} came over the rooftops, and there was no one left to fight.",
-      "{kingdom} pulled its army out of the city that winter. The killing in the tunnels didn't stop."
+      "{Kingdom} pulled its army out of the city that winter. The killing in the tunnels didn't stop."
     ],
     "rumor": [
       "Fortune hunters touch the gate stones for luck before they go in.",
@@ -132,10 +132,81 @@
     "At {camp}, they've started barring the gate at noon."
   ],
   "clues": {
+    "zombie": [
+      "*The dead are walking* again. Slowly, but they don't stop.",
+      "@name put an axe in a dead man's belly, and *it burst in a cloud of green rot*."
+    ],
+    "skeleton": [
+      "#person.cap# heard *bones clattering* in the dark, and footsteps that didn't sound like feet.",
+      "*Old soldiers' bones have stood up again*, some of them still in their armor."
+    ],
+    "skeleton-archer": [
+      "*Arrows come out of the dark* down there, fletched with feathers that rotted away years ago.",
+      "@name was shot from the far end of a hall where *nothing living stood*."
+    ],
+    "ghoul": [
+      "*Something has been digging up the fresh graves* outside {camp}.",
+      "#person.cap# saw *hunched grey things feeding on the dead*. They looked up, and smiled."
+    ],
+    "grave-crawler": [
+      "*Skinless things on four legs* run the halls in packs, faster than a man.",
+      "You hear them before you see them: *many small claws, coming fast*."
+    ],
+    "ghost": [
+      "*Pale shapes drift through the walls* as if the stone weren't there.",
+      "@name's sword went straight through it. *Steel barely touches the restless dead.*"
+    ],
+    "wraith": [
+      "A torch isn't enough down there. *Something in the dark only shows itself in bright light.*",
+      "Two fortune hunters went down together. One came back, *white-haired and cold to the touch*, and never said what touched him."
+    ],
+    "vampire": [
+      "#person.cap# found a body *drained white, with two neat holes in the throat*.",
+      "*Something quick hates the light* down there, and it is always hungry."
+    ],
+    "giant-bat": [
+      "Some of the bats down there are *as big as dogs*. A torch won't drive them off. Fire will.",
+      "@name came back clawed about the head by *a bat with a wingspan wider than a door*."
+    ],
+    "grave-robber": [
+      "*Robbers* have moved in down there. You can see their torches coming from a long way off.",
+      "Half the grave goods in the city have gone missing. *Robbers, and they don't share.*"
+    ],
+    "cutthroat": [
+      "*A man with two knives* was on @name before the blade was out of its sheath.",
+      "The robbers' cutthroats are quick. *Don't let them get behind you.*"
+    ],
+    "robber-archer": [
+      "*Robber archers* hold the long halls. Keep to the corners and close in fast."
+    ],
+    "robber-bomber": [
+      "A fizzing sound, then half the hall came down. *Robbers with bombs: when the fuse hisses, move.*"
+    ],
+    "robber-alchemist": [
+      "@name came back with *acid burns* from a flask some robber threw. *Water washed it off*, just."
+    ],
+    "robber-bruiser": [
+      "*A big, slow brute* carries the robbers' loot. Bring him down and his pockets are full."
+    ],
+    "powder-master": [
+      "Somebody down there has *barrels of black powder*, and a short temper. *Where the floor is marked, don't stand.*"
+    ],
+    "ballista-crew": [
+      "The robbers dragged *a ballista* down there. It can't move, but *it can put a bolt through you from across a hall*. Get behind something."
+    ],
+    "lantern-scout": [
+      "*A scout with a lantern* sees you long before you see him, and *whistles up the whole band*."
+    ],
+    "robber-captain": [
+      "The robbers have *a captain who turns runners back into fighters*. Take him first."
+    ],
+    "torch-bomber": [
+      "@name came back singed to the scalp. *Firebombs*, thrown out of the dark. Keep away from the oil."
+    ],
     "rat": [
       "#person.cap# keeps losing grain, and *the camp cats won't go near the stores*.",
       "*The rats come up out of the ruins* at dusk, more every week.",
-      "#spoil.cap# *crawl with rats* at dusk, more every week."
+      "*Rats swarm over #spoil#* at dusk, more every week."
     ],
     "giant-rat": [
       "*Rats the size of dogs* have been seen around #spoil#.",
@@ -198,6 +269,7 @@
   },
   "bossStyle": {
     "_note": "known = a creature people understand (trolls, goblin warlords, bears): named openly. monstrous = something unnatural (horrors, slimes, insects): vague, with a nickname.",
+    "byMonster": { "bone-weaver": "monstrous", "gargoyle-guardian": "monstrous", "_note": "Nameless things in the Tombs (Claude 2026-12-29): no one knows their name, so the vague lines." },
     "byFaction": {
       "giants": "known",
       "beastkin": "known",
@@ -210,6 +282,31 @@
     "default": "known"
   },
   "pronouns": {
+    "lich": {
+      "he": "he",
+      "him": "him",
+      "his": "his"
+    },
+    "crypt-lord": {
+      "he": "he",
+      "him": "him",
+      "his": "his"
+    },
+    "ghoul-king": {
+      "he": "he",
+      "him": "him",
+      "his": "his"
+    },
+    "plague-priest": {
+      "he": "he",
+      "him": "him",
+      "his": "his"
+    },
+    "banshee": {
+      "he": "she",
+      "him": "her",
+      "his": "her"
+    },
     "troll": {
       "he": "he",
       "him": "him",
@@ -264,6 +361,46 @@
     ]
   },
   "bossHints": {
+    "lich": [
+      "Every body down there is a soldier for {boss}. *Burn the bodies before {he} raises them.*",
+      "*Break the crown and the bones fall*, the old hands say. Go for {him}, not them.",
+      "{His} curses *go straight through armor*. Close the distance: {he} hates to be near you."
+    ],
+    "crypt-lord": [
+      "{Boss} sends {his} dead in first and *waits for you to tire*. Don't.",
+      "*Kill {boss} and {his} dead stagger without {him}.*",
+      "{His} black armor turns most blades. *Bring your heaviest weapon.*"
+    ],
+    "ghoul-king": [
+      "{Boss} *heals by feeding on the dead*. Leave {him} nothing to eat.",
+      "*Burn the bodies*, the old hands say, or {he} will be whole again before you are.",
+      "Kill the king and *the pack scatters*."
+    ],
+    "plague-priest": [
+      "{Boss}'s censer *poisons the air*. *Bring an antidote.*",
+      "*When {he} starts to chant, step away*: the green cloud comes a moment later.",
+      "Kill the priest and *{his} congregation stands lost*."
+    ],
+    "bone-weaver": [
+      "*Look up.* {Boss} waits on the ceiling and drops on whoever passes underneath.",
+      "Hurt it and it runs, climbs out of sight, and *comes back when you least expect it*. But *it never heals*.",
+      "Its first strike from hiding *hits twice as hard*. Walk slowly, and listen for the clicking."
+    ],
+    "gargoyle-guardian": [
+      "*One of the statues isn't a statue.* Search before you walk past them.",
+      "Stone barely feels a sword. *Bring magic*: an enchanted blade, a wand, a staff.",
+      "*The cleanest statue in the hall* is the one to watch."
+    ],
+    "banshee": [
+      "When {boss} draws breath, *step out of the ring*: {his} wail leaves you too weak to fight.",
+      "{Boss} *drifts through walls*, and steel barely touches {him}. *Magic does.*",
+      "{His} wail reaches only so far. *Keep your distance until it's spent*, then strike."
+    ],
+    "robber-chief": [
+      "{Boss} lets {his} band do the dying. *Thin them out*, then go for {him}.",
+      "*Kill the Chief and the band scatters*, with whatever they can carry.",
+      "{Boss} swings a sword as long as a man. *Don't stand toe to toe with {him} while you're hurt.*"
+    ],
     "troll": [
       "They say {his} wounds close before your eyes, *unless you put {his} flesh to the flame*.",
       "Cut {him} and {he} heals. *Burn {him}* and {he} remembers.",
@@ -285,19 +422,19 @@
       "The fishermen say {boss} hides where the water is darkest. *Fight {him} on dry ground*, or not at all."
     ],
     "bear": [
-      "{boss} sleeps most of the day. *Wake {him} and you won't get a second chance*.",
+      "{Boss} sleeps most of the day. *Wake {him} and you won't get a second chance*.",
       "Hunters douse their torches before they go into a bear's den. *The light wakes {him}*.",
-      "*Strike first, and strike hard*. {boss} does."
+      "*Strike first, and strike hard*. {Boss} does."
     ],
     "gloomcrawler": [
-      "{boss} *eats the dead, and grows with every meal*. Don't leave {him} any.",
+      "{Boss} *eats the dead, and grows with every meal*. Don't leave {him} any.",
       "*Burn the bodies*, the old hands say. It can smell them through solid rock.",
       "*It hates the light*. Bring plenty."
     ],
     "goblin-necromancer": [
-      "{boss} raises the dead to fight for {him}. *Burn the bodies before {he} can use them*.",
+      "{Boss} raises the dead to fight for {him}. *Burn the bodies before {he} can use them*.",
       "Kill the master and the dead lie down again, the old soldiers say. *Go for {him}, not them*.",
-      "{his} curses go straight through armor. Don't trade spells with {him}: *close the distance*."
+      "{His} curses go straight through armor. Don't trade spells with {him}: *close the distance*."
     ],
     "blob": [
       "It doesn't chase you. It doesn't need to. *Everything near it is already inside it*.",
@@ -305,19 +442,19 @@
       "*It fears fire*. Soak it in oil and burn it, and stay out of its reach while it grows."
     ],
     "black-obelisk": [
-      "{boss} doesn't fight. It makes others fight for it. *Break it and they lose their nerve*.",
+      "{Boss} doesn't fight. It makes others fight for it. *Break it and they lose their nerve*.",
       "Kill the rats before it reaches them, the sewermen say. *Every rat it touches comes back bigger*.",
       "Stone doesn't bleed and it doesn't sicken. *Bring something heavy*."
     ],
     "fell-wizard": [
-      "{boss} calls the lightning down. *Stay out of the water when {he} does*: it carries.",
+      "{Boss} calls the lightning down. *Stay out of the water when {he} does*: it carries.",
       "*Corner {him} and {he} vanishes*, the old hands say. But every time {he} does it, {he} needs longer before {he} can do it again.",
       "*A wand of frost turns water to ice*, and ice doesn't carry a spark."
     ],
     "rat-lord": [
-      "{boss} wears a crown of bent nails, and *every ratman in the dark would die for {him}*. Most of them will.",
+      "{Boss} wears a crown of bent nails, and *every ratman in the dark would die for {him}*. Most of them will.",
       "*Kill the lord and the pack breaks*, the old hands say. But {his} champions won't let you near {him} easily.",
-      "{boss} sits back and lets the pack do the dying. *Thin them out, then go for {him}*."
+      "{Boss} sits back and lets the pack do the dying. *Thin them out, then go for {him}*."
     ],
     "rat-brute": [
       "They say {boss} was bred for one thing, and *it isn't thinking*.",
@@ -330,25 +467,25 @@
     ],
     "frost-drake": [
       "When {boss} draws breath, *get out of the way*. The cold stops hearts.",
-      "{boss}'s breath *freezes the very water*. Nothing down there stays warm for long."
+      "{Boss}'s breath *freezes the very water*. Nothing down there stays warm for long."
     ],
     "venom-drake": [
       "When {boss} draws breath, run. *The green cloud lingers*, and every breath of it poisons you.",
       "*Bring an antidote*, the old hands say."
     ],
     "acid-drake": [
-      "{boss} spits acid. If it burns you, *find water and wash it off*.",
+      "{Boss} spits acid. If it burns you, *find water and wash it off*.",
       "*Do not stand in the yellow pools* {he} leaves behind."
     ],
     "draken-warlord": [
       "When {boss} draws breath, *the kobolds scatter. Do the same*.",
-      "{boss} lets {his} kobolds die first. *Thin them out*, and {he} comes to you.",
-      "Burnt kobolds in the tunnels. {boss} *doesn't care who stands in front of {him}*."
+      "{Boss} lets {his} kobolds die first. *Thin them out*, and {he} comes to you.",
+      "Burnt kobolds in the tunnels. {Boss} *doesn't care who stands in front of {him}*."
     ],
     "basilisk": [
       "When {boss}'s eyes glow green, *get something solid between you and {him}*. Fast.",
       "*The statues down there aren't carvings*. Look at their faces.",
-      "{boss} is slow. *Strike when {his} eyes have just gone dark*, and hide when they start to burn."
+      "{Boss} is slow. *Strike when {his} eyes have just gone dark*, and hide when they start to burn."
     ]
   },
   "kinds": {
@@ -847,8 +984,8 @@
       "variants": {
         "garrisoned": {
           "history": [
-            "#age#, #keepBuilders# raised {dungeon} on the outer ring of the city to #keepPurpose#. #keepFall.cap#. {boss} holds it now. #keepNow#",
-            "When the Council fell, #keepOutlaws# climbed in over the broken gate of {dungeon} and made it their own. {boss} rules them now. #keepNow#",
+            "#age#, #keepBuilders# raised {dungeon} on the outer ring of the city to #keepPurpose#. #keepFall.cap#. {Boss} holds it now. #keepNow#",
+            "When the Council fell, #keepOutlaws# climbed in over the broken gate of {dungeon} and made it their own. {Boss} rules them now. #keepNow#",
             "During {war}, #defenders# held {dungeon} for #duration#. The banners on its towers have changed many times since. These days they belong to {boss}. #keepNow#"
           ],
           "symbols": {

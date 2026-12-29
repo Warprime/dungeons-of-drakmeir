@@ -6,14 +6,14 @@
 //   #symbol#      a random entry from that list (lists can contain more #symbols#)
 //   #symbol.cap#  the same, with a capital first letter
 //   {var}         a value fixed for the whole tale: {dungeon} {Dungeon} {camp} {Camp} {kingdom} {war} {boss} {bossTitle}
-//                 {he} {him} {his} {wyrm} {wyrmTitle}
+//                 {he} {him} {his} ({He} {Him} {His} to start a sentence) {wyrm} {wyrmTitle}
 //   @name         a fresh fortune hunter's name (Eric's Human names);  @place  a fresh place name
 
-import { createRng, hashString } from '../core/rng.js?v=0.20.23';
-import { generateName } from './names.js?v=0.20.23';
-import { promote } from './promotion.js?v=0.20.23';
-import { waterStyle } from './water-plan.js?v=0.20.23';
-import { runVariant } from './run-variant.js?v=0.20.23';
+import { createRng, hashString } from '../core/rng.js?v=0.20.24';
+import { generateName } from './names.js?v=0.20.24';
+import { promote } from './promotion.js?v=0.20.24';
+import { waterStyle } from './water-plan.js?v=0.20.24';
+import { runVariant } from './run-variant.js?v=0.20.24';
 
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
@@ -93,6 +93,7 @@ export function tellTale(data, dungeon, seed, totalFloors) {
   vars.wyrm = lore.world.wyrm.name;
   vars.wyrmTitle = lore.world.wyrm.title;
   vars.kingdom = ex.expand('#kingdomName#');
+  vars.Kingdom = cap(vars.kingdom); // 'the Thrane Marches' starting a sentence
   vars.war = ex.expand('#war#');
 
   const boss = foretellBoss({ monsters: data.monsters, names: data.names, promotions: data.promotions, factions: data.factions }, dungeon, seed, totalFloors);
@@ -100,7 +101,9 @@ export function tellTale(data, dungeon, seed, totalFloors) {
   // bossTitle always carries its 'the' (names.json titles: some have it, 'the Stone-Eyed', most don't, 'Crypt Lord'),
   // so lore lines write '{boss}, {bossTitle}' and never 'the the'.
   const bossTitle = /^the /i.test(boss.title) ? boss.title : `the ${boss.title}`;
-  Object.assign(vars, { boss: boss.name, bossTitle }, lore.pronouns[boss.def.id] ?? lore.pronouns.default);
+  // {boss} mid-sentence ('Kill the Quiet Dark'), {Boss} to start one ('The Quiet Dark sends...').
+  Object.assign(vars, { boss: midSentence(boss.name), Boss: cap(boss.name), bossTitle }, lore.pronouns[boss.def.id] ?? lore.pronouns.default);
+  Object.assign(vars, { He: cap(vars.he), Him: cap(vars.him), His: cap(vars.his) }); // a sentence that starts with one
 
   const histories = d.waterHistory && rng.chance(d.waterHistoryChance) ? d.waterHistory : d.history;
   const history = ex.expand(rng.pick(histories));
