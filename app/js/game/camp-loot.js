@@ -6,10 +6,10 @@
 // (rollCampLoot, Eric 2026-12-29), the same for every player of a daily whatever they break first, so
 // Treasure Hunter can tell which ones have something inside (hasLoot).
 
-import { chebyshev, getCell, key } from './grid.js?v=0.20.25';
-import { rollGold } from './treasure.js?v=0.20.25';
-import { lootTable, rollEnchant, rollCurse, pickLoot } from './loot.js?v=0.20.25';
-import { createRng, hashString } from '../core/rng.js?v=0.20.25';
+import { chebyshev, getCell, key } from './grid.js?v=0.20.26';
+import { rollGold } from './treasure.js?v=0.20.26';
+import { lootTable, rollEnchant, rollCurse, pickLoot } from './loot.js?v=0.20.26';
+import { createRng, hashString } from '../core/rng.js?v=0.20.26';
 
 const squareRng = (state, x, y) => createRng(hashString(`${state.run.seed}:loot:${state.run.floor}:${x},${y}`));
 

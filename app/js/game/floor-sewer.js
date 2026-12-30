@@ -8,7 +8,7 @@
 // planks). Water is never deeper than chest-high. Sizes: dungeon.generator (dungeons/sewers.json).
 // Deterministic: everything comes from the floor's seeded rng.
 
-import { createGrid, setCell, getCell } from './grid.js?v=0.20.25';
+import { createGrid, setCell, getCell } from './grid.js?v=0.20.26';
 
 const STRAIGHT = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const ALL8 = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
@@ -99,6 +99,7 @@ export function buildSewer(width, height, g, rng, floor = 1, foul = false) {
   const carvePath = (path) => { for (const [x, y] of path) setCell(grid, x, y, 'floor'); };
 
   // A room in solid rock (a square of rock all round it), joined to `exits` other places. Returns its rect.
+  const rooms = []; // rooms placed, the cistern too (room doors: floor-doors.js)
   function placeRoom(w, h, exits, maxLen, tries) {
     for (let t = 0; t < tries; t++) {
       const x0 = rng.int(2, W - 2 - w);
@@ -112,6 +113,7 @@ export function buildSewer(width, height, g, rng, floor = 1, foul = false) {
       if (ways.length < 2) continue; // never a dead-end room
       fill(grid, x0, y0, x0 + w - 1, y0 + h - 1, 'floor');
       for (const way of ways.slice(0, exits)) carvePath(way.path);
+      rooms.push({ kind: 'room', x0, y0, x1: x0 + w - 1, y1: y0 + h - 1 }); // room doors (floor-doors.js)
       return [x0, y0, x0 + w - 1, y0 + h - 1];
     }
     return null;
@@ -247,7 +249,7 @@ export function buildSewer(width, height, g, rng, floor = 1, foul = false) {
     }
   }
   placeGrates(grid, g.daylight, rng.fork('daylight'), floor);
-  return { grid, start: null };
+  return { grid, start: null, rooms };
 }
 
 // Daylight through street grates (generator.daylight): walkway squares beside a channel, lit from

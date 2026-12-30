@@ -3,7 +3,7 @@
 // a vein was dug out. All sizes come from dungeon.generator (see the test mine for the fields).
 // Deterministic: everything comes from the floor's seeded rng.
 
-import { createGrid, setCell, getCell } from './grid.js?v=0.20.25';
+import { createGrid, setCell, getCell } from './grid.js?v=0.20.26';
 
 // Carve a rectangle of floor, kept 1 tile inside the map edge.
 function carve(grid, x0, y0, x1, y1) {
@@ -39,13 +39,14 @@ function cut(grid, x, y, dx, dy, length, width, lines) {
   return [ex, ey];
 }
 
-// A square-cut room touching (x, y).
-function room(grid, rng, x, y, g) {
+// A square-cut room touching (x, y). rooms: its rectangle is added (for room doors, floor-doors.js).
+function room(grid, rng, x, y, g, rooms) {
   const w = rng.range(g.roomWidth);
   const h = rng.range(g.roomHeight);
   const x0 = x - rng.int(0, w - 1);
   const y0 = y - rng.int(0, h - 1);
   carve(grid, x0, y0, x0 + w - 1, y0 + h - 1);
+  rooms?.push({ kind: 'room', x0, y0, x1: x0 + w - 1, y1: y0 + h - 1 });
 }
 
 // A rough, uneven area where a vein was followed: a wandering 2×2 dig.
@@ -63,14 +64,14 @@ function vein(grid, rng, x, y, g) {
 }
 
 // What a cut ends in: a square room, a rough vein area, or nothing (a dead end).
-function endOfCut(grid, rng, x, y, g) {
+function endOfCut(grid, rng, x, y, g, rooms) {
   const r = rng.next();
-  if (r < g.roomChance) room(grid, rng, x, y, g);
+  if (r < g.roomChance) room(grid, rng, x, y, g, rooms);
   else if (r < g.roomChance + g.veinChance) vein(grid, rng, x, y, g);
 }
 
 // A side cut: straight out from the shaft, maybe turning once, maybe sprouting a smaller cut.
-function branch(grid, rng, x, y, dx, dy, g, lines) {
+function branch(grid, rng, x, y, dx, dy, g, lines, rooms) {
   const width = rng.weighted(g.branchWidth).value;
   let [ex, ey] = cut(grid, x, y, dx, dy, rng.range(g.branchLength), width, lines);
   const main = lines?.[lines.length - 1];
@@ -80,21 +81,22 @@ function branch(grid, rng, x, y, dx, dy, g, lines) {
     const [sx, sy] = [x + dx * along, y + dy * along];
     const side = rng.chance(0.5) ? 1 : -1;
     const [tx, ty] = cut(grid, sx, sy, dy * side, dx * side, rng.range(g.subBranchLength), rng.weighted(g.subBranchWidth).value, lines);
-    endOfCut(grid, rng, tx, ty, g);
+    endOfCut(grid, rng, tx, ty, g, rooms);
   }
   if (rng.chance(g.turnChance)) {
     const side = rng.chance(0.5) ? 1 : -1;
     [ex, ey] = cut(grid, ex, ey, dy * side, dx * side, rng.range(g.turnLength), width, lines);
     if (lines) lines[lines.length - 1].follows = main; // the turn gets track if the cut before it does (a curve joins them)
   }
-  endOfCut(grid, rng, ex, ey, g);
+  endOfCut(grid, rng, ex, ey, g, rooms);
 }
 
-// Returns { grid, start, lines }: the start is the head of the main shaft (where you come in); lines
+// Returns { grid, start, lines, rooms }: the start is the head of the main shaft (where you come in); lines
 // are the straight stretches dug, where track can be laid (layTracks), the main shaft's first.
 export function buildMine(width, height, g, rng) {
   const grid = createGrid(width, height, 'wall');
   const lines = [];
+  const rooms = []; // square-cut rooms dug (room doors: floor-doors.js)
   const vertical = rng.chance(g.verticalChance);
   const along = vertical ? height : width; // the main shaft's long axis
   const across = vertical ? width : height;
@@ -123,14 +125,14 @@ export function buildMine(width, height, g, rng) {
         const a = headAt + step * i;
         const [bx, by] = at(a, side < 0 ? lo - 1 : hi + 1);
         const [dx, dy] = at(0, side);
-        branch(grid, rng, bx, by, dx, dy, g, lines);
+        branch(grid, rng, bx, by, dx, dy, g, lines, rooms);
       }
       i += rng.range(g.branchSpacing);
     }
   }
   // The far end of the shaft opens into a working too.
   const [ex, ey] = at(headAt + step * (length - 1), mid);
-  endOfCut(grid, rng, ex, ey, g);
+  endOfCut(grid, rng, ex, ey, g, rooms);
 
   // Rock pillars down the middle of the shaft, every few tiles (after the cuts, so none is carved away).
   const centre = lo + Math.floor(w / 2);
@@ -142,7 +144,7 @@ export function buildMine(width, height, g, rng) {
   const [lx, ly] = at(fromStart ? headAt : headAt + step * (length - 1), centre - 1);
   const [ldx, ldy] = at(1, 0);
   lines.unshift({ x: lx, y: ly, dx: ldx, dy: ldy, length, shaft: true });
-  return { grid, start: at(headAt, centre), lines };
+  return { grid, start: at(headAt, centre), lines, rooms };
 }
 
 // Mine track (Eric 2026-12-20: long straight lines, like the sewer channels), laid last on its own

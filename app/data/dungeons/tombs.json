@@ -92,6 +92,10 @@
     "finale": "last floor"
   },
   "generator": {
+    "doors": {
+      "closedChance": 0.7,
+      "_note": "Room doors (Eric 2026-12-30): every one-square way into a room gets a door (floor-doors.js), 70% shut, 30% open. Beastkin and robbers open doors; the undead and other creatures can't."
+    },
     "type": "tomb",
     "_note": "Tombs layout (Claude's plan, Eric: 'looks good'; floor-tomb.js). Square-cut rooms in solid rock, roomGap squares of rock apart, joined by narrow corridors (a spanning tree, so nothing is cut off, plus loops extra corridors between near rooms). rooms: placed in this order (biggest first), count/width/height in squares; turns: may be turned on its side. Halls get two rows of pillars; chambers and crypts get body niches cut into their walls (niches, per room). Sarcophagus rooms are kept for the coffins (to come). All numbers Claude's.",
     "rooms": [

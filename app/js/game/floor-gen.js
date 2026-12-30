@@ -1,25 +1,26 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.20.25';
-import RotRNG from '../../vendor/rot/rng.js?v=0.20.25';
-import { createGrid, setCell, getCell, floodDistances, key, chebyshev, DIRS_8 } from './grid.js?v=0.20.25';
-import { placeFeatures, placeStairsLight, placeArrival, rockBehind, openWayToExit } from './floor-features.js?v=0.20.25';
-import { placeLoot } from './loot.js?v=0.20.25';
-import { placeMonsters, buildLair, settleBig } from './floor-monsters.js?v=0.20.25';
-import { placeTraps } from './floor-traps.js?v=0.20.25';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.20.25';
-import { placeChests, placeBossChest } from './floor-chests.js?v=0.20.25';
-import { buildMine, layTracks } from './floor-mine.js?v=0.20.25';
-import { buildSewer } from './floor-sewer.js?v=0.20.25';
-import { buildTomb } from './floor-tomb.js?v=0.20.25';
-import { buildKeep } from './floor-keep.js?v=0.20.25';
-import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.20.25';
-import { styleConfig } from './water-plan.js?v=0.20.25';
-import { planHomes, groupsReplaced, freeGroupsReplaced, placeHomes } from './floor-homes.js?v=0.20.25';
-import { placeCourt } from './floor-court.js?v=0.20.25';
-import { placeBlob } from './blob.js?v=0.20.25';
-import { placeSecrets, placeShortcuts } from './floor-secrets.js?v=0.20.25';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.20.26';
+import RotRNG from '../../vendor/rot/rng.js?v=0.20.26';
+import { createGrid, setCell, getCell, floodDistances, key, chebyshev, DIRS_8 } from './grid.js?v=0.20.26';
+import { placeFeatures, placeStairsLight, placeArrival, rockBehind, openWayToExit } from './floor-features.js?v=0.20.26';
+import { placeLoot } from './loot.js?v=0.20.26';
+import { placeMonsters, buildLair, settleBig } from './floor-monsters.js?v=0.20.26';
+import { placeTraps } from './floor-traps.js?v=0.20.26';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.20.26';
+import { placeChests, placeBossChest } from './floor-chests.js?v=0.20.26';
+import { buildMine, layTracks } from './floor-mine.js?v=0.20.26';
+import { buildSewer } from './floor-sewer.js?v=0.20.26';
+import { buildTomb } from './floor-tomb.js?v=0.20.26';
+import { roomDoorways } from './floor-doors.js?v=0.20.26';
+import { buildKeep } from './floor-keep.js?v=0.20.26';
+import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.20.26';
+import { styleConfig } from './water-plan.js?v=0.20.26';
+import { planHomes, groupsReplaced, freeGroupsReplaced, placeHomes } from './floor-homes.js?v=0.20.26';
+import { placeCourt } from './floor-court.js?v=0.20.26';
+import { placeBlob } from './blob.js?v=0.20.26';
+import { placeSecrets, placeShortcuts } from './floor-secrets.js?v=0.20.26';
 
 const MAX_ATTEMPTS = 20;
 
@@ -179,14 +180,15 @@ export function generateFloor(data, rng) {
     let niches = null; // tombs: wall niches for bodies (floor-tomb.js)
     let lines = null; // mines: straight stretches where track can go (layTracks, below)
     let keep = null; // the Keep: its own stairs, boss hall and courtyard daylight (floor-keep.js)
+    let rooms = null; // square-cut rooms (mines, sewers, tombs), for room doors (floor-doors.js)
     if (gen.type === 'mine') {
-      ({ grid, start, lines } = buildMine(width, height, gen, rng));
+      ({ grid, start, lines, rooms } = buildMine(width, height, gen, rng));
       keepLargestArea(grid);
     } else if (gen.type === 'sewer') {
-      ({ grid, start } = buildSewer(width, height, gen, rng, data.floorNumber ?? 1, !!data.foulWater));
+      ({ grid, start, rooms } = buildSewer(width, height, gen, rng, data.floorNumber ?? 1, !!data.foulWater));
       keepLargestArea(grid, (x, y) => { const c = getCell(grid, x, y); return c !== null && !data.terrain[c].blocksMove; });
     } else if (gen.type === 'tomb') {
-      ({ grid, start, niches } = buildTomb(width, height, gen, rng));
+      ({ grid, start, niches, rooms } = buildTomb(width, height, gen, rng));
       keepLargestArea(grid, (x, y) => { const c = getCell(grid, x, y); return c !== null && !data.terrain[c].blocksMove; });
     } else if (gen.type === 'keep') {
       keep = buildKeep(width, height, gen, rng, { floor: data.floorNumber ?? 1, total: data.totalFloors ?? 1, lair: data.dungeon.boss?.lair, variant: data.variant, banner: data.dungeon.holderBanner, terrain: data.terrain });
@@ -334,15 +336,20 @@ export function generateFloor(data, rng) {
       layTracks(grid, rng.fork('tracks'), lines, gen.tracks, rock,
         (x, y) => busy.has(key(x, y)), (x, y) => inLair(x, y) || inChamber(x, y));
     }
-    // The Keep's doors, last and on their own stream (generator.doors): every doorway still plain floor
-    // with nothing in it gets a door, closed or open. -ew in a wall running east-west, -ns north-south.
-    if (keep?.doors && gen.doors) {
+    // Doors, last and on their own stream (generator.doors): the Keep's doorways (floor-keep.js), or
+    // the one-square ways into rooms elsewhere (floor-doors.js; Eric 2026-12-30). Every doorway still
+    // plain floor gets a door, closed (closedChance) or open (in the Keep always open with something in
+    // it; a room doorway with something in it gets none).
+    // -ew in a wall running east-west, -ns north-south.
+    const doorways = gen.doors ? (keep?.doors ?? (rooms ? roomDoorways(grid, rooms) : null)) : null;
+    if (doorways) {
       const drng = rng.fork('doors');
       const busy = new Set([key(start[0], start[1]), ...loot.map((l) => key(l.x, l.y)), ...traps.map((t) => key(t.x, t.y)),
         ...corpses.map((b) => key(b.x, b.y)), ...placedChests.chests.map((ch) => key(ch.x, ch.y))]);
       for (const m of monsters) for (let dy = 0; dy < (m.size ?? 1); dy++) for (let dx = 0; dx < (m.size ?? 1); dx++) busy.add(key(m.x + dx, m.y + dy));
-      for (const [x, y] of keep.doors) {
+      for (const [x, y] of doorways) {
         if (getCell(grid, x, y) !== 'floor' || inLair(x, y)) continue;
+        if (!keep && busy.has(key(x, y))) continue; // a room doorway with something in it: no door, so closedChance holds
         const ew = getCell(grid, x - 1, y) === 'wall' && getCell(grid, x + 1, y) === 'wall';
         const closed = !busy.has(key(x, y)) && drng.chance(gen.doors.closedChance);
         setCell(grid, x, y, `door-${ew ? 'ew' : 'ns'}${closed ? '' : '-open'}`);

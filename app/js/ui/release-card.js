@@ -3,9 +3,9 @@
 // next release. Everyone sees it, new players too (it shows the game is still growing).
 // Its words and pictures: the dungeon file's "release" block; the button: text.json release.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.25';
-import { getSettings, setSetting } from '../core/settings.js?v=0.20.25';
-import { format } from '../util/format.js?v=0.20.25';
+import { EventBus } from '../core/event-bus.js?v=0.20.26';
+import { getSettings, setSetting } from '../core/settings.js?v=0.20.26';
+import { format } from '../util/format.js?v=0.20.26';
 
 function el(tag, className, text) {
   const e = document.createElement(tag);

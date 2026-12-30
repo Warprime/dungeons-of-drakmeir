@@ -108,6 +108,10 @@
     "finale": "last floor"
   },
   "generator": {
+    "doors": {
+      "closedChance": 0.3,
+      "_note": "Room doors (Eric 2026-12-30): every one-square way into a room gets a door (floor-doors.js), 30% shut, 70% open. Beastkin and robbers open doors; the undead and other creatures can't."
+    },
     "type": "mine",
     "_note": "Mine layout (Eric 2026-12-13): a main shaft 5 wide with a row of rock pillars down its middle every 6 tiles, straight side cuts 1-3 wide, ending in square-cut rooms or rough vein areas. Ranges are [min, max]; lengths in tiles; mainLength is % of the map's long side.",
     "verticalChance": 0.5,
