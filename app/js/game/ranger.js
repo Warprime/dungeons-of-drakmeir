@@ -1,15 +1,18 @@
 // The Ranger's shooting perks (Eric 2026-12-31; docs/class-plan.md, data/progression.json).
 // Long Shot is in progression.js applyPerks (it lengthens stats.ranged.range). The rest are read here,
 // from the player fields applyPerks fills in: pointBlank / pointBlankRange, fletcherEvery / fletcherCap,
-// hitAndRun, ambush, steadyAim, pinShot.
+// hitAndRun, disengage, ambush, steadyAim, pinShot.
 
-import { offGuard } from './stealth.js?v=0.20.28';
+import { offGuard } from './stealth.js?v=0.20.29';
+import { distanceTo } from './creatures.js?v=0.20.29';
+import { PLAYER, stanceToward, isHostile } from './behaviour.js?v=0.20.29';
 
-// What a shot adds, and whether a sling's point-blank weakness still applies. dist: squares to the
+// What a shot adds, and whether a sling's point-blank weakness still applies (Eric 2026-12-31: the sling has
+// none now; a ranged weapon with pointBlankDamage still would). dist: squares to the
 // monster. Returns { bonus, weak, ambush } (ambush: the sneak damage that replaces the roll, or 0).
 export function shotPerks(state, data, m, dist, ranged, weapon) {
   const p = state.player;
-  // Point Blank: +1 / +2 close up (out to 3 at rank 3); any rank lets a sling hit full next to you.
+  // Point Blank: +1 / +2 close up (out to 3 at rank 3); any rank also lifts a pointBlankDamage weakness.
   const close = (p.pointBlank ?? 0) > 0 && dist <= (p.pointBlankRange || 2);
   const weak = ranged.pointBlankDamage !== undefined && dist <= 1 && !close;
   let bonus = close ? p.pointBlank : 0;
@@ -52,4 +55,21 @@ export function fletcherTurn(state) {
   if ((p.quiver[r.ammo] ?? 0) >= p.fletcherCap) { p.fletchTick = 0; return; }
   p.fletchTick = (p.fletchTick ?? 0) + 1;
   if (p.fletchTick >= p.fletcherEvery) { p.quiver[r.ammo] = (p.quiver[r.ammo] ?? 0) + 1; p.fletchTick = 0; }
+}
+
+// Disengage: a monster next to you and after you (aware of you, hostile) before the step, none after it.
+// Before: the monsters that were next to the player at (fromX, fromY), from disengageThreats. Returns
+// whether this step is free, and starts the wait (disengage: turns between free steps, by rank).
+export function disengageThreats(state) {
+  const p = state.player;
+  if (!(p.disengage > 0) || state.run.turn < (p.disengageAt ?? 0)) return [];
+  return state.monsters.filter((m) => m.hp > 0 && !m.disguised && distanceTo(m, p.x, p.y) <= 1
+    && (m.foe === PLAYER || (m.aware && isHostile(stanceToward(state, m, PLAYER)))));
+}
+
+export function disengageStep(state, threats, moved) {
+  const p = state.player;
+  if (!moved || !threats.length || threats.some((m) => m.hp > 0 && distanceTo(m, p.x, p.y) <= 1)) return false;
+  p.disengageAt = state.run.turn + p.disengage;
+  return true;
 }

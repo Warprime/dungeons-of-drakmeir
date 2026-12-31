@@ -34,7 +34,7 @@ All six steps are in, waiting for Eric's OK to push (save version 23):
   at a new level). Gold is the score, so a reroll lowers your score: that is the price.
 - **Starting kits:** Warrior: short sword + shield. Rogue: one dagger + cloth padding. Mage: fire wand +
   a new **Ring of Mana**. Ranger: sling + cloth padding. Everyone: a small torch.
-- **Amulet of Protection drops from +2 to +1 armor**, the same as the Ring of Protection (Eric: +2 is
+- ~~**Amulet of Protection drops from +2 to +1 armor**~~ (undone the same day: see Balance pass 1), the same as the Ring of Protection (Eric: +2 is
   too strong). This changes the item everywhere it is found, not only for the Mage.
 - **The name is Mage** (the path was called Magic).
 - **Free play gets the class choice too.**
@@ -135,3 +135,27 @@ Proposal:
   which floors get one are rolled from the run seed at the start (a per-run count, not a loot-table
   weight), so dailies match. Found on the floor or in a chest, not carried by monsters. Fire burns them, like scrolls in a chest.
 - **Art:** a book sprite (until then, the scroll look in another color).
+
+## Balance pass 1 (Eric, 2026-12-31, after playing the Ranger)
+
+Eric: the Ranger is too weak starting out; the sling doesn't do enough and the Ranger has no defensive
+perks. Perks by role before this pass (defense / damage / utility): Warrior 5/8/1, Rogue 1-2/4/6,
+Mage 3/5/3, Ranger 0-1/6/5, General 1/5/3.
+
+- **Sling: no weakness next to a monster.** It does its normal 2-3 at any distance (pointBlankDamage
+  removed from weapons.json). Point Blank is now only +1/+2 close up. Eric: start with this and see; a
+  damage raise (2-3 -> 2-4) is the next step if it isn't enough.
+- **Dodge** is shared by Rogue and Ranger.
+- **Disengage** (new Ranger perk, 2 ranks, Claude's numbers): stepping away from a monster next to you
+  is free (nothing else moves), once every 10 turns (5 at rank 2). The step must leave every aware,
+  hostile monster that was next to you. ranger.js disengageThreats / disengageStep.
+- **Tough** is a General perk (was Warrior only), so every class can take max HP.
+- **Armor: the leftover points count.** Still "every 3 armor stops 1", but the points left over are
+  that many chances in 3 of stopping 1 more (armor 4 stops 1, and 2 one hit in 3). Average stopped is
+  now exactly armor / 3, so every +1 is worth taking. Applies to monster armor too.
+- **Amulet of Protection back to +2** (the cut to +1 above is undone; under this rule +2 is what +1 was
+  under the old one).
+- **Mage**: looked at after the Ranger (empty wands leave it punching for 1-2).
+
+Checked: armor averages 0.33 per point; sling 2.5 at 1, 2 and 4 squares; Disengage free once, then not
+for 10 turns; check_bosses all 5 dungeons OK; check_reach 30 days OK; sandbox OK.

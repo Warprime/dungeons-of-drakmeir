@@ -189,7 +189,6 @@
       "range": 5,
       "reloadTurns": 0,
       "ammo": "unlimited",
-      "pointBlankDamage": 1,
       "bounces": true
     },
     {

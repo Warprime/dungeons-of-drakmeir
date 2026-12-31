@@ -118,12 +118,12 @@
       "id": "amulet-warding",
       "name": "Amulet of Protection",
       "effects": {
-        "armor": 1
+        "armor": 2
       },
       "weight": 1,
       "minFloor": 2,
-      "description": "Protection +1: +1 armor.",
-      "_note": "Eric 2026-12-31: was +2, too strong; now the same as the Ring of Protection."
+      "description": "Protection +2: +2 armor.",
+      "_note": "Eric 2026-12-31: cut to +1, then back to +2 the same day (under 'every 3 armor stops 1', +2 is what +1 was under the old rule)."
     },
     {
       "id": "amulet-water-walking",

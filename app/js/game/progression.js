@@ -4,9 +4,9 @@
 // class (picked when the run starts, Eric 2026-12-31; at most one General perk mixed in), so on a daily
 // everyone of the same class sees the same choices. Gold buys a new offer (rerollPerks).
 
-import { createRng, hashString } from '../core/rng.js?v=0.20.28';
-import { getCell, key } from './grid.js?v=0.20.28';
-import { pow } from '../core/exact-math.js?v=0.20.28';
+import { createRng, hashString } from '../core/rng.js?v=0.20.29';
+import { getCell, key } from './grid.js?v=0.20.29';
+import { pow } from '../core/exact-math.js?v=0.20.29';
 
 // Fire Brand: a burning melee weapon lights your way like a torch (and counts as one: you can light
 // things next to you). Called after the other light changes (game.js refreshStats).
@@ -92,7 +92,7 @@ export function applyPerks(player, prog, gear = {}) {
   for (const k of ['meleePierce', 'shotPierce', 'berserkDamage', 'knifeDamage', 'rangedDamage', 'bleedDamage', 'cleaveDamage', 'cleaveAll',
     'secondWind', 'fearsome', 'poisonHits', 'shadow', 'trapExpert', 'escapeArtist', 'wandDamage', 'maxCharges', 'rechargePercent',
     'poisonResist', 'scrollKeep', 'perkGlow', 'stairsHeal', 'maceDaze', 'fireBrand', 'brandGlow', 'shadowWalker', 'waterWalker', 'darkBelow', 'spearmaster', 'arcane', 'treasureHunter', 'elementalist',
-    'pointBlank', 'pointBlankRange', 'fletcherEvery', 'fletcherCap', 'hitAndRun', 'ambush', 'steadyAim', 'pinShot']) player[k] = total(k); // the Ranger's: ranger.js
+    'pointBlank', 'pointBlankRange', 'fletcherEvery', 'fletcherCap', 'hitAndRun', 'disengage', 'ambush', 'steadyAim', 'pinShot']) player[k] = total(k); // the Ranger's: ranger.js
   // Long Shot: farther shots (a copy: stats.ranged is the weapon's own data).
   if (s.ranged && total('rangedRange')) s.ranged = { ...s.ranged, range: s.ranged.range + total('rangedRange') };
   // Ring of Mana: 20% faster on top of Mana Charge (multiplied: 60 -> 48 alone, 38 with rank 1).
