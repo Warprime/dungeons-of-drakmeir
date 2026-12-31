@@ -1,14 +1,15 @@
 // Wands and staffs (bolts of fire, frost, lightning) and ranged weapons (sling, bow, crossbow).
 // ctx: same as consumables.js plus env.
 
-import { trace } from './projectiles.js?v=0.20.26';
-import { itemName, maxCharges } from './items.js?v=0.20.26';
-import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow } from './combat.js?v=0.20.26';
-import { getCell, key } from './grid.js?v=0.20.26';
+import { trace } from './projectiles.js?v=0.20.27';
+import { itemName, maxCharges } from './items.js?v=0.20.27';
+import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow } from './combat.js?v=0.20.27';
+import { getCell, key } from './grid.js?v=0.20.27';
 
-import { monsterAt, distanceTo } from './creatures.js?v=0.20.26';
-import { DIRS_8 } from './grid.js?v=0.20.26';
-import { canEnter } from './movement.js?v=0.20.26';
+import { monsterAt, distanceTo } from './creatures.js?v=0.20.27';
+import { DIRS_8 } from './grid.js?v=0.20.27';
+import { canEnter } from './movement.js?v=0.20.27';
+import { shotPerks, afterShotHit } from './ranger.js?v=0.20.27';
 
 // Cosmetic: where a sling stone skips to after it hits (deterministic, no RNG use).
 function bounceTile(state, [x, y]) {
@@ -141,16 +142,22 @@ export function shoot(ctx, x, y) {
 
   for (const m of shot.hits) {
     const mdef = ctx.monsterDef(m);
-    // Slings are weak point-blank: no room to swing.
-    const pointBlank = r.pointBlankDamage !== undefined && distanceTo(m, p.x, p.y) <= 1;
+    // Slings are weak point-blank: no room to swing (unless Point Blank). The Ranger's perks (ranger.js):
+    // Point Blank and Steady Aim add, Ambush makes a sneak hit.
+    const perks = shotPerks(state, data, m, distanceTo(m, p.x, p.y), r, weapon);
+    const pointBlank = perks.weak;
+    if (perks.ambush && !pointBlank) { log(text.log.sneak); ctx.sound?.('sneak'); }
     // Marksman and the Slayers add to a shot; Piercing Shot gets past armor.
-    const raw = (pointBlank ? r.pointBlankDamage : rollDamage(ctx.rng, r.damage, weapon.upgrade ?? 0)) + (p.rangedDamage ?? 0) + (p.slayers?.[mdef.family] ?? 0);
+    const roll = pointBlank ? r.pointBlankDamage : perks.ambush || rollDamage(ctx.rng, r.damage, weapon.upgrade ?? 0);
+    const raw = roll + (p.rangedDamage ?? 0) + (p.slayers?.[mdef.family] ?? 0) + perks.bonus;
     const armor = Math.max(0, (mdef.armor ?? 0) - (p.shotPierce ?? 0));
     const dealt = weakenedBlow(p, throughIncorporeal(mdef, pointBlank ? raw : applyArmor(raw, armor, data.config.combat, ctx.rng), (weapon.upgrade ?? 0) > 0));
     m.hp -= dealt;
     m.aware = true;
     m.lastKnown = [p.x, p.y];
+    afterShotHit(state, m);
     if (m.hp <= 0) ctx.killMonster(m, text.log.playerKills);
+    else if (m.pinned > 0 && p.pinShot) log(text.log.shotPins, { ammo: ammoName.replace(/s$/, ''), monster: mdef.name, damage: dealt });
     else log(text.log.shotHits, { ammo: ammoName.replace(/s$/, ''), monster: mdef.name, damage: dealt });
   }
   if (!shot.hits.length) {

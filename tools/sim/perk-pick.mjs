@@ -37,7 +37,9 @@ export function perkWorth(id, player, order = PERK_ORDER) {
 
 // The path a player would pick: the most it can expect from that path's own perks (the best three
 // still open, as an offer is three; perks at full rank are out).
+// From 0.20.27 the path is the player's class, picked when the run starts (bots play a Warrior).
 export function choosePathFor(prog, player, order = PERK_ORDER) {
+  if (player.cls) return player.cls;
   let best = null;
   for (const path of prog.perks.paths) {
     const worths = Object.entries(prog.perks.list)
@@ -67,7 +69,7 @@ export function spendPerks(state, prog, EventBus, perkOffer, order) {
   while (p.pendingPerks) {
     const pick = pickPerk(prog, state.run.seed, p.level - p.pendingPerks + 1, p, perkOffer, order);
     const before = p.pendingPerks;
-    if (pick) { EventBus.emit('perk:path', pick.path); EventBus.emit('perk:choose', pick.id); }
-    if (!pick || p.pendingPerks === before) { p.pendingPerks = 0; p.pendingPath = null; break; } // nothing taken: give up
+    if (pick) EventBus.emit('perk:choose', pick.id);
+    if (!pick || p.pendingPerks === before) { p.pendingPerks = 0; break; } // nothing taken: give up
   }
 }

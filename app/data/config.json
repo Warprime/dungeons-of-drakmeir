@@ -2,12 +2,14 @@
   "_source": "docs/balance.md v0.1. null = TBD (Eric).",
   "player": {
     "health": 30,
-    "startingKit": [
-      "short-sword",
-      "cloth-padding",
-      "small-torch",
-      "potion-healing"
-    ],
+    "classes": ["warrior", "rogue", "mage", "ranger"],
+    "kits": {
+      "warrior": ["short-sword", "shield", "small-torch"],
+      "rogue": ["dagger", "cloth-padding", "small-torch"],
+      "mage": ["wand-fire", "ring-mana", "small-torch"],
+      "ranger": ["sling", "cloth-padding", "small-torch"]
+    },
+    "_kitsNote": "Eric 2026-12-31 (docs/class-plan.md): one weapon, one armor or jewelry, a small torch. No Healing Potion: floor 1 always has one instead (floors.firstFloorPotion). The kit is known from the start (never unidentified) and never cursed. Items are put on in order, so the Warrior holds the torch and carries the shield in the pack (Eric: torch in hand, shield in pack).",
     "unarmedDamage": [
       1,
       2
@@ -78,6 +80,8 @@
   "floors": {
     "freeMonsters": ["rat", "giant-rat", "bat", "giant-bat"],
     "_freeMonsters": "Eric 2026-12-25: rats and bats aren't really monsters, so they don't use up the floor's monster groups. A group drawn as one of these (or a rat nest or bat roost, homes.json free) is placed as usual, and the floor gets one single extra monster for it: never a pack, a leader with an escort, or a camp (floor-monsters.js). Changes the feel: keep an eye on it.",
+    "firstFloorPotion": "potion-healing",
+    "_firstFloorPotion": "Eric 2026-12-31: no Healing Potion in the starting kit, but floor 1 always has one, lying on bare floor you can walk to (floor-gen.js; its own dice, so every daily player finds it in the same place).",
     "width": 40,
     "height": 30,
     "monstersPerFloor": [
@@ -126,6 +130,7 @@
       "ring",
       "potion",
       "scroll",
+      "book",
       "wand"
     ]
   },
@@ -249,7 +254,7 @@
   },
   "save": {
     "_note": "Save codes are made on arrival at each new floor. Bump 'version' whenever a change would break old codes (new item ids, changed state); old codes then get a friendly message.",
-    "version": 22,
+    "version": 23,
     "codePrefix": "DRK",
     "storageKey": "drakmeir.save",
     "file": "save.json",
@@ -282,7 +287,7 @@
     "nameKey": "drakmeir.playerName",
     "nameMaxLength": 12
   },
-  "version": "0.20.26",
+  "version": "0.20.27",
   "activeDungeon": "caves",
   "_activeDungeonNote": "The tools' default dungeon (check_bosses, sim, arena), and the boards shown when none is asked for. The game itself plays the daily pool below.",
   "daily": {

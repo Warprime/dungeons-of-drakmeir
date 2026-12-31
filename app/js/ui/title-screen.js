@@ -1,17 +1,17 @@
-// Title screen: Daily / Free Play, run length, Continue, and loading a save code.
+// Title screen: Daily / Free Play, run length, then the class; Continue, and loading a save code.
 // Shown at boot, and again over the game when the player picks "Main menu".
 // All text comes from data/text.json ("title_screen", "runLength", "leaderboard").
 //
 // options: {
 //   todayName, todayType: today's daily dungeon (its rolled name, its kind: "Mines")
 //   continueInfo: { dungeon, type, length, floor } | null   -> shows a Continue button
-//   onStart({ preset, mode }), onContinue(), onCode(long or short code) -> Promise<{ ok, error }>
+//   onStart({ preset, mode, cls }), onContinue(), onCode(long or short code) -> Promise<{ ok, error }>
 // }
 
-import { EventBus } from '../core/event-bus.js?v=0.20.26';
-import { format } from '../util/format.js?v=0.20.26';
-import { BUILD, isStale } from '../core/build.js?v=0.20.26';
-import { unlockAudio, playBlip } from '../core/audio.js?v=0.20.26';
+import { EventBus } from '../core/event-bus.js?v=0.20.27';
+import { format } from '../util/format.js?v=0.20.27';
+import { BUILD, isStale } from '../core/build.js?v=0.20.27';
+import { unlockAudio, playBlip } from '../core/audio.js?v=0.20.27';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -80,12 +80,30 @@ export function showTitleScreen(root, state, options) {
     b.dataset.preset = preset;
     b.append(el('span', 'run-name', text.runLength[preset]),
       el('span', 'run-floors', format(text.runLength.floors, { n: config.runPresets[preset] })));
-    b.addEventListener('click', () => begin(() => options.onStart({ preset, mode })));
+    b.addEventListener('click', () => pickClass(preset));
     choices.append(b);
   }
 
   screen.append(el('h1', 'title', text.title), el('p', 'subtitle', format(text.subtitle, { dungeon: options.todayName ?? '', type: options.todayType ?? '' })), modes, hint,
     el('p', 'tap-prompt', text.runLength.prompt), choices);
+
+  // Then the class (Eric 2026-12-31): four cards in the class colours; the kit, then how it plays.
+  const front = [];
+  function pickClass(preset) {
+    if (busy) return;
+    front.splice(0, front.length, ...screen.children);
+    const cards = el('div', 'class-choices');
+    for (const cls of config.player.classes) {
+      const path = text.levelUp.paths[cls];
+      const b = el('button', `class-choice path-${cls}`);
+      b.append(el('span', 'class-name', path.name), el('span', 'class-kit', t.classKits[cls]), el('span', 'class-desc', path.description));
+      b.addEventListener('click', () => begin(() => options.onStart({ preset, mode, cls })));
+      cards.append(b);
+    }
+    const back = el('button', 'mode-choice class-back', t.classBack);
+    back.addEventListener('click', () => screen.replaceChildren(...front));
+    screen.replaceChildren(el('h1', 'title', text.title), el('p', 'tap-prompt', format(t.classPrompt, { length: text.runLength[preset] })), cards, back);
+  }
 
   if (options.continueInfo) {
     const c = options.continueInfo;

@@ -28,9 +28,9 @@ const ok = (cond, label, extra = '') => {
 const day = (offset) => new Date(Date.now() + offset * 86400000);
 let unique = 0;
 // A replay code shaped like app/js/game/replay-code.js packReplay makes.
-function replay({ d = DUNGEON, m = 'daily', p = 'standard', s = dailySeed(d, day(0)), from = null } = {}) {
+function replay({ d = DUNGEON, m = 'daily', p = 'standard', s = dailySeed(d, day(0)), from = null, k } = {}) {
   const c = 'nesw'.repeat(3) + 'e'.repeat(++unique); // different commands each time, so no duplicates
-  return `REPLAY1.${Buffer.from(JSON.stringify({ v: '0.19.21', d, m, p, s, from, c })).toString('base64')}`;
+  return `REPLAY1.${Buffer.from(JSON.stringify({ v: '0.19.21', d, m, p, s, from, c, ...(k !== undefined ? { k } : {}) })).toString('base64')}`;
 }
 
 async function post(body, headers = {}) {
@@ -76,6 +76,7 @@ try {
   ok((await run({}, { d: 'nowhere', s: dailySeed('nowhere', day(0)) })).json.error === 'unknown-dungeon', 'unknown dungeon rejected');
   ok((await run({}, { d: OTHER, s: dailySeed(OTHER, day(0)) })).json.error === 'wrong-dungeon', "a pool dungeon that isn't today's rejected", OTHER);
   ok((await run({}, { p: 'huge' })).json.error === 'unknown-preset', 'unknown run length rejected');
+  ok((await run({}, { k: 'Not A Class!' })).json.error === 'unknown-class', 'made-up class rejected');
   ok((await run({}, { s: dailySeed(DUNGEON, day(-2)) })).json.error === 'old-seed', 'seed from two days ago rejected');
   ok((await run({}, { s: 12345 })).json.error === 'old-seed', 'made-up seed rejected');
   ok((await run({ floor: 6 })).json.error === 'bad-score', 'floor past the last floor rejected');
@@ -131,6 +132,7 @@ try {
   const tie = (await (await fetch(`${BASE}/drakmeir/boards?dungeon=${DUNGEON}&preset=short`)).json()).today.rows;
   ok(tie.map((r) => r.name).join(',') === 'QUICK,SLOWPOKE,OLDTIMER', 'equal gold: fewer turns first, no turns last', tie.map((r) => `${r.name}:${r.turns}`).join(','));
   ok(tie[0].turns === 400, 'boards show turns');
+  ok(tie.every((r) => 'cls' in r && r.cls === null), 'boards carry the class (none before classes)');
 
   // Rate limit: 10 stored per 5 minutes from one device; 10 so far
   const more = [];

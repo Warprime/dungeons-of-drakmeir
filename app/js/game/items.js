@@ -19,6 +19,12 @@ export function buildCatalog(data) {
   for (const r of data.jewelry?.rings ?? []) add(r, 'ring', 'ring', { look: 'ring' });
   for (const a of data.jewelry?.amulets ?? []) add(a, 'amulet', 'amulet', { look: 'amulet' });
   for (const k of data.treasure?.keys ?? []) add(k, 'key', null, { look: k.id }); // keys to locked chests (treasure.json)
+  // Books (books.js): one for each perk a book can teach, named after it ("Book of Cleave").
+  const books = data.progression?.perks.books;
+  for (const id of books ? Object.keys(data.progression.perks.list).filter((p) => !(books.exclude ?? []).includes(p)) : []) {
+    const perk = data.progression.perks.list[id];
+    add({ id: `book-${id}`, name: books.name.replace('{perk}', perk.name), description: books.description.replace('{perk}', perk.name).replace('{description}', perk.description) }, 'book', null, { look: 'book', perk: id });
+  }
   return catalog;
 }
 

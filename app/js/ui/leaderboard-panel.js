@@ -3,9 +3,9 @@
 // Free play and continued runs only see the board.
 // Listens: 'leaderboard:show' { slot, run } from game-screen.js. Wording: text.json "leaderboard".
 
-import { EventBus } from '../core/event-bus.js?v=0.20.26';
-import { format } from '../util/format.js?v=0.20.26';
-import { createLeaderboardApi } from '../core/leaderboard-api.js?v=0.20.26';
+import { EventBus } from '../core/event-bus.js?v=0.20.27';
+import { format } from '../util/format.js?v=0.20.27';
+import { createLeaderboardApi } from '../core/leaderboard-api.js?v=0.20.27';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -34,6 +34,8 @@ export function boardList(rows, t, isMine = () => false) {
     name.append(el('span', 'board-name-text', row.name));
     const mark = checkMark(row, t);
     if (mark) name.append(mark);
+    // The class the run was played with (from 0.20.27; Eric 2026-12-31), in its colour (main.css .path-*).
+    if (row.cls && t.classTags?.[row.cls]) name.append(el('span', `board-class path-${row.cls}`, t.classTags[row.cls]));
     li.append(
       el('span', 'board-rank', `#${row.rank}`),
       name,

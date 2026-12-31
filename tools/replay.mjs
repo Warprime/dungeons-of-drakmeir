@@ -46,7 +46,7 @@ const addLog = (m) => logs.push({ turn: turnNow, text: typeof m === 'string' ? m
 EventBus.on('log', addLog);
 EventBus.on('seq', ({ event, payload }) => { if (event === 'log') addLog(payload); }); // log lines held for turn playback
 const game = createGame(data, dungeon);
-game.start(rp.from ? { restore: rp.from } : { preset: rp.p, mode: rp.m, seed: rp.s });
+game.start(rp.from ? { restore: rp.from } : { preset: rp.p, mode: rp.m, seed: rp.s, cls: rp.k });
 const s = () => game.getState();
 
 const snapshotAt = () => {
@@ -85,7 +85,8 @@ let ended = false;
 for (const cmd of rp.commands) {
   turnNow = s().run.turn;
   if (stopAt !== null && turnNow >= stopAt) break;
-  if (cmd.t === 'perk') { if (cmd.path) EventBus.emit('perk:path', cmd.path); EventBus.emit('perk:choose', cmd.id); } // the card: a path, then a perk
+  if (cmd.t === 'perk') { if (cmd.path) EventBus.emit('perk:path', cmd.path); EventBus.emit('perk:choose', cmd.id); } // the card (before 0.20.27: a path, then a perk)
+  else if (cmd.t === 'reroll') EventBus.emit('perk:reroll'); // 0.20.27 on: gold for a new offer
   else if (cmd.t === 'sort') EventBus.emit('pack:sort');
   else EventBus.emit('command', cmd);
   if (s().dead || s().won) { ended = true; turnNow = s().run.turn; break; }

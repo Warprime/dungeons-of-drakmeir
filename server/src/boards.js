@@ -8,7 +8,7 @@ import rules from '../data/rules.json';
 const NO_TURNS = 999999999; // turns not known yet (an old score): after any real count
 const TURNS = `COALESCE(turns, ${NO_TURNS})`;
 const ORDER = `won DESC, floor DESC, gold DESC, ${TURNS} ASC, id ASC`;
-const COLUMNS = 'name, won, floor, gold, turns, check_status';
+const COLUMNS = 'name, cls, won, floor, gold, turns, check_status';
 const SHOWN = "check_status != 'mismatch'";
 
 // UTC days as YYYY-MM-DD: today and yesterday, the two days a run can be submitted for.
@@ -17,7 +17,7 @@ export function utcDays(now = Date.now()) {
   return { today: day(now), yesterday: day(now - 86400000) };
 }
 
-const toRows = (results) => results.map((r, i) => ({ rank: i + 1, name: r.name, won: !!r.won, floor: r.floor, gold: r.gold, turns: r.turns ?? null, checked: r.check_status === 'ok', check: r.check_status }));
+const toRows = (results) => results.map((r, i) => ({ rank: i + 1, name: r.name, cls: r.cls ?? null, won: !!r.won, floor: r.floor, gold: r.gold, turns: r.turns ?? null, checked: r.check_status === 'ok', check: r.check_status }));
 // check: 'ok' (replay confirmed), 'pending' (being checked) or 'unchecked' (couldn't be checked; under review).
 
 export async function readBoards(db, dungeon, preset) {

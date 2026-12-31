@@ -1,10 +1,10 @@
 // Levelling UI: the XP bar under the top bar, "+XP" numbers that drop from the bar
-// (so your eye goes up to it, Eric), and the level-up card: a path, then three perk choices.
+// (so your eye goes up to it, Eric), and the level-up card: three perks from your class, and a reroll.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.26';
-import { format } from '../util/format.js?v=0.20.26';
-import { getSettings } from '../core/settings.js?v=0.20.26';
-import { xpToReach, rankOf } from '../game/progression.js?v=0.20.26';
+import { EventBus } from '../core/event-bus.js?v=0.20.27';
+import { format } from '../util/format.js?v=0.20.27';
+import { getSettings } from '../core/settings.js?v=0.20.27';
+import { xpToReach, rankOf } from '../game/progression.js?v=0.20.27';
 
 function el(tag, className, text) {
   const e = document.createElement(tag);
@@ -68,39 +68,35 @@ export function createLevelUi(root, mapWrap, data) {
 
   function reveal(offer) {
     const p = state.player;
-    // Arm the card when it comes up, and again when it turns from paths to perks (a double click on a
-    // path shouldn't pick the perk that appears under it).
-    const fresh = card.classList.contains('hidden') || card.dataset.stage !== (offer.path ?? '');
-    card.dataset.stage = offer.path ?? '';
-    // First a path (Warrior, Rogue, Magic), then a perk from that path's offer (Eric 2026-12-23).
-    const path = offer.path && t.paths[offer.path];
+    // Arm the card when it comes up, and again after a reroll (a double click on the button shouldn't
+    // pick the perk that appears under it).
+    const stage = `${offer.level}:${p.rerolls ?? 0}`;
+    const fresh = card.classList.contains('hidden') || card.dataset.stage !== stage;
+    card.dataset.stage = stage;
+    // Three perks from your class (Eric 2026-12-31), each card in its class's colour (main.css .path-*):
+    // grey General, yellow Warrior, red Rogue, blue Mage, green Ranger.
+    const path = t.paths[offer.path];
     card.replaceChildren(
       el('h2', null, format(t.title, { level: offer.level })),
-      el('p', 'levelup-sub', path ? format(t.pathSubtitle, { path: path.name }) : format(t.subtitle, { hp: prog.levels.hpPerLevel })),
+      el('p', 'levelup-sub', format(t.subtitle, { hp: prog.levels.hpPerLevel, path: path?.name ?? '' })),
     );
-    // Each card in its path's colour (Eric 2026-12-24): grey General, red Rogue, yellow Warrior, blue Magic (main.css .path-*).
-    const button = (name, side, desc, onPick, group) => {
-      const b = el('button', `perk path-${group}`);
-      b.append(el('span', 'perk-name', name), el('span', 'perk-rank', side), el('span', 'perk-desc', desc));
-      b.addEventListener('click', () => {
-        if (card.classList.contains('arming')) return; // just came up: that click was meant for the map
-        onPick();
-      });
+    const armed = () => !card.classList.contains('arming'); // just came up: that click was meant for the map
+    for (const id of offer.perks) {
+      const perk = prog.perks.list[id];
+      const isGeneral = !(perk.paths ?? []).includes(offer.path);
+      const b = el('button', `perk path-${isGeneral ? 'general' : offer.path}`);
+      b.append(el('span', 'perk-name', perk.name),
+        el('span', 'perk-rank', (isGeneral ? `${t.general} · ` : '') + format(t.rank, { rank: rankOf(p, id) + 1, max: perk.maxRank })),
+        el('span', 'perk-desc', perk.description));
+      b.addEventListener('click', () => { if (!armed()) return; card.classList.add('hidden'); EventBus.emit('perk:choose', id); });
       card.append(b);
-    };
-    if (!offer.path) {
-      for (const id of offer.paths) button(t.paths[id].name, '', t.paths[id].description, () => EventBus.emit('perk:path', id), id);
-    } else {
-      for (const id of offer.perks) {
-        const perk = prog.perks.list[id];
-        const isGeneral = !(perk.paths ?? []).includes(offer.path);
-        const general = isGeneral ? `${t.general} · ` : '';
-        button(perk.name, general + format(t.rank, { rank: rankOf(p, id) + 1, max: perk.maxRank }), perk.description, () => {
-          card.classList.add('hidden');
-          EventBus.emit('perk:choose', id);
-        }, isGeneral ? 'general' : offer.path);
-      }
     }
+    // Gold for three new ones (takes no turn); greyed out when you can't pay.
+    const reroll = el('button', 'mode-choice levelup-reroll', format(t.reroll, { cost: offer.rerollCost }));
+    reroll.title = t.rerollTitle;
+    reroll.disabled = (p.gold ?? 0) < offer.rerollCost;
+    reroll.addEventListener('click', () => { if (armed()) EventBus.emit('perk:reroll'); });
+    card.append(reroll);
     card.classList.remove('hidden');
     if (fresh && cardLook.armMs) {
       card.classList.add('arming');

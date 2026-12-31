@@ -2,56 +2,58 @@
 // emits 'state:changed', 'log', 'travel:interrupt', 'player:died'.
 // Every accepted player command is recorded in state.run.commands (replays / leaderboard checks later).
 
-import { EventBus } from '../core/event-bus.js?v=0.20.26';
-import { createRng, hashString } from '../core/rng.js?v=0.20.26';
-import { format } from '../util/format.js?v=0.20.26';
-import { generateFloor } from './floor-gen.js?v=0.20.26';
-import { foulFrom } from './floor-sewer.js?v=0.20.26';
-import { createVision } from './vision.js?v=0.20.26';
-import { rollDamage, applyArmor } from './combat.js?v=0.20.26';
-import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.20.26';
-import { isVisible, distanceTo, removeDead, tilesOf } from './creatures.js?v=0.20.26';
-import { getCell, setCell, key } from './grid.js?v=0.20.26';
-import { runVariant } from './run-variant.js?v=0.20.26';
-import { line } from './projectiles.js?v=0.20.26';
-import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.20.26';
-import { createEnvironment } from './environment.js?v=0.20.26';
-import { chebyshev, DIRS_8 } from './grid.js?v=0.20.26';
-import { buildCatalog, createItemFactory, newItem, itemName, isMagical } from './items.js?v=0.20.26';
-import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath, arcanePickup } from './consumables.js?v=0.20.26';
-import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath, heldWands, wandByUid } from './magic.js?v=0.20.26';
-import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.20.26';
-import { playerAttack, canReach, hitTerrain, knockbackOutcome, isLiving, spearStrike } from './combat-traits.js?v=0.20.26';
-import { pickUp, drop, equipItem, unequipSlot, drawMeleeWeapon } from './player-actions.js?v=0.20.26';
-import { moveIntoChest, burnChests } from './chests.js?v=0.20.26';
-import { snapshot, encode } from './save-code.js?v=0.20.26';
-import { createBeats } from './turn-beats.js?v=0.20.26';
-import { heardSteps } from './hearing.js?v=0.20.26';
-import { initRules } from './behaviour.js?v=0.20.26';
-import { promoteFloor, fullName } from './promotion.js?v=0.20.26';
-import { tellTale } from './lore.js?v=0.20.26';
-import { planWater } from './water-plan.js?v=0.20.26';
-import { applySpans, runDungeon } from './boss-plan.js?v=0.20.26';
-import { jewelryEffects, jewelryTurn } from './jewelry.js?v=0.20.26';
-import { createMonsterTurns } from './monster-turns.js?v=0.20.26';
-import { createHazards } from './hazards.js?v=0.20.26';
-import { packReplay } from './replay-code.js?v=0.20.26';
-import { runReport } from './report.js?v=0.20.26';
+import { EventBus } from '../core/event-bus.js?v=0.20.27';
+import { createRng, hashString } from '../core/rng.js?v=0.20.27';
+import { format } from '../util/format.js?v=0.20.27';
+import { generateFloor } from './floor-gen.js?v=0.20.27';
+import { foulFrom } from './floor-sewer.js?v=0.20.27';
+import { createVision } from './vision.js?v=0.20.27';
+import { rollDamage, applyArmor } from './combat.js?v=0.20.27';
+import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.20.27';
+import { isVisible, distanceTo, removeDead, tilesOf } from './creatures.js?v=0.20.27';
+import { getCell, setCell, key } from './grid.js?v=0.20.27';
+import { runVariant } from './run-variant.js?v=0.20.27';
+import { line } from './projectiles.js?v=0.20.27';
+import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.20.27';
+import { createEnvironment } from './environment.js?v=0.20.27';
+import { chebyshev, DIRS_8 } from './grid.js?v=0.20.27';
+import { buildCatalog, createItemFactory, newItem, itemName, isMagical } from './items.js?v=0.20.27';
+import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath, arcanePickup } from './consumables.js?v=0.20.27';
+import { zap, rechargeStaffs, shoot, fillQuiver, boltPath, boltArea, shotPath, heldWands, wandByUid } from './magic.js?v=0.20.27';
+import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.20.27';
+import { playerAttack, canReach, hitTerrain, knockbackOutcome, isLiving, spearStrike } from './combat-traits.js?v=0.20.27';
+import { pickUp, drop, equipItem, unequipSlot, drawMeleeWeapon } from './player-actions.js?v=0.20.27';
+import { moveIntoChest, burnChests } from './chests.js?v=0.20.27';
+import { snapshot, encode } from './save-code.js?v=0.20.27';
+import { createBeats } from './turn-beats.js?v=0.20.27';
+import { heardSteps } from './hearing.js?v=0.20.27';
+import { initRules } from './behaviour.js?v=0.20.27';
+import { promoteFloor, fullName } from './promotion.js?v=0.20.27';
+import { tellTale } from './lore.js?v=0.20.27';
+import { planWater } from './water-plan.js?v=0.20.27';
+import { applySpans, runDungeon } from './boss-plan.js?v=0.20.27';
+import { jewelryEffects, jewelryTurn } from './jewelry.js?v=0.20.27';
+import { fletcherTurn } from './ranger.js?v=0.20.27';
+import { createMonsterTurns } from './monster-turns.js?v=0.20.27';
+import { createHazards } from './hazards.js?v=0.20.27';
+import { packReplay } from './replay-code.js?v=0.20.27';
+import { runReport } from './report.js?v=0.20.27';
 
 const ESCAPES = ['web', 'net', 'bear-trap', 'trap', 'snare']; // what Escape Artist breaks out of twice as fast (not a bite, paralysis or stone)
-import { createDevTools } from './dev-tools.js?v=0.20.26';
-import { BUILD, isStale } from '../core/build.js?v=0.20.26';
-import { applyPerks, brandLight, freeStep, grantXp, firstTime, killXp, takePerk, choosePath, pendingOffer, levelFor, maxHpFor } from './progression.js?v=0.20.26';
-import { tickGas, onPlayerMoved, drainChamber, gasAt, gasRegion, coughInGas } from './gas.js?v=0.20.26';
-import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps, searchReach } from './traps.js?v=0.20.26';
-import { chestType } from './treasure.js?v=0.20.26';
-import { rummage, markTreasure, rollCampLoot } from './camp-loot.js?v=0.20.26';
-import { placeKeys, dropKeys as dropKeysOnly } from './keys.js?v=0.20.26';
-import { assignDrops } from './drops.js?v=0.20.26';
-import { uniqueIds } from './loot.js?v=0.20.26';
-import { tickTrails, tickFoulWater } from './poison.js?v=0.20.26';
-import { tickAcid } from './acid.js?v=0.20.26';
-import { splitSlimes, burstSlimes } from './slime-traits.js?v=0.20.26';
+import { createDevTools } from './dev-tools.js?v=0.20.27';
+import { BUILD, isStale } from '../core/build.js?v=0.20.27';
+import { applyPerks, brandLight, freeStep, grantXp, firstTime, killXp, takePerk, rerollPerks, pendingOffer, levelFor, maxHpFor, perkTotal } from './progression.js?v=0.20.27';
+import { planBooks, carriedBookPerks, ranksWithBooks } from './books.js?v=0.20.27';
+import { tickGas, onPlayerMoved, drainChamber, gasAt, gasRegion, coughInGas } from './gas.js?v=0.20.27';
+import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps, searchReach } from './traps.js?v=0.20.27';
+import { chestType } from './treasure.js?v=0.20.27';
+import { rummage, markTreasure, rollCampLoot } from './camp-loot.js?v=0.20.27';
+import { placeKeys, dropKeys as dropKeysOnly } from './keys.js?v=0.20.27';
+import { assignDrops } from './drops.js?v=0.20.27';
+import { uniqueIds, noteGiven } from './loot.js?v=0.20.27';
+import { tickTrails, tickFoulWater } from './poison.js?v=0.20.27';
+import { tickAcid } from './acid.js?v=0.20.27';
+import { splitSlimes, burstSlimes } from './slime-traits.js?v=0.20.27';
 
 export function createGame(data, baseDungeon) {
   applySpans(data);
@@ -85,14 +87,24 @@ export function createGame(data, baseDungeon) {
   const monsterDef = (m) => m.def ?? data.monsters.find((d) => d.id === m.type);
   const promoCtx = { monsters: data.monsters, names: data.names, promotions: data.promotions, factions: data.factions };
 
+  // The books in the pack changed since the last refresh (picked up, dropped, burnt...)? Refresh then.
+  function refreshIfBooksChanged() {
+    const now = carriedBookPerks(state.player, catalog).sort().join(',');
+    if (now !== (state.player.bookSig ?? '')) refreshStats();
+  }
+
   function refreshStats() {
     const p = state.player;
     deriveStats(p, catalog, data);
     // Rings and amulets (jewelry.js) add to the same stats perks do.
     const gear = jewelryEffects(p, catalog, data).effects;
     p.gear = gear;
+    // Books in the pack (books.js): +1 rank each while carried. Their Tough comes and goes like a ring's.
+    const bookPerks = carriedBookPerks(p, catalog);
+    p.bookSig = [...bookPerks].sort().join(',');
+    p.perkRanks = ranksWithBooks(p, prog, bookPerks);
     applyPerks(p, prog, gear);
-    const gearHp = gear.maxHp ?? 0;
+    const gearHp = (gear.maxHp ?? 0) + perkTotal(p, prog, 'maxHp') - perkTotal(p, prog, 'maxHp', false);
     if (gearHp !== (p.gearMaxHp ?? 0)) { // put on: the new health comes with it; taken off: it goes (never below 1)
       const d = gearHp - (p.gearMaxHp ?? 0);
       p.gearMaxHp = gearHp;
@@ -167,9 +179,13 @@ export function createGame(data, baseDungeon) {
     landed: (x, y) => triggerAt(ctx(), x, y), // something thrown or shot came down here
   });
 
+  // The class's kit (config.player.kits; Eric 2026-12-31): known from the start, never cursed, and a
+  // ring or amulet in it counts as given, so the run doesn't hand out a second (two cancel out).
   function giveStartingKit(player) {
-    for (const id of config.player.startingKit) {
+    for (const id of config.player.kits[player.cls] ?? config.player.kits[config.player.classes[0]]) {
       const item = newItem(factory, catalog, id);
+      state.identified.add(id);
+      noteGiven(id, state.run.uniques);
       player.pack.push(item);
       const slots = slotsFor(catalog, eqConfig, item);
       if (slots.length) equip(player, catalog, eqConfig, item.uid, slots[0]);
@@ -271,6 +287,7 @@ export function createGame(data, baseDungeon) {
       waterPlan: planWater(dungeon.water, runSeed, state.run.totalFloors, config.floors.width, config.floors.height)[number - 1],
       foulWater: number >= foulFrom(dungeon.generator?.foulWater, createRng(hashString(`${runSeed}:foul`)), state.run.totalFloors), // sewers: gone bad from this floor down
       variant: runVariant(dungeon, runSeed), // the Keep: garrisoned or collapsed (run-variant.js)
+      book: state.run.books.find((b) => b.floor === number)?.perk ?? null, progression: data.progression, // a book lies on this floor (books.js)
       floorNumber: number, totalFloors: state.run.totalFloors, wanderingAllowed: !state.run.wanderingSpawned, traps: data.traps, homes: data.homes, weapons: data.weapons, armor: data.armor, jewelry: data.jewelry, treasure: data.treasure, promotions: data.promotions,
     }, floorRng);
     if (floor.wandering) state.run.wanderingSpawned = floor.wandering;
@@ -360,19 +377,22 @@ export function createGame(data, baseDungeon) {
   }
 
   let preset = 'standard';
+  let cls = null; // the starting class (config.player.classes), picked before the run
 
   // restore: a decoded save-code snapshot (see save-code.js), or null for a fresh run.
   function newRun(restore = null) {
     EventBus.emit('run:starting'); // UI clears the old run before the new one logs anything
     state = {
       run: { seed: runSeed, dungeon: baseDungeon.id, floor: 1, commands: [], turn: 0, preset, mode, totalFloors: config.runPresets[preset], continued: !!restore, from: restore ?? null,
-        uniques: { ids: uniqueIds(data), taken: new Set() } }, // rings, amulets, staffs: one of each a run (loot.js)
+        uniques: { ids: uniqueIds(data), taken: new Set() }, // rings, amulets, staffs: one of each a run (loot.js)
+        books: planBooks(prog, runSeed, preset, config.runPresets[preset]) }, // which floors have a book, teaching what (books.js)
       won: false,
       combatRng: createRng(hashString(`${runSeed}:combat`)),
       terrain: data.terrain,
       player: {
         hp: config.player.health,
         maxHp: config.player.health,
+        cls: cls ?? config.player.classes[0], rerolls: 0, // the class and the perk rerolls bought so far (never reset)
         xp: 0, level: 1, perks: {}, pendingPerks: 0,
         equip: emptyEquipment(),
         pack: [],
@@ -411,7 +431,7 @@ export function createGame(data, baseDungeon) {
   function applySnapshot(snap) {
     const p = state.player;
     const item = (it) => ({ ...it, uid: factory.make(it.id).uid });
-    Object.assign(p, { hp: snap.hp, maxHp: snap.mh, gold: snap.g, facing: snap.fc, conditions: snap.c ?? {}, quiver: snap.q ?? {} });
+    Object.assign(p, { hp: snap.hp, maxHp: snap.mh, gold: snap.g, facing: snap.fc, conditions: snap.c ?? {}, quiver: snap.q ?? {}, rerolls: snap.rr ?? 0 });
     // Level from XP; perks not yet picked are offered again.
     p.xp = snap.x ?? 0;
     p.perks = snap.pk ?? {};
@@ -527,15 +547,20 @@ export function createGame(data, baseDungeon) {
   // Debug report (Copy report button): report.js.
   EventBus.on('report:request', (reply) => { if (state) reply(runReport({ state, catalog, config, monsterDef, logTail, dungeon })); });
 
-  // The level-up card: a path first (Warrior, Rogue, Magic), then a perk from its offer.
-  EventBus.on('perk:path', (path) => { if (state && choosePath(state, prog, path)) EventBus.emit('levelup:offer', pendingOffer(state, prog)); });
+  // The level-up card: three perks from your class, or gold for three new ones.
   EventBus.on('perk:choose', (id) => {
-    const path = state?.player.pendingPath;
-    if (!state || !takePerk(progCtx(), id)) return;
-    state.run.commands.push({ t: 'perk', path, id }); // picked on a card, not by a command: recorded for replays (tools/replay.mjs)
+    if (!state || state.dead || state.won || !takePerk(progCtx(), id)) return;
+    state.run.commands.push({ t: 'perk', id }); // picked on a card, not by a command: recorded for replays (tools/replay.mjs)
     refreshStats();
     const next = pendingOffer(state, prog);
     if (next) EventBus.emit('levelup:offer', next);
+    EventBus.emit('state:changed', state);
+  });
+
+  EventBus.on('perk:reroll', () => {
+    if (!state || state.dead || state.won || !rerollPerks(progCtx())) return;
+    state.run.commands.push({ t: 'reroll' }); // replays redo it
+    EventBus.emit('levelup:offer', pendingOffer(state, prog));
     EventBus.emit('state:changed', state);
   });
 
@@ -868,8 +893,14 @@ export function createGame(data, baseDungeon) {
     beats.open(state); // your action
     const hpBefore = new Map(state.monsters.map((m) => [m, m.hp]));
     const [fromX, fromY] = [player0().x, player0().y];
+    const hitRun = state.player.hitRunReady; // Hit and Run: the last thing you did was a killing shot
+    state.player.hitRunReady = false;
     const result = cmd ? applyCommand(cmd) : true;
-    const free = result === true && cmd?.t === 'move' && freeStep(state, player0().x !== fromX || player0().y !== fromY); // Shadow/Water Walker
+    refreshIfBooksChanged(); // picked up or dropped a book: its rank comes or goes at once
+    const moved = player0().x !== fromX || player0().y !== fromY;
+    if (!result) state.player.hitRunReady = hitRun; // nothing happened: still ready
+    if (result && moved) state.player.movedTurn = state.run.turn; // Steady Aim (ranger.js)
+    const free = result === true && cmd?.t === 'move' && (freeStep(state, moved) || (hitRun && moved)); // Shadow/Water Walker, Hit and Run
     // Anything you hurt knows it was you (a scavenger stops scavenging and comes for you).
     for (const [m, hp] of hpBefore) {
       if (m.hp >= hp) continue;
@@ -897,6 +928,7 @@ export function createGame(data, baseDungeon) {
       tickPlayerConditions(ctx());
       rechargeStaffs(state, catalog);
       jewelryTurn(ctx());
+      fletcherTurn(state); // the Ranger's Fletcher
     }
     beats.close(state, 'player');
     if (result !== 'floor-changed' && result !== 'left') {
@@ -913,6 +945,7 @@ export function createGame(data, baseDungeon) {
       tickTrails(ctx()); // slime trails poison whatever stands on them, then fade
       tickAcid(ctx()); // acid pools corrode whatever stands in them, then dry up
       tickFoulWater(ctx()); // foul sewer water poisons whatever living stands in it
+      refreshIfBooksChanged(); // something took a book (a thief, fire)
       splitSlimes(ctx()); // Splitting slimes below half health
       burstSlimes(ctx()); // Bursting slimes that died this turn
       burnGroundLights();
@@ -953,12 +986,12 @@ export function createGame(data, baseDungeon) {
   function shareInfo() {
     const r = state.run;
     const values = {
-      dungeon: state.tale?.name ?? '', length: text.runLength[r.preset], boss: state.bossName ?? '',
+      dungeon: state.tale?.name ?? '', length: text.runLength[r.preset], boss: state.bossName ?? '', cls: text.levelUp.paths[state.player.cls]?.name ?? '',
       floor: r.floor, gold: state.player.gold,
     };
     const tags = (r.mode === 'free' ? text.share.freeTag : '') + (r.continued ? text.share.continuedTag : '');
     // For the leaderboard (ui/leaderboard-panel.js): the result and the replay code that proves the run's day.
-    const run = { dungeon: baseDungeon.id, mode: r.mode, preset: r.preset, continued: r.continued, won: !!state.won, floor: r.floor, gold: state.player.gold, turns: r.turn,
+    const run = { dungeon: baseDungeon.id, mode: r.mode, preset: r.preset, continued: r.continued, won: !!state.won, floor: r.floor, gold: state.player.gold, turns: r.turn, cls: state.player.cls,
       replay: packReplay(state, { version: BUILD, dungeonId: dungeon.id }) };
     return { gold: state.player.gold, share: format(state.won ? text.share.win : text.share.loss, values) + tags, run };
   }
@@ -1025,15 +1058,16 @@ export function createGame(data, baseDungeon) {
   };
 
   return {
-    // options: { preset, seed, mode: 'daily' | 'free', restore: snapshot | null, dungeon }
+    // options: { preset, seed, mode: 'daily' | 'free', restore: snapshot | null, dungeon, cls (the class) }
     // dungeon: the dungeon file this run plays (the daily pool picks it, main.js); default: the one
     // the game was made with. A restored run must be given its own save's dungeon.
-    start({ preset: chosenPreset = 'standard', seed, mode: chosenMode = 'daily', restore = null, dungeon: chosenDungeon = null }) {
+    start({ preset: chosenPreset = 'standard', seed, mode: chosenMode = 'daily', restore = null, dungeon: chosenDungeon = null, cls: chosenClass = null }) {
       if (chosenDungeon) baseDungeon = chosenDungeon;
       runSeed = restore ? restore.s : seed;
       dungeon = runDungeon(data, baseDungeon, runSeed);
       mode = restore ? restore.m : chosenMode;
       preset = restore ? restore.p : chosenPreset;
+      cls = (restore ? restore.cl : chosenClass) ?? config.player.classes[0];
       newRun(restore);
     },
     get dungeonId() { return baseDungeon.id; },

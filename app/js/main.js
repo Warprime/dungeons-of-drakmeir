@@ -1,37 +1,37 @@
 // Boot sequence: detect platform -> load data -> find any saved run -> show title.
 // The game screen is built once, on the first start; "Main menu" shows the title over it.
 
-import { EventBus } from './core/event-bus.js?v=0.20.26';
-import { loadGameData } from './core/data-loader.js?v=0.20.26';
-import { detectPlatform, cameFromPixelCrown } from './core/platform.js?v=0.20.26';
-import { dailySeed } from './core/rng.js?v=0.20.26';
-import { dailyDungeon, dailyPool, isReleased, latestRelease, utcDay } from './core/daily.js?v=0.20.26';
-import { previewOn } from './core/preview.js?v=0.20.26';
-import { showReleaseCard } from './ui/release-card.js?v=0.20.26';
-import { createSaveStore } from './core/save-store.js?v=0.20.26';
-import { createCloudSave } from './core/cloud-save.js?v=0.20.26';
-import { showTitleScreen, showLoadError } from './ui/title-screen.js?v=0.20.26';
-import { buildGameScreen } from './ui/game-screen.js?v=0.20.26';
-import { createRenderer } from './render/renderer.js?v=0.20.26';
-import { createInput } from './ui/input.js?v=0.20.26';
-import { createGame } from './game/game.js?v=0.20.26';
-import { decode } from './game/save-code.js?v=0.20.26';
-import { dungeonName } from './game/lore.js?v=0.20.26';
-import { buildCatalog, isMagical } from './game/items.js?v=0.20.26';
-import { sneakPreview } from './game/stealth.js?v=0.20.26';
-import { createInventoryScreen } from './ui/inventory-screen.js?v=0.20.26';
-import { createMenuScreen } from './ui/menu-screen.js?v=0.20.26';
-import { createQuickMenu } from './ui/quick-menu.js?v=0.20.26';
-import { createMapScreen } from './ui/map-screen.js?v=0.20.26';
-import { createLevelUi } from './ui/level-ui.js?v=0.20.26';
-import { createLoreCard } from './ui/lore-card.js?v=0.20.26';
-import { installBackButton } from './ui/back-button.js?v=0.20.26';
-import { initSettings } from './core/settings.js?v=0.20.26';
-import { installSfx } from './core/sfx.js?v=0.20.26';
-import { installAmbience } from './core/ambience.js?v=0.20.26';
-import { installSequencer } from './ui/sequencer.js?v=0.20.26';
-import { createLeaderboardPanel } from './ui/leaderboard-panel.js?v=0.20.26';
-import { createLeaderboardScreen } from './ui/leaderboard-screen.js?v=0.20.26';
+import { EventBus } from './core/event-bus.js?v=0.20.27';
+import { loadGameData } from './core/data-loader.js?v=0.20.27';
+import { detectPlatform, cameFromPixelCrown } from './core/platform.js?v=0.20.27';
+import { dailySeed } from './core/rng.js?v=0.20.27';
+import { dailyDungeon, dailyPool, isReleased, latestRelease, utcDay } from './core/daily.js?v=0.20.27';
+import { previewOn } from './core/preview.js?v=0.20.27';
+import { showReleaseCard } from './ui/release-card.js?v=0.20.27';
+import { createSaveStore } from './core/save-store.js?v=0.20.27';
+import { createCloudSave } from './core/cloud-save.js?v=0.20.27';
+import { showTitleScreen, showLoadError } from './ui/title-screen.js?v=0.20.27';
+import { buildGameScreen } from './ui/game-screen.js?v=0.20.27';
+import { createRenderer } from './render/renderer.js?v=0.20.27';
+import { createInput } from './ui/input.js?v=0.20.27';
+import { createGame } from './game/game.js?v=0.20.27';
+import { decode } from './game/save-code.js?v=0.20.27';
+import { dungeonName } from './game/lore.js?v=0.20.27';
+import { buildCatalog, isMagical } from './game/items.js?v=0.20.27';
+import { sneakPreview } from './game/stealth.js?v=0.20.27';
+import { createInventoryScreen } from './ui/inventory-screen.js?v=0.20.27';
+import { createMenuScreen } from './ui/menu-screen.js?v=0.20.27';
+import { createQuickMenu } from './ui/quick-menu.js?v=0.20.27';
+import { createMapScreen } from './ui/map-screen.js?v=0.20.27';
+import { createLevelUi } from './ui/level-ui.js?v=0.20.27';
+import { createLoreCard } from './ui/lore-card.js?v=0.20.27';
+import { installBackButton } from './ui/back-button.js?v=0.20.27';
+import { initSettings } from './core/settings.js?v=0.20.27';
+import { installSfx } from './core/sfx.js?v=0.20.27';
+import { installAmbience } from './core/ambience.js?v=0.20.27';
+import { installSequencer } from './ui/sequencer.js?v=0.20.27';
+import { createLeaderboardPanel } from './ui/leaderboard-panel.js?v=0.20.27';
+import { createLeaderboardScreen } from './ui/leaderboard-screen.js?v=0.20.27';
 
 const root = document.getElementById('game');
 const FALLBACK_ERROR = 'Data failed to load'; // shown only if text.json itself is missing
@@ -152,7 +152,7 @@ async function boot({ data, files }) {
       todayName: dungeonName(data, dungeon, state.seed),
       todayType: typeOf(dungeon),
       continueInfo: saved ? { dungeon: dungeonName(data, saved, s.s), type: typeOf(saved), length: data.text.runLength[s.p], floor: s.f } : null,
-      onStart: ({ preset, mode }) => {
+      onStart: ({ preset, mode, cls }) => {
         if (mode !== 'free' && dayTurned()) { location.reload(); return; } // the menu sat open past midnight: today's daily
         // Free Play: a fresh random seed and any dungeon of the pool (crypto, not Math.random,
         // which the game never uses).
@@ -160,7 +160,7 @@ async function boot({ data, files }) {
         const pool = dailyPool(data.config.daily).map(find.byId).filter(Boolean);
         const runDungeon = mode !== 'free' ? dungeon : forced ?? (pool.length ? pool[pick % pool.length] : dungeon);
         cloud.newRun();
-        ensureGame().start({ preset, mode, seed, dungeon: runDungeon });
+        ensureGame().start({ preset, mode, seed, dungeon: runDungeon, cls });
       },
       onContinue: () => continueRun(latest),
       // A long save code, or a short cloud code (fetched from the server first).

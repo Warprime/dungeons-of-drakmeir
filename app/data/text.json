@@ -161,6 +161,7 @@
     "frozenInPlace": "The {monster} is frozen in place.",
     "shoot": "You fire.",
     "shotHits": "The {ammo} hits the {monster} for {damage}.",
+    "shotPins": "The {ammo} hits the {monster} for {damage}, pinning it in place.",
     "shotMisses": "The {ammo} clatters to the floor.",
     "noAmmo": "You're out of {ammo}.",
     "reloading": "You reload the crossbow.",
@@ -285,6 +286,7 @@
     "riderFalls": "The {rider} falls dead from its {mount}!",
     "levelUp": "You reach level {level}! (+{hp} max HP)",
     "perkTaken": "{perk}: {description}",
+    "perkReroll": "You pay {cost} gold for three new perks.",
     "bloodthirsty": "You feel stronger for the kill (+{amount}).",
     "bossFireHint": "Its wounds knit shut whenever it gets a moment. Keep at it, or burn it.",
     "mimicFlinches": "The {item} flinches! It's a {monster}!",
@@ -459,6 +461,7 @@
     },
     "abilitiesLevel": "Level {level} abilities",
     "noAbilities": "None yet. You choose one each time you reach a new level.",
+    "fromBook": " (book)",
     "equipped": "Equipped",
     "backpack": "Backpack",
     "keys": "Keys (no pack space)",
@@ -572,8 +575,8 @@
     "copied": "Copied!"
   },
   "share": {
-    "win": "{dungeon} · {length} · {boss} slain · {gold} gold",
-    "loss": "{dungeon} · {length} · died on floor {floor} · {gold} gold",
+    "win": "{dungeon} · {cls} · {length} · {boss} slain · {gold} gold",
+    "loss": "{dungeon} · {cls} · {length} · died on floor {floor} · {gold} gold",
     "continuedTag": " · continued",
     "freeTag": " · free play"
   },
@@ -583,6 +586,15 @@
     "staff": "Staff"
   },
   "title_screen": {
+    "classPrompt": "{length}: choose your class",
+    "classBack": "Back",
+    "classKits": {
+      "warrior": "Short sword, shield, torch",
+      "rogue": "Dagger, cloth padding, torch",
+      "mage": "Wand of Fire, Ring of Mana, torch",
+      "ranger": "Sling, cloth padding, torch"
+    },
+    "_classKitsNote": "Eric 2026-12-31 (config.player.kits). Names and descriptions: levelUp.paths.",
     "pixelCrown": "← Pixel Crown",
     "pixelCrownLabel": "Back to Pixel Crown Games",
     "modes": {
@@ -684,14 +696,16 @@
   "levelUp": {
     "title": "Level {level}!",
     "banner": "LEVEL UP!",
-    "subtitle": "+{hp} max HP, fully healed. Choose a path:",
-    "pathSubtitle": "{path}: choose one.",
+    "subtitle": "+{hp} max HP, fully healed. Choose a {path} perk:",
+    "reroll": "New perks: {cost} gold",
+    "rerollTitle": "Three different perks. Each time costs double, for the rest of the run.",
     "paths": {
       "warrior": { "name": "Warrior", "description": "Toughness, shields and the weapons in your hands." },
-      "rogue": { "name": "Rogue", "description": "Stealth, sneak hits, sharp eyes and two blades." },
-      "magic": { "name": "Magic", "description": "Potions, wands and the elements." }
+      "rogue": { "name": "Rogue", "description": "Stealth, sneak hits, knives and two blades." },
+      "mage": { "name": "Mage", "description": "Potions, wands and the elements." },
+      "ranger": { "name": "Ranger", "description": "Slings, bows and crossbows, sharp eyes and traps." }
     },
-    "_pathsNote": "The level-up card's first step (Eric 2026-12-23): pick a path, then a perk from it. Descriptions Claude's.",
+    "_pathsNote": "The classes (Eric 2026-12-31): picked when the run starts; each level offers perks from yours. Descriptions Claude's.",
     "general": "General",
     "rank": "Rank {rank}/{max}",
     "xpGain": "+{amount} XP"
@@ -704,6 +718,7 @@
     "homeCleared": "{home} cleared"
   },
   "leaderboard": {
+    "classTags": { "warrior": "Warrior", "rogue": "Rogue", "mage": "Mage", "ranger": "Ranger" },
     "title": "Today's leaderboard · {type}",
     "namePlaceholder": "Your name",
     "submit": "Submit score",

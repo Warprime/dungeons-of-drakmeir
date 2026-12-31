@@ -33,9 +33,10 @@ for (const { id, replay } of runs) {
     const dungeon = Object.values(data.dungeons).find((d) => d.id === rp.d);
     if (!dungeon) throw new Error(`unknown dungeon ${rp.d}`);
     game = createGame(data, dungeon);
-    game.start({ preset: rp.p, mode: rp.m, seed: rp.s });
+    game.start({ preset: rp.p, mode: rp.m, seed: rp.s, cls: rp.k }); // cls: older versions ignore it
     for (const cmd of rp.commands) {
-      if (cmd.t === 'perk') { if (cmd.path) EventBus.emit('perk:path', cmd.path); EventBus.emit('perk:choose', cmd.id); } // the card: a path, then a perk
+      if (cmd.t === 'perk') { if (cmd.path) EventBus.emit('perk:path', cmd.path); EventBus.emit('perk:choose', cmd.id); } // the card (before 0.20.27: a path, then a perk)
+      else if (cmd.t === 'reroll') EventBus.emit('perk:reroll'); // 0.20.27 on: gold for a new offer
       else if (cmd.t === 'sort') EventBus.emit('pack:sort');
       else EventBus.emit('command', cmd);
       const s = game.getState();

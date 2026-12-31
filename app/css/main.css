@@ -411,7 +411,7 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
   --glow-lit: rgba(255, 200, 110, 0.95); --glow-dim: rgba(230, 150, 60, 0.6);
 }
 :is(.menu-button, .actions button, .death button, .stairs-float, .pack-header button, .floor-map-header button, .pack-actions button, .pack-backpack button,
-    .run-choice, .mode-choice, .continue-run, .code-box button, .menu-panel button, button.quick-row, .levelup .perk, .lore button) {
+    .run-choice, .mode-choice, .continue-run, .code-box button, .menu-panel button, button.quick-row, .levelup .perk, .levelup-reroll, .class-choice, .lore button) {
   position: relative;
   background: linear-gradient(160deg, var(--plate-hi), var(--plate-mid) 45%, var(--plate-lo));
   border: 1px solid #000;
@@ -420,7 +420,7 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
   cursor: pointer;
 }
 :is(.menu-button, .actions button, .death button, .stairs-float, .pack-header button, .floor-map-header button, .pack-actions button, .pack-backpack button,
-    .run-choice, .mode-choice, .continue-run, .code-box button, .menu-panel button, button.quick-row, .levelup .perk, .lore button)::before {
+    .run-choice, .mode-choice, .continue-run, .code-box button, .menu-panel button, button.quick-row, .levelup .perk, .levelup-reroll, .class-choice, .lore button)::before {
   content: ""; position: absolute; inset: 3px; border-radius: 1px; pointer-events: none;
   border: 1px solid; border-color: var(--etch-lit) var(--etch-dim) var(--etch-dim) var(--etch-lit);
   box-shadow: -1px -1px 0 rgba(0, 0, 0, 0.6), 1px 1px 0 rgba(255, 220, 160, 0.05);
@@ -435,24 +435,34 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
 .levelup .perk { color: var(--ink); }
 .levelup .perk .perk-name { color: var(--path, #ffd75a); }
 /* Perk cards in their path's colour (Eric 2026-12-24; colours Claude's): the name, the etched line and the glow. */
-.levelup .perk[class*="path-"] { --etch-lit: var(--path); --etch-dim: var(--path-dim);
+.levelup .perk[class*="path-"], .class-choice[class*="path-"] { --etch-lit: var(--path); --etch-dim: var(--path-dim);
   box-shadow: inset 1px 1px 0 rgba(255, 220, 160, 0.25), inset -1px -2px 0 rgba(0, 0, 0, 0.55), 0 2px 0 #000, 0 0 12px var(--path-dim); }
-.levelup .perk.path-warrior { --path: #ffd75a; --path-dim: rgba(240, 190, 60, 0.45); }
-.levelup .perk.path-rogue { --path: #ff6a5a; --path-dim: rgba(220, 70, 60, 0.45); }
-.levelup .perk.path-magic { --path: #7ab4ff; --path-dim: rgba(80, 140, 240, 0.45); }
-.levelup .perk.path-general { --path: #c4c4c4; --path-dim: rgba(170, 170, 170, 0.4); }
+:is(.levelup .perk, .class-choice).path-warrior { --path: #ffd75a; --path-dim: rgba(240, 190, 60, 0.45); }
+:is(.levelup .perk, .class-choice).path-rogue { --path: #ff6a5a; --path-dim: rgba(220, 70, 60, 0.45); }
+:is(.levelup .perk, .class-choice).path-mage { --path: #7ab4ff; --path-dim: rgba(80, 140, 240, 0.45); }
+:is(.levelup .perk, .class-choice).path-ranger { --path: #7fdc6a; --path-dim: rgba(90, 200, 80, 0.45); }
+.levelup .levelup-reroll { align-self: center; margin-top: 4px; font-size: 12px; padding: 6px 12px; }
+.levelup .levelup-reroll:disabled { opacity: 0.45; cursor: default; }
+/* The class cards (title screen, after the run length; Eric 2026-12-31). */
+.class-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(520px, 94%); margin-top: 0.5rem; }
+.class-choice { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 8px 10px; font: inherit; color: var(--ink); text-align: left; }
+.class-choice .class-name { color: var(--path, var(--torch)); font-size: 16px; }
+.class-choice .class-kit { font-size: 11px; color: var(--torch); }
+.class-choice .class-desc { font-size: 11px; color: var(--dim); }
+.class-back { margin-top: 10px; }
+:is(.levelup .perk, .class-choice).path-general { --path: #c4c4c4; --path-dim: rgba(170, 170, 170, 0.4); }
 @media (hover: hover) and (pointer: fine) {
   :is(.menu-button, .actions button, .death button, .stairs-float, .pack-header button, .floor-map-header button, .pack-actions button, .pack-backpack button,
-    .run-choice, .mode-choice, .continue-run, .code-box button, .menu-panel button, button.quick-row, .levelup .perk, .lore button):hover:not(:disabled) { --plate-hi: #3d3746; --etch-lit: var(--glow-lit); }
+    .run-choice, .mode-choice, .continue-run, .code-box button, .menu-panel button, button.quick-row, .levelup .perk, .levelup-reroll, .class-choice, .lore button):hover:not(:disabled) { --plate-hi: #3d3746; --etch-lit: var(--glow-lit); }
 }
 :is(.menu-button, .actions button, .death button, .stairs-float, .pack-header button, .floor-map-header button, .pack-actions button, .pack-backpack button,
-    .run-choice, .mode-choice, .continue-run, .code-box button, .menu-panel button, button.quick-row, .levelup .perk, .lore button):active:not(:disabled) {
+    .run-choice, .mode-choice, .continue-run, .code-box button, .menu-panel button, button.quick-row, .levelup .perk, .levelup-reroll, .class-choice, .lore button):active:not(:disabled) {
   background: linear-gradient(160deg, var(--plate-lo), #1d1a22);
   box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.8);
   transform: translate(1px, 2px);
 }
 :is(.menu-button, .actions button, .death button, .stairs-float, .pack-header button, .floor-map-header button, .pack-actions button, .pack-backpack button,
-    .run-choice, .mode-choice, .continue-run, .code-box button, .menu-panel button, button.quick-row, .levelup .perk, .lore button):active:not(:disabled)::before { border-color: var(--etch-dim) var(--etch-lit) var(--etch-lit) var(--etch-dim); }
+    .run-choice, .mode-choice, .continue-run, .code-box button, .menu-panel button, button.quick-row, .levelup .perk, .levelup-reroll, .class-choice, .lore button):active:not(:disabled)::before { border-color: var(--etch-dim) var(--etch-lit) var(--etch-lit) var(--etch-dim); }
 
 /* Leaderboard on the end screen (js/ui/leaderboard-panel.js) */
 .board-slot { width: min(520px, 92%); }
@@ -481,6 +491,9 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
 .board-rows li.me .board-rank, .board-rows li.me .board-result { color: inherit; }
 .board-name { display: flex; gap: 4px; min-width: 0; white-space: nowrap; }
 .board-name-text { overflow: hidden; text-overflow: ellipsis; }
+.board-class { font-size: 0.8em; color: var(--path, var(--dim)); align-self: center; }
+.board-class.path-warrior { --path: #ffd75a; } .board-class.path-rogue { --path: #ff6a5a; }
+.board-class.path-mage { --path: #7ab4ff; } .board-class.path-ranger { --path: #7fdc6a; }
 /* Replay check marks (docs/replay-check-plan.md): ✓ checked, ⏳ being checked. */
 .board-check { flex: none; font-size: 11px; }
 .board-check.checked { color: #8fd18f; }

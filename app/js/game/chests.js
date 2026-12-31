@@ -5,10 +5,10 @@
 //
 // ctx is game.js's context (state, data, text, log, catalog, spawnLoot, ...).
 
-import { key, getCell, setCell } from './grid.js?v=0.20.26';
-import { trapAt, trigger, moveIntoKnownTrap, alert } from './traps.js?v=0.20.26';
-import { rollDamage } from './combat.js?v=0.20.26';
-import { chestType } from './treasure.js?v=0.20.26';
+import { key, getCell, setCell } from './grid.js?v=0.20.27';
+import { trapAt, trigger, moveIntoKnownTrap, alert } from './traps.js?v=0.20.27';
+import { rollDamage } from './combat.js?v=0.20.27';
+import { chestType } from './treasure.js?v=0.20.27';
 
 export const chestAt = (state, x, y) => state.chests?.find((c) => c.x === x && c.y === y) ?? null;
 
@@ -17,7 +17,7 @@ function burnScrolls(ctx, chest) {
   const { state, catalog, text, log } = ctx;
   if (!state.env.get(key(chest.x, chest.y))?.burning) return;
   const before = chest.contents.length;
-  chest.contents = chest.contents.filter((c) => !c.itemId || catalog.get(c.itemId)?.look !== 'scroll');
+  chest.contents = chest.contents.filter((c) => !c.itemId || !['scroll', 'book'].includes(catalog.get(c.itemId)?.look)); // paper burns: scrolls and books
   if (chest.contents.length < before && state.visible?.has(key(chest.x, chest.y))) log(text.log.chestScrollsBurn);
 }
 

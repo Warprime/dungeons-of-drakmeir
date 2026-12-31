@@ -851,6 +851,11 @@
       "glyph": "~",
       "color": "#f0e8c8"
     },
+    "book": {
+      "glyph": "=",
+      "color": "#c89a5a",
+      "_note": "Books (books.js): a leather brown."
+    },
     "oil-flask": {
       "glyph": "!",
       "color": "#c8963c",

@@ -2,11 +2,11 @@
 // Unequip / Drop actions. Abilities: the perks you've picked, with their ranks (Eric 2026-12-17).
 // Opening it is free; each action is a normal turn-taking command.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.26';
-import { format } from '../util/format.js?v=0.20.26';
-import { SLOTS, slotsFor } from '../game/equipment.js?v=0.20.26';
-import { itemName, isUnknown, needsIdentify, isMagical, looksBad, canUpgrade, maxCharges } from '../game/items.js?v=0.20.26';
-import { rankOf } from '../game/progression.js?v=0.20.26';
+import { EventBus } from '../core/event-bus.js?v=0.20.27';
+import { format } from '../util/format.js?v=0.20.27';
+import { SLOTS, slotsFor } from '../game/equipment.js?v=0.20.27';
+import { itemName, isUnknown, needsIdentify, isMagical, looksBad, canUpgrade, maxCharges } from '../game/items.js?v=0.20.27';
+import { rankOf } from '../game/progression.js?v=0.20.27';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -65,7 +65,7 @@ export function createInventoryScreen(container, data, catalog) {
       if (item.curse && item.curseHidden) bits.push(t.unknownCurse);
       else if (item.curse) bits.push(format(t.curseDetail, { curse: state.curseNames.get(item.curse), description: state.curseText.get(item.curse) }));
     }
-    if (entry.kind === 'key') bits.push(def.description);
+    if (entry.kind === 'key' || entry.kind === 'book') bits.push(def.description); // a book: what it teaches while carried (books.js)
     if (entry.kind === 'consumable') {
       for (const use of ['drink', 'throw', 'read']) {
         if (def[use]) bits.push(format(t.effects[use], { effect: describeEffect(def[use]) }));
@@ -217,17 +217,20 @@ export function createInventoryScreen(container, data, catalog) {
     list.querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
   }
 
-  // The perks you've picked, in the order you took them, with rank and what they do.
+  // The perks you've picked, in the order you took them, with rank and what they do; then what carried
+  // books add (books.js), marked as from a book.
   function abilities(list) {
     const prog = data.progression;
-    const taken = Object.keys(state.player.perks ?? {}).filter((id) => rankOf(state.player, id) > 0 && prog.perks.list[id]);
+    const ranks = state.player.perkRanks ?? state.player.perks ?? {};
+    const taken = Object.keys(ranks).filter((id) => ranks[id] > 0 && prog.perks.list[id]);
     list.append(el('div', 'pack-section', format(t.abilitiesLevel, { level: state.player.level ?? 1 })));
     if (!taken.length) list.append(el('div', 'pack-row empty', t.noAbilities));
     for (const id of taken) {
       const perk = prog.perks.list[id];
       const r = el('div', 'pack-row ability');
       const main = el('div', 'pack-main');
-      main.append(el('span', 'name magic', perk.name), el('span', 'ability-rank', format(text.levelUp.rank, { rank: rankOf(state.player, id), max: perk.maxRank })));
+      const fromBook = ranks[id] > rankOf(state.player, id) ? t.fromBook : '';
+      main.append(el('span', 'name magic', perk.name), el('span', 'ability-rank', format(text.levelUp.rank, { rank: ranks[id], max: perk.maxRank }) + fromBook));
       r.append(main, el('div', 'pack-detail', perk.description));
       list.append(r);
     }

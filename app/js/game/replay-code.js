@@ -48,10 +48,10 @@ const toB64 = (text) => {
 };
 const fromB64 = (b64) => new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
 
-// meta: { version, dungeonId }. state.run.from is the save it continued from (null for a fresh run).
+// meta: { version, dungeonId }. k: the class (from 0.20.27). state.run.from is the save it continued from (null for a fresh run).
 export function packReplay(state, meta) {
   const r = state.run;
-  const body = { v: meta.version, d: meta.dungeonId, m: r.mode, p: r.preset, s: r.seed, from: r.from ?? null, c: packCommands(r.commands) };
+  const body = { v: meta.version, d: meta.dungeonId, m: r.mode, p: r.preset, s: r.seed, k: state.player.cls, from: r.from ?? null, c: packCommands(r.commands) };
   return `REPLAY1.${toB64(JSON.stringify(body))}`;
 }
 

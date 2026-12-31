@@ -1,26 +1,26 @@
 // Builds one floor: cave layout, player start, stairs, monster placement.
 // Deterministic: everything comes from the floor's seeded RNG stream.
 
-import Cellular from '../../vendor/rot/map/cellular.js?v=0.20.26';
-import RotRNG from '../../vendor/rot/rng.js?v=0.20.26';
-import { createGrid, setCell, getCell, floodDistances, key, chebyshev, DIRS_8 } from './grid.js?v=0.20.26';
-import { placeFeatures, placeStairsLight, placeArrival, rockBehind, openWayToExit } from './floor-features.js?v=0.20.26';
-import { placeLoot } from './loot.js?v=0.20.26';
-import { placeMonsters, buildLair, settleBig } from './floor-monsters.js?v=0.20.26';
-import { placeTraps } from './floor-traps.js?v=0.20.26';
-import { buildChamber, placeGasVents } from './floor-gas.js?v=0.20.26';
-import { placeChests, placeBossChest } from './floor-chests.js?v=0.20.26';
-import { buildMine, layTracks } from './floor-mine.js?v=0.20.26';
-import { buildSewer } from './floor-sewer.js?v=0.20.26';
-import { buildTomb } from './floor-tomb.js?v=0.20.26';
-import { roomDoorways } from './floor-doors.js?v=0.20.26';
-import { buildKeep } from './floor-keep.js?v=0.20.26';
-import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.20.26';
-import { styleConfig } from './water-plan.js?v=0.20.26';
-import { planHomes, groupsReplaced, freeGroupsReplaced, placeHomes } from './floor-homes.js?v=0.20.26';
-import { placeCourt } from './floor-court.js?v=0.20.26';
-import { placeBlob } from './blob.js?v=0.20.26';
-import { placeSecrets, placeShortcuts } from './floor-secrets.js?v=0.20.26';
+import Cellular from '../../vendor/rot/map/cellular.js?v=0.20.27';
+import RotRNG from '../../vendor/rot/rng.js?v=0.20.27';
+import { createGrid, setCell, getCell, floodDistances, key, chebyshev, DIRS_8 } from './grid.js?v=0.20.27';
+import { placeFeatures, placeStairsLight, placeArrival, rockBehind, openWayToExit } from './floor-features.js?v=0.20.27';
+import { placeLoot } from './loot.js?v=0.20.27';
+import { placeMonsters, buildLair, settleBig } from './floor-monsters.js?v=0.20.27';
+import { placeTraps } from './floor-traps.js?v=0.20.27';
+import { buildChamber, placeGasVents } from './floor-gas.js?v=0.20.27';
+import { placeChests, placeBossChest } from './floor-chests.js?v=0.20.27';
+import { buildMine, layTracks } from './floor-mine.js?v=0.20.27';
+import { buildSewer } from './floor-sewer.js?v=0.20.27';
+import { buildTomb } from './floor-tomb.js?v=0.20.27';
+import { roomDoorways } from './floor-doors.js?v=0.20.27';
+import { buildKeep } from './floor-keep.js?v=0.20.27';
+import { makeElevation, applyWater, finishWater } from './floor-water.js?v=0.20.27';
+import { styleConfig } from './water-plan.js?v=0.20.27';
+import { planHomes, groupsReplaced, freeGroupsReplaced, placeHomes } from './floor-homes.js?v=0.20.27';
+import { placeCourt } from './floor-court.js?v=0.20.27';
+import { placeBlob } from './blob.js?v=0.20.27';
+import { placeSecrets, placeShortcuts } from './floor-secrets.js?v=0.20.27';
 
 const MAX_ATTEMPTS = 20;
 
@@ -263,6 +263,26 @@ export function generateFloor(data, rng) {
     const reserved = new Set([key(start[0], start[1]), key(stairs[0], stairs[1])]);
     const loot = placeLoot(data, rng, spawnable.filter(([x, y]) => getCell(grid, x, y) === 'floor'), data.floorNumber ?? 1, reserved);
     if (blob) loot.push(...blob.loot);
+    // Floor 1 always has a Healing Potion (Eric 2026-12-31: none in the starting kit), on bare floor you
+    // can walk to, not next to the start. Own stream, so nothing else on the floor moves for it.
+    const firstPotion = data.config.floors.firstFloorPotion;
+    const openSpots = () => { // bare floor you can walk to from the start (not behind a secret door), not next to it
+      const used = new Set([...reserved, ...loot.map((l) => key(l.x, l.y))]);
+      const open = floodDistances(grid, start[0], start[1], (x, y) => walkable(x, y) && getCell(grid, x, y) !== 'secret-doorway');
+      return spawnable.filter(([x, y]) => getCell(grid, x, y) === 'floor' && !used.has(key(x, y)) && (open.get(key(x, y)) ?? 0) > 3);
+    };
+    if (firstPotion && (data.floorNumber ?? 1) === 1) {
+      const spots = openSpots();
+      if (spots.length) { const [x, y] = rng.fork('first-potion').pick(spots); loot.push({ x, y, itemId: firstPotion, upgrade: 0, curse: null }); }
+    }
+    // This floor's book (books.js; the run plans which floors): in one of its chests, or on the floor.
+    const bookRng = data.book ? rng.fork('book') : null;
+    const bookItem = data.book ? { itemId: `book-${data.book}`, upgrade: 0, curse: null } : null;
+    const bookInChest = bookRng ? bookRng.chance(data.progression?.perks.books?.inChestChance ?? 0) : false;
+    if (bookItem && !bookInChest) {
+      const spots = openSpots();
+      if (spots.length) { const [x, y] = bookRng.pick(spots); loot.push({ x, y, ...bookItem }); }
+    }
     // Traps last, so adding them doesn't change the rest of the layout for a seed.
     const taken = new Set([...monsters.map((m) => key(m.x, m.y)), ...loot.map((l) => key(l.x, l.y))]);
     const traps = data.traps ? placeTraps(data, rng, grid, spawnable.filter(([x, y]) => !taken.has(key(x, y))), start) : [];
@@ -300,6 +320,15 @@ export function generateFloor(data, rng) {
     }
     if (court) placedChests.chests.push(...court.chests);
     if (bossChest) placedChests.chests.push(bossChest);
+    if (bookItem && bookInChest) { // an ordinary chest (not the boss's); none on this floor: on the floor after all
+      const chests = placedChests.chests.filter((ch) => ch !== bossChest && Array.isArray(ch.contents));
+      if (chests.length) bookRng.pick(chests).contents.push(bookItem);
+      else {
+        const busy = new Set([...traps, ...placedChests.chests, ...monsters, ...corpses].map((o) => key(o.x, o.y)));
+        const spots = openSpots().filter(([x, y]) => !busy.has(key(x, y)));
+        if (spots.length) { const [x, y] = bookRng.pick(spots); loot.push({ x, y, ...bookItem }); }
+      }
+    }
     if (chamber) {
       loot.push(...chamber.loot);
       traps.push({ id: 'drain-grate', x: chamber.grate[0], y: chamber.grate[1], known: false, disarm: 0 });

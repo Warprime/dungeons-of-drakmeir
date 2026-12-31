@@ -24,6 +24,7 @@ export async function loadGameData(env) {
     daily: config.daily ?? null, // the daily pool (app/js/core/daily.js): which dungeon each day plays
     aliases: Object.fromEntries(Object.entries(config.dungeonAliases ?? {}).filter(([k]) => !k.startsWith('_'))), // old ids -> new
     presets: config.runPresets, // { short: 3, standard: 5, long: 8 }
+    classes: config.player?.classes ?? [], // starting classes (0.20.27 on); a replay's k must be one
     savePrefix: config.save.codePrefix, // save codes start with this (e.g. DRK)
   };
   cached = { at: Date.now(), value };

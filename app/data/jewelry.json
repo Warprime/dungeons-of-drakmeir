@@ -90,6 +90,17 @@
       "weight": 1,
       "minFloor": 1,
       "description": "Protection +1: +1 armor."
+    },
+    {
+      "id": "ring-mana",
+      "name": "Ring of Mana",
+      "effects": {
+        "rechargeFaster": 0.2
+      },
+      "weight": 1,
+      "minFloor": 1,
+      "description": "Mana: wands and staffs in your hands recharge 20% faster (a charge every 48 turns instead of 60).",
+      "_note": "Eric 2026-12-31: the Mage's starting ring (never cursed then); found ones can be cursed like any ring. With Mana Charge it multiplies (Claude): 60 -> 48 alone, 38 with rank 1, 29 with rank 2."
     }
   ],
   "amulets": [
@@ -107,11 +118,12 @@
       "id": "amulet-warding",
       "name": "Amulet of Protection",
       "effects": {
-        "armor": 2
+        "armor": 1
       },
       "weight": 1,
       "minFloor": 2,
-      "description": "Protection +2: +2 armor (you always take at least 1 damage)."
+      "description": "Protection +1: +1 armor.",
+      "_note": "Eric 2026-12-31: was +2, too strong; now the same as the Ring of Protection."
     },
     {
       "id": "amulet-water-walking",
