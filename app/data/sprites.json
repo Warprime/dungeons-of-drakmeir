@@ -9,7 +9,7 @@
       "spacing": 0
     },
     "items": {
-      "file": "assets/sprites/items.png?h=bb70a03838",
+      "file": "assets/sprites/items.png?h=358a279f66",
       "cell": 64,
       "spacing": 0
     },
@@ -4092,475 +4092,550 @@
       "col": 2,
       "row": 1
     },
-    "book": {
+    "book.c01": {
       "sheet": "items",
       "col": 3,
       "row": 1
+    },
+    "book.c02": {
+      "sheet": "items",
+      "col": 4,
+      "row": 1
+    },
+    "book.c03": {
+      "sheet": "items",
+      "col": 5,
+      "row": 1
+    },
+    "book.c04": {
+      "sheet": "items",
+      "col": 6,
+      "row": 1
+    },
+    "book.c05": {
+      "sheet": "items",
+      "col": 7,
+      "row": 1
+    },
+    "book.c06": {
+      "sheet": "items",
+      "col": 0,
+      "row": 2
+    },
+    "book.c07": {
+      "sheet": "items",
+      "col": 1,
+      "row": 2
+    },
+    "book.c08": {
+      "sheet": "items",
+      "col": 2,
+      "row": 2
+    },
+    "book.c09": {
+      "sheet": "items",
+      "col": 3,
+      "row": 2
+    },
+    "book.c10": {
+      "sheet": "items",
+      "col": 4,
+      "row": 2
+    },
+    "book.c11": {
+      "sheet": "items",
+      "col": 5,
+      "row": 2
+    },
+    "book.c12": {
+      "sheet": "items",
+      "col": 6,
+      "row": 2
+    },
+    "book.c13": {
+      "sheet": "items",
+      "col": 7,
+      "row": 2
+    },
+    "book.c14": {
+      "sheet": "items",
+      "col": 0,
+      "row": 3
+    },
+    "book.c15": {
+      "sheet": "items",
+      "col": 1,
+      "row": 3
+    },
+    "book.c16": {
+      "sheet": "items",
+      "col": 2,
+      "row": 3
     },
     "bow": {
       "sheet": "items",
-      "col": 4,
-      "row": 1
+      "col": 3,
+      "row": 3
     },
     "breastplate": {
       "sheet": "items",
-      "col": 5,
-      "row": 1
+      "col": 4,
+      "row": 3
     },
     "bullseye-lantern": {
       "sheet": "items",
-      "col": 6,
-      "row": 1
+      "col": 5,
+      "row": 3
     },
     "chain": {
       "sheet": "items",
-      "col": 7,
-      "row": 1
+      "col": 6,
+      "row": 3
     },
     "cloth-padding": {
       "sheet": "items",
-      "col": 0,
-      "row": 2
+      "col": 7,
+      "row": 3
     },
     "crossbow": {
       "sheet": "items",
-      "col": 1,
-      "row": 2
+      "col": 0,
+      "row": 4
     },
     "dagger": {
       "sheet": "items",
-      "col": 2,
-      "row": 2
+      "col": 1,
+      "row": 4
     },
     "full-plate": {
       "sheet": "items",
-      "col": 3,
-      "row": 2
+      "col": 2,
+      "row": 4
     },
     "fx.arrow": {
       "sheet": "items",
-      "col": 4,
-      "row": 2
+      "col": 3,
+      "row": 4
     },
     "fx.dark-flame": {
       "sheet": "items",
-      "col": 5,
-      "row": 2
+      "col": 4,
+      "row": 4
     },
     "fx.dart": {
       "sheet": "items",
-      "col": 6,
-      "row": 2
+      "col": 5,
+      "row": 4
     },
     "fx.death-bolt": {
       "sheet": "items",
-      "col": 7,
-      "row": 2
+      "col": 6,
+      "row": 4
     },
     "fx.death-burst": {
       "sheet": "items",
-      "col": 0,
-      "row": 3
+      "col": 7,
+      "row": 4
     },
     "fx.fire-bolt": {
       "sheet": "items",
-      "col": 1,
-      "row": 3
+      "col": 0,
+      "row": 5
     },
     "fx.frost-bolt": {
       "sheet": "items",
-      "col": 2,
-      "row": 3
+      "col": 1,
+      "row": 5
     },
     "fx.gas-puff": {
       "sheet": "items",
-      "col": 3,
-      "row": 3
+      "col": 2,
+      "row": 5
     },
     "fx.heal-leaf": {
       "sheet": "items",
-      "col": 4,
-      "row": 3
+      "col": 3,
+      "row": 5
     },
     "fx.ice-burst": {
       "sheet": "items",
-      "col": 5,
-      "row": 3
+      "col": 4,
+      "row": 5
     },
     "fx.ice-crystals": {
       "sheet": "items",
-      "col": 6,
-      "row": 3
+      "col": 5,
+      "row": 5
     },
     "fx.ice-sheet": {
       "sheet": "items",
-      "col": 7,
-      "row": 3
+      "col": 6,
+      "row": 5
     },
     "fx.lightning-burst": {
       "sheet": "items",
-      "col": 0,
-      "row": 4
+      "col": 7,
+      "row": 5
     },
     "fx.log": {
       "sheet": "items",
-      "col": 1,
-      "row": 4
+      "col": 0,
+      "row": 6
     },
     "fx.net": {
       "sheet": "items",
-      "col": 2,
-      "row": 4
+      "col": 1,
+      "row": 6
     },
     "fx.spark-1": {
       "sheet": "items",
-      "col": 3,
-      "row": 4
+      "col": 2,
+      "row": 6
     },
     "fx.spark-2": {
       "sheet": "items",
-      "col": 4,
-      "row": 4
+      "col": 3,
+      "row": 6
     },
     "fx.spark-3": {
       "sheet": "items",
-      "col": 5,
-      "row": 4
+      "col": 4,
+      "row": 6
     },
     "fx.spikes": {
       "sheet": "items",
-      "col": 6,
-      "row": 4
+      "col": 5,
+      "row": 6
     },
     "fx.spirit": {
       "sheet": "items",
-      "col": 7,
-      "row": 4
+      "col": 6,
+      "row": 6
     },
     "fx.stone": {
       "sheet": "items",
-      "col": 0,
-      "row": 5
+      "col": 7,
+      "row": 6
     },
     "fx.web": {
       "sheet": "items",
-      "col": 1,
-      "row": 5
+      "col": 0,
+      "row": 7
     },
     "fx.web-ball": {
       "sheet": "items",
-      "col": 2,
-      "row": 5
+      "col": 1,
+      "row": 7
     },
     "fx.webbed": {
       "sheet": "items",
-      "col": 3,
-      "row": 5
+      "col": 2,
+      "row": 7
     },
     "gold-coins": {
       "sheet": "items",
-      "col": 4,
-      "row": 5
+      "col": 3,
+      "row": 7
     },
     "gold-hoard": {
       "sheet": "items",
-      "col": 5,
-      "row": 5
+      "col": 4,
+      "row": 7
     },
     "gold-key": {
       "sheet": "items",
-      "col": 6,
-      "row": 5
+      "col": 5,
+      "row": 7
     },
     "gold-large-sack": {
       "sheet": "items",
-      "col": 7,
-      "row": 5
+      "col": 6,
+      "row": 7
     },
     "gold-open-chest": {
       "sheet": "items",
-      "col": 0,
-      "row": 6
+      "col": 7,
+      "row": 7
     },
     "gold-pile": {
       "sheet": "items",
-      "col": 1,
-      "row": 6
+      "col": 0,
+      "row": 8
     },
     "gold-sack": {
       "sheet": "items",
-      "col": 2,
-      "row": 6
+      "col": 1,
+      "row": 8
     },
     "gold-sacks": {
       "sheet": "items",
-      "col": 3,
-      "row": 6
+      "col": 2,
+      "row": 8
     },
     "greatsword": {
       "sheet": "items",
-      "col": 4,
-      "row": 6
+      "col": 3,
+      "row": 8
     },
     "half-plate": {
       "sheet": "items",
-      "col": 5,
-      "row": 6
+      "col": 4,
+      "row": 8
     },
     "hand-axe": {
       "sheet": "items",
-      "col": 6,
-      "row": 6
+      "col": 5,
+      "row": 8
     },
     "iron-greaves": {
       "sheet": "items",
-      "col": 7,
-      "row": 6
+      "col": 6,
+      "row": 8
     },
     "iron-helm": {
       "sheet": "items",
-      "col": 0,
-      "row": 7
+      "col": 7,
+      "row": 8
     },
     "key": {
       "sheet": "items",
-      "col": 1,
-      "row": 7
+      "col": 0,
+      "row": 9
     },
     "lantern": {
       "sheet": "items",
-      "col": 2,
-      "row": 7
+      "col": 1,
+      "row": 9
     },
     "large-torch": {
       "sheet": "items",
-      "col": 3,
-      "row": 7
+      "col": 2,
+      "row": 9
     },
     "large-torch.lit": {
       "sheet": "items",
-      "col": 4,
-      "row": 7
+      "col": 3,
+      "row": 9
     },
     "leather": {
       "sheet": "items",
-      "col": 5,
-      "row": 7
+      "col": 4,
+      "row": 9
     },
     "leather-boots": {
       "sheet": "items",
-      "col": 6,
-      "row": 7
+      "col": 5,
+      "row": 9
     },
     "leather-cap": {
       "sheet": "items",
-      "col": 7,
-      "row": 7
+      "col": 6,
+      "row": 9
     },
     "longsword": {
       "sheet": "items",
-      "col": 0,
-      "row": 8
+      "col": 7,
+      "row": 9
     },
     "mace": {
       "sheet": "items",
-      "col": 1,
-      "row": 8
+      "col": 0,
+      "row": 10
     },
     "oil-flask": {
       "sheet": "items",
-      "col": 2,
-      "row": 8
+      "col": 1,
+      "row": 10
     },
     "pike": {
       "sheet": "items",
-      "col": 3,
-      "row": 8
+      "col": 2,
+      "row": 10
     },
     "potion-healing": {
       "sheet": "items",
-      "col": 4,
-      "row": 8
+      "col": 3,
+      "row": 10
     },
     "potion.amber": {
       "sheet": "items",
-      "col": 5,
-      "row": 8
+      "col": 4,
+      "row": 10
     },
     "potion.bubbling": {
       "sheet": "items",
-      "col": 6,
-      "row": 8
+      "col": 5,
+      "row": 10
     },
     "potion.crimson": {
       "sheet": "items",
-      "col": 7,
-      "row": 8
+      "col": 6,
+      "row": 10
     },
     "potion.murky": {
       "sheet": "items",
-      "col": 0,
-      "row": 9
+      "col": 7,
+      "row": 10
     },
     "potion.silvery": {
       "sheet": "items",
-      "col": 1,
-      "row": 9
+      "col": 0,
+      "row": 11
     },
     "potion.violet": {
       "sheet": "items",
-      "col": 2,
-      "row": 9
+      "col": 1,
+      "row": 11
     },
     "ring.bone": {
       "sheet": "items",
-      "col": 3,
-      "row": 9
+      "col": 2,
+      "row": 11
     },
     "ring.bronze": {
       "sheet": "items",
-      "col": 4,
-      "row": 9
+      "col": 3,
+      "row": 11
     },
     "ring.copper": {
       "sheet": "items",
-      "col": 5,
-      "row": 9
+      "col": 4,
+      "row": 11
     },
     "ring.gold": {
       "sheet": "items",
-      "col": 6,
-      "row": 9
+      "col": 5,
+      "row": 11
     },
     "ring.iron": {
       "sheet": "items",
-      "col": 7,
-      "row": 9
+      "col": 6,
+      "row": 11
     },
     "ring.ivory": {
       "sheet": "items",
-      "col": 0,
-      "row": 10
+      "col": 7,
+      "row": 11
     },
     "ring.jade": {
       "sheet": "items",
-      "col": 1,
-      "row": 10
+      "col": 0,
+      "row": 12
     },
     "ring.obsidian": {
       "sheet": "items",
-      "col": 2,
-      "row": 10
+      "col": 1,
+      "row": 12
     },
     "ring.platinum": {
       "sheet": "items",
-      "col": 3,
-      "row": 10
+      "col": 2,
+      "row": 12
     },
     "ring.silver": {
       "sheet": "items",
-      "col": 4,
-      "row": 10
+      "col": 3,
+      "row": 12
     },
     "ring.wood": {
       "sheet": "items",
-      "col": 5,
-      "row": 10
+      "col": 4,
+      "row": 12
     },
     "scroll-identify": {
       "sheet": "items",
-      "col": 6,
-      "row": 10
+      "col": 5,
+      "row": 12
     },
     "scroll-upgrade": {
       "sheet": "items",
-      "col": 7,
-      "row": 10
+      "col": 6,
+      "row": 12
     },
     "shield": {
       "sheet": "items",
-      "col": 0,
-      "row": 11
+      "col": 7,
+      "row": 12
     },
     "short-sword": {
       "sheet": "items",
-      "col": 1,
-      "row": 11
+      "col": 0,
+      "row": 13
     },
     "sling": {
       "sheet": "items",
-      "col": 2,
-      "row": 11
+      "col": 1,
+      "row": 13
     },
     "small-torch": {
       "sheet": "items",
-      "col": 3,
-      "row": 11
+      "col": 2,
+      "row": 13
     },
     "small-torch.lit": {
       "sheet": "items",
-      "col": 4,
-      "row": 11
+      "col": 3,
+      "row": 13
     },
     "spear": {
       "sheet": "items",
-      "col": 5,
-      "row": 11
+      "col": 4,
+      "row": 13
     },
     "staff.bone": {
       "sheet": "items",
-      "col": 6,
-      "row": 11
+      "col": 5,
+      "row": 13
     },
     "staff.crystal": {
       "sheet": "items",
-      "col": 7,
-      "row": 11
+      "col": 6,
+      "row": 13
     },
     "staff.ironwood": {
       "sheet": "items",
-      "col": 0,
-      "row": 12
+      "col": 7,
+      "row": 13
     },
     "staff.obsidian": {
       "sheet": "items",
-      "col": 1,
-      "row": 12
+      "col": 0,
+      "row": 14
     },
     "staff.rosewood": {
       "sheet": "items",
-      "col": 2,
-      "row": 12
+      "col": 1,
+      "row": 14
     },
     "wand.ash": {
       "sheet": "items",
-      "col": 3,
-      "row": 12
+      "col": 2,
+      "row": 14
     },
     "wand.birch": {
       "sheet": "items",
-      "col": 4,
-      "row": 12
+      "col": 3,
+      "row": 14
     },
     "wand.oak": {
       "sheet": "items",
-      "col": 5,
-      "row": 12
+      "col": 4,
+      "row": 14
     },
     "wand.pine": {
       "sheet": "items",
-      "col": 6,
-      "row": 12
+      "col": 5,
+      "row": 14
     },
     "wand.willow": {
       "sheet": "items",
-      "col": 7,
-      "row": 12
+      "col": 6,
+      "row": 14
     },
     "warhammer": {
       "sheet": "items",
-      "col": 0,
-      "row": 13
+      "col": 7,
+      "row": 14
     }
   },
   "actorLook": {
@@ -6993,6 +7068,30 @@
     "plank-bridge": {
       "as": "bridge",
       "depth": "around"
+    }
+  },
+  "bookCovers": {
+    "_note": "Books (books.js): Eric's books.png (2026-12-31), 16 covers in reading order, book.c01 ... book.c16. pins: a perk's own cover (Claude's picks by look, for Eric to change); every other book gets one from its id (always the same).",
+    "count": 16,
+    "pins": {
+      "undead-bane": 7,
+      "elementalist": 3,
+      "fire-brand": 12,
+      "fire-hardened": 12,
+      "poison-master": 11,
+      "poison-resistance": 11,
+      "beast-slayer": 13,
+      "beastkin-bane": 14,
+      "shadow": 6,
+      "shadow-walker": 6,
+      "keen-eyes": 8,
+      "wand-mastery": 5,
+      "attunement": 5,
+      "arcane-knowledge": 1,
+      "armor-training": 16,
+      "hardy": 15,
+      "water-walker": 9,
+      "giant-killer": 4
     }
   },
   "ammoLooks": {

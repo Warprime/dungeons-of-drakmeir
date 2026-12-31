@@ -1,27 +1,28 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.27';
-import { getSettings } from '../core/settings.js?v=0.20.27';
-import { getCell, key } from '../game/grid.js?v=0.20.27';
-import { createSprites } from './sprites.js?v=0.20.27';
-import { createWalls } from './walls.js?v=0.20.27';
-import { createWater } from './water.js?v=0.20.27';
-import { createMass } from './mass.js?v=0.20.27';
-import { createHeard } from './heard.js?v=0.20.27';
-import { createFxAnims } from './fx-anims.js?v=0.20.27';
-import { createFxFire } from './fx-fire.js?v=0.20.27';
-import { createFxMissiles } from './fx-missiles.js?v=0.20.27';
-import { createFxTraps } from './fx-traps.js?v=0.20.27';
-import { createFxAuras } from './fx-auras.js?v=0.20.27';
-import { createSquish } from './squish.js?v=0.20.27';
-import { createFxSquares } from './fx-squares.js?v=0.20.27';
-import { drawTreasureGlow } from './treasure-glow.js?v=0.20.27';
-import { createLevelUpFx } from './fx-levelup.js?v=0.20.27';
-import { createMapLayer } from './map-layer.js?v=0.20.27';
-import { createStatues } from './statues.js?v=0.20.27';
-import { createHeld } from './held.js?v=0.20.27';
-import { createRings } from './rings.js?v=0.20.27';
+import { EventBus } from '../core/event-bus.js?v=0.20.28';
+import { getSettings } from '../core/settings.js?v=0.20.28';
+import { getCell, key } from '../game/grid.js?v=0.20.28';
+import { createSprites } from './sprites.js?v=0.20.28';
+import { hashString } from '../core/rng.js?v=0.20.28';
+import { createWalls } from './walls.js?v=0.20.28';
+import { createWater } from './water.js?v=0.20.28';
+import { createMass } from './mass.js?v=0.20.28';
+import { createHeard } from './heard.js?v=0.20.28';
+import { createFxAnims } from './fx-anims.js?v=0.20.28';
+import { createFxFire } from './fx-fire.js?v=0.20.28';
+import { createFxMissiles } from './fx-missiles.js?v=0.20.28';
+import { createFxTraps } from './fx-traps.js?v=0.20.28';
+import { createFxAuras } from './fx-auras.js?v=0.20.28';
+import { createSquish } from './squish.js?v=0.20.28';
+import { createFxSquares } from './fx-squares.js?v=0.20.28';
+import { drawTreasureGlow } from './treasure-glow.js?v=0.20.28';
+import { createLevelUpFx } from './fx-levelup.js?v=0.20.28';
+import { createMapLayer } from './map-layer.js?v=0.20.28';
+import { createStatues } from './statues.js?v=0.20.28';
+import { createHeld } from './held.js?v=0.20.28';
+import { createRings } from './rings.js?v=0.20.28';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}, lightData = null) {
@@ -594,6 +595,15 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   // An item's picture: gold by its pile, potions, wands, staffs, rings and amulets by their look (the
   // same all run, known or not, so a picture never tells you what it is: potion.crimson, wand.oak), the
   // rest by id. null: draw the glyph.
+  // A book (books.js): its own cover of Eric's 16 (sprites.json bookCovers): pinned for some perks,
+  // otherwise one from its id, the same every time.
+  const bookSprite = (id) => {
+    const covers = spriteData.bookCovers;
+    if (!id.startsWith('book-') || !covers?.count) return null;
+    const perk = id.slice(5);
+    const n = covers.pins?.[perk] ?? (hashString(perk) % covers.count) + 1;
+    return sprites.item(`book.c${String(n).padStart(2, '0')}`);
+  };
   const itemSprite = (g) => {
     if (!spritesOn()) return null;
     if (g.gold) return goldSprite(g);
@@ -602,8 +612,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     if (!g.item) return null;
     const look = state.appearances?.get(g.item.id)?.sprite;
     // A torch or lantern left burning on the floor: its lit picture (small-torch.lit), if it has one.
-    // A book (books.js): every one shares the 'book' picture (sprites.json; a scroll's until it has its own).
-    return (look && sprites.item(look)) || (g.lit && sprites.item(`${g.item.id}.lit`)) || sprites.item(g.item.id) || (g.item.id.startsWith('book-') ? sprites.item('book') : null);
+    return (look && sprites.item(look)) || (g.lit && sprites.item(`${g.item.id}.lit`)) || sprites.item(g.item.id) || bookSprite(g.item.id);
   };
   const mimicChestSprite = (m) => (spritesOn() && m.chestLook ? sprites.terrain(`chest-${m.chestLook}`, m.x, m.y) : null);
 

@@ -5,20 +5,20 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { pinTurn } from './ranger.js?v=0.20.27';
-import { key, DIRS_8, getCell } from './grid.js?v=0.20.27';
-import { findPath } from './pathing.js?v=0.20.27';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.20.27';
-import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.20.27';
-import { hypot } from '../core/exact-math.js?v=0.20.27';
-import { trapAt } from './traps.js?v=0.20.27';
-import { isUndead } from './undead-profile.js?v=0.20.27';
-import { leaveTrail } from './poison.js?v=0.20.27';
-import { feed, findFood } from './hunting.js?v=0.20.27';
-import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.20.27';
-import { breathTurn } from './breath.js?v=0.20.27';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.20.27';
-import { holdOn, clearHolds } from './holds.js?v=0.20.27';
+import { pinTurn } from './ranger.js?v=0.20.28';
+import { key, DIRS_8, getCell } from './grid.js?v=0.20.28';
+import { findPath } from './pathing.js?v=0.20.28';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.20.28';
+import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.20.28';
+import { hypot } from '../core/exact-math.js?v=0.20.28';
+import { trapAt } from './traps.js?v=0.20.28';
+import { isUndead } from './undead-profile.js?v=0.20.28';
+import { leaveTrail } from './poison.js?v=0.20.28';
+import { feed, findFood } from './hunting.js?v=0.20.28';
+import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.20.28';
+import { breathTurn } from './breath.js?v=0.20.28';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.20.28';
+import { holdOn, clearHolds } from './holds.js?v=0.20.28';
 
 const isPassable = canEnter;
 

@@ -23,7 +23,6 @@ bat.risen = library/monsters/bats_01_c_4
 black-obelisk = library/monsters/ratman_boss_01_d
 blob = library/monsters/slime_01_d_4
 bone-weaver = library/monsters/undead_boss_08_a
-book = scroll-upgrade
 crocodile = library/monsters/monsters_06_c
 crypt-lord = library/monsters/undead_boss_08_c
 cutthroat = library/monsters/tomb_robbers_01_b_2

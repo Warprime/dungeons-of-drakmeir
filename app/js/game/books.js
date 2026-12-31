@@ -3,7 +3,7 @@
 // of what you've learned, never past the perk's max; two copies don't add up. Level-up offers count
 // only learned ranks (progression.js rankOf). Settings: progression.json perks.books.
 
-import { createRng, hashString } from '../core/rng.js?v=0.20.27';
+import { createRng, hashString } from '../core/rng.js?v=0.20.28';
 
 export const BOOK_PREFIX = 'book-';
 export const bookId = (perkId) => `${BOOK_PREFIX}${perkId}`;

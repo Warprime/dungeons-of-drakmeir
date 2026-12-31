@@ -113,7 +113,8 @@ def game_names():
     names["items"] |= {f"{kind}.{m.lower()}" for kind, mats in ident["wandLooks"].items() if isinstance(mats, list) for m in mats}
     names["items"] |= {f"ring.{m.lower()}" for m in ident["ringLooks"]} | {f"amulet.{m.lower()}" for m in ident["amuletLooks"]}
     names["items"] |= {m["id"] for m in load_json("magic.json")["items"]}
-    names["items"].add("book")  # every book (books.js) shares one picture; assign.txt: book = scroll-upgrade until there's art
+    # Book covers (books.js; Eric's books.png): book.c01 ... sprites.json bookCovers.count; the renderer picks one per book.
+    names["items"] |= {f"book.c{n:02d}" for n in range(1, load_json("sprites.json").get("bookCovers", {}).get("count", 0) + 1)}
     # Looks named in sprites.json: wall-aware terrain (web.corner-nw), things in flight and held overlays (fx.web).
     sd = load_json("sprites.json")
     names["terrain"] |= {v for k, m in sd.get("terrainByWalls", {}).items() if isinstance(m, dict) for v in m.values()}

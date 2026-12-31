@@ -3,7 +3,7 @@
 // from the player fields applyPerks fills in: pointBlank / pointBlankRange, fletcherEvery / fletcherCap,
 // hitAndRun, ambush, steadyAim, pinShot.
 
-import { offGuard } from './stealth.js?v=0.20.27';
+import { offGuard } from './stealth.js?v=0.20.28';
 
 // What a shot adds, and whether a sling's point-blank weakness still applies. dist: squares to the
 // monster. Returns { bonus, weak, ambush } (ambush: the sneak damage that replaces the roll, or 0).
