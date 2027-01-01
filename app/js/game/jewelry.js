@@ -2,8 +2,8 @@
 // put one on, and their per-turn effects (Regeneration, Vigilance). Effects use the same words as
 // perks, so progression.js adds them in alongside perk ranks.
 
-import { chebyshev } from './grid.js?v=0.20.29';
-import { itemName } from './items.js?v=0.20.29';
+import { chebyshev } from './grid.js?v=0.20.30';
+import { itemName } from './items.js?v=0.20.30';
 
 export const JEWELRY_SLOTS = ['amulet', 'ring1', 'ring2'];
 const isJewelry = (catalog, item) => ['ring', 'amulet'].includes(catalog.get(item?.id)?.kind);
@@ -12,6 +12,7 @@ const isJewelry = (catalog, item) => ['ring', 'amulet'].includes(catalog.get(ite
 // cancel each other out (curses and all): "the duplicated magic cancels each other out" (Eric).
 export function jewelryEffects(player, catalog, data) {
   const worn = JEWELRY_SLOTS.map((s) => player.equip[s]).filter(Boolean);
+  if (catalog.get(player.equip.leftHand?.id)?.kind === 'focus') worn.push(player.equip.leftHand); // a focus in the off hand (foci.json) works like jewelry
   const count = {};
   for (const it of worn) count[it.id] = (count[it.id] ?? 0) + 1;
   const curses = new Map((data.jewelry?.curses.list ?? []).map((c) => [c.id, c]));
@@ -41,6 +42,11 @@ export function jewelryTurn(ctx) {
   const p = state.player;
   const fx = p.gear ?? {};
   const turn = state.run.turn;
+  // Warding Crest (foci.json): the magic shield fills again after wardRefillTurns turns without a hit.
+  if (fx.ward > 0 && (p.ward ?? 0) < fx.ward && turn - (p.wardHitTurn ?? -999) >= (ctx.data?.foci?.wardRefillTurns ?? 10)) {
+    if (p.ward !== undefined) log(text.log.wardRestored);
+    p.ward = fx.ward;
+  }
   if (fx.regen > 0 && p.hp < p.maxHp && turn % fx.regen === 0 && turn - (p.hurtTurn ?? -99) > 1) {
     p.hp += 1;
   }

@@ -1,6 +1,6 @@
 // Lines of flight for thrown potions, wand bolts and arrows.
 
-import { getCell, chebyshev, key } from './grid.js?v=0.20.29';
+import { getCell, chebyshev, key } from './grid.js?v=0.20.30';
 
 // Bresenham line from (x0,y0) to (x1,y1), excluding the start.
 export function line(x0, y0, x1, y1) {
@@ -21,12 +21,13 @@ export function line(x0, y0, x1, y1) {
   return points;
 }
 
-import { monsterAt } from './creatures.js?v=0.20.29';
-import { lineBlockWith } from './vision.js?v=0.20.29';
+import { monsterAt } from './creatures.js?v=0.20.30';
+import { lineBlockWith } from './vision.js?v=0.20.30';
 
 // Traces a projectile from the player toward (tx, ty).
 // opts: { range, pierce, intoWalls, seenOnly }
-//   pierce: keep going through creatures (to max range), hitting each.
+//   pierce: keep going through creatures (to max range), hitting each; a number: through that many, the
+//     next one stops it (the Arcane Skull: 1).
 //   intoWalls: the blocking tile itself is the impact (bolts can ignite a barricade).
 //   seenOnly: for the aim preview, only what the player knows stops the line: a creature they can
 //     see, a wall they've seen. Aiming into the dark mustn't reveal what's there.
@@ -72,7 +73,7 @@ export function trace(state, tx, ty, opts) {
     const m = monsterAt(state, x, y);
     if (m && (!opts.seenOnly || (!m.hidden && !m.disguised && state.visible?.has(k)))) {
       hits.push(m);
-      if (!opts.pierce) return { path, impact: [x, y], hits, blocked: false };
+      if (!opts.pierce || (opts.pierce !== true && hits.length > opts.pierce)) return { path, impact: [x, y], hits, blocked: false };
     }
     if (!opts.pierce && x === tx && y === ty) break;
   }

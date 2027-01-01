@@ -1,16 +1,16 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.29';
-import { format } from '../util/format.js?v=0.20.29';
-import { copyText } from '../util/copy.js?v=0.20.29';
-import { getCell, key } from '../game/grid.js?v=0.20.29';
-import { itemName } from '../game/items.js?v=0.20.29';
-import { monsterAt } from '../game/creatures.js?v=0.20.29';
-import { gasLevel } from '../game/gas.js?v=0.20.29';
-import { fullName } from '../game/promotion.js?v=0.20.29';
-import { offGuard, sneakPreview } from '../game/stealth.js?v=0.20.29';
-import { chestType } from '../game/treasure.js?v=0.20.29';
-import { createLowHealth } from './low-health.js?v=0.20.29';
+import { EventBus } from '../core/event-bus.js?v=0.20.30';
+import { format } from '../util/format.js?v=0.20.30';
+import { copyText } from '../util/copy.js?v=0.20.30';
+import { getCell, key } from '../game/grid.js?v=0.20.30';
+import { itemName } from '../game/items.js?v=0.20.30';
+import { monsterAt } from '../game/creatures.js?v=0.20.30';
+import { gasLevel } from '../game/gas.js?v=0.20.30';
+import { fullName } from '../game/promotion.js?v=0.20.30';
+import { offGuard, sneakPreview } from '../game/stealth.js?v=0.20.30';
+import { chestType } from '../game/treasure.js?v=0.20.30';
+import { createLowHealth } from './low-health.js?v=0.20.30';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -23,7 +23,10 @@ function el(tag, className, textContent) {
 function inspectLines(state, data, x, y) {
   const { text } = data;
   const k = key(x, y);
-  if (!state.memory.has(k)) return [text.inspect.unknown];
+  // Scrying Orb: a creature sensed here (game.js state.sensed), seen or not, remembered or not.
+  const felt = state.sensed?.length ? monsterAt(state, x, y) : null;
+  const sensedLine = felt && state.sensed.includes(felt.id) ? format(text.inspect.sensed, { monster: fullName(felt, felt.def ?? data.monsters.find((d) => d.id === felt.type)) }) : null;
+  if (!state.memory.has(k)) return [sensedLine ?? text.inspect.unknown];
   const cell = getCell(state.grid, x, y);
   const chestHere = cell === 'chest' ? state.chests?.find((c) => c.x === x && c.y === y) : null;
   const secret = state.secretDoors?.some((d) => d.found && !d.opened && d.x === x && d.y === y); // found, not yet opened: still a wall
@@ -101,6 +104,7 @@ function inspectLines(state, data, x, y) {
     const light = state.light.get(k);
     if (light?.names?.size) lines.push(format(text.inspect.lit, { sources: [...light.names].join(', ') }));
   }
+  if (sensedLine) lines.unshift(sensedLine);
   return lines;
 }
 
@@ -159,7 +163,37 @@ export function buildGameScreen(root, data) {
   const messages = [];
   const MAX_LINES = 2;
 
-  waitBtn.addEventListener('click', () => EventBus.emit('command', { t: 'wait' }));
+  waitBtn.addEventListener('click', () => EventBus.emit(aiming ? 'aim:confirm' : 'command', aiming ? undefined : { t: 'wait' }));
+
+  // Aiming a throw, shot or zap (Eric 2026-12-31: players missed the log line and the dotted path):
+  // what you're doing and how to finish it, across the top of the map; the first action button turns
+  // into Throw / Fire / Zap once a target is picked (the fourth is already Cancel).
+  const aimBanner = el('div', 'aim-banner hidden');
+  mapWrap.append(aimBanner);
+  let mouse = typeof matchMedia === 'function' && matchMedia('(hover: hover) and (pointer: fine)').matches;
+  window.addEventListener('pointerdown', (e) => { mouse = e.pointerType === 'mouse'; }, { capture: true, passive: true }); // the last thing used: finger or mouse
+  let aiming = null;
+  function aimItemName(a) {
+    const p = latestState?.player;
+    if (!p) return '';
+    const eq = Object.values(p.equip ?? {}).filter(Boolean);
+    const item = a.mode === 'shoot' ? p.equip.rightHand
+      : a.mode === 'torch-throw' ? eq.find((i) => data.catalog.get(i.id)?.def?.element === 'fire' && data.catalog.get(i.id)?.kind === 'light')
+      : [...p.pack, ...eq].find((i) => i.uid === a.uid);
+    return item ? itemName(data.catalog, item, latestState) : '';
+  }
+  EventBus.on('aim:changed', (a) => {
+    aiming = a;
+    const ta = text.aim;
+    if (!a) { aimBanner.classList.add('hidden'); waitBtn.textContent = text.actions.wait; waitBtn.disabled = false; keyLabel(waitBtn, 'Space'); return; }
+    const verb = ta.confirm[a.mode] ?? ta.confirm.throw;
+    const hint = !a.target ? (mouse ? ta.pickMouse : ta.pickTouch) : format(mouse ? ta.againMouse : ta.againTouch, { confirm: verb, verb: verb.toLowerCase() });
+    aimBanner.replaceChildren(el('div', 'aim-title', format(ta.title[a.mode] ?? ta.title.throw, { item: aimItemName(a) })), el('div', 'aim-hint', hint));
+    aimBanner.classList.remove('hidden');
+    waitBtn.textContent = verb;
+    waitBtn.disabled = !a.target;
+    keyLabel(waitBtn, 'Enter');
+  });
   // Fourth button: Descend while you stand on the stairs down; otherwise, with a ranged weapon in
   // hand, Fire (a menu: Throw rock or Fire), else Throw rock. While aiming, it cancels.
   let onStairs = false;
@@ -176,7 +210,7 @@ export function buildGameScreen(root, data) {
 
   let targetingActive = false;
   EventBus.on('targeting:changed', (t) => {
-    if (t && !targetingActive) EventBus.emit('log', t.aim ? text.log.aimHint : text.log.torchTargeting);
+    if (t && !targetingActive && !t.aim) EventBus.emit('log', text.log.torchTargeting); // aiming has its own banner (aim-banner)
     targetingActive = !!t;
     setFourth();
   });
@@ -282,7 +316,7 @@ export function buildGameScreen(root, data) {
     };
     hudText.replaceChildren(...[
       stat('floorOf', { floor: run.floor, total: run.totalFloors }, 'hud-floor'),
-      stat('level', player.level ?? 1), stat('health', `${Math.max(0, player.hp)}/${player.maxHp}`, 'hud-health'), stat('damage', `${lo}–${hi}`),
+      stat('level', player.level ?? 1), stat('health', `${Math.max(0, player.hp)}/${player.maxHp}${player.gear?.ward > 0 && player.ward > 0 ? ` +${player.ward}` : ''}`, 'hud-health'), stat('damage', `${lo}–${hi}`),
       stat('armor', player.stats.armor), stat('glow', player.glow), ammo !== null ? stat('ammo', ammo) : null, stat('gold', player.gold),
       keysStat(player.keys ?? []),
     ].filter(Boolean));

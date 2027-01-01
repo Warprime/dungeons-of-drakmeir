@@ -196,8 +196,8 @@
       "name": "Bow",
       "hands": 2,
       "damage": [
-        3,
-        5
+        4,
+        6
       ],
       "range": 7,
       "reloadTurns": 0,
@@ -208,8 +208,8 @@
       "name": "Crossbow",
       "hands": 2,
       "damage": [
-        6,
-        9
+        7,
+        10
       ],
       "range": 8,
       "reloadTurns": 1,

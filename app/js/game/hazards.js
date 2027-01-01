@@ -2,10 +2,10 @@
 // burns stopping regeneration, elements put on a square, torches dropped by monsters burning down,
 // and damage to you (with god mode and the killer's name). Talks to the rest through deps.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.29';
-import { tilesOf, isVisible, removeDead } from './creatures.js?v=0.20.29';
-import { key } from './grid.js?v=0.20.29';
-import { toxicDamageAt } from './gas.js?v=0.20.29';
+import { EventBus } from '../core/event-bus.js?v=0.20.30';
+import { tilesOf, isVisible, removeDead } from './creatures.js?v=0.20.30';
+import { key } from './grid.js?v=0.20.30';
+import { toxicDamageAt } from './gas.js?v=0.20.30';
 
 // deps: { data, env, log, sound, monsterDef, killMonster, getState }
 export function createHazards(deps) {
@@ -37,9 +37,23 @@ export function createHazards(deps) {
     // Fire-Hardened, Fire/Storm Ward, Embers, Kindling: player.fireTaken / lightningTaken (1 = full).
     if (element) amount = Math.round(amount * (state.player[`${element}Taken`] ?? 1));
     if (amount <= 0) return;
-    state.player.hp -= amount;
+    const p = state.player;
+    p.wardHitTurn = state.run.turn; // Warding Crest: it fills again only after wardRefillTurns without a hit
+    if (p.gear?.ward > 0 && p.ward > 0) { // Warding Crest (foci.json): the magic shield soaks it first
+      const soak = Math.min(p.ward, amount);
+      p.ward -= soak;
+      amount -= soak;
+      log(p.ward > 0 ? text.log.wardSoaks : text.log.wardBreaks, { damage: soak });
+      if (amount <= 0) return;
+    }
+    p.hp -= amount;
     secondWind();
-    if (state.player.devGod && state.player.hp <= 0) state.player.hp = state.player.maxHp; // Test Arena god mode
+    if (p.devGod && p.hp <= 0) p.hp = p.maxHp; // Test Arena god mode
+    if (p.hp <= 0 && p.gear?.lastChance > 0 && p.lastChanceFloor !== state.run.floor) { // Cat Idol: once a floor
+      p.lastChanceFloor = state.run.floor;
+      p.hp = 1;
+      log(text.log.lastChance);
+    }
     state.player.hurtTurn = state.run.turn; // Ring of Regeneration waits a turn after you're hurt
     sound('hurt');
     EventBus.emit('travel:interrupt');
@@ -102,6 +116,9 @@ export function createHazards(deps) {
       turnsLeft: lightDef.droppedBurnTurns, total: lightDef.droppedBurnTurns,
     });
     log(text.log.torchDropped, { monster: def.name });
+    // Falling on oil, a web or anything else that burns, it lights it (Eric 2026-12-31: a torchbearer
+    // killed standing in oil), as your own torch does when you set it down (player-actions.js drop).
+    if (lightDef.element === 'fire' && env.props(state, monster.x, monster.y).flammable) applyElement('fire', monster.x, monster.y);
   }
 
   function burnGroundLights() {

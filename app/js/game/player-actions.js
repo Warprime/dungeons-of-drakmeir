@@ -1,9 +1,9 @@
 // Inventory actions: pick up, drop, equip, unequip. Each returns true if it used a turn.
 // ctx: { state, data, catalog, eqConfig, log, text, refreshStats }
 
-import { equip, unequip, planEquip, slotsFor } from './equipment.js?v=0.20.29';
-import { itemName, isMagical } from './items.js?v=0.20.29';
-import { onPutOn } from './jewelry.js?v=0.20.29';
+import { equip, unequip, planEquip, slotsFor } from './equipment.js?v=0.20.30';
+import { itemName, isMagical } from './items.js?v=0.20.30';
+import { onPutOn } from './jewelry.js?v=0.20.30';
 
 export function itemsAt(state, x, y) {
   return state.items.filter((i) => i.x === x && i.y === y);
@@ -134,21 +134,7 @@ export function equipItem(ctx, uid, slot, quiet = false) {
 // the torch is set down still burning on your square and the shield goes on, also free. You pick the
 // torch up again yourself.
 export function drawMeleeWeapon(ctx) {
-  const drew = drawWeapon(ctx);
-  return raiseShield(ctx) || drew;
-}
-
-function raiseShield(ctx) {
-  const { state, catalog, log, text } = ctx;
-  const p = state.player;
-  const torch = p.equip.leftHand;
-  if (!torch || !catalog.get(torch.id)?.def?.staysLitWhenDropped) return false;
-  const shield = p.pack.find((i) => catalog.get(i.id)?.kind === 'shield');
-  if (!shield) return false;
-  const plan = planEquip(p, catalog, ctx.eqConfig, shield, 'leftHand');
-  if (!plan.ok || plan.displaced.some((slot) => slot !== 'leftHand')) return false; // a two-handed weapon: no room
-  drop(ctx, null, 'leftHand', text.log.torchForShield.replace('{shield}', itemName(catalog, shield, state)));
-  return equipItem(ctx, shield.uid, 'leftHand', true);
+  return drawWeapon(ctx); // (the torch-for-shield swap went with the light slot: Eric 2026-12-31)
 }
 
 function drawWeapon(ctx) {

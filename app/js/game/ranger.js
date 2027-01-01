@@ -3,9 +3,9 @@
 // from the player fields applyPerks fills in: pointBlank / pointBlankRange, fletcherEvery / fletcherCap,
 // hitAndRun, disengage, ambush, steadyAim, pinShot.
 
-import { offGuard } from './stealth.js?v=0.20.29';
-import { distanceTo } from './creatures.js?v=0.20.29';
-import { PLAYER, stanceToward, isHostile } from './behaviour.js?v=0.20.29';
+import { offGuard } from './stealth.js?v=0.20.30';
+import { distanceTo } from './creatures.js?v=0.20.30';
+import { PLAYER, stanceToward, isHostile } from './behaviour.js?v=0.20.30';
 
 // What a shot adds, and whether a sling's point-blank weakness still applies (Eric 2026-12-31: the sling has
 // none now; a ranged weapon with pointBlankDamage still would). dist: squares to the

@@ -7,10 +7,10 @@
 // Listens: 'quick:pack', 'quick:shoot', 'state:changed', 'ui:back', 'run:starting', 'player:died'.
 // Emits: 'command', 'torch:start', 'aim:start', 'pack:toggle', 'pack:read', 'overlay:opened/closed'.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.29';
-import { format } from '../util/format.js?v=0.20.29';
-import { itemName, isMagical, looksBad } from '../game/items.js?v=0.20.29';
-import { slotsFor } from '../game/equipment.js?v=0.20.29';
+import { EventBus } from '../core/event-bus.js?v=0.20.30';
+import { format } from '../util/format.js?v=0.20.30';
+import { itemName, isMagical, looksBad } from '../game/items.js?v=0.20.30';
+import { slotsFor } from '../game/equipment.js?v=0.20.30';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -48,6 +48,7 @@ export function createQuickMenu(parent, data, catalog) {
       const [slot, item] = held;
       const uses = [];
       if (catalog.get(item.id).def.element === 'fire') uses.push([t.burn, then(() => EventBus.emit('torch:start'))]);
+      if (catalog.get(item.id).def.element === 'fire' && catalog.get(item.id).def.staysLitWhenDropped) uses.push([t.throwTorch, then(() => EventBus.emit('aim:start', { mode: 'torch-throw' }))]); // Eric 2026-12-31: light oil from afar
       uses.push([t.putAway, () => send({ t: 'unequip', slot })]);
       const row = el('div', 'quick-row split');
       row.append(el('span', 'quick-label', format(t.burnHeld, { item: name(item) })));

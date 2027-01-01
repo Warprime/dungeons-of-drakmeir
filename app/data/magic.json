@@ -1,5 +1,7 @@
 {
-  "_note": "Eric 2026-12-26: wands and staffs zap from the pack or from your hand, but only recharge (1 charge every rechargeTurns; Mana Charge faster) and glow (heldGlow, added to your light) while held. Held, they do no melee damage and give no armor. Wands: one hand, half the old damage (rounded up), can repeat in a run. Staffs: both hands, full damage, one of each a run (loot.js). heldGlow of staffs: Claude's (same as a wand), Eric to confirm.",
+  "_meleeNote": "Eric 2026-12-31: a staff is also a blunt weapon up close (melee: damage, family, attackNoise; knockback like a mace), so it is more than a two-handed wand. 3-5, below a mace (4-6), because it is also a wand; its upgrade adds charges, not melee damage. equipment.js deriveStats.",
+  "_rechargeNote": "Eric 2026-12-31: wands and staffs no longer recharge by themselves. Only the Ring of Mana (the Mage's, never found) recharges the ones in your hands, per step walked (jewelry.json rechargeSteps; magic.js rechargeStaffs). A wand anyone else finds is its charges, used up like potions.",
+  "_note": "Eric 2026-12-26: wands and staffs zap from the pack or from your hand, glow (heldGlow, added to your light) while held. Held, a wand does no melee damage and gives no armor; a staff hits like a blunt weapon (_meleeNote). Wands: one hand, half the old damage (rounded up), can repeat in a run. Staffs: both hands, full damage, one of each a run (loot.js). heldGlow of staffs: Claude's (same as a wand), Eric to confirm.",
   "range": 7,
   "items": [
     {
@@ -9,7 +11,6 @@
       "element": "fire",
       "charges": 3,
       "damage": 3,
-      "rechargeTurns": 60,
       "hands": 1,
       "heldGlow": 1
     },
@@ -21,7 +22,6 @@
       "charges": 3,
       "damage": 2,
       "holdTurns": 2,
-      "rechargeTurns": 60,
       "hands": 1,
       "heldGlow": 1
     },
@@ -32,28 +32,27 @@
       "element": "lightning",
       "charges": 3,
       "damage": 3,
-      "rechargeTurns": 60,
       "hands": 1,
       "heldGlow": 1
     },
     {
       "id": "staff-fire",
+      "melee": { "damage": [3, 5], "family": "blunt", "attackNoise": 4 },
       "name": "Staff of Fire",
       "kind": "staff",
       "element": "fire",
       "charges": 3,
-      "rechargeTurns": 60,
       "damage": 6,
       "hands": 2,
       "heldGlow": 1
     },
     {
       "id": "staff-frost",
+      "melee": { "damage": [3, 5], "family": "blunt", "attackNoise": 4 },
       "name": "Staff of Frost",
       "kind": "staff",
       "element": "cold",
       "charges": 3,
-      "rechargeTurns": 60,
       "damage": 3,
       "holdTurns": 2,
       "hands": 2,
@@ -61,11 +60,11 @@
     },
     {
       "id": "staff-lightning",
+      "melee": { "damage": [3, 5], "family": "blunt", "attackNoise": 4 },
       "name": "Staff of Lightning",
       "kind": "staff",
       "element": "lightning",
       "charges": 3,
-      "rechargeTurns": 60,
       "damage": 6,
       "hands": 2,
       "heldGlow": 1

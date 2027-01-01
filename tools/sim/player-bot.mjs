@@ -57,9 +57,10 @@ export async function botTools(data) {
 }
 
 // One run. Returns { seed, won, died (floor), by, boss, level, turns }.
-export function playRun(game, data, T, player, preset, seed) {
+// cls: the class to play (0.20.27+; default the first, the Warrior).
+export function playRun(game, data, T, player, preset, seed, cls = undefined) {
   const skill = PLAYERS[player];
-  game.start({ preset, mode: 'free', seed });
+  game.start({ preset, mode: 'free', seed, cls });
   const s = game.getState();
   const p = s.player;
   const cat = game.catalog;
@@ -122,7 +123,7 @@ export function playRun(game, data, T, player, preset, seed) {
   const aScore = (i) => (i ? (cat.get(i.id).def.armor ?? 0) + (i.upgrade ?? 0) : 0);
   function gearCommand() {
     // A torch set down for the shield (game: drawMeleeWeapon) and picked up again: back in hand.
-    if (!p.light) { const torch = p.pack.find((i) => cat.get(i.id)?.kind === 'light'); if (torch && !refused.has(torch.uid)) return { t: 'equip', uid: torch.uid, slot: 'leftHand' }; }
+    if (!p.light) { const torch = p.pack.find((i) => cat.get(i.id)?.kind === 'light'); if (torch && !refused.has(torch.uid)) return { t: 'equip', uid: torch.uid, slot: 'light' }; }
     for (const i of p.pack) {
       const e = cat.get(i.id); if (!e || refused.has(i.uid)) continue;
       if (knows.gear && e.kind === 'weapon' && e.hands !== 2 && wScore(i) > wScore(p.equip.rightHand?.id && cat.get(p.equip.rightHand.id).kind === 'weapon' ? p.equip.rightHand : null) + 0.01
@@ -199,11 +200,17 @@ export function playRun(game, data, T, player, preset, seed) {
   function rangedCommand(foes) {
     const far = foes.filter((m) => { const d = T.distanceTo(m, p.x, p.y); return d >= 2 && d <= 6 && visible(m.x, m.y) && clear(m); })
       .sort((a, b) => T.distanceTo(a, p.x, p.y) - T.distanceTo(b, p.x, p.y));
-    if (!far.length) return null;
-    const big = far.find((m) => m.promo || m.boss || def(m).hp >= 20) ?? (foes.length >= 2 ? far[0] : null);
-    // Never fire near gas (it explodes): none within 3 of the target or of itself.
     const gasNear = (x, y) => { for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (T.gasAt(s, x + dx, y + dy) > 0) return true; return false; };
     const fireOk = (m) => !gasNear(m.x, m.y) && !gasNear(p.x, p.y);
+    // A wand or staff in hand (the Mage's kit, 0.20.27+): zap whatever is coming, nearest first, while it has charges.
+    const held = knows.zap && [p.equip.rightHand, p.equip.leftHand].find((i) => i && /^(wand|staff)-/.test(i.id) && i.charges > 0);
+    const near = foes.filter((m) => { const d = T.distanceTo(m, p.x, p.y); return d >= 1 && d <= 6 && visible(m.x, m.y) && clear(m); })
+      .sort((a, b) => T.distanceTo(a, p.x, p.y) - T.distanceTo(b, p.x, p.y));
+    const zapAt = held && near.find((m) => !/fire/.test(held.id) || fireOk(m));
+    if (zapAt) return { t: 'zap', uid: held.uid, x: zapAt.x, y: zapAt.y };
+    if (!far.length) return null;
+    const big = far.find((m) => m.promo || m.boss || def(m).hp >= 20) ?? (foes.length >= 2 ? far[0] : null);
+    // Never fire near gas (it explodes): none within 3 of the target or of itself (fireOk above).
     if (big && knows.zap) {
       const wand = item((id, i) => /^(wand|staff)-/.test(id) && (i.charges ?? 1) > 0 && (!/fire/.test(id) || fireOk(big)));
       if (wand) return { t: 'zap', uid: wand.uid, x: big.x, y: big.y };

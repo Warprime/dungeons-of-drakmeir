@@ -56,7 +56,9 @@ export function pickPerk(prog, seed, level, player, perkOffer, order = PERK_ORDE
   const path = choosePathFor(prog, player, order);
   if (!path) return null;
   let best = null;
-  for (const id of perkOffer(prog, seed, level, player, path)) {
+  // From 0.20.30 every General perk not yet taken is on offer beside the class cards (one rank each).
+  const generals = Object.entries(prog.perks.list).filter(([id, perk]) => perk.paths?.includes('general') && (player.perks?.[id] ?? 0) < perk.maxRank).map(([id]) => id);
+  for (const id of [...perkOffer(prog, seed, level, player, path), ...generals]) {
     const want = perkWorth(id, player, order);
     if (!best || want > best.want) best = { path, id, want };
   }

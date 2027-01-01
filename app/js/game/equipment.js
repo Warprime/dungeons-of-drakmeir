@@ -1,8 +1,10 @@
 // Equipment slots, hand rules and the stats they produce.
-// Slots: helmet, body, boots, amulet, ring1, ring2, rightHand (main), leftHand (off).
+// Slots: helmet, body, boots, amulet, ring1, ring2, rightHand (main), leftHand (off), light.
 // Two-handed weapons sit in rightHand and leave leftHand empty and unusable.
+// light: a torch or lantern has a slot of its own, never a hand (Eric 2026-12-31, "a magic third hand":
+// you set it down to fight and pick it up after), so a shield, a second weapon or a bow keeps the light.
 
-export const SLOTS = ['helmet', 'body', 'boots', 'amulet', 'ring1', 'ring2', 'rightHand', 'leftHand'];
+export const SLOTS = ['helmet', 'body', 'boots', 'amulet', 'ring1', 'ring2', 'rightHand', 'leftHand', 'light'];
 
 export function emptyEquipment() {
   return Object.fromEntries(SLOTS.map((s) => [s, null]));
@@ -14,7 +16,8 @@ export function slotsFor(catalog, config, item, player = null) {
   if (!entry) return [];
   if (entry.slot === 'body' || entry.slot === 'helmet' || entry.slot === 'boots' || entry.slot === 'amulet') return [entry.slot];
   if (entry.slot === 'ring') return [...player?.equip.ring1 && !player?.equip.ring2 ? ['ring2', 'ring1'] : ['ring1', 'ring2']];
-  if (entry.kind === 'shield' || entry.kind === 'light') return ['leftHand'];
+  if (entry.kind === 'light') return ['light'];
+  if (entry.kind === 'shield' || entry.kind === 'focus') return ['leftHand']; // a focus: off hand only (foci.json)
   if (entry.kind === 'ranged') return ['rightHand'];
   if (entry.kind === 'wand') return entry.hands === 2 ? ['rightHand'] : ['rightHand', 'leftHand']; // a staff takes both hands
   if (entry.kind === 'weapon') {
@@ -71,7 +74,9 @@ export function deriveStats(player, catalog, data) {
 
   const main = entry(eq.rightHand)?.kind === 'weapon' ? eq.rightHand : null;
   const off = entry(eq.leftHand)?.kind === 'weapon' ? eq.leftHand : null;
-  const mainEntry = entry(main);
+  // A staff is also a blunt weapon up close (Eric 2026-12-31; magic.json melee). Its upgrade is charges, not damage.
+  const staff = !main && entry(eq.rightHand)?.kind === 'wand' ? entry(eq.rightHand).def.melee ?? null : null;
+  const mainEntry = entry(main) ?? (staff ? { kind: 'weapon', family: staff.family, hands: 2, def: { damage: staff.damage, attackNoise: staff.attackNoise }, staff: true } : null);
   const damage = mainEntry ? [...mainEntry.def.damage] : [...config.player.unarmedDamage];
   const upgrade = main?.upgrade ?? 0;
 
@@ -88,7 +93,7 @@ export function deriveStats(player, catalog, data) {
     noise += e.def.noise ?? 0;
   }
 
-  const lightItem = [eq.leftHand, eq.rightHand].find((i) => entry(i)?.kind === 'light');
+  const lightItem = entry(eq.light)?.kind === 'light' ? eq.light : null;
   player.light = lightItem ? entry(lightItem).def : null;
   const glow = player.light ? player.light.glow : 0;
 

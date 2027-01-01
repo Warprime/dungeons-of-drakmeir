@@ -691,10 +691,7 @@
     "_spriteTintNote": "Sprites mode only: how the light's color tints lit tiles and creatures. 'soft-light' (Eric's pick of 4, 2026-12-14) and 'multiply' color them like real colored light (shadows stay dark; soft-light also brightens what's lit). 'source-over' paints a flat wash of the light color over them (the ASCII look: it lights the black floor, but on sprites it lifts the shadows into a fog; used until 2026-12-14).",
     "hiddenNote": "Glass Ooze is only drawn when its tile is at least monsters.json visibleBrightness bright."
   },
-  "pathPreview": {
-    "color": "rgba(240,160,64,0.35)",
-    "target": "rgba(240,160,64,0.8)"
-  },
+  "pathPreview": { "color": "rgba(240,170,70,0.8)", "target": "rgba(240,160,64,0.85)", "dotSpacing": 0.2, "dotSize": 0.045, "_note": "Eric 2026-12-31: a dotted line through the squares you will walk, a box and an X where you stop (renderer.js drawPreview)." },
   "travelStepMs": 130,
   "travelMaxSteps": 12,
   "_travelMaxNote": "Tap to walk: a route longer than this many steps isn't offered, so a tap on the far side of a wall can't send you the long way round (Eric 2026-12-17: 6-8 squares; 8 was Claude's pick from that range; Eric 2026-12-24: 12).",
@@ -751,6 +748,14 @@
       "dot": "#e4ec90",
       "spriteFill": 0.5
     }
+  },
+  "sensed": {
+    "_note": "Scrying Orb (foci.json): a creature you sense but can't see, drawn as a faint ring and dot where it is. Sizes are shares of a square. Claude's look (Eric 2026-12-31).",
+    "color": "#c29bff",
+    "alpha": 0.75,
+    "ring": 0.3,
+    "dot": 0.08,
+    "line": 0.06
   },
   "targetHighlight": {
     "_note": "Eric 2026-12-18 (players clicked a bat's picture and hit the square above it): a click or tap on any part of a creature's picture picks that creature; the creature under the mouse gets this outline (Diablo-style), and a tapped one flashes it for flashMs. width in css pixels. Claude's look.",
@@ -903,13 +908,26 @@
     "slam": "rgba(255,90,70,0.9)"
   },
   "aim": {
-    "path": "rgba(160,200,255,0.45)",
-    "impact": "rgba(160,200,255,0.95)",
+    "path": "rgba(200,225,255,0.8)",
+    "impact": "rgba(170,210,255,0.95)",
     "affected": "rgba(255,240,120,0.30)",
-    "danger": "rgba(255,80,60,0.55)"
+    "danger": "rgba(255,80,60,0.55)",
+    "dotSpacing": 0.2,
+    "dotSize": 0.045,
+    "pulseMs": 900,
+    "effects": {
+      "default": { "fill": "rgba(255,240,120,0.14)", "edge": "rgba(255,240,120,0.75)" },
+      "fire": { "fill": "rgba(255,130,40,0.16)", "edge": "rgba(255,150,60,0.85)" },
+      "oil": { "fill": "rgba(150,110,60,0.22)", "edge": "rgba(200,160,100,0.85)" },
+      "cold": { "fill": "rgba(150,210,255,0.16)", "edge": "rgba(170,220,255,0.85)" },
+      "lightning": { "fill": "rgba(255,240,120,0.16)", "edge": "rgba(255,240,140,0.85)" },
+      "sound": { "fill": "rgba(255,255,255,0.06)", "edge": "rgba(230,230,230,0.6)" }
+    },
+    "_note": "Eric 2026-12-31: a dotted line from you to where it lands (many small dots; straight for shots and zaps, a low arc for throws), a pulsing ring-and-crosshair target marker, and what it covers as one shape with a dashed edge, coloured by effect (renderer.js drawAim)."
   },
   "fontScale": 0.75,
   "fx": {
+    "throw": { "minMs": 240, "msPerSquare": 70, "arc": 0.18, "maxArc": 1.1, "_note": "Eric 2026-12-31: thrown flasks, potions, weapons and torches (fx kind flask) fly slower than shots and in a low arc, so you see them go (140 ms was too quick to notice). Flight = max(minMs, squares x msPerSquare); arc height = squares x arc, at most maxArc squares." },
     "shotMs": 140,
     "bounceMs": 160,
     "stone": "#c8c0b0",
@@ -1085,6 +1103,13 @@
       "color": "#c8a878",
       "alpha": 0.9,
       "lineWidth": 0.035
+    },
+    "snare": {
+      "style": "web",
+      "color": "#9cc070",
+      "alpha": 0.85,
+      "lineWidth": 0.03,
+      "_note": "Held by a Snare Fetish (foci.json): a sickly green net. Claude's colour."
     },
     "stone": {
       "style": "stone",

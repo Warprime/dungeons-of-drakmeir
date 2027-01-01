@@ -1,28 +1,28 @@
 // Canvas renderer. Listens for 'state:changed' and 'preview:changed'; emits 'camera:changed'
 // so input can convert taps to tiles. Look comes from data/visuals.json.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.29';
-import { getSettings } from '../core/settings.js?v=0.20.29';
-import { getCell, key } from '../game/grid.js?v=0.20.29';
-import { createSprites } from './sprites.js?v=0.20.29';
-import { hashString } from '../core/rng.js?v=0.20.29';
-import { createWalls } from './walls.js?v=0.20.29';
-import { createWater } from './water.js?v=0.20.29';
-import { createMass } from './mass.js?v=0.20.29';
-import { createHeard } from './heard.js?v=0.20.29';
-import { createFxAnims } from './fx-anims.js?v=0.20.29';
-import { createFxFire } from './fx-fire.js?v=0.20.29';
-import { createFxMissiles } from './fx-missiles.js?v=0.20.29';
-import { createFxTraps } from './fx-traps.js?v=0.20.29';
-import { createFxAuras } from './fx-auras.js?v=0.20.29';
-import { createSquish } from './squish.js?v=0.20.29';
-import { createFxSquares } from './fx-squares.js?v=0.20.29';
-import { drawTreasureGlow } from './treasure-glow.js?v=0.20.29';
-import { createLevelUpFx } from './fx-levelup.js?v=0.20.29';
-import { createMapLayer } from './map-layer.js?v=0.20.29';
-import { createStatues } from './statues.js?v=0.20.29';
-import { createHeld } from './held.js?v=0.20.29';
-import { createRings } from './rings.js?v=0.20.29';
+import { EventBus } from '../core/event-bus.js?v=0.20.30';
+import { getSettings } from '../core/settings.js?v=0.20.30';
+import { getCell, key } from '../game/grid.js?v=0.20.30';
+import { createSprites } from './sprites.js?v=0.20.30';
+import { hashString } from '../core/rng.js?v=0.20.30';
+import { createWalls } from './walls.js?v=0.20.30';
+import { createWater } from './water.js?v=0.20.30';
+import { createMass } from './mass.js?v=0.20.30';
+import { createHeard } from './heard.js?v=0.20.30';
+import { createFxAnims } from './fx-anims.js?v=0.20.30';
+import { createFxFire } from './fx-fire.js?v=0.20.30';
+import { createFxMissiles } from './fx-missiles.js?v=0.20.30';
+import { createFxTraps } from './fx-traps.js?v=0.20.30';
+import { createFxAuras } from './fx-auras.js?v=0.20.30';
+import { createSquish } from './squish.js?v=0.20.30';
+import { createFxSquares } from './fx-squares.js?v=0.20.30';
+import { drawTreasureGlow } from './treasure-glow.js?v=0.20.30';
+import { createLevelUpFx } from './fx-levelup.js?v=0.20.30';
+import { createMapLayer } from './map-layer.js?v=0.20.30';
+import { createStatues } from './statues.js?v=0.20.30';
+import { createHeld } from './held.js?v=0.20.30';
+import { createRings } from './rings.js?v=0.20.30';
 
 // heroGear(player) -> { armor, weapon }: what the hero wears and holds, for its look (sprites.json heroLooks).
 export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, gasConfig, heroGear = () => null, isMagic = () => false, sneakOn = () => 0, terrainDefs = {}, lightData = null) {
@@ -266,7 +266,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   const fireInSight = () => !!state && ((spritesOn() && (fxFire.active(isVisibleTile) || fxSquares.active(isVisibleTile))) || fxAuras.active(state, isVisibleTile, spritesOn()));
   // A body about to rise (undead.js riseAt) in sight: its dark motes keep drifting.
   const risingInSight = () => !!state?.corpses?.some((b) => b.riseAt != null && isVisibleTile(b.x, b.y));
-  function animating() { return busy() || fireInSight() || risingInSight() || (!!state && squish.idleFrameMs() != null); }
+  function animating() { return busy() || fireInSight() || risingInSight() || !!(aimView?.impact ?? aimView?.target) || (!!state && squish.idleFrameMs() != null); } // aiming: the target marker pulses
   function busy() {
     const t = now();
     if (squish.busy() || fxMissiles.active() || fxTraps.active() || bumps.size || popups.length || impacts.length || rings.active() || heard.active() || fxAnims.active() || levelUpFx.active()) return true;
@@ -436,21 +436,38 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   });
   EventBus.on('run:starting', () => heldCells.clear());
 
+  // The way a tap will walk you (Eric 2026-12-31, like aiming): a dotted line of small dots through the
+  // middle of each square on the way, from you to the square, marked with a box and an X.
   function drawPreview() {
     if (!preview || !preview.length) return;
-    ctx.fillStyle = visuals.pathPreview.color;
-    preview.forEach(([x, y], i) => {
-      const last = i === preview.length - 1;
-      const px = camera.originX + x * tile;
-      const py = camera.originY + y * tile;
-      if (last) {
-        ctx.strokeStyle = visuals.pathPreview.target;
-        ctx.lineWidth = 2;
-        ctx.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
-      } else {
-        ctx.fillRect(px + tile * 0.4, py + tile * 0.4, tile * 0.2, tile * 0.2);
+    const look = visuals.pathPreview;
+    const mid = ([x, y]) => [camera.originX + (x + 0.5) * tile, camera.originY + (y + 0.5) * tile];
+    const [hx, hy] = displayPos('player', state.player.x, state.player.y);
+    const points = [mid([hx, hy]), ...preview.map(mid)];
+    const gap = tile * (look.dotSpacing ?? 0.2);
+    let total = 0;
+    for (let i = 1; i < points.length; i++) total += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+    const skipStart = tile * 0.35; const stop = total - tile * 0.32; // clear of the hero and the X
+    ctx.fillStyle = look.color;
+    let d = skipStart; let walked = 0;
+    for (let i = 1; i < points.length && d < stop; i++) {
+      const [ax, ay] = points[i - 1]; const [bx, by] = points[i];
+      const seg = Math.hypot(bx - ax, by - ay);
+      while (d < walked + seg && d < stop) {
+        const k = (d - walked) / seg;
+        ctx.beginPath(); ctx.arc(ax + (bx - ax) * k, ay + (by - ay) * k, tile * (look.dotSize ?? 0.045), 0, Math.PI * 2); ctx.fill();
+        d += gap;
       }
-    });
+      walked += seg;
+    }
+    const [x, y] = preview[preview.length - 1];
+    const px = camera.originX + x * tile; const py = camera.originY + y * tile;
+    ctx.strokeStyle = look.target;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
+    const r = tile * 0.2; const [cx, cy] = mid([x, y]);
+    ctx.lineWidth = Math.max(2, tile * 0.06);
+    ctx.beginPath(); ctx.moveTo(cx - r, cy - r); ctx.lineTo(cx + r, cy + r); ctx.moveTo(cx + r, cy - r); ctx.lineTo(cx - r, cy + r); ctx.stroke();
   }
 
   function mixColor(hex, rgb, amount) {
@@ -703,26 +720,66 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     }
   }
 
+  // Aiming (Eric 2026-12-31): what it covers as one shape (a light tint and a dashed edge in the effect's
+  // colour), the way there as a dotted line from you to where it lands (straight for shots and zaps, a
+  // low arc for throws, the same arc the throw flies: visuals fx.throw), and a pulsing target marker
+  // (ring and crosshair) on the square it lands on.
+  const ARCED = new Set(['throw', 'rock', 'torch-throw']);
   function drawAim() {
     if (!aimView) return;
     const a = visuals.aim;
     const at = ([x, y]) => [camera.originX + x * tile, camera.originY + y * tile];
-    for (const c of aimView.affected ?? []) {
-      const [px, py] = at(c);
-      ctx.fillStyle = aimView.danger && c[0] === state.player.x && c[1] === state.player.y ? a.danger : a.affected;
-      ctx.fillRect(px, py, tile, tile);
+    const tint = a.effects?.[aimView.effect] ?? a.effects?.default ?? a.affected;
+    const cells = aimView.affected ?? [];
+    if (cells.length) {
+      const inSet = new Set(cells.map(([x, y]) => `${x},${y}`));
+      for (const c of cells) {
+        const [px, py] = at(c);
+        ctx.fillStyle = aimView.danger && c[0] === state.player.x && c[1] === state.player.y ? a.danger : tint.fill;
+        ctx.fillRect(px, py, tile, tile);
+      }
+      ctx.save();
+      ctx.strokeStyle = tint.edge; ctx.lineWidth = Math.max(1.5, tile * 0.04); ctx.setLineDash([tile * 0.14, tile * 0.1]);
+      ctx.beginPath();
+      for (const [x, y] of cells) { // only the outside edges: one shape
+        const [px, py] = at([x, y]);
+        if (!inSet.has(`${x},${y - 1}`)) { ctx.moveTo(px, py); ctx.lineTo(px + tile, py); }
+        if (!inSet.has(`${x},${y + 1}`)) { ctx.moveTo(px, py + tile); ctx.lineTo(px + tile, py + tile); }
+        if (!inSet.has(`${x - 1},${y}`)) { ctx.moveTo(px, py); ctx.lineTo(px, py + tile); }
+        if (!inSet.has(`${x + 1},${y}`)) { ctx.moveTo(px + tile, py); ctx.lineTo(px + tile, py + tile); }
+      }
+      ctx.stroke();
+      ctx.restore();
     }
-    ctx.fillStyle = a.path;
-    for (const c of aimView.path ?? []) {
-      const [px, py] = at(c);
-      ctx.fillRect(px + tile * 0.42, py + tile * 0.42, tile * 0.16, tile * 0.16);
-    }
-    const box = aimView.impact ?? aimView.target;
-    if (box) {
-      const [px, py] = at(box);
-      ctx.strokeStyle = a.impact;
-      ctx.lineWidth = 2;
-      ctx.strokeRect(px + 2, py + 2, tile - 4, tile - 4);
+    const end = aimView.impact ?? aimView.target;
+    if (end) {
+      const [hx, hy] = displayPos('player', state.player.x, state.player.y);
+      const x0 = camera.originX + (hx + 0.5) * tile; const y0 = camera.originY + (hy + 0.5) * tile;
+      const x1 = camera.originX + (end[0] + 0.5) * tile; const y1 = camera.originY + (end[1] + 0.5) * tile;
+      const squares = Math.max(Math.abs(end[0] - state.player.x), Math.abs(end[1] - state.player.y));
+      const th = visuals.fx.throw;
+      const lift = ARCED.has(aimView.mode) && th ? Math.min(th.maxArc, squares * th.arc) * tile : 0;
+      const point = (k) => [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k - Math.sin(k * Math.PI) * lift];
+      // Roughly even spacing along the curve: measure it first.
+      let length = 0; let prev = point(0);
+      for (let i = 1; i <= 24; i++) { const q = point(i / 24); length += Math.hypot(q[0] - prev[0], q[1] - prev[1]); prev = q; }
+      const gap = tile * (a.dotSpacing ?? 0.2);
+      const skipStart = tile * 0.35; const skipEnd = tile * 0.42; // clear of the hero and the marker
+      ctx.fillStyle = a.path;
+      for (let d = skipStart; d < length - skipEnd; d += gap) {
+        const [px, py] = point(d / Math.max(1, length));
+        ctx.beginPath(); ctx.arc(px, py, tile * (a.dotSize ?? 0.045), 0, Math.PI * 2); ctx.fill();
+      }
+      // The target marker: a ring with four ticks, breathing gently.
+      const pulse = 0.5 + 0.5 * Math.sin(now() / (a.pulseMs ?? 900) * Math.PI * 2);
+      const r = tile * (0.3 + 0.04 * pulse);
+      ctx.save();
+      ctx.strokeStyle = a.impact; ctx.globalAlpha = 0.75 + 0.25 * pulse; ctx.lineWidth = Math.max(2, tile * 0.055);
+      ctx.beginPath(); ctx.arc(x1, y1, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { ctx.moveTo(x1 + dx * r * 0.55, y1 + dy * r * 0.55); ctx.lineTo(x1 + dx * r * 1.35, y1 + dy * r * 1.35); }
+      ctx.stroke();
+      ctx.restore();
     }
     if (aimView.danger) {
       const [px, py] = at([state.player.x, state.player.y]);
@@ -749,6 +806,27 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
     ctx.font = mainFont;
   }
 
+  // Scrying Orb (game.js state.sensed): a faint ring and dot where a creature you can't see is.
+  function drawSensed(m) {
+    const look = visuals.sensed;
+    if (!look) return;
+    const size = m.size ?? 1;
+    const cx = camera.originX + (m.x + size / 2) * tile;
+    const cy = camera.originY + (m.y + size / 2) * tile;
+    ctx.save();
+    ctx.globalAlpha = look.alpha;
+    ctx.strokeStyle = look.color;
+    ctx.fillStyle = look.color;
+    ctx.lineWidth = Math.max(1, look.line * tile);
+    ctx.beginPath();
+    ctx.arc(cx, cy, look.ring * tile * size, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, look.dot * tile * size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function drawActors() {
     camera.picks.length = 0;
     drawItems();
@@ -770,6 +848,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
       if (m.fall) { fxSquares.drawFallAt(ctx, camera, tile, m.x, m.y, heldLight); continue; }
       if (m.statue) { drawStatue(m); continue; }
       if (m.disguised && m.disguisedAs === 'statue') { drawDisguisedStatue(m); continue; } // the Gargoyle Guardian
+      if (state.sensed?.includes?.(m.id)) { drawSensed(m); continue; } // Scrying Orb: felt, not seen
       if (m.hidden) continue; // Glass Ooze in poor light
       const size = m.size ?? 1;
       const seen = size > 1
@@ -1009,7 +1088,7 @@ export function createRenderer(canvas, visuals, maxDpr, itemKind, spriteData, ga
   });
   EventBus.on('preview:changed', (p) => { preview = p; draw(); });
   EventBus.on('targeting:changed', (t) => { targeting = t?.aim ? null : t; draw(); });
-  EventBus.on('aim:changed', (a) => { aimView = a; draw(); });
+  EventBus.on('aim:changed', (a) => { aimView = a; draw(); if (!frame) loop(); });
   EventBus.on('inspect:show', ({ x, y }) => { inspected = [x, y]; draw(); });
   EventBus.on('inspect:hide', () => { inspected = null; draw(); });
   EventBus.on('fx:shot', (e) => { if (state) fxMissiles.shot(e, [state.player.x, state.player.y]); if (!frame) loop(); });

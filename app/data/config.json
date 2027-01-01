@@ -5,11 +5,11 @@
     "classes": ["warrior", "rogue", "mage", "ranger"],
     "kits": {
       "warrior": ["short-sword", "shield", "small-torch"],
-      "rogue": ["dagger", "cloth-padding", "small-torch"],
-      "mage": ["wand-fire", "ring-mana", "small-torch"],
-      "ranger": ["sling", "cloth-padding", "small-torch"]
+      "rogue": ["short-sword", "dagger", "cloth-padding", "small-torch"],
+      "mage": ["wand-fire+2", "ring-mana", "small-torch"],
+      "ranger": ["sling+1", "cloth-padding", "small-torch", "potion-healing"]
     },
-    "_kitsNote": "Eric 2026-12-31 (docs/class-plan.md): one weapon, one armor or jewelry, a small torch. No Healing Potion: floor 1 always has one instead (floors.firstFloorPotion). The kit is known from the start (never unidentified) and never cursed. Items are put on in order, so the Warrior holds the torch and carries the shield in the pack (Eric: torch in hand, shield in pack).",
+    "_kitsNote": "Eric 2026-12-31 (docs/class-plan.md): one weapon, one armor or jewelry, a small torch. No Healing Potion: floor 1 always has one instead (floors.firstFloorPotion). The kit is known from the start (never unidentified) and never cursed. Items are put on in order, a second weapon in the empty off hand. Since the light slot (Eric 2026-12-31, the third hand) the Warrior holds sword and shield with the torch lit, the Rogue sword and dagger. Eric 2026-12-31: the Ranger also starts with a Healing Potion (it was dying on floor 1). After the class bot runs (Eric 2026-12-31): the Ranger's sling is +1 (3-4), the Rogue starts with a short sword and a dagger (no perk: the sword bleeds, the dagger makes sneak hits x3), the Mage's wand is +2 (5 charges, recharging to 5). 'id+N' is an item with that upgrade.",
     "unarmedDamage": [
       1,
       2
@@ -254,12 +254,12 @@
   },
   "save": {
     "_note": "Save codes are made on arrival at each new floor. Bump 'version' whenever a change would break old codes (new item ids, changed state); old codes then get a friendly message.",
-    "version": 23,
+    "version": 24,
     "codePrefix": "DRK",
     "storageKey": "drakmeir.save",
     "file": "save.json",
     "defaultMode": "daily",
-    "_versionNote": "v20 (game 0.20.8): rats and bats are free (config floors.freeMonsters): each one's group comes back as a single monster, so floors build differently. v18 (game 0.19.61): the Brood Mother's court is smaller on shallow floors (bosses.json sizeByFloor), so her lair builds differently. v14 (game 0.19.26): a brazier by the stairs on every floor and stairs up set into the rock where you arrive, so floors build differently. v13 (game 0.19.24): broken wood piles on every floor and a toppled brazier in some lairs, so floors build differently. v12 (game 0.19.23): goblin bridges go across the middle of a river (floor-water.js placeBridges), so floors with bridges build differently. v11 (game 0.19.8): Sneak Attack and Dual Wielding joined the perks, so level-up offers differ. v10 (game 0.19.1): the Goblin Necromancer and the Blob joined the pools (seeds pick different bosses) and Oil Flasks joined the loot, so floors build differently. v7 (game 0.18.20): chests roll their type and gold piles their look (treasure.json), and mimics roll a chest look, so floors build differently. v6 (game 0.18.1): Bear and Gloomcrawler bosses joined the pools, so seeds pick different bosses. v5 (game 0.18.0): the seed now picks the boss, which reshapes the roster and lairs. v4 (game 0.14.1): water styles and narrower mine shafts changed layouts again, so older codes would rebuild different floors."
+    "_versionNote": "v24 (game 0.20.30): General perks are always on offer with one rank each, so offers and books differ. v20 (game 0.20.8): rats and bats are free (config floors.freeMonsters): each one's group comes back as a single monster, so floors build differently. v18 (game 0.19.61): the Brood Mother's court is smaller on shallow floors (bosses.json sizeByFloor), so her lair builds differently. v14 (game 0.19.26): a brazier by the stairs on every floor and stairs up set into the rock where you arrive, so floors build differently. v13 (game 0.19.24): broken wood piles on every floor and a toppled brazier in some lairs, so floors build differently. v12 (game 0.19.23): goblin bridges go across the middle of a river (floor-water.js placeBridges), so floors with bridges build differently. v11 (game 0.19.8): Sneak Attack and Dual Wielding joined the perks, so level-up offers differ. v10 (game 0.19.1): the Goblin Necromancer and the Blob joined the pools (seeds pick different bosses) and Oil Flasks joined the loot, so floors build differently. v7 (game 0.18.20): chests roll their type and gold piles their look (treasure.json), and mimics roll a chest look, so floors build differently. v6 (game 0.18.1): Bear and Gloomcrawler bosses joined the pools, so seeds pick different bosses. v5 (game 0.18.0): the seed now picks the boss, which reshapes the roster and lairs. v4 (game 0.14.1): water styles and narrower mine shafts changed layouts again, so older codes would rebuild different floors."
   },
   "pixelCrown": {
     "_note": "The 'Pixel Crown' link on the title shows only for players who came from pixelcrowngames.com (Eric 2026-12-17): its game card links here with ?from=pixelcrown, and a pixelcrowngames.com referrer counts too. Remembered for the browser session. Never shown in Rool.",
@@ -287,7 +287,7 @@
     "nameKey": "drakmeir.playerName",
     "nameMaxLength": 12
   },
-  "version": "0.20.29",
+  "version": "0.20.30",
   "activeDungeon": "caves",
   "_activeDungeonNote": "The tools' default dungeon (check_bosses, sim, arena), and the boards shown when none is asked for. The game itself plays the daily pool below.",
   "daily": {

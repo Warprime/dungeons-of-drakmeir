@@ -64,6 +64,15 @@
     "climb": "You climb to floor {floor}.",
     "recover": "You catch your breath (+{amount} HP).",
     "secondWind": "Second wind! You steady yourself (+{amount} HP).",
+    "wardSoaks": "Your ward absorbs {damage} damage.",
+    "wardBreaks": "Your ward absorbs {damage} damage and fades.",
+    "wardRestored": "Your Warding Crest glows: the ward is back.",
+    "lastChance": "The Cat Idol's eyes flash. You cling to life with 1 health!",
+    "pushedBack": "The {monster} is knocked back.",
+    "snared": "Dark threads snare the {monster}.",
+    "hourglassCharge": "The Hourglass turns: no charge used.",
+    "chainZap": "The bolt arcs to the {monster} for {damage}.",
+    "emberCharge": "The Ember Stone flares: your {item} gains a charge.",
     "scrollKept": "The words stay on the page: the scroll isn't used up.",
     "welcome": "{dungeon}. Your torch is all the light there is.",
     "_welcomeByKindNote": "Eric 2026-12-19: the same welcome every run got repetitive. One of these per run, by the dungeon's kind (picked from the run seed); welcome above if a kind has none. Claude's lines, for Eric to rewrite.",
@@ -142,6 +151,10 @@
     "thrownHits": "The {item} hits the {monster} ({damage}).",
     "thrownLands": "The {item} clatters to the ground.",
     "thrownSinks": "The {item} sinks out of sight.",
+    "torchThrow": "You throw the {item}.",
+    "torchLands": "The {item} lands, still burning.",
+    "torchBounces": "The {item} bounces off the {monster} and lands at its feet, still burning.",
+    "torchDoused": "The {item} hisses out in the water.",
     "shatter": "The flask shatters.",
     "oilSplash": "Oil splashes across the ground.",
     "oilCatches": "The oil catches the flames and bursts alight!",
@@ -170,6 +183,7 @@
     "outOfRange": "Out of range.",
     "noLine": "No clear line of fire.",
     "aimHint": "Tap a target, then tap it again to confirm.",
+    "_aimHintNote": "Not shown since 2026-12-31: aiming has its own banner (text.aim).",
     "slingHits": "A sling stone from the {monster} hits you for {damage}.",
     "shotHitsYou": {
       "arrow": "An arrow from the {monster} hits you for {damage}.",
@@ -395,6 +409,7 @@
     "bridge": "Planks lashed across the water. They creak under you, and they would burn."
   },
   "inspect": {
+    "sensed": "You sense a {monster} here",
     "secretDoor": "Secret door (walk into it to open it)",
     "lit": "Lit by {sources}",
     "states": {
@@ -479,7 +494,8 @@
       "ring1": "Ring",
       "ring2": "Ring",
       "rightHand": "Main hand",
-      "leftHand": "Off hand"
+      "leftHand": "Off hand",
+      "light": "Light"
     },
     "traits": {
       "bleed": "Bleed: living targets bleed 2/turn for 3 turns",
@@ -537,7 +553,9 @@
     "upgrade": "Upgrade",
     "cancel": "Cancel",
     "charges": "{charges}/{max} charges",
-    "rechargeNote": "in hand: recharges 1 every {turns} turns, and glows",
+    "rechargeNote": "in hand: recharges 1 every {steps} steps (Ring of Mana), and glows",
+    "noRechargeNote": "glows in hand; only a Ring of Mana recharges it",
+    "staffMelee": "Up close: {lo}–{hi} damage, blunt (knockback like a mace)",
     "maxUpgrade": "That's already at the maximum.",
     "chooseIdentify": "Choose an unknown item to identify.",
     "identifyBtn": "Identify",
@@ -666,6 +684,7 @@
   "quick": {
     "burn": "Burn",
     "putAway": "Put away",
+    "throwTorch": "Throw",
     "hold": "Hold",
     "drink": "Drink",
     "throw": "Throw",
@@ -673,7 +692,7 @@
     "zap": "Zap",
     "equip": "Equip",
     "drop": "Drop",
-    "burnHeld": "{item} (in hand)",
+    "burnHeld": "{item} (lit)",
     "openPack": "Open pack…",
     "emptyPack": "Your pack is empty."
   },
@@ -693,12 +712,24 @@
     "chant": "Chant",
     "cough": "*cough*"
   },
+  "aim": {
+    "title": { "throw": "Throw {item}", "rock": "Throw a rock", "torch-throw": "Throw your {item}", "zap": "Zap {item}", "shoot": "Fire {item}" },
+    "confirm": { "throw": "Throw", "rock": "Throw", "torch-throw": "Throw", "zap": "Zap", "shoot": "Fire" },
+    "pickTouch": "Tap where to aim. Tap yourself to cancel.",
+    "pickMouse": "Click where to aim. Esc cancels.",
+    "againTouch": "Tap the target again, or {confirm} below. Tap yourself to cancel.",
+    "againMouse": "Click the target again or press Enter to {verb}. Esc cancels.",
+    "_note": "Eric 2026-12-31: the banner across the top of the map while aiming (game-screen.js), and the first action button's label once a target is picked."
+  },
   "levelUp": {
     "title": "Level {level}!",
     "banner": "LEVEL UP!",
-    "subtitle": "+{hp} max HP, fully healed. Choose a {path} perk:",
-    "reroll": "New perks: {cost} gold",
-    "rerollTitle": "Three different perks. Each time costs double, for the rest of the run.",
+    "subtitle": "+{hp} max HP, fully healed. Choose a {path} perk, or a General one:",
+    "reroll": "Reroll Perks: {cost} gold",
+    "rerollTitle": "Three different {path} perks. Each time costs double, for the rest of the run.",
+    "generalButton": "General perks ({count})",
+    "generalSubtitle": "Always on offer, one rank each. Take one instead of a class perk:",
+    "generalBack": "Back to {path} perks",
     "paths": {
       "warrior": { "name": "Warrior", "description": "Toughness, shields and the weapons in your hands." },
       "rogue": { "name": "Rogue", "description": "Stealth, sneak hits, knives and two blades." },

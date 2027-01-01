@@ -20,7 +20,10 @@ export function createFxMissiles(spriteData, sprites, look, now) {
   const bursts = []; // { start, x, y, hit, size }: a hit picture playing (fxHits / fxAreas)
   const bolts = []; // { start, ms, from, to, seed }: lightning between two points
 
-  const flightMs = (e) => (e.enemy ? look.enemyShotMs : look.shotMs);
+  // A throw (kind 'flask': potions, oil, weapons, a torch) flies slower, longer the further it goes (visuals fx.throw).
+  const throwSquares = (e) => { const end = e.end ?? e.path?.[e.path.length - 1] ?? e.from; return Math.max(Math.abs(end[0] - e.from[0]), Math.abs(end[1] - e.from[1])); };
+  const flightMs = (e) => (e.enemy ? look.enemyShotMs
+    : e.kind === 'flask' && look.throw ? Math.max(look.throw.minMs, throwSquares(e) * look.throw.msPerSquare) : look.shotMs);
   const hitOf = (kind) => spriteData?.fxHits?.[kind];
 
   // A shot is fired. from: where (default: the player, given by the renderer).
@@ -104,6 +107,7 @@ export function createFxMissiles(spriteData, sprites, look, now) {
         const k = age / shotMs;
         [px, py] = [ox + (ex - ox) * k, oy + (ey - oy) * k];
         dir = [ex - ox, ey - oy];
+        if (e.kind === 'flask' && look.throw) py -= Math.sin(k * Math.PI) * Math.min(look.throw.maxArc, throwSquares(e) * look.throw.arc); // a low lob
       } else if (e.bounce) {
         // Skips off the target and lands next to it, then fades.
         const k = Math.min(1, (age - f.shotMs) / f.bounceMs);

@@ -141,7 +141,7 @@ def game_names():
         for v in sd.get(group, {}).values():
             for part in (v if isinstance(v, list) else [v]):  # fxTraps: a list of parts per trap
                 if isinstance(part, dict): names["items"] |= {part.get("look"), *part.get("otherLooks", []), *part.get("looks", [])} - {None}
-    for f in ("weapons.json", "armor.json", "consumables.json", "jewelry.json", "light-sources.json"):
+    for f in ("weapons.json", "armor.json", "consumables.json", "jewelry.json", "foci.json", "light-sources.json"):
         d = load_json(f)
         entries = d if isinstance(d, list) else [v for v in d.values() if isinstance(v, dict)] + [e for v in d.values() if isinstance(v, list) for e in v]
         for e in entries:

@@ -5,14 +5,14 @@
 // While the last turn is still playing ('playback:busy', ui/sequencer.js) a command waits and is sent
 // once it has played: you always see what the monsters did. Only the latest one waits.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.29';
-import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.20.29';
-import { findPath } from '../game/pathing.js?v=0.20.29';
-import { playerCanEnter, isDangerous } from '../game/movement.js?v=0.20.29';
-import { isKnownTrap } from '../game/traps.js?v=0.20.29';
-import { canReach } from '../game/combat-traits.js?v=0.20.29';
-import { monsterAt, nearestTile, tilesOf } from '../game/creatures.js?v=0.20.29';
-import { getSettings, setSetting } from '../core/settings.js?v=0.20.29';
+import { EventBus } from '../core/event-bus.js?v=0.20.30';
+import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.20.30';
+import { findPath } from '../game/pathing.js?v=0.20.30';
+import { playerCanEnter, isDangerous } from '../game/movement.js?v=0.20.30';
+import { isKnownTrap } from '../game/traps.js?v=0.20.30';
+import { canReach } from '../game/combat-traits.js?v=0.20.30';
+import { monsterAt, nearestTile, tilesOf } from '../game/creatures.js?v=0.20.30';
+import { getSettings, setSetting } from '../core/settings.js?v=0.20.30';
 
 const KEYS = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
@@ -21,7 +21,7 @@ const KEYS = {
   q: [-1, -1], e: [1, -1], z: [-1, 1], x: [1, 1],
 };
 
-import { format } from '../util/format.js?v=0.20.29';
+import { format } from '../util/format.js?v=0.20.30';
 
 export function createInput(canvas, visuals, catalog = null, logText = {}) {
   let state = null;
@@ -95,7 +95,7 @@ export function createInput(canvas, visuals, catalog = null, logText = {}) {
 
   // ---- aiming: throw a potion, zap a wand, shoot a ranged weapon ----
   function emitAim() {
-    EventBus.emit('aim:changed', aim ? { target: aim.target, ...(aim.preview ?? {}) } : null);
+    EventBus.emit('aim:changed', aim ? { mode: aim.mode, uid: aim.uid, target: aim.target, ...(aim.preview ?? {}) } : null);
     EventBus.emit('targeting:changed', aim ? { aim: true, valid: [] } : null);
   }
 
@@ -365,6 +365,7 @@ export function createInput(canvas, visuals, catalog = null, logText = {}) {
     if (dir) { stopTravel(); step(dir[0], dir[1]); event.preventDefault(); return; }
     if (event.key === ' ' || event.key === '.') { // Search (Space; '.' as in other roguelikes)
       stopTravel(); send({ t: 'wait' }); event.preventDefault(); }
+    if (event.key === 'Enter' && mode === 'aim') { if (aim.target) aimTap(aim.target[0], aim.target[1]); return; } // confirm the throw or shot
     if (event.key === '>' || event.key === 'Enter') { stopTravel(); send({ t: 'descend' }); }
     if (event.key === 'g') { stopTravel(); send({ t: 'pickup' }); }
     if (event.key === 'o' || event.key === 'O') { stopTravel(); EventBus.emit('hotkey', 'closeDoor'); return; } // Close door (the Keep)
@@ -398,11 +399,23 @@ export function createInput(canvas, visuals, catalog = null, logText = {}) {
     }, visuals.inspect.longPressMs);
     press = { x: event.clientX, y: event.clientY, timer, inspected: false };
   });
+  // The mouse resting on the map: hover() runs again after every turn and whenever the map scrolls under it,
+  // so the outline and the info panel show what is there now (a monster hurt or moved, the camera followed you).
+  let resting = null; // { clientX, clientY, tile }
+  function rehover() {
+    if (!resting || press || !state || !camera) return;
+    hover(resting);
+  }
+  EventBus.on('turn:end', rehover);
   canvas.addEventListener('pointermove', (event) => {
     if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) {
       clearTimeout(press.timer);
     }
-    if (event.pointerType === 'mouse' && !press) { // hover on desktop: outline what a click would hit
+    if (event.pointerType === 'mouse' && !press) hover(event);
+  });
+  function hover(event) {
+    resting = { clientX: event.clientX, clientY: event.clientY, pointerType: 'mouse', tile: null };
+    { // hover on desktop: outline what a click would hit
       const m = state && camera && mode !== 'torch' ? targetFromEvent(event) : null;
       EventBus.emit('target:hover', m?.id ?? null);
       // No creature: an item on the square under the mouse gets its outline (Eric: items only on hover).
@@ -410,9 +423,10 @@ export function createInput(canvas, visuals, catalog = null, logText = {}) {
       const item = ix !== null && state.memory.has(`${ix},${iy}`) && state.items.some((g) => g.x === ix && g.y === iy && !g.gold);
       EventBus.emit('item:hover', item ? `${ix},${iy}` : null);
       canvas.style.cursor = m ? 'pointer' : '';
+      if (state && camera) resting.tile = tileFromEvent(event).join(',');
       inspect(event);
     }
-  });
+  }
   canvas.addEventListener('pointerup', (event) => {
     if (!press) return;
     clearTimeout(press.timer);
@@ -423,7 +437,7 @@ export function createInput(canvas, visuals, catalog = null, logText = {}) {
   });
   // Touch fires pointerleave after every tap, so only the mouse leaving hides the panel.
   canvas.addEventListener('pointerleave', (event) => {
-    if (event.pointerType === 'mouse') { EventBus.emit('inspect:hide'); EventBus.emit('target:hover', null); EventBus.emit('item:hover', null); canvas.style.cursor = ''; }
+    if (event.pointerType === 'mouse') { resting = null; EventBus.emit('inspect:hide'); EventBus.emit('target:hover', null); EventBus.emit('item:hover', null); canvas.style.cursor = ''; }
   });
 
   function inspect(event) {
@@ -444,6 +458,7 @@ export function createInput(canvas, visuals, catalog = null, logText = {}) {
     EventBus.emit('overlay:opened');
   });
   EventBus.on('aim:start', ({ mode: m, uid }) => startAim(m, uid));
+  EventBus.on('aim:confirm', () => { if (mode === 'aim' && aim.target) aimTap(aim.target[0], aim.target[1]); }); // the Throw / Fire / Zap button
   EventBus.on('aim:previewResult', (result) => {
     if (mode !== 'aim' || !aim.target || result.x !== aim.target[0] || result.y !== aim.target[1]) return;
     aim.preview = result;
@@ -456,7 +471,10 @@ export function createInput(canvas, visuals, catalog = null, logText = {}) {
     emitTargeting();
   });
   EventBus.on('state:changed', (s) => { state = s; });
-  EventBus.on('camera:changed', (c) => { camera = c; });
+  EventBus.on('camera:changed', (c) => {
+    camera = c;
+    if (resting && state && tileFromEvent(resting).join(',') !== resting.tile) rehover(); // the map scrolled under the mouse
+  });
   // A walk cut short says why, when nothing else did (Eric 2026-12-29: stopping after one step with no
   // reason felt like a bug). Hurt, a trap or door spotted, gas: those write their own line.
   const STOP_LINES = { seen: 'travelStopSeen', near: 'travelStopNear', unseen: 'travelStopUnseen' };

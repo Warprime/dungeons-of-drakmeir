@@ -3,15 +3,15 @@
 // War Chant). Choosing happens in monster-ai.js (chooseCast, supportActions); this file also
 // resolves the events in game.js (resolveCast) and keeps the risen tied to their master (sweepRisen).
 
-import { key, chebyshev } from './grid.js?v=0.20.29';
-import { distanceTo, monsterAt } from './creatures.js?v=0.20.29';
-import { canEnter, depthAt, isDangerous } from './movement.js?v=0.20.29';
-import { makeMonster, risenDef } from './floor-monsters.js?v=0.20.29';
-import { PLAYER } from './behaviour.js?v=0.20.29';
-import { isUndead } from './undead-profile.js?v=0.20.29';
-import { poisonPlayer, poisonMonster } from './poison.js?v=0.20.29';
-import { puffGas } from './gas.js?v=0.20.29';
-import { corrodePlayer, splashAcid } from './acid.js?v=0.20.29';
+import { key, chebyshev } from './grid.js?v=0.20.30';
+import { distanceTo, monsterAt } from './creatures.js?v=0.20.30';
+import { canEnter, depthAt, isDangerous } from './movement.js?v=0.20.30';
+import { makeMonster, risenDef } from './floor-monsters.js?v=0.20.30';
+import { PLAYER } from './behaviour.js?v=0.20.30';
+import { isUndead } from './undead-profile.js?v=0.20.30';
+import { poisonPlayer, poisonMonster } from './poison.js?v=0.20.30';
+import { puffGas } from './gas.js?v=0.20.30';
+import { corrodePlayer, splashAcid } from './acid.js?v=0.20.30';
 
 // What a caster does this turn, or null to fall back to its normal behaviour (melee, moving).
 // stepAway(): tries to back off; returns true if it moved.

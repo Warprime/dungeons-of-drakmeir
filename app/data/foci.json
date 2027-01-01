@@ -1,0 +1,28 @@
+{
+  "_phase3Note": "Eric 2026-12-31: the Arcane Skull pierces (a weaker crossbow: one creature, then the next) and the Ember Stone gives a charge back for a zap kill (swapped from the first list). Snare holds bosses too, like a frost bolt. Hourglass 0.34: about 1 in 3. Zaps only: arrows and bolts were dropped from it, because bows and crossbows take both hands (no focus) and slings never run out.",
+  "_note": "Eric 2026-12-31 (docs/class-plan.md, balance pass 4): foci are one-handed off-hand items (leftHand only), what the weapon families are for melee: the Mage holds a wand and a focus, the sling Ranger a sling and a focus, a Warrior can carry one instead of a shield. Anyone can find and use them (never class-locked). Effects use the same words as jewelry and perks (jewelry.js jewelryEffects adds the held focus in). Known on sight (their own picture), never cursed, never upgraded. One of each a run (loot.js uniqueIds); dungeon loot {group: 'foci'} splits its weight among them by their own weights. Art: art/sprites/items/<id>.png from Eric's loot/keys.png.",
+  "wardRefillTurns": 10,
+  "_wardNote": "Warding Crest: a magic shield of effects.ward points that soaks damage before your health, and fills again after wardRefillTurns turns without being hit (hazards.js damagePlayer, jewelry.js jewelryTurn). Eric 2026-12-31: 3 points, 10 turns.",
+  "items": [
+    { "id": "scrying-orb", "name": "Scrying Orb", "weight": 1, "effects": { "senseRadius": 6 },
+      "description": "Scrying: you sense creatures within 6 squares, even through walls and in the dark." },
+    { "id": "warding-crest", "name": "Warding Crest", "weight": 1, "effects": { "ward": 3 },
+      "description": "Ward: a magic shield soaks up to 3 damage, and fills again after 10 turns without being hit." },
+    { "id": "cat-idol", "name": "Cat Idol", "weight": 1, "effects": { "lastChance": 1 },
+      "description": "Nine Lives: once a floor, a blow that would kill you leaves you at 1 health." },
+    { "id": "hex-doll", "name": "Hex Doll", "weight": 1, "effects": { "hexBleed": 1 },
+      "description": "Hex: your zaps and shots make living targets bleed, like a sword (2 a turn for 3 turns)." },
+    { "id": "bone-talisman", "name": "Bone Talisman", "weight": 1, "effects": { "talismanPush": 1 },
+      "description": "Repel: your zaps and shots knock their target back a square (into a hazard if one is behind it)." },
+    { "id": "snare-fetish", "name": "Snare Fetish", "weight": 1, "effects": { "snareHold": 1 },
+      "description": "Snare: a creature your zap or shot hits is held in place for a turn." },
+    { "id": "arcane-skull", "name": "Arcane Skull", "weight": 1, "effects": { "skullPierce": 1 },
+      "description": "Seeker: your shots pass through the first creature they hit and strike a second one in line." },
+    { "id": "hourglass", "name": "Hourglass", "weight": 1, "effects": { "saveCharge": 0.34 },
+      "description": "Borrowed Time: 1 zap in 3 uses no charge." },
+    { "id": "chain-rune", "name": "Chain Rune", "weight": 1, "effects": { "chainZap": 0.5 },
+      "description": "Chain: your zap also strikes one creature next to its target, for half the damage." },
+    { "id": "ember-stone", "name": "Ember Stone", "weight": 1, "effects": { "killCharge": 1 },
+      "description": "Kindle: a kill with a zap gives that wand or staff 1 charge back." }
+  ]
+}

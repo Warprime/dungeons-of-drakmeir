@@ -4,9 +4,9 @@
 // class (picked when the run starts, Eric 2026-12-31; at most one General perk mixed in), so on a daily
 // everyone of the same class sees the same choices. Gold buys a new offer (rerollPerks).
 
-import { createRng, hashString } from '../core/rng.js?v=0.20.29';
-import { getCell, key } from './grid.js?v=0.20.29';
-import { pow } from '../core/exact-math.js?v=0.20.29';
+import { createRng, hashString } from '../core/rng.js?v=0.20.30';
+import { getCell, key } from './grid.js?v=0.20.30';
+import { pow } from '../core/exact-math.js?v=0.20.30';
 
 // Fire Brand: a burning melee weapon lights your way like a torch (and counts as one: you can light
 // things next to you). Called after the other light changes (game.js refreshStats).
@@ -92,11 +92,9 @@ export function applyPerks(player, prog, gear = {}) {
   for (const k of ['meleePierce', 'shotPierce', 'berserkDamage', 'knifeDamage', 'rangedDamage', 'bleedDamage', 'cleaveDamage', 'cleaveAll',
     'secondWind', 'fearsome', 'poisonHits', 'shadow', 'trapExpert', 'escapeArtist', 'wandDamage', 'maxCharges', 'rechargePercent',
     'poisonResist', 'scrollKeep', 'perkGlow', 'stairsHeal', 'maceDaze', 'fireBrand', 'brandGlow', 'shadowWalker', 'waterWalker', 'darkBelow', 'spearmaster', 'arcane', 'treasureHunter', 'elementalist',
-    'pointBlank', 'pointBlankRange', 'fletcherEvery', 'fletcherCap', 'hitAndRun', 'disengage', 'ambush', 'steadyAim', 'pinShot']) player[k] = total(k); // the Ranger's: ranger.js
+    'championDamage', 'pointBlank', 'pointBlankRange', 'fletcherEvery', 'fletcherCap', 'hitAndRun', 'disengage', 'ambush', 'steadyAim', 'pinShot']) player[k] = total(k); // the Ranger's: ranger.js
   // Long Shot: farther shots (a copy: stats.ranged is the weapon's own data).
   if (s.ranged && total('rangedRange')) s.ranged = { ...s.ranged, range: s.ranged.range + total('rangedRange') };
-  // Ring of Mana: 20% faster on top of Mana Charge (multiplied: 60 -> 48 alone, 38 with rank 1).
-  if (gear.rechargeFaster) player.rechargePercent = (player.rechargePercent || 100) * (1 - gear.rechargeFaster);
   player.dodge = (prog.perks.list.dodge?.dodgeNotIn ?? []).includes(player.equip?.body?.id) ? 0 : total('dodge'); // Dodge: not in heavy armor
   // Slayers: +damage against whole families (undead, beastkin, ...): family -> bonus.
   player.slayers = {};
@@ -118,30 +116,30 @@ export function killXp(prog, m) {
   return Math.round(base * (prog.xp.tierMult[m.promo?.tier] ?? 1));
 }
 
-// The perks offered at `level` to a player of class `path` (same for everyone of that class on the same
-// seed and with as many rerolls so far): drawn from the class's perks and the General ones together, at
-// most generalMax General (more only if the class has run out). After a reroll, the perks of the offer
-// before it are left out while there are enough others, so gold always buys something new.
+// The class perks offered at `level` to a player of class `path` (same for everyone of that class on the
+// same seed and with as many rerolls so far). General perks are not among them: they are all on offer
+// every level (generalPerks; Eric 2026-12-31). After a reroll, the perks of the offer before it are left
+// out while there are enough others, so gold always buys something new.
 export function perkOffer(prog, seed, level, player, path, rerolls = player.rerolls ?? 0) {
   const rng = createRng(hashString(`${seed}:perks:${level}:${path}${rerolls ? `:r${rerolls}` : ''}`));
   const list = prog.perks.list;
   const open = Object.keys(list).filter((id) => rankOf(player, id) < list[id].maxRank);
   const own = (id) => (list[id].paths ?? []).includes(path);
-  let pool = open.filter((id) => own(id) || (list[id].paths ?? []).includes('general'));
+  let pool = open.filter(own);
   if (rerolls > 0) {
     const before = new Set(perkOffer(prog, seed, level, player, path, rerolls - 1));
     const fresh = pool.filter((id) => !before.has(id));
     if (fresh.length >= prog.perks.offered) pool = fresh;
   }
   const out = [];
-  let general = 0;
-  while (out.length < prog.perks.offered && pool.length) {
-    const id = pool.splice(Math.floor(rng.next() * pool.length), 1)[0];
-    if (!own(id) && general >= (prog.perks.generalMax ?? 1) && pool.some(own)) continue;
-    if (!own(id)) general += 1;
-    out.push(id);
-  }
+  while (out.length < prog.perks.offered && pool.length) out.push(pool.splice(Math.floor(rng.next() * pool.length), 1)[0]);
   return out;
+}
+
+// Every General perk the player hasn't taken yet, in list order: on offer at every level.
+export function generalPerks(prog, player) {
+  const list = prog.perks.list;
+  return Object.keys(list).filter((id) => (list[id].paths ?? []).includes('general') && rankOf(player, id) < list[id].maxRank);
 }
 
 // What the next reroll costs: 5 gold, doubling with each one, never cheaper again during the run (Eric).
@@ -175,12 +173,12 @@ export function firstTime(ctx, event, key, values) {
   grantXp(ctx, ctx.prog.xp.events[event] ?? 0, ctx.format(ctx.text.xpEvents[event] ?? event, values ?? {}));
 }
 
-// The player picks a perk from the current offer (their class's).
+// The player picks a perk from the current offer: one of their class's cards, or any General perk.
 export function takePerk(ctx, id) {
   const { state, prog } = ctx;
   const p = state.player;
   const offer = pendingOffer(state, prog);
-  if (!offer?.perks.includes(id)) return false;
+  if (!offer?.perks.includes(id) && !offer?.generals.includes(id)) return false;
   p.perks = { ...(p.perks ?? {}), [id]: rankOf(p, id) + 1 };
   p.pendingPerks -= 1;
   const before = p.maxHp;
@@ -211,7 +209,8 @@ export function pendingOffer(state, prog) {
   while (p.pendingPerks > 0) {
     const level = p.level - p.pendingPerks + 1;
     const perks = perkOffer(prog, state.run.seed, level, p, p.cls);
-    if (perks.length) return { level, path: p.cls, perks, rerollCost: rerollCost(prog, p) };
+    const generals = generalPerks(prog, p);
+    if (perks.length || generals.length) return { level, path: p.cls, perks, generals, rerollCost: rerollCost(prog, p) };
     p.pendingPerks -= 1;
   }
   return null;

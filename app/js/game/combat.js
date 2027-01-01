@@ -46,3 +46,10 @@ export function applyArmor(rawDamage, armor, combat, rng) {
   }
   return Math.max(min, rawDamage - rng.int(0, a));
 }
+
+// What the Slayers add against monster m (def: its monsters.json entry): a family's Bane, and Giant
+// Killer against bosses, uniques and champions (Eric 2026-12-31).
+const CHAMPIONS = ['champion', 'unique', 'boss'];
+export function slayerBonus(p, m, def) {
+  return (p.slayers?.[def.family] ?? 0) + (p.championDamage && (m?.boss || CHAMPIONS.includes(m?.promo?.tier)) ? p.championDamage : 0);
+}

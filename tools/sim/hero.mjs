@@ -80,12 +80,13 @@ function chooseGear(catalog, items, startIds) {
   const oneScore = (oneH ? weaponScore(oneH) : 0) + (shield ? 0.75 * armorScore(shield) : 0);
   const useTwo = twoH && weaponScore(twoH) > oneScore;
   const weapon = useTwo ? twoH : oneH;
-  const left = useTwo ? null : shield ?? best(of('light'), (i) => catalog.get(i.id).def.glow ?? 0);
+  const left = useTwo ? null : shield; // the light has its own slot (0.20.30)
+  const light = best(of('light'), (i) => catalog.get(i.id).def.glow ?? 0);
   const rings = all.filter((i) => catalog.get(i.id)?.kind === 'ring').sort((a, b) => GOOD_JEWELRY.indexOf(b.id) - GOOD_JEWELRY.indexOf(a.id)).slice(0, 2);
   const amulet = all.filter((i) => catalog.get(i.id)?.kind === 'amulet').sort((a, b) => GOOD_JEWELRY.indexOf(b.id) - GOOD_JEWELRY.indexOf(a.id))[0] ?? null;
   return {
     weapon: weapon && { ...weapon, upgrade: weapon.upgrade + scrolls },
-    left,
+    left, light,
     body: best(of('armor', 'body'), armorScore),
     helmet: best(of('armor', 'helmet'), armorScore),
     boots: best(of('armor', 'boots'), armorScore),
@@ -118,7 +119,7 @@ export function buildHero(game, data, tools, run, profileName, rng) {
   p.pack = [];
   const gear = chooseGear(game.catalog, items, startIds);
   const wear = (i) => i && dev.give(i.id, { upgrade: i.upgrade ?? 0, wear: true });
-  wear(gear.weapon); wear(gear.left); wear(gear.body); wear(gear.helmet); wear(gear.boots); wear(gear.amulet);
+  wear(gear.weapon); wear(gear.left); wear(gear.light); wear(gear.body); wear(gear.helmet); wear(gear.boots); wear(gear.amulet);
   for (const r of gear.rings) wear(r);
   // Pack: potions and wands kept (profile.keep of those found), plus the starting kit's.
   const found = [...startPack, ...items.map((i) => i.id)].filter((id) => PACK_ORDER.includes(id));

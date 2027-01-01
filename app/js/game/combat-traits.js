@@ -6,16 +6,16 @@
 // ability, at a share of its damage (stats.offHandStrike); from rank 2 as a second attack you aim
 // yourself (game.js). Every swing is a noise (weapons.json attackNoise).
 
-import { getCell, key } from './grid.js?v=0.20.29';
-import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow } from './combat.js?v=0.20.29';
-import { canEnter } from './movement.js?v=0.20.29';
-import { monsterAt, distanceTo, nearestTile, sizeOf } from './creatures.js?v=0.20.29';
-import { sneakDamage, sneakHand } from './stealth.js?v=0.20.29';
-import { breakLoot } from './camp-loot.js?v=0.20.29';
-import { alert } from './traps.js?v=0.20.29';
-import { isUndead } from './undead-profile.js?v=0.20.29';
-import { poisonMonster } from './poison.js?v=0.20.29';
-import { holdOn, clearHolds } from './holds.js?v=0.20.29';
+import { getCell, key } from './grid.js?v=0.20.30';
+import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow, slayerBonus } from './combat.js?v=0.20.30';
+import { canEnter } from './movement.js?v=0.20.30';
+import { monsterAt, distanceTo, nearestTile, sizeOf } from './creatures.js?v=0.20.30';
+import { sneakDamage, sneakHand } from './stealth.js?v=0.20.30';
+import { breakLoot } from './camp-loot.js?v=0.20.30';
+import { alert } from './traps.js?v=0.20.30';
+import { isUndead } from './undead-profile.js?v=0.20.30';
+import { poisonMonster } from './poison.js?v=0.20.30';
+import { holdOn, clearHolds } from './holds.js?v=0.20.30';
 
 const sign = (n) => Math.sign(n);
 const AROUND = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
@@ -86,8 +86,8 @@ function swingTraits(data, stats, hand) {
 // ctx: { state, data, rng, log, text, killMonster }
 // Perks that add to a melee hit (docs/perk-plan.md): Knife Fighter (a dagger, not on sneak hits),
 // Berserker (below half health), and the Slayers (against a whole family).
-function perkBonus(p, def, family, sneak) {
-  return (family === 'dagger' && !sneak ? p.knifeDamage ?? 0 : 0) + (p.hp < p.maxHp / 2 ? p.berserkDamage ?? 0 : 0) + (p.slayers?.[def.family] ?? 0);
+function perkBonus(p, def, family, sneak, m) {
+  return (family === 'dagger' && !sneak ? p.knifeDamage ?? 0 : 0) + (p.hp < p.maxHp / 2 ? p.berserkDamage ?? 0 : 0) + slayerBonus(p, m, def);
 }
 export { perkBonus };
 
@@ -112,7 +112,7 @@ function hitMonster(ctx, monster, raw, { primary, dx, dy, hand = 'main', share =
   const family = hand === 'off' ? stats.off.family : stats.mainFamily;
   const bonus = families[family]?.materialBonus?.[def.material];
   if (bonus) amount *= bonus;
-  amount += perkBonus(state.player, def, family, !!sneak);
+  amount += perkBonus(state.player, def, family, !!sneak, monster);
   if (state.player.fireBrand) amount += Math.round((state.player.fireBrand + (state.player.elementalist ?? 0)) * (def.fireTaken ?? 1)); // Fire Brand: fire damage (none to the fire-proof), + Elementalist
 
   const weapon = hand === 'off' ? state.player.equip.leftHand : stats.main ? state.player.equip.rightHand : null; // a wand in hand isn't a weapon (an upgraded one doesn't hurt ghosts)
@@ -141,20 +141,60 @@ function hitMonster(ctx, monster, raw, { primary, dx, dy, hand = 'main', share =
   const hadPoison = !!monster.poison;
   if (state.player.poisonHits && poisonMonster(monster, def, { perTurn: 1, turns: state.player.poisonHits }) && !hadPoison) log(text.log.poisonHit, { monster: def.name });
   if (outcome?.type === 'push') {
-    monster.x = outcome.to[0];
-    monster.y = outcome.to[1];
-    const cell = getCell(state.grid, monster.x, monster.y);
-    const hold = monster.ignoresWebs && cell === 'web' ? { turns: 0 } : holdOn(state, monster, state.terrain[cell].holdsTurns ?? 0);
-    if (hold.clears) clearHolds(state, monster); // knocked into a web it can't be kept by (holds.js)
-    monster.held = hold.turns;
-    monster.heldBy = monster.held ? cell : null;
-    log(text.log.knockback, { monster: def.name, terrain: outcome.terrain });
+    landPush(ctx, monster, def, outcome);
   } else if (outcome?.type === 'slam') {
     log(text.log.slam, { monster: def.name, obstacle: outcome.obstacle ?? 'wall', bonus: data.config.combat.knockback.slamBonus });
   }
   if (outcome && state.player.maceDaze && monster.hp > 0 && !monster.held) { // Maceman: knocked back, it loses its next turn
     monster.held = 1; monster.heldBy = 'dazed';
     log(text.log.dazed, { monster: def.name });
+  }
+}
+
+// A creature knocked into a hazard square (knockbackOutcome 'push'): it lands there, and a web or net holds it.
+function landPush(ctx, monster, def, outcome) {
+  const { state, text, log } = ctx;
+  monster.x = outcome.to[0];
+  monster.y = outcome.to[1];
+  const cell = getCell(state.grid, monster.x, monster.y);
+  const hold = monster.ignoresWebs && cell === 'web' ? { turns: 0 } : holdOn(state, monster, state.terrain[cell].holdsTurns ?? 0);
+  if (hold.clears) clearHolds(state, monster); // knocked into a web it can't be kept by (holds.js)
+  monster.held = hold.turns;
+  monster.heldBy = monster.held ? cell : null;
+  log(text.log.knockback, { monster: def.name, terrain: outcome.terrain });
+}
+
+// Foci (foci.json) on a zap or shot that hit a creature still standing (magic.js zap and shoot). Snare Fetish: held 1 turn.
+// Hex Doll: a living target bleeds like a sword's cut (Swordsman adds). Bone Talisman: it's knocked
+// back a square away from you, into a hazard if there's one there, else onto open floor (a blunt hit
+// only pushes into hazards; this one also makes room, so a caster can keep its distance).
+export function focusHit(ctx, monster) {
+  const { state, data, text, log } = ctx;
+  const p = state.player;
+  const gear = p.gear ?? {};
+  if (monster.hp <= 0) return;
+  const def = monster.def ?? data.monsters.find((d) => d.id === monster.type);
+  if (gear.hexBleed > 0 && isLiving(def)) {
+    const b = data.weapons.families.sword.bleed;
+    monster.bleeding = { damagePerTurn: b.damagePerTurn + (p.bleedDamage ?? 0), turns: b.turns };
+    log(text.log.bleed, { monster: def.name });
+  }
+  if (gear.snareHold > 0 && !(monster.held > 0)) { // Snare Fetish: held where it stands (bosses too, like a frost bolt)
+    monster.held = gear.snareHold;
+    monster.heldBy = 'snare';
+    log(text.log.snared, { monster: def.name });
+  }
+  if (gear.talismanPush > 0 && !knockbackImmune(def) && sizeOf(monster) === 1 && !(monster.heldBy === 'snare' && gear.snareHold > 0)) {
+    const dx = sign(monster.x - p.x);
+    const dy = sign(monster.y - p.y);
+    if (!dx && !dy) return;
+    const outcome = knockbackOutcome(state, data, monster, dx, dy, 1);
+    if (outcome?.type === 'push') landPush(ctx, monster, def, outcome);
+    else if (!outcome && canEnter(state, monster.x + dx, monster.y + dy, monster) && !creatureAt(state, monster.x + dx, monster.y + dy)) {
+      monster.x += dx;
+      monster.y += dy;
+      log(text.log.pushedBack, { monster: def.name });
+    }
   }
 }
 

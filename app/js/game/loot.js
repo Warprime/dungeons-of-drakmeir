@@ -1,8 +1,8 @@
 // Places items and gold on a floor at generation time (seeded), so a daily seed gives
 // every player the same loot in the same places.
 
-import { key } from './grid.js?v=0.20.29';
-import { rollGold } from './treasure.js?v=0.20.29';
+import { key } from './grid.js?v=0.20.30';
+import { rollGold } from './treasure.js?v=0.20.30';
 
 // Found gear is sometimes secretly enchanted (config.identification.enchant). Returns the bonus (0 if none).
 const GEAR = (data) => new Set([...data.weapons.melee, ...data.weapons.ranged, ...data.armor.body, ...(data.armor.helmet ?? []), ...(data.armor.boots ?? []), data.armor.shield].map((d) => d.id));
@@ -21,25 +21,27 @@ export function rollCurse(data, rng, id) {
 }
 
 // The loot table for a floor: the dungeon's entries allowed this deep, with group entries
-// ({ group: 'jewelry', weight }) split among that group's items by their own weights.
+// ({ group: 'jewelry', weight }) split among that group's items by their own weights; { group: 'foci' } the same (foci.json).
 export function lootTable(data, floor) {
   const out = [];
   for (const e of data.dungeon.loot ?? []) {
     if ((e.minFloor ?? 1) > floor) continue;
-    if (e.group !== 'jewelry') { out.push(e); continue; }
-    const items = [...(data.jewelry?.rings ?? []), ...(data.jewelry?.amulets ?? [])].filter((r) => (r.minFloor ?? 1) <= floor);
+    if (e.group !== 'jewelry' && e.group !== 'foci') { out.push(e); continue; }
+    const group = e.group === 'foci' ? data.foci?.items ?? [] : [...(data.jewelry?.rings ?? []), ...(data.jewelry?.amulets ?? [])];
+    const items = group.filter((r) => (r.minFloor ?? 1) <= floor && !r.kitOnly); // kitOnly: the Ring of Mana, the Mage's alone
+    if (!items.length) continue;
     const total = items.reduce((a, r) => a + r.weight, 0);
     for (const r of items) out.push({ id: r.id, weight: (e.weight * r.weight) / total });
   }
   return out;
 }
 
-// One of each per run (Eric 2026-12-26): rings, amulets and staffs (a staff takes both hands; two of
+// One of each per run (Eric 2026-12-26): rings, amulets, staffs and foci (a staff takes both hands; two of
 // the same ring or amulet are no use). Wands can repeat. uniques: { ids, taken } (game.js state.run.uniques;
 // taken: those already placed anywhere this run, as loot, in a chest or crate, or as a monster's drop).
 export function uniqueIds(data) {
   const staffs = (data.magic?.items ?? []).filter((m) => m.kind === 'staff');
-  return new Set([...(data.jewelry?.rings ?? []), ...(data.jewelry?.amulets ?? []), ...staffs].map((d) => d.id));
+  return new Set([...(data.jewelry?.rings ?? []), ...(data.jewelry?.amulets ?? []), ...staffs, ...(data.foci?.items ?? [])].map((d) => d.id)); // foci too (Eric 2026-12-31)
 }
 // The table without what this run has already given out (all of it if that would leave nothing).
 export function available(table, uniques) {

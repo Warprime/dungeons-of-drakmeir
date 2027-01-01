@@ -3,15 +3,17 @@
 // of what you've learned, never past the perk's max; two copies don't add up. Level-up offers count
 // only learned ranks (progression.js rankOf). Settings: progression.json perks.books.
 
-import { createRng, hashString } from '../core/rng.js?v=0.20.29';
+import { createRng, hashString } from '../core/rng.js?v=0.20.30';
 
 export const BOOK_PREFIX = 'book-';
 export const bookId = (perkId) => `${BOOK_PREFIX}${perkId}`;
 
-// Every perk a book can teach (all but books.exclude, such as Pack Mule).
+// Every perk a book can teach: class perks only (General ones are always on offer, one rank each: Eric
+// 2026-12-31), not retired ones, nor books.exclude.
 export function bookablePerks(prog) {
   const exclude = new Set(prog.perks.books?.exclude ?? []);
-  return Object.keys(prog.perks.list).filter((id) => !exclude.has(id));
+  const list = prog.perks.list;
+  return Object.keys(list).filter((id) => !exclude.has(id) && !list[id].retired && !(list[id].paths ?? []).includes('general'));
 }
 
 // The run's books, from its seed (the same for every player on a daily): [{ floor, perk }].

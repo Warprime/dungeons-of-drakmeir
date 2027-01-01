@@ -4,8 +4,8 @@
 // (the web is gone). A large one (sizeClass) is held config.json holds.largeTurns, then tears free like
 // anyone. Everyone else is held the full time. Damage from traps still lands on everyone (traps.js).
 
-import { getCell, setCell } from './grid.js?v=0.20.29';
-import { sizeOf, tilesOf } from './creatures.js?v=0.20.29';
+import { getCell, setCell } from './grid.js?v=0.20.30';
+import { sizeOf, tilesOf } from './creatures.js?v=0.20.30';
 
 const defOf = (state, m) => m.def ?? state.rules?.defs?.get(m.type);
 

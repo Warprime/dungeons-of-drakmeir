@@ -4,8 +4,8 @@
 // a wand or staff, a weapon or armor with a bonus, or an Upgrade scroll; others roll on the floor's
 // ordinary loot table.
 
-import { lootTable, rollEnchant, rollCurse, isGear, pickLoot, noteGiven } from './loot.js?v=0.20.29';
-import { rollGold } from './treasure.js?v=0.20.29';
+import { lootTable, rollEnchant, rollCurse, isGear, pickLoot, noteGiven } from './loot.js?v=0.20.30';
+import { rollGold } from './treasure.js?v=0.20.30';
 
 // Which drop rule a monster falls under (the strongest that fits), or null.
 function dropKind(m) {
@@ -23,7 +23,7 @@ function ordinaryItem(data, rng, table) {
 }
 
 function goodItem(data, rng, table, rules) {
-  const jewels = new Set([...(data.jewelry?.rings ?? []), ...(data.jewelry?.amulets ?? [])].map((j) => j.id));
+  const jewels = new Set([...(data.jewelry?.rings ?? []), ...(data.jewelry?.amulets ?? []), ...(data.foci?.items ?? [])].map((j) => j.id)); // foci count as jewelry here
   const left = data.uniques?.taken.size ? table.filter((e) => !data.uniques.taken.has(e.id)) : table; // one ring, amulet, staff of each a run
   const pools = {
     jewelry: left.filter((e) => jewels.has(e.id)),

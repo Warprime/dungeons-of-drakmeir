@@ -340,6 +340,16 @@ div.quick-row { background: rgba(20, 18, 26, 0.9); border: 1px solid var(--etch-
 .perk-name { font-size: 15px; font-weight: bold; }
 .perk-rank { font-size: 11px; color: var(--dim); align-self: center; }
 .perk-desc { grid-column: 1 / -1; font-size: 12px; color: var(--dim); }
+/* Aiming: what you're doing and how to finish, across the top of the map (game-screen.js) */
+.aim-banner { position: absolute; top: 6px; left: 50%; transform: translateX(-50%); z-index: 5; max-width: calc(100% - 100px);
+  padding: 5px 12px; text-align: center; pointer-events: none; background: rgba(11, 10, 15, 0.82); border: 1px solid rgba(170, 210, 255, 0.45); border-radius: 3px; }
+.aim-title { font-size: 13px; font-weight: bold; color: #cfe3ff; }
+.aim-hint { font-size: 11px; color: var(--dim); }
+.actions button:disabled { opacity: 0.5; }
+/* The General list (every one not yet taken): compact, scrolls if it's long */
+.levelup-generals { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 0; flex: 0 1 auto; padding: 2px 6px 2px 2px;
+  width: 100%; max-width: 440px; align-self: center; scrollbar-color: #5a4a2a transparent; scrollbar-width: thin; }
+.levelup .perk.perk-compact { min-height: 0; padding: 6px 12px; flex: 0 0 auto; }
 .hud-stat { margin-right: 7px; }
 .hud-stat:last-child { margin-right: 0; }
 @media (max-width: 420px) { .hud { font-size: 11px; } .hud-stat { margin-right: 5px; } }

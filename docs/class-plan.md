@@ -159,3 +159,114 @@ Mage 3/5/3, Ranger 0-1/6/5, General 1/5/3.
 
 Checked: armor averages 0.33 per point; sling 2.5 at 1, 2 and 4 squares; Disengage free once, then not
 for 10 turns; check_bosses all 5 dungeons OK; check_reach 30 days OK; sandbox OK.
+
+## Balance pass 2: General perks always on offer (Eric, 2026-12-31)
+
+Eric: Giant Killer is too limiting (it does nothing on the way to a Troll or Obelisk boss). Measured over
+30 standard runs a dungeon, share of monster HP each slayer applies to (Caves / Mines / Sewers / Tombs /
+Keep): Beast Slayer 49/28/32/15/30%, Beastkin Bane 45/67/42/0/53%, Undead Bane 0/0/19/59/0%, Bandit
+Bane 0/0/0/24/11%, Giant Killer 2/1/1/0/1% (the boss about 1 run in 3 in the Caves, fewer elsewhere).
+Champions, uniques and bosses: 16-27% of monster HP in every dungeon. Water: Keep none, Tombs 29
+squares a floor, Sewers 116. Scrolls: 1-1.6 a run.
+
+- **Every General perk is always on offer** (Eric's idea): the level-up card shows the 3 class perks
+  (rerolls change only these) and a "General perks (N)" button listing every General perk not taken
+  yet (level-ui.js; progression.js generalPerks). The player picks the slayer that fits the dungeon.
+- **General perks have one rank:** Tough +8 HP, Pack Mule +3 slots, the Banes and Beast Slayer +2 (Eric:
+  kept at +2, the player knows it will be useful), Water Walker, Treasure Hunter, Survivor as before.
+- **Giant Killer:** +3 damage against bosses, uniques and champions (combat.js slayerBonus).
+- **Books teach class perks only** (General ones are always on offer).
+- **Scholar:** one rank, 50% a scroll isn't used up.
+- **Escape Artist is folded into Trap Expert rank 2** (break free of webs, nets and traps in half the
+  turns; it replaces "traps hold you half as long"). The old perk stays in the data, retired.
+- Save version 24 (offers and books differ).
+
+Checked: offers have no General cards; the General list shrinks as you take them; a General perk can't be
+taken twice; Tough adds 8; Giant Killer +3 on champions and bosses only (sling 2.5 -> 5.5); Trap Expert
+rank 2 gives Escape Artist; books exclude General and retired perks; the card and list on phone and
+desktop in Edge; check_bosses all five, check_reach 30 days, sandbox; bots play whole runs.
+
+Later the same day (Eric): **Long Shot is one rank** (a phone shows 3-6 squares ahead; a second rank
+reached off the screen). The reroll button reads "Reroll Perks: 5 gold". **Throw your torch** (Pack
+quick menu, the torch row: Throw; throw-weapon.js throwTorch): flies like a flask, no damage, lands
+still burning (at a creature's feet if it hits one) and lights oil, webs or gas there; water puts it
+out. **A torchbearer's dropped torch lights oil** it falls on (hazards.js dropCarriedLight). Thrown
+things fly slower and in a low arc (visuals fx.throw) so they can be seen.
+
+**Aiming display** (Eric, 2026-12-31: players missed the dotted path and read the orange squares as
+the landing spot). The way there is a dotted line of small dots from you to where it lands, straight for
+shots and zaps and a low arc for throws (the arc the throw flies), not square to square. A pulsing ring
+and crosshair marks the landing square. What it covers is one shape: a light tint with a dashed edge in
+the effect's colour (fire orange, oil brown, frost blue, a rock's listeners grey). A banner across the
+top says what you're doing and how to finish ("Throw Oil Flask: tap the target again, or Throw below";
+on PC click again or Enter, Esc cancels). Once a target is picked, the first action button becomes
+Throw / Fire / Zap (the fourth is Cancel). renderer.js drawAim, game-screen.js aim-banner, visuals aim.
+
+**Walking into a monster with a sling, bow or crossbow in hand shoots it** when there's no melee weapon
+in the pack to draw (game.js shootsInstead). Eric's Ranger death (Shaft Seven daily, 2026-12-31): the
+last ten blows were fists for 1-2; replayed with the same moves it ends on 24/30 HP. **The walk preview
+is a dotted line** through the squares, with a box and an X where you stop (renderer.js drawPreview).
+Still open (Eric): if the Ranger is still weak, a bow, a magic sling or a Healing Potion in the kit.
+
+## Balance pass 3: kits, the light slot, bows (Eric, 2026-12-31)
+
+After the first four-class bot runs (240 runs a class; medium bot wins: Warrior 28%, Ranger 4%, Rogue
+3%, Mage 1%; the last three mostly died on floor 1 with half the Warrior's starting damage):
+- **The light has its own slot** (Eric's "magic third hand": you set it down to fight and pick it up
+  after). A torch or lantern never takes a hand, so a shield, a second weapon or a bow keeps the light.
+  The torch-for-shield swap is gone; you can still put the light away to go dark.
+- **Kits:** Warrior short sword + shield (held now) + torch; Rogue short sword + dagger in the off hand
+  (no perk: the sword bleeds, the dagger makes sneak hits x3) + cloth padding + torch; Mage Wand of
+  Fire +2 (5 charges, recharging to 5) + Ring of Mana + torch; Ranger Sling +1 (3-4) + cloth padding +
+  torch + Healing Potion. Kit entries can be 'id+N'.
+- **Bow 4-6** (was 3-5) and **crossbow 7-10** (was 6-9), so they beat a magic sling (3-4) by enough to
+  be worth arrows and a second hand.
+
+## Balance pass 4: the Mage and the off hand (Eric, 2026-12-31)
+
+Second bot runs (120 runs a class, Caves + Mines): medium wins Warrior 31%, Rogue 24%, Ranger 9%,
+Mage 0% (the bot never zaps, so no Mage data). Why the Warrior wins: a short sword does 3-5 plus bleed
+(about 10 on the first hit against anything living, a goblin in one swing), every turn, with nothing to
+run out; the Rogue's second blade is the same idea. The Mage ran dry after its charges and punched for
+1-2; in torchlit caves the Ranger gets 1-2 shots before a monster is next to it; and neither has
+anything for the off hand. Eric: "Anything that is stuck with charges is no good." Not class-locked:
+anyone can find and use anything; an item leans toward a class by what it works with (zaps, shots).
+
+**Recharging (done): only the Ring of Mana.** Wands and staffs no longer recharge by themselves, for
+anyone (it was 1 charge per 60 turns in hand, and waiting is free, so really unlimited for the
+patient). The Ring of Mana recharges the ones in your hands: 1 charge every 15 steps walked (steps,
+not turns: waiting does nothing). Mana Charge: 12, then 9 steps. The ring is the Mage's alone: it is
+never found (jewelry.json kitOnly), or anyone would charge like a Mage. A wand anyone else finds is
+its charges, used up like potions (about one wand a run for a non-Mage). Bot floors take a median
+of about 190 turns with about 85 steps, so about 5-6 charges a floor, against 3-4 before.
+
+**Staffs hit in melee (built).** A staff held in both hands is also a blunt weapon up close: 3-5
+(below a mace's 4-6, since it is also a wand), knockback like a mace (only into hazards or walls),
+attack noise 4; its upgrade adds charges, not melee damage (magic.json melee, equipment.js).
+Loot only; the Mage keeps its wand kit.
+
+**Foci (built, Eric 2026-12-31):** one-handed, off hand only (foci.json; a shield's place), art
+sliced from loot/keys.png. Known on sight, never cursed or upgraded, one of each a run. Loot
+{group: 'foci', weight 9} in every dungeon, like rings and amulets: about 0.8 a standard run on the
+floors, plus chests and drops (it thins the rest of the loot a little: rings on floors 0.55 -> 0.35).
+They work through jewelry.js (a held focus adds its effects like a ring). Most work with zaps and
+shots, so they suit the Mage (wand + focus) and the sling Ranger; a Warrior gives up the shield. A
+bow or crossbow (two hands) can't pair with one.
+- Scrying Orb (crystal ball): sense creatures within 6 squares, drawn as a faint purple ring where
+  they are and named on hover (Eric: only that, it's already better than Darkvision or a torch).
+- Warding Crest (jeweled insignia): a magic shield that soaks up to 3 damage before your health and
+  fills again after 10 turns without a hit; shown as "+3" after Health on the bar.
+- Cat Idol: once a floor, a blow that would kill you leaves you at 1 health.
+- Hex Doll (voodoo doll): zaps and shots make living targets bleed like a sword (2 a turn, 3 turns).
+- Bone Talisman: zaps and shots knock the target back a square, into a hazard if there is one, else
+  onto open floor (a mace only pushes into hazards; this one makes room).
+- Snare Fetish (witch fetish): a creature a zap or shot hits is held a turn (bosses too, like frost).
+- Arcane Skull: shots go through the first creature and hit a second in line (a weaker crossbow;
+  Eric swapped it with the Ember Stone's first idea).
+- Hourglass: 1 zap in 3 uses no charge. (Arrows were dropped from it: a bow or crossbow can't hold a
+  focus, and slings never run out.)
+- Chain Rune (rune stone): a zap also strikes one creature next to its target for half.
+- Ember Stone (cracked lava stone): a zap kill gives that wand or staff a charge back (Eric: fire
+  already lights things, and it made no sense with frost).
+The black key on the sheet is kept for a possible Shadow Key (opens anything that needs a key); the
+sheet's scroll is not used (loot/scrolls.png has better ones).
