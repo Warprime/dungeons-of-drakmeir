@@ -543,6 +543,7 @@
       "glyph": "r",
       "color": "#b89a7a"
     },
+    "tomb-beetle": { "glyph": "q", "color": "#8a7a52" },
     "bat": {
       "glyph": "b",
       "color": "#9a8ab0"

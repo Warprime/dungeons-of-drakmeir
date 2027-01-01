@@ -97,7 +97,8 @@
           ],
           "chance": 0.35,
           "max": 2,
-          "_note": "Ordinary camp goblins may be Shamans (Eric: no more than 2 per camp)."
+          "minFloor": 2,
+          "_note": "Ordinary camp goblins may be Shamans (Eric: no more than 2 per camp; Eric 2027-01-01: from floor 2, as the kobold and rat Shamans)."
         }
       ]
     },

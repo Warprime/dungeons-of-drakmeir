@@ -425,7 +425,7 @@
     "shaman": {
       "name": "Shaman",
       "adjective": "Shaman",
-      "description": "Mends a wounded ally for 2 HP every 2 turns; every 6 turns a War Chant: allies within 4 hit 1 harder for 3 turns.",
+      "description": "Mends a wounded ally for 2 HP (that is its turn) every 3 turns; every 6 turns a War Chant: allies within 4 hit 1 harder for 3 turns.",
       "roleOnly": true,
       "factions": [
         "beastkin"
@@ -437,7 +437,7 @@
       "set": {
         "shaman": {
           "mend": 2,
-          "mendEvery": 2,
+          "mendEvery": 3,
           "range": 5,
           "chantEvery": 6,
           "chantTurns": 3,

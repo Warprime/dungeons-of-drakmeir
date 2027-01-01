@@ -3,12 +3,12 @@
 // Uses its own forked RNG stream, so adding homes never changes the cave layout for a seed.
 // Each home's members share a side (behaviour.js): they defend each other, and flee home (monster-ai.js).
 
-import { atan2 } from '../core/exact-math.js?v=0.20.32';
-import { getCell, setCell, key, chebyshev, floodDistances, DIRS_8 } from './grid.js?v=0.20.32';
-import { makeMonster } from './floor-monsters.js?v=0.20.32';
-import { makeChest, addExtras } from './floor-chests.js?v=0.20.32';
-import { goldLook } from './treasure.js?v=0.20.32';
-import { placeProps } from './floor-props.js?v=0.20.32';
+import { atan2 } from '../core/exact-math.js?v=0.20.33';
+import { getCell, setCell, key, chebyshev, floodDistances, DIRS_8 } from './grid.js?v=0.20.33';
+import { makeMonster } from './floor-monsters.js?v=0.20.33';
+import { makeChest, addExtras } from './floor-chests.js?v=0.20.33';
+import { goldLook } from './treasure.js?v=0.20.33';
+import { placeProps } from './floor-props.js?v=0.20.33';
 
 const isNook = (grid, x, y) => DIRS_8.filter(([dx, dy]) => getCell(grid, x + dx, y + dy) === 'wall').length >= 4;
 
@@ -154,6 +154,7 @@ export function placeHomes(data, rng, grid, plan, free, start) {
     }
     // Roles (camp Shamans): some ordinary members get a role's trait, at most `max` per home.
     for (const role of type.roles ?? []) {
+      if ((role.minFloor ?? 1) > (data.floorNumber ?? 1)) continue; // Eric 2027-01-01: camp Shamans from floor 2
       let given = 0;
       for (const m of out.monsters) {
         if (given >= role.max || m.side !== side || !role.monsters.includes(m.type) || m.roleTrait) continue;

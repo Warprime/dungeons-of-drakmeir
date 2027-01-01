@@ -5,20 +5,20 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { pinTurn } from './ranger.js?v=0.20.32';
-import { key, DIRS_8, getCell } from './grid.js?v=0.20.32';
-import { findPath } from './pathing.js?v=0.20.32';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.20.32';
-import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.20.32';
-import { hypot } from '../core/exact-math.js?v=0.20.32';
-import { trapAt } from './traps.js?v=0.20.32';
-import { isUndead } from './undead-profile.js?v=0.20.32';
-import { leaveTrail } from './poison.js?v=0.20.32';
-import { feed, findFood } from './hunting.js?v=0.20.32';
-import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.20.32';
-import { breathTurn } from './breath.js?v=0.20.32';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.20.32';
-import { holdOn, clearHolds } from './holds.js?v=0.20.32';
+import { pinTurn } from './ranger.js?v=0.20.33';
+import { key, DIRS_8, getCell } from './grid.js?v=0.20.33';
+import { findPath } from './pathing.js?v=0.20.33';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.20.33';
+import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.20.33';
+import { hypot } from '../core/exact-math.js?v=0.20.33';
+import { trapAt } from './traps.js?v=0.20.33';
+import { isUndead } from './undead-profile.js?v=0.20.33';
+import { leaveTrail } from './poison.js?v=0.20.33';
+import { feed, findFood } from './hunting.js?v=0.20.33';
+import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.20.33';
+import { breathTurn } from './breath.js?v=0.20.33';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.20.33';
+import { holdOn, clearHolds } from './holds.js?v=0.20.33';
 
 const isPassable = canEnter;
 
@@ -665,7 +665,9 @@ function monsterTurn(state, m, vision, def, rng) {
   const seen = perceive(state, m, def, vision);
   // An alerted monster hasn't made you out yet: it doesn't come for you (it still runs from you if it would).
   if (sees && (m.aware || !isHostile(towardYou))) seen.push({ c: PLAYER, d: dist });
-  events.push(...supportActions(state, m, def, vision)); // Shamans: Mend and War Chant (free actions)
+  const support = supportActions(state, m, def, vision); // Shamans: Mend (Eric 2027-01-01: its turn) and War Chant (free)
+  events.push(...support);
+  if (support.some((e) => e.type === 'mend')) return events; // healing is the Shaman's whole turn
 
   // Feeding: stays put and eats, but still bites you (or anything hostile) right next to it.
   if (feed(m, def)) {

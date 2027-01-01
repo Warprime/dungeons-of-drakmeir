@@ -108,7 +108,8 @@ export function playRun(game, data, T, player, preset, seed, cls = undefined) {
       for (const [dx, dy] of DIRS) {
         const nx = cx + dx, ny = cy + dy, k = ny * w + nx;
         if (prev.has(k) || opt.avoid?.has(k)) continue;
-        if (!T.canEnter(s, nx, ny) && !(opt.smash && terr(nx, ny)?.hp)) continue;
+        // A shut door (Keep, Mines, Sewers, Tombs since 2026-12-30): walking into it opens it, as a player does.
+        if (!T.canEnter(s, nx, ny) && !(opt.smash && terr(nx, ny)?.hp) && !terr(nx, ny)?.opensTo) continue;
         if (!opt.through && (T.monsterAt(s, nx, ny) || s.chests?.some((c) => c.x === nx && c.y === ny))) continue;
         if (opt.safe && bad(nx, ny) && !(nx === gx && ny === gy)) continue;
         prev.set(k, cy * w + cx); q.push([nx, ny]);

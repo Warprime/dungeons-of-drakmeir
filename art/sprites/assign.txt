@@ -217,6 +217,7 @@ skeleton-archer = library/monsters/undead_01_a_2
 skeleton.armored = library/monsters/undead_01_a_1
 skeleton.brutal = library/monsters/undead_02_a_2
 spiderling = library/monsters/animals_c_4
+tomb-beetle = library/monsters/insects_01_a_1
 torch-bomber = library/monsters/tomb_robber_boss_02_c
 troll = library/monsters/giants_troll_03_a
 troll.boss = library/monsters/goblin_riders_chieftain_a

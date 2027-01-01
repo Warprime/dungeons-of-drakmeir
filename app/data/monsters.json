@@ -74,6 +74,36 @@
     ]
   },
   {
+    "id": "tomb-beetle",
+    "name": "Tomb Beetle",
+    "family": "insects",
+    "hp": 3,
+    "damage": [
+      2,
+      2
+    ],
+    "armor": 0,
+    "light": "averse",
+    "behavior": "pack",
+    "packSize": [
+      2,
+      4
+    ],
+    "material": "flesh",
+    "diet": "any",
+    "eatsCorpses": "always",
+    "feed": {
+      "turns": 2,
+      "healPerTurn": 1
+    },
+    "faction": "vermin",
+    "sizeClass": "tiny",
+    "movement": [
+      "walk"
+    ],
+    "_note": "Eric 2027-01-01: a weak Tombs creature so floor 1 isn't all zombies and ghouls (3 HP, 2 damage: Eric's; pack 2-4, scavenger: Claude's). It smells out bodies and eats them, so a body it eats can't rise. Picture: insects_01 row 1 col 1, the brown beetle."
+  },
+  {
     "id": "rat-king",
     "name": "Rat King",
     "family": "animals",
@@ -1957,7 +1987,7 @@
     ],
     "shaman": {
       "mend": 2,
-      "mendEvery": 2,
+      "mendEvery": 3,
       "range": 5,
       "chantEvery": 6,
       "chantTurns": 3,
@@ -2231,7 +2261,7 @@
     ],
     "shaman": {
       "mend": 2,
-      "mendEvery": 2,
+      "mendEvery": 3,
       "range": 5,
       "chantEvery": 6,
       "chantTurns": 3,

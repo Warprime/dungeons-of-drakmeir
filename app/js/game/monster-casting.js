@@ -3,15 +3,15 @@
 // War Chant). Choosing happens in monster-ai.js (chooseCast, supportActions); this file also
 // resolves the events in game.js (resolveCast) and keeps the risen tied to their master (sweepRisen).
 
-import { key, chebyshev } from './grid.js?v=0.20.32';
-import { distanceTo, monsterAt } from './creatures.js?v=0.20.32';
-import { canEnter, depthAt, isDangerous } from './movement.js?v=0.20.32';
-import { makeMonster, risenDef } from './floor-monsters.js?v=0.20.32';
-import { PLAYER } from './behaviour.js?v=0.20.32';
-import { isUndead } from './undead-profile.js?v=0.20.32';
-import { poisonPlayer, poisonMonster } from './poison.js?v=0.20.32';
-import { puffGas } from './gas.js?v=0.20.32';
-import { corrodePlayer, splashAcid } from './acid.js?v=0.20.32';
+import { key, chebyshev } from './grid.js?v=0.20.33';
+import { distanceTo, monsterAt } from './creatures.js?v=0.20.33';
+import { canEnter, depthAt, isDangerous } from './movement.js?v=0.20.33';
+import { makeMonster, risenDef } from './floor-monsters.js?v=0.20.33';
+import { PLAYER } from './behaviour.js?v=0.20.33';
+import { isUndead } from './undead-profile.js?v=0.20.33';
+import { poisonPlayer, poisonMonster } from './poison.js?v=0.20.33';
+import { puffGas } from './gas.js?v=0.20.33';
+import { corrodePlayer, splashAcid } from './acid.js?v=0.20.33';
 
 // What a caster does this turn, or null to fall back to its normal behaviour (melee, moving).
 // stepAway(): tries to back off; returns true if it moved.
@@ -105,7 +105,7 @@ export function chooseBlink(state, m, def, playerDist, rng) {
   return { type: 'blink', from, to };
 }
 
-// Free actions before a Shaman's turn: Mend and War Chant. Returns events (no turn spent).
+// Before a Shaman's turn: Mend (Eric 2027-01-01: mending takes its turn, monster-ai.js) and War Chant (free). Returns events.
 export function supportActions(state, m, def, vision) {
   const s = def.shaman;
   if (!s || !m.aware) return [];
