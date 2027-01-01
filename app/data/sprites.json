@@ -6214,7 +6214,7 @@
     }
   },
   "water": {
-    "_note": "Sprites mode: water squares are the cave floor with a water picture over it (art/sprites/water). terrain: the squares drawn this way (a sinkhole or waterfall keeps its own look, but counts as deep for the water beside it). stops: by terrain waterDepth (terrain.json), which pictures (mix, shares adding to 1) and how much water covers the floor (opacity 0-1; the floor shows 1 - opacity). Depths blend from square centre to square centre; squares at solidFrom or deeper are that depth all over (deep water stays clearly deep). artPerSquare: water picture pixels per square (the floor art is 64; Eric 2026-12-26: 64x64 water pictures, one per square, at the floor's pixel size). Eric 2026-12-15: blended, teal not used.",
+    "_note": "Sprites mode: water squares are the cave floor with a water picture over it (art/sprites/water). terrain: the squares drawn this way (a sinkhole or waterfall keeps its own look, but counts as deep for the water beside it). stops: by terrain waterDepth (terrain.json), which pictures (mix, shares adding to 1) and how much water covers the floor (opacity 0-1; the floor shows 1 - opacity). Depths blend from square centre to square centre; squares at solidFrom or deeper are that depth all over (null = none: deep water blends like the rest; Eric 2027-01-01: solid deep squares, solidFrom 5, looked like black holes in the pool). artPerSquare: water picture pixels per square (the floor art is 64; Eric 2026-12-26: 64x64 water pictures, one per square, at the floor's pixel size). Eric 2026-12-15: blended, teal not used.",
     "terrain": [
       "water-foot",
       "water-knee",
@@ -6228,7 +6228,7 @@
       "water-foul-chest"
     ],
     "artPerSquare": 64,
-    "solidFrom": 5,
+    "solidFrom": null,
     "edgeFade": 0.35,
     "wetDepth": 0.5,
     "_softNote": "Soft edges (Eric 2026-12-24, plan docs/light-water-plan.md): water spills onto the open squares beside it (floor, oil, fungus, things standing there; never rock, nor a sinkhole or waterfall) and fades out over edgeFade of a square, by distance to the nearest water square, so corners come out round; deep water's outer edge fades too. Wet floor (waterDepth 0, the ring round water) is drawn as water at depth wetDepth: the first stop, the pale water at 5% (Eric: 95% transparent). edgeFade 0 = the old hard edge; remove wetDepth to draw wet floor as plain floor again.",

@@ -1,0 +1,96 @@
+# The Deep: mines that dug too deep (plan, started 2027-01-01)
+
+A new dungeon for the release after the Tombs (2027-01-20 slot; the Keep/fort waits for Eric's art).
+The miners followed a seam down until it broke into the hollows under the world, and what lived
+there came up. Working name "The Deep" (Eric to name it).
+
+## Decisions (Eric, 2027-01-01)
+
+- **Its own dungeon type**, with its own daily slot, release card, bosses and a few new monsters.
+- **Layout: mines early, caves deep** (a mix of "the miners broke into caverns" and "they dug too
+  deep"): the first floors are mine tunnels, the middle floors are mine tunnels breaking into natural
+  caverns, the last floors are caves.
+- **Monsters: mostly the Mines' and Caves' own**, plus a few new ones on the theme: giant bugs,
+  demons, elder horrors.
+
+## Floors by depth (proposal)
+
+By share of the run, so it works for every length (short 3, standard 5, long 8):
+
+| Part of the run | Layout | Walls | Who lives there |
+|---|---|---|---|
+| First third | Mine (as the Mines) | Mine timber | Mines roster: kobolds, rats, spiders, goblins |
+| Middle third | Mine tunnels opening into cave pockets | see below | both, plus the first bugs |
+| Last third + boss | Caves | Cave rock | Caves creatures, bugs, demons and horrors |
+
+Short run: mine, broken mine, cave boss floor. Long: 3 mine, 2-3 broken, 2-3 cave.
+
+**Walls.** A wall style is chosen per dungeon now (render/walls.js `useDungeon`); choosing it per
+floor is a small change. One floor in two styles (timber tunnels, raw rock caverns) is real work: the
+dual-grid wall pieces would have to join two sheets where they meet. Proposal: the broken-mine floors
+use the cave rock everywhere, the mine part keeping its straight cuts, pillars and track; try the
+two-style version later if it looks wrong.
+
+**Layout work.** A new generator type that runs the mine builder, then grows cave pockets (the cave
+builder on patches of the map) joined to the tunnels; the share of cave grows with depth. Reuses
+floor-mine.js and the cave builder; floor-gen.js picks the type per floor.
+
+## New monsters (proposal; names and mechanics ours, numbers to set)
+
+Unused art that fits (Eric's monster sheets; none used yet):
+
+- **Giant bugs** (insects_01, wasps_01):
+  - *Stag Beetle* (red or blue stag beetles): armored, charges in a line and knocks you back.
+  - *Deep Grub* (the pale larva): weak, comes in swarms, eats bodies; splits? (simple: just many).
+  - *Cave Wasps* (wasps_01, a colour per kind): fliers, erratic like bats, a poison sting; a nest home.
+- **Hivelings** (hivelings_01/02 and the hiveling camp sheet): an insect-folk tribe with a hive home
+  and roles, like goblin camps (warriors, spitters, a winged one, a shaman-like brood tender). The
+  deep floors' "people". Bigger job; could be the one big new thing.
+- **Demons** (devils_02, demons_01/02):
+  - *Imp* (the small red winged devils): flies, throws fire from range, blinks away when hit.
+  - *Horned Brute* (demons_02, the axe demon): a heavy fighter; fire doesn't hurt it.
+  - Rifts (idea): a glowing crack in the floor that lets out an imp every so many turns until you
+    smash it. The "dug too deep" mechanic; optional.
+- **Elder horrors** (horrors_01, monsters_03):
+  - *The Many-Eyed* (the floating eye): each turn one eye fires: fire, frost, lightning or a stun, at
+    random. Slow.
+  - *Maw Mass* (the green many-mouthed blob): slow, grabs and holds what is next to it.
+  - *Deep Cultist* (the robed tentacle-face figure): a caster that chants horrors stronger.
+
+## Bosses (proposal)
+
+- *The Burning One* (demon_01, the big winged fire demon with the flame sword): the signature boss.
+- *The Hungering Dark* (boss_monsters_02, the shadow): drifts through walls, puts out lights.
+- *Hive Queen* (hivelings): if the hivelings go in; lays eggs that hatch.
+- *Elder Eye* (a bigger Many-Eyed) or *The Maw* (a huge Maw Mass).
+
+## Art not to use / care
+
+Well-known game monsters: name and play them our own way (no copied names or exact powers), e.g. the
+floating eye is "the Many-Eyed", not a famous trademarked one; the tentacle-faced figures likewise.
+
+## Order (proposal)
+
+1. Layout: the three floor types, per-floor walls, check_reach on the new dungeon.
+2. Roster from the Mines and Caves, then the new monsters one by one (bugs first: simplest).
+3. Bosses. 4. Release card, daily era (2027-01-20), server check.
+
+## Open questions for Eric
+
+1. The name.
+2. The floors-by-depth table: right split?
+3. Which new monsters (hivelings as a full tribe, or only a couple of bugs)? Rifts: yes or no?
+4. Bosses: which, and how many?
+5. Numbers: Claude proposes them (as for the Tombs), Eric adjusts?
+
+## Eric's answers (2027-01-01)
+
+1. Name: **The Deep**. 2. Floors-by-depth table: yes. 3. Bugs, hivelings, demons and rifts in; the
+elder horrors (Many-Eyed, Maw Mass, Deep Cultist, Elder Eye / The Maw) saved for another dungeon.
+4. Boss count: see below (no hiveling boss sprite yet, so no Hive Queen for now). 5. Claude proposes the
+numbers, Eric adjusts.
+
+Boss count (Claude's proposal): the other dungeons draw from pools of 7-12, many shared (Caves 7, Mines
+12, Sewers 7, Tombs 8). The Deep needs 2 new bosses plus about 5 borrowed from the Mines and Caves that
+fit "dug too deep" (fire drake, basilisk, brood mother, monstrous gloomcrawler, troll): a pool of 7. New:
+The Burning One and The Hungering Dark. A third (Hive Queen, or a giant bug boss) once there's a sprite.
