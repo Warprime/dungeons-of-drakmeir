@@ -1,16 +1,16 @@
 // Wands and staffs (bolts of fire, frost, lightning) and ranged weapons (sling, bow, crossbow).
 // ctx: same as consumables.js plus env.
 
-import { trace } from './projectiles.js?v=0.20.31';
-import { itemName, maxCharges } from './items.js?v=0.20.31';
-import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow, slayerBonus } from './combat.js?v=0.20.31';
-import { getCell, key } from './grid.js?v=0.20.31';
+import { trace } from './projectiles.js?v=0.20.32';
+import { itemName, maxCharges } from './items.js?v=0.20.32';
+import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow, slayerBonus } from './combat.js?v=0.20.32';
+import { getCell, key } from './grid.js?v=0.20.32';
 
-import { monsterAt, distanceTo } from './creatures.js?v=0.20.31';
-import { DIRS_8 } from './grid.js?v=0.20.31';
-import { canEnter } from './movement.js?v=0.20.31';
-import { shotPerks, afterShotHit } from './ranger.js?v=0.20.31';
-import { focusHit } from './combat-traits.js?v=0.20.31';
+import { monsterAt, distanceTo } from './creatures.js?v=0.20.32';
+import { DIRS_8 } from './grid.js?v=0.20.32';
+import { canEnter } from './movement.js?v=0.20.32';
+import { shotPerks, afterShotHit } from './ranger.js?v=0.20.32';
+import { focusHit } from './combat-traits.js?v=0.20.32';
 
 // Cosmetic: where a sling stone skips to after it hits (deterministic, no RNG use).
 function bounceTile(state, [x, y]) {
@@ -160,12 +160,27 @@ export function rechargeStaffs(state, catalog, stepped = false) {
 
 // Attunement: every wand and staff you carry gains the new charges at once (also the moment you take
 // the perk: game.js perk:choose, so the pack shows them before your next turn; Eric 2026-12-31).
+// A rank that goes away (a Book of Attunement dropped: Eric 2027-01-01) takes its charges back: the
+// most goes down, and a charge you hadn't used goes with it. One the wand no longer has is owed
+// (attuneDebt) and paid first out of the next rank, so dropping and taking back the book never adds charges.
 export function attuneWands(state, catalog) {
   const p = state.player;
+  const want = p.maxCharges ?? 0;
   for (const item of [...p.pack, ...heldWands(p, catalog)]) {
     if (catalog.get(item.id).kind !== 'wand' || isEndless(catalog.get(item.id))) continue;
-    const attune = (p.maxCharges ?? 0) - (item.attuned ?? 0);
-    if (attune > 0) { item.charges += attune; item.attuned = p.maxCharges; }
+    const attune = want - (item.attuned ?? 0);
+    if (!attune) continue;
+    if (attune > 0) {
+      const pay = Math.min(item.attuneDebt ?? 0, attune);
+      item.charges += attune - pay;
+      item.attuneDebt = (item.attuneDebt ?? 0) - pay;
+    } else {
+      const take = Math.min(item.charges, -attune);
+      item.charges -= take;
+      item.attuneDebt = (item.attuneDebt ?? 0) + (-attune - take);
+    }
+    if (!item.attuneDebt) delete item.attuneDebt;
+    item.attuned = want;
   }
 }
 
