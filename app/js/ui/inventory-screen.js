@@ -2,11 +2,11 @@
 // Unequip / Drop actions. Abilities: the perks you've picked, with their ranks (Eric 2026-12-17).
 // Opening it is free; each action is a normal turn-taking command.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.30';
-import { format } from '../util/format.js?v=0.20.30';
-import { SLOTS, slotsFor } from '../game/equipment.js?v=0.20.30';
-import { itemName, isUnknown, needsIdentify, isMagical, looksBad, canUpgrade, maxCharges } from '../game/items.js?v=0.20.30';
-import { rankOf } from '../game/progression.js?v=0.20.30';
+import { EventBus } from '../core/event-bus.js?v=0.20.31';
+import { format } from '../util/format.js?v=0.20.31';
+import { SLOTS, slotsFor } from '../game/equipment.js?v=0.20.31';
+import { itemName, isUnknown, needsIdentify, isMagical, looksBad, canUpgrade, maxCharges } from '../game/items.js?v=0.20.31';
+import { rankOf } from '../game/progression.js?v=0.20.31';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -42,12 +42,18 @@ export function createInventoryScreen(container, data, catalog) {
       if (def.piercing) bits.push(s.piercing);
     }
     if (entry.kind === 'wand') {
-      bits.push(format(t.charges, { charges: item.charges, max: maxCharges(catalog.get(item.id), item) })); // + Attunement, upgrades
-      bits.push(format(t.effects.damage, { value: def.damage }));
+      if (def.endless) bits.push(t.endlessNote); // Magic Missile
+      else bits.push(format(t.charges, { charges: item.charges, max: maxCharges(catalog.get(item.id), item) })); // + Attunement, upgrades
+      const up = def.endless ? item.upgrade ?? 0 : 0; // Magic Missile: an upgrade adds damage
+      bits.push(Array.isArray(def.damage) ? format(s.damage, { lo: def.damage[0] + up, hi: def.damage[1] + up }) : format(t.effects.damage, { value: def.damage }));
+      if (def.burst) bits.push(format(t.burstNote, { radius: def.burst, size: def.burst * 2 + 1, half: Math.ceil(def.damage / 2) }));
+      if (def.chain) bits.push(format(t.chainNote, { jumps: def.chain, half: Math.ceil(def.damage / 2) }));
+      if (def.holdTurns) bits.push(format(def.burst ? t.holdAllNote : t.holdNote, { turns: def.holdTurns }));
+      if (def.range) bits.push(format(s.range, { range: def.range }));
       bits.push(format(s.hands, { hands: entry.hands }));
       if (def.melee) bits.push(format(t.staffMelee, { lo: def.melee.damage[0], hi: def.melee.damage[1] })); // a staff hits up close
-      const steps = state.player.gear?.rechargeSteps; // the Ring of Mana (Mana Charge: fewer steps)
-      bits.push(steps ? format(t.rechargeNote, { steps: Math.round(steps * (state.player.rechargePercent || 100) / 100) }) : t.noRechargeNote);
+      const steps = state.player.rechargeSteps; // Mana Charge
+      if (!def.endless) bits.push(steps ? format(t.rechargeNote, { steps }) : t.noRechargeNote);
     }
     if (entry.kind === 'weapon') {
       bits.push(format(s.damage, { lo: def.damage[0] + item.upgrade, hi: def.damage[1] + item.upgrade }));

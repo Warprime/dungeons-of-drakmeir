@@ -215,6 +215,22 @@
       "reloadTurns": 1,
       "ammo": "bolt",
       "piercing": true
+    },
+    {
+      "id": "throwing-knives",
+      "name": "Throwing Knives",
+      "hands": 1,
+      "damage": [
+        2,
+        4
+      ],
+      "range": 5,
+      "reloadTurns": 0,
+      "ammo": "knife",
+      "flyLook": "dagger",
+      "throws": true,
+      "noFletcher": true,
+      "_note": "Eric 2027-01-01 (instead of a blowgun): knives thrown one at a time from the hand, picked up again where they land, like arrows (the quiver: config.quiver.capacityByAmmo knife 6; refilled on the stairs). One hand, silent (shots make no noise). Numbers Claude's suggestion: 2-4 (the sling 2-3, unlimited), range 5, 6 knives. Placeholder art: three daggers (art/sprites/items/throwing-knives.png); flyLook: the picture that spins through the air. Fletcher doesn't make them (noFletcher)."
     }
   ],
   "ammo": {

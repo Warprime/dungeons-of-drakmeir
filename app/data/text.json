@@ -171,8 +171,11 @@
     "zap": "You zap the {item}.",
     "noCharges": "The {item} fizzles. No charges left.",
     "boltHits": "The bolt hits the {monster} for {damage}.",
+    "boltSplash": "The burst hits the {monster} for {damage}.",
     "frozenInPlace": "The {monster} is frozen in place.",
     "shoot": "You fire.",
+    "throwKnife": "You throw a knife.",
+    "burstYou": "The burst catches you too ({damage}).",
     "shotHits": "The {ammo} hits the {monster} for {damage}.",
     "shotPins": "The {ammo} hits the {monster} for {damage}, pinning it in place.",
     "shotMisses": "The {ammo} clatters to the floor.",
@@ -553,8 +556,13 @@
     "upgrade": "Upgrade",
     "cancel": "Cancel",
     "charges": "{charges}/{max} charges",
-    "rechargeNote": "in hand: recharges 1 every {steps} steps (Ring of Mana), and glows",
-    "noRechargeNote": "glows in hand; only a Ring of Mana recharges it",
+    "rechargeNote": "in hand: recharges 1 every {steps} steps (Mana Charge), and glows",
+    "noRechargeNote": "glows in hand; only the Mana Charge perk recharges it",
+    "endlessNote": "never runs out",
+    "burstNote": "bursts over {size}×{size} squares: {half} to each beside the target (you too)",
+    "chainNote": "jumps on to {jumps} more nearby creature(s) for {half}",
+    "holdNote": "freezes what it hits for {turns} turns",
+    "holdAllNote": "freezes everything it hits for {turns} turns",
     "staffMelee": "Up close: {lo}–{hi} damage, blunt (knockback like a mace)",
     "maxUpgrade": "That's already at the maximum.",
     "chooseIdentify": "Choose an unknown item to identify.",
@@ -575,8 +583,10 @@
   "ammoNames": {
     "arrow": "arrows",
     "bolt": "bolts",
+    "knife": "knives",
     "unlimited": "stones"
   },
+  "ammoOne": { "knife": "knife" },
   "runLength": {
     "prompt": "Choose your delve",
     "short": "Short",
@@ -609,7 +619,7 @@
     "classKits": {
       "warrior": "Short sword, shield, torch",
       "rogue": "Dagger, cloth padding, torch",
-      "mage": "Wand of Fire, Ring of Mana, torch",
+      "mage": "Wand of Magic Missile, cloth padding, torch",
       "ranger": "Sling, cloth padding, torch"
     },
     "_classKitsNote": "Eric 2026-12-31 (config.player.kits). Names and descriptions: levelUp.paths.",

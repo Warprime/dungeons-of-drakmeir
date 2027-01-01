@@ -2,59 +2,59 @@
 // emits 'state:changed', 'log', 'travel:interrupt', 'player:died'.
 // Every accepted player command is recorded in state.run.commands (replays / leaderboard checks later).
 
-import { EventBus } from '../core/event-bus.js?v=0.20.30';
-import { createRng, hashString } from '../core/rng.js?v=0.20.30';
-import { format } from '../util/format.js?v=0.20.30';
-import { generateFloor } from './floor-gen.js?v=0.20.30';
-import { foulFrom } from './floor-sewer.js?v=0.20.30';
-import { createVision } from './vision.js?v=0.20.30';
-import { rollDamage, applyArmor, slayerBonus } from './combat.js?v=0.20.30';
-import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.20.30';
-import { isVisible, distanceTo, removeDead, tilesOf } from './creatures.js?v=0.20.30';
-import { getCell, setCell, key } from './grid.js?v=0.20.30';
-import { runVariant } from './run-variant.js?v=0.20.30';
-import { line } from './projectiles.js?v=0.20.30';
-import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.20.30';
-import { createEnvironment } from './environment.js?v=0.20.30';
-import { chebyshev, DIRS_8 } from './grid.js?v=0.20.30';
-import { buildCatalog, createItemFactory, newItem, itemName, isMagical, maxCharges } from './items.js?v=0.20.30';
-import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath, arcanePickup } from './consumables.js?v=0.20.30';
-import { throwTorch } from './throw-weapon.js?v=0.20.30';
-import { zap, rechargeStaffs, attuneWands, shoot, fillQuiver, boltPath, boltArea, shotPath, heldWands, wandByUid } from './magic.js?v=0.20.30';
-import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.20.30';
-import { playerAttack, canReach, hitTerrain, knockbackOutcome, isLiving, spearStrike } from './combat-traits.js?v=0.20.30';
-import { pickUp, drop, equipItem, unequipSlot, drawMeleeWeapon } from './player-actions.js?v=0.20.30';
-import { moveIntoChest, burnChests } from './chests.js?v=0.20.30';
-import { snapshot, encode } from './save-code.js?v=0.20.30';
-import { createBeats } from './turn-beats.js?v=0.20.30';
-import { heardSteps } from './hearing.js?v=0.20.30';
-import { initRules } from './behaviour.js?v=0.20.30';
-import { promoteFloor, fullName } from './promotion.js?v=0.20.30';
-import { tellTale } from './lore.js?v=0.20.30';
-import { planWater } from './water-plan.js?v=0.20.30';
-import { applySpans, runDungeon } from './boss-plan.js?v=0.20.30';
-import { jewelryEffects, jewelryTurn } from './jewelry.js?v=0.20.30';
-import { fletcherTurn, disengageThreats, disengageStep } from './ranger.js?v=0.20.30';
-import { createMonsterTurns } from './monster-turns.js?v=0.20.30';
-import { createHazards } from './hazards.js?v=0.20.30';
-import { packReplay } from './replay-code.js?v=0.20.30';
-import { runReport } from './report.js?v=0.20.30';
+import { EventBus } from '../core/event-bus.js?v=0.20.31';
+import { createRng, hashString } from '../core/rng.js?v=0.20.31';
+import { format } from '../util/format.js?v=0.20.31';
+import { generateFloor } from './floor-gen.js?v=0.20.31';
+import { foulFrom } from './floor-sewer.js?v=0.20.31';
+import { createVision } from './vision.js?v=0.20.31';
+import { rollDamage, applyArmor, slayerBonus } from './combat.js?v=0.20.31';
+import { runMonsterTurn, monsterAt, isPassable, tearFree } from './monster-ai.js?v=0.20.31';
+import { isVisible, distanceTo, removeDead, tilesOf } from './creatures.js?v=0.20.31';
+import { getCell, setCell, key } from './grid.js?v=0.20.31';
+import { runVariant } from './run-variant.js?v=0.20.31';
+import { line } from './projectiles.js?v=0.20.31';
+import { collectSources, computeLightMap, computeVisible, detectionRadius } from './lighting.js?v=0.20.31';
+import { createEnvironment } from './environment.js?v=0.20.31';
+import { chebyshev, DIRS_8 } from './grid.js?v=0.20.31';
+import { buildCatalog, createItemFactory, newItem, itemName, isMagical, maxCharges } from './items.js?v=0.20.31';
+import { drink, throwItem, read, tickPlayerConditions, assignAppearances, throwPath, arcanePickup } from './consumables.js?v=0.20.31';
+import { throwTorch } from './throw-weapon.js?v=0.20.31';
+import { zap, rechargeStaffs, attuneWands, shoot, fillQuiver, boltPath, boltArea, boltRange, shotPath, heldWands, wandByUid } from './magic.js?v=0.20.31';
+import { emptyEquipment, slotsFor, equip, deriveStats } from './equipment.js?v=0.20.31';
+import { playerAttack, canReach, hitTerrain, knockbackOutcome, isLiving, spearStrike } from './combat-traits.js?v=0.20.31';
+import { pickUp, drop, equipItem, unequipSlot, drawMeleeWeapon } from './player-actions.js?v=0.20.31';
+import { moveIntoChest, burnChests } from './chests.js?v=0.20.31';
+import { snapshot, encode } from './save-code.js?v=0.20.31';
+import { createBeats } from './turn-beats.js?v=0.20.31';
+import { heardSteps } from './hearing.js?v=0.20.31';
+import { initRules } from './behaviour.js?v=0.20.31';
+import { promoteFloor, fullName } from './promotion.js?v=0.20.31';
+import { tellTale } from './lore.js?v=0.20.31';
+import { planWater } from './water-plan.js?v=0.20.31';
+import { applySpans, runDungeon } from './boss-plan.js?v=0.20.31';
+import { jewelryEffects, jewelryTurn } from './jewelry.js?v=0.20.31';
+import { fletcherTurn, disengageThreats, disengageStep } from './ranger.js?v=0.20.31';
+import { createMonsterTurns } from './monster-turns.js?v=0.20.31';
+import { createHazards } from './hazards.js?v=0.20.31';
+import { packReplay } from './replay-code.js?v=0.20.31';
+import { runReport } from './report.js?v=0.20.31';
 
 const ESCAPES = ['web', 'net', 'bear-trap', 'trap', 'snare']; // what Escape Artist breaks out of twice as fast (not a bite, paralysis or stone)
-import { createDevTools } from './dev-tools.js?v=0.20.30';
-import { BUILD, isStale } from '../core/build.js?v=0.20.30';
-import { applyPerks, brandLight, freeStep, grantXp, firstTime, killXp, takePerk, rerollPerks, pendingOffer, levelFor, maxHpFor, perkTotal } from './progression.js?v=0.20.30';
-import { planBooks, carriedBookPerks, ranksWithBooks } from './books.js?v=0.20.30';
-import { tickGas, onPlayerMoved, drainChamber, gasAt, gasRegion, coughInGas } from './gas.js?v=0.20.30';
-import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps, searchReach } from './traps.js?v=0.20.30';
-import { chestType } from './treasure.js?v=0.20.30';
-import { rummage, markTreasure, rollCampLoot } from './camp-loot.js?v=0.20.30';
-import { placeKeys, dropKeys as dropKeysOnly } from './keys.js?v=0.20.30';
-import { assignDrops } from './drops.js?v=0.20.30';
-import { uniqueIds, noteGiven } from './loot.js?v=0.20.30';
-import { tickTrails, tickFoulWater } from './poison.js?v=0.20.30';
-import { tickAcid } from './acid.js?v=0.20.30';
-import { splitSlimes, burstSlimes } from './slime-traits.js?v=0.20.30';
+import { createDevTools } from './dev-tools.js?v=0.20.31';
+import { BUILD, isStale } from '../core/build.js?v=0.20.31';
+import { applyPerks, brandLight, freeStep, grantXp, firstTime, killXp, takePerk, rerollPerks, pendingOffer, levelFor, maxHpFor, perkTotal } from './progression.js?v=0.20.31';
+import { planBooks, carriedBookPerks, ranksWithBooks } from './books.js?v=0.20.31';
+import { tickGas, onPlayerMoved, drainChamber, gasAt, gasRegion, coughInGas } from './gas.js?v=0.20.31';
+import { revealByLight, search, trigger, triggerAt, trapAt, moveIntoKnownTrap, checkMonsterSteps, burnTraps, knowsTraps, searchReach } from './traps.js?v=0.20.31';
+import { chestType } from './treasure.js?v=0.20.31';
+import { rummage, markTreasure, rollCampLoot } from './camp-loot.js?v=0.20.31';
+import { placeKeys, dropKeys as dropKeysOnly } from './keys.js?v=0.20.31';
+import { assignDrops } from './drops.js?v=0.20.31';
+import { uniqueIds, noteGiven } from './loot.js?v=0.20.31';
+import { tickTrails, tickFoulWater } from './poison.js?v=0.20.31';
+import { tickAcid } from './acid.js?v=0.20.31';
+import { splitSlimes, burstSlimes } from './slime-traits.js?v=0.20.31';
 
 export function createGame(data, baseDungeon) {
   applySpans(data);
@@ -127,6 +127,9 @@ export function createGame(data, baseDungeon) {
       else p.light = { ...p.light, glow: p.glow, shape: 'radial' };
     }
     brandLight(p, config, text.inspect.fireBrand); // Fire Brand: a burning weapon is a torch
+    // Arcane Knowledge (Eric 2027-01-01): what you already carry is sensed or known at once, the moment the
+    // perk (or a book of it) gives the rank, not only what you pick up afterwards. Each item once (arcanePickup).
+    if (p.arcane > 0 && state.appearances) for (const it of [...p.pack, ...Object.values(p.equip).filter(Boolean)]) arcanePickup(ctx(), it);
   }
 
   // Keys (keys.js): put one on the floor; a key's name.
@@ -171,6 +174,7 @@ export function createGame(data, baseDungeon) {
     state, data, catalog, eqConfig, text, log, refreshStats, killMonster, markBurned, rng: state.combatRng,
     env, applyElement, damagePlayer, monsterDef,
     fx: (effect) => { sound('shoot'); show('fx:shot', effect); }, // cosmetic projectile effects
+    areaFx: (effect) => show('fx:area', effect), // cosmetic: a burst over squares (a fire wand's)
     trapFx: (effect) => show('fx:trap', effect), // cosmetic: a trap going off (render/fx-traps.js)
     castFx: (effect) => show('fx:cast', effect), // cosmetic: drinking a potion (sprites.json fxCasts 'drink:<id>')
     onPickup: (item) => { refillQuiver(true); arcanePickup(ctx(), item); },
@@ -187,7 +191,7 @@ export function createGame(data, baseDungeon) {
     for (const entry of config.player.kits[player.cls] ?? config.player.kits[config.player.classes[0]]) {
       const [id, plus] = entry.split('+'); // 'sling+1': an upgraded item (a wand's upgrades are charges)
       const item = newItem(factory, catalog, id, Number(plus ?? 0));
-      if (catalog.get(id)?.kind === 'wand') item.charges = maxCharges(catalog.get(id), item);
+      if (catalog.get(id)?.kind === 'wand' && !catalog.get(id).def.endless) item.charges = maxCharges(catalog.get(id), item);
       state.identified.add(id);
       noteGiven(id, state.run.uniques);
       player.pack.push(item);
@@ -292,7 +296,7 @@ export function createGame(data, baseDungeon) {
     const floorRng = createRng(hashString(`${runSeed}:floor:${number}`));
     state.run.wanderingBeforeFloor = state.run.wanderingSpawned ?? null; // saved, so this floor rebuilds the same
     state.run.uniquesBeforeFloor = [...state.run.uniques.taken]; // the same (save-code.js u)
-    const floor = generateFloor({ risenName: text.risenName, uniques: state.run.uniques,
+    const floor = generateFloor({ risenName: text.risenName, risenMoveEvery: config.undeadRising?.moveEvery, uniques: state.run.uniques,
       config, dungeon, monsters: data.monsters, roster: dungeon.activeRoster, terrain: data.terrain,
       waterPlan: planWater(dungeon.water, runSeed, state.run.totalFloors, config.floors.width, config.floors.height)[number - 1],
       foulWater: number >= foulFrom(dungeon.generator?.foulWater, createRng(hashString(`${runSeed}:foul`)), state.run.totalFloors), // sewers: gone bad from this floor down
@@ -939,7 +943,7 @@ export function createGame(data, baseDungeon) {
       removeDead(state); // what your first blow killed falls now
       dropKeys(state, spawnKey, log, text, keyName);
       if (!free) log(text.log.offhandReady); else updateVisibility(); // a free step: look from the new square
-      if (free && moved) rechargeStaffs(state, catalog, true); // a free step is still a step (Ring of Mana)
+      if (free && moved) rechargeStaffs(state, catalog, true); // a free step is still a step (Mana Charge)
       beats.close(state, 'player');
       checkFirstTimes();
       EventBus.emit('state:changed', state);
@@ -953,7 +957,7 @@ export function createGame(data, baseDungeon) {
     if (result === 'floor-changed' && !state.dead) { log(text.log.saved); makeSave(); }
     if (result !== 'floor-changed' && result !== 'left') {
       tickPlayerConditions(ctx());
-      rechargeStaffs(state, catalog, moved && cmd?.t === 'move'); // the Ring of Mana: per step walked
+      rechargeStaffs(state, catalog, moved && cmd?.t === 'move'); // Mana Charge: per step walked
       jewelryTurn(ctx());
       fletcherTurn(state); // the Ranger's Fletcher
     }
@@ -1062,11 +1066,11 @@ export function createGame(data, baseDungeon) {
       if (shot.impact) affected = [shot.impact];
       effect = 'fire';
     } else if (mode === 'zap') {
-      shot = boltPath(state, data, x, y, true);
       const item = wandByUid(state.player, catalog, uid);
+      shot = boltPath(state, data, x, y, true, boltRange(data, item && catalog.get(item.id).def));
       // Unknown wands only show the bolt's path, not what it will do.
       const known = item && !(state.appearances.has(item.id) && !state.identified.has(item.id));
-      if (known) { affected = boltArea({ state, env }, catalog.get(item.id).def.element, shot.impact); effect = catalog.get(item.id).def.element; }
+      if (known) { affected = boltArea({ state, env }, catalog.get(item.id).def, shot.impact); effect = catalog.get(item.id).def.element; }
     } else {
       if (!state.player.stats.ranged) return;
       shot = shotPath(state, x, y, true);

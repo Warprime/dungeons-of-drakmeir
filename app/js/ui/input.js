@@ -5,14 +5,14 @@
 // While the last turn is still playing ('playback:busy', ui/sequencer.js) a command waits and is sent
 // once it has played: you always see what the monsters did. Only the latest one waits.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.30';
-import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.20.30';
-import { findPath } from '../game/pathing.js?v=0.20.30';
-import { playerCanEnter, isDangerous } from '../game/movement.js?v=0.20.30';
-import { isKnownTrap } from '../game/traps.js?v=0.20.30';
-import { canReach } from '../game/combat-traits.js?v=0.20.30';
-import { monsterAt, nearestTile, tilesOf } from '../game/creatures.js?v=0.20.30';
-import { getSettings, setSetting } from '../core/settings.js?v=0.20.30';
+import { EventBus } from '../core/event-bus.js?v=0.20.31';
+import { key, chebyshev, DIRS_8, getCell } from '../game/grid.js?v=0.20.31';
+import { findPath } from '../game/pathing.js?v=0.20.31';
+import { playerCanEnter, isDangerous } from '../game/movement.js?v=0.20.31';
+import { isKnownTrap } from '../game/traps.js?v=0.20.31';
+import { canReach } from '../game/combat-traits.js?v=0.20.31';
+import { monsterAt, nearestTile, tilesOf } from '../game/creatures.js?v=0.20.31';
+import { getSettings, setSetting } from '../core/settings.js?v=0.20.31';
 
 const KEYS = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
@@ -21,7 +21,7 @@ const KEYS = {
   q: [-1, -1], e: [1, -1], z: [-1, 1], x: [1, 1],
 };
 
-import { format } from '../util/format.js?v=0.20.30';
+import { format } from '../util/format.js?v=0.20.31';
 
 export function createInput(canvas, visuals, catalog = null, logText = {}) {
   let state = null;
@@ -102,7 +102,7 @@ export function createInput(canvas, visuals, catalog = null, logText = {}) {
   // The wand or staff in your hands with a charge left (the main hand's first), or null.
   function heldWand() {
     const eq = state?.player?.equip ?? {};
-    return [eq.rightHand, eq.leftHand].find((i) => i && catalog?.get(i.id)?.kind === 'wand' && i.charges > 0) ?? null;
+    return [eq.rightHand, eq.leftHand].find((i) => i && catalog?.get(i.id)?.kind === 'wand' && (catalog.get(i.id).def.endless || i.charges > 0)) ?? null;
   }
 
   function startAim(aimMode, uid, target = null) {
@@ -360,6 +360,10 @@ export function createInput(canvas, visuals, catalog = null, logText = {}) {
     if (event.key === 'Escape' && mode === 'normal' && !packOpen) { stopTravel(); EventBus.emit('menu:toggle'); return; }
     const dir = KEYS[event.key] ?? KEYS[event.key.toLowerCase()];
     if (event.key === 'Escape' && mode === 'aim') { endAim(); return; }
+    // Walking, searching, picking up or going down while aiming gives up the aim first (Eric 2027-01-01):
+    // an aim left on after R or F (beside E and D) made a later click to walk pick a target instead,
+    // often one left far behind.
+    if (mode === 'aim' && (dir || [' ', '.', 'g', '>'].includes(event.key))) endAim();
     if (event.key === 'Escape' && mode === 'normal') { EventBus.emit('ui:back'); return; } // closes the Pack
     if (dir && mode === 'torch') { torchTap(state.player.x + dir[0], state.player.y + dir[1]); event.preventDefault(); return; }
     if (dir) { stopTravel(); step(dir[0], dir[1]); event.preventDefault(); return; }

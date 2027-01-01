@@ -270,3 +270,33 @@ bow or crossbow (two hands) can't pair with one.
   already lights things, and it made no sense with frost).
 The black key on the sheet is kept for a possible Shadow Key (opens anything that needs a key); the
 sheet's scroll is not used (loot/scrolls.png has better ones).
+
+## Balance pass 5: Magic Missile, wands that differ, throwing knives (Eric, 2027-01-01)
+
+Built, not yet pushed. After playing: the Mage sat in corners waiting for charges ("not fun"), and
+the three wands were the same thing in different colours.
+- **Wand of Magic Missile**: the Mage's starting wand. Weak, one target, never runs out: 2–3 damage
+  (ignores armor like all magic), range 6, an upgrade adds +1 damage. A rare find for anyone
+  (weight 1, like a staff). The Mage's kit: Magic Missile, cloth padding, a small torch.
+- **The Ring of Mana is gone.** Only the **Mana Charge** perk recharges wands and staffs in your
+  hands: a charge every 10 steps (rank 2: every 8). Without it a wand is its charges.
+- **Each wand its own thing** (extra hits do half, rounded up):
+  - Fire: bursts over the 3×3 round the impact, **you too** if you stand next to the target (the aim
+    preview shows it red).
+  - Lightning: jumps on to the nearest creature within 2 squares of the last one hit (1 jump).
+  - Frost: holds what it hits 2 turns (as before).
+- **Staffs**: +1 damage and one step more than their wand (Eric: "both, a little"). Fire 4, a 5×5
+  burst; Lightning 4, 2 jumps; Frost 3, holds the target and everything beside it.
+- **Chain Rune** now adds a jump to any zap (Magic Missile too), as lightning's own chain does.
+- **Throwing Knives** (instead of a blowgun): one hand, thrown one at a time, picked up where they
+  land like arrows; a quiver of 6, refilled on the stairs; 2–4 damage, range 5 (Claude's
+  suggestion). Silent, as every shot already is. Fletcher doesn't make them. Placeholder art: three
+  daggers, until real art is made. The crossbow left as it is.
+- Also: walking, searching, picking up or going down while aiming cancels the aim (the "targeting
+  snaps far away" bug: R and F sit beside E and D).
+- The risen: getting up is their turn (they act from the next one), and they move every other turn
+  like the Tombs' zombies (config undeadRising.moveEvery 2; still attack every turn beside you). Not
+  Rises Again undead or woken tomb bodies.
+- Arcane Knowledge works on what you already carry the moment you get the rank (perk or book).
+- The Banes and Giant Killer now add to zaps (every creature a burst or chain hurts) and to a thrown
+  Healing Potion hurting the undead; shots, thrown weapons and knives already had them.

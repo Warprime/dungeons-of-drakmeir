@@ -1,16 +1,16 @@
 // Wands and staffs (bolts of fire, frost, lightning) and ranged weapons (sling, bow, crossbow).
 // ctx: same as consumables.js plus env.
 
-import { trace } from './projectiles.js?v=0.20.30';
-import { itemName, maxCharges } from './items.js?v=0.20.30';
-import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow, slayerBonus } from './combat.js?v=0.20.30';
-import { getCell, key } from './grid.js?v=0.20.30';
+import { trace } from './projectiles.js?v=0.20.31';
+import { itemName, maxCharges } from './items.js?v=0.20.31';
+import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow, slayerBonus } from './combat.js?v=0.20.31';
+import { getCell, key } from './grid.js?v=0.20.31';
 
-import { monsterAt, distanceTo } from './creatures.js?v=0.20.30';
-import { DIRS_8 } from './grid.js?v=0.20.30';
-import { canEnter } from './movement.js?v=0.20.30';
-import { shotPerks, afterShotHit } from './ranger.js?v=0.20.30';
-import { focusHit } from './combat-traits.js?v=0.20.30';
+import { monsterAt, distanceTo } from './creatures.js?v=0.20.31';
+import { DIRS_8 } from './grid.js?v=0.20.31';
+import { canEnter } from './movement.js?v=0.20.31';
+import { shotPerks, afterShotHit } from './ranger.js?v=0.20.31';
+import { focusHit } from './combat-traits.js?v=0.20.31';
 
 // Cosmetic: where a sling stone skips to after it hits (deterministic, no RNG use).
 function bounceTile(state, [x, y]) {
@@ -20,17 +20,32 @@ function bounceTile(state, [x, y]) {
 
 // ---------- wands & staffs ----------
 
-export function boltPath(state, data, x, y, seenOnly = false) {
-  return trace(state, x, y, { range: data.magic.range, pierce: false, intoWalls: true, seenOnly });
+// A wand that never runs out (Eric 2027-01-01: the Wand of Magic Missile, the Mage's kit; magic.json endless).
+export const isEndless = (entry) => !!entry?.def?.endless;
+// How far a wand's bolt reaches: its own range (Magic Missile), else magic.json range.
+export const boltRange = (data, def) => def?.range ?? data.magic.range;
+
+export function boltPath(state, data, x, y, seenOnly = false, range = data.magic.range) {
+  return trace(state, x, y, { range, pierce: false, intoWalls: true, seenOnly });
 }
 
-// Tiles a bolt would affect beyond the impact tile (for the aim preview).
-export function boltArea(ctx, element, impact) {
+// The squares within r of (x, y), (x, y) itself left out.
+function around(x, y, r) {
+  const out = [];
+  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (dx || dy) out.push([x + dx, y + dy]);
+  return out;
+}
+
+// Tiles a bolt would affect beyond the impact tile (for the aim preview): what the element spreads
+// through (water for lightning, what burns for fire), and a burst round the impact (def.burst).
+export function boltArea(ctx, def, impact) {
   if (!impact) return [];
   const [x, y] = impact;
-  if (element === 'lightning') return ctx.env.conductiveRegion(ctx.state, x, y);
-  if (element === 'fire') return ctx.env.burnRegion(ctx.state, x, y);
-  return [impact];
+  const spread = def.element === 'lightning' ? ctx.env.conductiveRegion(ctx.state, x, y)
+    : def.element === 'fire' ? ctx.env.burnRegion(ctx.state, x, y) : [impact];
+  if (!def.burst) return spread;
+  const seen = new Set(spread.map(([a, b]) => key(a, b)));
+  return [...spread, ...[impact, ...around(x, y, def.burst)].filter(([a, b]) => !seen.has(key(a, b)))];
 }
 
 // The wands and staffs in your hands (Eric 2026-12-26: only those recharge and glow).
@@ -42,76 +57,102 @@ export function wandByUid(player, catalog, uid) {
   return [...player.pack, ...heldWands(player, catalog)].find((i) => i.uid === uid) ?? null;
 }
 
+// Zap (Eric 2027-01-01): the bolt hits what it reaches for the wand's damage (Magic Missile: a roll,
+// + its upgrade). Fire bursts round the impact (def.burst squares), lightning jumps on to creatures
+// near its target (def.chain jumps, + the Chain Rune's), each for half (rounded up). A staff's burst or
+// chain reaches one step further. Frost holds what it hits (a staff's burst holds too).
 export function zap(ctx, uid, x, y) {
   const { state, data, catalog, log, text } = ctx;
   const item = wandByUid(state.player, catalog, uid);
   const entry = item && catalog.get(item.id);
   if (entry?.kind !== 'wand') return false;
-  if (item.charges <= 0) { log(text.log.noCharges, { item: itemName(ctx.catalog, item, state) }); return false; }
-  const shot = boltPath(state, data, x, y);
+  const endless = isEndless(entry);
+  if (!endless && item.charges <= 0) { log(text.log.noCharges, { item: itemName(ctx.catalog, item, state) }); return false; }
+  const def = entry.def;
+  const shot = boltPath(state, data, x, y, false, boltRange(data, def));
   if (!shot.impact) return false;
   const gear = state.player.gear ?? {};
-  if (gear.saveCharge > 0 && ctx.rng.chance(gear.saveCharge)) log(text.log.hourglassCharge); // Hourglass: no charge used
+  if (endless) { /* never runs out */ }
+  else if (gear.saveCharge > 0 && ctx.rng.chance(gear.saveCharge)) log(text.log.hourglassCharge); // Hourglass: no charge used
   else item.charges -= 1;
   const wasUnknown = state.appearances?.has(item.id) && !state.identified.has(item.id);
   log(text.log.zap, { item: wasUnknown ? state.appearances.get(item.id).label : entry.name });
   ctx.sound?.('zap');
   if (wasUnknown) { state.identified.add(item.id); log(text.log.identified, { item: entry.name }); }
 
-  const def = entry.def;
-  ctx.fx({ kind: def.element, path: shot.path, end: shot.impact });
+  const fxKind = def.fx ?? def.element;
+  ctx.fx({ kind: fxKind, path: shot.path, end: shot.impact });
   const [ix, iy] = shot.impact;
   const target = monsterAt(state, ix, iy);
-  const result = ctx.applyElement(def.element, ix, iy); // lightning: damages everyone in connected water
+  const result = def.element === 'magic' ? null : ctx.applyElement(def.element, ix, iy); // lightning: damages everyone in connected water
   const shocked = result?.electrified?.some(([ex, ey]) => ex === ix && ey === iy);
-
-  if (target && target.hp > 0 && !shocked) {
-    const mdef = ctx.monsterDef(target);
-    const base = def.damage + (state.player.wandDamage ?? 0); // Wand Mastery
-    const dealt = def.element === 'fire' ? Math.round(base * (mdef.fireTaken ?? 1)) : base; // Kindling undead
-    target.hp -= dealt; // magic ignores armor
-    target.aware = true;
-    if (def.element === 'fire') ctx.markBurned(target);
-    if (target.hp <= 0) {
-      ctx.killMonster(target, text.log.playerKills);
-      if (gear.killCharge > 0 && item.charges < maxCharges(entry, item)) { // Ember Stone: a zap kill gives a charge back
+  const base = (Array.isArray(def.damage) ? rollDamage(ctx.rng, def.damage, endless ? item.upgrade ?? 0 : 0) : def.damage)
+    + (state.player.wandDamage ?? 0); // Wand Mastery
+  const half = Math.ceil(base / 2);
+  const hit = new Set(); // each creature once (a big one fills several squares)
+  let recharged = false;
+  const hurt = (m, amount, how) => { // how: 'bolt' (what it hit), 'burst' or 'chain'
+    const first = how === 'bolt';
+    hit.add(m);
+    const mdef = ctx.monsterDef(m);
+    amount += slayerBonus(state.player, m, mdef); // the Banes and Giant Killer: every creature the zap hurts (Eric 2027-01-01)
+    const dealt = def.element === 'fire' ? Math.round(amount * (mdef.fireTaken ?? 1)) : amount; // Kindling undead
+    m.hp -= dealt; // magic ignores armor
+    m.aware = true;
+    if (def.element === 'fire') ctx.markBurned(m);
+    if (m.hp <= 0) {
+      ctx.killMonster(m, text.log.playerKills);
+      if (!endless && !recharged && gear.killCharge > 0 && item.charges < maxCharges(entry, item)) { // Ember Stone: a zap kill gives a charge back
+        recharged = true;
         item.charges = Math.min(maxCharges(entry, item), item.charges + gear.killCharge);
         log(text.log.emberCharge, { item: itemName(ctx.catalog, item, state) });
       }
-    } else {
-      log(text.log.boltHits, { monster: mdef.name, damage: dealt });
-      if (def.holdTurns) { target.held = def.holdTurns; target.heldBy = 'frost'; log(text.log.frozenInPlace, { monster: mdef.name }); }
-      focusHit(ctx, target); // a focus in the off hand (foci.json): Hex Doll, Bone Talisman, Snare Fetish
+      return;
     }
-    // Chain Rune: the bolt jumps to one creature next to its target (the first found round it), for half.
-    const next = gear.chainZap > 0 ? DIRS_8.map(([dx, dy]) => monsterAt(state, ix + dx, iy + dy)).find((o) => o && o !== target && o.hp > 0) : null;
-    if (next) {
-      const ndef = ctx.monsterDef(next);
-      const half = Math.ceil(base * gear.chainZap);
-      const jump = def.element === 'fire' ? Math.round(half * (ndef.fireTaken ?? 1)) : half;
-      next.hp -= jump;
-      next.aware = true;
-      if (def.element === 'fire') ctx.markBurned(next);
-      log(text.log.chainZap, { monster: ndef.name, damage: jump });
-      if (next.hp <= 0) ctx.killMonster(next, text.log.playerKills);
+    log(first ? text.log.boltHits : how === 'chain' ? text.log.chainZap : text.log.boltSplash, { monster: mdef.name, damage: dealt });
+    if (def.holdTurns && (first || def.burst)) { m.held = def.holdTurns; m.heldBy = 'frost'; log(text.log.frozenInPlace, { monster: mdef.name }); }
+    if (first) focusHit(ctx, m); // a focus in the off hand (foci.json): Hex Doll, Bone Talisman, Snare Fetish
+  };
+
+  const struck = target && target.hp > 0 && !shocked ? target : null;
+  if (struck) hurt(struck, base, 'bolt');
+  // The burst: everything round the impact (you too, if you stand that close).
+  if (def.burst) {
+    ctx.areaFx?.({ kind: fxKind, at: [ix, iy], radius: def.burst });
+    for (const [bx, by] of around(ix, iy, def.burst)) {
+      if (bx === state.player.x && by === state.player.y) { log(text.log.burstYou, { damage: half }); ctx.damagePlayer(half, entry.name, def.element === 'magic' ? null : def.element); continue; }
+      const m = monsterAt(state, bx, by);
+      if (m && m.hp > 0 && !hit.has(m) && m !== struck) hurt(m, half, 'burst');
     }
+  }
+  // The chain: from the creature it hit on to the nearest one within 2 squares not yet struck, and on.
+  const jumps = struck ? (def.chain ?? 0) + (gear.chainJumps ?? 0) : 0;
+  let from = struck;
+  for (let j = 0; j < jumps; j++) {
+    const next = state.monsters
+      .filter((o) => o.hp > 0 && !hit.has(o) && !o.disguised && distanceTo(o, from.x, from.y) <= 2)
+      .sort((a, b) => distanceTo(a, from.x, from.y) - distanceTo(b, from.x, from.y))[0];
+    if (!next) break;
+    ctx.fx({ kind: fxKind, from: [from.x, from.y], path: [[next.x, next.y]], end: [next.x, next.y] });
+    hurt(next, half, 'chain');
+    from = next;
   }
   return true;
 }
 
-// Eric 2026-12-31: only the Ring of Mana recharges wands and staffs: the ones in your hands regain one
-// charge every rechargeSteps squares you walk (steps, not turns, so waiting does nothing; in the pack
-// they keep their progress but don't gain). Without the ring nothing recharges. Perks (docs/perk-plan.md):
-// Attunement raises every wand's and staff's most charges, held or not (attuneWands, every turn);
-// Mana Charge: rechargePercent of the steps (80, then 60: 15 -> 12 -> 9). stepped: you walked a square.
+// Eric 2027-01-01: only the Mana Charge perk recharges wands and staffs: the ones in your hands regain one
+// charge every rechargeSteps squares you walk (10, then 8 at rank 2; steps, not turns, so waiting does
+// nothing; in the pack they keep their progress but don't gain). Without the perk nothing recharges (the
+// Wand of Magic Missile never runs out). Attunement raises every wand's and staff's most charges, held or
+// not (attuneWands, every turn). stepped: you walked a square.
 export function rechargeStaffs(state, catalog, stepped = false) {
   const p = state.player;
   const held = heldWands(p, catalog);
   attuneWands(state, catalog);
   if (!stepped) return;
   for (const item of held) {
-    const every = Math.round((p.gear?.rechargeSteps ?? 0) * (p.rechargePercent || 100) / 100);
-    if (!every || item.charges >= maxCharges(catalog.get(item.id), item)) continue;
+    const every = p.rechargeSteps ?? 0;
+    if (!every || isEndless(catalog.get(item.id)) || item.charges >= maxCharges(catalog.get(item.id), item)) continue;
     item.recharge = (item.recharge ?? 0) + 1;
     if (item.recharge >= every) { item.charges += 1; item.recharge = 0; }
   }
@@ -122,7 +163,7 @@ export function rechargeStaffs(state, catalog, stepped = false) {
 export function attuneWands(state, catalog) {
   const p = state.player;
   for (const item of [...p.pack, ...heldWands(p, catalog)]) {
-    if (catalog.get(item.id).kind !== 'wand') continue;
+    if (catalog.get(item.id).kind !== 'wand' || isEndless(catalog.get(item.id))) continue;
     const attune = (p.maxCharges ?? 0) - (item.attuned ?? 0);
     if (attune > 0) { item.charges += attune; item.attuned = p.maxCharges; }
   }
@@ -155,6 +196,7 @@ export function shoot(ctx, x, y) {
   const r = p.stats.ranged;
   if (!r) return false;
   const ammoName = text.ammoNames[r.ammo] ?? r.ammo;
+  const ammoOne = text.ammoOne?.[r.ammo] ?? ammoName.replace(/s$/, ''); // one of them: a knife, not a 'knive'
   const weapon = p.stats.rangedItem;
 
   if (r.reloadTurns && weapon.unloaded) {
@@ -168,7 +210,7 @@ export function shoot(ctx, x, y) {
   if (!shot.impact) return false;
   if (r.ammo !== 'unlimited') p.quiver[r.ammo] -= 1;
   if (r.reloadTurns) weapon.unloaded = true;
-  log(text.log.shoot);
+  log(r.throws ? text.log.throwKnife : text.log.shoot);
 
   for (const m of shot.hits) {
     const mdef = ctx.monsterDef(m);
@@ -187,25 +229,28 @@ export function shoot(ctx, x, y) {
     m.lastKnown = [p.x, p.y];
     afterShotHit(state, m);
     if (m.hp <= 0) ctx.killMonster(m, text.log.playerKills);
-    else if (m.pinned > 0 && p.pinShot) log(text.log.shotPins, { ammo: ammoName.replace(/s$/, ''), monster: mdef.name, damage: dealt });
-    else log(text.log.shotHits, { ammo: ammoName.replace(/s$/, ''), monster: mdef.name, damage: dealt });
+    else if (m.pinned > 0 && p.pinShot) log(text.log.shotPins, { ammo: ammoOne, monster: mdef.name, damage: dealt });
+    else log(text.log.shotHits, { ammo: ammoOne, monster: mdef.name, damage: dealt });
     if (m.hp > 0) focusHit(ctx, m); // a focus in the off hand (foci.json): Hex Doll, Bone Talisman
   }
   if (!shot.hits.length) {
-    log(text.log.shotMisses, { ammo: ammoName.replace(/s$/, '') });
+    log(text.log.shotMisses, { ammo: ammoOne });
     ctx.landed?.(shot.impact[0], shot.impact[1]); // a stone or arrow can set off a trap
   }
   // Where it stops: the creature it hit (the last of them with the Arcane Skull, once it has hit two), else the end of the line.
   const skull = !r.piercing && p.gear?.skullPierce > 0;
   const stopper = shot.hits.length && !r.piercing && (!skull || shot.hits.length > p.gear.skullPierce) ? shot.hits[shot.hits.length - 1] : null;
   const end = stopper ? [stopper.x, stopper.y] : shot.impact;
-  ctx.fx({ kind: r.ammo === 'unlimited' ? 'stone' : r.ammo === 'bolt' ? 'quarrel' : 'arrow', path: shot.path, end, bounce: r.bounces ? bounceTile(state, end) : null });
+  ctx.fx({ kind: r.ammo === 'unlimited' ? 'stone' : r.ammo === 'bolt' ? 'quarrel' : r.ammo === 'knife' ? 'knife' : 'arrow', look: r.flyLook, path: shot.path, end, bounce: r.bounces ? bounceTile(state, end) : null }); // flyLook: a thrown knife spins
   if (r.ammo !== 'unlimited') {
     const [lx, ly] = end;
     dropAmmo(state, r.ammo, lx, ly);
   }
   return true;
 }
+
+// How many of an ammo the quiver holds (config.quiver: throwing knives have their own most).
+export const quiverCap = (data, ammo) => data.config.quiver.capacityByAmmo?.[ammo] ?? data.config.quiver.capacity;
 
 // The quiver fills when you first get a weapon that uses it, and refills on the stairs.
 export function fillQuiver(state, catalog, data, onlyEmpty) {
@@ -216,7 +261,7 @@ export function fillQuiver(state, catalog, data, onlyEmpty) {
   const filled = new Set();
   for (const e of owned) {
     const ammo = e.def.ammo;
-    const cap = data.config.quiver.capacity;
+    const cap = quiverCap(data, ammo);
     if (onlyEmpty && p.quiver[ammo] !== undefined) continue;
     if ((p.quiver[ammo] ?? 0) < cap) { p.quiver[ammo] = cap; filled.add(ammo); }
   }

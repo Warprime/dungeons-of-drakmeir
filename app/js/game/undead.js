@@ -7,10 +7,10 @@
 // with no master: reduced health, hunt only you, never flee, don't bleed, leave no body, give no XP.
 // Rolls: the floor's own stream (state.undeadRng).
 
-import { key } from './grid.js?v=0.20.30';
-import { monsterAt } from './creatures.js?v=0.20.30';
-import { makeMonster, risenDef } from './floor-monsters.js?v=0.20.30';
-import { PLAYER } from './behaviour.js?v=0.20.30';
+import { key } from './grid.js?v=0.20.31';
+import { monsterAt } from './creatures.js?v=0.20.31';
+import { makeMonster, risenDef } from './floor-monsters.js?v=0.20.31';
+import { PLAYER } from './behaviour.js?v=0.20.31';
 
 // New bodies get their one roll: those that will rise get riseAt (the turn they get up), counted from the
 // turn the body fell (fellTurn): a body you kill falls after this turn's roll, and would otherwise rise a turn late.
@@ -59,7 +59,7 @@ export function riseBodies(state, data) {
       rise(state, data, b, m, risen);
       continue;
     }
-    const def = risenDef(base, s.hpMult, data.text.risenName);
+    const def = risenDef(base, s.hpMult, data.text.risenName, data.config.undeadRising?.moveEvery);
     def.wanders = true; // drifts about when it hasn't found you (monster-ai.js), like the shamblers
     const m = makeMonster(def, `undead-${b.x}-${b.y}-${state.run.turn}`, b.x, b.y, data.config.monsterHabitats.default);
     Object.assign(m, { def, hp: def.hp, maxHp: def.hp, side: 'shamblers', foe: PLAYER, leavesCorpse: false, carries: null, risen: true, raisedBody: true, faceX: b.faceX ?? null });
@@ -69,6 +69,7 @@ export function riseBodies(state, data) {
 }
 
 function rise(state, data, b, m, risen) {
+  m.rising = true; // getting up is its turn (Eric 2027-01-01): it acts from the next one (monster-turns.js)
   state.corpses = state.corpses.filter((c) => c !== b);
   state.monsters.push(m);
   risen.push(m);

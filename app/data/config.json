@@ -6,10 +6,10 @@
     "kits": {
       "warrior": ["short-sword", "shield", "small-torch"],
       "rogue": ["short-sword", "dagger", "cloth-padding", "small-torch"],
-      "mage": ["wand-fire+2", "ring-mana", "small-torch"],
+      "mage": ["wand-missile", "cloth-padding", "small-torch"],
       "ranger": ["sling+1", "cloth-padding", "small-torch", "potion-healing"]
     },
-    "_kitsNote": "Eric 2026-12-31 (docs/class-plan.md): one weapon, one armor or jewelry, a small torch. No Healing Potion: floor 1 always has one instead (floors.firstFloorPotion). The kit is known from the start (never unidentified) and never cursed. Items are put on in order, a second weapon in the empty off hand. Since the light slot (Eric 2026-12-31, the third hand) the Warrior holds sword and shield with the torch lit, the Rogue sword and dagger. Eric 2026-12-31: the Ranger also starts with a Healing Potion (it was dying on floor 1). After the class bot runs (Eric 2026-12-31): the Ranger's sling is +1 (3-4), the Rogue starts with a short sword and a dagger (no perk: the sword bleeds, the dagger makes sneak hits x3), the Mage's wand is +2 (5 charges, recharging to 5). 'id+N' is an item with that upgrade.",
+    "_kitsNote": "Eric 2026-12-31 (docs/class-plan.md): one weapon, one armor or jewelry, a small torch. No Healing Potion: floor 1 always has one instead (floors.firstFloorPotion). The kit is known from the start (never unidentified) and never cursed. Items are put on in order, a second weapon in the empty off hand. Since the light slot (Eric 2026-12-31, the third hand) the Warrior holds sword and shield with the torch lit, the Rogue sword and dagger. Eric 2026-12-31: the Ranger also starts with a Healing Potion (it was dying on floor 1). After the class bot runs (Eric 2026-12-31): the Ranger's sling is +1 (3-4), the Rogue starts with a short sword and a dagger (no perk: the sword bleeds, the dagger makes sneak hits x3), the Mage's wand is +2 (5 charges, recharging to 5). Eric 2027-01-01: the Mage starts with the Wand of Magic Missile (never runs out) and cloth padding; the Ring of Mana is gone (Mana Charge recharges). 'id+N' is an item with that upgrade.",
     "unarmedDamage": [
       1,
       2
@@ -75,6 +75,8 @@
   },
   "quiver": {
     "capacity": 12,
+    "capacityByAmmo": { "knife": 6 },
+    "_capacityByAmmo": "Eric 2027-01-01: an ammo with its own most (throwing knives: 6, Claude's suggestion); others use capacity.",
     "refillOnStairs": true
   },
   "floors": {
@@ -236,6 +238,8 @@
     "chance": 0.05,
     "turns": 5,
     "hpMult": 0.5,
+    "moveEvery": 2,
+    "_moveEveryNote": "Eric 2027-01-01: the risen (risen by themselves, a Necromancer's, the shamblers) move every other turn like the Tombs' zombies; they still attack every turn once beside you. Not Rises Again undead or woken tomb bodies (the monster itself). floor-monsters.js risenDef.",
     "neverTiers": ["boss", "champion", "unique"],
     "_neverTiersNote": "Eric 2026-12-17: bosses, champions and uniques never rise."
   },
@@ -254,7 +258,7 @@
   },
   "save": {
     "_note": "Save codes are made on arrival at each new floor. Bump 'version' whenever a change would break old codes (new item ids, changed state); old codes then get a friendly message.",
-    "version": 24,
+    "version": 25,
     "codePrefix": "DRK",
     "storageKey": "drakmeir.save",
     "file": "save.json",
@@ -287,7 +291,7 @@
     "nameKey": "drakmeir.playerName",
     "nameMaxLength": 12
   },
-  "version": "0.20.30",
+  "version": "0.20.31",
   "activeDungeon": "caves",
   "_activeDungeonNote": "The tools' default dungeon (check_bosses, sim, arena), and the boards shown when none is asked for. The game itself plays the daily pool below.",
   "daily": {

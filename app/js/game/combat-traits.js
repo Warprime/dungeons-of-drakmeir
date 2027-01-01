@@ -6,16 +6,16 @@
 // ability, at a share of its damage (stats.offHandStrike); from rank 2 as a second attack you aim
 // yourself (game.js). Every swing is a noise (weapons.json attackNoise).
 
-import { getCell, key } from './grid.js?v=0.20.30';
-import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow, slayerBonus } from './combat.js?v=0.20.30';
-import { canEnter } from './movement.js?v=0.20.30';
-import { monsterAt, distanceTo, nearestTile, sizeOf } from './creatures.js?v=0.20.30';
-import { sneakDamage, sneakHand } from './stealth.js?v=0.20.30';
-import { breakLoot } from './camp-loot.js?v=0.20.30';
-import { alert } from './traps.js?v=0.20.30';
-import { isUndead } from './undead-profile.js?v=0.20.30';
-import { poisonMonster } from './poison.js?v=0.20.30';
-import { holdOn, clearHolds } from './holds.js?v=0.20.30';
+import { getCell, key } from './grid.js?v=0.20.31';
+import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow, slayerBonus } from './combat.js?v=0.20.31';
+import { canEnter } from './movement.js?v=0.20.31';
+import { monsterAt, distanceTo, nearestTile, sizeOf } from './creatures.js?v=0.20.31';
+import { sneakDamage, sneakHand } from './stealth.js?v=0.20.31';
+import { breakLoot } from './camp-loot.js?v=0.20.31';
+import { alert } from './traps.js?v=0.20.31';
+import { isUndead } from './undead-profile.js?v=0.20.31';
+import { poisonMonster } from './poison.js?v=0.20.31';
+import { holdOn, clearHolds } from './holds.js?v=0.20.31';
 
 const sign = (n) => Math.sign(n);
 const AROUND = [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];

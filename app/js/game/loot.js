@@ -1,8 +1,8 @@
 // Places items and gold on a floor at generation time (seeded), so a daily seed gives
 // every player the same loot in the same places.
 
-import { key } from './grid.js?v=0.20.30';
-import { rollGold } from './treasure.js?v=0.20.30';
+import { key } from './grid.js?v=0.20.31';
+import { rollGold } from './treasure.js?v=0.20.31';
 
 // Found gear is sometimes secretly enchanted (config.identification.enchant). Returns the bonus (0 if none).
 const GEAR = (data) => new Set([...data.weapons.melee, ...data.weapons.ranged, ...data.armor.body, ...(data.armor.helmet ?? []), ...(data.armor.boots ?? []), data.armor.shield].map((d) => d.id));
@@ -28,7 +28,7 @@ export function lootTable(data, floor) {
     if ((e.minFloor ?? 1) > floor) continue;
     if (e.group !== 'jewelry' && e.group !== 'foci') { out.push(e); continue; }
     const group = e.group === 'foci' ? data.foci?.items ?? [] : [...(data.jewelry?.rings ?? []), ...(data.jewelry?.amulets ?? [])];
-    const items = group.filter((r) => (r.minFloor ?? 1) <= floor && !r.kitOnly); // kitOnly: the Ring of Mana, the Mage's alone
+    const items = group.filter((r) => (r.minFloor ?? 1) <= floor && !r.kitOnly); // kitOnly: an item only a starting kit has (none now)
     if (!items.length) continue;
     const total = items.reduce((a, r) => a + r.weight, 0);
     for (const r of items) out.push({ id: r.id, weight: (e.weight * r.weight) / total });

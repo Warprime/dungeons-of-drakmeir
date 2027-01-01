@@ -3,15 +3,15 @@
 // War Chant). Choosing happens in monster-ai.js (chooseCast, supportActions); this file also
 // resolves the events in game.js (resolveCast) and keeps the risen tied to their master (sweepRisen).
 
-import { key, chebyshev } from './grid.js?v=0.20.30';
-import { distanceTo, monsterAt } from './creatures.js?v=0.20.30';
-import { canEnter, depthAt, isDangerous } from './movement.js?v=0.20.30';
-import { makeMonster, risenDef } from './floor-monsters.js?v=0.20.30';
-import { PLAYER } from './behaviour.js?v=0.20.30';
-import { isUndead } from './undead-profile.js?v=0.20.30';
-import { poisonPlayer, poisonMonster } from './poison.js?v=0.20.30';
-import { puffGas } from './gas.js?v=0.20.30';
-import { corrodePlayer, splashAcid } from './acid.js?v=0.20.30';
+import { key, chebyshev } from './grid.js?v=0.20.31';
+import { distanceTo, monsterAt } from './creatures.js?v=0.20.31';
+import { canEnter, depthAt, isDangerous } from './movement.js?v=0.20.31';
+import { makeMonster, risenDef } from './floor-monsters.js?v=0.20.31';
+import { PLAYER } from './behaviour.js?v=0.20.31';
+import { isUndead } from './undead-profile.js?v=0.20.31';
+import { poisonPlayer, poisonMonster } from './poison.js?v=0.20.31';
+import { puffGas } from './gas.js?v=0.20.31';
+import { corrodePlayer, splashAcid } from './acid.js?v=0.20.31';
 
 // What a caster does this turn, or null to fall back to its normal behaviour (melee, moving).
 // stepAway(): tries to back off; returns true if it moved.
@@ -221,7 +221,7 @@ export function makeRisen(data, necro, corpse) {
   const base = data.monsters.find((d) => d.id === corpse.type);
   if (!base) return null;
   const r = necro.def?.raiseDead ?? { hpMult: 0.5 };
-  const d = risenDef(base, r.hpMult, data.text.risenName);
+  const d = risenDef(base, r.hpMult, data.text.risenName, data.config.undeadRising?.moveEvery);
   const m = makeMonster(d, `risen-${necro.id}-${corpse.x}-${corpse.y}`, corpse.x, corpse.y, data.config.monsterHabitats.default);
   necro.side ??= `risen:${necro.id}`; // master and risen are one side: they defend each other (behaviour.js)
   Object.assign(m, { carries: null, def: d, hp: d.hp, maxHp: d.hp, risenBy: necro.id, side: necro.side, foe: PLAYER, // the risen only ever hunt you

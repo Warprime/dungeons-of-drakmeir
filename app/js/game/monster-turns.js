@@ -3,21 +3,21 @@
 // Split out of game.js (v0.16.0). game.js passes its helpers in; state and vision change every
 // floor, so they are fetched fresh each turn.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.30';
-import { getCell, setCell, key, chebyshev } from './grid.js?v=0.20.30';
-import { line } from './projectiles.js?v=0.20.30';
-import { isVisible, removeDead, monsterAt, tilesOf, distanceTo, nearestTile } from './creatures.js?v=0.20.30';
-import { makeMonster } from './floor-monsters.js?v=0.20.30';
-import { knowsTraps } from './traps.js?v=0.20.30';
-import { runMonsterTurn } from './monster-ai.js?v=0.20.30';
-import { rollDamage, applyArmor, armorStops, throughIncorporeal } from './combat.js?v=0.20.30';
-import { canEnter, depthAt } from './movement.js?v=0.20.30';
-import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.20.30';
-import { BREATH_EVENTS, resolveBreath } from './breath.js?v=0.20.30';
-import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.20.30';
-import { rollNewBodies, riseBodies, wakeEntombed } from './undead.js?v=0.20.30';
-import { poisonPlayer } from './poison.js?v=0.20.30';
-import { corrodedDamage } from './acid.js?v=0.20.30';
+import { EventBus } from '../core/event-bus.js?v=0.20.31';
+import { getCell, setCell, key, chebyshev } from './grid.js?v=0.20.31';
+import { line } from './projectiles.js?v=0.20.31';
+import { isVisible, removeDead, monsterAt, tilesOf, distanceTo, nearestTile } from './creatures.js?v=0.20.31';
+import { makeMonster } from './floor-monsters.js?v=0.20.31';
+import { knowsTraps } from './traps.js?v=0.20.31';
+import { runMonsterTurn } from './monster-ai.js?v=0.20.31';
+import { rollDamage, applyArmor, armorStops, throughIncorporeal } from './combat.js?v=0.20.31';
+import { canEnter, depthAt } from './movement.js?v=0.20.31';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.20.31';
+import { BREATH_EVENTS, resolveBreath } from './breath.js?v=0.20.31';
+import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.20.31';
+import { rollNewBodies, riseBodies, wakeEntombed } from './undead.js?v=0.20.31';
+import { poisonPlayer } from './poison.js?v=0.20.31';
+import { corrodedDamage } from './acid.js?v=0.20.31';
 
 export function createMonsterTurns(deps) {
   const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer, spearStrike } = deps;
@@ -155,6 +155,7 @@ export function createMonsterTurns(deps) {
     makeRisen: (necro, corpse) => {
       const risen = makeRisen(data, necro, corpse);
       if (!risen) return null;
+      risen.rising = true; // getting up is its turn: it acts from the next one
       state.corpses = state.corpses.filter((c) => c !== corpse);
       state.monsters.push(risen);
       return risen;
@@ -180,6 +181,9 @@ export function createMonsterTurns(deps) {
     if (shrivelled) log(text.log.blobShrivels, { count: shrivelled });
     for (const monster of state.monsters) {
       if (monster.hp <= 0 || state.dead) continue;
+      // Just got up (the dead rising, a Necromancer's Raise Dead, a woken tomb body): that was its turn
+      // (Eric 2027-01-01: it got up and then attacked or stepped in your way in the same turn).
+      if (monster.rising) { monster.rising = false; continue; }
       beats.open(state);
       const wasNear = distanceTo(monster, state.player.x, state.player.y) === 1;
       actMonster(monster);

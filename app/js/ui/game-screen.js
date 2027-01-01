@@ -1,16 +1,16 @@
 // Game screen layout: status row, map canvas, message log, action bar, death overlay.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.30';
-import { format } from '../util/format.js?v=0.20.30';
-import { copyText } from '../util/copy.js?v=0.20.30';
-import { getCell, key } from '../game/grid.js?v=0.20.30';
-import { itemName } from '../game/items.js?v=0.20.30';
-import { monsterAt } from '../game/creatures.js?v=0.20.30';
-import { gasLevel } from '../game/gas.js?v=0.20.30';
-import { fullName } from '../game/promotion.js?v=0.20.30';
-import { offGuard, sneakPreview } from '../game/stealth.js?v=0.20.30';
-import { chestType } from '../game/treasure.js?v=0.20.30';
-import { createLowHealth } from './low-health.js?v=0.20.30';
+import { EventBus } from '../core/event-bus.js?v=0.20.31';
+import { format } from '../util/format.js?v=0.20.31';
+import { copyText } from '../util/copy.js?v=0.20.31';
+import { getCell, key } from '../game/grid.js?v=0.20.31';
+import { itemName } from '../game/items.js?v=0.20.31';
+import { monsterAt } from '../game/creatures.js?v=0.20.31';
+import { gasLevel } from '../game/gas.js?v=0.20.31';
+import { fullName } from '../game/promotion.js?v=0.20.31';
+import { offGuard, sneakPreview } from '../game/stealth.js?v=0.20.31';
+import { chestType } from '../game/treasure.js?v=0.20.31';
+import { createLowHealth } from './low-health.js?v=0.20.31';
 
 function el(tag, className, textContent) {
   const node = document.createElement(tag);
@@ -186,9 +186,10 @@ export function buildGameScreen(root, data) {
     aiming = a;
     const ta = text.aim;
     if (!a) { aimBanner.classList.add('hidden'); waitBtn.textContent = text.actions.wait; waitBtn.disabled = false; keyLabel(waitBtn, 'Space'); return; }
-    const verb = ta.confirm[a.mode] ?? ta.confirm.throw;
+    const thrown = a.mode === 'shoot' && latestState?.player?.stats?.ranged?.throws; // throwing knives: Throw, not Fire
+    const verb = thrown ? ta.confirm.throw : ta.confirm[a.mode] ?? ta.confirm.throw;
     const hint = !a.target ? (mouse ? ta.pickMouse : ta.pickTouch) : format(mouse ? ta.againMouse : ta.againTouch, { confirm: verb, verb: verb.toLowerCase() });
-    aimBanner.replaceChildren(el('div', 'aim-title', format(ta.title[a.mode] ?? ta.title.throw, { item: aimItemName(a) })), el('div', 'aim-hint', hint));
+    aimBanner.replaceChildren(el('div', 'aim-title', format(thrown ? ta.title.throw : ta.title[a.mode] ?? ta.title.throw, { item: aimItemName(a) })), el('div', 'aim-hint', hint));
     aimBanner.classList.remove('hidden');
     waitBtn.textContent = verb;
     waitBtn.disabled = !a.target;

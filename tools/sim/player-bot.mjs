@@ -203,10 +203,10 @@ export function playRun(game, data, T, player, preset, seed, cls = undefined) {
     const gasNear = (x, y) => { for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (T.gasAt(s, x + dx, y + dy) > 0) return true; return false; };
     const fireOk = (m) => !gasNear(m.x, m.y) && !gasNear(p.x, p.y);
     // A wand or staff in hand (the Mage's kit, 0.20.27+): zap whatever is coming, nearest first, while it has charges.
-    const held = knows.zap && [p.equip.rightHand, p.equip.leftHand].find((i) => i && /^(wand|staff)-/.test(i.id) && i.charges > 0);
+    const held = knows.zap && [p.equip.rightHand, p.equip.leftHand].find((i) => i && /^(wand|staff)-/.test(i.id) && (i.charges ?? 1) > 0); // Magic Missile has no charges: it never runs out
     const near = foes.filter((m) => { const d = T.distanceTo(m, p.x, p.y); return d >= 1 && d <= 6 && visible(m.x, m.y) && clear(m); })
       .sort((a, b) => T.distanceTo(a, p.x, p.y) - T.distanceTo(b, p.x, p.y));
-    const zapAt = held && near.find((m) => !/fire/.test(held.id) || fireOk(m));
+    const zapAt = held && near.find((m) => !/fire/.test(held.id) || (fireOk(m) && T.distanceTo(m, p.x, p.y) >= 2)); // a fire burst next to you burns you too
     if (zapAt) return { t: 'zap', uid: held.uid, x: zapAt.x, y: zapAt.y };
     if (!far.length) return null;
     const big = far.find((m) => m.promo || m.boss || def(m).hp >= 20) ?? (foes.length >= 2 ? far[0] : null);
@@ -420,6 +420,13 @@ export function playRun(game, data, T, player, preset, seed, cls = undefined) {
         if (out) cmd = { t: 'move', dx: out[0], dy: out[1] };
       }
       if (!cmd) cmd = fireCommand(foes.filter((m) => T.distanceTo(m, p.x, p.y) <= 6));
+      // A wand that never runs out in hand (Magic Missile, the Mage's kit; 0.20.31): zap the nearest foe it can see, next to it or coming.
+      if (!cmd) {
+        const mm = [p.equip.rightHand, p.equip.leftHand].find((i) => i && data.magic.items.find((d) => d.id === i.id)?.endless);
+        const t = mm && foes.filter((m) => T.distanceTo(m, p.x, p.y) <= 6 && visible(m.x, m.y) && (T.distanceTo(m, p.x, p.y) <= 1 || clear(m)))
+          .sort((a, b) => T.distanceTo(a, p.x, p.y) - T.distanceTo(b, p.x, p.y))[0];
+        if (t) cmd = { t: 'zap', uid: mm.uid, x: t.x, y: t.y };
+      }
       // The Blob (priority trick): cut the shortest way in to its core; its cells grow back.
       const blob = final && knows.priority && s.monsters.find((m) => m.boss && m.hp > 0 && s.monsters.some((o) => o.hp > 0 && o.blobCore === m.id));
       if (!cmd && blob && T.distanceTo(blob, p.x, p.y) <= 8) {

@@ -20,8 +20,8 @@
       "description": "Seeker: your shots pass through the first creature they hit and strike a second one in line." },
     { "id": "hourglass", "name": "Hourglass", "weight": 1, "effects": { "saveCharge": 0.34 },
       "description": "Borrowed Time: 1 zap in 3 uses no charge." },
-    { "id": "chain-rune", "name": "Chain Rune", "weight": 1, "effects": { "chainZap": 0.5 },
-      "description": "Chain: your zap also strikes one creature next to its target, for half the damage." },
+    { "id": "chain-rune", "name": "Chain Rune", "weight": 1, "effects": { "chainJumps": 1 },
+      "description": "Chain: your zap jumps on to one more creature within 2 squares, for half the damage." },
     { "id": "ember-stone", "name": "Ember Stone", "weight": 1, "effects": { "killCharge": 1 },
       "description": "Kindle: a kill with a zap gives that wand or staff 1 charge back." }
   ]

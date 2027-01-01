@@ -2,14 +2,15 @@
 // ctx: { state, data, catalog, text, log, refreshStats, applyElement, killMonster, damagePlayer,
 //        monsterDef, eqConfig }
 
-import { itemName, isUnknown, needsIdentify, canUpgrade } from './items.js?v=0.20.30';
-import { trace } from './projectiles.js?v=0.20.30';
-import { monsterAt } from './creatures.js?v=0.20.30';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.20.30';
+import { slayerBonus } from './combat.js?v=0.20.31';
+import { itemName, isUnknown, needsIdentify, canUpgrade } from './items.js?v=0.20.31';
+import { trace } from './projectiles.js?v=0.20.31';
+import { monsterAt } from './creatures.js?v=0.20.31';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.20.31';
 
-import { isUndead } from './undead-profile.js?v=0.20.30'; // healing hurts every undead, the risen too
-import { tickCorrodedPlayer } from './acid.js?v=0.20.30';
-import { throwWeapon } from './throw-weapon.js?v=0.20.30';
+import { isUndead } from './undead-profile.js?v=0.20.31'; // healing hurts every undead, the risen too
+import { tickCorrodedPlayer } from './acid.js?v=0.20.31';
+import { throwWeapon } from './throw-weapon.js?v=0.20.31';
 
 function takeFromPack(state, uid) {
   const item = state.player.pack.find((i) => i.uid === uid);
@@ -116,7 +117,7 @@ export function throwItem(ctx, uid, x, y) {
     const mdef = ctx.monsterDef(target);
     if (isUndead(mdef)) {
       const dmg = t.undeadDamage ?? (t.undeadDamageInstead ? t.healPerTurn * t.turns : 0);
-      if (dmg) hurtMonster(ctx, target, dmg, text.log.undeadHurt);
+      if (dmg) hurtMonster(ctx, target, dmg + slayerBonus(state.player, target, mdef), text.log.undeadHurt); // Undead Bane, Giant Killer
     } else if (t.heal) {
       target.hp = Math.min(target.maxHp, target.hp + t.heal);
       log(text.log.monsterHealed, { monster: mdef.name });
@@ -215,7 +216,7 @@ export function read(ctx, uid, targetUid) {
   if ((target.upgrade ?? 0) >= data.config.combat.upgradeCap) { log(text.inventory.maxUpgrade); return false; }
   useScroll(ctx, uid);
   target.upgrade = (target.upgrade ?? 0) + def.read.upgrade;
-  if (catalog.get(target.id).kind === 'wand') target.charges += def.read.upgrade;
+  if (catalog.get(target.id).kind === 'wand' && !catalog.get(target.id).def.endless) target.charges += def.read.upgrade; // Magic Missile: +1 damage instead (magic.js zap)
   ctx.refreshStats();
   log(text.log.read, { item: itemName(catalog, target, state) });
   ctx.sound?.('read');

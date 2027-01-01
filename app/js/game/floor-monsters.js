@@ -1,12 +1,12 @@
 // Places a floor's monsters: weighted roster (with packs and minimum floors), spider webs,
 // sleeping bears, the run's single wandering monstrosity, and on the last floor the boss lair.
 
-import { hypot } from '../core/exact-math.js?v=0.20.30';
-import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.20.30';
-import { disguiseAsChest } from './treasure.js?v=0.20.30';
-import { PLAYER } from './behaviour.js?v=0.20.30';
-import { placeProps } from './floor-props.js?v=0.20.30';
-import { isUndead, makeUndead } from './undead-profile.js?v=0.20.30';
+import { hypot } from '../core/exact-math.js?v=0.20.31';
+import { getCell, setCell, key, DIRS_8 } from './grid.js?v=0.20.31';
+import { disguiseAsChest } from './treasure.js?v=0.20.31';
+import { PLAYER } from './behaviour.js?v=0.20.31';
+import { placeProps } from './floor-props.js?v=0.20.31';
+import { isUndead, makeUndead } from './undead-profile.js?v=0.20.31';
 
 export function makeMonster(def, id, x, y, habitats) {
   return {
@@ -33,8 +33,11 @@ export function makeMonster(def, id, x, y, habitats) {
 
 // A risen body's monster: the same creature at reduced health, named "Risen …" (text.json risenName).
 // The Necromancer's risen (monster-casting.js makeRisen) and the shamblers on Necromancer runs.
-export function risenDef(base, hpMult, nameFormat) {
+// moveEvery (Eric 2027-01-01, config undeadRising.moveEvery): the risen shamble, moving every other turn
+// like the Tombs' zombies, but attack every turn once beside you; never faster than the creature was.
+export function risenDef(base, hpMult, nameFormat, moveEvery = 1) {
   const d = structuredClone(base);
+  d.moveEvery = Math.max(base.moveEvery ?? 1, moveEvery);
   d.hp = Math.max(1, Math.round(base.hp * hpMult));
   d.name = nameFormat.replace('{monster}', base.name);
   d.baseName = base.name;
@@ -212,7 +215,7 @@ export function placeMonsters(data, rng, grid, open, distances, blocked) {
   const sh = dungeon.boss?.shape?.shamblers;
   if (sh && data.risenName && floor >= (sh.minFloor ?? 1) && floor < (data.totalFloors ?? Infinity)) {
     for (let i = rng.range(sh.count); i > 0; i--) {
-      const def = risenDef(defOf(rng.weighted(sh.types).id), sh.hpMult, data.risenName);
+      const def = risenDef(defOf(rng.weighted(sh.types).id), sh.hpMult, data.risenName, data.risenMoveEvery);
       def.wanders = true; // drifts about when it hasn't found you (monster-ai.js)
       const spots = candidates.filter(([x, y]) => !used.has(key(x, y)) && fits(def, x, y));
       if (!spots.length) break;

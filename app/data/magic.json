@@ -1,9 +1,24 @@
 {
   "_meleeNote": "Eric 2026-12-31: a staff is also a blunt weapon up close (melee: damage, family, attackNoise; knockback like a mace), so it is more than a two-handed wand. 3-5, below a mace (4-6), because it is also a wand; its upgrade adds charges, not melee damage. equipment.js deriveStats.",
-  "_rechargeNote": "Eric 2026-12-31: wands and staffs no longer recharge by themselves. Only the Ring of Mana (the Mage's, never found) recharges the ones in your hands, per step walked (jewelry.json rechargeSteps; magic.js rechargeStaffs). A wand anyone else finds is its charges, used up like potions.",
+  "_rechargeNote": "Eric 2027-01-01: wands and staffs don't recharge by themselves. Only the Mana Charge perk (Mage) recharges the ones in your hands, one charge every 10 steps walked (8 at rank 2; progression.json rechargeSteps; magic.js rechargeStaffs). Without it a wand is its charges, used up like potions. The Wand of Magic Missile (endless) never runs out.",
   "_note": "Eric 2026-12-26: wands and staffs zap from the pack or from your hand, glow (heldGlow, added to your light) while held. Held, a wand does no melee damage and gives no armor; a staff hits like a blunt weapon (_meleeNote). Wands: one hand, half the old damage (rounded up), can repeat in a run. Staffs: both hands, full damage, one of each a run (loot.js). heldGlow of staffs: Claude's (same as a wand), Eric to confirm.",
   "range": 7,
   "items": [
+    {
+      "id": "wand-missile",
+      "name": "Wand of Magic Missile",
+      "kind": "wand",
+      "element": "magic",
+      "fx": "missile",
+      "endless": true,
+      "damage": [
+        2,
+        3
+      ],
+      "range": 6,
+      "hands": 1,
+      "heldGlow": 1
+    },
     {
       "id": "wand-fire",
       "name": "Wand of Fire",
@@ -11,6 +26,7 @@
       "element": "fire",
       "charges": 3,
       "damage": 3,
+      "burst": 1,
       "hands": 1,
       "heldGlow": 1
     },
@@ -32,42 +48,68 @@
       "element": "lightning",
       "charges": 3,
       "damage": 3,
+      "chain": 1,
       "hands": 1,
       "heldGlow": 1
     },
     {
       "id": "staff-fire",
-      "melee": { "damage": [3, 5], "family": "blunt", "attackNoise": 4 },
+      "melee": {
+        "damage": [
+          3,
+          5
+        ],
+        "family": "blunt",
+        "attackNoise": 4
+      },
       "name": "Staff of Fire",
       "kind": "staff",
       "element": "fire",
       "charges": 3,
-      "damage": 6,
+      "damage": 4,
+      "burst": 2,
       "hands": 2,
       "heldGlow": 1
     },
     {
       "id": "staff-frost",
-      "melee": { "damage": [3, 5], "family": "blunt", "attackNoise": 4 },
+      "melee": {
+        "damage": [
+          3,
+          5
+        ],
+        "family": "blunt",
+        "attackNoise": 4
+      },
       "name": "Staff of Frost",
       "kind": "staff",
       "element": "cold",
       "charges": 3,
       "damage": 3,
       "holdTurns": 2,
+      "burst": 1,
       "hands": 2,
       "heldGlow": 1
     },
     {
       "id": "staff-lightning",
-      "melee": { "damage": [3, 5], "family": "blunt", "attackNoise": 4 },
+      "melee": {
+        "damage": [
+          3,
+          5
+        ],
+        "family": "blunt",
+        "attackNoise": 4
+      },
       "name": "Staff of Lightning",
       "kind": "staff",
       "element": "lightning",
       "charges": 3,
-      "damage": 6,
+      "damage": 4,
+      "chain": 2,
       "hands": 2,
       "heldGlow": 1
     }
-  ]
+  ],
+  "_wandsNote": "Eric 2027-01-01: each wand does something of its own. Magic Missile (the Mage's kit, rarely found): weak, one target, never runs out (endless; damage a roll, its upgrade adds damage; range its own). Fire: burst (squares round the impact, you too if that close). Lightning: chain (jumps on to the nearest creature within 2 squares of the last). Frost: holds what it hits. Burst and chain hits: half the damage, rounded up. A staff (both hands): +1 damage and one step more burst or chain than its wand; the frost staff's burst holds too. fx: the flying look (sprites.json fxLooks), default the element."
 }

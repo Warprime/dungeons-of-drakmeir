@@ -90,18 +90,6 @@
       "weight": 1,
       "minFloor": 1,
       "description": "Protection +1: +1 armor."
-    },
-    {
-      "id": "ring-mana",
-      "name": "Ring of Mana",
-      "effects": {
-        "rechargeSteps": 15
-      },
-      "weight": 1,
-      "minFloor": 1,
-      "description": "Mana: wands and staffs in your hands regain a charge every 15 steps. Without it they don't recharge at all.",
-      "kitOnly": true,
-      "_note": "Eric 2026-12-31 (second pass): the only way wands and staffs recharge: 1 charge per rechargeSteps squares walked (steps, not turns: waiting does nothing), Mana Charge 15 -> 12 -> 9. kitOnly: never found (loot.js lootTable), or anyone who found it would charge like a Mage. Was: 20% faster than the 60-turn recharge every wand had. Earlier: the Mage's starting ring (never cursed then); found ones can be cursed like any ring."
     }
   ],
   "amulets": [

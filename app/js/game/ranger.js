@@ -3,9 +3,9 @@
 // from the player fields applyPerks fills in: pointBlank / pointBlankRange, fletcherEvery / fletcherCap,
 // hitAndRun, disengage, ambush, steadyAim, pinShot.
 
-import { offGuard } from './stealth.js?v=0.20.30';
-import { distanceTo } from './creatures.js?v=0.20.30';
-import { PLAYER, stanceToward, isHostile } from './behaviour.js?v=0.20.30';
+import { offGuard } from './stealth.js?v=0.20.31';
+import { distanceTo } from './creatures.js?v=0.20.31';
+import { PLAYER, stanceToward, isHostile } from './behaviour.js?v=0.20.31';
 
 // What a shot adds, and whether a sling's point-blank weakness still applies (Eric 2026-12-31: the sling has
 // none now; a ranged weapon with pointBlankDamage still would). dist: squares to the
@@ -51,7 +51,7 @@ export function pinTurn(m) {
 export function fletcherTurn(state) {
   const p = state.player;
   const r = p.stats?.ranged;
-  if (!p.fletcherEvery || !r || r.ammo === 'unlimited') return;
+  if (!p.fletcherEvery || !r || r.ammo === 'unlimited' || r.noFletcher) return; // not throwing knives
   if ((p.quiver[r.ammo] ?? 0) >= p.fletcherCap) { p.fletchTick = 0; return; }
   p.fletchTick = (p.fletchTick ?? 0) + 1;
   if (p.fletchTick >= p.fletcherEvery) { p.quiver[r.ammo] = (p.quiver[r.ammo] ?? 0) + 1; p.fletchTick = 0; }

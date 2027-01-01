@@ -33,7 +33,7 @@ export function buildCatalog(data) {
 export function newItem(factory, catalog, id, upgrade = 0) {
   const item = factory.make(id, upgrade);
   const entry = catalog.get(id);
-  if (entry?.kind === 'wand') { item.charges = entry.def.charges; item.recharge = 0; }
+  if (entry?.kind === 'wand' && !entry.def.endless) { item.charges = entry.def.charges; item.recharge = 0; } // Magic Missile: no charges
   return item;
 }
 
@@ -62,6 +62,7 @@ export function canUpgrade(catalog, item) {
 
 // A wand's or staff's most charges: its own, + Attunement, + upgrades.
 export function maxCharges(entry, item) {
+  if (entry.def.endless) return 0; // the Wand of Magic Missile never runs out
   return entry.def.charges + (item.attuned ?? 0) + (item.upgrade ?? 0);
 }
 
@@ -88,7 +89,7 @@ export function itemName(catalog, item, state = null) {
   const tag = item.sensed && state?.sensedTags && needsIdentify(state, catalog, item) ? ` (${state.sensedTags[item.sensed]})` : '';
   if (isUnknown(state, catalog, item)) return state.appearances.get(item.id).label + tag;
   let name = item.upgrade && !item.hidden ? `${entry.name} +${item.upgrade}` : entry.name;
-  if (entry.kind === 'wand') name += ` (${item.charges}/${maxCharges(entry, item)})`; // + Attunement, upgrades
+  if (entry.kind === 'wand' && !entry.def.endless) name += ` (${item.charges}/${maxCharges(entry, item)})`; // + Attunement, upgrades
   if (item.curse && !item.curseHidden && state?.curseNames) name += ` (${state.curseNames.get(item.curse)})`;
   name += tag;
   return name;

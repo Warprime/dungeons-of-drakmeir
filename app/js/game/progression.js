@@ -4,9 +4,9 @@
 // class (picked when the run starts, Eric 2026-12-31; at most one General perk mixed in), so on a daily
 // everyone of the same class sees the same choices. Gold buys a new offer (rerollPerks).
 
-import { createRng, hashString } from '../core/rng.js?v=0.20.30';
-import { getCell, key } from './grid.js?v=0.20.30';
-import { pow } from '../core/exact-math.js?v=0.20.30';
+import { createRng, hashString } from '../core/rng.js?v=0.20.31';
+import { getCell, key } from './grid.js?v=0.20.31';
+import { pow } from '../core/exact-math.js?v=0.20.31';
 
 // Fire Brand: a burning melee weapon lights your way like a torch (and counts as one: you can light
 // things next to you). Called after the other light changes (game.js refreshStats).
@@ -90,7 +90,7 @@ export function applyPerks(player, prog, gear = {}) {
   player.rockDamage = total('rockDamage') + total('rangedDamage'); // a thrown rock that hits hurts (Brawler's secret, Marksman)
   // Phase 3 perks (docs/perk-plan.md): read where each happens (combat-traits.js, magic.js, traps.js, ...).
   for (const k of ['meleePierce', 'shotPierce', 'berserkDamage', 'knifeDamage', 'rangedDamage', 'bleedDamage', 'cleaveDamage', 'cleaveAll',
-    'secondWind', 'fearsome', 'poisonHits', 'shadow', 'trapExpert', 'escapeArtist', 'wandDamage', 'maxCharges', 'rechargePercent',
+    'secondWind', 'fearsome', 'poisonHits', 'shadow', 'trapExpert', 'escapeArtist', 'wandDamage', 'maxCharges', 'rechargeSteps',
     'poisonResist', 'scrollKeep', 'perkGlow', 'stairsHeal', 'maceDaze', 'fireBrand', 'brandGlow', 'shadowWalker', 'waterWalker', 'darkBelow', 'spearmaster', 'arcane', 'treasureHunter', 'elementalist',
     'championDamage', 'pointBlank', 'pointBlankRange', 'fletcherEvery', 'fletcherCap', 'hitAndRun', 'disengage', 'ambush', 'steadyAim', 'pinShot']) player[k] = total(k); // the Ranger's: ranger.js
   // Long Shot: farther shots (a copy: stats.ranged is the weapon's own data).

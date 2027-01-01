@@ -1,9 +1,10 @@
 // Inventory actions: pick up, drop, equip, unequip. Each returns true if it used a turn.
 // ctx: { state, data, catalog, eqConfig, log, text, refreshStats }
 
-import { equip, unequip, planEquip, slotsFor } from './equipment.js?v=0.20.30';
-import { itemName, isMagical } from './items.js?v=0.20.30';
-import { onPutOn } from './jewelry.js?v=0.20.30';
+import { equip, unequip, planEquip, slotsFor } from './equipment.js?v=0.20.31';
+import { itemName, isMagical } from './items.js?v=0.20.31';
+import { quiverCap } from './magic.js?v=0.20.31';
+import { onPutOn } from './jewelry.js?v=0.20.31';
 
 export function itemsAt(state, x, y) {
   return state.items.filter((i) => i.x === x && i.y === y);
@@ -21,7 +22,7 @@ export function pickUp(ctx, auto) {
       log(text.log.pickupGold, { amount: ground.gold });
       ctx.sound?.('gold');
     } else if (ground.ammo) {
-      const cap = ctx.data.config.quiver.capacity;
+      const cap = quiverCap(ctx.data, ground.ammo);
       const room = Math.max(0, cap - (player.quiver[ground.ammo] ?? 0));
       const take = Math.min(room, ground.count);
       if (!take) continue;

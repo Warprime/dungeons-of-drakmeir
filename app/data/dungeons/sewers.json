@@ -685,6 +685,11 @@
       "minFloor": 1
     },
     {
+      "id": "wand-missile",
+      "weight": 1,
+      "minFloor": 1
+    },
+    {
       "id": "staff-fire",
       "weight": 1,
       "minFloor": 2
@@ -702,6 +707,11 @@
     {
       "id": "sling",
       "weight": 4,
+      "minFloor": 1
+    },
+    {
+      "id": "throwing-knives",
+      "weight": 3,
       "minFloor": 1
     },
     {
