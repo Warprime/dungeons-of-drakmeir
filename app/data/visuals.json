@@ -544,6 +544,9 @@
       "color": "#b89a7a"
     },
     "tomb-beetle": { "glyph": "q", "color": "#8a7a52" },
+    "deep-grub": { "glyph": "u", "color": "#e0a890" },
+    "cave-wasp": { "glyph": "v", "color": "#d05040" },
+    "stag-beetle": { "glyph": "Q", "color": "#b04838" },
     "bat": {
       "glyph": "b",
       "color": "#9a8ab0"

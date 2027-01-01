@@ -3,21 +3,21 @@
 // Split out of game.js (v0.16.0). game.js passes its helpers in; state and vision change every
 // floor, so they are fetched fresh each turn.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.35';
-import { getCell, setCell, key, chebyshev } from './grid.js?v=0.20.35';
-import { line } from './projectiles.js?v=0.20.35';
-import { isVisible, removeDead, monsterAt, tilesOf, distanceTo, nearestTile } from './creatures.js?v=0.20.35';
-import { makeMonster } from './floor-monsters.js?v=0.20.35';
-import { knowsTraps } from './traps.js?v=0.20.35';
-import { runMonsterTurn } from './monster-ai.js?v=0.20.35';
-import { rollDamage, applyArmor, armorStops, throughIncorporeal } from './combat.js?v=0.20.35';
-import { canEnter, depthAt } from './movement.js?v=0.20.35';
-import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.20.35';
-import { BREATH_EVENTS, resolveBreath } from './breath.js?v=0.20.35';
-import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.20.35';
-import { rollNewBodies, riseBodies, wakeEntombed } from './undead.js?v=0.20.35';
-import { poisonPlayer } from './poison.js?v=0.20.35';
-import { corrodedDamage } from './acid.js?v=0.20.35';
+import { EventBus } from '../core/event-bus.js?v=0.20.36';
+import { getCell, setCell, key, chebyshev } from './grid.js?v=0.20.36';
+import { line } from './projectiles.js?v=0.20.36';
+import { isVisible, removeDead, monsterAt, tilesOf, distanceTo, nearestTile } from './creatures.js?v=0.20.36';
+import { makeMonster } from './floor-monsters.js?v=0.20.36';
+import { knowsTraps } from './traps.js?v=0.20.36';
+import { runMonsterTurn } from './monster-ai.js?v=0.20.36';
+import { rollDamage, applyArmor, armorStops, throughIncorporeal } from './combat.js?v=0.20.36';
+import { canEnter, depthAt } from './movement.js?v=0.20.36';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.20.36';
+import { BREATH_EVENTS, resolveBreath } from './breath.js?v=0.20.36';
+import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.20.36';
+import { rollNewBodies, riseBodies, wakeEntombed } from './undead.js?v=0.20.36';
+import { poisonPlayer } from './poison.js?v=0.20.36';
+import { corrodedDamage } from './acid.js?v=0.20.36';
 
 export function createMonsterTurns(deps) {
   const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer, spearStrike } = deps;
@@ -78,6 +78,30 @@ export function createMonsterTurns(deps) {
       state.player.held = Math.max(state.player.held, def.biteHoldTurns);
       state.player.heldBy = 'bite';
       log(text.log.bitten, { monster: def.name });
+    }
+  }
+
+  // A charge (the Stag Beetle, monster-ai.js): it has rushed up beside you; the blow, then you're thrown
+  // back def.charge.knockback squares the way it came, as far as open, empty ground goes. Against rock
+  // (or anything in the way) right behind you, you're slammed: def.charge.slamDamage more.
+  function charge(monster, def, [dx, dy]) {
+    if (isVisible(state, monster)) log(text.log.charges, { monster: def.name });
+    const hpBefore = state.player.hp;
+    monsterAttacks(monster);
+    if (state.dead || state.player.hp >= hpBefore) return; // dodged or no harm: it doesn't throw you
+    const p = state.player;
+    let moved = 0;
+    for (let i = 0; i < (def.charge.knockback ?? 1); i++) {
+      const x = p.x + dx, y = p.y + dy;
+      if (!canEnter(state, x, y) || monsterAt(state, x, y)) break;
+      shovePlayer(x, y);
+      moved++;
+      if (state.dead || p.held) break;
+    }
+    if (moved) log(text.log.knockedBack, { monster: def.name });
+    else if (def.charge.slamDamage) {
+      log(text.log.chargeSlam, { monster: def.name, damage: def.charge.slamDamage });
+      damagePlayer(def.charge.slamDamage, def.name);
     }
   }
 
@@ -163,7 +187,7 @@ export function createMonsterTurns(deps) {
   });
 
   // Monster events that concern you wherever the monster is: they stop travel even unseen.
-  const ABOUT_YOU = new Set(['notice', 'ranged', 'web', 'hurl', 'reveal', 'breathDraw', 'breath']);
+  const ABOUT_YOU = new Set(['notice', 'ranged', 'web', 'hurl', 'charge', 'reveal', 'breathDraw', 'breath']);
 
   function monstersAct() {
     // A Necromancer's risen fall when it dies; bodies in fire burn (can't be raised).
@@ -229,6 +253,7 @@ export function createMonsterTurns(deps) {
         if (event.type === 'reveal') sound('ambush');
         if (event.type === 'reveal') log(text.log[def.revealLine] ?? text.log.mimicReveal, { item: disguiseName(monster) ?? name, monster: name });
         if (event.type === 'attack') monsterAttacks(monster);
+        if (event.type === 'charge') charge(monster, def, event.dir);
         if (CAST_EVENTS.has(event.type)) resolveCast(castCtx(), monster, def, event);
         if (BREATH_EVENTS.has(event.type)) resolveBreath(castCtx(), monster, def, event);
         if (event.type === 'maul') monsterFights(monster, def, event.target);

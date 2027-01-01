@@ -5,20 +5,20 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { pinTurn } from './ranger.js?v=0.20.35';
-import { key, DIRS_8, getCell } from './grid.js?v=0.20.35';
-import { findPath } from './pathing.js?v=0.20.35';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.20.35';
-import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.20.35';
-import { hypot } from '../core/exact-math.js?v=0.20.35';
-import { trapAt } from './traps.js?v=0.20.35';
-import { isUndead } from './undead-profile.js?v=0.20.35';
-import { leaveTrail } from './poison.js?v=0.20.35';
-import { feed, findFood } from './hunting.js?v=0.20.35';
-import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.20.35';
-import { breathTurn } from './breath.js?v=0.20.35';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.20.35';
-import { holdOn, clearHolds } from './holds.js?v=0.20.35';
+import { pinTurn } from './ranger.js?v=0.20.36';
+import { key, DIRS_8, getCell } from './grid.js?v=0.20.36';
+import { findPath } from './pathing.js?v=0.20.36';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.20.36';
+import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.20.36';
+import { hypot } from '../core/exact-math.js?v=0.20.36';
+import { trapAt } from './traps.js?v=0.20.36';
+import { isUndead } from './undead-profile.js?v=0.20.36';
+import { leaveTrail } from './poison.js?v=0.20.36';
+import { feed, findFood } from './hunting.js?v=0.20.36';
+import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.20.36';
+import { breathTurn } from './breath.js?v=0.20.36';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.20.36';
+import { holdOn, clearHolds } from './holds.js?v=0.20.36';
 
 const isPassable = canEnter;
 
@@ -384,11 +384,39 @@ function engage(state, m, def, vision, rng, target, playerDist, sees, events) {
     events.push({ type: 'web', monster: m });
     return events;
   }
+  // Charge (monsters.json charge: the Stag Beetle): seeing you in a straight line (row, column or
+  // diagonal) minRange..range squares off over open, empty ground (no web or door on the way), it rushes
+  // up beside you and strikes in the same turn, knocking you back (monster-turns.js 'charge'). Then
+  // cooldown turns before the next. Not while its legs rest (slow movers) or held.
+  if (def.charge && sees && !m.chargeCooldown && !m.legsResting && sizeOf(m) === 1 && chargeFrom(state, m, def.charge, playerDist)) {
+    const from = [m.x, m.y];
+    const dir = [Math.sign(player.x - m.x), Math.sign(player.y - m.y)];
+    m.chargeCooldown = def.charge.cooldown;
+    moveTo(state, m, player.x - dir[0], player.y - dir[1]);
+    events.push({ type: 'charge', monster: m, from, dir });
+    return events;
+  }
   const [tx, ty] = m.lastKnown ?? [player.x, player.y];
   if (occupies(m, tx, ty) && !sees) { m.aware = false; m.lastKnown = null; return events; } // lost the trail
   const throwRange = Math.max(def.hurl?.range ?? 0, reach);
   stepToward(state, m, tx, ty, m.wades && throwRange > 0 && playerDist <= throwRange, vision);
   return events;
+}
+
+// A charge's way to you: a straight line, every square on it (up to the one beside you) open to it,
+// empty, and no web or door.
+function chargeFrom(state, m, ch, dist) {
+  const { player } = state;
+  if (dist < (ch.minRange ?? 2) || dist > ch.range) return false;
+  const dx = player.x - m.x, dy = player.y - m.y;
+  if (dx !== 0 && dy !== 0 && Math.abs(dx) !== Math.abs(dy)) return false;
+  const sx = Math.sign(dx), sy = Math.sign(dy);
+  for (let i = 1; i < dist; i++) {
+    const x = m.x + sx * i, y = m.y + sy * i;
+    const t = state.terrain[getCell(state.grid, x, y)];
+    if (!fits(state, m, x, y) || t?.holdsTurns || t?.opensTo) return false;
+  }
+  return true;
 }
 
 // Swift monsters (promotion trait) take a second step when they moved toward you and didn't attack.
@@ -470,6 +498,7 @@ function monsterTurn(state, m, vision, def, rng) {
   tickCasting(m);
   if (m.cooldown > 0) m.cooldown -= 1;
   if (m.hurlCooldown > 0) m.hurlCooldown -= 1;
+  if (m.chargeCooldown > 0) m.chargeCooldown -= 1;
   // Slow movers (Mimic: always; Crocodile: on dry ground, landMoveEvery; a wader in deep water,
   // wadeMoveEvery: Eric, +1 to cross) move every other turn.
   const every = def.landMoveEvery && onLand(state, m) ? def.landMoveEvery

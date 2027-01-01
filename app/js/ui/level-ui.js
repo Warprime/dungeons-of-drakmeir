@@ -2,10 +2,10 @@
 // (so your eye goes up to it, Eric), and the level-up card: three perks from your class, a reroll, and
 // the list of every General perk you haven't taken (Eric 2026-12-31: always on offer, one rank each).
 
-import { EventBus } from '../core/event-bus.js?v=0.20.35';
-import { format } from '../util/format.js?v=0.20.35';
-import { getSettings } from '../core/settings.js?v=0.20.35';
-import { xpToReach, rankOf } from '../game/progression.js?v=0.20.35';
+import { EventBus } from '../core/event-bus.js?v=0.20.36';
+import { format } from '../util/format.js?v=0.20.36';
+import { getSettings } from '../core/settings.js?v=0.20.36';
+import { xpToReach, rankOf } from '../game/progression.js?v=0.20.36';
 
 function el(tag, className, text) {
   const e = document.createElement(tag);

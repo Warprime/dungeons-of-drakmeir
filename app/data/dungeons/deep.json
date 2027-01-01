@@ -28,7 +28,10 @@
     "kobold-trapper",
     "kobold-firecaller",
     "bear",
-    "ratman"
+    "ratman",
+    "deep-grub",
+    "cave-wasp",
+    "stag-beetle"
   ],
   "wanderingMonstrosities": [
     "glass-ooze",
@@ -1140,7 +1143,135 @@
           "core": 0.45,
           "tries": 24
         }
-      }
+      },
+      "activeRoster": [
+        {
+          "id": "rat",
+          "weight": 3,
+          "minFloor": 1,
+          "pack": [
+            3,
+            6
+          ]
+        },
+        {
+          "id": "kobold",
+          "weight": 5,
+          "minFloor": 1,
+          "pack": [
+            2,
+            4
+          ],
+          "_note": "Kobolds, the mines' own people (Eric 2026-12-20). Weights Claude's, Eric approved."
+        },
+        {
+          "id": "kobold-slinger",
+          "weight": 2,
+          "minFloor": 2,
+          "pack": [
+            2,
+            3
+          ]
+        },
+        {
+          "id": "kobold-shieldbearer",
+          "weight": 1,
+          "minFloor": 2,
+          "pack": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "kobold-trapper",
+          "weight": 1,
+          "minFloor": 2
+        },
+        {
+          "id": "kobold-firecaller",
+          "weight": 1,
+          "minFloor": 3
+        },
+        {
+          "id": "goblin",
+          "weight": 2,
+          "minFloor": 1
+        },
+        {
+          "id": "goblin-torchbearer",
+          "weight": 1,
+          "minFloor": 1
+        },
+        {
+          "id": "goblin-slinger",
+          "weight": 1,
+          "minFloor": 2
+        },
+        {
+          "id": "giant-rat",
+          "weight": 2,
+          "minFloor": 1,
+          "pack": [
+            3,
+            5
+          ]
+        },
+        {
+          "id": "bat",
+          "weight": 2,
+          "minFloor": 1
+        },
+        {
+          "id": "giant-bat",
+          "weight": 1,
+          "minFloor": 2,
+          "_note": "Eric 2026-12-18: from floor 2, a third of the Bat's weight (Claude's numbers, Eric approved)."
+        },
+        {
+          "id": "giant-spider",
+          "weight": 2,
+          "minFloor": 1
+        },
+        {
+          "id": "poison-slime",
+          "weight": 1,
+          "minFloor": 2,
+          "_note": "Eric 2026-12-18: the Bear's weight, from floor 2 (Claude's numbers, Eric approved)."
+        },
+        {
+          "id": "rat-king",
+          "weight": 1,
+          "minFloor": 2,
+          "maxPerFloor": 1,
+          "escort": {
+            "id": "rat",
+            "count": [
+              4,
+              6
+            ]
+          },
+          "_note": "Rare: never on floor 1, at most one per floor."
+        },
+        {
+          "id": "deep-grub",
+          "weight": 3,
+          "minFloor": 1,
+          "pack": [
+            3,
+            5
+          ]
+        },
+        {
+          "id": "cave-wasp",
+          "weight": 2,
+          "minFloor": 1,
+          "pack": [
+            2,
+            3
+          ]
+        }
+      ],
+      "_rosterNote": "Broken mine floors: the Mines' monsters, and the first things up from below (Deep Grubs, Cave Wasps). Weights Claude's."
     },
     {
       "name": "caves",
@@ -1261,6 +1392,29 @@
             ]
           },
           "_note": "Rare: never on floor 1, at most one per floor."
+        },
+        {
+          "id": "deep-grub",
+          "weight": 3,
+          "minFloor": 1,
+          "pack": [
+            3,
+            5
+          ]
+        },
+        {
+          "id": "cave-wasp",
+          "weight": 3,
+          "minFloor": 1,
+          "pack": [
+            2,
+            3
+          ]
+        },
+        {
+          "id": "stag-beetle",
+          "weight": 2,
+          "minFloor": 1
         }
       ],
       "features": {
@@ -1412,7 +1566,8 @@
             "weight": 1
           }
         ]
-      }
+      },
+      "_rosterNote": "Cave floors: the Caves' monsters and the bugs (more to come: Stag Beetle, demons). Weights Claude's."
     }
   ]
 }

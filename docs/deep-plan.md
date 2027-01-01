@@ -97,11 +97,23 @@ The Burning One and The Hungering Dark. A third (Hive Queen, or a giant bug boss
 
 ## Progress
 
-- **Phase 1, layout (2027-01-01, not yet pushed):** app/data/dungeons/deep.json (the Mines plus `stages`),
+- **Phase 1, layout (2027-01-01, v0.20.35):** app/data/dungeons/deep.json (the Mines plus `stages`),
   app/js/game/floor-stages.js (a floor's stage: its overrides and wall style; state.wallStyle drawn by
   map-layer.js), app/js/game/floor-deep.js (generator type "broken": the mine with 3-4 cave pockets,
   radius 5-8, joined by rough passages). Long: 3 mine (timber walls), 2 broken (cave rock), 3 caves (the
   Caves' generator, monsters, features and homes; no secret doors). Checked: check_reach 120 seeds,
   check_bosses deep, check_live unchanged, sandbox.
+- **Phase 2a, bugs (2027-01-01, not yet pushed; numbers Claude's, Eric to tune):**
+  - *Deep Grub* (insects_01 b4, ASCII u): 4 HP, 1-2, slow (moves every other turn), swarms of 3-5, eats
+    bodies. XP 1.
+  - *Cave Wasp* (wasps_01 4, ASCII v): 4 HP, 1-3, flies like a bat (erratic 0.35) but not afraid of
+    light; the sting poisons 1 a turn for 2 turns. Groups of 2-3. XP 2.
+  - *Stag Beetle* (insects_01 a2, ASCII Q): 12 HP, 3-5, armor 2, can't be knocked back. New charge
+    (monster-ai.js chargeFrom, monster-turns.js charge): sees you 2-4 squares off in a straight line over
+    open ground, rushes up and strikes in the same turn, throws you back a square (into rock: 2 more
+    damage instead); 4 turns between charges. Alone. XP 6.
+  - Where: grubs and wasps from the broken floors down; Stag Beetles on the cave floors.
+  - Checked: charge test (open ground, rock behind, diagonal, no line), pictures in game, 48 long bot
+    runs with no errors (about as hard as Mines/Caves for bots), check_live unchanged, sandbox.
 - **Release slot:** config.json daily still has the Keep debuting 2027-01-20. Swap it to the Deep
   before then (phase 4); the era can still change because it hasn't started.
