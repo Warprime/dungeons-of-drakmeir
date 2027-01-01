@@ -4,7 +4,7 @@
 // along that edge, and leads on to open ground (so a tomb's body niche, rock on three sides, never
 // counts), and never right beside another doorway (one door per short corridor). Pure: no dice; floor-gen.js decides which doors start shut.
 
-import { getCell } from './grid.js?v=0.20.34';
+import { getCell } from './grid.js?v=0.20.35';
 
 const key = (x, y) => `${x},${y}`;
 

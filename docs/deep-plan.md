@@ -94,3 +94,14 @@ Boss count (Claude's proposal): the other dungeons draw from pools of 7-12, many
 12, Sewers 7, Tombs 8). The Deep needs 2 new bosses plus about 5 borrowed from the Mines and Caves that
 fit "dug too deep" (fire drake, basilisk, brood mother, monstrous gloomcrawler, troll): a pool of 7. New:
 The Burning One and The Hungering Dark. A third (Hive Queen, or a giant bug boss) once there's a sprite.
+
+## Progress
+
+- **Phase 1, layout (2027-01-01, not yet pushed):** app/data/dungeons/deep.json (the Mines plus `stages`),
+  app/js/game/floor-stages.js (a floor's stage: its overrides and wall style; state.wallStyle drawn by
+  map-layer.js), app/js/game/floor-deep.js (generator type "broken": the mine with 3-4 cave pockets,
+  radius 5-8, joined by rough passages). Long: 3 mine (timber walls), 2 broken (cave rock), 3 caves (the
+  Caves' generator, monsters, features and homes; no secret doors). Checked: check_reach 120 seeds,
+  check_bosses deep, check_live unchanged, sandbox.
+- **Release slot:** config.json daily still has the Keep debuting 2027-01-20. Swap it to the Deep
+  before then (phase 4); the era can still change because it hasn't started.

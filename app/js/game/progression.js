@@ -4,9 +4,9 @@
 // class (picked when the run starts, Eric 2026-12-31; at most one General perk mixed in), so on a daily
 // everyone of the same class sees the same choices. Gold buys a new offer (rerollPerks).
 
-import { createRng, hashString } from '../core/rng.js?v=0.20.34';
-import { getCell, key } from './grid.js?v=0.20.34';
-import { pow } from '../core/exact-math.js?v=0.20.34';
+import { createRng, hashString } from '../core/rng.js?v=0.20.35';
+import { getCell, key } from './grid.js?v=0.20.35';
+import { pow } from '../core/exact-math.js?v=0.20.35';
 
 // Fire Brand: a burning melee weapon lights your way like a torch (and counts as one: you can light
 // things next to you). Called after the other light changes (game.js refreshStats).

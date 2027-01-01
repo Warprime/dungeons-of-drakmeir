@@ -4,8 +4,8 @@
 // v: live getters ctx (settable: the cache is drawn through it), state, dpr, camera; and the renderer's
 // shared pieces (sprites, walls, water, data, glyph helpers, light, effect modules).
 
-import { getCell, key } from '../game/grid.js?v=0.20.34';
-import { drawShadows, drawReveal, collectLights, wallRects, spillAt as lightsSpillAt } from './light-layer.js?v=0.20.34';
+import { getCell, key } from '../game/grid.js?v=0.20.35';
+import { drawShadows, drawReveal, collectLights, wallRects, spillAt as lightsSpillAt } from './light-layer.js?v=0.20.35';
 
 export function createMapLayer(v) {
   const { sprites, walls, water, spriteData, visuals, terrainDefs, tile, mainFont, spritesOn, wallsOn, waterOn,
@@ -632,7 +632,7 @@ export function createMapLayer(v) {
 
   function drawMap() {
     const { grid } = v.state;
-    walls.useDungeon(v.state.run?.dungeon); // the mines have their own walls
+    walls.useDungeon(v.state.wallStyle ?? v.state.run?.dungeon); // the mines have their own walls; a Deep floor may use another's
     // A square still drawn as it was until its moment in the turn's playback (renderer.js heldCells:
     // a statue stands until the Basilisk's blow lands), else the real one.
     const cellAt = (x, y) => v.heldCell?.(x, y) ?? getCell(grid, x, y);
