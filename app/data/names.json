@@ -9,7 +9,8 @@
     "slimes": "horror",
     "horrors": "horror",
     "undead": "horror",
-    "robbers": "human"
+    "robbers": "human",
+    "demons": "demon"
   },
   "byMonster": {
     "crocodile": "reptile",
@@ -33,7 +34,9 @@
     "plague-ratman": "ratman",
     "white-rat-seer": "ratman",
     "rat-brute": "ratman",
-    "black-obelisk": "obelisk"
+    "black-obelisk": "obelisk",
+    "burning-one": "demon",
+    "hungering-dark": "shadow"
   },
   "races": {
     "goblin": {
@@ -756,9 +759,34 @@
   "words": {
     "obelisk": {
       "_note": "The Black Obelisk (Eric 2026-12-19): a thing with a name people whisper, not a creature. Claude's words.",
-      "formats": [{ "format": "The {first} {second}", "weight": 1 }],
-      "first": ["Whispering", "Weeping", "Hungry", "Breathing", "Cold", "Cracked", "Nameless", "Patient", "Smiling", "Dreaming"],
-      "second": ["Stone", "Spire", "Needle", "Pillar", "Tooth", "Finger", "Monolith", "Shard"]
+      "formats": [
+        {
+          "format": "The {first} {second}",
+          "weight": 1
+        }
+      ],
+      "first": [
+        "Whispering",
+        "Weeping",
+        "Hungry",
+        "Breathing",
+        "Cold",
+        "Cracked",
+        "Nameless",
+        "Patient",
+        "Smiling",
+        "Dreaming"
+      ],
+      "second": [
+        "Stone",
+        "Spire",
+        "Needle",
+        "Pillar",
+        "Tooth",
+        "Finger",
+        "Monolith",
+        "Shard"
+      ]
     },
     "beast": {
       "_note": "Eric: two parts, e.g. Old Gnasher.",
@@ -834,44 +862,206 @@
     "kobold": {
       "_note": "Kobold champions (Claude's draft, 2026-12-20): a yipping name and a byname from fire and stone, 'Yip Ashsnout' or 'Krik the Trapmaker'.",
       "formats": [
-        { "format": "{given} {first}{second}", "weight": 3 },
-        { "format": "{given} the {epithet}", "weight": 1 }
+        {
+          "format": "{given} {first}{second}",
+          "weight": 3
+        },
+        {
+          "format": "{given} the {epithet}",
+          "weight": 1
+        }
       ],
-      "given": ["Yip", "Krik", "Tikka", "Snag", "Zizz", "Ruk", "Mekk", "Pib", "Skeel", "Drik", "Vyx", "Kazz", "Grib", "Tak"],
-      "first": ["Ash", "Coal", "Slag", "Rust", "Flint", "Soot", "Ember", "Iron", "Cinder", "Grit"],
-      "second": ["snout", "tail", "claw", "scale", "fang", "eye", "horn"],
-      "epithet": ["Trapmaker", "Twice-Burned", "Coal-Eater", "Pit-Digger", "Lamp-Thief", "Little Drake", "Spark-Tongue"]
+      "given": [
+        "Yip",
+        "Krik",
+        "Tikka",
+        "Snag",
+        "Zizz",
+        "Ruk",
+        "Mekk",
+        "Pib",
+        "Skeel",
+        "Drik",
+        "Vyx",
+        "Kazz",
+        "Grib",
+        "Tak"
+      ],
+      "first": [
+        "Ash",
+        "Coal",
+        "Slag",
+        "Rust",
+        "Flint",
+        "Soot",
+        "Ember",
+        "Iron",
+        "Cinder",
+        "Grit"
+      ],
+      "second": [
+        "snout",
+        "tail",
+        "claw",
+        "scale",
+        "fang",
+        "eye",
+        "horn"
+      ],
+      "epithet": [
+        "Trapmaker",
+        "Twice-Burned",
+        "Coal-Eater",
+        "Pit-Digger",
+        "Lamp-Thief",
+        "Little Drake",
+        "Spark-Tongue"
+      ]
     },
     "draken": {
       "_note": "The Draken Warlord (Claude's draft, 2026-12-21): a hard, hissing name and a fiery byname, 'Vharzax the Ashen' or 'Skarr Emberjaw'.",
       "formats": [
-        { "format": "{given} the {epithet}", "weight": 1 },
-        { "format": "{given} {first}{second}", "weight": 1 }
+        {
+          "format": "{given} the {epithet}",
+          "weight": 1
+        },
+        {
+          "format": "{given} {first}{second}",
+          "weight": 1
+        }
       ],
-      "given": ["Vharzax", "Skarr", "Ixathrek", "Zorrath", "Kesh", "Thraxis", "Vorn", "Azhrak", "Syrrex", "Drazh"],
-      "first": ["Ember", "Ash", "Cinder", "Smoke", "Flame", "Scorch", "Char"],
-      "second": ["jaw", "scale", "maw", "tongue", "claw", "horn"],
-      "epithet": ["Ashen", "Burning", "Scaled", "Kobold-King", "Wyrmblood", "Smoke-Breather", "Twice-Horned"]
+      "given": [
+        "Vharzax",
+        "Skarr",
+        "Ixathrek",
+        "Zorrath",
+        "Kesh",
+        "Thraxis",
+        "Vorn",
+        "Azhrak",
+        "Syrrex",
+        "Drazh"
+      ],
+      "first": [
+        "Ember",
+        "Ash",
+        "Cinder",
+        "Smoke",
+        "Flame",
+        "Scorch",
+        "Char"
+      ],
+      "second": [
+        "jaw",
+        "scale",
+        "maw",
+        "tongue",
+        "claw",
+        "horn"
+      ],
+      "epithet": [
+        "Ashen",
+        "Burning",
+        "Scaled",
+        "Kobold-King",
+        "Wyrmblood",
+        "Smoke-Breather",
+        "Twice-Horned"
+      ]
     },
     "drake": {
       "_note": "Drakes (Claude's draft, 2026-12-21): the names their kobold keepers give them, 'Gorefang' or 'Old Cinderhide'.",
       "formats": [
-        { "format": "{first}{second}", "weight": 3 },
-        { "format": "Old {first}{second}", "weight": 1 }
+        {
+          "format": "{first}{second}",
+          "weight": 3
+        },
+        {
+          "format": "Old {first}{second}",
+          "weight": 1
+        }
       ],
-      "first": ["Gore", "Grim", "Iron", "Black", "Bone", "Storm", "Ash", "Rot", "Gloom", "Doom"],
-      "second": ["fang", "hide", "claw", "maw", "scale", "tail", "horn", "belly"]
+      "first": [
+        "Gore",
+        "Grim",
+        "Iron",
+        "Black",
+        "Bone",
+        "Storm",
+        "Ash",
+        "Rot",
+        "Gloom",
+        "Doom"
+      ],
+      "second": [
+        "fang",
+        "hide",
+        "claw",
+        "maw",
+        "scale",
+        "tail",
+        "horn",
+        "belly"
+      ]
     },
     "ratman": {
       "_note": "Ratmen champions and bosses (Claude's draft, 2026-12-19): a chittering name and a ratty byname, 'Skrit Gnawtail' or 'Vesk the Mangy'.",
       "formats": [
-        { "format": "{given} {first}{second}", "weight": 3 },
-        { "format": "{given} the {epithet}", "weight": 1 }
+        {
+          "format": "{given} {first}{second}",
+          "weight": 3
+        },
+        {
+          "format": "{given} the {epithet}",
+          "weight": 1
+        }
       ],
-      "given": ["Skrit", "Vesk", "Nibb", "Chitter", "Sniv", "Kessik", "Rusk", "Tisk", "Grizz", "Scab", "Twitch", "Skarr", "Nix", "Krell"],
-      "first": ["Gnaw", "Rot", "Mange", "Grime", "Scrap", "Rust", "Bone", "Black", "Torn", "Sore"],
-      "second": ["tail", "whisker", "tooth", "ear", "claw", "fang", "snout"],
-      "epithet": ["Mangy", "Half-Eared", "Bonechewer", "Twice-Drowned", "Gutter-Born", "Many-Bitten", "Sly"]
+      "given": [
+        "Skrit",
+        "Vesk",
+        "Nibb",
+        "Chitter",
+        "Sniv",
+        "Kessik",
+        "Rusk",
+        "Tisk",
+        "Grizz",
+        "Scab",
+        "Twitch",
+        "Skarr",
+        "Nix",
+        "Krell"
+      ],
+      "first": [
+        "Gnaw",
+        "Rot",
+        "Mange",
+        "Grime",
+        "Scrap",
+        "Rust",
+        "Bone",
+        "Black",
+        "Torn",
+        "Sore"
+      ],
+      "second": [
+        "tail",
+        "whisker",
+        "tooth",
+        "ear",
+        "claw",
+        "fang",
+        "snout"
+      ],
+      "epithet": [
+        "Mangy",
+        "Half-Eared",
+        "Bonechewer",
+        "Twice-Drowned",
+        "Gutter-Born",
+        "Many-Bitten",
+        "Sly"
+      ]
     },
     "vermin": {
       "_note": "Eric: Skitter, Rot, Plague, Tail. Joined into one word (Plaguetail) or 'Old Skitter'.",
@@ -970,6 +1160,88 @@
         "Ache",
         "Thirst"
       ]
+    },
+    "demon": {
+      "_note": "Demons (the Deep, Claude 2027-01-01): a harsh name in two parts. Claude's syllables, for Eric to edit.",
+      "formats": [
+        {
+          "format": "{first}{second}",
+          "weight": 1
+        }
+      ],
+      "first": [
+        "Vor",
+        "Azh",
+        "Mol",
+        "Bel",
+        "Zar",
+        "Khar",
+        "Ur",
+        "Gol",
+        "Skar",
+        "Moloch",
+        "Az",
+        "Thar"
+      ],
+      "second": [
+        "ath",
+        "zul",
+        "gor",
+        "oth",
+        "ax",
+        "rak",
+        "ul",
+        "eth",
+        "ir",
+        "iel",
+        "ogg",
+        "esh"
+      ]
+    },
+    "shadow": {
+      "_note": "The Hungering Dark (Eric 2027-01-01): one name, no title. Whole names (Eric's: The Hungering Dark, The Hollow Gloom, The Shadow in the Dark, The Soulless One, The Endless Abyss; the rest Claude's in the same vein) or The {first} {second}.",
+      "formats": [
+        {
+          "format": "{whole}",
+          "weight": 2
+        },
+        {
+          "format": "The {first} {second}",
+          "weight": 1
+        }
+      ],
+      "whole": [
+        "The Hungering Dark",
+        "The Hollow Gloom",
+        "The Shadow in the Dark",
+        "The Soulless One",
+        "The Endless Abyss",
+        "The Lightless One",
+        "The Dark Below",
+        "The Thing That Drinks the Light",
+        "The Long Night",
+        "The Empty Hunger"
+      ],
+      "first": [
+        "Starving",
+        "Creeping",
+        "Endless",
+        "Hollow",
+        "Patient",
+        "Silent",
+        "Lightless",
+        "Soulless"
+      ],
+      "second": [
+        "Night",
+        "Shadow",
+        "Gloom",
+        "Void",
+        "Murk",
+        "Dusk",
+        "Abyss",
+        "Dark"
+      ]
     }
   },
   "monsterWords": {
@@ -985,8 +1257,7 @@
         "wing",
         "fang"
       ]
-    }
-,
+    },
     "giant-bat": {
       "first": [
         "Shriek",
@@ -1029,13 +1300,18 @@
       "fire-drake": "Fire Drake",
       "frost-drake": "Frost Drake",
       "venom-drake": "Venom Drake",
-      "acid-drake": "Acid Drake"
+      "acid-drake": "Acid Drake",
+      "burning-one": "the Burning One"
     },
     "byFaction": {
       "slimes": "Hunger Below",
       "horrors": "Thing in the Dark"
     },
-    "default": "{monster} Lord"
+    "default": "{monster} Lord",
+    "nameOnly": {
+      "_note": "Bosses that go by their name alone, no title after it (Eric 2027-01-01: 'The Hollow Gloom, the Hungering Dark' is silly; 'The Hollow Gloom' or 'The Hungering Dark' are good on their own). The value is only for the dungeon's story, where lines read '{boss}, {bossTitle}'.",
+      "hungering-dark": "the shadow from below"
+    }
   },
   "champion": "{adjective} {monster}"
 }

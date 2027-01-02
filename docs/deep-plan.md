@@ -115,7 +115,7 @@ The Burning One and The Hungering Dark. A third (Hive Queen, or a giant bug boss
   - Where: grubs and wasps from the broken floors down; Stag Beetles on the cave floors.
   - Checked: charge test (open ground, rock behind, diagonal, no line), pictures in game, 48 long bot
     runs with no errors (about as hard as Mines/Caves for bots), check_live unchanged, sandbox.
-- **Phase 2b, demons (2027-01-01, not yet pushed; numbers Claude's, Eric to tune):** a new faction,
+- **Phase 2b, demons (2027-01-01, v0.20.37; numbers Claude's, Eric to tune):** a new faction,
   demons (factions.json): they hunt everything living; goblins, kobolds and vermin keep clear, bugs flee,
   the undead and giants fight them.
   - *Imp* (devils_02 c2, ASCII i): 6 HP, 1-3, flies, keeps 3-5 off and throws fire (2-3, range 5) every
@@ -132,5 +132,27 @@ The Burning One and The Hungering Dark. A third (Hive Queen, or a giant bug boss
   - Checked: imp/brute/goblin tests, rift test (opening, timing, cap, no XP, smashing), pictures in game,
     48 long bot runs with no errors (Imps top killer: 6 of 48), check_reach 60, check_bosses, check_live
     unchanged, sandbox.
+- **Phase 3, bosses (2027-01-01, not yet pushed; numbers Claude's, Eric to tune):** pool of 7
+  (dungeons/deep.json): Burning One 4, Hungering Dark 4, Basilisk 2, Troll 2, Brood Mother 2, Monstrous
+  Gloomcrawler 2, Fire Drake 1. Names: demon syllables (names.json words.demon, "Azhrak, the Burning One"),
+  the Hungering Dark by its name alone (Eric: no title after it): a whole name (The Hungering Dark, The Hollow
+  Gloom, The Shadow in the Dark, The Soulless One, The Endless Abyss, ...) or The {first} {second} (names.json
+  words.shadow, titles.nameOnly; in the story it's "{name}, the shadow from below").
+  - *The Burning One* (Eric's demon_01, 2x2, ASCII &): base 22 HP, 4-7, armor 2 (as boss ~40 HP on a short
+    run, more deeper), fire-proof, glows. Hellfire: every 5 turns marks where you stand, a turn later a 3x3
+    burst of fire (3-6) lands there. Lair (lockIn): one Rift (always) and an Imp, 2 oil patches; the lair's
+    Rift closes when it dies (monster-ai.js rift: state.lairBoss). Two Rifts and 1-2 Imps were too hard.
+  - *The Hungering Dark* (Eric's boss_monsters_02 b, ASCII W): base 18 HP, 3-6, drifts through rock
+    (phase), seen only in good light (0.45), heals 3 per hit (lifeDrain), no body. New darkAura
+    (lighting.js): every light within 3 squares of it is 2 glow smaller and half as bright. Lair (chase):
+    4 braziers.
+  - boss_fights (30 seeds, long, weak/typical/strong): Burning One 13-20 / 73-77 / 90-97% (Basilisk
+    17-23 / Gloomcrawler 7-10 for weak); Hungering Dark 50-70 / 93-97 / 100% (Troll 60-70 / 87-90 / 93-100).
+    The sim may not feel the Dark's hiding and dimming as a player does: Eric to try it.
+  - Checked: rift closing and dark aura tests, both in the browser, 96 bot runs with no errors,
+    check_bosses, check_reach 60, check_live unchanged, sandbox.
+- **Still to do (phase 4):** the Deep's own lore kind (names and history in lore.json; it borrows the
+  Mines' now), release card text, swap the 2027-01-20 era from the Keep to the Deep, server check, a real
+  Rift picture (Eric).
 - **Release slot:** config.json daily still has the Keep debuting 2027-01-20. Swap it to the Deep
   before then (phase 4); the era can still change because it hasn't started.

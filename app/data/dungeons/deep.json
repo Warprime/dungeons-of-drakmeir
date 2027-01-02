@@ -41,66 +41,37 @@
     "mimic",
     "gloomcrawler"
   ],
-  "_bossPoolsNote": "Eric 2026-12-20: each dungeon has a boss of its own (Caves: Bear; Mines: Basilisk, to come; Sewers: Crocodile, Blob, the ratmen bosses); Ogre, Troll and the goblin bosses in Caves and Mines; Brood Mother Caves and Mines (spiders hate water); Gloomcrawler everywhere. One list for every water style (flooded runs pick from it too). Weights Claude's: 4 common, 1 rare.",
+  "_bossPoolsNote": "The Deep (Eric 2027-01-01: new bosses, a pool about the size of the others): its own two, The Burning One and The Hungering Dark, at 4 each; five from the Mines and Caves that fit \"dug too deep\" at 2 (Fire Drake 1). A Hive Queen or giant bug boss to come once there is a sprite. Weights Claude's.",
   "bossPools": [
     {
       "bosses": [
         {
-          "id": "basilisk",
-          "weight": 4,
-          "_note": "The mines' own boss (Eric 2026-12-20)."
+          "id": "burning-one",
+          "weight": 4
         },
         {
-          "id": "ogre",
+          "id": "hungering-dark",
           "weight": 4
+        },
+        {
+          "id": "basilisk",
+          "weight": 2
         },
         {
           "id": "troll",
-          "weight": 4
-        },
-        {
-          "id": "draken-warlord",
-          "weight": 4,
-          "_note": "The kobolds' lord (Eric 2026-12-21). Weight Claude's."
-        },
-        {
-          "id": "fire-drake",
-          "weight": 1,
-          "_note": "The Drakes share Eric's weight of 4 (2026-12-21), one each."
-        },
-        {
-          "id": "frost-drake",
-          "weight": 1,
-          "_note": "The Drakes share Eric's weight of 4 (2026-12-21), one each."
-        },
-        {
-          "id": "venom-drake",
-          "weight": 1,
-          "_note": "The Drakes share Eric's weight of 4 (2026-12-21), one each."
-        },
-        {
-          "id": "acid-drake",
-          "weight": 1,
-          "_note": "The Drakes share Eric's weight of 4 (2026-12-21), one each."
-        },
-        {
-          "id": "goblin-warlord",
-          "weight": 2,
-          "_note": "Down from 4 now the kobolds have their own boss (Eric 2026-12-21)."
+          "weight": 2
         },
         {
           "id": "brood-mother",
-          "weight": 4
-        },
-        {
-          "id": "goblin-necromancer",
-          "weight": 1,
-          "_note": "Rare."
+          "weight": 2
         },
         {
           "id": "monstrous-gloomcrawler",
-          "weight": 1,
-          "_note": "Rare."
+          "weight": 2
+        },
+        {
+          "id": "fire-drake",
+          "weight": 1
         }
       ]
     }

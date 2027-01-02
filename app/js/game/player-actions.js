@@ -1,10 +1,10 @@
 // Inventory actions: pick up, drop, equip, unequip. Each returns true if it used a turn.
 // ctx: { state, data, catalog, eqConfig, log, text, refreshStats }
 
-import { equip, unequip, planEquip, slotsFor } from './equipment.js?v=0.20.37';
-import { itemName, isMagical } from './items.js?v=0.20.37';
-import { quiverCap } from './magic.js?v=0.20.37';
-import { onPutOn } from './jewelry.js?v=0.20.37';
+import { equip, unequip, planEquip, slotsFor } from './equipment.js?v=0.20.38';
+import { itemName, isMagical } from './items.js?v=0.20.38';
+import { quiverCap } from './magic.js?v=0.20.38';
+import { onPutOn } from './jewelry.js?v=0.20.38';
 
 export function itemsAt(state, x, y) {
   return state.items.filter((i) => i.x === x && i.y === y);

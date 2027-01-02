@@ -4,8 +4,8 @@
 // (falloff: the source's own, else config.light.falloffExponent; higher drops off sooner).
 // tint: how strongly the source's colour shows (x visuals.light.tintStrength; default 1).
 
-import { atan2, pow } from '../core/exact-math.js?v=0.20.37';
-import { key, getCell } from './grid.js?v=0.20.37';
+import { atan2, pow } from '../core/exact-math.js?v=0.20.38';
+import { key, getCell } from './grid.js?v=0.20.38';
 
 function hexToRgb(hex) {
   const n = parseInt(hex.slice(1), 16);
@@ -67,7 +67,24 @@ export function collectSources(state, lightDefs, extra = [], isMagic = () => fal
       sources.push({ owner: 'terrain', x, y, def });
     }
   }
-  return sources;
+  return dimmedByDark(state, sources);
+}
+
+// Light-eaters (monsters.json darkAura: the Hungering Dark): every light within aura.radius of one,
+// yours too, is aura.dim glow smaller (never under 1) and aura.intensityMult as bright.
+function dimmedByDark(state, sources) {
+  const eaters = state.monsters.filter((m) => m.hp > 0 && (m.def ?? state.rules?.defs?.get(m.type))?.darkAura);
+  if (!eaters.length) return sources;
+  return sources.map((s) => {
+    if (!s.def) return s;
+    let def = s.def;
+    for (const m of eaters) {
+      const a = (m.def ?? state.rules.defs.get(m.type)).darkAura;
+      if (Math.max(Math.abs(s.x - m.x), Math.abs(s.y - m.y)) > a.radius) continue;
+      def = { ...def, glow: Math.max(1, def.glow - (a.dim ?? 0)), intensity: (def.intensity ?? 1) * (a.intensityMult ?? 1) };
+    }
+    return def === s.def ? s : { ...s, def };
+  });
 }
 
 // Returns Map key -> { intensity, rgb: [r,g,b], strongestGlow, ownersGlow: Map }

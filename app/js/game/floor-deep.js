@@ -7,7 +7,7 @@
 // looked at per pocket; the one with the most untouched rock wins).
 // Deterministic: everything from the floor's rng.
 
-import { getCell, setCell, key, floodDistances } from './grid.js?v=0.20.37';
+import { getCell, setCell, key, floodDistances } from './grid.js?v=0.20.38';
 
 const STRAIGHT = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 

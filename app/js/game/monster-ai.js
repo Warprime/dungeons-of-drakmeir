@@ -5,20 +5,20 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { pinTurn } from './ranger.js?v=0.20.37';
-import { key, DIRS_8, getCell } from './grid.js?v=0.20.37';
-import { findPath } from './pathing.js?v=0.20.37';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.20.37';
-import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.20.37';
-import { hypot } from '../core/exact-math.js?v=0.20.37';
-import { trapAt } from './traps.js?v=0.20.37';
-import { isUndead } from './undead-profile.js?v=0.20.37';
-import { leaveTrail } from './poison.js?v=0.20.37';
-import { feed, findFood } from './hunting.js?v=0.20.37';
-import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.20.37';
-import { breathTurn } from './breath.js?v=0.20.37';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.20.37';
-import { holdOn, clearHolds } from './holds.js?v=0.20.37';
+import { pinTurn } from './ranger.js?v=0.20.38';
+import { key, DIRS_8, getCell } from './grid.js?v=0.20.38';
+import { findPath } from './pathing.js?v=0.20.38';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.20.38';
+import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.20.38';
+import { hypot } from '../core/exact-math.js?v=0.20.38';
+import { trapAt } from './traps.js?v=0.20.38';
+import { isUndead } from './undead-profile.js?v=0.20.38';
+import { leaveTrail } from './poison.js?v=0.20.38';
+import { feed, findFood } from './hunting.js?v=0.20.38';
+import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.20.38';
+import { breathTurn } from './breath.js?v=0.20.38';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.20.38';
+import { holdOn, clearHolds } from './holds.js?v=0.20.38';
 
 const isPassable = canEnter;
 
@@ -675,6 +675,11 @@ function monsterTurn(state, m, vision, def, rng) {
   // alive. It never moves or attacks: smash it to close it. monster-turns.js riftSummon does the work.
   if (def.rift) {
     const r = def.rift;
+    // A boss's rift (its court: the Burning One's lair) closes when the boss is dead.
+    if (m.side && state.lairBoss?.side === m.side && state.lairBoss.hp <= 0) {
+      events.push({ type: 'riftCollapse', monster: m });
+      return events;
+    }
     if (!m.opened) {
       if (distanceTo(m, state.player.x, state.player.y) > r.wakeRadius && m.hp >= m.maxHp) return events;
       m.opened = true;

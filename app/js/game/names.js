@@ -4,7 +4,7 @@
 // through the game's seeded RNG so a daily seed gives everyone the same names.
 // 'words' styles join word lists from names.json (beasts, vermin, insects, horrors).
 
-import { format } from '../util/format.js?v=0.20.37';
+import { format } from '../util/format.js?v=0.20.38';
 
 const VOWELS = 'aeiouAEIOU';
 const weightOf = (list) => list.map((e) => ({ ...e, weight: e.weight ?? 1 }));
@@ -88,5 +88,6 @@ export function generateName(rng, names, def) {
 
 export function titleFor(names, def) {
   const t = names.titles ?? {};
+  if (t.nameOnly?.[def.id]) return ''; // goes by its name alone (the Hungering Dark: 'The Endless Abyss')
   return format(def.title ?? t.byMonster?.[def.id] ?? t.byFaction?.[def.faction] ?? t.default ?? '{monster}', { monster: def.name });
 }

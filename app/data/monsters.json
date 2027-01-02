@@ -330,6 +330,103 @@
     "_note": "The Deep (Claude 2027-01-01, docs/deep-plan.md: 'dug too deep'; numbers Claude's, Eric to tune): a burning crack into the world below, a thing to smash, not a creature. It opens when you come within 6 squares (or hit it); a turn later an Imp climbs out beside it, then another every 5 turns while fewer than 2 of its Imps live. It never moves or attacks. 12 HP, stone (no bleeding or poison), glows red. Its Imps give no XP (summoned), so it can't be farmed. Placeholder picture: the fire vortex from Eric's FX spells_large (row 0 col 0) until he paints one."
   },
   {
+    "id": "burning-one",
+    "name": "Burning One",
+    "family": "demons",
+    "faction": "demons",
+    "sizeClass": "huge",
+    "hp": 22,
+    "damage": [
+      4,
+      7
+    ],
+    "armor": 2,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "flesh",
+    "fireTaken": 0,
+    "knockback": "immune",
+    "noTraits": true,
+    "habitats": [
+      "land"
+    ],
+    "movement": [
+      "walk",
+      "wade"
+    ],
+    "wadeMoveEvery": 2,
+    "diet": [],
+    "senses": {
+      "sight": 6
+    },
+    "carries": "rift-glow",
+    "caster": {
+      "big": {
+        "name": "Hellfire",
+        "element": "fire",
+        "damage": [
+          3,
+          6
+        ],
+        "radius": 1,
+        "every": 5,
+        "range": 6,
+        "fx": "fire",
+        "centre": "marked",
+        "fuse": 1,
+        "channelLine": "hellfireChannel",
+        "channelUnseenLine": "hellfireChannelUnseen",
+        "spellLine": "hellfireCast"
+      }
+    },
+    "_note": "The Deep boss (Claude 2027-01-01, docs/deep-plan.md; numbers Claude's, Eric to tune): the thing the miners dug down to, a great winged fire demon (Eric's demon_01; 2x2 as the boss, bosses.json size). Fire doesn't hurt it; it glows red. Hellfire (the Powder Master's keg, as fire from below): every 5 turns it marks where you stand, and a turn later a 3x3 burst of fire (3-6) lands there (step out of it); oil in its lair makes that worse. Its lair has a Rift pouring out Imps; it closes when it dies. Boss only."
+  },
+  {
+    "id": "hungering-dark",
+    "name": "Hungering Dark",
+    "family": "demons",
+    "faction": "demons",
+    "sizeClass": "large",
+    "hp": 18,
+    "damage": [
+      3,
+      6
+    ],
+    "armor": 0,
+    "light": "neutral",
+    "behavior": "melee",
+    "material": "flesh",
+    "knockback": "immune",
+    "noTraits": true,
+    "neverRises": true,
+    "death": {
+      "body": false
+    },
+    "habitats": [
+      "land",
+      "water"
+    ],
+    "movement": [
+      "fly",
+      "phase"
+    ],
+    "diet": [],
+    "senses": {
+      "sight": 8
+    },
+    "poisonImmune": true,
+    "visibleBrightness": 0.45,
+    "lifeDrain": {
+      "heal": 3
+    },
+    "darkAura": {
+      "radius": 3,
+      "dim": 2,
+      "intensityMult": 0.5
+    },
+    "_note": "The Deep boss (Claude 2027-01-01, docs/deep-plan.md; numbers Claude's, Eric to tune): a living shadow from the hollows (Eric's boss_monsters_02 b). Drifts through rock (movement phase, as the Ghost), seen only in good light (visibleBrightness 0.45, as the Glass Ooze), and eats light: every light within 3 squares of it, yours too, is 2 glow smaller and half as bright (darkAura, lighting.js), so it comes at you out of a dark it makes. Each hit that hurts you heals it 3 (lifeDrain). No body, no poison. Counter: bright light (braziers, fire, a lantern), Dark Vision. Boss only."
+  },
+  {
     "id": "rat-king",
     "name": "Rat King",
     "family": "animals",

@@ -9,11 +9,11 @@
 //                 {he} {him} {his} ({He} {Him} {His} to start a sentence) {wyrm} {wyrmTitle}
 //   @name         a fresh fortune hunter's name (Eric's Human names);  @place  a fresh place name
 
-import { createRng, hashString } from '../core/rng.js?v=0.20.37';
-import { generateName } from './names.js?v=0.20.37';
-import { promote } from './promotion.js?v=0.20.37';
-import { waterStyle } from './water-plan.js?v=0.20.37';
-import { runVariant } from './run-variant.js?v=0.20.37';
+import { createRng, hashString } from '../core/rng.js?v=0.20.38';
+import { generateName } from './names.js?v=0.20.38';
+import { promote } from './promotion.js?v=0.20.38';
+import { waterStyle } from './water-plan.js?v=0.20.38';
+import { runVariant } from './run-variant.js?v=0.20.38';
 
 const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
@@ -47,7 +47,8 @@ function foretellBoss(ctx, dungeon, seed, totalFloors) {
   const def = setup.bossBase ? { ...own, ...setup.bossBase } : own; // boss-only stats (bosses.json)
   const dummy = { type: def.id, x: 0, y: 0, boss: true };
   promote(ctx, dummy, def, setup.tier ?? 'boss', createRng(hashString(`${seed}:promote:${totalFloors}`)), setup.bossTrait ?? null, totalFloors);
-  return { def, name: dummy.promo?.name ?? def.name, title: dummy.promo?.title ?? def.name };
+  // A boss that goes by its name alone (names.json titles.nameOnly) gets its lore epithet there instead.
+  return { def, name: dummy.promo?.name ?? def.name, title: dummy.promo?.title || ctx.names?.titles?.nameOnly?.[def.id] || def.name };
 }
 
 // The story data for a dungeon: its kind (cavern, mine...), the words for this run's water style

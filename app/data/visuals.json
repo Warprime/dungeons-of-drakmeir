@@ -550,6 +550,8 @@
     "imp": { "glyph": "i", "color": "#e05030" },
     "horned-brute": { "glyph": "Y", "color": "#c04020" },
     "rift": { "glyph": "x", "color": "#ff6a20" },
+    "burning-one": { "glyph": "&", "color": "#ff5020" },
+    "hungering-dark": { "glyph": "W", "color": "#6040a0" },
     "bat": {
       "glyph": "b",
       "color": "#9a8ab0"
