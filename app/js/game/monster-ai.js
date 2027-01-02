@@ -5,20 +5,20 @@
 //   disguised (mimic, ambush) · leaders (rat king) · morale (goblins) · scavengers (eatsCorpses)
 // Returns events for game.js to resolve: notice, attack, ranged, web, wake, reveal, maul, eat, flee.
 
-import { pinTurn } from './ranger.js?v=0.20.36';
-import { key, DIRS_8, getCell } from './grid.js?v=0.20.36';
-import { findPath } from './pathing.js?v=0.20.36';
-import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.20.36';
-import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.20.36';
-import { hypot } from '../core/exact-math.js?v=0.20.36';
-import { trapAt } from './traps.js?v=0.20.36';
-import { isUndead } from './undead-profile.js?v=0.20.36';
-import { leaveTrail } from './poison.js?v=0.20.36';
-import { feed, findFood } from './hunting.js?v=0.20.36';
-import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.20.36';
-import { breathTurn } from './breath.js?v=0.20.36';
-import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.20.36';
-import { holdOn, clearHolds } from './holds.js?v=0.20.36';
+import { pinTurn } from './ranger.js?v=0.20.37';
+import { key, DIRS_8, getCell } from './grid.js?v=0.20.37';
+import { findPath } from './pathing.js?v=0.20.37';
+import { canEnter, isDangerous, depthAt, isDeepWater } from './movement.js?v=0.20.37';
+import { distanceTo, occupies, sizeOf, monsterAt, tilesOf, nearestTile } from './creatures.js?v=0.20.37';
+import { hypot } from '../core/exact-math.js?v=0.20.37';
+import { trapAt } from './traps.js?v=0.20.37';
+import { isUndead } from './undead-profile.js?v=0.20.37';
+import { leaveTrail } from './poison.js?v=0.20.37';
+import { feed, findFood } from './hunting.js?v=0.20.37';
+import { chooseCast, chooseBlink, supportActions, tickCasting } from './monster-casting.js?v=0.20.37';
+import { breathTurn } from './breath.js?v=0.20.37';
+import { PLAYER, stanceToward, isHostile, chases, isWounded, perceive, recruit, leaderOf, tickStatus } from './behaviour.js?v=0.20.37';
+import { holdOn, clearHolds } from './holds.js?v=0.20.37';
 
 const isPassable = canEnter;
 
@@ -666,6 +666,24 @@ function monsterTurn(state, m, vision, def, rng) {
       && (!L || (t.x >= L.x0 && t.x <= L.x1 && t.y >= L.y0 && t.y <= L.y1))
       && vision.canSee(m.x, m.y, t.x, t.y, o.range));
     if (targets.length) events.push({ type: 'obeliskChange', monster: m, target: rng.pick(targets) });
+    return events;
+  }
+
+  // Rifts (monsters.json rift: the Deep): a crack into the world below, a thing, not a creature. It
+  // opens when you come within rift.wakeRadius (or it's hit); then every rift.every turns (the first
+  // after rift.first) a rift.summon comes through beside it, while fewer than rift.max of them are
+  // alive. It never moves or attacks: smash it to close it. monster-turns.js riftSummon does the work.
+  if (def.rift) {
+    const r = def.rift;
+    if (!m.opened) {
+      if (distanceTo(m, state.player.x, state.player.y) > r.wakeRadius && m.hp >= m.maxHp) return events;
+      m.opened = true;
+      m.summonCooldown = r.first ?? 0;
+    }
+    if (m.summonCooldown > 0) { m.summonCooldown -= 1; return events; }
+    if (state.monsters.filter((o) => o.hp > 0 && o.riftOf === m.id).length >= r.max) return events;
+    m.summonCooldown = r.every - 1;
+    events.push({ type: 'riftSummon', monster: m });
     return events;
   }
 

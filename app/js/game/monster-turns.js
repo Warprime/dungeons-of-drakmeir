@@ -3,21 +3,21 @@
 // Split out of game.js (v0.16.0). game.js passes its helpers in; state and vision change every
 // floor, so they are fetched fresh each turn.
 
-import { EventBus } from '../core/event-bus.js?v=0.20.36';
-import { getCell, setCell, key, chebyshev } from './grid.js?v=0.20.36';
-import { line } from './projectiles.js?v=0.20.36';
-import { isVisible, removeDead, monsterAt, tilesOf, distanceTo, nearestTile } from './creatures.js?v=0.20.36';
-import { makeMonster } from './floor-monsters.js?v=0.20.36';
-import { knowsTraps } from './traps.js?v=0.20.36';
-import { runMonsterTurn } from './monster-ai.js?v=0.20.36';
-import { rollDamage, applyArmor, armorStops, throughIncorporeal } from './combat.js?v=0.20.36';
-import { canEnter, depthAt } from './movement.js?v=0.20.36';
-import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.20.36';
-import { BREATH_EVENTS, resolveBreath } from './breath.js?v=0.20.36';
-import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.20.36';
-import { rollNewBodies, riseBodies, wakeEntombed } from './undead.js?v=0.20.36';
-import { poisonPlayer } from './poison.js?v=0.20.36';
-import { corrodedDamage } from './acid.js?v=0.20.36';
+import { EventBus } from '../core/event-bus.js?v=0.20.37';
+import { getCell, setCell, key, chebyshev } from './grid.js?v=0.20.37';
+import { line } from './projectiles.js?v=0.20.37';
+import { isVisible, removeDead, monsterAt, tilesOf, distanceTo, nearestTile } from './creatures.js?v=0.20.37';
+import { makeMonster } from './floor-monsters.js?v=0.20.37';
+import { knowsTraps } from './traps.js?v=0.20.37';
+import { runMonsterTurn } from './monster-ai.js?v=0.20.37';
+import { rollDamage, applyArmor, armorStops, throughIncorporeal } from './combat.js?v=0.20.37';
+import { canEnter, depthAt } from './movement.js?v=0.20.37';
+import { CAST_EVENTS, resolveCast, sweepRisen, makeRisen, chantBonus } from './monster-casting.js?v=0.20.37';
+import { BREATH_EVENTS, resolveBreath } from './breath.js?v=0.20.37';
+import { growBlob, sweepBlob, makeCell } from './blob.js?v=0.20.37';
+import { rollNewBodies, riseBodies, wakeEntombed } from './undead.js?v=0.20.37';
+import { poisonPlayer } from './poison.js?v=0.20.37';
+import { corrodedDamage } from './acid.js?v=0.20.37';
 
 export function createMonsterTurns(deps) {
   const { data, beats, log, show, sound, bump, monsterDef, damagePlayer, killMonster, applyElement, dropCarriedLight, disguiseName, shovePlayer, spearStrike } = deps;
@@ -248,6 +248,7 @@ export function createMonsterTurns(deps) {
         if (event.type === 'smashStatue') smashStatue(monster, def, event.at);
         if (event.type === 'layTrap') layTrap(monster, def, event.trap, event.at);
         if (event.type === 'obeliskSummon') obeliskSummon(monster, def);
+        if (event.type === 'riftSummon') riftSummon(monster, def);
         if (event.type === 'obeliskChange') obeliskChange(monster, def, event.target);
         if (event.type === 'grow') grow(monster, def);
         if (event.type === 'reveal') sound('ambush');
@@ -365,6 +366,31 @@ export function createMonsterTurns(deps) {
     const seen = isVisible(state, obelisk);
     if (seen) show('fx:cast', { id: 'obelisk', x: obelisk.x, y: obelisk.y });
     log(seen ? text.log.obeliskSummon : text.log.obeliskSummonHeard, { monster: def.name, summoned: into.name });
+  }
+
+  // A rift lets something through (monster-ai.js): one def.rift.summon on a free square beside it (else
+  // two squares off), knowing where you are. Summoned: no XP, so a rift can't be farmed.
+  function riftSummon(rift, def) {
+    const into = data.monsters.find((d) => d.id === def.rift.summon);
+    if (!into) return;
+    const { player } = state;
+    let spots = [];
+    for (let r = 1; r <= 2 && !spots.length; r++) {
+      for (let y = rift.y - r; y <= rift.y + r; y++) for (let x = rift.x - r; x <= rift.x + r; x++) {
+        if (Math.max(Math.abs(x - rift.x), Math.abs(y - rift.y)) !== r) continue;
+        if (!canEnter(state, x, y) || monsterAt(state, x, y) || (x === player.x && y === player.y)) continue;
+        spots.push([x, y]);
+      }
+    }
+    if (!spots.length) return;
+    const [x, y] = spots[state.envRng.int(0, spots.length - 1)];
+    const m = makeMonster(into, `summon-${state.summoned = (state.summoned ?? 0) + 1}`, x, y, config.monsterHabitats.default);
+    Object.assign(m, { aware: true, lastKnown: [player.x, player.y], summoned: true, riftOf: rift.id });
+    m.knowsTraps = knowsTraps(data, into);
+    state.monsters.push(m);
+    const seen = isVisible(state, rift);
+    if (seen) show('fx:cast', { id: 'rift', x: rift.x, y: rift.y });
+    log(seen ? text.log.riftSummon : text.log.riftSummonHeard, { monster: def.name, summoned: into.name });
   }
 
   // A Kobold Trapper sets a trap where it stands (monster-ai.js). Hidden, unless you saw it done.

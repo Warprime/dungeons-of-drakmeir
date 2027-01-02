@@ -103,7 +103,7 @@ The Burning One and The Hungering Dark. A third (Hive Queen, or a giant bug boss
   radius 5-8, joined by rough passages). Long: 3 mine (timber walls), 2 broken (cave rock), 3 caves (the
   Caves' generator, monsters, features and homes; no secret doors). Checked: check_reach 120 seeds,
   check_bosses deep, check_live unchanged, sandbox.
-- **Phase 2a, bugs (2027-01-01, not yet pushed; numbers Claude's, Eric to tune):**
+- **Phase 2a, bugs (2027-01-01, v0.20.36; numbers Claude's, Eric to tune):**
   - *Deep Grub* (insects_01 b4, ASCII u): 4 HP, 1-2, slow (moves every other turn), swarms of 3-5, eats
     bodies. XP 1.
   - *Cave Wasp* (wasps_01 4, ASCII v): 4 HP, 1-3, flies like a bat (erratic 0.35) but not afraid of
@@ -115,5 +115,22 @@ The Burning One and The Hungering Dark. A third (Hive Queen, or a giant bug boss
   - Where: grubs and wasps from the broken floors down; Stag Beetles on the cave floors.
   - Checked: charge test (open ground, rock behind, diagonal, no line), pictures in game, 48 long bot
     runs with no errors (about as hard as Mines/Caves for bots), check_live unchanged, sandbox.
+- **Phase 2b, demons (2027-01-01, not yet pushed; numbers Claude's, Eric to tune):** a new faction,
+  demons (factions.json): they hunt everything living; goblins, kobolds and vermin keep clear, bugs flee,
+  the undead and giants fight them.
+  - *Imp* (devils_02 c2, ASCII i): 6 HP, 1-3, flies, keeps 3-5 off and throws fire (2-3, range 5) every
+    2 turns (new bolt.every; every turn was 17 damage in 6 turns from one), blinks 3+ squares away when you
+    get next to it (the Fell Wizard's blink, 4-turn cooldown), fire-proof, no body (smoke). XP 4. Now and
+    then on broken floors (1-2), more on cave floors (2-3).
+  - *Horned Brute* (demons_02 a, ASCII Y): 24 HP, 5-8, armor 2, large, fire-proof, can't be knocked back,
+    frenzy at half health (two steps a turn, as the Rat Brute). Alone, cave floors. XP 20.
+  - *Rift* (placeholder picture: the fire vortex from Eric's FX spells_large, ASCII x): a thing to smash.
+    12 HP, stone, glows red. Opens when you come within 6 (or hit it); an Imp a turn later, then every 5
+    turns while fewer than 2 of its Imps live. Its Imps give no XP. Broken floors (rare) and cave floors.
+  - Also: "a/an" now agrees with the word after it in every log line (util/format.js: "An Imp", "an Ogre").
+    killLine (monsters.json) for a kill line of its own ("You smash the Rift shut").
+  - Checked: imp/brute/goblin tests, rift test (opening, timing, cap, no XP, smashing), pictures in game,
+    48 long bot runs with no errors (Imps top killer: 6 of 48), check_reach 60, check_bosses, check_live
+    unchanged, sandbox.
 - **Release slot:** config.json daily still has the Keep debuting 2027-01-20. Swap it to the Deep
   before then (phase 4); the era can still change because it hasn't started.

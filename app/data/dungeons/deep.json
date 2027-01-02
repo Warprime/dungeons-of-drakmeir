@@ -31,7 +31,10 @@
     "ratman",
     "deep-grub",
     "cave-wasp",
-    "stag-beetle"
+    "stag-beetle",
+    "imp",
+    "horned-brute",
+    "rift"
   ],
   "wanderingMonstrosities": [
     "glass-ooze",
@@ -1269,9 +1272,23 @@
             2,
             3
           ]
+        },
+        {
+          "id": "imp",
+          "weight": 1,
+          "minFloor": 1,
+          "pack": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "rift",
+          "weight": 1,
+          "minFloor": 1
         }
       ],
-      "_rosterNote": "Broken mine floors: the Mines' monsters, and the first things up from below (Deep Grubs, Cave Wasps). Weights Claude's."
+      "_rosterNote": "Broken mine floors: the Mines' monsters, and the first things up from below (Deep Grubs, Cave Wasps, now and then an Imp or two). Weights Claude's."
     },
     {
       "name": "caves",
@@ -1413,6 +1430,25 @@
         },
         {
           "id": "stag-beetle",
+          "weight": 2,
+          "minFloor": 1
+        },
+        {
+          "id": "imp",
+          "weight": 3,
+          "minFloor": 1,
+          "pack": [
+            2,
+            3
+          ]
+        },
+        {
+          "id": "horned-brute",
+          "weight": 1,
+          "minFloor": 1
+        },
+        {
+          "id": "rift",
           "weight": 2,
           "minFloor": 1
         }
@@ -1567,7 +1603,7 @@
           }
         ]
       },
-      "_rosterNote": "Cave floors: the Caves' monsters and the bugs (more to come: Stag Beetle, demons). Weights Claude's."
+      "_rosterNote": "Cave floors: the Caves' monsters, the bugs (grubs, wasps, Stag Beetles) and the demons (Imps, Horned Brutes). Weights Claude's."
     }
   ]
 }

@@ -1,16 +1,16 @@
 // Wands and staffs (bolts of fire, frost, lightning) and ranged weapons (sling, bow, crossbow).
 // ctx: same as consumables.js plus env.
 
-import { trace } from './projectiles.js?v=0.20.36';
-import { itemName, maxCharges } from './items.js?v=0.20.36';
-import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow, slayerBonus } from './combat.js?v=0.20.36';
-import { getCell, key } from './grid.js?v=0.20.36';
+import { trace } from './projectiles.js?v=0.20.37';
+import { itemName, maxCharges } from './items.js?v=0.20.37';
+import { rollDamage, applyArmor, throughIncorporeal, weakenedBlow, slayerBonus } from './combat.js?v=0.20.37';
+import { getCell, key } from './grid.js?v=0.20.37';
 
-import { monsterAt, distanceTo } from './creatures.js?v=0.20.36';
-import { DIRS_8 } from './grid.js?v=0.20.36';
-import { canEnter } from './movement.js?v=0.20.36';
-import { shotPerks, afterShotHit } from './ranger.js?v=0.20.36';
-import { focusHit } from './combat-traits.js?v=0.20.36';
+import { monsterAt, distanceTo } from './creatures.js?v=0.20.37';
+import { DIRS_8 } from './grid.js?v=0.20.37';
+import { canEnter } from './movement.js?v=0.20.37';
+import { shotPerks, afterShotHit } from './ranger.js?v=0.20.37';
+import { focusHit } from './combat-traits.js?v=0.20.37';
 
 // Cosmetic: where a sling stone skips to after it hits (deterministic, no RNG use).
 function bounceTile(state, [x, y]) {

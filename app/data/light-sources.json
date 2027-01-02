@@ -156,6 +156,15 @@
     "_note": "The Black Obelisk's glow (monsters.json black-obelisk carries it), so you can find it in the dark. It goes out when the Obelisk breaks (no droppedBurnTurns). Numbers and colour Claude's."
   },
   {
+    "id": "rift-glow",
+    "name": "Hellfire",
+    "glow": 2,
+    "shape": "radial",
+    "color": "#ff5a1e",
+    "intensity": 0.7,
+    "_note": "A rift's glow (the Deep; monsters.json rift carries it), so you can find it in the dark. Goes out when the rift is smashed. Numbers and colour Claude's."
+  },
+  {
     "id": "basilisk-charge-1",
     "name": "Green glare",
     "glow": 1,

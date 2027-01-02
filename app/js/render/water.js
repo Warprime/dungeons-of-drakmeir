@@ -65,7 +65,8 @@ export function createWater(spriteData, sprites, depthOf, isFoul = () => false, 
         let d = Math.min(maxDepth, depthHere(x, y));
         // Drawn as water: water squares and bridges (water under them). A sinkhole or waterfall not drawn
         // here still counts as deep for the water beside it, but nothing spills from it.
-        if (d >= 1 && (drawn.has(cell) || raw === 'around')) kind[i] = WATER;
+        // Bridges over water (sprites.json overWater: the goblin bridge) have water under them too.
+        if (d >= 1 && (drawn.has(cell) || raw === 'around' || !!spriteData?.overWater?.[cell])) kind[i] = WATER;
         else if (raw === 0 && wetDepth != null) { kind[i] = WET; d = wetDepth; }
         depth[i] = d;
         if (kind[i]) { bx = Math.min(bx, x); by = Math.min(by, y); ex = Math.max(ex, x); ey = Math.max(ey, y); }

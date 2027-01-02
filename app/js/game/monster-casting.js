@@ -3,15 +3,15 @@
 // War Chant). Choosing happens in monster-ai.js (chooseCast, supportActions); this file also
 // resolves the events in game.js (resolveCast) and keeps the risen tied to their master (sweepRisen).
 
-import { key, chebyshev } from './grid.js?v=0.20.36';
-import { distanceTo, monsterAt } from './creatures.js?v=0.20.36';
-import { canEnter, depthAt, isDangerous } from './movement.js?v=0.20.36';
-import { makeMonster, risenDef } from './floor-monsters.js?v=0.20.36';
-import { PLAYER } from './behaviour.js?v=0.20.36';
-import { isUndead } from './undead-profile.js?v=0.20.36';
-import { poisonPlayer, poisonMonster } from './poison.js?v=0.20.36';
-import { puffGas } from './gas.js?v=0.20.36';
-import { corrodePlayer, splashAcid } from './acid.js?v=0.20.36';
+import { key, chebyshev } from './grid.js?v=0.20.37';
+import { distanceTo, monsterAt } from './creatures.js?v=0.20.37';
+import { canEnter, depthAt, isDangerous } from './movement.js?v=0.20.37';
+import { makeMonster, risenDef } from './floor-monsters.js?v=0.20.37';
+import { PLAYER } from './behaviour.js?v=0.20.37';
+import { isUndead } from './undead-profile.js?v=0.20.37';
+import { poisonPlayer, poisonMonster } from './poison.js?v=0.20.37';
+import { puffGas } from './gas.js?v=0.20.37';
+import { corrodePlayer, splashAcid } from './acid.js?v=0.20.37';
 
 // What a caster does this turn, or null to fall back to its normal behaviour (melee, moving).
 // stepAway(): tries to back off; returns true if it moved.
@@ -72,8 +72,11 @@ export function chooseCast(state, m, def, vision, playerDist, stepAway) {
   }
   // A bolt (a firebomb, an acid flask, a spell) flies straight: it needs a clear line to you, like an
   // arrow (Eric 2026-12-23: cover behind a corner). Big spells are areas, and stay as they were.
+  // bolt.every (the Imp): a bolt, then that many turns before the next (it moves meanwhile).
   const mid = ((m.size ?? 1) - 1) / 2;
-  return c.bolt && vision.clearLine(m.x + mid, m.y + mid, player.x, player.y) ? { type: 'bolt' } : null;
+  if (!c.bolt || m.boltTimer > 0 || !vision.clearLine(m.x + mid, m.y + mid, player.x, player.y)) return null;
+  if (c.bolt.every) m.boltTimer = c.bolt.every;
+  return { type: 'bolt' };
 }
 
 // Teleport (monsters.json / bossBase blink: the Fell Wizard; Eric 2026-12-19): when you get next to
@@ -126,7 +129,7 @@ export function supportActions(state, m, def, vision) {
 
 // Cooldowns, once per monster turn.
 export function tickCasting(m) {
-  for (const t of ['bigTimer', 'raiseTimer', 'mendTimer', 'chantTimer', 'blinkTimer']) if (m[t] > 0) m[t] -= 1;
+  for (const t of ['bigTimer', 'raiseTimer', 'mendTimer', 'chantTimer', 'blinkTimer', 'boltTimer']) if (m[t] > 0) m[t] -= 1;
 }
 
 export const CAST_EVENTS = new Set(['bolt', 'channel', 'spell', 'raise', 'mend', 'chant', 'blink']);
